@@ -13482,7 +13482,7 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
         date: candidateDate,
         result: await fetchGlobalLeaguesJdwel(candidateDate),
       })))
-      const firstAvailable = upcoming.find(item => item.result?.leagues?.length)
+      const firstAvailable = upcoming.find(item => item.result?.leagues?.length && item.result.source === 'jdwel.com')
       if (firstAvailable) {
         result = firstAvailable.result
         scheduleDate = firstAvailable.date
@@ -16478,8 +16478,9 @@ async function fetchDollarRates(forceRefresh = false) {
   let usd = toParallel(officialUsd)
   let eur = toParallel(officialEur)
   let gbp = toParallel(officialGbp)
+  let source = 'تقدير حسابي من السعر المرجعي الرسمي (+22%)'
 
-  // Try to get a live estimate from an API that exposes DZD parallel rates
+  // CoinGecko USDT/DZD is a crypto-market reference, not a cash parallel-market quote.
   try {
     const ctrl = new AbortController()
     setTimeout(() => ctrl.abort(), 8000)
@@ -16491,6 +16492,7 @@ async function fetchDollarRates(forceRefresh = false) {
         usd = Math.round(usdtDzd * 10) / 10
         eur = Math.round(usdtDzd * 1.08 * 10) / 10
         gbp = Math.round(usdtDzd * 1.26 * 10) / 10
+        source = 'CoinGecko USDT/DZD (مرجع سوق العملات الرقمية)'
       }
     }
   } catch { /* use calculated estimates */ }
@@ -16503,7 +16505,7 @@ async function fetchDollarRates(forceRefresh = false) {
 
   _dollarCache = {
     usd, eur, gbp, trend,
-    source: 'تقدير حسابي + بيانات رسمية',
+    source,
     updatedAt: new Date().toISOString(),
     disclaimer: 'الأسعار تقديرية للإعلام فقط. الرجوع للبنك الرسمي للمعاملات القانونية.',
   }

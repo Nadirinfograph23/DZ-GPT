@@ -22,6 +22,8 @@ assert.match(server, /coverage\?\.standings === true/)
 
 // Global leagues can look ahead when today's fixtures are empty.
 assert.match(server, /scheduleDate/)
+assert.match(server, /fetchGlobalLeaguesESPN/)
+assert.match(server, /site\\.api\\.espn\\.com/)
 assert.match(server, /no fixtures today/)
 assert.match(dashboard, /المباريات القادمة بتاريخ/)
 

@@ -41,7 +41,7 @@
 // ╚══════════════════════════════════════════════════════════════════════════╝
 
 import { createImagePromptTranslator, sourceLanguageForImage } from './lib/image-prompt-translator.js'
-import { parse365ScoresStandings } from './lib/dz-dashboard-data.js'
+import { parse365ScoresStandings, arabizeFootballName, arabizeLeagueName, hasArabicText } from './lib/dz-dashboard-data.js'
 import express from 'express'
 import { fileURLToPath } from 'url'
 import path from 'path'
@@ -11155,25 +11155,21 @@ const NEWS_FEEDS_DASHBOARD = [
 // sourced from lfp.dz only. Generic football news is sourced from
 // Algeria-focused / international football feeds only.
 const SPORTS_FEEDS_DASHBOARD = [
-  { name: 'Sport DZ', url: 'https://www.sport-dz.com/feed/' },
+  { name: 'سبورت DZ', url: 'https://www.sport-dz.com/feed/' },
   { name: 'سبورت 360', url: 'https://arabic.sport360.com/feed/' },
-  { name: 'BBC Sport Football', url: 'https://feeds.bbci.co.uk/sport/football/rss.xml' },
-  { name: 'Yahoo Sports', url: 'https://sports.yahoo.com/rss/' },
   { name: 'Google رياضة جزائر', url: 'https://news.google.com/rss/search?q=%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9+%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1&hl=ar&gl=DZ&ceid=DZ:ar' },
 ]
 
 // ===== TECH INTELLIGENCE MODULE — RSS FEEDS =====
 // المصادر العربية المتخصصة في التقنية، الذكاء الاصطناعي، والرقمنة
 const TECH_FEEDS_DASHBOARD = [
-  // ── مصادر عربية متخصصة في التقنية ──────────────────────────────────────
-  { name: 'تك عربي',            url: 'https://techarabi.com/feed/' },
-  { name: 'Menabytes تقنية MENA', url: 'https://www.menabytes.com/feed/' },
-  // ── Google News عالمي — ذكاء اصطناعي وتكنولوجيا ─────────────────────────
-  // ✅ FIX: gl=US&ceid=US:ar بدل DZ:ar — أخبار الذكاء الاصطناعي عالمية وليست جزائرية فقط
-  { name: 'Google ذكاء اصطناعي',  url: 'https://news.google.com/rss/search?q=%D8%B0%D9%83%D8%A7%D8%A1+%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A&hl=ar&gl=US&ceid=US:ar' },
-  { name: 'Google تكنولوجيا',     url: 'https://news.google.com/rss/search?q=%D8%AA%D9%83%D9%86%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7+%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1&hl=ar&gl=US&ceid=US:ar' },
-  { name: 'Google ChatGPT Gemini', url: 'https://news.google.com/rss/search?q=ChatGPT+Gemini+Claude+AI+2026&hl=ar&gl=US&ceid=US:ar' },
-  { name: 'Google AI English',     url: 'https://news.google.com/rss/search?q=artificial+intelligence+AI+models+2026&hl=en&gl=US&ceid=US:en' },
+  // مصادر تقنية عربية فقط لتجنب ظهور العناوين الإنجليزية.
+  { name: 'تك عربي', url: 'https://techarabi.com/feed/' },
+  { name: 'الإخبارية — تقنية', url: 'https://www.alikhbariya.net/feeds/topics/technology.xml' },
+  { name: 'العربية — تقنية', url: 'https://www.alarabiya.net/feed/rss2/ar/technology.xml' },
+  { name: 'البوابة العربية للأخبار التقنية', url: 'https://aitnews.com/feed/' },
+  { name: 'Google أخبار الذكاء الاصطناعي', url: 'https://news.google.com/rss/search?q=%D8%B0%D9%83%D8%A7%D8%A1+%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A&hl=ar&gl=SA&ceid=SA:ar' },
+  { name: 'Google أخبار التكنولوجيا', url: 'https://news.google.com/rss/search?q=%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1+%D8%A7%D9%84%D8%AA%D9%83%D9%86%D9%88%D9%84%D9%88%D8%AC%D9%8A%D8%A7&hl=ar&gl=SA&ceid=SA:ar' },
 ]
 
 const TECH_CATEGORY_KEYWORDS = {
@@ -11205,7 +11201,7 @@ function classifyTechArticle(title = '', desc = '') {
   for (const [cat, keywords] of Object.entries(TECH_CATEGORY_KEYWORDS)) {
     if (keywords.some(k => text.includes(k))) return cat
   }
-  return 'Software 💻'
+  return 'تقنية وبرمجيات 💻'
 }
 
 function computeTrendingScore(item, allItems) {
@@ -11242,6 +11238,7 @@ app.get('/api/dz-agent/tech-news', async (req, res) => {
     if (force) TECH_FEEDS_DASHBOARD.forEach(feed => RSS_CACHE.delete(feed.url))
     const feeds = await fetchMultipleFeeds(TECH_FEEDS_DASHBOARD)
     const raw = feeds.flatMap(feed => (feed?.items || []).map(item => ({ ...item, feedName: feed.name })))
+      .filter(item => hasArabicText(item.title))
     const seen = new Set()
     const items = raw
       .filter(item => {
@@ -11253,6 +11250,8 @@ app.get('/api/dz-agent/tech-news', async (req, res) => {
       })
       .map(item => ({
         ...item,
+        source: item.feedName || 'مصدر تقني عربي',
+        feedName: item.feedName || 'مصدر تقني عربي',
         category: classifyTechArticle(item.title, item.description),
         trending_score: computeTrendingScore(item, raw),
       }))
@@ -11274,6 +11273,38 @@ app.get('/api/dz-agent/tech-news', async (req, res) => {
       return res.json({ ...TECH_NEWS_CACHE.data, status: 'stale', stale: true })
     }
     return res.status(200).json({ items: [], count: 0, source: 'unavailable', status: 'unavailable', error: 'تعذّر جلب أخبار التقنية حالياً' })
+  }
+})
+
+// Arabic-only sports headlines fetched server-side (no browser CORS proxies).
+const SPORTS_NEWS_CACHE = { data: null, ts: 0 }
+const SPORTS_NEWS_TTL = 5 * 60 * 1000
+app.get('/api/dz-agent/sports-news', async (req, res) => {
+  const force = req.query.refresh === '1' || req.query.bypassCache === '1'
+  if (!force && SPORTS_NEWS_CACHE.data?.items?.length && Date.now() - SPORTS_NEWS_CACHE.ts < SPORTS_NEWS_TTL) return res.json(SPORTS_NEWS_CACHE.data)
+  try {
+    if (force) SPORTS_FEEDS_DASHBOARD.forEach(feed => RSS_CACHE.delete(feed.url))
+    const feeds = await fetchMultipleFeeds(SPORTS_FEEDS_DASHBOARD)
+    const seen = new Set()
+    const items = feeds.flatMap(feed => (feed?.items || []).map(item => ({ ...item, feedName: feed.name })))
+      .filter(item => {
+        const title = String(item.title || '').trim()
+        const key = title.toLowerCase().replace(/\\s+/g, ' ')
+        if (!title || !hasArabicText(title) || seen.has(key)) return false
+        seen.add(key)
+        return true
+      }).slice(0, 20)
+    if (items.length) {
+      const data = { items, count: items.length, source: 'مصادر رياضية عربية', fetchedAt: new Date().toISOString(), status: 'ok' }
+      SPORTS_NEWS_CACHE.data = data; SPORTS_NEWS_CACHE.ts = Date.now()
+      return res.json(data)
+    }
+    if (SPORTS_NEWS_CACHE.data?.items?.length) return res.json({ ...SPORTS_NEWS_CACHE.data, status: 'stale', stale: true })
+    return res.json({ items: [], count: 0, source: 'unavailable', status: 'unavailable', fetchedAt: new Date().toISOString() })
+  } catch (err) {
+    console.error('[SportsNews] endpoint failed:', err.message)
+    if (SPORTS_NEWS_CACHE.data?.items?.length) return res.json({ ...SPORTS_NEWS_CACHE.data, status: 'stale', stale: true })
+    return res.json({ items: [], count: 0, source: 'unavailable', status: 'unavailable', fetchedAt: new Date().toISOString() })
   }
 })
 
@@ -12542,7 +12573,7 @@ function normalizeTeamRow(team, index) {
   }
   return {
     rank: index + 1,
-    team: name,
+    team: arabizeFootballName(name),
     played: toNum(team.played),
     wins: toNum(team.wins),
     draws: toNum(team.draws),
@@ -13318,11 +13349,11 @@ const GLOBAL_LEAGUES_TARGETS = {
 // each league under an Arabic <h4 class="title"> heading. We map a few
 // well-known fragments to the five canonical European league names.
 const JDWEL_LEAGUE_MATCHERS = [
-  { key: 'Champions League', match: ['دوري أبطال أوروبا', 'champions league'] },
-  { key: 'Premier League',   match: ['الدوري الإنجليزي الممتاز', 'الإنجليزي الممتاز', 'premier league'] },
-  { key: 'La Liga',          match: ['الدوري الإسباني', 'la liga', 'laliga'] },
-  { key: 'Serie A',          match: ['الدوري الإيطالي', 'serie a'] },
-  { key: 'Bundesliga',       match: ['الدوري الألماني', 'bundesliga'] },
+  { key: 'دوري أبطال أوروبا', match: ['دوري أبطال أوروبا', 'champions league'] },
+  { key: 'الدوري الإنجليزي الممتاز', match: ['الدوري الإنجليزي الممتاز', 'الإنجليزي الممتاز', 'premier league'] },
+  { key: 'الدوري الإسباني', match: ['الدوري الإسباني', 'la liga', 'laliga'] },
+  { key: 'الدوري الإيطالي', match: ['الدوري الإيطالي', 'serie a'] },
+  { key: 'الدوري الألماني', match: ['الدوري الألماني', 'bundesliga'] },
 ]
 // Leagues to EXCLUDE from the fallback all-leagues view (local/minor)
 const JDWEL_EXCLUDE_MATCHERS = [
@@ -13336,8 +13367,8 @@ async function fetchGlobalLeaguesJdwel(dateStr) {
 
     // Helper to map a match from jdwel group
     const mapMatch = m => ({
-      homeTeam:   m.homeTeam,
-      awayTeam:   m.awayTeam,
+      homeTeam:   arabizeFootballName(m.homeTeam),
+      awayTeam:   arabizeFootballName(m.awayTeam),
       homeScore:  (m.statusType === 'finished' || m.statusType === 'live') ? m.homeScore : null,
       awayScore:  (m.statusType === 'finished' || m.statusType === 'live') ? m.awayScore : null,
       statusType: m.statusType === 'live' ? 'inprogress' : (m.statusType === 'finished' ? 'finished' : 'notstarted'),

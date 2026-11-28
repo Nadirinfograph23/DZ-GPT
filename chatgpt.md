@@ -1153,3 +1153,29 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
   - النتيجة: `Dashboard smoke test passed with populated data.`
 - رابط تشغيل النشر والتحقق: https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/46177208652
 - ملاحظة للمستخدم: إذا ظلت الصفحة مفتوحة على bundle قديم، استخدم زر إشعار «تحديث الآن» أو أعد تحميل الموقع. تم التحقق من إصدار API والملف الثابت، واختبارات بيانات endpoints بعد النشر، وليس من لقطة شاشة لمتصفح المستخدم.
+
+
+## 2026-11-28 — إصلاح عرض مباريات LFP فقط
+
+- **طلب المستخدم:** بطاقة الدوري تعرض الأخبار الرياضية ولا تعرض مباريات الرابطة المحترفة من LFP؛ بقية البطاقات تعمل جيداً ويجب أن تبقى دون تغيير.
+- **النطاق:** المستودع `Nadirinfograph23/DZ-GPT`، فرع مستقل عن فرع النشر: `fix/lfp-fixtures-only-2026-11-28`. التغيير محصور في تطبيع بيانات مباريات LFP واختباراته؛ لا تعديل لتصميم البطاقة أو أي بطاقة أخرى.
+- **تشخيص الواجهة:** `loadDashboard()` يجلب الأخبار الرياضية وبيانات LFP بالتوازي. الأخبار تُعرض من `data.sports` حتى عندما تكون `data.lfp.matches` فارغة؛ وقائمة المباريات تعتمد حصراً على `data.lfp.matches`. لذا ظهور الأخبار لا يثبت وصول مباريات LFP.
+- **سبب محتمل قوي في المحوّل:** النسخة السابقة من `normalizeLfpDashboardPayload()` كانت تقبل فقط `payload.matches` وتقرأ الفريقين من `match.home` و`match.away` فقط. أي payload من نوع `fixtures` أو `data.matches` أو `homeTeam/awayTeam` أو `teams.home.name/teams.away.name` كان يُسقط المباريات بصمت مع بقاء المقالات. لم يتسنّ بعد فحص JSON الحي لإثبات شكل الاستجابة الفعلي.
+- **التعديل:** `src/lib/lfp-dashboard.js` يدعم الآن هذه الأشكال البديلة، وحقول النتائج والحالة والتاريخ والرابط والجولة، مع استمرار رفض السجلات التي لا تحتوي الفريقين. `tests/lfp-dashboard.test.js` يختبر fixtures وAPI-Football nested وpayload المتداخل.
+- **Commits:**
+  - `7a10222b66dca19eeb48b12151aed0b156f6a7f4` — توسيع المحوّل.
+  - `6fac88deb517a0c6df8c1b4135e183b57f0675e0` — اختبارات الأشكال البديلة.\n  - `4876ba4f947724b97e01ad247ead6b6252f78d9f` — تصحيح عدد assertions في سجل الاختبار.
+- **طلب الدمج للمراجعة:** [PR #65](https://github.com/Nadirinfograph23/DZ-GPT/pull/65) مفتوح باتجاه فرع التطوير؛ لا يوجد دمج أو نشر.\n- **التحقق:** لم يظهر GitHub Actions run للـSHA الأخير بعد، وحالة Vercel وحدها فشلت برسالة عامة لا تتعلق باختبار LFP. لم يُختبر endpoint الحي `/api/dz-agent/lfp?refresh=1` في هذه الجلسة. لا تعتبر الإصلاح مؤكداً قبل نجاح Workflow ومراجعة payload الحي.
+- **أول خطوة تالية:** افحص GitHub Actions لفرع الإصلاح؛ بعد نجاح البناء اختبر JSON الفعلي لـ`/api/dz-agent/lfp?refresh=1`. إذا كان `matches/fixtures` فارغاً من المصدر نفسه، أصلح scraper/Worker بعد تحديد موضعه، ولا تستبدل مباريات LFP بأخبار أو بيانات دوري آخر. لا تدمج أو تنشر دون موافقة صريحة.
+
+
+## 2026-11-28 — تدقيق أعمق لبطاقة LFP بعد فشل CI (لا دمج ولا نشر)
+
+- **PR #65 أصبح Draft:** https://github.com/Nadirinfograph23/DZ-GPT/pull/65 — لا تدمجه ولا تنشره حتى يكتمل إصلاح مصدر البيانات واختبار endpoint الحي.
+- **نتيجة CI:** GitHub Actions run [46178341347](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/46178341347) فشل في اختبار LFP عند tests/lfp-dashboard.test.js:20 بسبب مقارنة '2' مع 2. scoreValue() يعيد القيم النصية عمداً؛ تم تصحيح assertion إلى '2' في commit e039a26f93ddb395a0520670fcc14774bf2d31e5. أضيف فرع LFP إلى push trigger في workflow التحقق عبر commit 688b0a84217a84d6365c14e864f9aa92a8a60ac1. لم يتوفر بعد run جديد يؤكد نجاح البناء.
+- **تشخيص مصدر البيانات من Worker الإنتاج:** فُحصت نسخة Worker dzagent عبر Cloudflare API (قراءة فقط). كودها يحتوي parseLFPMatches() الذي لا يقرأ إلا عناصر HTML ذات الخاصية gallery-data، ثم يستخرج الفريقين من data.clubHome.name وdata.clubAway.name. بعدها sanitizeAlgerianLeague() يحذف أي سجل لا يحتوي home وaway. هذا مسار مستقل عن تطبيع الواجهة، وقد يفسر عودة المقالات مع matches: [] إذا تغيّر HTML الرسمي أو مفاتيح JSON المضمنة.
+- **مصدر تدفق البيانات الحالي في Worker:** fetchLFPData() يجلب https://lfp.dz/ar/calendar و/ar/articles؛ يستخدم صفحة المقالات للأخبار فقط. عند صفر مباريات يحاول fetchAlgerianLeagueJdwel()، والذي يعتمد على مباريات اليوم أولاً. كما يوجد fallback لصفحة رزنامة JDWEL ثابتة باسم موسم 2025-2026، وهذا قديم بالنسبة إلى موسم 2026-2027 الحالي ويجب عدم الاعتماد عليه كحل للموسم الجاري.
+- **فجوة المصدر:** workers/entry.js يمرر الطلبات غير المعالجة مباشرة إلى getApp() الذي يستورد ../server.js. لكن server.js فارغ (0 bytes) في الفروع/commits التي فُحصت (0ef3b9f, 5e646ee، وفرع الإصلاح). لذلك كود Express LFP الموجود في Worker المنشور غير متطابق مع مصدر قابل للتدقيق داخل Git الحالي. لا تعدّل Worker مباشرة ولا تنشر تغييراً فوق هذه الفجوة.
+- **اختبار endpoint:** محاولة قراءة https://dzagent.app/api/dz-agent/lfp?refresh=1 من بيئة أدوات المحادثة لم تنجح؛ web fetch غير متاح، وبيئة Cloudflare execute منعت الاتصال بـdzagent.app برسالة Forbidden. لا يوجد JSON حي مؤكد في هذه المرحلة.
+- **حدود التغيير:** لا تعديل على أي بطاقة أخرى. لم يتم الدمج، ولم يتم أي نشر إنتاجي. التغييرات على فرع الإصلاح تظل محصورة في src/lib/lfp-dashboard.js واختباراته وملف التحقق والتوثيق.
+- **الخطوة التالية الإلزامية:** استعادة/تحديد المصدر الحقيقي لـExpress app وملف LFP في Git (أو بناء endpoint Worker-native مستقل ومختبر)، ثم اختبار HTML/JSON حقيقي من المصدر الرسمي، وتحديث parser واختبارات fixtures الفعلية، وتشغيل npm run build وCI. لا تكتفِ بتوسيع UI normalizer ولا تعرض fixtures من مصدر آخر على أنها LFP رسمية.

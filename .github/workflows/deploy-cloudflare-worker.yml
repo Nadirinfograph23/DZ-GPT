@@ -171,7 +171,7 @@ jobs:
             const payload = await response.json();
             const count = check.count(payload);
             console.log(JSON.stringify({ card: check.key, count, status: payload.status || 'ok', source: payload.source || payload.provider || 'غير محدد' }));
-            if (!count) { console.warn('WARNING: ' + check.key + ' returned zero records'); failed = true; }
+            if (!count) { if (check.key === 'الدوريات العالمية') throw new Error('الدوريات العالمية ما زالت فارغة بعد تجربة جميع المصادر'); console.warn('WARNING: ' + check.key + ' returned zero records'); failed = true; }
           }
           const dollarResponse = await fetch('https://dzagent.app/api/dz-dollar?refresh=1', { signal: AbortSignal.timeout(45000) });
           if (!dollarResponse.ok) throw new Error('أسعار الدولار HTTP ' + dollarResponse.status);

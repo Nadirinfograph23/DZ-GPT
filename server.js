@@ -9713,6 +9713,10 @@ const RSS_FEEDS = {
     { name: 'الجزائر360',    url: 'https://www.algerie360.com/feed/' },
     // ── Google News الجزائر — عربي (بعد المصادر المحلية) ──
     { name: 'Google أخبار الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1&hl=ar&gl=DZ&ceid=DZ:ar' },
+  { name: 'الإخبارية', url: 'https://www.alikhbariya.net/feeds/all.xml' },
+  { name: 'الإخبارية — عاجل', url: 'https://www.alikhbariya.net/feeds/breaking.xml' },
+  { name: 'العربية — العالم', url: 'https://www.alarabiya.net/feed/rss2/ar/arab-and-world.xml' },
+  { name: 'صحيفة عاجل', url: 'https://ajel.sa/rss.xml' },
     { name: 'Google عاجل الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%B9%D8%A7%D8%AC%D9%84&hl=ar&gl=DZ&ceid=DZ:ar' },
     { name: 'Google سياسة الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%B3%D9%8A%D8%A7%D8%B3%D8%A9&hl=ar&gl=DZ&ceid=DZ:ar' },
     { name: 'Google اقتصاد الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF&hl=ar&gl=DZ&ceid=DZ:ar' },
@@ -11165,6 +11169,9 @@ const SPORTS_FEEDS_DASHBOARD = [
 const TECH_FEEDS_DASHBOARD = [
   // مصادر تقنية عربية فقط لتجنب ظهور العناوين الإنجليزية.
   { name: 'تك عربي', url: 'https://techarabi.com/feed/' },
+  { name: 'الإخبارية — ذكاء اصطناعي', url: 'https://www.alikhbariya.net/feeds/topics/ai.xml' },
+  { name: 'عالم التقنية', url: 'https://www.alikhbariya.net/feeds/sources/4e240c64-9b3f-4b11-a725-4a1114b9fd2b.xml' },
+  { name: 'البوابة العربية للأخبار التقنية', url: 'https://www.alikhbariya.net/feeds/sources/fb98f343-1c7e-4082-aa66-df9ff9f99242.xml' },
   { name: 'الإخبارية — تقنية', url: 'https://www.alikhbariya.net/feeds/topics/technology.xml' },
   { name: 'العربية — تقنية', url: 'https://www.alarabiya.net/feed/rss2/ar/technology.xml' },
   { name: 'البوابة العربية للأخبار التقنية', url: 'https://aitnews.com/feed/' },
@@ -12774,18 +12781,7 @@ async function fetchAlgerianStandings(forceRefresh = false) {
     }
   }
 
-  // Backup 1: Kooora Arabic standings page through Jina Reader.
-  try {
-    const data = await fetchAlgerianStandingsKoooraReader()
-    if (data?.standings?.length) {
-      STANDINGS_CACHE.data = data
-      STANDINGS_CACHE.ts = Date.now()
-      console.log(`[Standings] ✓ ${data.standings.length} rows from Kooora Reader`)
-      return data
-    }
-  } catch (err) { console.warn('[Standings:KoooraReader] fallback failed:', err.message) }
-
-  // Backup 2: 365Scores Arabic standings page via Jina Reader.
+  // Backup 1: 365Scores Arabic standings page via Jina Reader.
   try {
     const data = await fetchAlgerianStandings365Scores()
     if (data?.standings?.length) {
@@ -12795,6 +12791,17 @@ async function fetchAlgerianStandings(forceRefresh = false) {
       return data
     }
   } catch (err) { console.warn('[Standings:365Scores] fallback failed:', err.message) }
+
+  // Backup 2: Kooora Arabic standings page through Jina Reader.
+  try {
+    const data = await fetchAlgerianStandingsKoooraReader()
+    if (data?.standings?.length) {
+      STANDINGS_CACHE.data = data
+      STANDINGS_CACHE.ts = Date.now()
+      console.log(`[Standings] ✓ ${data.standings.length} rows from Kooora Reader`)
+      return data
+    }
+  } catch (err) { console.warn('[Standings:KoooraReader] fallback failed:', err.message) }
 
   // Backup 2: API-Football, resolving the active Algerian Ligue 1 season
   // and standings coverage instead of assuming a fixed league ID.

@@ -11,3 +11,15 @@ export function parse365ScoresStandings(markdown: string): Array<{
   losses: number
   points: number
 }>
+export function parseEspnScoreboard(payload: unknown, leagueName: string, dateStr: string): Array<{
+  id: string
+  homeTeam: string
+  awayTeam: string
+  homeScore: number | null
+  awayScore: number | null
+  statusType: 'inprogress' | 'finished' | 'notstarted'
+  startTime: string
+  matchDate: string
+  link: string
+  leagueName: string
+}>

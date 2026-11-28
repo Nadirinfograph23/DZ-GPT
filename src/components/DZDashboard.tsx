@@ -270,17 +270,6 @@ async function fetchLfpFree(force = false): Promise<{ matches: MatchItem[]; arti
   }
 }
 
-async function fetchStandingsFree(): Promise<{ standings: { rank: string; team: string; played: string; wins: string; draws: string; losses: string; points: string }[]; source: string; fetchedAt: string }> {
-  // Standings data is very hard to get from free APIs
-  // Return empty so the component shows its "retry" state
-  return { standings: [], source: 'unavailable', fetchedAt: new Date().toISOString() }
-}
-
-async function fetchGlobalLeaguesFree(): Promise<{ leagues: { name: string; matches: { homeTeam: string; awayTeam: string; homeScore: number | null; awayScore: number | null; statusType: string; startTime: string; link: string }[] }[]; date: string; source: string } | null> {
-  // Global leagues data needs specialized API
-  return null
-}
-
 // ═══════════════════════════════════════════════════════════════════════
 // Free Weather API (Open-Meteo — no key, CORS-enabled)
 // ═══════════════════════════════════════════════════════════════════════

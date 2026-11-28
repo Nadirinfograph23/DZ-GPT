@@ -23,7 +23,9 @@ assert.match(server, /coverage\?\.standings === true/)
 // Global leagues can look ahead when today's fixtures are empty.
 assert.match(server, /scheduleDate/)
 assert.match(server, /fetchGlobalLeaguesESPN/)
-assert.match(server, /site\\.api\\.espn\\.com/)
+const globalRoute = server.indexOf("app.get('/api/dz-agent/global-leagues'")
+assert.ok(server.indexOf('fetchGlobalLeaguesESPN(dateStr)', globalRoute) < server.indexOf('fetchGlobalLeaguesJdwel(dateStr)', globalRoute))
+assert.match(server, /site\.api\.espn\.com/)
 assert.match(server, /no fixtures today/)
 assert.match(dashboard, /المباريات القادمة بتاريخ/)
 
@@ -49,4 +51,4 @@ assert.match(checker, /unregister\(\)/)
 assert.match(checker, /window\.location\.replace/)
 assert.match(checker, /aHasFullSha/)
 
-console.log('Dashboard data and release-flow regression tests passed (18 assertions)')
+console.log('Dashboard data and release-flow regression tests passed (19 assertions)')

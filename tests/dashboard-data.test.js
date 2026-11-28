@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { parse365ScoresStandings, arabizeFootballName, arabizeLeagueName, arabizeSourceName, hasArabicText } from '../lib/dz-dashboard-data.js'
+import { parse365ScoresStandings, parseEspnScoreboard, arabizeFootballName, arabizeLeagueName, arabizeSourceName, hasArabicText } from '../lib/dz-dashboard-data.js'
 
 const markdown = `
 |  |  |  | P | F:A | +/- | PTS | W | D | L | Form |
@@ -19,4 +19,39 @@ assert.equal(arabizeLeagueName('Premier League'), 'الدوري الإنجليز
 assert.equal(arabizeSourceName('Google News'), 'أخبار غوغل')
 assert.equal(hasArabicText(standings[0].team), true)
 assert.deepEqual(parse365ScoresStandings('No table available'), [])
-console.log('Dashboard data parser and Arabic localization tests passed (10 assertions)')
+console.log('Dashboard data parser and Arabic localization tests passed (21 assertions)')
+
+const espn = parseEspnScoreboard({
+  events: [
+    {
+      id: '100',
+      date: '2026-11-28T15:00:00Z',
+      status: { type: { state: 'pre', completed: false } },
+      competitions: [{ competitors: [
+        { homeAway: 'home', team: { displayName: 'Arsenal' }, score: '0' },
+        { homeAway: 'away', team: { displayName: 'Chelsea' }, score: '0' },
+      ] }],
+    },
+    {
+      id: '101',
+      date: '2026-11-28T17:00:00Z',
+      status: { type: { state: 'post', completed: true } },
+      competitions: [{ competitors: [
+        { homeAway: 'home', team: { displayName: 'Real Madrid' }, score: '2' },
+        { homeAway: 'away', team: { displayName: 'Barcelona' }, score: '1' },
+      ] }],
+    },
+  ],
+}, 'Premier League', '2026-11-28')
+assert.equal(espn.length, 2)
+assert.equal(espn[0].homeTeam, 'أرسنال')
+assert.equal(espn[0].awayTeam, 'تشيلسي')
+assert.equal(espn[0].statusType, 'notstarted')
+assert.equal(espn[0].homeScore, null)
+assert.equal(espn[1].homeTeam, 'ريال مدريد')
+assert.equal(espn[1].statusType, 'finished')
+assert.equal(espn[1].homeScore, 2)
+assert.equal(espn[1].awayScore, 1)
+assert.equal(espn[0].leagueName, 'الدوري الإنجليزي الممتاز')
+assert.ok(espn[0].startTime)
+assert.deepEqual(parseEspnScoreboard({ events: [] }, 'الدوري الإنجليزي', '2026-11-28'), [])

@@ -41,7 +41,7 @@
 // ╚══════════════════════════════════════════════════════════════════════════╝
 
 import { createImagePromptTranslator, sourceLanguageForImage } from './lib/image-prompt-translator.js'
-import { parse365ScoresStandings, arabizeFootballName, arabizeLeagueName, hasArabicText } from './lib/dz-dashboard-data.js'
+import { parse365ScoresStandings, parseEspnScoreboard, arabizeFootballName, arabizeLeagueName, hasArabicText } from './lib/dz-dashboard-data.js'
 import express from 'express'
 import { fileURLToPath } from 'url'
 import path from 'path'
@@ -13431,6 +13431,40 @@ async function fetchGlobalLeaguesJdwel(dateStr) {
   }
 }
 
+const ESPN_GLOBAL_LEAGUES = [
+  { slug: 'eng.1', name: 'الدوري الإنجليزي الممتاز' },
+  { slug: 'esp.1', name: 'الدوري الإسباني' },
+  { slug: 'ita.1', name: 'الدوري الإيطالي' },
+  { slug: 'ger.1', name: 'الدوري الألماني' },
+  { slug: 'fra.1', name: 'الدوري الفرنسي' },
+  { slug: 'uefa.champions', name: 'دوري أبطال أوروبا' },
+]
+
+async function fetchGlobalLeaguesESPN(dateStr) {
+  const date = String(dateStr || '').replace(/-/g, '')
+  if (!/^\d{8}$/.test(date)) return null
+  const settled = await Promise.allSettled(ESPN_GLOBAL_LEAGUES.map(async league => {
+    const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.slug}/scoreboard?dates=${date}&limit=100`
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json', 'User-Agent': 'DZ-Agent/1.0' },
+      signal: AbortSignal.timeout(9000),
+    })
+    if (!response.ok) throw new Error(`ESPN ${league.slug}: HTTP ${response.status}`)
+    const payload = await response.json()
+    return { league, matches: parseEspnScoreboard(payload, league.name, dateStr) }
+  }))
+  const leagues = settled.flatMap(result => result.status === 'fulfilled' && result.value.matches.length
+    ? [{ name: result.value.league.name, matches: result.value.matches.slice(0, 8) }]
+    : [])
+  const totalMatches = leagues.reduce((sum, league) => sum + league.matches.length, 0)
+  if (!totalMatches) {
+    diagLog('empty', { module: 'global-leagues.espn', date: dateStr, failures: settled.filter(x => x.status === 'rejected').length })
+    return null
+  }
+  diagLog('espn_ok', { module: 'global-leagues', date: dateStr, leagues: leagues.length, matches: totalMatches })
+  return { leagues, source: 'ESPN', fetchedAt: new Date().toISOString(), sourceUrl: 'https://site.api.espn.com/' }
+}
+
 async function fetchGlobalLeaguesAPIFootball(dateStr) {
   const key = process.env.RAPIDAPI_KEY || process.env.API_FOOTBALL_KEY
   if (!key) return null
@@ -13517,10 +13551,36 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
   }
 
   try {
-    // PRIMARY: jdwel.com for today. If today's slate is empty, look ahead
-    // up to seven days so the card can show the next scheduled fixtures.
+    // PRIMARY: ESPN's public soccer scoreboard JSON. It responds quickly
+    // and covers the major competitions without requiring a private API key.
     let scheduleDate = dateStr
-    let result = await fetchGlobalLeaguesJdwel(dateStr)
+    let result = await fetchGlobalLeaguesESPN(dateStr)
+    if (result?.leagues?.length) {
+      diagLog('primary', { module: 'global-leagues', source: 'espn', date: dateStr })
+    }
+
+    // If today's ESPN slate is empty, check the next three days before
+    // falling back to the HTML-based sources.
+    if (!result?.leagues?.length) {
+      const upcomingDates = Array.from({ length: 3 }, (_, index) => {
+        const next = new Date(`${dateStr}T12:00:00Z`)
+        next.setUTCDate(next.getUTCDate() + index + 1)
+        return next.toISOString().slice(0, 10)
+      })
+      for (const upcomingDate of upcomingDates) {
+        const espnUpcoming = await fetchGlobalLeaguesESPN(upcomingDate)
+        if (espnUpcoming?.leagues?.length) {
+          result = espnUpcoming
+          scheduleDate = upcomingDate
+          diagLog('fallback', { module: 'global-leagues', to: 'espn-upcoming', date: upcomingDate })
+          break
+        }
+      }
+    }
+
+    // SECONDARY: jdwel.com. If today's slate is empty, look ahead
+    // up to three days so the card can show the next scheduled fixtures.
+    if (!result?.leagues?.length) result = await fetchGlobalLeaguesJdwel(dateStr)
     if (!result?.leagues?.length) {
       const candidates = Array.from({ length: 3 }, (_, index) => {
         const candidateDate = new Date(`${dateStr}T12:00:00Z`)
@@ -13617,7 +13677,7 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
       date: dateStr,
       scheduleDate,
       fetchedAt: new Date().toISOString(),
-      source: result.source === 'jdwel.com' ? 'جدول' : result.source === 'sofascore' ? 'سوفاسكور' : result.source === 'api-football' ? 'مصدر رياضي' : result.source,
+      source: result.source === 'jdwel.com' ? 'جدول' : result.source === 'sofascore' ? 'سوفاسكور' : result.source === 'api-football' ? 'مصدر رياضي' : result.source === 'ESPN' ? 'إي إس بي إن' : result.source,
       status: 'ok',
       message: null,
     }

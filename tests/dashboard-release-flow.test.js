@@ -23,7 +23,7 @@ assert.match(server, /coverage\?\.standings === true/)
 // Global leagues can look ahead when today's fixtures are empty.
 assert.match(server, /scheduleDate/)
 assert.match(server, /no fixtures today/)
-assert.match(dashboard, /مباريات قادمة بتاريخ/)
+assert.match(dashboard, /المباريات القادمة بتاريخ/)
 
 // Currency no longer makes an unused EUR request before the DZD-base feed.
 assert.match(dashboard, /currencies\/dzd\.json/)

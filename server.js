@@ -16475,9 +16475,9 @@ async function fetchDollarRates(forceRefresh = false) {
   const spread = 1.22 // ~22% spread (representative 2025 estimate)
   const toParallel = (official) => official > 0 ? Math.round(1 / official * spread * 10) / 10 : null
 
-  let usd = toParallel(officialUsd) || 248
-  let eur = toParallel(officialEur) || 268
-  let gbp = toParallel(officialGbp) || 312
+  let usd = toParallel(officialUsd)
+  let eur = toParallel(officialEur)
+  let gbp = toParallel(officialGbp)
 
   // Try to get a live estimate from an API that exposes DZD parallel rates
   try {
@@ -16495,7 +16495,11 @@ async function fetchDollarRates(forceRefresh = false) {
     }
   } catch { /* use calculated estimates */ }
 
-  const trend = usd > 245 ? '📈 الدولار في ارتفاع مقارنة بالمستوى العادي' : '📉 الدولار مستقر أو في انخفاض'
+  if (![usd, eur, gbp].some(value => Number.isFinite(value) && value > 0)) {
+    return { usd: null, eur: null, gbp: null, trend: '⚪ أسعار غير متاحة', source: 'unavailable', status: 'unavailable', updatedAt: new Date().toISOString(), disclaimer: 'لم تتوفر بيانات موثوقة كافية؛ لا يتم عرض أسعار ثابتة أو مخمّنة.' }
+  }
+
+  const trend = '📊 تقدير حسابي من السعر المرجعي الرسمي؛ ليس عرض شراء أو بيع من السوق الموازية'
 
   _dollarCache = {
     usd, eur, gbp, trend,
@@ -16514,9 +16518,10 @@ app.get('/api/dz-dollar', async (req, res) => {
   } catch (err) {
     console.error('[dz-dollar] error:', err)
     res.json({
-      usd: 248, eur: 268, gbp: 312,
-      trend: '📊 بيانات تقديرية',
-      source: 'تقدير ثابت',
+      usd: null, eur: null, gbp: null,
+      trend: '⚪ أسعار غير متاحة',
+      source: 'unavailable',
+      status: 'unavailable',
       updatedAt: new Date().toISOString(),
       disclaimer: 'الأسعار تقديرية.',
     })

@@ -41,6 +41,7 @@
 // ╚══════════════════════════════════════════════════════════════════════════╝
 
 import { createImagePromptTranslator, sourceLanguageForImage } from './lib/image-prompt-translator.js'
+import { parse365ScoresStandings } from './lib/dz-dashboard-data.js'
 import express from 'express'
 import { fileURLToPath } from 'url'
 import path from 'path'
@@ -11228,6 +11229,53 @@ function computeTrendingScore(item, allItems) {
   return Math.min(score, 100)
 }
 
+// Dedicated server-side technology feed endpoint. This keeps RSS requests
+// away from browser CORS proxies and reuses the dashboard's vetted Arabic feeds.
+const TECH_NEWS_CACHE = { data: null, ts: 0 }
+const TECH_NEWS_TTL = 5 * 60 * 1000
+app.get('/api/dz-agent/tech-news', async (req, res) => {
+  const force = req.query.refresh === '1' || req.query.bypassCache === '1'
+  if (!force && TECH_NEWS_CACHE.data?.items?.length && Date.now() - TECH_NEWS_CACHE.ts < TECH_NEWS_TTL) {
+    return res.json(TECH_NEWS_CACHE.data)
+  }
+  try {
+    const feeds = await fetchMultipleFeeds(TECH_FEEDS_DASHBOARD)
+    const raw = feeds.flatMap(feed => (feed?.items || []).map(item => ({ ...item, feedName: feed.name })))
+    const seen = new Set()
+    const items = raw
+      .filter(item => {
+        const title = String(item.title || '').trim()
+        const key = title.toLowerCase().replace(/\s+/g, ' ')
+        if (!title || seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      .map(item => ({
+        ...item,
+        category: classifyTechArticle(item.title, item.description),
+        trending_score: computeTrendingScore(item, raw),
+      }))
+      .sort((a, b) => b.trending_score - a.trending_score)
+      .slice(0, 20)
+    if (items.length) {
+      const data = { items, count: items.length, source: 'Arabic technology RSS', fetchedAt: new Date().toISOString(), status: 'ok' }
+      TECH_NEWS_CACHE.data = data
+      TECH_NEWS_CACHE.ts = Date.now()
+      return res.json(data)
+    }
+    if (TECH_NEWS_CACHE.data?.items?.length) {
+      return res.json({ ...TECH_NEWS_CACHE.data, status: 'stale', stale: true })
+    }
+    return res.json({ items: [], count: 0, source: 'unavailable', fetchedAt: new Date().toISOString(), status: 'unavailable' })
+  } catch (err) {
+    console.error('[TechNews] endpoint failed:', err.message)
+    if (TECH_NEWS_CACHE.data?.items?.length) {
+      return res.json({ ...TECH_NEWS_CACHE.data, status: 'stale', stale: true })
+    }
+    return res.status(200).json({ items: [], count: 0, source: 'unavailable', status: 'unavailable', error: 'تعذّر جلب أخبار التقنية حالياً' })
+  }
+})
+
 // ╔══════════════════════════════════════════════════════════════════╗
 // ║  GN-RSS MODULE — Google News RSS Intelligence Layer             ║
 // ║  ADD-ON ONLY — Does NOT modify any existing system             ║
@@ -12519,6 +12567,86 @@ function dedupStandings(rows) {
   return cleaned.map((r, i) => normalizeTeamRow(r, i))
 }
 
+async function fetchAlgerianStandings365Scores() {
+  const urls = [
+    'https://r.jina.ai/https://www.365scores.com/ar/football/league/algerian-ligue-1-560/standings',
+    'https://r.jina.ai/https://www.365scores.com/football/league/ligue-1-560/standings',
+  ]
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, {
+        headers: { 'User-Agent': 'DZ-Agent/1.0', 'Accept': 'text/plain,text/markdown,*/*' },
+        signal: AbortSignal.timeout(15000),
+      })
+      if (!response.ok) continue
+      const markdown = await response.text()
+      const standings = parse365ScoresStandings(markdown)
+      // A valid Algerian Ligue 1 table normally contains 16 clubs. Reject
+      // partial/search-result fragments instead of presenting them as a table.
+      if (standings.length >= 10 && standings.length <= 20) {
+        return {
+          standings,
+          source: '365Scores',
+          sourceUrl: 'https://www.365scores.com/ar/football/league/algerian-ligue-1-560/standings',
+          season: markdown.match(/20\d{2}\s*\/\s*20\d{2}/)?.[0] || null,
+          fetchedAt: new Date().toISOString(),
+        }
+      }
+    } catch (err) {
+      console.warn('[Standings:365Scores] error:', err.message)
+    }
+  }
+  return null
+}
+
+async function fetchAlgerianStandingsAPIFootball() {
+  const key = process.env.RAPIDAPI_KEY || process.env.API_FOOTBALL_KEY
+  if (!key) return null
+  const headers = { 'X-RapidAPI-Key': key, 'X-RapidAPI-Host': 'api-football-v1.p.rapidapi.com' }
+  const season = new Date().getFullYear()
+  try {
+    const leagueResponse = await fetch(
+      `https://api-football-v1.p.rapidapi.com/v3/leagues?country=Algeria&season=${season}`,
+      { headers, signal: AbortSignal.timeout(10000) }
+    )
+    if (!leagueResponse.ok) return null
+    const leaguePayload = await leagueResponse.json()
+    const candidate = (leaguePayload.response || []).find(item =>
+      item?.country?.name?.toLowerCase() === 'algeria' &&
+      /ligue\s*1/i.test(item?.league?.name || '') &&
+      item?.seasons?.some(s => s.year === season && s.coverage?.standings === true)
+    )
+    if (!candidate?.league?.id) return null
+    const response = await fetch(
+      `https://api-football-v1.p.rapidapi.com/v3/standings?league=${candidate.league.id}&season=${season}`,
+      { headers, signal: AbortSignal.timeout(10000) }
+    )
+    if (!response.ok) return null
+    const payload = await response.json()
+    const rawRows = payload?.response?.[0]?.league?.standings?.[0]
+    if (!Array.isArray(rawRows) || rawRows.length < 10) return null
+    const standings = dedupStandings(rawRows.map(row => ({
+      rank: row.rank,
+      team: row.team?.name,
+      played: row.all?.played,
+      wins: row.all?.win,
+      draws: row.all?.draw,
+      losses: row.all?.lose,
+      points: row.points,
+    })))
+    return standings.length >= 10 ? {
+      standings,
+      source: 'API-Football',
+      sourceUrl: 'https://www.api-football.com/',
+      season,
+      fetchedAt: new Date().toISOString(),
+    } : null
+  } catch (err) {
+    console.warn('[Standings:API-Football] error:', err.message)
+    return null
+  }
+}
+
 async function fetchAlgerianStandings() {
   if (STANDINGS_CACHE.data && Date.now() - STANDINGS_CACHE.ts < STANDINGS_TTL) {
     return STANDINGS_CACHE.data
@@ -12589,6 +12717,29 @@ async function fetchAlgerianStandings() {
       console.warn('[Standings] Error fetching from', url, ':', err.message)
     }
   }
+
+  // Backup 1: 365Scores Arabic standings page via Jina Reader.
+  try {
+    const data = await fetchAlgerianStandings365Scores()
+    if (data?.standings?.length) {
+      STANDINGS_CACHE.data = data
+      STANDINGS_CACHE.ts = Date.now()
+      console.log(`[Standings] ✓ ${data.standings.length} rows from 365Scores`)
+      return data
+    }
+  } catch (err) { console.warn('[Standings:365Scores] fallback failed:', err.message) }
+
+  // Backup 2: API-Football, resolving the active Algerian Ligue 1 season
+  // and standings coverage instead of assuming a fixed league ID.
+  try {
+    const data = await fetchAlgerianStandingsAPIFootball()
+    if (data?.standings?.length) {
+      STANDINGS_CACHE.data = data
+      STANDINGS_CACHE.ts = Date.now()
+      console.log(`[Standings] ✓ ${data.standings.length} rows from API-Football`)
+      return data
+    }
+  } catch (err) { console.warn('[Standings:API-Football] fallback failed:', err.message) }
 
   // Fallback: use LFP match data to infer a basic standings
   try {
@@ -13295,7 +13446,8 @@ async function fetchGlobalLeaguesSofaScore(dateStr) {
 }
 
 app.get('/api/dz-agent/global-leagues', async (req, res) => {
-  const dateStr = req.query.date || new Date().toISOString().split('T')[0]
+  const requestedDate = typeof req.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date) ? req.query.date : new Date().toISOString().split('T')[0]
+  const dateStr = requestedDate
   const bypassCache = req.query.bypassCache === '1' || req.query.refresh === '1'
 
   // Serve fresh cache if still warm (unless caller forces a refresh)
@@ -13315,8 +13467,24 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
   }
 
   try {
-    // PRIMARY: jdwel.com (Arabic match aggregator, scraped via curl)
+    // PRIMARY: jdwel.com for today. If today's slate is empty, look ahead
+    // up to seven days so the card can show the next scheduled fixtures.
+    let scheduleDate = dateStr
     let result = await fetchGlobalLeaguesJdwel(dateStr)
+    if (!result?.leagues?.length) {
+      for (let offset = 1; offset <= 7; offset++) {
+        const candidateDate = new Date(`${dateStr}T12:00:00Z`)
+        candidateDate.setUTCDate(candidateDate.getUTCDate() + offset)
+        const nextDate = candidateDate.toISOString().slice(0, 10)
+        const nextResult = await fetchGlobalLeaguesJdwel(nextDate)
+        if (nextResult?.leagues?.length) {
+          result = nextResult
+          scheduleDate = nextDate
+          diagLog('fallback', { module: 'global-leagues', from: dateStr, to: nextDate, reason: 'no fixtures today' })
+          break
+        }
+      }
+    }
 
     // BACKUP 1: API-Football for Top-5 (only if RAPIDAPI key set)
     if (!result?.leagues?.length) {
@@ -13356,9 +13524,14 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
       })
     }
 
+    const leaguesWithDates = result.leagues.map(league => ({
+      ...league,
+      matches: (league.matches || []).map(match => ({ ...match, matchDate: scheduleDate })),
+    }))
     const payload = {
-      leagues: result.leagues,
+      leagues: leaguesWithDates,
       date: dateStr,
+      scheduleDate,
       fetchedAt: new Date().toISOString(),
       source: result.source,
       status: 'ok',
@@ -16278,14 +16451,14 @@ let _dollarCache = null
 let _dollarCacheTs = 0
 const DOLLAR_CACHE_TTL = 30 * 60 * 1000 // 30 min
 
-async function fetchDollarRates() {
+async function fetchDollarRates(forceRefresh = false) {
   const now = Date.now()
-  if (_dollarCache && now - _dollarCacheTs < DOLLAR_CACHE_TTL) return _dollarCache
+  if (!forceRefresh && _dollarCache && now - _dollarCacheTs < DOLLAR_CACHE_TTL) return _dollarCache
 
   // Try to get official DZD rates then apply parallel market spread
   let officialUsd = 0, officialEur = 0, officialGbp = 0
   try {
-    const officialData = await fetchCurrencyData()
+    const officialData = await fetchCurrencyData(forceRefresh)
     if (officialData?.rates) {
       officialUsd = officialData.rates['USD'] || 0
       officialEur = officialData.rates['EUR'] || 0
@@ -16330,9 +16503,9 @@ async function fetchDollarRates() {
   return _dollarCache
 }
 
-app.get('/api/dz-dollar', async (_req, res) => {
+app.get('/api/dz-dollar', async (req, res) => {
   try {
-    const data = await fetchDollarRates()
+    const data = await fetchDollarRates(req.query.refresh === '1')
     res.json(data)
   } catch (err) {
     console.error('[dz-dollar] error:', err)

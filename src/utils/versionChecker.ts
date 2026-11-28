@@ -61,8 +61,13 @@ async function fetchVersion(): Promise<{ deployTs: string; label: string; commit
     const aTime = Date.parse(a.deployTs)
     const bTime = Date.parse(b.deployTs)
     if (Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) return bTime - aTime
-    // If timestamps are not parseable or equal, prefer the canonical API.
-    return a.endpoint === '/api/version' ? -1 : 1
+    // Prefer the full 40-character SHA from /version.json when deploy
+    // timestamps tie. /api/version may expose only a shortened SHA, which
+    // cannot detect a stale client bundle on a first visit with empty storage.
+    const aHasFullSha = /^[a-f0-9]{40}$/i.test(a.commit)
+    const bHasFullSha = /^[a-f0-9]{40}$/i.test(b.commit)
+    if (aHasFullSha !== bHasFullSha) return aHasFullSha ? -1 : 1
+    return a.endpoint === '/version.json' ? -1 : 1
   })
   return { deployTs: valid[0].deployTs, label: valid[0].label, commit: valid[0].commit }
 }

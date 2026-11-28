@@ -161,20 +161,8 @@ async function fetchLfpFree(force = false): Promise<{ matches: MatchItem[]; arti
     return normalizeLfpDashboardPayload(await response.json())
   } catch (error) {
     console.error('[DZDashboard] LFP endpoint failed:', error)
-    try {
-      const items = await fetchRssFeed({
-        name: 'LFP',
-        url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A+%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A+%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D8%B1%D9%81+%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA&hl=ar&gl=DZ&ceid=DZ:ar',
-      })
-      return {
-        matches: [],
-        articles: items.slice(0, 5).map(item => ({ title: item.title, link: item.link, date: item.pubDate })),
-        fetchedAt: new Date().toISOString(),
-        source: 'Google News (LFP fallback)',
-      }
-    } catch {
-      return { matches: [], articles: [], fetchedAt: new Date().toISOString(), source: 'unavailable' }
-    }
+    // Do not disguise generic sports headlines as Algerian league results.
+    return { matches: [], articles: [], fetchedAt: new Date().toISOString(), source: 'unavailable' }
   }
 }
 

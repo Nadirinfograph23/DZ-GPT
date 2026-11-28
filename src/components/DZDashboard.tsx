@@ -10,6 +10,7 @@ import {
 import '../styles/dz-dashboard.css'
 import { withRetry } from '../utils/dzMemory'
 import { isAdvertisementHeadline } from '../../lib/news-answer.js'
+import { normalizeLfpDashboardPayload } from '../lib/lfp-dashboard.js'
 
 // ═══════════════════════════════════════════════════════════════════════
 // Browser-side RSS parser for dashboard sections that still use independent sports and tech feeds.
@@ -223,25 +224,32 @@ async function fetchCurrencyFree(): Promise<CurrencyData> {
   }
 }
 
-async function fetchLfpFree(): Promise<{ matches: MatchItem[]; articles: { title: string; link: string; date?: string }[]; fetchedAt: string; source: string }> {
+async function fetchLfpFree(force = false): Promise<{ matches: MatchItem[]; articles: { title: string; link: string; date?: string }[]; fetchedAt: string; source: string }> {
   try {
-    // Try fetching LFP RSS or news
-    const items = await fetchRssFeed({
-      name: 'LFP',
-      url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A+%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A+%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D8%B1%D9%81+%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA&hl=ar&gl=DZ&ceid=DZ:ar',
+    const endpoint = force ? '/api/dz-agent/lfp?refresh=1' : '/api/dz-agent/lfp'
+    const response = await fetch(endpoint, {
+      headers: { Accept: 'application/json' },
+      cache: force ? 'no-store' : 'default',
+      signal: AbortSignal.timeout(20000),
     })
-    return {
-      matches: [],
-      articles: items.slice(0, 5).map(item => ({
-        title: item.title,
-        link: item.link,
-        date: item.pubDate,
-      })),
-      fetchedAt: new Date().toISOString(),
-      source: 'Google News (LFP)',
+    if (!response.ok) throw new Error(`LFP endpoint: ${response.status}`)
+    return normalizeLfpDashboardPayload(await response.json())
+  } catch (error) {
+    console.error('[DZDashboard] LFP endpoint failed:', error)
+    try {
+      const items = await fetchRssFeed({
+        name: 'LFP',
+        url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A+%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A+%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D8%B1%D9%81+%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA&hl=ar&gl=DZ&ceid=DZ:ar',
+      })
+      return {
+        matches: [],
+        articles: items.slice(0, 5).map(item => ({ title: item.title, link: item.link, date: item.pubDate })),
+        fetchedAt: new Date().toISOString(),
+        source: 'Google News (LFP fallback)',
+      }
+    } catch {
+      return { matches: [], articles: [], fetchedAt: new Date().toISOString(), source: 'unavailable' }
     }
-  } catch {
-    return { matches: [], articles: [], fetchedAt: new Date().toISOString(), source: 'unavailable' }
   }
 }
 
@@ -845,7 +853,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
         fetchDzAgentNews(),
         fetchAllRss(SPORTS_NEWS_FEEDS),
         fetchAllRss(TECH_NEWS_FEEDS),
-        fetchLfpFree(),
+        fetchLfpFree(Boolean(opts.force)),
       ])
 
       const news = newsItems.status === 'fulfilled' ? newsItems.value : []

@@ -23,6 +23,7 @@ let _pollTimer: ReturnType<typeof setInterval> | null = null
 let _bannerShown = false
 let _initialCheckComplete = false
 let _checkInFlight = false
+let _countdownTimer: ReturnType<typeof setInterval> | null = null
 
 // ── جلب معلومات الإصدار — يتجاوز كل الكاش بـ query param ──────────────────
 async function fetchVersion(): Promise<{ deployTs: string; label: string; commit: string } | null> {
@@ -70,7 +71,6 @@ async function fetchVersion(): Promise<{ deployTs: string; label: string; commit
 export function triggerUpdateBanner() { showUpdateBanner() }
 
 function showUpdateBanner() {
-  // لا تُعد الإظهار خلال 30 ثانية من آخر تحديث
   const ts = sessionStorage.getItem(JUST_UPDATED_KEY)
   if (ts && Date.now() - Number(ts) < SUPPRESS_MS) return
   if (_bannerShown || document.getElementById(BANNER_ID)) return
@@ -93,8 +93,9 @@ function showUpdateBanner() {
   style.textContent = `@keyframes dzSlideDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}`
   document.head.appendChild(style)
 
+  let countdown = 15
   banner.innerHTML = `
-    <span>🆕 <strong>نسخة جديدة من DZ Agent جاهزة</strong> — يمكنك التحديث الآن</span>
+    <span>🆕 <strong>نسخة جديدة من DZ Agent جاهزة</strong> — يتحدث تلقائياً خلال <b id="dz-cdwn">${countdown}</b>ث</span>
     <button id="dz-update-btn" style="
       background:#fff;color:#7b2ff7;border:none;
       padding:6px 18px;border-radius:20px;cursor:pointer;
@@ -108,12 +109,27 @@ function showUpdateBanner() {
   `
   document.body.prepend(banner)
 
+  _countdownTimer = setInterval(() => {
+    countdown--
+    const el = document.getElementById('dz-cdwn')
+    if (el) el.textContent = String(countdown)
+    if (countdown <= 0) {
+      if (_countdownTimer) clearInterval(_countdownTimer)
+      _countdownTimer = null
+      void forceUpdate()
+    }
+  }, 1000)
 
-  document.getElementById('dz-update-btn')?.addEventListener('click', () => { void forceUpdate() })
+  document.getElementById('dz-update-btn')?.addEventListener('click', () => {
+    if (_countdownTimer) clearInterval(_countdownTimer)
+    _countdownTimer = null
+    void forceUpdate()
+  })
   document.getElementById('dz-update-later')?.addEventListener('click', () => {
+    if (_countdownTimer) clearInterval(_countdownTimer)
+    _countdownTimer = null
     document.getElementById(BANNER_ID)?.remove()
     _bannerShown = false
-    // حفظ deploy الحالي حتى لا يظهر البانر مجدداً عن نفس الـ deploy
     if (_currentDeployTs) localStorage.setItem(LAST_DEPLOY_KEY, _currentDeployTs)
     if (_currentVersionKey) localStorage.setItem(DISMISSED_VERSION_KEY, _currentVersionKey)
   })

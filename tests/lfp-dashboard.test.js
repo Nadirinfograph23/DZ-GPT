@@ -24,7 +24,7 @@ const empty = normalizeLfpDashboardPayload({ matches: null, articles: null })
 assert.deepEqual(empty.matches, [])
 assert.deepEqual(empty.articles, [])
 assert.equal(empty.source, 'LFP')
-console.log('LFP dashboard payload tests passed (10 assertions)')
+console.log('LFP dashboard payload tests passed (11 assertions)')
 
 
 // The official LFP adapter may return fixtures under alternate field names.
@@ -73,4 +73,4 @@ assert.equal(nested.matches.length, 1)
 assert.equal(nested.matches[0].played, true)
 assert.equal(nested.articles[0].title, 'بيان الرابطة')
 assert.equal(nested.articles[0].date, '2026-11-28')
-console.log('LFP alternate fixture-shape tests passed (15 assertions)')
+console.log('LFP alternate fixture-shape tests passed (14 additional assertions)')

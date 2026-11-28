@@ -1450,7 +1450,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                 <button
                   className="dzd-retry-btn"
                   style={{ fontSize: '10px', padding: '3px 8px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                  onClick={loadStandings}
+                  onClick={() => loadStandings({ force: true })}
                   disabled={standingsLoading}
                   title="تحديث سريع"
                 >
@@ -1693,7 +1693,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
             ) : (
               <div className="dzd-error-state">
                 <span>⚠️ تعذّر تحميل أسعار الصرف</span>
-                <button className="dzd-retry-btn" onClick={loadCurrency}>إعادة المحاولة</button>
+                <button className="dzd-retry-btn" onClick={() => loadCurrency({ force: true })}>إعادة المحاولة</button>
               </div>
             )}
           </div>

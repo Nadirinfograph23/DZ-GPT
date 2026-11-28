@@ -19,4 +19,4 @@ assert.equal(arabizeLeagueName('Premier League'), 'الدوري الإنجليز
 assert.equal(arabizeSourceName('Google News'), 'أخبار غوغل')
 assert.equal(hasArabicText(standings[0].team), true)
 assert.deepEqual(parse365ScoresStandings('No table available'), [])
-console.log('Dashboard data parser tests passed (5 assertions)')
+console.log('Dashboard data parser and Arabic localization tests passed (10 assertions)')

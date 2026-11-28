@@ -12587,7 +12587,7 @@ function dedupStandings(rows) {
   const cleaned = []
   for (const r of rows) {
     // Normalize team name FIRST (collapse doubled labels), then dedup by it.
-    const name = dedupTeamName(r.team || r.name || '')
+    const name = arabizeFootballName(dedupTeamName(r.team || r.name || ''))
     if (!name || name.length < 2) continue
     if (!isCleanTeamName(name)) continue // strip 360-style noise
     const key = name.toLowerCase().replace(/\s+/g, ' ')
@@ -12626,6 +12626,30 @@ async function fetchAlgerianStandings365Scores() {
       }
     } catch (err) {
       console.warn('[Standings:365Scores] error:', err.message)
+    }
+  }
+  return null
+}
+
+async function fetchAlgerianStandingsKoooraReader() {
+  const urls = [
+    'https://r.jina.ai/https://www.kooora.com/?l=108',
+    'https://r.jina.ai/https://www.kooora.com/كرة-القدم/دولة/الجزائر/جدول/alg',
+  ]
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, {
+        headers: { 'User-Agent': 'DZ-Agent/1.0', 'Accept': 'text/plain,text/markdown,*/*' },
+        signal: AbortSignal.timeout(15000),
+      })
+      if (!response.ok) continue
+      const markdown = await response.text()
+      const standings = parse365ScoresStandings(markdown)
+      if (standings.length >= 10 && standings.length <= 20) {
+        return { standings, source: 'كووورة', sourceUrl: url.replace('https://r.jina.ai/', ''), fetchedAt: new Date().toISOString() }
+      }
+    } catch (err) {
+      console.warn('[Standings:KoooraReader] error:', err.message)
     }
   }
   return null
@@ -12738,7 +12762,7 @@ async function fetchAlgerianStandings(forceRefresh = false) {
       if (rows.length > 0) {
         // Issue 2 fix: dedupe + normalize before caching/returning
         const cleaned = dedupStandings(rows)
-        if (cleaned.length === 0) continue
+        if (cleaned.length < 10 || cleaned.length > 20) continue
         const data = { standings: cleaned, source: 'kooora.com', fetchedAt: new Date().toISOString() }
         STANDINGS_CACHE.data = data
         STANDINGS_CACHE.ts = Date.now()
@@ -12750,7 +12774,18 @@ async function fetchAlgerianStandings(forceRefresh = false) {
     }
   }
 
-  // Backup 1: 365Scores Arabic standings page via Jina Reader.
+  // Backup 1: Kooora Arabic standings page through Jina Reader.
+  try {
+    const data = await fetchAlgerianStandingsKoooraReader()
+    if (data?.standings?.length) {
+      STANDINGS_CACHE.data = data
+      STANDINGS_CACHE.ts = Date.now()
+      console.log(`[Standings] ✓ ${data.standings.length} rows from Kooora Reader`)
+      return data
+    }
+  } catch (err) { console.warn('[Standings:KoooraReader] fallback failed:', err.message) }
+
+  // Backup 2: 365Scores Arabic standings page via Jina Reader.
   try {
     const data = await fetchAlgerianStandings365Scores()
     if (data?.standings?.length) {
@@ -12773,32 +12808,8 @@ async function fetchAlgerianStandings(forceRefresh = false) {
     }
   } catch (err) { console.warn('[Standings:API-Football] fallback failed:', err.message) }
 
-  // Fallback: use LFP match data to infer a basic standings
-  try {
-    const lfp = await fetchLFPData()
-    if (lfp?.matches?.length > 0) {
-      const teams = {}
-      for (const m of lfp.matches.filter(x => x.played)) {
-        const home = m.home; const away = m.away
-        if (!home || !away) continue
-        if (!teams[home]) teams[home] = { team: home, played: 0, wins: 0, draws: 0, losses: 0, points: 0 }
-        if (!teams[away]) teams[away] = { team: away, played: 0, wins: 0, draws: 0, losses: 0, points: 0 }
-        const hS = Number(m.homeScore); const aS = Number(m.awayScore)
-        if (isNaN(hS) || isNaN(aS)) continue
-        teams[home].played++; teams[away].played++
-        if (hS > aS) { teams[home].wins++; teams[home].points += 3; teams[away].losses++ }
-        else if (hS < aS) { teams[away].wins++; teams[away].points += 3; teams[home].losses++ }
-        else { teams[home].draws++; teams[home].points++; teams[away].draws++; teams[away].points++ }
-      }
-      const sorted = Object.values(teams).sort((a, b) => b.points - a.points || b.wins - a.wins)
-      // Issue 2 fix: normalize + dedupe (defensive, in case duplicates slipped in)
-      const standings = dedupStandings(sorted)
-      const data = { standings, source: 'lfp.dz (calculated)', fetchedAt: new Date().toISOString() }
-      STANDINGS_CACHE.data = data
-      STANDINGS_CACHE.ts = Date.now()
-      return data
-    }
-  } catch {}
+  // Never infer a league table from an incomplete set of fixtures.
+
 
   return STANDINGS_CACHE.data || { standings: [], source: 'unavailable', fetchedAt: new Date().toISOString() }
 }
@@ -16490,55 +16501,29 @@ async function fetchDollarRates(forceRefresh = false) {
   const now = Date.now()
   if (!forceRefresh && _dollarCache && now - _dollarCacheTs < DOLLAR_CACHE_TTL) return _dollarCache
 
-  // Try to get official DZD rates then apply parallel market spread
-  let officialUsd = 0, officialEur = 0, officialGbp = 0
-  try {
-    const officialData = await fetchCurrencyData(forceRefresh)
-    if (officialData?.rates) {
-      officialUsd = officialData.rates['USD'] || 0
-      officialEur = officialData.rates['EUR'] || 0
-      officialGbp = officialData.rates['GBP'] || 0
-    }
-  } catch { /* ignore */ }
-
-  // Parallel market spread (black market is typically 15-25% above official in Algeria)
-  // This is an educational estimate — actual rates fluctuate daily
-  const spread = 1.22 // ~22% spread (representative 2025 estimate)
-  const toParallel = (official) => official > 0 ? Math.round(1 / official * spread * 10) / 10 : null
-
-  let usd = toParallel(officialUsd)
-  let eur = toParallel(officialEur)
-  let gbp = toParallel(officialGbp)
-  let source = 'تقدير حسابي من السعر المرجعي الرسمي (+22%)'
-
-  // CoinGecko USDT/DZD is a crypto-market reference, not a cash parallel-market quote.
-  try {
-    const ctrl = new AbortController()
-    setTimeout(() => ctrl.abort(), 8000)
-    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=dzd', { signal: ctrl.signal })
-    if (r.ok) {
-      const j = await r.json()
-      const usdtDzd = j?.tether?.dzd
-      if (usdtDzd && usdtDzd > 100 && usdtDzd < 1000) {
-        usd = Math.round(usdtDzd * 10) / 10
-        eur = Math.round(usdtDzd * 1.08 * 10) / 10
-        gbp = Math.round(usdtDzd * 1.26 * 10) / 10
-        source = 'CoinGecko USDT/DZD (مرجع سوق العملات الرقمية)'
-      }
-    }
-  } catch { /* use calculated estimates */ }
-
+  // Transparent international reference rates only: no invented black-market spread.
+  const data = await fetchCurrencyData(forceRefresh)
+  const rates = data?.rates || {}
+  const toDzd = value => Number.isFinite(value) && value > 0 ? Math.round((1 / value) * 100) / 100 : null
+  const usd = toDzd(rates.USD)
+  const eur = toDzd(rates.EUR)
+  const gbp = toDzd(rates.GBP)
   if (![usd, eur, gbp].some(value => Number.isFinite(value) && value > 0)) {
-    return { usd: null, eur: null, gbp: null, trend: '⚪ أسعار غير متاحة', source: 'unavailable', status: 'unavailable', updatedAt: new Date().toISOString(), disclaimer: 'لم تتوفر بيانات موثوقة كافية؛ لا يتم عرض أسعار ثابتة أو مخمّنة.' }
+    return {
+      usd: null, eur: null, gbp: null,
+      trend: '⚪ أسعار الصرف المرجعية غير متاحة حالياً',
+      source: 'غير متاح', status: 'unavailable',
+      updatedAt: new Date().toISOString(),
+      disclaimer: 'لا تتوفر بيانات موثوقة حالياً؛ لا نعرض سعراً تقديرياً للسوق الموازية.',
+    }
   }
-
-  const trend = '📊 تقدير حسابي من السعر المرجعي الرسمي؛ ليس عرض شراء أو بيع من السوق الموازية'
-
   _dollarCache = {
-    usd, eur, gbp, trend,
-    source,
-    updatedAt: new Date().toISOString(),
-    disclaimer: 'الأسعار تقديرية للإعلام فقط. الرجوع للبنك الرسمي للمعاملات القانونية.',
+    usd, eur, gbp,
+    trend: 'أسعار مرجعية دولية مقابل الدينار؛ ليست أسعار السوق الموازية.',
+    source: data.provider || 'مزود أسعار العملات',
+    status: data.status || 'reference',
+    updatedAt: data.last_update || new Date().toISOString(),
+    disclaimer: 'هذه أسعار مرجعية وليست عروض شراء أو بيع في السوق الموازية.',
   }
   _dollarCacheTs = now
   return _dollarCache

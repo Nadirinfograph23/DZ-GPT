@@ -13550,6 +13550,31 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
       }
     }
 
+    // BACKUP 3: Arabic Kooora match centre. Prefer this before returning
+    // an empty card; it supplies Arabic competition and club names.
+    if (!result?.leagues?.length) {
+      const kooora = await fetchKooraToday(dateStr)
+      const leagues = (kooora?.groups || [])
+        .filter(group => group.matches?.length && !JDWEL_EXCLUDE_MATCHERS.some(term => String(group.name || '').toLowerCase().includes(term.toLowerCase())))
+        .slice(0, 8)
+        .map(group => ({
+          name: arabizeLeagueName(group.name),
+          matches: group.matches.slice(0, 8).map(match => ({
+            homeTeam: arabizeFootballName(match.homeTeam),
+            awayTeam: arabizeFootballName(match.awayTeam),
+            homeScore: match.homeScore,
+            awayScore: match.awayScore,
+            statusType: match.statusType === 'live' ? 'inprogress' : match.statusType === 'finished' ? 'finished' : 'notstarted',
+            startTime: match.startTime || '',
+            link: match.link || 'https://www.kooora.com/',
+          })),
+        }))
+      if (leagues.length) {
+        result = { leagues, source: 'كووورة' }
+        diagLog('fallback', { module: 'global-leagues', to: 'kooora.com' })
+      }
+    }
+
     // FAILSAFE: last-good cache → never empty UI
     if (!result?.leagues?.length) {
       if (GLOBAL_LEAGUES_CACHE.data?.leagues?.length > 0) {
@@ -13572,14 +13597,20 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
 
     const leaguesWithDates = result.leagues.map(league => ({
       ...league,
-      matches: (league.matches || []).map(match => ({ ...match, matchDate: scheduleDate })),
+      name: arabizeLeagueName(league.name),
+      matches: (league.matches || []).map(match => ({
+        ...match,
+        homeTeam: arabizeFootballName(match.homeTeam),
+        awayTeam: arabizeFootballName(match.awayTeam),
+        matchDate: scheduleDate,
+      })),
     }))
     const payload = {
       leagues: leaguesWithDates,
       date: dateStr,
       scheduleDate,
       fetchedAt: new Date().toISOString(),
-      source: result.source,
+      source: result.source === 'jdwel.com' ? 'جدول' : result.source === 'sofascore' ? 'سوفاسكور' : result.source === 'api-football' ? 'مصدر رياضي' : result.source,
       status: 'ok',
       message: null,
     }

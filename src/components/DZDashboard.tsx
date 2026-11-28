@@ -840,7 +840,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   const [welcomeCity, setWelcomeCity] = useState<string | null>(null)
   const [welcomeVisible, setWelcomeVisible] = useState(false)
 
-  const [dollarData, setDollarData] = useState<{ usd: number; eur: number; gbp: number; trend: string; updatedAt: string; source: string } | null>(null)
+  const [dollarData, setDollarData] = useState<{ usd: number | null; eur: number | null; gbp: number | null; trend: string; updatedAt: string; source: string; status?: string } | null>(null)
   const [dollarLoading, setDollarLoading] = useState(false)
 
   const [activeSection, setActiveSection] = useState<'prayer' | 'weather' | 'news' | 'sports' | 'standings' | 'global' | 'tech' | 'currency' | 'quran' | 'dollar'>('prayer')
@@ -929,8 +929,10 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
         const r = await fetch(opts.force ? '/api/dz-dollar?refresh=1' : '/api/dz-dollar', { cache: opts.force ? 'no-store' : 'default', signal: AbortSignal.timeout(10000) })
         if (r.ok) {
           const d = await r.json()
-          setDollarData(d)
-          return
+          if ([d?.usd, d?.eur, d?.gbp].some(value => Number.isFinite(value) && value > 0)) {
+            setDollarData(d)
+            return
+          }
         }
       } catch { /* fall through */ }
       // Fallback: use currency API to get USD, EUR, GBP rates
@@ -942,10 +944,14 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
           gbp: curr.rates.GBP ? +(1 / curr.rates.GBP).toFixed(2) : 0,
           trend: '📊 الأسعار من فورا زهمد (السعر الرسمي)',
           updatedAt: new Date().toISOString(),
-          source: 'fawazahmed0/currency-api',
+          source: 'fawazahmed0/currency-api (سعر مرجعي)',
         })
+      } else {
+        setDollarData(null)
       }
-    } catch { /* ignore */ }
+    } catch {
+      setDollarData(null)
+    }
     finally { setDollarLoading(false) }
   }, [])
 
@@ -1585,7 +1591,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
           <div className="dzd-dollar-panel">
             <div className="dzd-dollar-header">
               <span className="dzd-dollar-title"><DollarSign size={15} /> سوق الصرف — الدينار الجزائري</span>
-              <button className="dzd-retry-btn" style={{ fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={loadDollar} disabled={dollarLoading}>
+              <button className="dzd-retry-btn" style={{ fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={() => loadDollar({ force: true })} disabled={dollarLoading}>
                 <RefreshCw size={10} className={dollarLoading ? 'dzd-spin' : ''} />
                 {dollarLoading ? 'جاري...' : 'تحديث'}
               </button>

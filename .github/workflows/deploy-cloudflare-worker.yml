@@ -138,6 +138,48 @@ jobs:
             });
           ' "$expected" || { echo "Static version mismatch"; printf '%s\n' "$actual"; exit 1; }
 
+      - name: Smoke test dashboard data and Arabic localization
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const checks = [
+            { key: 'الأخبار', path: '/api/dz-agent/news?limit=20', list: 'items', title: 'title' },
+            { key: 'الأخبار الرياضية', path: '/api/dz-agent/sports-news?refresh=1', list: 'items', title: 'title' },
+            { key: 'أخبار التقنية', path: '/api/dz-agent/tech-news?refresh=1', list: 'items', title: 'title' },
+            { key: 'ترتيب الدوري الجزائري', path: '/api/dz-agent/standings?refresh=1', list: 'standings', title: 'team' },
+          ];
+          const arabic = value => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(value || ''));
+          let failed = false;
+          for (const check of checks) {
+            const response = await fetch('https://dzagent.app' + check.path, { signal: AbortSignal.timeout(45000) });
+            if (!response.ok) throw new Error(check.key + ' HTTP ' + response.status);
+            const payload = await response.json();
+            const items = Array.isArray(payload[check.list]) ? payload[check.list] : [];
+            const localized = items.filter(item => arabic(item?.[check.title])).length;
+            const ratio = items.length ? localized / items.length : 0;
+            console.log(JSON.stringify({ card: check.key, count: items.length, arabic: localized, arabicRatio: Number(ratio.toFixed(2)), status: payload.status || 'ok', source: payload.source || payload.provider || 'غير محدد' }));
+            if (items.length && ratio < 0.8) throw new Error(check.key + ' contains too much non-Arabic content');
+            if (!items.length) { console.warn('WARNING: ' + check.key + ' returned zero records'); failed = true; }
+          }
+          for (const check of [
+            { key: 'الدوريات العالمية', path: '/api/dz-agent/global-leagues?bypassCache=1', count: p => (p.leagues || []).reduce((n, l) => n + (l.matches || []).length, 0) },
+            { key: 'أسعار العملات', path: '/api/currency/latest?refresh=1', count: p => Object.keys(p.rates || {}).length },
+          ]) {
+            const response = await fetch('https://dzagent.app' + check.path, { signal: AbortSignal.timeout(45000) });
+            if (!response.ok) throw new Error(check.key + ' HTTP ' + response.status);
+            const payload = await response.json();
+            const count = check.count(payload);
+            console.log(JSON.stringify({ card: check.key, count, status: payload.status || 'ok', source: payload.source || payload.provider || 'غير محدد' }));
+            if (!count) { console.warn('WARNING: ' + check.key + ' returned zero records'); failed = true; }
+          }
+          const dollarResponse = await fetch('https://dzagent.app/api/dz-dollar?refresh=1', { signal: AbortSignal.timeout(45000) });
+          if (!dollarResponse.ok) throw new Error('أسعار الدولار HTTP ' + dollarResponse.status);
+          const dollar = await dollarResponse.json();
+          console.log(JSON.stringify({ card: 'أسعار مرجعية للدولار', count: [dollar.usd, dollar.eur, dollar.gbp].filter(v => Number.isFinite(v) && v > 0).length, source: dollar.source || 'غير محدد' }));
+          console.log(failed ? 'Dashboard smoke test completed with empty-source warnings.' : 'Dashboard smoke test passed with populated data.');
+          NODE
+
       - name: Smoke test YouTube search on production
         shell: bash
         run: |

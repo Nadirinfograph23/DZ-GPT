@@ -881,3 +881,22 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 1. Ask the user to test one real download from `/dz-tube` in a normal browser; the workflow verified search and version, not the full download path.
 2. If download still fails, capture the browser's status/error and trace the exact backend route; do not bypass the anti-bot middleware.
 3. Preserve newer branch work; any further production release requires explicit approval and should use the existing workflow.
+
+## 2026-11-28 — متابعة إصلاح بطاقة الدوري الجزائري الفارغة (LFP)
+
+- **الحالة عند نقطة التسليم:** لم يُنفّذ الإصلاح بعد، ولم يتغير أي ملف من ملفات التطبيق أو إعدادات Cloudflare لهذا الطلب. لا تدّعِ أن البطاقة أُصلحت أو أن تحديثاً نُشر.
+- **النطاق الثابت:** المستودع `Nadirinfograph23/DZ-GPT`، الفرع `devin/1774405518-init-dz-gpt`، الموقع `https://dzagent.app/dz-agent`. المطلوب إصلاح بطاقة الدوري الجزائري فقط، دون تغيير تصميمها أو سلوك بقية البطاقات/الموقع.
+- **التشخيص الأولي السابق:** `src/components/DZDashboard.tsx` يستدعي `fetchLfpFree()` داخل `loadDashboard()`، لكن هذه الدالة لا توفر رزنامة LFP حقيقية؛ كما أن `fetchStandingsFree()` قد يعيد `standings: []`. لذلك لا تفترض أن تغيير مصدر واحد يكفي قبل فحص البيانات الحية ومسار العرض.
+- **Cloudflare:** Worker الإنتاج اسمه `dzagent`، والنطاق `dzagent.app` نشط. كود Worker يحتوي المسار `GET /api/dz-agent/lfp` ويستدعي `fetchAlgerianLeague({ bypassCache })`. وجود المسار لا يثبت أن مصدره يعيد مباريات حالياً؛ يجب فحص الاستجابة الفعلية ومصدر البيانات والتحقق من شكل JSON.
+- **فرضية الربط المرشحة، وليست إصلاحاً مؤكداً:** إذا أثبت الاختبار أن `/api/dz-agent/lfp` يعيد مباريات صحيحة، افحص ربط `DZDashboard.tsx` به مع تطبيع بنية الاستجابة، والإبقاء على fallback الحالي. لا تغيّر Worker أو مصادر أخرى إلا إذا أثبتت الأدلة أن الخلل هناك.
+- **خطة الاستمرار الإلزامية:**
+  1. اقرأ هذا الملف أولاً، ثم تحقق من HEAD الفرع ونسخة الإنتاج عبر `/api/version` و`/version.json` قبل أي تعديل.
+  2. افحص الاستجابة الحية لـ `/api/dz-agent/lfp`، بما فيها `matches` و`status` و`sourcesAttempted`، وافحص `?refresh=1` عند الحاجة. سجّل نتيجة HTTP وشكل البيانات ووقت الفحص.
+  3. تتبّع دوال `fetchAlgerianLeague` ومصادرها والتحقق/التنقية داخل Worker، ثم تتبّع `visibleMatches` وبنية البيانات في `DZDashboard.tsx`. حدّد موضع الخلل بدليل قبل التعديل.
+  4. نفّذ أصغر تغيير لازم في أقل عدد ممكن من الملفات. لا تغيّر تصميم البطاقة أو أي بطاقة/ميزة أخرى. أضف اختبار انحدار يغطي البيانات الفعلية/البنية الفارغة وحالة عدم وجود مباريات.
+  5. شغّل الاختبارات و`npm run build`. لا تنشر إذا فشل أي اختبار أو البناء.
+  6. قبل النشر المباشر، احصل على موافقة صريحة لهذا الإصلاح؛ النشر يتم عبر مسار GitHub Actions المعتمد `.github/workflows/deploy-cloudflare-worker.yml`، ولا تُجرِ تعديلات يدوية غير لازمة على Cloudflare.
+  7. بعد الموافقة، راقب نجاح GitHub Actions، وطابق SHA المنشور في `/api/version` و`/version.json`، واختبر endpoint والبطاقة على `/dz-agent`. لا تدّعِ تحققاً بصرياً دون فحص متصفح فعلي.
+  8. حدّث هذا الملف بنتيجة كل مرحلة: الملفات المتغيرة، commit SHA، الاختبارات، رقم Actions run، SHA الإنتاج، نتائج endpoint، وما بقي غير متحقق.
+- **إعلان التحديث أعلى الموقع:** عند اكتمال الإصلاح ونشره فعلياً فقط، استخدم آلية الإعلان المبرمجة الموجودة مسبقاً والمبنية على بيانات `/version.json` لعرض وصف قصير خاص بهذا الإصلاح في الشريط العلوي. لا تُنشئ شريطاً جديداً ولا تغيّر الإعلانات الإدارية. لا تعرض إعلان نجاح قبل مطابقة نسخة الإنتاج للـSHA؛ وإذا كانت الآلية الحالية لا تعرض رسالة لكل إصدار تلقائياً، افحص تنفيذها واختبره قبل تعديلها بأضيق نطاق.
+- **آخر ما تحقق في هذه الجلسة:** تمت قراءة `chatgpt.md` من الفرع أعلاه والتأكد من وجود قواعد التسليم والإعلان. لم يُنفّذ تعديل التطبيق أو اختبار حي لـ endpoint أو نشر. هذه الإضافة توثيقية فقط.

@@ -1164,6 +1164,6 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **التعديل:** `src/lib/lfp-dashboard.js` يدعم الآن هذه الأشكال البديلة، وحقول النتائج والحالة والتاريخ والرابط والجولة، مع استمرار رفض السجلات التي لا تحتوي الفريقين. `tests/lfp-dashboard.test.js` يختبر fixtures وAPI-Football nested وpayload المتداخل.
 - **Commits:**
   - `7a10222b66dca19eeb48b12151aed0b156f6a7f4` — توسيع المحوّل.
-  - `6fac88deb517a0c6df8c1b4135e183b57f0675e0` — اختبارات الأشكال البديلة.
-- **التحقق:** لم يُشغّل GitHub Actions بعد التعديل، ولم يُختبر endpoint الحي `/api/dz-agent/lfp?refresh=1` في هذه الجلسة. لا تعتبر الإصلاح مؤكداً قبل نجاح Workflow ومراجعة payload الحي.
+  - `6fac88deb517a0c6df8c1b4135e183b57f0675e0` — اختبارات الأشكال البديلة.\n  - `4876ba4f947724b97e01ad247ead6b6252f78d9f` — تصحيح عدد assertions في سجل الاختبار.
+- **طلب الدمج للمراجعة:** [PR #65](https://github.com/Nadirinfograph23/DZ-GPT/pull/65) مفتوح باتجاه فرع التطوير؛ لا يوجد دمج أو نشر.\n- **التحقق:** لم يظهر GitHub Actions run للـSHA الأخير بعد، وحالة Vercel وحدها فشلت برسالة عامة لا تتعلق باختبار LFP. لم يُختبر endpoint الحي `/api/dz-agent/lfp?refresh=1` في هذه الجلسة. لا تعتبر الإصلاح مؤكداً قبل نجاح Workflow ومراجعة payload الحي.
 - **أول خطوة تالية:** افحص GitHub Actions لفرع الإصلاح؛ بعد نجاح البناء اختبر JSON الفعلي لـ`/api/dz-agent/lfp?refresh=1`. إذا كان `matches/fixtures` فارغاً من المصدر نفسه، أصلح scraper/Worker بعد تحديد موضعه، ولا تستبدل مباريات LFP بأخبار أو بيانات دوري آخر. لا تدمج أو تنشر دون موافقة صريحة.

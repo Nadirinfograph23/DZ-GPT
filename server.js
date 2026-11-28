@@ -13442,7 +13442,7 @@ const ESPN_GLOBAL_LEAGUES = [
 
 async function fetchGlobalLeaguesESPN(dateStr) {
   const date = String(dateStr || '').replace(/-/g, '')
-  if (!/^\\d{8}$/.test(date)) return null
+  if (!/^\d{8}$/.test(date)) return null
   const settled = await Promise.allSettled(ESPN_GLOBAL_LEAGUES.map(async league => {
     const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.slug}/scoreboard?dates=${date}&limit=100`
     const response = await fetch(url, {

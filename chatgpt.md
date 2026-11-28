@@ -909,3 +909,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الملفات المعدلة:** `src/components/DZDashboard.tsx`, `src/utils/versionChecker.ts`, `src/lib/lfp-dashboard.js`, `src/lib/lfp-dashboard.d.ts`, `tests/lfp-dashboard.test.js`, `package.json`, وملف التسليم.
 - **اختبار الانحدار:** أضيف `tests/lfp-dashboard.test.js` إلى سلسلة `npm run build` للتحقق من المباريات القادمة والمنتهية، تنقية السجلات غير الصالحة، والمصفوفات الفارغة.
 - **مهم:** هذا commit يطلق مسار GitHub Actions الحالي للنشر إلى Cloudflare Worker. لا تعتبر الإصلاح منشوراً حتى نجاح الـworkflow ومطابقة SHA في `/api/version` و`/version.json`، ثم فحص endpoint والبطاقة. لم يُجرَ تحقق بصري حتى الآن.
+
+
+### نتيجة التنفيذ والتحقق — 2026-11-28
+
+- **إصلاح التطبيق:** commit `6e9ba7a60e9bd6c3e059db7a235c631e88cc31f1`.
+- **النطاق الفعلي للتغيير:** الملفات السبعة المسجلة أعلاه فقط؛ المقارنة مع نقطة التسليم السابقة أكدت عدم تغيير ملفات أخرى.
+- **الاختبارات والبناء:** GitHub Actions run [46147644535](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/46147644535) انتهى `success`. خطوة Build application assets نجحت، وظهر في سجل CI `LFP dashboard payload tests passed (10 assertions)`.
+- **النشر:** خطوة Deploy Worker نجحت، وتم رفع 59 ملفاً. Cloudflare API أكد نشر Worker `dzagent` في 2026-11-28T13:04:20Z، deployment `df514b45-fa78-40f1-839b-8618e3f70993`، version `b2cfdcac-6f75-43ca-b91f-fc379e0bdcc4`.
+- **تطابق الإنتاج:** خطوتا `/api/version` و`/version.json` نجحتا في CI مع SHA `6e9ba7a60e9bd6c3e059db7a235c631e88cc31f1`. اختبار الإنتاج المضمن للبحث في YouTube نجح وأعاد 8 نتائج.
+- **إشعار التحديث:** أعيد عداد 15 ثانية وزر التحديث في `src/utils/versionChecker.ts`، والبناء والنشر تضمنا الملف. لم يتوفر متصفح حقيقي في هذه الجلسة لإثبات ظهوره بصرياً أو الضغط عليه.
+- **قيد التحقق المتبقي:** لا يمكن تنفيذ طلب HTTP مباشر من بيئة الأدوات إلى `dzagent.app` (مرفوض بسياسة الوصول)، لذلك لم تُفحص استجابة `/api/dz-agent/lfp?refresh=1` الحية ولا عدد المباريات المعادة بعد النشر. ربط الواجهة بالـ endpoint المنشور مؤكد من الكود والبناء، لكن لا تدّعِ أن قائمة المباريات الحية تأكدت بصرياً حتى يُفحص endpoint/المتصفح من جلسة متصفح فعلية.
+- **حالة التسليم:** الإصلاح البرمجي منشور على Cloudflare، واختبارات CI وفحوص نسخة الإنتاج ناجحة. الفحص الحي لبيانات LFP والظهور المرئي لإشعار التحديث هما نقطتا QA المتبقيتان فقط.

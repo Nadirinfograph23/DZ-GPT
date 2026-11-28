@@ -1153,3 +1153,17 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
   - النتيجة: `Dashboard smoke test passed with populated data.`
 - رابط تشغيل النشر والتحقق: https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/46177208652
 - ملاحظة للمستخدم: إذا ظلت الصفحة مفتوحة على bundle قديم، استخدم زر إشعار «تحديث الآن» أو أعد تحميل الموقع. تم التحقق من إصدار API والملف الثابت، واختبارات بيانات endpoints بعد النشر، وليس من لقطة شاشة لمتصفح المستخدم.
+
+
+## 2026-11-28 — إصلاح عرض مباريات LFP فقط
+
+- **طلب المستخدم:** بطاقة الدوري تعرض الأخبار الرياضية ولا تعرض مباريات الرابطة المحترفة من LFP؛ بقية البطاقات تعمل جيداً ويجب أن تبقى دون تغيير.
+- **النطاق:** المستودع `Nadirinfograph23/DZ-GPT`، فرع مستقل عن فرع النشر: `fix/lfp-fixtures-only-2026-11-28`. التغيير محصور في تطبيع بيانات مباريات LFP واختباراته؛ لا تعديل لتصميم البطاقة أو أي بطاقة أخرى.
+- **تشخيص الواجهة:** `loadDashboard()` يجلب الأخبار الرياضية وبيانات LFP بالتوازي. الأخبار تُعرض من `data.sports` حتى عندما تكون `data.lfp.matches` فارغة؛ وقائمة المباريات تعتمد حصراً على `data.lfp.matches`. لذا ظهور الأخبار لا يثبت وصول مباريات LFP.
+- **سبب محتمل قوي في المحوّل:** النسخة السابقة من `normalizeLfpDashboardPayload()` كانت تقبل فقط `payload.matches` وتقرأ الفريقين من `match.home` و`match.away` فقط. أي payload من نوع `fixtures` أو `data.matches` أو `homeTeam/awayTeam` أو `teams.home.name/teams.away.name` كان يُسقط المباريات بصمت مع بقاء المقالات. لم يتسنّ بعد فحص JSON الحي لإثبات شكل الاستجابة الفعلي.
+- **التعديل:** `src/lib/lfp-dashboard.js` يدعم الآن هذه الأشكال البديلة، وحقول النتائج والحالة والتاريخ والرابط والجولة، مع استمرار رفض السجلات التي لا تحتوي الفريقين. `tests/lfp-dashboard.test.js` يختبر fixtures وAPI-Football nested وpayload المتداخل.
+- **Commits:**
+  - `7a10222b66dca19eeb48b12151aed0b156f6a7f4` — توسيع المحوّل.
+  - `6fac88deb517a0c6df8c1b4135e183b57f0675e0` — اختبارات الأشكال البديلة.
+- **التحقق:** لم يُشغّل GitHub Actions بعد التعديل، ولم يُختبر endpoint الحي `/api/dz-agent/lfp?refresh=1` في هذه الجلسة. لا تعتبر الإصلاح مؤكداً قبل نجاح Workflow ومراجعة payload الحي.
+- **أول خطوة تالية:** افحص GitHub Actions لفرع الإصلاح؛ بعد نجاح البناء اختبر JSON الفعلي لـ`/api/dz-agent/lfp?refresh=1`. إذا كان `matches/fixtures` فارغاً من المصدر نفسه، أصلح scraper/Worker بعد تحديد موضعه، ولا تستبدل مباريات LFP بأخبار أو بيانات دوري آخر. لا تدمج أو تنشر دون موافقة صريحة.

@@ -451,8 +451,8 @@ interface MatchItem {
   round?: string
   home: string
   away: string
-  homeScore?: string | number
-  awayScore?: string | number
+  homeScore?: string | number | null
+  awayScore?: string | number | null
   played?: boolean
   date?: string
   time?: string

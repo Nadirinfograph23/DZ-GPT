@@ -64,7 +64,8 @@ function normalizeMatch(match) {
     match.score?.away, match.result?.away, match.away?.score, match.teams?.away?.score
   )
   const status = asText(firstValue(
-    match.status, match.statusType, match.status?.short,
+    typeof match.status === 'string' ? match.status : undefined,
+    match.statusType, match.status?.short,
     match.fixture?.status?.short, match.state
   )).toLowerCase()
   const finished = ['ft', 'aet', 'pen', 'finished', 'complete', 'completed', 'ended', 'مكتملة', 'انتهت'].includes(status)

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/dashboard-data-cards-2026-11-28
+      - fix/lfp-fixtures-only-2026-11-28
   pull_request:
     branches:
       - devin/1774405518-init-dz-gpt

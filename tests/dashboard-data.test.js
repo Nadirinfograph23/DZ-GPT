@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { parse365ScoresStandings } from '../lib/dz-dashboard-data.js'
+import { parse365ScoresStandings, arabizeFootballName, arabizeLeagueName, arabizeSourceName, hasArabicText } from '../lib/dz-dashboard-data.js'
 
 const markdown = `
 |  |  |  | P | F:A | +/- | PTS | W | D | L | Form |
@@ -10,8 +10,13 @@ const markdown = `
 `
 const standings = parse365ScoresStandings(markdown)
 assert.equal(standings.length, 3)
-assert.deepEqual(standings[0], { rank: 1, team: 'JS Kabylie', played: 10, wins: 6, draws: 3, losses: 1, points: 21 })
+assert.deepEqual(standings[0], { rank: 1, team: 'شبيبة القبائل', played: 10, wins: 6, draws: 3, losses: 1, points: 21 })
 assert.equal(standings[1].points, 20)
-assert.equal(standings[2].team, 'MC Oran')
+assert.equal(standings[2].team, 'مولودية وهران')
+assert.equal(arabizeFootballName('Manchester City'), 'مانشستر سيتي')
+assert.equal(arabizeFootballName('Al Hilal'), 'الهلال')
+assert.equal(arabizeLeagueName('Premier League'), 'الدوري الإنجليزي الممتاز')
+assert.equal(arabizeSourceName('Google News'), 'أخبار غوغل')
+assert.equal(hasArabicText(standings[0].team), true)
 assert.deepEqual(parse365ScoresStandings('No table available'), [])
 console.log('Dashboard data parser tests passed (5 assertions)')

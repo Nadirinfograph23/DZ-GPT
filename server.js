@@ -13370,11 +13370,11 @@ async function fetchGlobalLeaguesJdwel(dateStr) {
       .filter(g => g.matches.length > 0)
 
     // If ≥ 3 top European leagues, return them only
-    if (topLeagues.length >= 3) return { leagues: topLeagues, source: 'jdwel.com' }
+    if (topLeagues.length >= 3) return { leagues: topLeagues, source: j.source || 'jdwel.com' }
 
     // Otherwise (off-season / break) combine top + extra, up to 8 leagues total
     const combined = [...topLeagues, ...extraLeagues].slice(0, 8)
-    if (combined.length) return { leagues: combined, source: 'jdwel.com', offSeason: topLeagues.length < 3 }
+    if (combined.length) return { leagues: combined, source: j.source || 'jdwel.com', offSeason: topLeagues.length < 3 }
     return null
   } catch (err) {
     console.warn('[GlobalLeagues:jdwel] error:', err.message)

@@ -1499,7 +1499,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
             ) : (
               <div className="dzd-empty-state">
                 <p>جاري جلب جدول الترتيب...</p>
-                <button className="dzd-retry-btn" onClick={loadStandings}>إعادة المحاولة</button>
+                <button className="dzd-retry-btn" onClick={() => loadStandings({ force: true })}>إعادة المحاولة</button>
               </div>
             )}
           </div>

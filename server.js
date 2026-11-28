@@ -11239,6 +11239,7 @@ app.get('/api/dz-agent/tech-news', async (req, res) => {
     return res.json(TECH_NEWS_CACHE.data)
   }
   try {
+    if (force) TECH_FEEDS_DASHBOARD.forEach(feed => RSS_CACHE.delete(feed.url))
     const feeds = await fetchMultipleFeeds(TECH_FEEDS_DASHBOARD)
     const raw = feeds.flatMap(feed => (feed?.items || []).map(item => ({ ...item, feedName: feed.name })))
     const seen = new Set()
@@ -12647,8 +12648,8 @@ async function fetchAlgerianStandingsAPIFootball() {
   }
 }
 
-async function fetchAlgerianStandings() {
-  if (STANDINGS_CACHE.data && Date.now() - STANDINGS_CACHE.ts < STANDINGS_TTL) {
+async function fetchAlgerianStandings(forceRefresh = false) {
+  if (!forceRefresh && STANDINGS_CACHE.data && Date.now() - STANDINGS_CACHE.ts < STANDINGS_TTL) {
     return STANDINGS_CACHE.data
   }
   const sources = [
@@ -12771,9 +12772,9 @@ async function fetchAlgerianStandings() {
   return STANDINGS_CACHE.data || { standings: [], source: 'unavailable', fetchedAt: new Date().toISOString() }
 }
 
-app.get('/api/dz-agent/standings', async (_req, res) => {
+app.get('/api/dz-agent/standings', async (req, res) => {
   try {
-    const data = await fetchAlgerianStandings()
+    const data = await fetchAlgerianStandings(req.query.refresh === '1')
     res.json(data)
   } catch (err) {
     console.error('[Standings] Endpoint error:', err.message)
@@ -13472,17 +13473,20 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
     let scheduleDate = dateStr
     let result = await fetchGlobalLeaguesJdwel(dateStr)
     if (!result?.leagues?.length) {
-      for (let offset = 1; offset <= 7; offset++) {
+      const candidates = Array.from({ length: 3 }, (_, index) => {
         const candidateDate = new Date(`${dateStr}T12:00:00Z`)
-        candidateDate.setUTCDate(candidateDate.getUTCDate() + offset)
-        const nextDate = candidateDate.toISOString().slice(0, 10)
-        const nextResult = await fetchGlobalLeaguesJdwel(nextDate)
-        if (nextResult?.leagues?.length) {
-          result = nextResult
-          scheduleDate = nextDate
-          diagLog('fallback', { module: 'global-leagues', from: dateStr, to: nextDate, reason: 'no fixtures today' })
-          break
-        }
+        candidateDate.setUTCDate(candidateDate.getUTCDate() + index + 1)
+        return candidateDate.toISOString().slice(0, 10)
+      })
+      const upcoming = await Promise.all(candidates.map(async candidateDate => ({
+        date: candidateDate,
+        result: await fetchGlobalLeaguesJdwel(candidateDate),
+      })))
+      const firstAvailable = upcoming.find(item => item.result?.leagues?.length)
+      if (firstAvailable) {
+        result = firstAvailable.result
+        scheduleDate = firstAvailable.date
+        diagLog('fallback', { module: 'global-leagues', from: dateStr, to: scheduleDate, reason: 'no fixtures today' })
       }
     }
 

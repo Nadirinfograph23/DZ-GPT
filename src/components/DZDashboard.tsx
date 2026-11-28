@@ -61,17 +61,6 @@ function parseRssItems(xml: string, sourceName: string): NewsItem[] {
   return items
 }
 
-const TECH_NEWS_FEEDS = [
-  // ── Arabic tech news (priority) ───────────────────────────────────────
-  { name: '🖥️ تك عربي', url: 'https://news.google.com/rss/search?q=%D8%AA%D9%82%D9%86%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D8%B1%D8%A7%D8%A6%D8%B9&hl=ar&gl=DZ&ceid=DZ:ar' },
-  { name: '🖥️ آythings', url: 'https://news.google.com/rss/search?q=%D8%AA%D9%82%D9%86%D9%8A%D8%A7%D8%AA&hl=ar&gl=DZ&ceid=DZ:ar' },
-  { name: '🖥️ هوستك', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%B1%D8%A7%D8%A6%D8%B9+%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A+%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1&hl=ar&gl=DZ&ceid=DZ:ar' },
-  { name: '🖥️ أبل العربية', url: 'https://news.google.com/rss/search?q=%D8%A3%D8%A8%D9%84+%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9+OR+%D8%A3%D9%8A%D9%81%D9%88%D9%86+OR+%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%BA+OR+%D8%BA%D9%88%D9%88%D8%BA%D9%84&hl=ar&gl=DZ&ceid=DZ:ar' },
-  // ── General tech news in Arabic ───────────────────────────────────────
-  { name: '🖥️ ذكاء اصطناعي', url: 'https://news.google.com/rss/search?q=%D8%B0%D9%83%D8%A7%D8%A1+%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A+OR+%D9%86%D9%85%D8%B7%D8%A7%D8%AC+OR+%D8%A7%D9%84%D8%B9%D9%84%D9%85&hl=ar&gl=DZ&ceid=DZ:ar' },
-  { name: '🖥️ تقنية عربية', url: 'https://news.google.com/rss/search?q=%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1+%D8%AA%D9%82%D9%86%D9%8A%D8%A9+%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9&hl=ar&gl=DZ&ceid=DZ:ar' },
-]
-
 const SPORTS_NEWS_FEEDS = [
   { name: '🏆 رياضة', url: 'https://news.google.com/rss/search?q=%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9+%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1&hl=ar&gl=DZ&ceid=DZ:ar' },
   { name: '⚽ الدوري', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A+%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D8%B1%D9%81&hl=ar&gl=DZ&ceid=DZ:ar' },
@@ -149,6 +138,40 @@ async function fetchAllRss(feeds: { name: string; url: string }[]): Promise<News
     .slice(0, 30)
 }
 
+async function fetchDzAgentTechNews(force = false): Promise<TechItem[]> {
+  try {
+    const endpoint = force ? '/api/dz-agent/tech-news?refresh=1' : '/api/dz-agent/tech-news'
+    const response = await fetch(endpoint, {
+      headers: { Accept: 'application/json' },
+      cache: force ? 'no-store' : 'default',
+      signal: AbortSignal.timeout(20000),
+    })
+    if (!response.ok) throw new Error(`Tech news endpoint: ${response.status}`)
+    const payload = await response.json() as { items?: unknown }
+    const items: unknown[] = Array.isArray(payload.items) ? payload.items : []
+    return items.flatMap((value): TechItem[] => {
+      if (!value || typeof value !== 'object') return []
+      const item = value as Record<string, unknown>
+      const title = typeof item.title === 'string' ? item.title.trim() : ''
+      if (!title) return []
+      const source = typeof item.source === 'string' ? item.source : 'أخبار التقنية'
+      return [{
+        title,
+        link: typeof item.link === 'string' ? item.link : '',
+        description: typeof item.description === 'string' ? item.description : '',
+        pubDate: typeof item.pubDate === 'string' ? item.pubDate : '',
+        source,
+        feedName: typeof item.feedName === 'string' ? item.feedName : source,
+        category: typeof item.category === 'string' ? item.category : 'تقنية',
+        trending_score: typeof item.trending_score === 'number' ? item.trending_score : 0,
+      }]
+    }).slice(0, 20)
+  } catch (error) {
+    console.error('[DZDashboard] server-side tech feed failed:', error)
+    return []
+  }
+}
+
 async function fetchDzAgentNews(): Promise<NewsItem[]> {
   try {
     const response = await fetch('/api/dz-agent/news?limit=8', {
@@ -190,14 +213,8 @@ async function fetchDzAgentNews(): Promise<NewsItem[]> {
 
 async function fetchCurrencyFree(): Promise<CurrencyData> {
   try {
-    const resp = await fetch(
-      'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
-      { signal: AbortSignal.timeout(8000) }
-    )
-    if (!resp.ok) throw new Error(`Currency API: ${resp.status}`)
-    const data = await resp.json()
-    // fawazahmed0 returns rates as base=EUR, so we convert to base=DZD
-    // Actually use DZD as base directly:
+    // Fetch the DZD-base payload directly. The former unused EUR request
+    // could fail first and prevent the valid DZD request from ever running.
     const dzdResp = await fetch(
       'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/dzd.json',
       { signal: AbortSignal.timeout(8000) }
@@ -827,7 +844,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   const [standingsData, setStandingsData] = useState<{ standings: { rank: string; team: string; played: string; wins: string; draws: string; losses: string; points: string }[]; source: string; fetchedAt: string } | null>(null)
   const [standingsLoading, setStandingsLoading] = useState(false)
 
-  const [globalLeagues, setGlobalLeagues] = useState<{ leagues: { name: string; matches: { homeTeam: string; awayTeam: string; homeScore: number | null; awayScore: number | null; statusType: string; startTime: string; link: string }[] }[]; date: string; source: string } | null>(null)
+  const [globalLeagues, setGlobalLeagues] = useState<{ leagues: { name: string; matches: { homeTeam: string; awayTeam: string; homeScore: number | null; awayScore: number | null; statusType: string; startTime: string; link: string; matchDate?: string }[] }[]; date: string; scheduleDate?: string; source: string; status?: string } | null>(null)
   const [globalLoading, setGlobalLoading] = useState(false)
 
   // Welcome toast
@@ -847,24 +864,17 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   const loadDashboard = async (opts: { force?: boolean } = {}) => {
     setLoading(true)
     try {
-      // Main DZ Agent news shares the same server-side RSS source as its API and chat.
-      // Sports, tech, and league data keep their existing independent feeds.
+      // News and technology feeds are fetched server-side; sports headlines retain their client fallback.
       const [newsItems, sportsItems, techItems, leagueData] = await Promise.allSettled([
         fetchDzAgentNews(),
         fetchAllRss(SPORTS_NEWS_FEEDS),
-        fetchAllRss(TECH_NEWS_FEEDS),
+        fetchDzAgentTechNews(Boolean(opts.force)),
         fetchLfpFree(Boolean(opts.force)),
       ])
 
       const news = newsItems.status === 'fulfilled' ? newsItems.value : []
       const sportsRaw = sportsItems.status === 'fulfilled' ? sportsItems.value : []
-      const tech = techItems.status === 'fulfilled'
-        ? techItems.value.map(item => ({
-            ...item,
-            category: 'تقنية',
-            trending_score: 0,
-          } as TechItem))
-        : []
+      const tech = techItems.status === 'fulfilled' ? techItems.value : []
       const league = leagueData.status === 'fulfilled' ? leagueData.value : null
 
       // LFP sports news (if league had articles)
@@ -922,12 +932,12 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
     }
   }, [])
 
-  const loadDollar = useCallback(async () => {
+  const loadDollar = useCallback(async (opts: { force?: boolean } = {}) => {
     setDollarLoading(true)
     try {
       // Try backend endpoint first
       try {
-        const r = await fetch('/api/dz-dollar', { signal: AbortSignal.timeout(5000) })
+        const r = await fetch(opts.force ? '/api/dz-dollar?refresh=1' : '/api/dz-dollar', { cache: opts.force ? 'no-store' : 'default', signal: AbortSignal.timeout(10000) })
         if (r.ok) {
           const d = await r.json()
           setDollarData(d)
@@ -950,12 +960,23 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
     finally { setDollarLoading(false) }
   }, [])
 
-  const loadCurrency = useCallback(async () => {
+  const loadCurrency = useCallback(async (opts: { force?: boolean } = {}) => {
     setCurrencyLoading(true)
     try {
-      // Fetch currency rates directly from free fawazahmed0 API
-      // This bypasses the broken Express bridge for /api/currency/latest
-      const result = await fetchCurrencyFree()
+      let result: CurrencyData | null = null
+      try {
+        const endpoint = opts.force ? '/api/currency/latest?refresh=1' : '/api/currency/latest'
+        const response = await fetch(endpoint, {
+          cache: opts.force ? 'no-store' : 'default',
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(10000),
+        })
+        if (response.ok) {
+          const payload = await response.json() as CurrencyData
+          if (payload?.rates && Object.keys(payload.rates).length > 0) result = payload
+        }
+      } catch { /* use the keyless DZD-base provider below */ }
+      if (!result) result = await fetchCurrencyFree()
       setCurrencyData(result)
     } catch (err) {
       console.error('[DZDashboard] loadCurrency failed:', err)
@@ -966,21 +987,17 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   }, [])
 
 
-  const loadStandings = useCallback(async () => {
+  const loadStandings = useCallback(async (opts: { force?: boolean } = {}) => {
     setStandingsLoading(true)
     try {
-      // Try backend first, fall back to empty data
-      try {
-        const r = await fetch('/api/dz-agent/standings')
-        if (r.ok) {
-          const result = await r.json()
-          if (result?.standings?.length) {
-            setStandingsData(result)
-            return
-          }
-        }
-      } catch { /* fall through to free fetch */ }
-      const result = await fetchStandingsFree()
+      const endpoint = opts.force ? '/api/dz-agent/standings?refresh=1' : '/api/dz-agent/standings'
+      const response = await fetch(endpoint, {
+        cache: opts.force ? 'no-store' : 'default',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(25000),
+      })
+      if (!response.ok) throw new Error(`Standings endpoint: ${response.status}`)
+      const result = await response.json()
       setStandingsData(result)
     } catch (err) {
       console.error('[DZDashboard] loadStandings failed:', err)
@@ -993,19 +1010,14 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   const loadGlobalLeagues = useCallback(async (opts: { force?: boolean } = {}) => {
     setGlobalLoading(true)
     try {
-      // Try backend first, fall back to free fetch
-      try {
-        const url = opts.force ? '/api/dz-agent/global-leagues?bypassCache=1' : '/api/dz-agent/global-leagues'
-        const r = await fetch(url)
-        if (r.ok) {
-          const result = await r.json()
-          if (result?.leagues?.length) {
-            setGlobalLeagues(result)
-            return
-          }
-        }
-      } catch { /* fall through to free fetch */ }
-      const result = await fetchGlobalLeaguesFree()
+      const url = opts.force ? '/api/dz-agent/global-leagues?bypassCache=1' : '/api/dz-agent/global-leagues'
+      const response = await fetch(url, {
+        cache: opts.force ? 'no-store' : 'default',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(40000),
+      })
+      if (!response.ok) throw new Error(`Global leagues endpoint: ${response.status}`)
+      const result = await response.json()
       setGlobalLeagues(result)
     } catch (err) {
       console.error('[DZDashboard] loadGlobalLeagues failed:', err)
@@ -1177,7 +1189,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
         </div>
         <button
           className="dzd-refresh-btn"
-          onClick={() => { loadDashboard({ force: true }); loadPrayer(selectedCity); loadWeather(selectedCity); loadCurrency(); loadStandings(); loadGlobalLeagues({ force: true }); loadDollar() }}
+          onClick={() => { loadDashboard({ force: true }); loadPrayer(selectedCity); loadWeather(selectedCity); loadCurrency({ force: true }); loadStandings({ force: true }); loadGlobalLeagues({ force: true }); loadDollar({ force: true }) }}
           title="تحديث"
         >
           <RefreshCw size={13} className={(loading || prayerLoading || weatherLoading || currencyLoading || standingsLoading || globalLoading) ? 'dzd-spin' : ''} />
@@ -1530,6 +1542,11 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
               </div>
             ) : globalLeagues?.leagues && globalLeagues.leagues.length > 0 ? (
               <div className="dzd-match-list">
+                {globalLeagues.scheduleDate && globalLeagues.scheduleDate !== globalLeagues.date && (
+                  <div style={{ fontSize: '11px', color: '#a0a0b0', marginBottom: '8px', textAlign: 'center' }}>
+                    المباريات القادمة بتاريخ {new Date(`${globalLeagues.scheduleDate}T12:00:00`).toLocaleDateString('ar-DZ')}
+                  </div>
+                )}
                 {globalLeagues.leagues.map((league, li) => (
                   <div key={li} style={{ marginBottom: '12px' }}>
                     <div className="dzd-league-title">

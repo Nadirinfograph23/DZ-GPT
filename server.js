@@ -13551,10 +13551,36 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
   }
 
   try {
-    // PRIMARY: jdwel.com for today. If today's slate is empty, look ahead
-    // up to seven days so the card can show the next scheduled fixtures.
+    // PRIMARY: ESPN's public soccer scoreboard JSON. It responds quickly
+    // and covers the major competitions without requiring a private API key.
     let scheduleDate = dateStr
-    let result = await fetchGlobalLeaguesJdwel(dateStr)
+    let result = await fetchGlobalLeaguesESPN(dateStr)
+    if (result?.leagues?.length) {
+      diagLog('primary', { module: 'global-leagues', source: 'espn', date: dateStr })
+    }
+
+    // If today's ESPN slate is empty, check the next three days before
+    // falling back to the HTML-based sources.
+    if (!result?.leagues?.length) {
+      const upcomingDates = Array.from({ length: 3 }, (_, index) => {
+        const next = new Date(`${dateStr}T12:00:00Z`)
+        next.setUTCDate(next.getUTCDate() + index + 1)
+        return next.toISOString().slice(0, 10)
+      })
+      for (const upcomingDate of upcomingDates) {
+        const espnUpcoming = await fetchGlobalLeaguesESPN(upcomingDate)
+        if (espnUpcoming?.leagues?.length) {
+          result = espnUpcoming
+          scheduleDate = upcomingDate
+          diagLog('fallback', { module: 'global-leagues', to: 'espn-upcoming', date: upcomingDate })
+          break
+        }
+      }
+    }
+
+    // SECONDARY: jdwel.com. If today's slate is empty, look ahead
+    // up to three days so the card can show the next scheduled fixtures.
+    if (!result?.leagues?.length) result = await fetchGlobalLeaguesJdwel(dateStr)
     if (!result?.leagues?.length) {
       const candidates = Array.from({ length: 3 }, (_, index) => {
         const candidateDate = new Date(`${dateStr}T12:00:00Z`)
@@ -13613,31 +13639,6 @@ app.get('/api/dz-agent/global-leagues', async (req, res) => {
       if (leagues.length) {
         result = { leagues, source: 'كووورة' }
         diagLog('fallback', { module: 'global-leagues', to: 'kooora.com' })
-      }
-    }
-
-    // BACKUP 4: ESPN's public scoreboard API (no API key).
-    // It covers the major European competitions and provides a stable JSON schema.
-    if (!result?.leagues?.length) {
-      let espn = await fetchGlobalLeaguesESPN(dateStr)
-      if (espn?.leagues?.length) {
-        result = espn
-        diagLog('fallback', { module: 'global-leagues', to: 'espn', date: dateStr })
-      } else {
-        const upcomingDates = Array.from({ length: 3 }, (_, index) => {
-          const next = new Date(`${dateStr}T12:00:00Z`)
-          next.setUTCDate(next.getUTCDate() + index + 1)
-          return next.toISOString().slice(0, 10)
-        })
-        for (const upcomingDate of upcomingDates) {
-          espn = await fetchGlobalLeaguesESPN(upcomingDate)
-          if (espn?.leagues?.length) {
-            result = espn
-            scheduleDate = upcomingDate
-            diagLog('fallback', { module: 'global-leagues', to: 'espn-upcoming', date: upcomingDate })
-            break
-          }
-        }
       }
     }
 

@@ -1626,6 +1626,72 @@ async function fetchWorkerRadioStream(request, stationKey) {
 }
 
 
+async function handleRemoteDownload(request, url, env) {
+  if (request.method !== 'GET') return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+    status: 405, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  })
+
+  const serviceOrigin = String(env.DZ_TUBE_DOWNLOAD_SERVICE_URL || '').trim()
+  const token = String(env.DZ_TUBE_DOWNLOAD_SERVICE_TOKEN || '')
+  if (!serviceOrigin || token.length < 32) return new Response(JSON.stringify({ error: 'External download engine is not configured' }), {
+    status: 503, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  })
+
+  let source
+  let service
+  try {
+    source = new URL(String(url.searchParams.get('url') || ''))
+    service = new URL(serviceOrigin)
+  } catch {
+    return new Response(JSON.stringify({ error: 'Invalid download URL or service configuration' }), {
+      status: 400, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+  const host = source.hostname.toLowerCase().replace(/^www\\./, '')
+  if (source.protocol !== 'https:' || !['youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(host)) {
+    return new Response(JSON.stringify({ error: 'Only valid YouTube URLs are supported' }), {
+      status: 400, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+  if (service.protocol !== 'https:' || service.username || service.password || service.pathname !== '/' || service.search || service.hash) {
+    return new Response(JSON.stringify({ error: 'Download service URL must be a clean HTTPS origin' }), {
+      status: 500, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+
+  const format = String(url.searchParams.get('format') || 'mp4').toLowerCase()
+  const quality = String(url.searchParams.get('quality') || 'best')
+  if (!['mp4', 'mp3', 'm4a', 'audio'].includes(format)) return new Response(JSON.stringify({ error: 'Unsupported format' }), {
+    status: 400, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  })
+
+  const target = new URL('/api/dz-tube/download', service.origin)
+  target.searchParams.set('url', source.href)
+  target.searchParams.set('format', format)
+  target.searchParams.set('quality', quality)
+
+  try {
+    // Allow a free Render instance to wake; the response is streamed, not buffered.
+    const upstream = await fetch(target.href, {
+      method: 'GET',
+      headers: { authorization: 'Bearer ' + token, accept: 'video/mp4,audio/mpeg,audio/mp4,application/json' },
+      redirect: 'manual',
+    })
+    const headers = new Headers()
+    for (const name of ['content-type', 'content-length', 'content-disposition', 'accept-ranges']) {
+      const value = upstream.headers.get(name)
+      if (value) headers.set(name, value)
+    }
+    headers.set('cache-control', 'no-store')
+    headers.set('x-content-type-options', 'nosniff')
+    return new Response(upstream.body, { status: upstream.status, headers })
+  } catch (error) {
+    return new Response(JSON.stringify({ error: 'External download engine unavailable', message: error?.message || 'upstream request failed' }), {
+      status: 502, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+}
+
 const WORKER_COBALT_HOSTS = new Set([
   'api.cobalt.best',
   'co.eepy.gg',
@@ -1758,6 +1824,7 @@ async function handleCobaltMediaProxy(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    if (url.pathname === '/api/dz-tube/remote-download') return handleRemoteDownload(request, url, env)
     if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)
     if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url)
     const isApiOrWebSocketPath =

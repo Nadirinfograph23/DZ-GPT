@@ -1357,7 +1357,7 @@ body.dz-mini-active .dzt-batch-bar { bottom: 110px; }
 .dzt-search-wrap { width: 100%; min-width: 0; }
 .dzt-search-input { min-width: 0; }
 .dzt-results-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-.dzt-live-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 7px 13px; border: 1px solid rgba(255,72,72,.38); border-radius: 999px; background: linear-gradient(135deg,rgba(255,59,59,.18),rgba(255,122,59,.09)); color: #ff7777; font: 800 13px inherit; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.dzt-live-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 7px 13px; border: 1px solid rgba(255,72,72,.38); border-radius: 999px; background: linear-gradient(135deg,rgba(255,59,59,.18),rgba(255,122,59,.09)); color: #ff7777; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .dzt-live-btn-dot, .dzt-live-channel-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff4545; box-shadow: 0 0 0 0 rgba(255,69,69,.55); animation: dzt-live-pulse 1.45s infinite; flex: 0 0 auto; }
 @keyframes dzt-live-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,69,69,.48); } 50% { box-shadow: 0 0 0 6px rgba(255,69,69,0); } }
 .dzt-live-modal-root { position: fixed; inset: 0; z-index: 10020; display: grid; place-items: center; padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); }
@@ -1370,7 +1370,7 @@ body.dz-mini-active .dzt-batch-bar { bottom: 110px; }
 .dzt-live-modal-heading p { margin:3px 0 0; color:#9696a4; font-size:11px; }
 .dzt-live-modal-close { width:36px; height:36px; display:grid; place-items:center; border:1px solid #34343d; border-radius:10px; background:#1a1a22; color:#ddd; cursor:pointer; flex-shrink:0; }
 .dzt-live-languages { display:flex; gap:8px; padding:12px 16px; border-bottom:1px solid #25252d; }
-.dzt-live-languages button { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; min-height:39px; border:1px solid #30303a; border-radius:10px; background:#17171e; color:#aaaab5; font:600 12px inherit; cursor:pointer; }
+.dzt-live-languages button { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; min-height:39px; border:1px solid #30303a; border-radius:10px; background:#17171e; color:#aaaab5; font-family: inherit; font-size: 12px; font-weight: 600; cursor:pointer; }
 .dzt-live-languages button.active { border-color:#ff5555; color:#fff; background:rgba(255,65,65,.13); }
 .dzt-live-content { display:grid; grid-template-columns:minmax(220px, .78fr) minmax(0,1.6fr); min-height:0; overflow:auto; }
 .dzt-live-channel-list { display:flex; flex-direction:column; gap:7px; padding:12px; border-left:1px solid #292932; }

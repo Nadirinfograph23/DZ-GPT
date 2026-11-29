@@ -141,8 +141,12 @@ async function getCobaltDownloadCandidates(url: string, format: string, quality:
           }),
           signal: controller.signal,
         })
-        if (!resp.ok) continue
+        if (!resp.ok) {
+          if (resp.status === 401 || resp.status === 403 || resp.status === 429) break
+          continue
+        }
         const data = await resp.json().catch(() => null)
+        if (/rate.?limit|auth|forbidden/i.test(String(data?.error?.code || ''))) break
         const downloadUrl = getCobaltResultUrl(data)
         if (!downloadUrl) continue
         const filename = String(data.filename || '')

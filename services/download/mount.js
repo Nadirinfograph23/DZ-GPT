@@ -175,7 +175,7 @@ async function handleDownload(req, res) {
       res.destroy(new Error(stderr.trim() || `yt-dlp exited with ${code}`))
     }
   })
-  req.on('close', () => {
+  res.on('close', () => {
     if (!res.writableEnded) {
       try { child.kill('SIGTERM') } catch {}
     }

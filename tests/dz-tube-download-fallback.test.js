@@ -8,11 +8,11 @@ import {
   shouldAttemptCobaltFallback,
 } from '../src/lib/dz-tube-download-fallback.js'
 
-for (const status of [0, 404, 408, 425, 500, 502, 503, 504, 599]) {
+for (const status of [0, 404, 408, 425, 429, 500, 502, 503, 504, 599]) {
   assert.equal(shouldAttemptCobaltFallback(status), true, `status ${status} should use the fallback`)
 }
 
-for (const status of [200, 400, 401, 403, 429]) {
+for (const status of [200, 400, 401, 403]) {
   assert.equal(shouldAttemptCobaltFallback(status), false, `status ${status} should not use the fallback`)
 }
 

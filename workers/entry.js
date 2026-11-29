@@ -1738,7 +1738,7 @@ async function handleCobaltApi(request, url, env) {
   }
 
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 12000)
+  const timeout = setTimeout(() => controller.abort(), 75000)
   try {
     const upstream = await fetch(cobaltOrigin + apiPath, {
       method: 'POST',

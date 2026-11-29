@@ -35,6 +35,7 @@ This service moves the actual YouTube extraction, download and FFmpeg work off C
 ```sh
 cp .env.example .env
 # edit .env and set a random DOWNLOAD_API_TOKEN
+set -a; . ./.env; set +a
 docker compose -f compose.yml up -d --build
 docker compose -f compose.yml ps
 docker compose -f compose.yml logs --tail=50 downloader bgutil caddy

@@ -1227,7 +1227,7 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 - **PR مفتوح:** https://github.com/Nadirinfograph23/DZ-GPT/pull/66 — من `codex/dztube-free-download-reliability` إلى `devin/1774405518-init-dz-gpt`.
 - **آخر commit في فرع المهمة وقت التحديث:** `db4b4dafbf4e3dac21d79b165b61791ae5940391`.
-- **CI:** لم يظهر Workflow التحقق المستقل ضمن سجلات PR المتاحة بعد. حالة commit تعرض check باسم `Vercel` = failure ورابطه يشير إلى أن نشر Vercel محظور على مستوى الحساب؛ لا تعتبر ذلك نتيجة npm build أو اختبار DZTube. يجب مراجعة GitHub Actions مباشرة قبل الدمج.
+- **CI:** Workflow `DZ Tube Free Download Verification` run `46243508862` سجّل نجاح خطوة `Test DZ Tube fallback logic`، وكان بناء المشروع الكامل لا يزال جارياً عند آخر فحص. بالتوازي، Workflow `Validate dashboard data fix` run `46243508873` اكتمل `success` على نفس commit التطبيق `db4b4dafbf4e3dac21d79b165b61791ae5940391`، وشمل regression tests و`npm run build` كاملاً. check منفصل باسم `Vercel` بقي `failure` ورابطه يشير إلى حظر نشر Vercel على مستوى الحساب؛ هذا ليس فشل npm build ولا يثبت فشل Worker build.
 - **لا يوجد نشر Cloudflare:** الـPR مفتوح وغير مدموج. لا تدمجه دون موافقة المستخدم.
 - **توافق إضافي:** أضيفت محاولة لعقد Cobalt v7 عبر `/api/json` بعد عقد v10 `/`، وقبول حالات `stream` و`success` القديمة إلى جانب `tunnel` و`redirect` الحديثة.
 - **عدد الاختبارات المتوقع:** 30 assertion في `npm run test:dz-tube-download-fallback`.

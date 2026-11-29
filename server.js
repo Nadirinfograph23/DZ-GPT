@@ -12,6 +12,7 @@ import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { WebSocketServer } from 'ws'
 import compression from 'compression'
+import { detectHealthIntent, buildHealthSystemPrompt, parseHealthResponse, buildKBFallbackResponse, getRelatedDZKnowledge } from './lib/dz-health-agent.js'
 
 // Keep GitHub Agent compatible with the standard Replit secret and common
 // deployment aliases. The value is never logged or returned to clients.

@@ -1050,37 +1050,38 @@ export default function DZTube() {
 
               <div className="dzt-dl-modal-body">
                 <div className="dzt-dl-section">
-                  <div className="dzt-dl-section-title"><Download size={12} /> خيارات التحميل الخارجية</div>
+                  <div className="dzt-dl-section-title"><Download size={12} /> التحميل عبر المواقع الخارجية</div>
+                  <p className="dzt-dl-empty">اختر SS أو PP لفتح صفحة الخدمة الخارجية. اختيار MP4 أو MP3 والضغط على Download يتم داخل الموقع الخارجي نفسه، وليس عبر التحميل الداخلي لـ DZ Tube.</p>
                   <div className="dzt-dl-grid">
                     <a
                       className="dzt-dl-tile"
                       href={getExternalDownloaderUrl(r.url, r.id, 'ss') || undefined}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="فتح خيارات التحميل عبر SSYouTube في صفحة جديدة"
+                      aria-label="فتح خدمة SSYouTube الخارجية في صفحة جديدة"
                       onClick={(e) => { if (!getExternalDownloaderUrl(r.url, r.id, 'ss')) e.preventDefault() }}
                     >
                       <span className="dzt-dl-tile-q">SS</span>
-                      <span className="dzt-dl-tile-tag">SSYouTube · MP4 / MP3</span>
+                      <span className="dzt-dl-tile-tag">SSYouTube · خارجي</span>
                     </a>
-                    <button
+                    <a
                       className="dzt-dl-tile dzt-dl-tile-audio"
-                      type="button"
-                      disabled
-                      title="اختصار PP غير متاح حالياً؛ النطاق الأصلي لم يعد خدمة تنزيل"
-                      aria-label="اختصار PP غير متاح حالياً"
+                      href={getExternalDownloaderUrl(r.url, r.id, 'pp') || undefined}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="فتح خدمة YouTubePP الخارجية في صفحة جديدة"
+                      onClick={(e) => { if (!getExternalDownloaderUrl(r.url, r.id, 'pp')) e.preventDefault() }}
                     >
                       <span className="dzt-dl-tile-q">PP</span>
-                      <span className="dzt-dl-tile-tag">غير متاح حالياً</span>
-                    </button>
+                      <span className="dzt-dl-tile-tag">YouTubePP · خارجي</span>
+                    </a>
                   </div>
-                  <p className="dzt-dl-empty">يفتح SS في تبويب جديد. اختصار PP القديم غير متاح حالياً لأن youtubepp.com لم يعد خدمة تنزيل؛ لا نوجّهك إلى نطاق متوقف أو غير موثوق.</p>
                 </div>
 
                 <div className="dzt-dl-divider" />
 
                 <div className="dzt-dl-section">
-                  <div className="dzt-dl-section-title"><Video size={12} /> التحميل المباشر من DZ Tube (تجريبي)</div>
+                  <div className="dzt-dl-section-title"><Video size={12} /> التحميل الداخلي من DZ Tube (مسار منفصل)</div>
                   {cache?.loading && (
                     <div className="dzt-dl-loading"><Loader2 size={14} className="dzt-spin" /> جاري فحص الجودات…</div>
                   )}

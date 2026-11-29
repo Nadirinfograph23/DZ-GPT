@@ -114,7 +114,7 @@ export default function DZRadio() {
 
   const [bars, setBars] = useState<number[]>([])
   const [tab, setTab] = useState<Tab>('browse')
-  const [countryFilter, setCountryFilter] = useState<RadioCountryFilter>('all')
+  const [countryFilter, setCountryFilter] = useState<RadioCountryFilter>('algeria')
   const [categoryFilter, setCategoryFilter] = useState<RadioCategoryFilter>('all')
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -137,7 +137,13 @@ export default function DZRadio() {
     setTab('browse')
   }
 
-  const algeriaStations = filterRadioStations(stations, { country: 'algeria' })
+  const countryOptions: { id: RadioCountryFilter; label: string; emoji: string }[] = [
+    { id: 'all', label: 'الكل', emoji: '🌐' },
+    { id: 'algeria', label: 'الجزائر', emoji: '🇩🇿' },
+    { id: 'france', label: 'فرنسية', emoji: '🇫🇷' },
+    { id: 'english', label: 'إنجليزية', emoji: '🇬🇧' },
+    { id: 'usa', label: 'أمريكية', emoji: '🇺🇸' },
+  ]
   const scopedStations = filterRadioStations(stations, { country: countryFilter })
   const sourceStations = tab === 'search' ? searchResults : stations
   const displayStations = filterRadioStations(sourceStations, { country: countryFilter, category: categoryFilter })
@@ -148,11 +154,18 @@ export default function DZRadio() {
     ? ''
     : ' · ' + (RADIO_CATEGORY_FILTERS.find(category => category.id === categoryFilter)?.label || '')
 
+  const selectedCountryLabel = countryOptions.find(option => option.id === countryFilter)?.label || 'الكل'
   const tabLabel = (tab === 'search'
     ? '🔍 ' + displayStations.length + ' نتيجة للبحث عن "' + searchQuery + '"'
     : countryFilter === 'algeria'
       ? '🇩🇿 ' + displayStations.length + ' إذاعة جزائرية'
-      : '🌐 ' + displayStations.length + ' إذاعة متاحة') + selectedCategoryLabel
+      : countryFilter === 'france'
+        ? '🇫🇷 ' + displayStations.length + ' إذاعة فرنسية'
+        : countryFilter === 'english'
+          ? '🇬🇧 ' + displayStations.length + ' إذاعة ناطقة بالإنجليزية'
+          : countryFilter === 'usa'
+            ? '🇺🇸 ' + displayStations.length + ' إذاعة أمريكية'
+            : '🌐 ' + displayStations.length + ' إذاعة متاحة') + selectedCategoryLabel
 
   return (
     <div className="dzr-page">
@@ -195,26 +208,23 @@ export default function DZRadio() {
         {/* Country and category filters */}
         <div className="dzr-filter-groups">
           <div className="dzr-filter-row">
-            <span className="dzr-filter-label">البلد</span>
-            <div className="dzr-tabs" role="group" aria-label="تصفية حسب البلد">
-              <button
-                type="button"
-                className={'dzr-tab ' + (countryFilter === 'all' ? 'dzr-tab--active' : '')}
-                aria-pressed={countryFilter === 'all'}
-                onClick={() => { handleClearSearch(); setCountryFilter('all'); setCategoryFilter('all') }}
-              >
-                <Globe size={12} /> الكل
-                <span className="dzr-tab-count">{stations.length}</span>
-              </button>
-              <button
-                type="button"
-                className={'dzr-tab ' + (countryFilter === 'algeria' ? 'dzr-tab--active' : '')}
-                aria-pressed={countryFilter === 'algeria'}
-                onClick={() => { handleClearSearch(); setCountryFilter('algeria'); setCategoryFilter('all') }}
-              >
-                🇩🇿 الجزائر
-                <span className="dzr-tab-count">{algeriaStations.length}</span>
-              </button>
+            <span className="dzr-filter-label">البلد واللغة</span>
+            <div className="dzr-tabs" role="group" aria-label="تصفية حسب البلد واللغة">
+              {countryOptions.map(option => {
+                const count = filterRadioStations(stations, { country: option.id }).length
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={'dzr-tab ' + (countryFilter === option.id ? 'dzr-tab--active' : '')}
+                    aria-pressed={countryFilter === option.id}
+                    onClick={() => { handleClearSearch(); setCountryFilter(option.id); setCategoryFilter('all') }}
+                  >
+                    {option.emoji} {option.label}
+                    <span className="dzr-tab-count">{count}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
           <div className="dzr-filter-row">
@@ -272,7 +282,7 @@ export default function DZRadio() {
           </div>
 
           <div className="dzr-np-right">
-            <button className="dzr-vol-btn" onClick={() => setMuted(!muted)} title="كتم الصوت">
+            <button className="dzr-vol-btn" onClick={() => setMuted(!muted)} title="كتم الصوت" aria-label={muted ? 'إلغاء كتم الصوت' : 'كتم الصوت'}>
               {muted || volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
             </button>
             <input
@@ -282,17 +292,17 @@ export default function DZRadio() {
               className="dzr-vol-slider"
               title="مستوى الصوت"
             />
-            <button className="dzr-np-play-btn" onClick={toggle}>
+            <button className="dzr-np-play-btn" onClick={toggle} title={playing ? 'إيقاف مؤقت' : 'تشغيل'} aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}>
               {loading ? <Loader2 size={18} className="dzr-spin" />
                : playing ? <Pause size={18} />
                : <Play size={18} />}
             </button>
             {error ? (
-              <button className="dzr-np-retry-btn" onClick={() => playStation(currentStation)} title="إعادة المحاولة">
+              <button className="dzr-np-retry-btn" onClick={() => playStation(currentStation)} title="إعادة المحاولة" aria-label="إعادة المحاولة">
                 <RefreshCw size={14} />
               </button>
             ) : (
-              <button className="dzr-np-stop-btn" onClick={stop} title="إيقاف">
+              <button className="dzr-np-stop-btn" onClick={stop} title="إيقاف" aria-label="إيقاف الراديو">
                 <X size={14} />
               </button>
             )}

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: dzagent-download-engine
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./services/download/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DOWNLOAD_API_TOKEN
+        generateValue: true

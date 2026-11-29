@@ -295,6 +295,74 @@ async function handleWorkerDoctorSearch(messages, lastUser, userLocation=null) {
   }
 }
 
+
+async function handleWorkerHealthAgent(request, env = {}) {
+  const headers = {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'access-control-allow-origin': '*',
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'Content-Type',
+  };
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  if (request.method !== 'POST') {
+    return new Response(JSON.stringify({ ok: false, error: 'Method not allowed' }), { status: 405, headers });
+  }
+
+  try {
+    const payload = await request.json();
+    const symptomsText = String(payload?.symptoms || '').trim().slice(0, 2000);
+    if (!symptomsText) {
+      return new Response(JSON.stringify({ ok: false, error: 'symptoms_required' }), { status: 400, headers });
+    }
+
+    const {
+      detectHealthIntent,
+      buildHealthSystemPrompt,
+      parseHealthResponse,
+      buildKBFallbackResponse,
+      getRelatedDZKnowledge,
+    } = await import('../lib/dz-health-agent.js');
+
+    const intent = detectHealthIntent(symptomsText);
+    const symptomList = Array.isArray(intent.symptoms) ? intent.symptoms : [];
+    const age = String(payload?.age || '').trim().slice(0, 3);
+    const gender = String(payload?.gender || '').trim().slice(0, 20);
+    const context = [
+      'وصف المستخدم للحالة: ' + symptomsText,
+      age ? 'العمر: ' + age : '',
+      gender ? 'الجنس: ' + gender : '',
+    ].filter(Boolean).join('\n');
+    const related = getRelatedDZKnowledge(symptomList);
+    let healthData;
+
+    try {
+      const result = await callResearchRouter([
+        { role: 'system', content: buildHealthSystemPrompt(symptomList, intent.hasDrugQuestion, intent.isEmergency) },
+        { role: 'user', content: context },
+      ], { max_tokens: 1400, _env: env });
+      healthData = parseHealthResponse(result?.content || '', symptomsText, symptomList);
+    } catch (error) {
+      console.warn('[Worker:HealthAgent] AI provider unavailable; using local knowledge base:', error?.message || error);
+      healthData = buildKBFallbackResponse(symptomList, intent.hasDrugQuestion, symptomsText);
+    }
+
+    if (!healthData || healthData.ok !== true) {
+      healthData = buildKBFallbackResponse(symptomList, intent.hasDrugQuestion, symptomsText);
+    }
+    if (intent.isEmergency) {
+      healthData.triage_level = 'HIGH';
+      healthData.suggest_doctor = true;
+      healthData.emergency_note = healthData.emergency_note || 'قد تكون الحالة طارئة. اتصل بالحماية المدنية في الجزائر على 14 أو توجّه إلى أقرب مصلحة استعجالات فوراً.';
+    }
+    healthData.source_record = related?.name || null;
+    return new Response(JSON.stringify({ ok: true, healthData, model: healthData.source === 'kb_fallback' ? 'dz-health-kb' : 'dz-health-agent' }), { status: 200, headers });
+  } catch (error) {
+    console.error('[Worker:HealthAgent] request failed:', error?.message || error);
+    return new Response(JSON.stringify({ ok: false, error: 'health_agent_unavailable', message: 'تعذّر تحليل الحالة حالياً. يرجى المحاولة لاحقاً أو استشارة مختص.' }), { status: 500, headers });
+  }
+}
+
 async function callResearchRouter(messages, payload) {
   injectEnv(payload?._env || {})
   const { callAIRouter } = await import('../lib/ai-router/index.js')
@@ -1989,7 +2057,7 @@ export default {
       if (url.pathname === '/api/dz-agent/prayer' && request.method === 'GET') {
         return fetchPrayerDirect(request)
       }
-      if (url.pathname === '/api/dz-agent/doctor-search' && request.method === 'POST') {
+      if (url.pathname === '/api/dz-agent/health') {\n        return handleWorkerHealthAgent(request, env)\n      }\n\n      if (url.pathname === '/api/dz-agent/doctor-search' && request.method === 'POST') {
         try {
           const payload = await request.json()
           const speciality = String(payload?.speciality || '').trim()

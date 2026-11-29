@@ -110,6 +110,23 @@ function fmtViews(n: number): string {
   if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`
   return String(n)
 }
+
+// Build a normalized third-party downloader URL for a public YouTube video.
+// This only redirects the user; DZ Agent does not proxy or process the media.
+function getExternalDownloaderUrl(videoUrl: string, videoId: string, provider: 'ss' | 'pp'): string | null {
+  if (!videoId || !/^[\\w-]{11}$/.test(videoId)) return null
+  try {
+    const parsed = new URL(videoUrl)
+    const host = parsed.hostname.toLowerCase().replace(/^www\\./, '')
+    if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'].includes(host)) return null
+    const destination = new URL('https://www.' + (provider === 'ss' ? 'ssyoutube.com' : 'youtubepp.com') + '/watch')
+    destination.searchParams.set('v', videoId)
+    return destination.toString()
+  } catch {
+    return null
+  }
+}
+
 function isYouTubeUrl(u: string): boolean {
   try { const x = new URL(u); return /youtube\.com|youtu\.be/i.test(x.hostname) } catch { return false }
 }
@@ -1033,7 +1050,37 @@ export default function DZTube() {
 
               <div className="dzt-dl-modal-body">
                 <div className="dzt-dl-section">
-                  <div className="dzt-dl-section-title"><Video size={12} /> فيديو (MP4)</div>
+                  <div className="dzt-dl-section-title"><Download size={12} /> خيارات التحميل الخارجية</div>
+                  <div className="dzt-dl-grid">
+                    <a
+                      className="dzt-dl-tile"
+                      href={getExternalDownloaderUrl(r.url, r.id, 'ss') || undefined}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="فتح خيارات التحميل عبر SSYouTube في صفحة جديدة"
+                      onClick={(e) => { if (!getExternalDownloaderUrl(r.url, r.id, 'ss')) e.preventDefault() }}
+                    >
+                      <span className="dzt-dl-tile-q">SS</span>
+                      <span className="dzt-dl-tile-tag">SSYouTube · MP4 / MP3</span>
+                    </a>
+                    <button
+                      className="dzt-dl-tile dzt-dl-tile-audio"
+                      type="button"
+                      disabled
+                      title="اختصار PP غير متاح حالياً؛ النطاق الأصلي لم يعد خدمة تنزيل"
+                      aria-label="اختصار PP غير متاح حالياً"
+                    >
+                      <span className="dzt-dl-tile-q">PP</span>
+                      <span className="dzt-dl-tile-tag">غير متاح حالياً</span>
+                    </button>
+                  </div>
+                  <p className="dzt-dl-empty">يفتح SS في تبويب جديد. اختصار PP القديم غير متاح حالياً لأن youtubepp.com لم يعد خدمة تنزيل؛ لا نوجّهك إلى نطاق متوقف أو غير موثوق.</p>
+                </div>
+
+                <div className="dzt-dl-divider" />
+
+                <div className="dzt-dl-section">
+                  <div className="dzt-dl-section-title"><Video size={12} /> التحميل المباشر من DZ Tube (تجريبي)</div>
                   {cache?.loading && (
                     <div className="dzt-dl-loading"><Loader2 size={14} className="dzt-spin" /> جاري فحص الجودات…</div>
                   )}

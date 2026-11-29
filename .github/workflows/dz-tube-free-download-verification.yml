@@ -13,6 +13,8 @@ on:
       - 'workers/entry.js'
       - 'src/lib/dz-tube-download-fallback.*'
       - 'tests/dz-tube-download-fallback.test.js'
+      - 'tests/dz-tube-backend-proxy.test.js'
+      - 'services/dztube-downloader/**'
       - 'scripts/check-dz-tube-providers.mjs'
       - 'package.json'
       - 'package-lock.json'
@@ -39,5 +41,7 @@ jobs:
         run: npm run postinstall
       - name: Test DZ Tube fallback logic
         run: npm run test:dz-tube-download-fallback
+      - name: Check self-hosted downloader syntax
+        run: node --check services/dztube-downloader/server.mjs
       - name: Build application
         run: npm run build

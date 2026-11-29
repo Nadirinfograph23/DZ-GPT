@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
-  LayoutGrid, Home, Bot, MessageCircle, BookOpen,
+  Grid3X3, Home, Bot, MessageCircle, BookOpen,
   Video, BarChart2, Wrench, Globe, ScanText, X, ChevronRight,
   FileSpreadsheet, Gamepad2, Github, Radio, Award, Clapperboard, FolderOpen
 } from 'lucide-react'
@@ -99,7 +99,7 @@ export default function QuickNav() {
         title="قائمة التنقل السريع"
         aria-label="Quick navigation"
       >
-        {open ? <X size={20} /> : <LayoutGrid size={20} />}
+        {open ? <X size={21} strokeWidth={2.4} /> : <Grid3X3 size={22} strokeWidth={2.2} />}
       </button>
 
       <div ref={drawerRef} className={`qnav-drawer${open ? ' qnav-drawer--open' : ''}`}>

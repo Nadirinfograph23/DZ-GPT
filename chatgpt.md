@@ -1231,3 +1231,37 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **لا يوجد نشر Cloudflare:** الـPR مفتوح وغير مدموج. لا تدمجه دون موافقة المستخدم.
 - **توافق إضافي:** أضيفت محاولة لعقد Cobalt v7 عبر `/api/json` بعد عقد v10 `/`، وقبول حالات `stream` و`success` القديمة إلى جانب `tunnel` و`redirect` الحديثة.
 - **عدد الاختبارات المتوقع:** 30 assertion في `npm run test:dz-tube-download-fallback`.
+
+
+---
+
+## 2026-11-29 — إصلاح تنزيل DZTube بعد فشل تجربة الإنتاج (PR #67)
+
+- **الفرع:** `codex/dztube-download-proxy-fix`.
+- **الفرع المستهدف:** `devin/1774405518-init-dz-gpt`.
+- **PR:** https://github.com/Nadirinfograph23/DZ-GPT/pull/67
+- **آخر commit موثق:** `9d9f994e0a22f1a52d7a23b48f54f9490bd43958`.
+
+### التشخيص
+
+- واجهة DZTube كانت تعتبر استجابة HTTP 200 نجاحاً حتى عندما يكون الجسم فارغاً أو صفحة HTML/JSON خطأ؛ بالتالي لا يبدأ fallback في هذه الحالة.
+- طلبات Cobalt API وروابط الملفات كانت تُطلب مباشرة من المتصفح، ما يجعل نجاحها معتمداً على CORS لكل مزوّد.
+
+### الإصلاح
+
+1. إضافة Worker-native route لتمرير طلبات Cobalt API من نفس نطاق DZ Agent، مع السماح بخمسة مضيفين محددين ومساري API المعروفين فقط.
+2. إضافة مسار بث للملفات عبر Worker، مع تمرير Range وContent-Type وContent-Disposition وContent-Range، ورفض الروابط خارج مضيفي Cobalt المسموحين ورفض التحويلات الخارجية. لا يتحول هذا إلى open proxy عام.
+3. تعديل DZTube لاستخدام المسارين الداخليين بدلاً من الاتصالات المباشرة إلى Cobalt.
+4. التحقق من حجم الملف وContent-Type وبدايته قبل حفظه. إذا أعاد المسار الأساسي HTTP 200 غير صالح، يبدأ fallback بدلاً من حفظ ملف خطأ.
+5. تحديث تعريفات TypeScript واختبارات fallback إلى 38 assertion.
+6. تحديث workflow التحقق ليشمل الفرع الجديد وملف Worker.
+
+### التحقق والحالة
+
+- PR #67: https://github.com/Nadirinfograph23/DZ-GPT/pull/67
+- Workflow DZ Tube Free Download Verification run **46244830531**: `success`، بما فيه الاختبارات والبناء.
+- Workflow Test and build (no production deployment) run **46244834126**: `success`.
+- CI على commit `9d9f994e0a22f1a52d7a23b48f54f9490bd43958` اجتاز اختبار DZTube (38 assertions) وTypeScript وVite build.
+- **النشر:** لم يُدمج PR #67 ولم يحدث نشر إنتاجي؛ التغييرات على فرع الإصلاح فقط.
+- **ما لم يُثبت بعد:** لم يُنفذ تنزيل فيديو/صوت حقيقي من هاتف المستخدم. نجاح CI لا يثبت أن مزوداً خارجياً بعينه متاح وقت الاستخدام. بعد الموافقة على الدمج والنشر يجب اختبار MP4 ثم الصوت على الموقع الحي.
+- حافظ على واجهة DZTube والبحث والسجل والمفضلة والمشغل دون تعديل بصري أو وظيفي.

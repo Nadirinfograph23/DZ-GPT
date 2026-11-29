@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - codex/dztube-free-download-reliability
+      - codex/dztube-download-proxy-fix
   pull_request:
     branches:
       - devin/1774405518-init-dz-gpt
     paths:
       - 'src/pages/DZTube.tsx'
+      - 'workers/entry.js'
       - 'src/lib/dz-tube-download-fallback.*'
       - 'tests/dz-tube-download-fallback.test.js'
       - 'scripts/check-dz-tube-providers.mjs'

@@ -1488,12 +1488,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Release:** isolated branch `fix/dztube-user-live-video-ids-20261129`; PR/CI/deployment status must be checked before treating this as live. Do not merge or deploy without explicit approval.
 
 
-## 2026-11-29 — DZ Tube: repair Al Jazeera Mubasher live entry
+## 2026-11-29 — DZ Tube: remove Al Jazeera Mubasher channel
 
-- **Base:** `devin/1774405518-init-dz-gpt` at `8475f3fc35552c640ee769d0049d90661603550c`.
-- **Issue:** user confirmed Al Jazeera Arabic works but Al Jazeera Mubasher does not.
-- **Diagnosis:** the Mubasher entry used an older YouTube channel-ID live embed. The current official Al Jazeera live page explicitly lists a separate `الجزيرة مباشر` stream.
-- **Change:** removed the stale YouTube `channelId` from the Mubasher entry and changed its fallback to the official dedicated page `https://www.aljazeera.net/video/live/الجزيرة-مباشر`; the UI presents a direct official-site handoff for this channel. The working Al Jazeera Arabic entry and all other channel entries remain unchanged.
-- **Official evidence:** the Al Jazeera live page lists `الجزيرة مباشر` as a distinct live stream: `https://www.aljazeera.net/video/live/الجزيرة-مباشر`.
+- **User request:** remove `الجزيرة مباشر` completely and keep the working `الجزيرة` channel.
+- **Change:** removed the `aljazeera-mubasher` entry from the Live TV catalog. Kept `aljazeera-ar` and its supplied video ID `bNyUyrR0PHo` unchanged; all other channels remain unchanged.
+- **Regression coverage:** the live catalog test now asserts that neither the Mubasher ID nor its Arabic label appears, while continuing to assert the working Al Jazeera video ID.
 - **Files:** `src/lib/dz-tube-live.ts`, `tests/dz-tube-live.test.js`, this handoff.
-- **Release:** isolated branch `fix/dztube-aljazeera-mubasher-official-live-20261129`. Do not merge or deploy until checks pass and the user explicitly approves.
+- **Release:** update is on the existing PR #88 branch `fix/dztube-aljazeera-mubasher-official-live-20261129`. It has not been merged or deployed.

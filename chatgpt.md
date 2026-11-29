@@ -1449,3 +1449,5 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - UI plan: country/language tabs for all, Algeria, French-language, English-language, and USA; expand genre chips; place the now-playing player in a fixed, safe-area-aware dock at the bottom while keeping list scrolling clear of it.
 - Scope: radio page, radio catalog proxy endpoints, filters/types, focused regression tests, build script, and this handoff file only. Do not alter DZTube, DZ Agent health, dashboards, DNS, Vercel, or Worker bindings.
 - Release rule: feature branch only until tests/build and review pass. Do not merge or deploy without a separate explicit user approval.
+
+- Follow-up: failed stations are removed from the current user's visible catalog only after all candidate stream URLs fail or time out (12 seconds per source); their UUIDs are persisted locally so they stay hidden on subsequent visits. Radio Browser catalog requests also use `hidebroken=true`. A stream may be temporarily offline; clearing the site's local data resets the hidden list. No arbitrary third-party stream URL is proxied through the Worker.

@@ -1755,9 +1755,79 @@ async function handleCobaltMediaProxy(request, url) {
   }
 }
 
+async function handleDztubeBackendDownload(request, url, env) {
+  if (request.method !== 'GET') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+
+  let backend
+  try {
+    backend = new URL(String(env.DZTUBE_BACKEND_URL || ''))
+  } catch {
+    return new Response(JSON.stringify({ error: 'DZTube backend URL is not configured' }), {
+      status: 503, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+  const token = String(env.DZTUBE_BACKEND_TOKEN || '')
+  if (backend.protocol !== 'https:' || backend.username || backend.password || !token) {
+    return new Response(JSON.stringify({ error: 'DZTube backend is not securely configured' }), {
+      status: 503, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+
+  const target = new URL(backend.pathname || '/download', backend.origin)
+  target.search = url.search
+  const headers = new Headers({ authorization: `Bearer ${token}`, accept: request.headers.get('accept') || '*/*' })
+  const range = request.headers.get('range')
+  if (range) headers.set('range', range)
+
+  try {
+    const upstream = await fetch(target.toString(), { method: 'GET', headers, redirect: 'manual' })
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return new Response(JSON.stringify({ error: 'DZTube backend redirect rejected' }), {
+        status: 502, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+      })
+    }
+
+    const contentType = (upstream.headers.get('content-type') || '').toLowerCase()
+    const contentLength = upstream.headers.get('content-length')
+    const looksLikeError = contentType.includes('application/json') || contentType.includes('text/html')
+    if (!upstream.ok || !upstream.body || contentLength === '0' || looksLikeError) {
+      const detail = await upstream.text().catch(() => '')
+      return new Response(JSON.stringify({
+        error: 'DZTube backend did not return a media stream',
+        upstreamStatus: upstream.status,
+        detail: detail.slice(0, 1200),
+      }), {
+        status: upstream.ok ? 502 : upstream.status,
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+      })
+    }
+
+    const responseHeaders = new Headers({
+      'content-type': upstream.headers.get('content-type') || 'application/octet-stream',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    })
+    for (const name of ['content-length', 'content-disposition', 'accept-ranges', 'content-range', 'etag', 'last-modified']) {
+      const value = upstream.headers.get(name)
+      if (value) responseHeaders.set(name, value)
+    }
+    return new Response(upstream.body, { status: upstream.status, headers: responseHeaders })
+  } catch (error) {
+    console.warn('[Worker:DZTube] self-hosted backend failed:', error?.message || error)
+    return new Response(JSON.stringify({ error: 'DZTube backend unavailable' }), {
+      status: 502, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    if (url.pathname === '/api/dz-tube/download' && env.DZTUBE_BACKEND_URL && env.DZTUBE_BACKEND_TOKEN) return handleDztubeBackendDownload(request, url, env)
     if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)
     if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url)
     const isApiOrWebSocketPath =

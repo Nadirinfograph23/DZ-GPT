@@ -270,49 +270,51 @@ body.dz-lightbox-active .qnav-backdrop {
 }
 
 
-/* ===== iOS-inspired 3D glass launcher button ===== */
+/* ===== DZ Agent AMOLED / lime-glass floating navigation ===== */
 .qnav-fab {
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   right: max(14px, env(safe-area-inset-right, 0px));
-  border: 1px solid rgba(255,255,255,.34);
-  border-radius: 19px;
-  color: #fff;
+  border: 1px solid rgba(200,255,0,.42);
+  border-radius: 18px;
+  color: #d9ff72;
   background:
-    radial-gradient(circle at 28% 12%, rgba(255,255,255,.42), transparent 38%),
-    linear-gradient(145deg, #48a9ff 0%, #3478f6 48%, #6558df 100%);
-  box-shadow:
-    0 12px 28px rgba(0,0,0,.48),
-    0 5px 12px rgba(37,99,235,.28),
-    inset 0 1.5px 1px rgba(255,255,255,.48),
-    inset 0 -3px 7px rgba(16,35,105,.28);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
-  overflow: hidden;
+    radial-gradient(circle at 27% 10%, rgba(255,255,255,.25), transparent 40%),
+    linear-gradient(145deg, rgba(39,48,18,.96), rgba(13,17,10,.94) 58%, rgba(25,32,13,.98));
+  box-shadow: 0 10px 26px rgba(0,0,0,.52), 0 0 18px rgba(200,255,0,.12),
+    inset 0 1px 1px rgba(255,255,255,.22), inset 0 -3px 8px rgba(0,0,0,.38);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  backdrop-filter: blur(22px) saturate(155%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
 }
+.qnav-fab:active { cursor: grabbing; }
 .qnav-fab::before {
   content: '';
   position: absolute;
   inset: 1px;
-  border-radius: 17px;
+  border-radius: 16px;
   pointer-events: none;
-  background: linear-gradient(155deg, rgba(255,255,255,.2), transparent 48%, rgba(0,0,0,.12));
+  background: linear-gradient(155deg, rgba(255,255,255,.14), transparent 48%, rgba(0,0,0,.2));
 }
-.qnav-fab svg { position: relative; z-index: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.28)); }
+.qnav-fab svg { position: relative; z-index: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.65)); }
 .qnav-fab:hover {
-  color: #fff;
-  border-color: rgba(255,255,255,.52);
-  background:
-    radial-gradient(circle at 28% 12%, rgba(255,255,255,.48), transparent 38%),
-    linear-gradient(145deg, #61b7ff 0%, #4388ff 48%, #796df0 100%);
-  box-shadow: 0 15px 32px rgba(0,0,0,.52), 0 6px 16px rgba(37,99,235,.34), inset 0 1.5px 1px rgba(255,255,255,.55);
+  color: #e7ff9b;
+  border-color: rgba(200,255,0,.72);
+  background: radial-gradient(circle at 27% 10%, rgba(255,255,255,.3), transparent 40%),
+    linear-gradient(145deg, rgba(51,63,22,.98), rgba(17,22,11,.98) 58%, rgba(32,42,14,.98));
+  box-shadow: 0 12px 30px rgba(0,0,0,.58), 0 0 22px rgba(200,255,0,.2),
+    inset 0 1px 1px rgba(255,255,255,.28);
 }
 .qnav-fab--open {
-  color: #fff;
-  border-color: rgba(255,255,255,.55);
-  background: linear-gradient(145deg, #5865e8, #3478f6);
+  color: #c8ff00;
+  border-color: rgba(200,255,0,.8);
+  background: linear-gradient(145deg, rgba(55,68,20,.98), rgba(15,20,9,.98));
 }
 @media (max-width: 480px) {
-  .qnav-fab { width: 54px; height: 54px; border-radius: 18px; }
-  .qnav-fab::before { border-radius: 16px; }
+  .qnav-fab { width: 52px; height: 52px; border-radius: 17px; }
+  .qnav-fab::before { border-radius: 15px; }
 }

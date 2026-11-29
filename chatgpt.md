@@ -1402,3 +1402,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Favorites MP3 action** also opens SnapVid. Search, in-page playback, background playback, favorites, history and queue logic are otherwise unchanged.
 - **Important verification limit:** SnapVid's own site advertises free/no-signup use and no daily cap, but no end-to-end MP3 conversion was independently completed during this code change. Do not promise unlimited availability or claim a real download was tested.
 - **Release:** isolated change only until CI/build checks pass and the PR is reviewed. Do not modify DNS, Cloudflare bindings, Worker routes, or Vercel.
+
+
+
+## 2026-11-29 — DZ Tube audio provider changed from SnapVid to YTMP3
+
+- **User report:** SnapVid did not work; user requested another free and simple source.
+- **Base:** `70b1dded6689981c6250b222aac705c58b90e977` on `devin/1774405518-init-dz-gpt`; isolated branch `fix/dztube-ytmp3-audio-20261129`.
+- **Video provider unchanged:** SSYouTube at `https://www.ssyoutube.com/watch?v=VIDEO_ID`.
+- **Audio provider:** YTMP3 at `https://ytmp3.nz/`. The public site advertises free browser-based conversions, no account, and no daily cap. These are provider claims and may change; no end-to-end conversion was independently verified during this code change.
+- **Flow:** on audio action, DZTube best-effort copies the selected YouTube URL to clipboard and opens YTMP3; user may need to paste manually if clipboard access is unavailable.
+- **Preserved:** YouTube search, in-page playback, background playback, favorites, history, and queue logic; only external audio destination and related labels/help text changed.
+- **Release:** isolated change pending checks/merge/deploy. No DNS, Cloudflare Worker routing/bindings, or Vercel settings changed.

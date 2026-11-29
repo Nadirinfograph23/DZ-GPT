@@ -114,10 +114,10 @@ function fmtViews(n: number): string {
 // Build a normalized third-party downloader URL for a public YouTube video.
 // This only redirects the user; DZ Agent does not proxy or process the media.
 function getExternalDownloaderUrl(videoUrl: string, videoId: string, provider: 'ss' | 'pp'): string | null {
-  if (!videoId || !/^[\\w-]{11}$/.test(videoId)) return null
+  if (!videoId || !/^[\w-]{11}$/.test(videoId)) return null
   try {
     const parsed = new URL(videoUrl)
-    const host = parsed.hostname.toLowerCase().replace(/^www\\./, '')
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
     if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'].includes(host)) return null
     const destination = new URL('https://www.' + (provider === 'ss' ? 'ssyoutube.com' : 'youtubepp.com') + '/watch')
     destination.searchParams.set('v', videoId)
@@ -266,6 +266,7 @@ export default function DZTube() {
   const [embedId, setEmbedId] = useState<string | null>(null)
   const [embedTitle, setEmbedTitle] = useState<string>('')
   const [downloadMenuFor, setDownloadMenuFor] = useState<string | null>(null)
+  const [externalDownloader, setExternalDownloader] = useState<'ss' | 'pp' | null>(null)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [qualityCache, setQualityCache] = useState<Record<string, { qualities: Quality[]; loading: boolean; err: boolean }>>({})
   // Active (in-flight) downloads keyed by `${videoId}-${format}-${quality}`.
@@ -315,6 +316,20 @@ export default function DZTube() {
   }, [])
   const inputRef = useRef<HTMLInputElement>(null)
   const resultsTopRef = useRef<HTMLDivElement>(null)
+
+  // When SS/PP is selected, every format/quality action in this modal
+  // opens that provider instead of invoking DZ Tube's internal downloader.
+  const openSelectedExternalDownloader = useCallback((r: SearchResult): boolean => {
+    if (!externalDownloader) return false
+    const destination = getExternalDownloaderUrl(r.url, r.id, externalDownloader)
+    if (!destination) {
+      showToast('تعذر إنشاء رابط الخدمة الخارجية لهذا الفيديو', 'err')
+      return true
+    }
+    window.open(destination, '_blank', 'noopener,noreferrer')
+    setDownloadMenuFor(null)
+    return true
+  }, [externalDownloader, showToast])
 
   useEffect(() => { saveHistory(history) }, [history])
   useEffect(() => { saveFavorites(favorites) }, [favorites])
@@ -1000,6 +1015,7 @@ export default function DZTube() {
                           className="dzt-act dzt-act-dl"
                           onClick={() => {
                             if (downloadMenuFor === r.id) { setDownloadMenuFor(null); return }
+                            setExternalDownloader(null)
                             setDownloadMenuFor(r.id)
                             fetchQualities(r)
                           }}
@@ -1050,37 +1066,43 @@ export default function DZTube() {
 
               <div className="dzt-dl-modal-body">
                 <div className="dzt-dl-section">
-                  <div className="dzt-dl-section-title"><Download size={12} /> خيارات التحميل الخارجية</div>
+                  <div className="dzt-dl-section-title"><Download size={12} /> اختر مسار التحميل</div>
+                  <p className="dzt-dl-empty">عند اختيار SS أو PP، فإن أزرار الفيديو والصوت أدناه ستفتح الخدمة المختارة ولن تستخدم التحميل الداخلي. اختر الصيغة النهائية داخل موقع الخدمة.</p>
                   <div className="dzt-dl-grid">
-                    <a
-                      className="dzt-dl-tile"
-                      href={getExternalDownloaderUrl(r.url, r.id, 'ss') || undefined}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="فتح خيارات التحميل عبر SSYouTube في صفحة جديدة"
-                      onClick={(e) => { if (!getExternalDownloaderUrl(r.url, r.id, 'ss')) e.preventDefault() }}
+                    <button
+                      type="button"
+                      className={`dzt-dl-tile${externalDownloader === 'ss' ? ' dzt-dl-tile-audio' : ''}`}
+                      aria-pressed={externalDownloader === 'ss'}
+                      onClick={() => setExternalDownloader('ss')}
                     >
                       <span className="dzt-dl-tile-q">SS</span>
-                      <span className="dzt-dl-tile-tag">SSYouTube · MP4 / MP3</span>
-                    </a>
+                      <span className="dzt-dl-tile-tag">{externalDownloader === 'ss' ? 'تم الاختيار' : 'SSYouTube · خارجي'}</span>
+                    </button>
                     <button
-                      className="dzt-dl-tile dzt-dl-tile-audio"
                       type="button"
-                      disabled
-                      title="اختصار PP غير متاح حالياً؛ النطاق الأصلي لم يعد خدمة تنزيل"
-                      aria-label="اختصار PP غير متاح حالياً"
+                      className={`dzt-dl-tile dzt-dl-tile-audio${externalDownloader === 'pp' ? ' dzt-dl-tile-selected' : ''}`}
+                      aria-pressed={externalDownloader === 'pp'}
+                      onClick={() => setExternalDownloader('pp')}
                     >
                       <span className="dzt-dl-tile-q">PP</span>
-                      <span className="dzt-dl-tile-tag">غير متاح حالياً</span>
+                      <span className="dzt-dl-tile-tag">{externalDownloader === 'pp' ? 'تم الاختيار' : 'YouTubePP · خارجي'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="dzt-dl-tile"
+                      aria-pressed={externalDownloader === null}
+                      onClick={() => setExternalDownloader(null)}
+                    >
+                      <span className="dzt-dl-tile-q">DZ</span>
+                      <span className="dzt-dl-tile-tag">{externalDownloader === null ? 'المسار الداخلي مختار' : 'التحميل الداخلي'}</span>
                     </button>
                   </div>
-                  <p className="dzt-dl-empty">يفتح SS في تبويب جديد. اختصار PP القديم غير متاح حالياً لأن youtubepp.com لم يعد خدمة تنزيل؛ لا نوجّهك إلى نطاق متوقف أو غير موثوق.</p>
                 </div>
 
                 <div className="dzt-dl-divider" />
 
                 <div className="dzt-dl-section">
-                  <div className="dzt-dl-section-title"><Video size={12} /> التحميل المباشر من DZ Tube (تجريبي)</div>
+                  <div className="dzt-dl-section-title"><Video size={12} /> التحميل الداخلي من DZ Tube (مسار منفصل)</div>
                   {cache?.loading && (
                     <div className="dzt-dl-loading"><Loader2 size={14} className="dzt-spin" /> جاري فحص الجودات…</div>
                   )}
@@ -1093,7 +1115,7 @@ export default function DZTube() {
                         const n = Number(q)
                         const tag = n >= 2160 ? '4K' : n >= 1440 ? '2K' : n >= 1080 ? 'HD' : n >= 720 ? 'HD' : 'SD'
                         return (
-                          <button key={q} className="dzt-dl-tile" onClick={() => startDownload(r, 'mp4', q)} title={`MP4 ${q}p`}>
+                          <button key={q} className="dzt-dl-tile" onClick={() => { if (!openSelectedExternalDownloader(r)) startDownload(r, 'mp4', q) }} title={`MP4 ${q}p`}>
                             <span className="dzt-dl-tile-q">{q}p</span>
                             <span className="dzt-dl-tile-tag">{tag} · MP4</span>
                           </button>
@@ -1108,11 +1130,11 @@ export default function DZTube() {
                 <div className="dzt-dl-section">
                   <div className="dzt-dl-section-title"><Music size={12} /> صوت فقط</div>
                   <div className="dzt-dl-grid">
-                    <button className="dzt-dl-tile dzt-dl-tile-audio" onClick={() => startDownload(r, 'audio', '720')} title="استخراج الصوت بصيغة M4A">
+                    <button className="dzt-dl-tile dzt-dl-tile-audio" onClick={() => { if (!openSelectedExternalDownloader(r)) startDownload(r, 'audio', '720') }} title="استخراج الصوت بصيغة M4A">
                       <span className="dzt-dl-tile-q">M4A</span>
                       <span className="dzt-dl-tile-tag">صوت أصلي</span>
                     </button>
-                    <button className="dzt-dl-tile dzt-dl-tile-audio" onClick={() => startDownload(r, 'mp3', '720')} title="تحويل إلى MP3">
+                    <button className="dzt-dl-tile dzt-dl-tile-audio" onClick={() => { if (!openSelectedExternalDownloader(r)) startDownload(r, 'mp3', '720') }} title="تحويل إلى MP3">
                       <span className="dzt-dl-tile-q">MP3</span>
                       <span className="dzt-dl-tile-tag">جودة عالية</span>
                     </button>

@@ -24,5 +24,8 @@ assert.match(catalog, /https:\/\/m\.youtube\.com\/watch\?v=2lJZPT6OljI/)
 console.log('DZ Tube responsive layout and Live TV regression tests passed')
 
 assert.match(catalog, /videoId: 'bNyUyrR0PHo'/)
+assert.match(catalog, /id: 'aljazeera-mubasher',[^\\n]*externalUrl: 'https:\\/\\/www\\.aljazeera\\.net\\/video\\/live\\//)
+assert.match(catalog, /افتح البث الحي مباشرة من موقع الجزيرة الرسمي/)
+assert.doesNotMatch(catalog, /id: 'aljazeera-mubasher',[^\\n]*channelId:/)
 assert.match(catalog, /videoId: 'ekMxMIexsJ8'/)
 assert.match(catalog, /videoId: '2lJZPT6OljI'/)

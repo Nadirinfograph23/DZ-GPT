@@ -31,4 +31,4 @@ assert.equal(COBALT_INSTANCES.length, 5)
 assert.equal(new Set(COBALT_INSTANCES).size, COBALT_INSTANCES.length)
 assert.ok(COBALT_INSTANCES.every(value => value.startsWith('https://')))
 
-console.log('DZ Tube download fallback tests passed (28 assertions)')
+console.log('DZ Tube download fallback tests passed (30 assertions)')

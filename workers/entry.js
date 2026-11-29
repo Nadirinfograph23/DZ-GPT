@@ -14,6 +14,9 @@ import { Readable } from 'node:stream'
 import { lookupStaticFact } from '../lib/static-facts.js'
 import workerBuildInfoText from '../data/build-info.json'
 import { buildNewsAnswer } from '../lib/news-answer.js'
+import { DZChatRoom } from './dz-chat-room.js'
+
+export { DZChatRoom }
 
 // Use the CI-generated metadata inside the Worker so reusable static /version.json cache
 // entries cannot make the API report a previous deployment.
@@ -1928,6 +1931,69 @@ async function handleCobaltMediaProxy(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+
+    // DZ Chat is stateful: route every chat request and WebSocket upgrade to one
+    // Durable Object so sessions/messages survive Worker isolate changes.
+    if (url.pathname === '/ws/chat' || url.pathname.startsWith('/api/chat-room/')) {
+      const namespace = env.DZ_CHAT_ROOM
+      if (!namespace) {
+        return new Response(JSON.stringify({ ok: false, error: 'DZ Chat storage is not configured' }), {
+          status: 503, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+        })
+      }
+      const stub = namespace.get(namespace.idFromName('global'))
+      if (url.pathname === '/api/chat-room/send' && request.method === 'POST') {
+        const payload = await request.clone().json().catch(() => ({}))
+        const response = await stub.fetch(request)
+        if (!response.ok || !/^@(dzagent|dzgpt)\\b/i.test(String(payload.text || '').trim())) return response
+        const result = await response.clone().json().catch(() => ({}))
+        if (!result.ok) return response
+
+        const agentCall = /^@dzagent\\b/i.test(String(payload.text || '').trim())
+        const query = String(payload.text || '').replace(/^@(dzagent|dzgpt)\\b\\s*/i, '').trim()
+        let botText = ''
+        try {
+          const aiRequest = new Request(new URL('/api/dz-agent-chat', request.url), {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'user', content: query }] }),
+          })
+          const aiResponse = await fetchChatDirect(aiRequest, env)
+          const aiPayload = await aiResponse.json()
+          botText = String(aiPayload.content || aiPayload.message || '').trim()
+        } catch (error) {
+          console.warn('[Worker:DZChat] AI reply failed:', error?.message || error)
+        }
+        if (!botText) botText = 'وصلت رسالتك إلى الدردشة، لكن تعذر الحصول على رد الوكيل الذكي حالياً. حاول مرة أخرى بعد قليل.'
+        const botMsg = {
+          id: crypto.randomUUID(),
+          from: 'DZ AGENT 🤖',
+          fromId: 'dzagent',
+          gender: 'bot',
+          text: botText,
+          timestamp: Date.now(),
+          isBot: true,
+          botType: agentCall ? 'agent' : 'gpt',
+          isMarkdown: true,
+          triggeredBy: payload.sessionId || '',
+          room: 'عام',
+        }
+        try {
+          await stub.fetch(new Request('https://dz-chat-room.internal/_internal/bot-message', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ msg: botMsg }),
+          }))
+        } catch (error) {
+          console.warn('[Worker:DZChat] bot message persistence failed:', error?.message || error)
+        }
+        return new Response(JSON.stringify({ ...result, botMsg }), {
+          status: response.status,
+          headers: response.headers,
+        })
+      }
+      return stub.fetch(request)
+    }
     if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)
     if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url)
     const isApiOrWebSocketPath =

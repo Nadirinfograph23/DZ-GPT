@@ -117,15 +117,28 @@ function isYouTubeUrl(u: string): boolean {
 // ══════════════════════════════════════════════════════════════════════════════
 // 📥 COBALT FALLBACK — Modern free YouTube downloader (no server required)
 // ══════════════════════════════════════════════════════════════════════════════
-async function getCobaltDownloadCandidates(url: string, format: string, quality: string): Promise<{ url: string; ext: string }[]> {
+async function getCobaltDownloadCandidates(
+  url: string,
+  format: string,
+  quality: string,
+  excludedInstances: string[] = []
+): Promise<{ url: string; ext: string; provider: string }[]> {
   const isAudio = format === 'mp3' || format === 'audio'
-  const qualities = getCobaltQualityFallbacks(quality)
-  const candidates = await Promise.all(COBALT_INSTANCES.map(async (base) => {
-    providerAttempts: for (const videoQuality of qualities) {
-      const requests = [
-        {
-          path: '/',
-          body: {
+  for (const videoQuality of getCobaltQualityFallbacks(quality)) {
+    const controllers: AbortController[] = []
+    const providers = COBALT_INSTANCES.filter(base => !excludedInstances.includes(base))
+    if (!providers.length) return []
+    const attempts = providers.map(async (base) => {
+      const controller = new AbortController()
+      controllers.push(controller)
+      const timeout = setTimeout(() => controller.abort(), 7000)
+      try {
+        const instance = new URL(base).hostname
+        const apiUrl = `/api/dz-tube/cobalt-api?instance=${encodeURIComponent(instance)}&path=%2F`
+        const resp = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
             url,
             downloadMode: isAudio ? 'audio' : 'auto',
             filenameStyle: 'basic',
@@ -135,62 +148,36 @@ async function getCobaltDownloadCandidates(url: string, format: string, quality:
             audioFormat: format === 'mp3' ? 'mp3' : 'best',
             audioBitrate: '128',
             alwaysProxy: true,
-          },
-        },
-        // Compatibility with older Cobalt v7-compatible instances.
-        {
-          path: '/api/json',
-          body: {
-            url,
-            vQuality: videoQuality,
-            vCodec: 'h264',
-            aFormat: format === 'mp3' ? 'mp3' : 'best',
-            isAudioOnly: isAudio,
-            filenamePattern: 'basic',
-          },
-        },
-      ]
-      for (const request of requests) {
-        const controller = new AbortController()
-        const timeout = setTimeout(() => controller.abort(), 9000)
-        try {
-          const instance = new URL(base).hostname
-          const apiUrl = `/api/dz-tube/cobalt-api?instance=${encodeURIComponent(instance)}&path=${encodeURIComponent(request.path)}`
-          const resp = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(request.body),
-            signal: controller.signal,
-          })
-          if (!resp.ok) {
-            if (resp.status === 401 || resp.status === 403 || resp.status === 429) break providerAttempts
-            continue
-          }
-          const data = await resp.json().catch(() => null)
-          if (/rate.?limit|auth|forbidden/i.test(String(data?.error?.code || data?.text || ''))) break providerAttempts
-          const downloadUrl = getCobaltResultUrl(data)
-          // Only proxy tunnel URLs hosted by the selected Cobalt instance.
-          // Redirect/CDN URLs are deliberately skipped: they may block browser CORS.
-          if (!downloadUrl || !isAllowedCobaltUrl(downloadUrl)) continue
-          const filename = String(data.filename || '')
-          const urlPath = new URL(downloadUrl).pathname
-          const extMatch = (filename || urlPath).match(/\.(mp3|m4a|webm|mp4|mkv)(?:$|[?#])/i)
-          const ext = extMatch?.[1]?.toLowerCase() || (isAudio ? (format === 'mp3' ? 'mp3' : 'm4a') : 'mp4')
-          return { url: downloadUrl, ext }
-        } catch {
-          // Try the legacy endpoint, a lower quality, then the next provider.
-        } finally {
-          clearTimeout(timeout)
+          }),
+          signal: controller.signal,
+        })
+        if (!resp.ok) throw new Error(`Cobalt HTTP ${resp.status}`)
+        const data = await resp.json().catch(() => null)
+        if (data?.status === 'error' || /rate.?limit|auth|forbidden/i.test(String(data?.error?.code || data?.text || ''))) {
+          throw new Error(String(data?.error?.code || 'Cobalt rejected request'))
         }
+        const downloadUrl = getCobaltResultUrl(data)
+        if (!downloadUrl || !isAllowedCobaltUrl(downloadUrl)) throw new Error('Invalid Cobalt media URL')
+        const filename = String(data.filename || '')
+        const urlPath = new URL(downloadUrl).pathname
+        const extMatch = (filename || urlPath).match(/\.(mp3|m4a|webm|mp4|mkv)(?:$|[?#])/i)
+        const ext = extMatch?.[1]?.toLowerCase() || (isAudio ? (format === 'mp3' ? 'mp3' : 'm4a') : 'mp4')
+        return { url: downloadUrl, ext, provider: base }
+      } finally {
+        clearTimeout(timeout)
       }
+    })
+    try {
+      const winner = await Promise.any(attempts)
+      // Cancel slower providers as soon as one has returned a valid download.
+      controllers.forEach(controller => controller.abort())
+      return [winner]
+    } catch {
+      controllers.forEach(controller => controller.abort())
+      // Try the next lower quality only after every provider failed this one.
     }
-    return null
-  }))
-  const unique = new Map<string, { url: string; ext: string }>()
-  for (const candidate of candidates) {
-    if (candidate && !unique.has(candidate.url)) unique.set(candidate.url, candidate)
   }
-  return [...unique.values()]
+  return []
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -454,7 +441,7 @@ export default function DZTube() {
 
       const params = new URLSearchParams({ url: r.url, format, quality })
       const xhr = new XMLHttpRequest()
-      xhr.open('GET', `/api/dz-tube/download?${params}`)
+      xhr.open('GET', `/api/dz-tube/remote-download?${params}`)
       xhr.responseType = 'blob'
 
       setActiveDownloads(prev => ({
@@ -464,10 +451,13 @@ export default function DZTube() {
       const completeCobaltFallback = async (): Promise<boolean> => {
         try {
           if (!opts?.silent) showToast('جاري تجربة مصادر التحميل المجانية...')
-          const candidates = await getCobaltDownloadCandidates(r.url, format, quality)
-          if (!candidates.length) throw new Error('no_compatible_provider')
+          const triedProviders: string[] = []
           let lastError: unknown = null
-          for (const candidate of candidates) {
+          for (let attempt = 0; attempt < COBALT_INSTANCES.length; attempt++) {
+            const candidates = await getCobaltDownloadCandidates(r.url, format, quality, triedProviders)
+            const candidate = candidates[0]
+            if (!candidate) break
+            triedProviders.push(candidate.provider)
             try {
               const { blob, ext } = await downloadBlobWithProgress(
                 candidate.url,

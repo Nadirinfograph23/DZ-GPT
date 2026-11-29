@@ -39,7 +39,7 @@ export function isUsableMediaResponse({ size, contentType = '', prefix = '' } = 
 export function getCobaltQualityFallbacks(quality) {
   const ladder = ['4320', '2160', '1440', '1080', '720', '480', '360', '240', '144']
   const preferred = String(quality || '').trim()
-  if (preferred === 'max') return ['max', ...ladder]
+  if (preferred === 'max' || preferred === 'best') return ['max', ...ladder]
   const index = ladder.indexOf(preferred)
   if (index >= 0) return [preferred, ...ladder.slice(index + 1)]
   return ['360', '240', '144']

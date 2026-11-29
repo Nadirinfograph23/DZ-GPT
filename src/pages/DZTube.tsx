@@ -550,7 +550,7 @@ export default function DZTube() {
                 <div className="dzt-dl-modal-head-l">
                   <div className="dzt-dl-modal-icon"><Download size={16} /></div>
                   <div>
-                    <h3 id="dzt-dl-modal-title" className="dzt-dl-modal-title">تحميل الفيديو</h3>
+                    <h3 id="dzt-dl-modal-title" className="dzt-dl-modal-title">اختيار نوع التحميل</h3>
                     <p className="dzt-dl-modal-sub" title={r.title}>{r.title}</p>
                   </div>
                 </div>
@@ -583,7 +583,7 @@ export default function DZTube() {
                       <span className="dzt-dl-tile-tag">صوت · AudioFetcher</span>
                     </button>
                   </div>
-                  <p className="dzt-dl-empty">AudioFetcher يوفر MP3 وM4A وصيغاً صوتية أخرى. بعض الفيديوهات الخاصة أو المقيدة أو الطويلة قد لا تكون مدعومة.</p>
+                  <p className="dzt-dl-empty">AudioFetcher يوفر MP3 وM4A وصيغاً صوتية أخرى. التحويل المجاني محدود عادةً بـ60 دقيقة للفيديو، وقد تنفد السعة اليومية. استخدمه للمحتوى الذي تملك حق تنزيله فقط.</p>
                 </div>
               </div>
             </div>

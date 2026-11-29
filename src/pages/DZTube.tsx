@@ -5,10 +5,11 @@ import {
   ArrowLeft, Download, Loader2, Search, Music, Video, Eye, Clock, History, Trash2,
   RotateCw, X, Play, Headphones, ChevronDown, Plus, Sparkles, Radio, BookOpen,
   GraduationCap, Trophy, Newspaper, Film, TrendingUp, CheckSquare, Square, ListChecks,
-  SkipForward, Heart,
+  SkipForward, Heart, Tv, ExternalLink,
 } from 'lucide-react'
 import { useMiniPlayer } from '../context/MiniPlayerContext'
 import { warmTrackUrl } from '../utils/playerEnhancements'
+import { LIVE_CHANNELS, type LiveLanguage } from '../lib/dz-tube-live'
 import '../styles/dz-tube.css'
 
 interface SearchResult {
@@ -144,6 +145,11 @@ export default function DZTube() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory())
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [liveOpen, setLiveOpen] = useState(false)
+  const [liveLanguage, setLiveLanguage] = useState<LiveLanguage>('ar')
+  const [selectedLiveId, setSelectedLiveId] = useState('aljazeera-ar')
+  const selectedLiveChannel = LIVE_CHANNELS.find(channel => channel.id === selectedLiveId) || LIVE_CHANNELS[0]
+  const visibleLiveChannels = LIVE_CHANNELS.filter(channel => channel.language === liveLanguage)
   const [favorites, setFavorites] = useState<FavoriteItem[]>(() => loadFavorites())
   const favoriteIds = useMemo(() => new Set(favorites.map(f => f.id)), [favorites])
   const [toast, setToast] = useState<{ msg: string; kind: 'ok' | 'err' } | null>(null)
@@ -180,6 +186,13 @@ export default function DZTube() {
   useEffect(() => { saveHistory(history) }, [history])
   useEffect(() => { saveFavorites(favorites) }, [favorites])
   useEffect(() => { inputRef.current?.focus() }, [])
+
+  useEffect(() => {
+    if (!liveOpen) return
+    const onKey = (event: globalThis.KeyboardEvent) => { if (event.key === 'Escape') setLiveOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [liveOpen])
 
   const toggleFavorite = useCallback((r: Pick<SearchResult, 'id' | 'url' | 'title' | 'thumbnail' | 'channel' | 'duration'>) => {
     setFavorites(prev => {
@@ -286,8 +299,8 @@ export default function DZTube() {
   return (
     <div className="dzt-app">
       <header className="dzt-header">
-        <button className="dzt-back-btn" onClick={() => navigate('/')}>
-          <ArrowLeft size={18} /><span>رجوع</span>
+        <button className="dzt-live-btn" onClick={() => setLiveOpen(true)} aria-label="فتح القنوات المباشرة" title="قنوات مباشرة">
+          <span className="dzt-live-btn-dot" /><Tv size={16} /><span>Live</span>
         </button>
         <div className="dzt-logo">
           <div className="dzt-logo-badge"><Video size={18} /></div>
@@ -303,6 +316,48 @@ export default function DZTube() {
           </button>
         </div>
       </header>
+
+      {liveOpen && createPortal(
+        <div className="dzt-live-modal-root" role="dialog" aria-modal="true" aria-labelledby="dzt-live-title" dir="rtl">
+          <button className="dzt-live-modal-backdrop" onClick={() => setLiveOpen(false)} aria-label="إغلاق القنوات المباشرة" />
+          <section className="dzt-live-modal-card">
+            <header className="dzt-live-modal-head">
+              <div className="dzt-live-modal-heading">
+                <span className="dzt-live-modal-icon"><Tv size={19} /></span>
+                <div><h2 id="dzt-live-title">البث المباشر</h2><p>قنوات إخبارية مجانية من المصادر الرسمية</p></div>
+              </div>
+              <button className="dzt-live-modal-close" onClick={() => setLiveOpen(false)} aria-label="إغلاق"><X size={19} /></button>
+            </header>
+            <div className="dzt-live-languages" role="tablist" aria-label="لغة القنوات">
+              {([{id:'ar',label:'العربية',flag:'🇩🇿'},{id:'fr',label:'Français',flag:'🇫🇷'},{id:'en',label:'English',flag:'🇬🇧'}] as const).map(language => (
+                <button key={language.id} role="tab" aria-selected={liveLanguage === language.id} className={liveLanguage === language.id ? 'active' : ''} onClick={() => { setLiveLanguage(language.id); const first = LIVE_CHANNELS.find(channel => channel.language === language.id); if (first) setSelectedLiveId(first.id) }}>
+                  <span>{language.flag}</span>{language.label}
+                </button>
+              ))}
+            </div>
+            <div className="dzt-live-content">
+              <div className="dzt-live-channel-list" aria-label="قائمة القنوات">
+                {visibleLiveChannels.map(channel => (
+                  <button key={channel.id} className={selectedLiveId === channel.id ? 'dzt-live-channel active' : 'dzt-live-channel'} onClick={() => setSelectedLiveId(channel.id)}>
+                    <span className="dzt-live-channel-mark"><Tv size={16} /></span>
+                    <span className="dzt-live-channel-copy"><strong>{channel.name}</strong><small>{channel.description}</small></span>
+                    {channel.externalUrl ? <ExternalLink size={14} /> : <span className="dzt-live-channel-dot" />}
+                  </button>
+                ))}
+              </div>
+              <div className="dzt-live-viewer">
+                <div className="dzt-live-viewer-title"><span className="dzt-live-channel-dot" />{selectedLiveChannel.name}</div>
+                {selectedLiveChannel.channelId ? (
+                  <div className="dzt-live-video"><iframe src={`https://www.youtube.com/embed/live_stream?channel=${selectedLiveChannel.channelId}&autoplay=1&rel=0`} title={`بث مباشر ${selectedLiveChannel.name}`} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen /></div>
+                ) : (
+                  <div className="dzt-live-external"><Tv size={34} /><strong>{selectedLiveChannel.name}</strong><p>{selectedLiveChannel.note}</p><a href={selectedLiveChannel.externalUrl} target="_blank" rel="noopener noreferrer">فتح البث عبر beIN الرسمي <ExternalLink size={14} /></a></div>
+                )}
+                <p className="dzt-live-disclaimer">البث مقدم من القنوات المالكة عبر YouTube أو موقعها الرسمي. قد يتوقف أو يُحجب حسب البلد وحقوق البث.</p>
+              </div>
+            </div>
+          </section>
+        </div>, document.body
+      )}
 
       <div className="dzt-search-bar">
         <div className="dzt-search-wrap">

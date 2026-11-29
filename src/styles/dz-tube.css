@@ -1345,3 +1345,61 @@ body.dz-mini-active .dzt-batch-bar { bottom: 110px; }
   .dzt-act-play { padding: 8px 10px; font-size: 12.5px; }
   .dzt-fav-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
 }
+
+
+/* Mobile viewport containment and Live TV panel */
+.dzt-app { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
+.dzt-app, .dzt-app * { box-sizing: border-box; }
+.dzt-header, .dzt-search-bar, .dzt-categories, .dzt-main { min-width: 0; max-width: 100%; }
+.dzt-header { width: 100%; gap: 10px; }
+.dzt-header > * { min-width: 0; }
+.dzt-logo { min-width: 0; flex-shrink: 1; }
+.dzt-search-wrap { width: 100%; min-width: 0; }
+.dzt-search-input { min-width: 0; }
+.dzt-results-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.dzt-live-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 7px 13px; border: 1px solid rgba(255,72,72,.38); border-radius: 999px; background: linear-gradient(135deg,rgba(255,59,59,.18),rgba(255,122,59,.09)); color: #ff7777; font: 800 13px inherit; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.dzt-live-btn-dot, .dzt-live-channel-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff4545; box-shadow: 0 0 0 0 rgba(255,69,69,.55); animation: dzt-live-pulse 1.45s infinite; flex: 0 0 auto; }
+@keyframes dzt-live-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,69,69,.48); } 50% { box-shadow: 0 0 0 6px rgba(255,69,69,0); } }
+.dzt-live-modal-root { position: fixed; inset: 0; z-index: 10020; display: grid; place-items: center; padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); }
+.dzt-live-modal-backdrop { position: absolute; inset: 0; border: 0; background: rgba(0,0,0,.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.dzt-live-modal-card { position: relative; z-index: 1; width: min(980px,100%); max-height: min(820px,100%); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #30303a; border-radius: 20px; background: #101015; color: #f2f2f6; box-shadow: 0 24px 80px rgba(0,0,0,.65); }
+.dzt-live-modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 18px; border-bottom:1px solid #292932; }
+.dzt-live-modal-heading { display:flex; align-items:center; gap:11px; min-width:0; }
+.dzt-live-modal-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; color:#ff7777; background:rgba(255,65,65,.12); }
+.dzt-live-modal-heading h2 { margin:0; font-size:17px; font-weight:800; }
+.dzt-live-modal-heading p { margin:3px 0 0; color:#9696a4; font-size:11px; }
+.dzt-live-modal-close { width:36px; height:36px; display:grid; place-items:center; border:1px solid #34343d; border-radius:10px; background:#1a1a22; color:#ddd; cursor:pointer; flex-shrink:0; }
+.dzt-live-languages { display:flex; gap:8px; padding:12px 16px; border-bottom:1px solid #25252d; }
+.dzt-live-languages button { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; min-height:39px; border:1px solid #30303a; border-radius:10px; background:#17171e; color:#aaaab5; font:600 12px inherit; cursor:pointer; }
+.dzt-live-languages button.active { border-color:#ff5555; color:#fff; background:rgba(255,65,65,.13); }
+.dzt-live-content { display:grid; grid-template-columns:minmax(220px, .78fr) minmax(0,1.6fr); min-height:0; overflow:auto; }
+.dzt-live-channel-list { display:flex; flex-direction:column; gap:7px; padding:12px; border-left:1px solid #292932; }
+.dzt-live-channel { display:flex; align-items:center; gap:9px; width:100%; min-width:0; padding:10px; text-align:right; border:1px solid transparent; border-radius:11px; background:#17171e; color:#c9c9d2; cursor:pointer; }
+.dzt-live-channel.active { border-color:rgba(255,80,80,.55); background:rgba(255,65,65,.11); }
+.dzt-live-channel-mark { width:32px; height:32px; display:grid; place-items:center; border-radius:9px; background:#25252e; color:#ff8585; flex:0 0 auto; }
+.dzt-live-channel-copy { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
+.dzt-live-channel-copy strong { font-size:12px; }
+.dzt-live-channel-copy small { color:#8c8c99; font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dzt-live-viewer { min-width:0; padding:14px; }
+.dzt-live-viewer-title { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:13px; font-weight:800; }
+.dzt-live-video { position:relative; width:100%; aspect-ratio:16/9; background:#000; border:1px solid #292932; border-radius:12px; overflow:hidden; }
+.dzt-live-video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.dzt-live-disclaimer { margin:10px 0 0; color:#777783; font-size:10px; line-height:1.6; }
+.dzt-live-external { min-height:210px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:20px; border:1px dashed #3a3a46; border-radius:12px; background:#15151c; text-align:center; color:#bdbdc8; }
+.dzt-live-external p { max-width:360px; margin:0; color:#92929e; font-size:12px; line-height:1.6; }
+.dzt-live-external a { display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:10px; background:#e83e4b; color:#fff; text-decoration:none; font-size:12px; font-weight:800; }
+@media (max-width: 720px) {
+ .dzt-live-modal-root { padding: max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom)); }
+ .dzt-live-modal-card { max-height:100%; border-radius:16px; }
+ .dzt-live-content { display:flex; flex-direction:column; overflow-y:auto; }
+ .dzt-live-viewer { order:0; padding:10px; }
+ .dzt-live-channel-list { order:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-left:0; border-top:1px solid #292932; }
+ .dzt-live-channel { padding:8px; }
+ .dzt-live-channel-mark { width:28px; height:28px; }
+}
+@media (max-width: 380px) {
+ .dzt-header { gap:6px; padding-inline:10px; }
+ .dzt-live-btn { gap:5px; padding:6px 9px; min-height:35px; font-size:12px; }
+ .dzt-logo-title { font-size:14px; }
+ .dzt-live-channel-list { grid-template-columns:1fr; }
+}

@@ -839,7 +839,7 @@ export default function DZChat() {
     const text = inputText.trim()
     if (!text || !sessionIdRef.current || sending) return
     const isDmSend = !!dmTarget
-    const isAiCall = /^@(dzagent|dzgpt)\\b/i.test(text)
+    const isAiCall = /^@(dzagent|dzgpt)\b/i.test(text)
     const replySnap = replyTarget ? { id: replyTarget.id, from: replyTarget.isHighlighted ? 'المشرف' : replyTarget.from, text: replyTarget.text } : null
     setSending(true)
     setSendError('')

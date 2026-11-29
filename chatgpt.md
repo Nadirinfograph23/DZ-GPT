@@ -1414,3 +1414,28 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Flow:** on audio action, DZTube best-effort copies the selected YouTube URL to clipboard and opens YTMP3; user may need to paste manually if clipboard access is unavailable.
 - **Preserved:** YouTube search, in-page playback, background playback, favorites, history, and queue logic; only external audio destination and related labels/help text changed.
 - **Release:** isolated change pending checks/merge/deploy. No DNS, Cloudflare Worker routing/bindings, or Vercel settings changed.
+
+
+## 2026-11-29 — DZ Tube background audio resilience
+
+- Base: devin/1774405518-init-dz-gpt at 3b819a5cf1c8d584ef26e74af0efba9173c5914f; isolated work branch fix/dztube-background-audio-resilience-20261129.
+- Inspection: DZTube already uses a persistent HTMLAudioElement, HLS.js on browsers without native HLS, and Media Session metadata/actions for lock-screen controls. A hidden YouTube iframe is also retained as a playback/foreground fallback. Background audio support existed, but its state could become inconsistent when the OS suspended the iframe while the independent audio element kept playing.
+- Fixes in this branch:
+  1. Add a source-generation guard around asynchronous HLS.js loading/attachment. If a user changes tracks or stops playback while the HLS module is still loading, a stale request can no longer attach the previous track over the current one or restart after Stop.
+  2. When the YouTube iframe reports PAUSED, derive the mini-player state from the independent audio element. This avoids falsely showing playback as stopped and avoids publishing a paused Media Session state while the audio element is still audible.
+  3. Remove the Screen Wake Lock request and its UI badges. A screen wake lock deliberately prevents automatic screen dimming/locking; it is not a background-audio solution and conflicts with the expected ability to let the phone screen turn off.
+  4. Add tests/background-audio-resilience.test.js to the production build checks.
+- Unchanged: DZTube search, external-only downloads (SSYouTube video / YTMP3 audio), favorites, history, queue, player layout, and existing audio-stream/audio-proxy routes.
+- Verification limits: Static regression assertions are added. The actual audio stream still depends on upstream YouTube extraction/stream endpoints and browser/OS background policies. Media Session controls are supported conditionally by the browser; this is not a guarantee against OS task killing, aggressive battery optimization, network loss, or upstream stream expiry. A real device test with screen locked is still required after deployment.
+- Release status: feature branch only until PR/CI review. Do not claim the live site is fixed until the branch is merged, GitHub Actions succeeds, Cloudflare shows the new deployment at 100% traffic, and the user confirms a real locked-screen playback test.
+
+
+## Background audio research — 2026-11-29 (Android)
+
+- Removed the instructional modal shown after tapping the headphones/background-play button, and removed its immediate loading toast. The button still invokes the same synchronous player.play() path; error reporting for invalid track data remains.
+- Research conclusion: the current DZ Agent deployment is a web app served by a Cloudflare Worker. A web page cannot start an Android foreground service or keep its JavaScript execution alive after Android/Chrome suspends or kills the page. Media Session API supplies lock-screen metadata and controls, but is not itself a background execution service.
+- The strongest reliable Android architecture is a native Android playback service using AndroidX Media3 `MediaSessionService` + ExoPlayer, declared with `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and `foregroundServiceType="mediaPlayback"`. Android's official guide explicitly recommends this for music that continues with the app in the background or screen locked: https://developer.android.com/media/media3/session/background-playback
+- A possible bridge for the existing React UI is Capacitor plus a native Android media-session/background-audio plugin. Candidate project: https://github.com/jofr/capacitor-media-session . Its README explains that Android WebView does not provide the same Media Session support and that a foreground service is needed for reliable background operation: https://github.com/jofr/capacitor-media-session#readme . This needs a native Android project/build/signing/release; it does not magically upgrade the existing website in Chrome.
+- Browser-only improvement remains possible if playback uses a stable direct audio URL on a single native `<audio>` element (rather than depending on JS-driven HLS segment fetching while hidden), with `navigator.mediaSession` metadata and action handlers. It is a best-effort web approach, not a guarantee against Android vendor battery management or browser process termination. Hls.js itself has an open feature discussion about switching video to audio-only in mobile background: https://github.com/video-dev/hls.js/issues/3480 .
+- Do not add a service worker keep-alive loop, silent audio loop, Wake Lock, or periodic timer as a claimed fix: these do not provide a supported indefinite media foreground service and can worsen battery use.
+- Next architecture step, if the user wants dependable lock-screen playback: build a small Capacitor Android shell with a native Media3 playback service and keep dzagent.app as the web frontend. Before that, determine how the current Worker stream endpoint can supply a stable audio URI consumable by ExoPlayer; do not assume its current HLS/proxy response is compatible. Keep current web player as fallback.

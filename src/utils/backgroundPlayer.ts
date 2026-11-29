@@ -81,6 +81,8 @@ class BackgroundPlayer {
   private currentUrl: string | null = null
   private wantPlaying = false
   private lastResumeAt = 0
+  // Ignore stale asynchronous HLS loads when the user switches tracks quickly.
+  private sourceGeneration = 0
   private visibilityHandler: (() => void) | null = null
 
   // ── AudioContext Silent Keep-alive ────────────────────────────────────────
@@ -241,9 +243,11 @@ class BackgroundPlayer {
    * Forwards fatal HLS errors to the `error` listener so MiniPlayerContext
    * can fall back to the audio-proxy endpoint.
    */
-  private async _attachHls(url: string) {
+  private async _attachHls(url: string, generation: number) {
     if (!this.audio) return false
     const HlsCtor = await loadHlsJs()
+    // A newer track (or stop()) may have happened while hls.js was loading.
+    if (!this.audio || generation !== this.sourceGeneration || this.currentUrl !== url) return false
     if (!HlsCtor) return false
     if (!(HlsCtor as any).isSupported()) return false
 
@@ -268,6 +272,7 @@ class BackgroundPlayer {
       })
 
       hls.on((HlsCtor as any).Events.ERROR, (_ev: string, data: any) => {
+        if (generation !== this.sourceGeneration || this.currentUrl !== url) return
         if (data.fatal) {
           console.warn('[bg-player] HLS fatal error:', data.type, data.details)
           this.destroyHls()
@@ -279,13 +284,17 @@ class BackgroundPlayer {
       })
 
       hls.on((HlsCtor as any).Events.MANIFEST_PARSED, () => {
-        if (this.wantPlaying && this.audio) {
+        if (generation === this.sourceGeneration && this.currentUrl === url && this.wantPlaying && this.audio) {
           this.audio.play().catch(() => {})
         }
       })
 
       hls.loadSource(url)
       hls.attachMedia(this.audio)
+      if (generation !== this.sourceGeneration || this.currentUrl !== url) {
+        try { hls.destroy() } catch {}
+        return false
+      }
       this.hlsInstance = hls
       return true
     } catch (err) {
@@ -339,6 +348,7 @@ class BackgroundPlayer {
     if (!this.audio) return
 
     if (url && url !== this.currentUrl) {
+      const generation = ++this.sourceGeneration
       const isHls = isHlsUrl(url)
       this.currentUrl = url
       this.destroyHls()
@@ -354,8 +364,8 @@ class BackgroundPlayer {
           // We set wantPlaying = true first so the MANIFEST_PARSED handler
           // (above) calls play() when the playlist arrives.
           this.wantPlaying = true
-          void this._attachHls(url).then(ok => {
-            if (!ok) {
+          void this._attachHls(url, generation).then(ok => {
+            if (!ok && generation === this.sourceGeneration && this.currentUrl === url) {
               // HLS.js unavailable — fall back to setting src directly.
               if (this.audio && this.currentUrl === url) {
                 this.audio.src = url
@@ -410,6 +420,8 @@ class BackgroundPlayer {
   }
 
   stop() {
+    // Invalidate any HLS.js import/attach still in flight.
+    this.sourceGeneration++
     this.wantPlaying = false
     this.stopAudioCtxKeepalive()
     this.destroyHls()

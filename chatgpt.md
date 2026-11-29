@@ -1380,3 +1380,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - الاستجابة تعيد `{ ok: true, healthData, model }` المتوافقة مع واجهة `src/pages/DZTools.tsx`. حالات الطوارئ تفرض `triage_level=HIGH` وتضيف إرشاداً للتوجه الفوري للاستعجالات/الاتصال بالحماية المدنية (14).
 - لم يتم تعديل Doctor Search أو DZTube أو البطاقات أو CSS أو DNS أو Vercel أو إعدادات Cloudflare.
 - هذا الدفع إلى الفرع المرجعي يشغّل مسار GitHub Actions المعتاد لنشر Cloudflare Worker تلقائياً. يجب التحقق من نتيجة الـworkflow ثم إجراء اختبار فعلي لـendpoint على `dzagent.app`. نجاح الدفع أو البناء وحده لا يثبت نجاح الاستجابة الصحية على الموقع الحي.
+
+
+## 2026-11-29 — DZ Tube external-only downloads (current base)
+
+- **Target:** `Nadirinfograph23/DZ-GPT`; working branch `fix/dztube-external-only-current-base`, based directly on `devin/1774405518-init-dz-gpt` at `e0772bdfd0e9e8b842c4565eb1b6cd264a4d6219`. The earlier PR #76 branch had diverged and was four commits behind the agreed base, so its patch was reapplied to a fresh branch rather than merging the stale branch or changing the production branch.
+- **Requested behavior:** remove DZ Tube's internal download flow; video opens SSYouTube; audio opens AudioFetcher; keep search, in-app playback, background playback, queue and favorites.
+- **Implementation:** `src/pages/DZTube.tsx` now builds provider URLs from validated 11-character YouTube IDs. Video uses `https://www.ssyoutube.com/watch?v=VIDEO_ID`; audio uses `https://audiofetcher.com/watch?v=VIDEO_ID`. The download choice dialog only presents these two external providers; the MP3 action in Favorites also opens AudioFetcher. No internal media-download endpoint is called from this page. Search/info endpoints remain for finding video metadata, not downloading media.
+- **Source checks:** verified both provider URLs, retained the search endpoint and background-playback handler, and checked that no internal download endpoint strings remain in the page. External provider conversion must still be checked in a real browser.
+- **Release status:** this is a feature branch only. No push was made to the agreed production branch and no Cloudflare deployment was triggered. Do not merge/release without the user's explicit approval; run `npm run build` and the DZ Tube regression test first.
+- **Next step:** open/update a PR targeting `devin/1774405518-init-dz-gpt`, run the build and inspect the exact Actions result. After approval, merge and verify the deployment SHA plus DZ Tube behavior on the live site.

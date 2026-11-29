@@ -168,7 +168,15 @@ async function getCobaltDownloadCandidates(
       }
     })
     try {
-      const winner = await Promise.any(attempts)
+      const winner = await new Promise<{ url: string; ext: string; provider: string }>((resolve, reject) => {
+        let remaining = attempts.length
+        const failures: unknown[] = []
+        attempts.forEach(attempt => attempt.then(resolve, error => {
+          failures.push(error)
+          remaining -= 1
+          if (remaining === 0) reject(failures[0] || new Error('No Cobalt provider responded'))
+        }))
+      })
       // Cancel slower providers as soon as one has returned a valid download.
       controllers.forEach(controller => controller.abort())
       return [winner]

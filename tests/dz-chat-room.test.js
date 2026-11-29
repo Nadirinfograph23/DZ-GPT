@@ -28,4 +28,13 @@ const sendHandler = page.slice(page.indexOf('const sendMessage = useCallback'), 
 assert.ok(sendHandler.indexOf('if (!r.ok || !d.ok)') < sendHandler.indexOf("setInputText(current => current === text ? '' : current)"),
   'The draft must only clear after the server acknowledges the message.')
 
+
+assert.match(page, /dzchat-profile-/)
+assert.match(page, /localStorage\.setItem\(profileKey, JSON\.stringify\(profileSnapshot\)\)/)
+assert.match(page, /savedProfile\?\.city/)
+assert.match(page, /savedProfile\?\.facebook/)
+assert.match(page, /savedProfile\?\.instagram/)
+assert.match(page, /savedProfile\?\.tiktok/)
+assert.match(page, /Save profile locally first, then sync to the room/)
+
 console.log('DZ Chat Durable Object contract tests passed.')

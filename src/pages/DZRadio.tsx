@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, Radio, Play, Pause, Volume2, VolumeX,
-  Loader2, Search, RefreshCw, Wifi, WifiOff, X, Globe
+  Loader2, Search, RefreshCw, Wifi, WifiOff, X
 } from 'lucide-react'
 import { useRadioPlayer, RadioStation } from '../context/RadioPlayerContext'
 import { RADIO_CATEGORY_FILTERS, filterRadioStations, matchesRadioCategory, type RadioCategoryFilter, type RadioCountryFilter } from '../lib/radio-filters.js'
@@ -154,7 +154,6 @@ export default function DZRadio() {
     ? ''
     : ' · ' + (RADIO_CATEGORY_FILTERS.find(category => category.id === categoryFilter)?.label || '')
 
-  const selectedCountryLabel = countryOptions.find(option => option.id === countryFilter)?.label || 'الكل'
   const tabLabel = (tab === 'search'
     ? '🔍 ' + displayStations.length + ' نتيجة للبحث عن "' + searchQuery + '"'
     : countryFilter === 'algeria'
@@ -312,7 +311,7 @@ export default function DZRadio() {
 
       {/* Station grid */}
       <div className="dzr-grid-wrap">
-        {loadingStations && tab === 'browse' && countryFilter === 'algeria' && displayStations.length === 0 ? (
+        {loadingStations && tab === 'browse' && displayStations.length === 0 ? (
           <div className="dzr-loading">
             <Loader2 size={28} className="dzr-spin" />
             <span>جاري تحميل الإذاعات...</span>

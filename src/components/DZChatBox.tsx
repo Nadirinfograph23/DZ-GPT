@@ -390,25 +390,28 @@ interface ThinkingStep {
 function SmartLoadingPhases({ msg, step }: { msg: string; step: ThinkingStep | null }) {
   const phases = useMemo(() => getLoadingPhases(msg), [msg])
   const [idx, setIdx] = useState(0)
-  const [visible, setVisible] = useState(true)
   useEffect(() => {
-    if (step) return
-    const t = setInterval(() => {
-      setVisible(false)
-      setTimeout(() => { setIdx(i => (i + 1) % phases.length); setVisible(true) }, 280)
-    }, 2200)
-    return () => clearInterval(t)
+    if (step || phases.length < 2) return
+    const timer = window.setInterval(() => {
+      setIdx(current => (current + 1) % phases.length)
+    }, 2400)
+    return () => window.clearInterval(timer)
   }, [phases.length, step])
   const label = step?.label ?? phases[idx]
   return (
-    <div className="dz-thinking-step">
-      <div className="dz-loading-loop">
-        <div className="dz-loop-ring" />
-        <div className="dz-loop-dot dz-loop-dot--1" />
-        <div className="dz-loop-dot dz-loop-dot--2" />
-        <div className="dz-loop-dot dz-loop-dot--3" />
-      </div>
-      <span className="dz-phase-label" style={{ opacity: visible ? 1 : 0 }}>{label}</span>
+    <div className="dza-response-loader" role="status" aria-live="polite" aria-atomic="true">
+      <span className="dza-response-loader__orb" aria-hidden="true">
+        <span className="dza-response-loader__orb-core" />
+        <span className="dza-response-loader__orb-ring" />
+      </span>
+      <span className="dza-response-loader__content">
+        <span className="dza-response-loader__label" key={label}>{label}</span>
+        <span className="dza-response-loader__caption">DZ Agent</span>
+      </span>
+      <span className="dza-response-loader__activity" aria-hidden="true">
+        <i /><i /><i />
+      </span>
+      <span className="dza-response-loader__progress" aria-hidden="true"><i /></span>
     </div>
   )
 }
@@ -7797,6 +7800,20 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         new Promise<void>(resolve => setTimeout(resolve, 10000)),
       ])
 
+      // Thinking trace is optional presentation metadata. Let it finish in the
+      // background so it never delays the actual answer; attach it to the exact
+      // assistant message when available.
+      const attachThinkingTrace = (messageId: string) => {
+        void _thinkingWithTimeout.then(() => {
+          if (!thinkingTraceRoles) return
+          setMessages(prev => prev.map(message =>
+            message.id === messageId
+              ? { ...message, thinkingTrace: thinkingTraceRoles! }
+              : message
+          ))
+        }).catch(() => {})
+      }
+
       // Structured doctor searches must bypass the generic streaming endpoint.
     // The stream endpoint returns plain text only, which can consume the request before
     // the full /api/dz-agent-chat response reaches the richType=doctor-results renderer.
@@ -7855,6 +7872,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           setMessages(prev => prev.map(m =>
             m.id === tempId ? { ...m, isStreaming: false } : m
           ))
+          attachThinkingTrace(tempId)
           streamingMsgIdRef.current = null
           return accumulated
         } catch (err) {
@@ -7868,16 +7886,6 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       })()
 
       if (_streamResult) {
-        await _thinkingWithTimeout.catch(() => {})
-        if (thinkingTraceRoles) {
-          setMessages(prev => {
-            const lastAsst = [...prev].reverse().find(m => m.role === 'assistant')
-            if (!lastAsst) return prev
-            return prev.map(m =>
-              m.id === lastAsst.id ? { ...m, thinkingTrace: thinkingTraceRoles! } : m
-            )
-          })
-        }
         return
       }
 
@@ -7923,11 +7931,9 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       while (attempts < 3) {
         if (attempts === 0) {
           // Parallel: main response + thinking trace simultaneously
-          const [fetchResult] = await Promise.all([
-            fetchAgentResponse(),
-            _thinkingWithTimeout.catch(() => {}),
-          ])
-          data = fetchResult
+          // The main answer is the critical path. The optional thinking trace
+          // continues independently and is attached after the answer is rendered.
+          data = await fetchAgentResponse()
         } else {
           data = await fetchAgentResponse()
         }
@@ -8256,7 +8262,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         }
         const autoSuggestions = serverSuggestions || generateClientSuggestions(responseContent, text, _sugCtx)
         const codeExtract = extractCodeBlock(responseContent)
-        addAssistantMessage({
+        const responseMessageId = addAssistantMessage({
           content: responseContent,
           richType: 'text',
           showDevCard: !!data.showDevCard,
@@ -8278,6 +8284,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           matches: Array.isArray(data.matches) ? data.matches as Array<Record<string, unknown>> : undefined,
           currencyData: data.currencyData as CurrencyWidgetData | undefined,
         })
+        attachThinkingTrace(responseMessageId)
 
         // Smart Repo Suggestion — if agent mode active and message describes a project
         if (agentMode.active && /أريد|أبني|أنشئ|أصنع|أطور|اعمل|ابني|انشئ|بناء|إنشاء|مشروع|موقع|تطبيق|برنامج|build|create|make/i.test(text)) {

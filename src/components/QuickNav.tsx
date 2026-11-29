@@ -51,7 +51,7 @@ export default function QuickNav() {
   const { pathname } = useLocation()
   const drawerRef   = useRef<HTMLDivElement>(null)
   const fabRef = useRef<HTMLButtonElement>(null)
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null)
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number; currentX: number; currentY: number; moved: boolean } | null>(null)
   const suppressClickRef = useRef(false)
   const [fabPosition, setFabPosition] = useState<{ x: number; y: number } | null>(null)
 
@@ -80,6 +80,8 @@ export default function QuickNav() {
       startY: event.clientY,
       originX: rect.left,
       originY: rect.top,
+      currentX: rect.left,
+      currentY: rect.top,
       moved: false,
     }
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -92,13 +94,12 @@ export default function QuickNav() {
     const dy = event.clientY - drag.startY
     if (!drag.moved && Math.hypot(dx, dy) < 5) return
     drag.moved = true
+    drag.currentX = Math.max(8, Math.min(window.innerWidth - event.currentTarget.offsetWidth - 8, drag.originX + dx))
+    drag.currentY = Math.max(8, Math.min(window.innerHeight - event.currentTarget.offsetHeight - 8, drag.originY + dy))
     suppressClickRef.current = true
     const width = event.currentTarget.offsetWidth
     const height = event.currentTarget.offsetHeight
-    setFabPosition({
-      x: Math.max(8, Math.min(window.innerWidth - width - 8, drag.originX + dx)),
-      y: Math.max(8, Math.min(window.innerHeight - height - 8, drag.originY + dy)),
-    })
+    setFabPosition({ x: drag.currentX, y: drag.currentY })
   }
 
   const onFabPointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -106,8 +107,7 @@ export default function QuickNav() {
     if (!drag || drag.pointerId !== event.pointerId) return
     dragRef.current = null
     if (drag.moved) {
-      const rect = event.currentTarget.getBoundingClientRect()
-      const next = { x: rect.left, y: rect.top }
+      const next = { x: drag.currentX, y: drag.currentY }
       setFabPosition(next)
       try { localStorage.setItem('dz-qnav-fab-position', JSON.stringify(next)) } catch { /* Storage is optional */ }
     }

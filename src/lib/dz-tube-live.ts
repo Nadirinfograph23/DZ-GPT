@@ -23,4 +23,12 @@ export const LIVE_CHANNELS: LiveChannel[] = [
   { id: 'france24-fr', name: 'France 24 Français', language: 'fr', channelId: 'UCCCPCZNChQdGa9EkATeye4g', externalUrl: 'https://www.france24.com/fr/direct', description: 'Actualités internationales · direct officiel' },
   { id: 'france24-en', name: 'France 24 English', language: 'en', channelId: 'UCQfwfsi5VrQ8yKZ-UWmAEFg', externalUrl: 'https://www.france24.com/en/live', description: 'International news · official live' },
   { id: 'aljazeera-en', name: 'Al Jazeera English', language: 'en', channelId: 'UCNye-wNBqNL5ZzHSJj3l8Bg', externalUrl: 'https://www.aljazeera.com/live', description: 'Global news · official live' },
+  { id: 'skynews-ar', name: 'سكاي نيوز عربية', language: 'ar', externalUrl: 'https://www.skynewsarabia.com/livestream-البث-المباشر', description: 'أخبار عربية وعالمية · البث الرسمي' },
+  { id: 'bbc-ar', name: 'BBC News عربي', language: 'ar', channelId: 'UCelk6aHijZq-GJBBB9YpReA', externalUrl: 'https://www.youtube.com/@bbcnewsarabic/live', description: 'أخبار وتقارير عربية · القناة الرسمية' },
+  { id: 'dw-ar', name: 'DW عربية', language: 'ar', channelId: 'UC30ditU5JI16o5NbFsHde_Q', externalUrl: 'https://www.youtube.com/@dwarabic/live', description: 'أخبار وتحليلات عربية · القناة الرسمية' },
+  { id: 'euronews-fr', name: 'Euronews Français', language: 'fr', externalUrl: 'https://fr.euronews.com/live', description: 'Actualités européennes et internationales · direct officiel' },
+  { id: 'arte-fr', name: 'ARTE', language: 'fr', externalUrl: 'https://www.arte.tv/fr/direct/', description: 'Culture, documentaires et programmes · direct officiel' },
+  { id: 'bbc-en', name: 'BBC News', language: 'en', channelId: 'UC16niRr50-MSBwiO3YDb3RA', externalUrl: 'https://www.youtube.com/@BBCNews/live', description: 'World news · official live channel' },
+  { id: 'dw-en', name: 'DW News', language: 'en', channelId: 'UCknLrEdhRCp1aegoMqRaCZg', externalUrl: 'https://www.youtube.com/@dwnews/live', description: 'International news · official live channel' },
+  { id: 'euronews-en', name: 'Euronews English', language: 'en', externalUrl: 'https://www.euronews.com/live', description: 'European and international news · official live' },
 ]

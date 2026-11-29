@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { useMiniPlayer } from '../context/MiniPlayerContext'
 import { warmTrackUrl } from '../utils/playerEnhancements'
-import { COBALT_INSTANCES, getCobaltQualityFallbacks, getCobaltResultUrl, shouldAttemptCobaltFallback } from '../lib/dz-tube-download-fallback.js'
+import { COBALT_INSTANCES, getCobaltQualityFallbacks, getCobaltResultUrl, isAllowedCobaltUrl, isUsableMediaResponse, shouldAttemptCobaltFallback } from '../lib/dz-tube-download-fallback.js'
 import '../styles/dz-tube.css'
 
 interface SearchResult {
@@ -154,7 +154,9 @@ async function getCobaltDownloadCandidates(url: string, format: string, quality:
         const controller = new AbortController()
         const timeout = setTimeout(() => controller.abort(), 9000)
         try {
-          const resp = await fetch(base + request.path, {
+          const instance = new URL(base).hostname
+          const apiUrl = `/api/dz-tube/cobalt-api?instance=${encodeURIComponent(instance)}&path=${encodeURIComponent(request.path)}`
+          const resp = await fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify(request.body),
@@ -167,7 +169,9 @@ async function getCobaltDownloadCandidates(url: string, format: string, quality:
           const data = await resp.json().catch(() => null)
           if (/rate.?limit|auth|forbidden/i.test(String(data?.error?.code || data?.text || ''))) break providerAttempts
           const downloadUrl = getCobaltResultUrl(data)
-          if (!downloadUrl) continue
+          // Only proxy tunnel URLs hosted by the selected Cobalt instance.
+          // Redirect/CDN URLs are deliberately skipped: they may block browser CORS.
+          if (!downloadUrl || !isAllowedCobaltUrl(downloadUrl)) continue
           const filename = String(data.filename || '')
           const urlPath = new URL(downloadUrl).pathname
           const extMatch = (filename || urlPath).match(/\.(mp3|m4a|webm|mp4|mkv)(?:$|[?#])/i)
@@ -199,7 +203,7 @@ function downloadBlobWithProgress(
 ): Promise<{ blob: Blob; ext: string }> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('GET', dlUrl)
+    xhr.open('GET', `/api/dz-tube/cobalt-proxy?url=${encodeURIComponent(dlUrl)}`)
     xhr.responseType = 'blob'
     xhr.timeout = 180000
     xhr.ontimeout = () => reject(new Error('download_timeout'))
@@ -209,9 +213,12 @@ function downloadBlobWithProgress(
     xhr.onload = () => {
       if (xhr.status < 200 || xhr.status >= 300) return reject(new Error(`HTTP ${xhr.status}`))
       const blob = xhr.response as Blob
-      if (!blob || blob.size === 0) return reject(new Error('empty_download'))
-      const cd = xhr.getResponseHeader('content-disposition') || ''
       const ct = (xhr.getResponseHeader('content-type') || '').toLowerCase()
+      const prefix = blob ? await blob.slice(0, 96).text().catch(() => '') : ''
+      if (!isUsableMediaResponse({ size: blob?.size || 0, contentType: ct, prefix })) {
+        return reject(new Error('provider_returned_error_or_empty_file'))
+      }
+      const cd = xhr.getResponseHeader('content-disposition') || ''
       const cdMatch = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i)
       let ext = 'mp4'
       if (cdMatch) {
@@ -554,6 +561,16 @@ export default function DZTube() {
             throw new Error(serverMsg || `HTTP ${xhr.status}`)
           }
           const blob = xhr.response as Blob
+          const responseType = (xhr.getResponseHeader('content-type') || '').toLowerCase()
+          const responsePrefix = blob ? await blob.slice(0, 96).text().catch(() => '') : ''
+          if (!isUsableMediaResponse({ size: blob?.size || 0, contentType: responseType, prefix: responsePrefix })) {
+            if (shouldAttemptCobaltFallback(200) && await completeCobaltFallback()) {
+              setDownloadingId(null)
+              resolve(true)
+              return
+            }
+            throw new Error('الخادم أعاد ملفاً فارغاً أو استجابة ليست فيديو')
+          }
           // Server may downgrade mp3 → m4a if ffmpeg isn't available; respect the
           // returned Content-Disposition / Content-Type so the file extension matches.
           const cd = xhr.getResponseHeader('content-disposition') || ''

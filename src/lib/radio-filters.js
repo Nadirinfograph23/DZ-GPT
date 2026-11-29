@@ -1,6 +1,6 @@
 const normalize = value => String(value || '')
   .normalize('NFD')
-  .replace(/[\\u0300-\\u036f\\u064b-\\u065f\\u0670]/g, '')
+  .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
   .toLowerCase()
 
 const languageMatches = (station, language) => normalize(station?.language)

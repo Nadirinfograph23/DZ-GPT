@@ -151,10 +151,15 @@ async function getCobaltDownloadCandidates(
           }),
           signal: controller.signal,
         })
-        if (!resp.ok) throw new Error(`Cobalt HTTP ${resp.status}`)
+        if (!resp.ok) throw new Error(`cobalt_provider_http_${resp.status}`)
         const data = await resp.json().catch(() => null)
-        if (data?.status === 'error' || /rate.?limit|auth|forbidden/i.test(String(data?.error?.code || data?.text || ''))) {
-          throw new Error(String(data?.error?.code || 'Cobalt rejected request'))
+        if (data?.status === 'error') {
+          const code = String(data?.error?.code || '')
+          if (/youtube\.(?:no_formats|format|quality)/i.test(code)) throw new Error('cobalt_quality_unavailable')
+          throw new Error(code || 'cobalt_provider_rejected')
+        }
+        if (/rate.?limit|auth|forbidden/i.test(String(data?.error?.code || data?.text || ''))) {
+          throw new Error('cobalt_provider_rejected')
         }
         const downloadUrl = getCobaltResultUrl(data)
         if (!downloadUrl || !isAllowedCobaltUrl(downloadUrl)) throw new Error('Invalid Cobalt media URL')
@@ -180,9 +185,12 @@ async function getCobaltDownloadCandidates(
       // Cancel slower providers as soon as one has returned a valid download.
       controllers.forEach(controller => controller.abort())
       return [winner]
-    } catch {
+    } catch (error) {
       controllers.forEach(controller => controller.abort())
-      // Try the next lower quality only after every provider failed this one.
+      // Only retry lower quality for an explicit YouTube format/quality error.
+      // Network, authentication, rate-limit, and server errors should fail over
+      // immediately instead of waiting through the entire quality ladder.
+      if (String((error as Error)?.message || error) !== 'cobalt_quality_unavailable') return []
     }
   }
   return []

@@ -1265,3 +1265,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الدمج والنشر:** تم دمج PR #67 بنجاح عبر squash في commit الإنتاج `e4df6cba44c782d0bf4892645e24e06c273541b0`. Cloudflare Worker `dzagent` نُشر بالإصدار رقم **396**، Version ID `3cfc8fe1-f47d-4789-a635-441786f35aed`، وDeployment ID `84c3357e-a561-4c6c-a194-4ec38a121ec9` بتاريخ `2026-11-29T10:42:07Z`، مع توجيه **100%** من الحركة إلى هذا الإصدار.
 - **ما لم يُثبت بعد:** لم يُنفذ تنزيل فيديو/صوت حقيقي من هاتف المستخدم، كما تعذر فتح endpoint من أداة الفحص الخارجية. نجاح CI ونشر Worker لا يثبتان أن مزوداً خارجياً بعينه متاح وقت الاستخدام. الخطوة التالية: اختبار MP4 ثم الصوت على الموقع الحي من جهاز المستخدم.
 - حافظ على واجهة DZTube والبحث والسجل والمفضلة والمشغل دون تعديل بصري أو وظيفي.
+
+
+## 2026-11-29 — DZ Tube: إصلاح روابط CDN والتحويلات الآمنة
+
+- **النطاق:** `Nadirinfograph23/DZ-GPT`، فرع العمل `fix/dztube-cobalt-cdn-redirects`، الأساس `devin/1774405518-init-dz-gpt`.
+- **سبب الخلل المثبت من الكود:** fallback كان يقبل فقط روابط Cobalt، بينما API الرسمي يميز بين `tunnel` و`redirect` ويذكر أن رابط `redirect` قد يكون رابط الخدمة المباشر. كما أن Worker كان يستخدم `redirect: 'manual'` ثم يرفض كل استجابة 3xx، ويرفض أي host خارج قائمة Cobalt؛ بالتالي كان يحجب روابط YouTube CDN المباشرة حتى لو نجح استخراجها.
+- **التعديل:** قبول HTTPS من مثيلات Cobalt المحددة و`*.googlevideo.com` فقط؛ متابعة التحويلات يدوياً مع التحقق من كل قفزة لمنع SSRF/open-proxy؛ الإبقاء على streaming وRange headers؛ وتعطيل Cobalt local-processing لأن الواجهة لا تنفذ remux محلياً.
+- **الملفات:** `workers/entry.js`, `src/pages/DZTube.tsx`, `src/lib/dz-tube-download-fallback.js`, ملف الأنواع، واختبارات fallback.
+- **الاختبارات:** أضيفت حالات سماح/رفض لروابط CDN، مع رفض credentials والمنافذ غير الافتراضية وHTTP والمضيفات المموهة. يجب تشغيل Workflow `DZ Tube Free Download Verification` ثم البناء الكامل قبل الدمج.
+- **الحالة:** PR #71: https://github.com/Nadirinfograph23/DZ-GPT/pull/71. لا يوجد نشر إنتاجي ضمن هذا التغيير حتى الآن، ولا يوجد إثبات تنزيل MP4/MP3 end-to-end بعد.
+- **قيد الخدمة:** وثائق Cobalt الرسمية تقول إن المثيلات المستضافة قد تستخدم حماية bots وليست مخصصة للاستخدام في مشاريع أخرى دون إذن مالكها؛ لذا لا يمكن ضمان توفر المثيلات العامة. لا تدّعِ أن التحميل مضمون 100%.
+- **الخطوة التالية:** تحقق من GitHub Actions للـPR، أصلح أي فشل، ثم بعد الدمج/النشر المصرح به اختبر تنزيل MP4 وMP3 فعلياً من `https://dzagent.app`، مع مطابقة `/api/version` للـSHA المنشور.

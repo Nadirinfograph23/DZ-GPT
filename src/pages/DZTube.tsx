@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { useMiniPlayer } from '../context/MiniPlayerContext'
 import { warmTrackUrl } from '../utils/playerEnhancements'
-import { COBALT_INSTANCES, getCobaltQualityFallbacks, getCobaltResultUrl, isAllowedCobaltUrl, isUsableMediaResponse, shouldAttemptCobaltFallback } from '../lib/dz-tube-download-fallback.js'
+import { COBALT_INSTANCES, getCobaltQualityFallbacks, getCobaltResultUrl, isAllowedDownloadUrl, isUsableMediaResponse, shouldAttemptCobaltFallback } from '../lib/dz-tube-download-fallback.js'
 import '../styles/dz-tube.css'
 
 interface SearchResult {
@@ -135,6 +135,8 @@ async function getCobaltDownloadCandidates(url: string, format: string, quality:
             audioFormat: format === 'mp3' ? 'mp3' : 'best',
             audioBitrate: '128',
             alwaysProxy: true,
+            // Keep processing on the instance; the browser cannot safely remux local-processing tunnels.
+            localProcessing: 'disabled',
           },
         },
         // Compatibility with older Cobalt v7-compatible instances.
@@ -171,7 +173,7 @@ async function getCobaltDownloadCandidates(url: string, format: string, quality:
           const downloadUrl = getCobaltResultUrl(data)
           // Only proxy tunnel URLs hosted by the selected Cobalt instance.
           // Redirect/CDN URLs are deliberately skipped: they may block browser CORS.
-          if (!downloadUrl || !isAllowedCobaltUrl(downloadUrl)) continue
+          if (!downloadUrl || !isAllowedDownloadUrl(downloadUrl)) continue
           const filename = String(data.filename || '')
           const urlPath = new URL(downloadUrl).pathname
           const extMatch = (filename || urlPath).match(/\.(mp3|m4a|webm|mp4|mkv)(?:$|[?#])/i)

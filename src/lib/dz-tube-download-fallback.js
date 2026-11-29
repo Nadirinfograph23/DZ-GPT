@@ -22,14 +22,22 @@ export function getCobaltResultUrl(payload) {
   }
 }
 
-export function isAllowedCobaltUrl(value) {
+// Cobalt may return either its own tunnel URL or a direct YouTube CDN URL.
+// Restrict direct links to Google Video hosts; never accept arbitrary external URLs.
+export function isAllowedDownloadUrl(value) {
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' && COBALT_INSTANCES.includes(url.origin)
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+    if (COBALT_INSTANCES.includes(url.origin)) return true
+    const host = url.hostname.toLowerCase()
+    return host === 'googlevideo.com' || host.endsWith('.googlevideo.com')
   } catch {
     return false
   }
 }
+
+// Kept as a compatibility alias for existing consumers.
+export const isAllowedCobaltUrl = isAllowedDownloadUrl
 
 export function isUsableMediaResponse({ size, contentType = '', prefix = '' } = {}) {
   if (!Number.isFinite(size) || size < 512) return false

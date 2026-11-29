@@ -5,6 +5,7 @@ on:
     branches:
       - codex/dztube-free-download-reliability
       - codex/dztube-download-proxy-fix
+      - fix/dztube-cobalt-cdn-redirects
   pull_request:
     branches:
       - devin/1774405518-init-dz-gpt

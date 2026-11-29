@@ -304,6 +304,7 @@ export default function DZChat() {
 
   const [inputText, setInputText] = useState('')
   const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
 
   const [dmTarget, setDmTarget] = useState<ChatUser | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -768,6 +769,7 @@ export default function DZChat() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value
     setInputText(val)
+    if (sendError) setSendError('')
 
     // Send typing event via WS (debounced: max once per 2s)
     if (val.trim() && wsRef.current?.readyState === 1) {
@@ -836,62 +838,61 @@ export default function DZChat() {
   const sendMessage = useCallback(async () => {
     const text = inputText.trim()
     if (!text || !sessionIdRef.current || sending) return
-    setSending(true)
-    setInputText('')
-    setAtDropdown(false)
+    const isDmSend = !!dmTarget
+    const isAiCall = /^@(dzagent|dzgpt)\b/i.test(text)
     const replySnap = replyTarget ? { id: replyTarget.id, from: replyTarget.isHighlighted ? 'المشرف' : replyTarget.from, text: replyTarget.text } : null
-    setReplyTarget(null)
+    setSending(true)
+    setSendError('')
+    setAtDropdown(false)
+    if (isAiCall) setAiTyping(true)
     try {
-      const isDmSend = !!dmTarget
-      if (wsRef.current?.readyState === 1) {
-        wsRef.current.send(JSON.stringify({
-          type: 'message',
+      // Use the acknowledged HTTP path for sends. The Worker chat store persists
+      // first and broadcasts to connected sockets; this avoids silent WS drops.
+      const r = await fetch('/api/chat-room/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: sessionIdRef.current,
           text,
-          dmTo: dmTarget?.id || null,
-          dmToName: dmTarget?.name || null,
-          replyTo: replySnap || undefined,
+          dmTo: dmTarget?.id,
+          dmToName: dmTarget?.name,
+          replyTo: replySnap,
           room: dmTarget ? undefined : currentRoomRef.current,
-        }))
-        if (isDmSend) setDmTarget(null)
-      } else {
-        const lower = text.toLowerCase()
-        const isAiCall = lower.startsWith('@dzagent')
-        if (isAiCall) setAiTyping(true)
-        const r = await fetch('/api/chat-room/send', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId: sessionIdRef.current, text, dmTo: dmTarget?.id, dmToName: dmTarget?.name, replyTo: replySnap }),
-        })
-        const d = await r.json()
-        if (d.ok) {
-          const myMsg: ChatMessage = {
-            id: d.msgId || 'local-' + Date.now(),
-            from: localUser!.name,
-            fromId: sessionIdRef.current!,
-            gender: localUser!.gender,
-            text,
-            timestamp: Date.now(),
-            isDM: isDmSend,
-            dmTo: dmTarget?.id,
-            dmToName: dmTarget?.name,
-            replyTo: replySnap ?? undefined,
-          }
-          const toAdd: ChatMessage[] = [myMsg]
-          if (d.botMsg) {
-            toAdd.push(d.botMsg as ChatMessage)
-            setAiTyping(false)
-          }
-          addMessages(toAdd)
-          if (isDmSend) setDmTarget(null)
-        } else if (isAiCall) {
-          setAiTyping(false)
-        }
+        }),
+      })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok || !d.ok) {
+        throw new Error(d.error || `فشل إرسال الرسالة (HTTP ${r.status})`)
       }
-      const lower2 = text.toLowerCase()
-      if (lower2.startsWith('@dzagent') && wsRef.current?.readyState === 1) setAiTyping(true)
-    } catch {}
-    finally { setSending(false); inputRef.current?.focus() }
-  }, [inputText, sending, dmTarget, localUser, addMessages])
+
+      const myMsg: ChatMessage = {
+        id: d.msgId || 'local-' + Date.now(),
+        from: localUser!.name,
+        fromId: sessionIdRef.current!,
+        gender: localUser!.gender,
+        text,
+        timestamp: Date.now(),
+        isDM: isDmSend,
+        dmTo: dmTarget?.id,
+        dmToName: dmTarget?.name,
+        replyTo: replySnap ?? undefined,
+        room: currentRoomRef.current,
+      }
+      const toAdd: ChatMessage[] = [myMsg]
+      if (d.botMsg) toAdd.push(d.botMsg as ChatMessage)
+      addMessages(toAdd)
+      setInputText(current => current === text ? '' : current)
+      setReplyTarget(null)
+      if (isDmSend) setDmTarget(null)
+      setAiTyping(false)
+    } catch (error) {
+      setAiTyping(false)
+      setSendError(error instanceof Error ? error.message : 'تعذر إرسال الرسالة. حاول مرة أخرى.')
+    } finally {
+      setSending(false)
+      inputRef.current?.focus()
+    }
+  }, [inputText, sending, dmTarget, localUser, replyTarget, addMessages])
 
   const clearChat = () => setMessages([])
 
@@ -1022,10 +1023,31 @@ export default function DZChat() {
     setMessages(prev => prev.map(m => m.id === msgId ? { ...m, localDeleted: true } : m))
   }
 
-  // Open profile popup
+  // Open profile popup. Restore this user's own profile from this browser only.
   const openProfile = async (opts: { profileId?: string | null; userId: string; name: string; gender: 'male' | 'female'; avatar?: string | null }) => {
     setProfileEditMode(false)
-    setViewProfile({ profileId: opts.profileId || undefined, userId: opts.userId, name: opts.name, gender: opts.gender, avatar: opts.avatar || null, loading: false })
+    let savedProfile: Partial<ProfileData> | null = null
+    if (opts.userId === sessionIdRef.current) {
+      try {
+        const key = 'dzchat-profile-' + encodeURIComponent(opts.name.trim().toLowerCase())
+        const raw = localStorage.getItem(key)
+        if (raw) savedProfile = JSON.parse(raw) as Partial<ProfileData>
+      } catch {}
+    }
+    setViewProfile({
+      profileId: opts.profileId || undefined,
+      userId: opts.userId,
+      name: opts.name,
+      gender: opts.gender,
+      city: savedProfile?.city || '',
+      facebook: savedProfile?.facebook || '',
+      instagram: savedProfile?.instagram || '',
+      tiktok: savedProfile?.tiktok || '',
+      avatar: savedProfile && Object.prototype.hasOwnProperty.call(savedProfile, 'avatar')
+        ? savedProfile.avatar || null
+        : opts.avatar || null,
+      loading: false,
+    })
   }
 
   // Handle avatar file selection
@@ -1038,41 +1060,71 @@ export default function DZChat() {
     reader.readAsDataURL(file)
   }
 
-  // Save profile fields
+  // Save profile locally first, then sync to the room when the connection is available.
   const saveProfileFields = async () => {
     if (!sessionIdRef.current) return
     setEditSaving(true)
+    const uName = localUser?.name || viewProfile?.name || ''
+    const profileSnapshot = {
+      city: editCity.trim(),
+      facebook: editFacebook.trim(),
+      instagram: editInstagram.trim(),
+      tiktok: editTiktok.trim(),
+      avatar: editAvatar || null,
+    }
+    let localSaved = false
+    let serverSaved = false
+    try {
+      const profileKey = 'dzchat-profile-' + encodeURIComponent(uName.trim().toLowerCase())
+      localStorage.setItem(profileKey, JSON.stringify(profileSnapshot))
+      localSaved = true
+      // Keep the legacy avatar key for existing login/profile restoration flows.
+      const avKey = 'dzchat-av-' + uName.trim().toLowerCase()
+      if (profileSnapshot.avatar) {
+        localStorage.setItem(avKey, profileSnapshot.avatar)
+        savedAvatarRef.current = profileSnapshot.avatar
+      } else {
+        localStorage.removeItem(avKey)
+        savedAvatarRef.current = null
+      }
+    } catch {}
+
     try {
       const r = await fetch('/api/chat-room/profile/update', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: sessionIdRef.current, city: editCity, facebook: editFacebook, instagram: editInstagram, tiktok: editTiktok, avatar: editAvatar }),
+        body: JSON.stringify({ sessionId: sessionIdRef.current, ...profileSnapshot }),
       })
       if (r.ok) {
         const d = await r.json()
-        const newAvatar = d.avatar || editAvatar || null
-        setViewProfile(prev => prev ? { ...prev, ...d.profile, avatar: newAvatar, loading: false } : null)
-        setLocalUser(prev => prev ? { ...prev, avatar: newAvatar } : null)
-        // Persist avatar in per-user localStorage key (survives logout)
-        try {
-          const uName = localUser?.name || ''
-          const avKey = 'dzchat-av-' + uName.toLowerCase()
-          if (newAvatar) {
-            localStorage.setItem(avKey, newAvatar)
-            savedAvatarRef.current = newAvatar
-          } else {
-            localStorage.removeItem(avKey)
-            savedAvatarRef.current = null
-          }
-        } catch {}
-        // Update fromAvatar in all own messages immediately
-        const myId = sessionIdRef.current
-        setMessages(prev => prev.map(m =>
-          m.fromId === myId ? { ...m, fromAvatar: newAvatar } : m
-        ))
-        setProfileEditMode(false)
+        serverSaved = true
+        if (d.profile) {
+          profileSnapshot.city = d.profile.city ?? profileSnapshot.city
+          profileSnapshot.facebook = d.profile.facebook ?? profileSnapshot.facebook
+          profileSnapshot.instagram = d.profile.instagram ?? profileSnapshot.instagram
+          profileSnapshot.tiktok = d.profile.tiktok ?? profileSnapshot.tiktok
+        }
       }
     } catch {}
+
+    if (localSaved || serverSaved) {
+      if (localSaved) {
+        try {
+          const profileKey = 'dzchat-profile-' + encodeURIComponent(uName.trim().toLowerCase())
+          localStorage.setItem(profileKey, JSON.stringify(profileSnapshot))
+        } catch {}
+      }
+      const newAvatar = profileSnapshot.avatar
+      setViewProfile(prev => prev ? { ...prev, ...profileSnapshot, avatar: newAvatar, loading: false } : null)
+      setLocalUser(prev => prev ? { ...prev, avatar: newAvatar } : null)
+      const myId = sessionIdRef.current
+      setMessages(prev => prev.map(m =>
+        m.fromId === myId ? { ...m, fromAvatar: newAvatar } : m
+      ))
+      setProfileEditMode(false)
+    } else {
+      alert('تعذر حفظ البروفايل محلياً. تحقق من مساحة التخزين في المتصفح.')
+    }
     setEditSaving(false)
   }
 
@@ -1667,6 +1719,7 @@ export default function DZChat() {
                 ))}
               </div>
             )}
+            {sendError && <div className="dzc-send-error" role="status">{sendError}</div>}
             <div className="dzc-input-bar">
               <input
                 ref={inputRef}

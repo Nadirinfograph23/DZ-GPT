@@ -49,4 +49,4 @@ assert.equal(isUsableMediaResponse({ size: 1024, contentType: 'application/json'
 assert.equal(isUsableMediaResponse({ size: 1024, contentType: 'text/html', prefix: '<html>' }), false)
 assert.equal(isUsableMediaResponse({ size: 1024, contentType: 'application/octet-stream', prefix: '<!doctype html>' }), false)
 
-console.log('DZ Tube download fallback tests passed (45 assertions)')
+console.log('DZ Tube download fallback tests passed (33 assertions)')

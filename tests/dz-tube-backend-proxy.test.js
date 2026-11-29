@@ -27,6 +27,7 @@ try {
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), 'video/mp4')
   assert.equal(response.headers.get('content-disposition'), 'attachment; filename="sample.mp4"')
+  assert.equal(response.headers.get('content-length'), '17')
   assert.equal(await response.text(), 'valid-video-bytes')
   assert.equal(captured.url, 'https://downloads.dzagent.app/download?url=https%3A%2F%2Fyoutu.be%2FjNQXAC9IVRw&format=mp4&quality=144')
   assert.equal(new Headers(captured.init.headers).get('authorization'), 'Bearer test-secret')

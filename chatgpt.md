@@ -1390,3 +1390,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Source checks:** verified both provider URLs, retained the search endpoint and background-playback handler, and checked that no internal download endpoint strings remain in the page. External provider conversion must still be checked in a real browser.
 - **Release status:** this is a feature branch only. No push was made to the agreed production branch and no Cloudflare deployment was triggered. Do not merge/release without the user's explicit approval; run `npm run build` and the DZ Tube regression test first.
 - **Next step:** open/update a PR targeting `devin/1774405518-init-dz-gpt`, run the build and inspect the exact Actions result. After approval, merge and verify the deployment SHA plus DZ Tube behavior on the live site.
+
+
+
+## 2026-11-29 — DZ Tube audio provider changed to SnapVid
+
+- **User request:** replace AudioFetcher, which the user found to have restrictive free usage, while keeping the external-only download design.
+- **Base:** `5cf8715c0b2cc53c668d805ab69f6d3716acb3c8` on `devin/1774405518-init-dz-gpt`; isolated branch `fix/dztube-snapvid-audio-20261129`.
+- **Video provider unchanged:** SSYouTube at `https://www.ssyoutube.com/watch?v=VIDEO_ID`.
+- **Audio provider:** SnapVid MP3 tool at `https://snapvid.live/youtube-to-mp3`. SnapVid's public page instructs users to paste a YouTube URL and then choose MP3. The DZTube click handler copies the source video URL to the clipboard (best effort) and opens the MP3 tool; the user may need to paste it manually if clipboard access is unavailable.
+- **Favorites MP3 action** also opens SnapVid. Search, in-page playback, background playback, favorites, history and queue logic are otherwise unchanged.
+- **Important verification limit:** SnapVid's own site advertises free/no-signup use and no daily cap, but no end-to-end MP3 conversion was independently completed during this code change. Do not promise unlimited availability or claim a real download was tested.
+- **Release:** isolated change only until CI/build checks pass and the PR is reviewed. Do not modify DNS, Cloudflare bindings, Worker routes, or Vercel.

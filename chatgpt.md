@@ -1486,3 +1486,33 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Files:** `src/lib/dz-tube-live.ts`, `src/pages/DZTube.tsx`, `tests/dz-tube-live.test.js`.
 - **Verification limit:** the supplied links resolve to videos published by the verified Al Jazeera Arabic and beIN SPORTS YouTube accounts. This confirms source ownership, not continuous live status, iframe embed permission, or availability in Algeria. A YouTube live video may become unavailable or end; its watch-page fallback remains available.
 - **Release:** isolated branch `fix/dztube-user-live-video-ids-20261129`; PR/CI/deployment status must be checked before treating this as live. Do not merge or deploy without explicit approval.
+
+
+## 2026-11-29 — DZ Tube: remove Al Jazeera Mubasher channel
+
+- **User request:** remove `الجزيرة مباشر` completely and keep the working `الجزيرة` channel.
+- **Change:** removed the `aljazeera-mubasher` entry from the Live TV catalog. Kept `aljazeera-ar` and its supplied video ID `bNyUyrR0PHo` unchanged; all other channels remain unchanged.
+- **Regression coverage:** the live catalog test now asserts that neither the Mubasher ID nor its Arabic label appears, while continuing to assert the working Al Jazeera video ID.
+- **Files:** `src/lib/dz-tube-live.ts`, `tests/dz-tube-live.test.js`, this handoff.
+- **Release:** update is on the existing PR #88 branch `fix/dztube-aljazeera-mubasher-official-live-20261129`. It has not been merged or deployed.
+
+
+## 2026-11-29 — DZ Tube: expand official Arabic/French/English live channels
+
+- **User request:** add more live channels in Arabic, French, and English while preserving the working Al Jazeera entry and the prior removal of Al Jazeera Mubasher.
+- **Added Arabic:** Sky News Arabia (official livestream page), BBC News Arabic (verified official YouTube channel), and DW Arabic (verified official YouTube channel).
+- **Added French:** Euronews Français (official live page) and ARTE (official direct page).
+- **Added English:** BBC News and DW News (verified official YouTube channels), plus Euronews English (official live page).
+- **UI behavior:** channels with official YouTube channel IDs use the existing YouTube live embed; official website-only streams open via the existing external-source panel. The panel now shows each channel's description when no special note is provided.
+- **Regression coverage:** added assertions for all eight new channel IDs and official source URLs; kept the Al Jazeera Arabic video ID assertion and the no-Mubasher assertion.
+- **Files:** `src/lib/dz-tube-live.ts`, `src/pages/DZTube.tsx`, `tests/dz-tube-live.test.js`, this handoff.
+- **Source checks:** official Sky News Arabia live page, BBC News Arabic verified YouTube channel (currently showing a live stream), DW Arabic verified YouTube channel (currently showing a live stream), BBC News verified YouTube channel (currently showing a live stream), DW News verified channel, Euronews English/French live pages, and ARTE direct page. Sources and playback availability may change; regional rights and YouTube embed permissions can affect playback in Algeria.
+- **Release:** changes are on the existing PR #88 branch `fix/dztube-aljazeera-mubasher-official-live-20261129`, targeting `devin/1774405518-init-dz-gpt`. Not merged or deployed. Wait for CI and explicit user approval before release.
+
+
+## 2026-11-29 — Quick navigation FAB: draggable position
+
+- **User request:** make the floating quick-navigation menu button movable.
+- **Implementation:** added pointer-based dragging (mouse and touch), viewport-bound clamping so the button stays on-screen, a small movement threshold to preserve normal taps, and localStorage persistence under `dz-qnav-fab-position`.
+- **Files:** `src/components/QuickNav.tsx`, `src/styles/quick-nav.css`.
+- **Release:** included in the existing PR #88 branch `fix/dztube-aljazeera-mubasher-official-live-20261129`; no merge or production deployment without explicit approval.

@@ -1,9 +1,5 @@
 export const COBALT_INSTANCES = Object.freeze([
-  'https://api.cobalt.best',
-  'https://co.eepy.gg',
-  'https://cobalt.lol',
-  'https://cobalt-api.kwiatekmiki.com',
-  'https://cobalt.drgns.space',
+  'https://dzagent-cobalt-fallback.onrender.com',
 ])
 
 export function shouldAttemptCobaltFallback(status) {

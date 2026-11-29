@@ -26,8 +26,8 @@ This service moves the actual YouTube extraction, download and FFmpeg work off C
    ```
 6. Verify `https://downloads.dzagent.app/health` returns `{"ok":true,...}`. The health route intentionally does not expose secrets.
 7. In the Cloudflare Worker `dzagent` settings, add:
-   - Variable `DZTUBE_BACKEND_URL` = `https://downloads.dzagent.app/download`
-   - Secret `DZTUBE_BACKEND_TOKEN` = exactly the same value as `DOWNLOAD_API_TOKEN`
+   - The Worker URL variable is already declared in `wrangler.toml` as `https://downloads.dzagent.app/download`; verify it matches the DNS hostname.
+   - Add secret `DZTUBE_BACKEND_TOKEN` = exactly the same value as `DOWNLOAD_API_TOKEN`
 8. Only after the health check passes and the Worker variables are set, enable the backend route. Until then, the existing DZTube code path remains available.
 
 ## Local test

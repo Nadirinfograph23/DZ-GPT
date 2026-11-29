@@ -114,10 +114,10 @@ function fmtViews(n: number): string {
 // Build a normalized third-party downloader URL for a public YouTube video.
 // This only redirects the user; DZ Agent does not proxy or process the media.
 function getExternalDownloaderUrl(videoUrl: string, videoId: string, provider: 'ss' | 'pp'): string | null {
-  if (!videoId || !/^[\\w-]{11}$/.test(videoId)) return null
+  if (!videoId || !/^[\w-]{11}$/.test(videoId)) return null
   try {
     const parsed = new URL(videoUrl)
-    const host = parsed.hostname.toLowerCase().replace(/^www\\./, '')
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
     if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'].includes(host)) return null
     const destination = new URL('https://www.' + (provider === 'ss' ? 'ssyoutube.com' : 'youtubepp.com') + '/watch')
     destination.searchParams.set('v', videoId)
@@ -1015,6 +1015,7 @@ export default function DZTube() {
                           className="dzt-act dzt-act-dl"
                           onClick={() => {
                             if (downloadMenuFor === r.id) { setDownloadMenuFor(null); return }
+                            setExternalDownloader(null)
                             setDownloadMenuFor(r.id)
                             fetchQualities(r)
                           }}

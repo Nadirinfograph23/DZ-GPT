@@ -650,7 +650,6 @@
   width: 72px;
   height: 72px;
   border-radius: 22px;
-  background: var(--card-gradient, transparent) !important;
   border: 1px solid rgba(255,255,255,0.22);
   box-shadow:
     0 9px 22px rgba(0,0,0,0.62),

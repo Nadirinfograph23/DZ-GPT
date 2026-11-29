@@ -1535,3 +1535,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الاختبار:** أضيف اختبار عقدي لمسارات Durable Object، ربط Wrangler، واستبقاء مسودة الرسالة. يلزم نجاح npm run build وWorkflow النشر، ثم التحقق من إرسال/استقبال رسالة فعلية قبل اعتبار الإصلاح مكتملاً.
 - **الفرع:** fix/dz-chat-cloudflare-persistent-room-20261130 مبني على devin/1774405518-init-dz-gpt عند ba80c6b40392fe07b4de8fb2b63253322e8186fb.
 - **النشر:** لا تدمج ولا تنشر دون موافقة صريحة. أول خطوة تالية: تشغيل الاختبارات والبناء على هذا الفرع وإصلاح أي خطأ قبل فتح PR.
+
+
+### DZ Chat local profile persistence (2026-11-30)
+- Profile edits (city, Facebook, Instagram, TikTok, and avatar) are saved in browser localStorage under a per-username `dzchat-profile-*` key before attempting the room API sync.
+- Opening the signed-in user's own profile restores the saved local fields and image. Other users' profiles never read the current browser user's local profile cache.
+- The legacy per-user avatar key is maintained for compatibility with existing login restoration.
+- If the room API is temporarily unavailable, the local profile remains saved on that browser; localStorage is browser/device-specific and is not a cross-device backup.
+- Regression coverage added to `tests/dz-chat-room.test.js`.

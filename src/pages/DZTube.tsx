@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback, useRef, KeyboardEvent, useMemo } from
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft, Download, Loader2, Search, Music, Video, Eye, Clock, History, Trash2,
-  RotateCw, X, Play, Headphones, ChevronDown, Plus, Sparkles, Radio, BookOpen,
+  ArrowLeft, Download, Loader2, Search, Music, Video, Eye, Clock, Trash2,
+  X, Play, Headphones, ChevronDown, Plus, Sparkles, Radio, BookOpen,
   GraduationCap, Trophy, Newspaper, Film, TrendingUp, CheckSquare, Square, ListChecks,
   SkipForward, Heart, Tv, ExternalLink,
 } from 'lucide-react'
@@ -22,18 +22,6 @@ interface SearchResult {
   views: number
 }
 
-interface HistoryItem {
-  id: string
-  url: string
-  title: string
-  thumbnail: string | null
-  format: 'mp4' | 'mp3' | 'audio'
-  quality: string
-  timestamp: number
-}
-
-const HISTORY_KEY = 'dz-tube-history'
-const HISTORY_MAX = 30
 const FAVORITES_KEY = 'dz-tube-favorites'
 const FAVORITES_MAX = 100
 
@@ -84,19 +72,6 @@ const QUICK_SUGGESTIONS = [
   'بي إن سبورت مباشر',
 ]
 
-function loadHistory(): HistoryItem[] {
-  try { const r = localStorage.getItem(HISTORY_KEY); return r ? (JSON.parse(r) || []) : [] } catch { return [] }
-}
-function saveHistory(items: HistoryItem[]) {
-  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, HISTORY_MAX))) } catch {}
-}
-function timeAgo(ts: number): string {
-  const d = Math.floor((Date.now() - ts) / 1000)
-  if (d < 60) return 'الآن'
-  if (d < 3600) return `قبل ${Math.floor(d / 60)} د`
-  if (d < 86400) return `قبل ${Math.floor(d / 3600)} س`
-  return `قبل ${Math.floor(d / 86400)} يوم`
-}
 function fmtDuration(s: number): string {
   if (!s) return ''
   const m = Math.floor(s / 60), ss = Math.floor(s % 60)
@@ -143,8 +118,6 @@ export default function DZTube() {
   const [embedTitle, setEmbedTitle] = useState<string>('')
   const [downloadMenuFor, setDownloadMenuFor] = useState<string | null>(null)
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
-  const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory())
-  const [historyOpen, setHistoryOpen] = useState(false)
   const [liveOpen, setLiveOpen] = useState(false)
   const [liveLanguage, setLiveLanguage] = useState<LiveLanguage>('ar')
   const [selectedLiveId, setSelectedLiveId] = useState('aljazeera-ar')
@@ -183,7 +156,6 @@ export default function DZTube() {
       : 'تم فتح SSYouTube في تبويب جديد — DZ Tube ما زال مفتوحاً')
   }
 
-  useEffect(() => { saveHistory(history) }, [history])
   useEffect(() => { saveFavorites(favorites) }, [favorites])
   useEffect(() => { inputRef.current?.focus() }, [])
 
@@ -291,17 +263,12 @@ export default function DZTube() {
     setTimeout(() => document.querySelector('.dzt-embed')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
   }, [player])
 
-  const removeHistory = (id: string) => setHistory(prev => prev.filter(h => h.id !== id))
-  const clearHistory = () => { if (confirm('حذف كل السجل؟')) setHistory([]) }
 
   const showWelcome = useMemo(() => results.length === 0 && !searching && !error && !embedId, [results, searching, error, embedId])
 
   return (
     <div className="dzt-app">
       <header className="dzt-header">
-        <button className="dzt-live-btn" onClick={() => setLiveOpen(true)} aria-label="فتح القنوات المباشرة" title="قنوات مباشرة">
-          <span className="dzt-live-btn-dot" /><Tv size={16} /><span>Live</span>
-        </button>
         <div className="dzt-logo">
           <div className="dzt-logo-badge"><Video size={18} /></div>
           <div className="dzt-logo-text">
@@ -310,9 +277,8 @@ export default function DZTube() {
           </div>
         </div>
         <div className="dzt-header-actions">
-          <button className="dzt-history-btn" onClick={() => setHistoryOpen(p => !p)} title="السجل">
-            <History size={16} /><span className="dzt-history-label">السجل</span>
-            {history.length > 0 && <span className="dzt-history-count">{history.length}</span>}
+          <button className="dzt-live-btn" onClick={() => setLiveOpen(true)} aria-label="فتح البث المباشر" title="قنوات مباشرة">
+            <span className="dzt-live-btn-dot" /><Tv size={16} /><span>مباشر</span>
           </button>
         </div>
       </header>
@@ -324,7 +290,7 @@ export default function DZTube() {
             <header className="dzt-live-modal-head">
               <div className="dzt-live-modal-heading">
                 <span className="dzt-live-modal-icon"><Tv size={19} /></span>
-                <div><h2 id="dzt-live-title">البث المباشر</h2><p>قنوات إخبارية مجانية من المصادر الرسمية</p></div>
+                <div><h2 id="dzt-live-title">البث المباشر</h2><p>قنوات عربية وإسلامية وإخبارية من المصادر الرسمية</p></div>
               </div>
               <button className="dzt-live-modal-close" onClick={() => setLiveOpen(false)} aria-label="إغلاق"><X size={19} /></button>
             </header>
@@ -348,11 +314,14 @@ export default function DZTube() {
               <div className="dzt-live-viewer">
                 <div className="dzt-live-viewer-title"><span className="dzt-live-channel-dot" />{selectedLiveChannel.name}</div>
                 {selectedLiveChannel.channelId ? (
-                  <div className="dzt-live-video"><iframe src={`https://www.youtube.com/embed/live_stream?channel=${selectedLiveChannel.channelId}&autoplay=1&rel=0`} title={`بث مباشر ${selectedLiveChannel.name}`} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen /></div>
+                  <>
+                    <div className="dzt-live-video"><iframe src={`https://www.youtube.com/embed/live_stream?channel=${selectedLiveChannel.channelId}&autoplay=1&rel=0`} title={`بث مباشر ${selectedLiveChannel.name}`} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+                    {selectedLiveChannel.externalUrl && <a className="dzt-live-official-link" href={selectedLiveChannel.externalUrl} target="_blank" rel="noopener noreferrer">إذا لم يعمل المشغل، افتح البث من المصدر الرسمي <ExternalLink size={14} /></a>}
+                  </>
                 ) : (
-                  <div className="dzt-live-external"><Tv size={34} /><strong>{selectedLiveChannel.name}</strong><p>{selectedLiveChannel.note}</p><a href={selectedLiveChannel.externalUrl} target="_blank" rel="noopener noreferrer">فتح البث عبر beIN الرسمي <ExternalLink size={14} /></a></div>
+                  <div className="dzt-live-external"><Tv size={34} /><strong>{selectedLiveChannel.name}</strong><p>{selectedLiveChannel.note}</p><a href={selectedLiveChannel.externalUrl} target="_blank" rel="noopener noreferrer">فتح الخدمة الرسمية <ExternalLink size={14} /></a></div>
                 )}
-                <p className="dzt-live-disclaimer">البث مقدم من القنوات المالكة عبر YouTube أو موقعها الرسمي. قد يتوقف أو يُحجب حسب البلد وحقوق البث.</p>
+                <p className="dzt-live-disclaimer">البث من القنوات المالكة أو منصاتها الرسمية. قد يتطلب beIN تسجيل الدخول أو اشتراكاً/توفراً إقليمياً، وقد تتغير إتاحة البث حسب البلد وحقوق العرض.</p>
               </div>
             </div>
           </section>
@@ -663,41 +632,6 @@ export default function DZTube() {
         </div>
       )}
 
-      {historyOpen && (
-        <>
-          <div className="dzt-history-overlay" onClick={() => setHistoryOpen(false)} />
-          <aside className="dzt-history-panel">
-            <div className="dzt-history-header">
-              <span className="dzt-history-title"><History size={16} /> سجل التحميلات</span>
-              <div className="dzt-history-actions">
-                {history.length > 0 && (
-                  <button className="dzt-history-clear" onClick={clearHistory} title="مسح الكل"><Trash2 size={14} /></button>
-                )}
-                <button className="dzt-history-close" onClick={() => setHistoryOpen(false)}><X size={16} /></button>
-              </div>
-            </div>
-            <div className="dzt-history-body">
-              {history.length === 0 ? (
-                <div className="dzt-history-empty"><History size={28} /><p>لا توجد تحميلات بعد</p></div>
-              ) : history.map(h => (
-                <div key={h.id} className="dzt-history-item">
-                  {h.thumbnail && <img className="dzt-history-thumb" src={h.thumbnail} alt={h.title} loading="lazy" />}
-                  <div className="dzt-history-info">
-                    <span className="dzt-history-item-title" title={h.title}>{h.title}</span>
-                    <span className="dzt-history-meta">{h.format === 'mp3' ? 'MP3' : `MP4 ${h.quality}p`} · {timeAgo(h.timestamp)}</span>
-                  </div>
-                  <div className="dzt-history-item-actions">
-                    <button className="dzt-history-redo" onClick={() => { setQuery(h.url); setHistoryOpen(false); search(h.url) }} title="فتح مجدداً">
-                      <RotateCw size={13} />
-                    </button>
-                    <button className="dzt-history-remove" onClick={() => removeHistory(h.id)}><X size={13} /></button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </aside>
-        </>
-      )}
     </div>
   )
 }

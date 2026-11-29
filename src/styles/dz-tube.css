@@ -1403,3 +1403,31 @@ body.dz-mini-active .dzt-batch-bar { bottom: 110px; }
  .dzt-logo-title { font-size:14px; }
  .dzt-live-channel-list { grid-template-columns:1fr; }
 }
+
+
+/* Official-source fallback below embedded live channel players */
+.dzt-live-official-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 105, 105, .28);
+  border-radius: 10px;
+  background: rgba(255, 75, 75, .08);
+  color: #ffaaaa;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+}
+.dzt-live-official-link:hover {
+  background: rgba(255, 75, 75, .16);
+  border-color: rgba(255, 105, 105, .5);
+  color: #fff;
+}

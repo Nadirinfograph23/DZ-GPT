@@ -221,7 +221,7 @@ function downloadBlobWithProgress(
       else if (ct.includes('audio/webm')) ext = 'webm'
       else if (ct.includes('video/mp4')) ext = 'mp4'
       else ext = fallbackExt
-      if (ct.includes('application/json') || ct.includes('text/html')) return reject(new Error('provider_returned_error_page'))
+      if (ct.includes('application/json') || ct.includes('text/html') || ct.includes('text/plain')) return reject(new Error('provider_returned_error_page'))
       resolve({ blob, ext })
     }
     xhr.onerror = () => reject(new Error('download_network_error'))

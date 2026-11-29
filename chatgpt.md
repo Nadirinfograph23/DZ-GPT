@@ -1451,3 +1451,17 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Release rule: feature branch only until tests/build and review pass. Do not merge or deploy without a separate explicit user approval.
 
 - Follow-up: failed stations are removed from the current user's visible catalog only after all candidate stream URLs fail or time out (12 seconds per source); their UUIDs are persisted locally so they stay hidden on subsequent visits. Radio Browser catalog requests also use `hidebroken=true`. A stream may be temporarily offline; clearing the site's local data resets the hidden list. No arbitrary third-party stream URL is proxied through the Worker.
+
+
+## 2026-11-29 — DZ Tube mobile width and Live TV
+
+- **Base:** `devin/1774405518-init-dz-gpt` at `bc0928d15a3f207ee7fdc6f2d0854a861935a1b8` (after merged PR #84 and successful Cloudflare deployment workflow #46314177014).
+- **Request:** fix horizontal overflow on phone and move the clipped floating navigation button inward; replace the left header back button with a pulsing Live button showing Arabic, French and English official news streams, including beIN SPORTS NEWS.
+- **Changes:** constrain DZ Tube to viewport width, enforce local box sizing/min-width safeguards, adjust the global QuickNav safe-area inset, add a responsive Live TV modal with language tabs and official YouTube live channel embeds. beIN SPORTS NEWS is linked to the official beIN CONNECT service rather than embedding a third-party stream; beIN states it has free-to-air beIN SPORTS and beIN SPORTS NEWS, but online access can depend on account/region.
+- **Files:** `src/pages/DZTube.tsx`, `src/styles/dz-tube.css`, `src/styles/quick-nav.css`, `src/lib/dz-tube-live.ts`, `tests/dz-tube-live.test.js`, `package.json`.
+- **Important:** this is a proposed branch change only. Do not merge/deploy without explicit user approval. Verify build/CI, then check production only after a separately approved deployment. YouTube streams may be unavailable by region or when a broadcaster is not live; never claim all streams work until checked.
+
+### Next verification
+1. Run `npm run build` and confirm the exact branch workflow passes.
+2. Review phone-width layout and Live modal in a real browser; test language tabs, Arabic Al Jazeera, France 24 Arabic/French/English, Al Jazeera English, and official beIN CONNECT handoff.
+3. Ask for explicit approval before merging/publishing.

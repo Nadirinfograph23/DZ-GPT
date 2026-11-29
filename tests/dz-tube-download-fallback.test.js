@@ -18,8 +18,8 @@ for (const status of [200, 400, 401, 403, 429]) {
 
 assert.equal(getCobaltResultUrl({ status: 'tunnel', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
 assert.equal(getCobaltResultUrl({ status: 'redirect', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
-assert.equal(getCobaltResultUrl({ status: 'stream', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
-assert.equal(getCobaltResultUrl({ status: 'success', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
+assert.equal(getCobaltResultUrl({ status: 'stream', url: 'https://cdn.example/file.mp4' }), null)
+assert.equal(getCobaltResultUrl({ status: 'success', url: 'https://cdn.example/file.mp4' }), null)
 assert.equal(getCobaltResultUrl({ status: 'error', url: 'https://cdn.example/file.mp4' }), null)
 assert.equal(getCobaltResultUrl({ status: 'local-processing', url: 'https://cdn.example/file.mp4' }), null)
 assert.equal(getCobaltResultUrl({ status: 'tunnel', url: 'http://cdn.example/file.mp4' }), null)

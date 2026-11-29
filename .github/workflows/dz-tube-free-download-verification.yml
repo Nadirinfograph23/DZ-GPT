@@ -45,6 +45,9 @@ jobs:
       - name: Check self-hosted downloader syntax
         run: node --check services/dztube-downloader/server.mjs
       - name: Validate downloader Docker Compose configuration
-        run: docker compose -f services/dztube-downloader/compose.yml config --quiet
+        run: |
+          cp services/dztube-downloader/.env.example services/dztube-downloader/.env
+          trap 'rm -f services/dztube-downloader/.env' EXIT
+          docker compose -f services/dztube-downloader/compose.yml config --quiet
       - name: Build application
         run: npm run build

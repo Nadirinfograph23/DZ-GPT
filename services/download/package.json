@@ -1,0 +1,8 @@
+{
+  "name": "dzagent-download-engine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "start": "node standalone.js" },
+  "dependencies": { "express": "^4.22.3" }
+}

@@ -258,7 +258,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dzr-np-status { font-size: 11px; color: #38bdf8; margin-top: 2px; }
+.dzr-np-status { font-size: 11px; color: #38bdf8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
 
 .dzr-np-center {
   display: flex;

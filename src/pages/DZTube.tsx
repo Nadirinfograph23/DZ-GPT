@@ -284,15 +284,6 @@ export default function DZTube() {
     xhr?: XMLHttpRequest
   }
   const [activeDownloads, setActiveDownloads] = useState<Record<string, ActiveDl>>({})
-  // Batch (multi-select) download state. The user toggles "select mode" from
-  // the header, ticks one or more cards, then triggers a single batch
-  // download. Items are queued sequentially through `startDownload` so we
-  // never hammer the server with N parallel requests.
-  const [selectMode, setSelectMode] = useState(false)
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
-  const [batchPending, setBatchPending] = useState<number>(0)
-  const [batchTotal, setBatchTotal] = useState<number>(0)
-  const batchAbortRef = useRef<boolean>(false)
   const activeForCardPct = useCallback((videoId: string): number | null => {
     const list = Object.values(activeDownloads).filter(d => d.videoId === videoId && d.status === 'downloading')
     if (list.length === 0) return null
@@ -317,7 +308,7 @@ export default function DZTube() {
   const resultsTopRef = useRef<HTMLDivElement>(null)
 
   // DZTUBE uses external providers only: SS for video and AudioFetcher for audio.
-  const openExternalDownload = (r: SearchResult, kind: 'video' | 'audio') => {
+  const openExternalDownload = (r: Pick<SearchResult, 'id' | 'url'>, kind: 'video' | 'audio') => {
     const destination = getExternalDownloaderUrl(r.url, r.id, kind)
     if (!destination) {
       showToast('تعذر إنشاء رابط الخدمة الخارجية لهذا الفيديو', 'err')
@@ -655,64 +646,6 @@ export default function DZTube() {
     setDownloadingId(null)
   }, [])
 
-  // Sequentially download every selected card. We resolve each one before
-  // starting the next so the user sees a clear single-progress flow rather
-  // than 10 simultaneous bars at 0%.
-  const runBatchDownload = useCallback(async (items: SearchResult[], format: 'mp4' | 'mp3' | 'audio', quality: Quality) => {
-    if (items.length === 0) return
-    batchAbortRef.current = false
-    setBatchTotal(items.length)
-    setBatchPending(items.length)
-    setHistoryOpen(true)
-    showToast(`⬇️ بدأ التحميل الدفعي · ${items.length} مقاطع`)
-    let okCount = 0
-    for (let i = 0; i < items.length; i++) {
-      if (batchAbortRef.current) break
-      const r = items[i]
-      const success = await startDownload(r, format, quality, { silent: true })
-      if (success) okCount++
-      setBatchPending(items.length - i - 1)
-    }
-    const aborted = batchAbortRef.current
-    setBatchPending(0)
-    setBatchTotal(0)
-    setSelectedIds(new Set())
-    setSelectMode(false)
-    if (aborted) {
-      showToast(`⏹ أُوقف الطابور — اكتمل ${okCount} من ${items.length}`)
-    } else {
-      showToast(`✅ تم التحميل الدفعي · ${okCount} من ${items.length}`)
-    }
-  }, [showToast, startDownload])
-
-  const cancelBatch = useCallback(() => {
-    batchAbortRef.current = true
-    // Also abort the currently-running item so the loop exits immediately.
-    setActiveDownloads(prev => {
-      const next = { ...prev }
-      for (const k of Object.keys(next)) {
-        try { next[k].xhr?.abort() } catch {}
-        delete next[k]
-      }
-      return next
-    })
-  }, [])
-
-  const toggleSelect = useCallback((id: string) => {
-    setSelectedIds(prev => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id); else next.add(id)
-      return next
-    })
-  }, [])
-  const selectAll = useCallback(() => {
-    setSelectedIds(new Set(results.map(r => r.id)))
-  }, [results])
-  const exitSelectMode = useCallback(() => {
-    setSelectMode(false)
-    setSelectedIds(new Set())
-  }, [])
-
   const removeHistory = (id: string) => setHistory(prev => prev.filter(h => h.id !== id))
   const clearHistory = () => { if (confirm('حذف كل السجل؟')) setHistory([]) }
 
@@ -732,18 +665,6 @@ export default function DZTube() {
           </div>
         </div>
         <div className="dzt-header-actions">
-          {results.length > 0 && (
-            <button
-              className={`dzt-history-btn${selectMode ? ' dzt-select-active' : ''}`}
-              onClick={() => { if (selectMode) exitSelectMode(); else setSelectMode(true) }}
-              title={selectMode ? 'إلغاء التحديد' : 'تحديد متعدد'}
-              disabled={batchTotal > 0}
-            >
-              <ListChecks size={16} />
-              <span className="dzt-history-label">{selectMode ? 'إلغاء' : 'تحديد'}</span>
-              {selectedIds.size > 0 && <span className="dzt-history-count">{selectedIds.size}</span>}
-            </button>
-          )}
           <button className="dzt-history-btn" onClick={() => setHistoryOpen(p => !p)} title="السجل">
             <History size={16} /><span className="dzt-history-label">السجل</span>
             {(history.length > 0 || Object.values(activeDownloads).length > 0) && (
@@ -835,11 +756,8 @@ export default function DZTube() {
                         </button>
                         <button
                           className="dzt-fav-act dzt-fav-act-mp3"
-                          onClick={() => {
-                            showToast('🎵 جاري تنزيل MP3…')
-                            void startDownload({ id: f.id, url: f.url, title: f.title, thumbnail: f.thumbnail, channel: f.channel, duration: f.duration, views: 0 }, 'mp3', '720', { silent: true })
-                          }}
-                          title="تنزيل MP3"
+                          onClick={() => openExternalDownload(f, 'audio')}
+                          title="فتح الصوت عبر AudioFetcher"
                         >
                           <Music size={12} />
                         </button>
@@ -919,38 +837,23 @@ export default function DZTube() {
               <h2><Video size={16} /> النتائج <span className="dzt-results-count">{results.length}</span></h2>
             </div>
             <div className="dzt-results-grid">
-              {results.map(r => {
-                const isSelected = selectedIds.has(r.id)
-                const onCardThumbClick = () => {
-                  if (selectMode) toggleSelect(r.id)
-                  else playInFrame(r)
-                }
-                return (
+              {results.map(r => (
                 <article
                   key={r.id}
-                  className={`dzt-card${selectMode ? ' dzt-card-selectable' : ''}${isSelected ? ' dzt-card-selected' : ''}`}
+                  className="dzt-card"
                   onMouseEnter={() => warmTrackUrl(r.url)}
                   onTouchStart={() => warmTrackUrl(r.url)}
                 >
-                  <div className="dzt-card-thumb-wrap" onClick={onCardThumbClick}>
+                  <div className="dzt-card-thumb-wrap" onClick={() => playInFrame(r)}>
                     <img className="dzt-card-thumb" src={r.thumbnail} alt={r.title} loading="lazy" />
                     {r.duration > 0 && (
                       <span className="dzt-card-duration">
                         <Clock size={10} /> {fmtDuration(r.duration)}
                       </span>
                     )}
-                    {selectMode ? (
-                      <div className="dzt-card-select-overlay">
-                        {isSelected
-                          ? <CheckSquare size={42} className="dzt-card-check-on" />
-                          : <Square size={42} className="dzt-card-check-off" />
-                        }
-                      </div>
-                    ) : (
-                      <div className="dzt-card-play-overlay">
-                        <div className="dzt-play-circle"><Play size={26} fill="#fff" /></div>
-                      </div>
-                    )}
+                    <div className="dzt-card-play-overlay">
+                      <div className="dzt-play-circle"><Play size={26} fill="#fff" /></div>
+                    </div>
                   </div>
                   <div className="dzt-card-body">
                     <h3 className="dzt-card-title" title={r.title}>{r.title}</h3>
@@ -1001,25 +904,15 @@ export default function DZTube() {
                             if (downloadMenuFor === r.id) { setDownloadMenuFor(null); return }
                             setDownloadMenuFor(r.id)
                           }}
-                          disabled={downloadingId === r.id}
                           title="اختيار فيديو أو صوت"
                         >
-                          {downloadingId === r.id ? (
-                            (() => {
-                              const pct = activeForCardPct(r.id)
-                              return pct == null
-                                ? <Loader2 size={13} className="dzt-spin" />
-                                : <span className="dzt-act-pct">{pct}%</span>
-                            })()
-                          ) : (
-                            <Download size={13} />
-                          )}
+                          <Download size={13} />
                         </button>
                       </div>
                     </div>
                   </div>
                 </article>
-              )})}
+              ))}
             </div>
           </>
         )}
@@ -1028,7 +921,6 @@ export default function DZTube() {
       {downloadMenuFor && (() => {
         const r = results.find(x => x.id === downloadMenuFor)
         if (!r) return null
-        const cache = qualityCache[r.id]
         return createPortal(
           <div className="dzt-dl-modal-root" role="dialog" aria-modal="true" aria-labelledby="dzt-dl-modal-title">
             <div className="dzt-dl-modal-overlay" onClick={() => setDownloadMenuFor(null)} />
@@ -1079,64 +971,6 @@ export default function DZTube() {
         )
       })()}
 
-      {(selectMode && selectedIds.size > 0) || batchTotal > 0 ? (
-        <div className="dzt-batch-bar" role="region" aria-label="شريط التحميل الدفعي">
-          {batchTotal > 0 ? (
-            <>
-              <div className="dzt-batch-bar-info">
-                <Loader2 size={16} className="dzt-spin" />
-                <div className="dzt-batch-bar-text">
-                  <span className="dzt-batch-bar-title">جارٍ التحميل الدفعي</span>
-                  <span className="dzt-batch-bar-sub">
-                    تبقى {batchPending} من {batchTotal}
-                  </span>
-                </div>
-              </div>
-              <div className="dzt-batch-bar-actions">
-                <button className="dzt-batch-btn dzt-batch-btn-ghost" onClick={cancelBatch}>
-                  <X size={14} /> إيقاف الطابور
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="dzt-batch-bar-info">
-                <ListChecks size={16} />
-                <div className="dzt-batch-bar-text">
-                  <span className="dzt-batch-bar-title">{selectedIds.size} محدد</span>
-                  <span className="dzt-batch-bar-sub">اختر صيغة التحميل</span>
-                </div>
-              </div>
-              <div className="dzt-batch-bar-actions">
-                <button
-                  className="dzt-batch-btn dzt-batch-btn-ghost"
-                  onClick={selectAll}
-                  title="تحديد الكل"
-                >
-                  الكل
-                </button>
-                <button
-                  className="dzt-batch-btn"
-                  onClick={() => runBatchDownload(results.filter(r => selectedIds.has(r.id)), 'mp4', '720')}
-                  title="تحميل الكل بصيغة MP4 720p"
-                >
-                  <Video size={14} /> MP4 720p
-                </button>
-                <button
-                  className="dzt-batch-btn"
-                  onClick={() => runBatchDownload(results.filter(r => selectedIds.has(r.id)), 'audio', '720')}
-                  title="تحميل الكل صوت M4A"
-                >
-                  <Headphones size={14} /> M4A
-                </button>
-                <button className="dzt-batch-btn dzt-batch-btn-ghost" onClick={exitSelectMode} title="إلغاء">
-                  <X size={14} />
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      ) : null}
 
       {toast && (
         <div className={`dzt-toast dzt-toast-${toast.kind}`} role="status">

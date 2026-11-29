@@ -22,6 +22,24 @@ export function getCobaltResultUrl(payload) {
   }
 }
 
+export function isAllowedCobaltUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && COBALT_INSTANCES.includes(url.origin)
+  } catch {
+    return false
+  }
+}
+
+export function isUsableMediaResponse({ size, contentType = '', prefix = '' } = {}) {
+  if (!Number.isFinite(size) || size < 512) return false
+  const type = String(contentType).toLowerCase()
+  if (/^(text\/|application\/(?:json|problem\+json|xml))/i.test(type)) return false
+  const head = String(prefix).replace(/^\uFEFF/, '').trimStart()
+  if (/^(?:<!doctype\s+html|<html|\{\s*["'](?:error|status|message)["']\s*:|\[\s*\{)/i.test(head)) return false
+  return true
+}
+
 export function getCobaltQualityFallbacks(quality) {
   const ladder = ['4320', '2160', '1440', '1080', '720', '480', '360', '240', '144']
   const preferred = String(quality || '').trim()

@@ -262,6 +262,7 @@ export class DZChatRoom extends DurableObject {
     const text = clean(body.text, 1000)
     if (!text) return json({ ok: false, error: 'Empty message' }, 400)
     session.lastSeen = Date.now()
+    if (ROOMS.includes(body.room)) session.room = body.room
     this.saveSession(session)
     const msg = this.saveMessage({
       id: makeId(), from: session.name, fromId: session.id, gender: session.gender,

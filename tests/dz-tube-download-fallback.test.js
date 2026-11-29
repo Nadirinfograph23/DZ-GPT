@@ -3,6 +3,8 @@ import {
   COBALT_INSTANCES,
   getCobaltQualityFallbacks,
   getCobaltResultUrl,
+  isAllowedCobaltUrl,
+  isUsableMediaResponse,
   shouldAttemptCobaltFallback,
 } from '../src/lib/dz-tube-download-fallback.js'
 
@@ -30,5 +32,13 @@ assert.deepEqual(getCobaltQualityFallbacks('best'), ['360', '240', '144'])
 assert.equal(COBALT_INSTANCES.length, 5)
 assert.equal(new Set(COBALT_INSTANCES).size, COBALT_INSTANCES.length)
 assert.ok(COBALT_INSTANCES.every(value => value.startsWith('https://')))
+assert.equal(isAllowedCobaltUrl('https://api.cobalt.best/api/download'), true)
+assert.equal(isAllowedCobaltUrl('https://cdn.example/file.mp4'), false)
+assert.equal(isAllowedCobaltUrl('http://api.cobalt.best/file'), false)
+assert.equal(isUsableMediaResponse({ size: 1024, contentType: 'video/mp4', prefix: '\\u0000\\u0000ftyp' }), true)
+assert.equal(isUsableMediaResponse({ size: 0, contentType: 'video/mp4' }), false)
+assert.equal(isUsableMediaResponse({ size: 1024, contentType: 'application/json', prefix: '{"error":"blocked"}' }), false)
+assert.equal(isUsableMediaResponse({ size: 1024, contentType: 'text/html', prefix: '<html>' }), false)
+assert.equal(isUsableMediaResponse({ size: 1024, contentType: 'application/octet-stream', prefix: '<!doctype html>' }), false)
 
-console.log('DZ Tube download fallback tests passed (30 assertions)')
+console.log('DZ Tube download fallback tests passed (38 assertions)')

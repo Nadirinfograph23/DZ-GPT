@@ -1516,3 +1516,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Implementation:** added pointer-based dragging (mouse and touch), viewport-bound clamping so the button stays on-screen, a small movement threshold to preserve normal taps, and localStorage persistence under `dz-qnav-fab-position`.
 - **Files:** `src/components/QuickNav.tsx`, `src/styles/quick-nav.css`.
 - **Release:** included in the existing PR #88 branch `fix/dztube-aljazeera-mubasher-official-live-20261129`; no merge or production deployment without explicit approval.
+
+
+## DZ Tube — user-provided live video sources (2026-11-29)
+- Replaced the Makkah Quran channel's channel-live embed with the user-provided YouTube video `cNu2GaK8eNU`.
+- Replaced Sky News Arabia's external broadcaster page with the user-provided YouTube video `ppgTP8xQQsM`.
+- Added the Arabic-language Al Arabiya channel using the user-provided YouTube video `n7eQejkXbnM`.
+- Each entry uses `videoId` for the embedded player and the matching mobile YouTube watch URL as its external fallback.

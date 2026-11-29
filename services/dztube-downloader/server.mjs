@@ -132,8 +132,9 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'HEAD') return json(res, 405, { error: 'head_not_supported' })
 
   active += 1
-  const jobDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'dztube-'))
+  let jobDir = ''
   try {
+    jobDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'dztube-'))
     const file = await runYtDlp(videoUrl, format, quality, jobDir, res)
     let actual = file
     if (!actual || !path.isAbsolute(actual)) {
@@ -168,7 +169,7 @@ const server = http.createServer(async (req, res) => {
     }
   } finally {
     active = Math.max(0, active - 1)
-    await fsp.rm(jobDir, { recursive: true, force: true }).catch(() => {})
+    if (jobDir) await fsp.rm(jobDir, { recursive: true, force: true }).catch(() => {})
   }
 })
 

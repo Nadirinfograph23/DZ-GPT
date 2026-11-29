@@ -146,9 +146,11 @@ export default function DZRadio() {
   ]
   const scopedStations = filterRadioStations(stations, { country: countryFilter })
   const sourceStations = tab === 'search' ? searchResults : stations
-  const displayStations = filterRadioStations(sourceStations, { country: countryFilter, category: categoryFilter })
+  // Search remains global even while the browse screen opens on Algeria by default.
+  const categoryStations = tab === 'search' ? searchResults : scopedStations
+  const displayStations = filterRadioStations(sourceStations, { country: tab === 'search' ? 'all' : countryFilter, category: categoryFilter })
   const visibleCategories = RADIO_CATEGORY_FILTERS.filter(category =>
-    scopedStations.some(station => matchesRadioCategory(station, category.id))
+    categoryStations.some(station => matchesRadioCategory(station, category.id))
   )
   const selectedCategoryLabel = categoryFilter === 'all'
     ? ''
@@ -236,10 +238,10 @@ export default function DZRadio() {
                 onClick={() => setCategoryFilter('all')}
               >
                 كل التصنيفات
-                <span className="dzr-tab-count">{scopedStations.length}</span>
+                <span className="dzr-tab-count">{categoryStations.length}</span>
               </button>
               {visibleCategories.map(category => {
-                const count = scopedStations.filter(station => matchesRadioCategory(station, category.id)).length
+                const count = categoryStations.filter(station => matchesRadioCategory(station, category.id)).length
                 return (
                   <button
                     key={category.id}

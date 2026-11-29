@@ -149,7 +149,7 @@ function parseWorkerRss(xml, source) {
     const block = match[1]
     const get = (tag) => {
       const found = block.match(new RegExp(
-        `<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`,
+        `<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`,
         'i',
       ))
       return found ? decodeXmlText(found[1]) : ''
@@ -670,7 +670,7 @@ async function fetchChatDirect(request, env = {}) {
     }
 
     // ── YouTube Insight direct path ───────────────────────────────────────
-    // CI markers (literal): دروس\\s+.+ | تعليم\\s+.+
+    // CI markers (literal): دروس\s+.+ | تعليم\s+.+
     // Keep video search/analysis out of the generic AI/research fallback.
     // This is intentionally Worker-native so production uses the same
     // YouTube Insight controller as the Vercel API routes.
@@ -1945,12 +1945,12 @@ export default {
       if (url.pathname === '/api/chat-room/send' && request.method === 'POST') {
         const payload = await request.clone().json().catch(() => ({}))
         const response = await stub.fetch(request)
-        if (!response.ok || !/^@(dzagent|dzgpt)\\b/i.test(String(payload.text || '').trim())) return response
+        if (!response.ok || !/^@(dzagent|dzgpt)\b/i.test(String(payload.text || '').trim())) return response
         const result = await response.clone().json().catch(() => ({}))
         if (!result.ok) return response
 
-        const agentCall = /^@dzagent\\b/i.test(String(payload.text || '').trim())
-        const query = String(payload.text || '').replace(/^@(dzagent|dzgpt)\\b\\s*/i, '').trim()
+        const agentCall = /^@dzagent\b/i.test(String(payload.text || '').trim())
+        const query = String(payload.text || '').replace(/^@(dzagent|dzgpt)\b\s*/i, '').trim()
         let botText = ''
         try {
           const aiRequest = new Request(new URL('/api/dz-agent-chat', request.url), {

@@ -304,6 +304,7 @@ export default function DZChat() {
 
   const [inputText, setInputText] = useState('')
   const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
 
   const [dmTarget, setDmTarget] = useState<ChatUser | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -768,6 +769,7 @@ export default function DZChat() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value
     setInputText(val)
+    if (sendError) setSendError('')
 
     // Send typing event via WS (debounced: max once per 2s)
     if (val.trim() && wsRef.current?.readyState === 1) {
@@ -836,62 +838,61 @@ export default function DZChat() {
   const sendMessage = useCallback(async () => {
     const text = inputText.trim()
     if (!text || !sessionIdRef.current || sending) return
-    setSending(true)
-    setInputText('')
-    setAtDropdown(false)
+    const isDmSend = !!dmTarget
+    const isAiCall = /^@(dzagent|dzgpt)\\b/i.test(text)
     const replySnap = replyTarget ? { id: replyTarget.id, from: replyTarget.isHighlighted ? 'المشرف' : replyTarget.from, text: replyTarget.text } : null
-    setReplyTarget(null)
+    setSending(true)
+    setSendError('')
+    setAtDropdown(false)
+    if (isAiCall) setAiTyping(true)
     try {
-      const isDmSend = !!dmTarget
-      if (wsRef.current?.readyState === 1) {
-        wsRef.current.send(JSON.stringify({
-          type: 'message',
+      // Use the acknowledged HTTP path for sends. The Worker chat store persists
+      // first and broadcasts to connected sockets; this avoids silent WS drops.
+      const r = await fetch('/api/chat-room/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: sessionIdRef.current,
           text,
-          dmTo: dmTarget?.id || null,
-          dmToName: dmTarget?.name || null,
-          replyTo: replySnap || undefined,
+          dmTo: dmTarget?.id,
+          dmToName: dmTarget?.name,
+          replyTo: replySnap,
           room: dmTarget ? undefined : currentRoomRef.current,
-        }))
-        if (isDmSend) setDmTarget(null)
-      } else {
-        const lower = text.toLowerCase()
-        const isAiCall = lower.startsWith('@dzagent')
-        if (isAiCall) setAiTyping(true)
-        const r = await fetch('/api/chat-room/send', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId: sessionIdRef.current, text, dmTo: dmTarget?.id, dmToName: dmTarget?.name, replyTo: replySnap }),
-        })
-        const d = await r.json()
-        if (d.ok) {
-          const myMsg: ChatMessage = {
-            id: d.msgId || 'local-' + Date.now(),
-            from: localUser!.name,
-            fromId: sessionIdRef.current!,
-            gender: localUser!.gender,
-            text,
-            timestamp: Date.now(),
-            isDM: isDmSend,
-            dmTo: dmTarget?.id,
-            dmToName: dmTarget?.name,
-            replyTo: replySnap ?? undefined,
-          }
-          const toAdd: ChatMessage[] = [myMsg]
-          if (d.botMsg) {
-            toAdd.push(d.botMsg as ChatMessage)
-            setAiTyping(false)
-          }
-          addMessages(toAdd)
-          if (isDmSend) setDmTarget(null)
-        } else if (isAiCall) {
-          setAiTyping(false)
-        }
+        }),
+      })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok || !d.ok) {
+        throw new Error(d.error || `فشل إرسال الرسالة (HTTP ${r.status})`)
       }
-      const lower2 = text.toLowerCase()
-      if (lower2.startsWith('@dzagent') && wsRef.current?.readyState === 1) setAiTyping(true)
-    } catch {}
-    finally { setSending(false); inputRef.current?.focus() }
-  }, [inputText, sending, dmTarget, localUser, addMessages])
+
+      const myMsg: ChatMessage = {
+        id: d.msgId || 'local-' + Date.now(),
+        from: localUser!.name,
+        fromId: sessionIdRef.current!,
+        gender: localUser!.gender,
+        text,
+        timestamp: Date.now(),
+        isDM: isDmSend,
+        dmTo: dmTarget?.id,
+        dmToName: dmTarget?.name,
+        replyTo: replySnap ?? undefined,
+        room: currentRoomRef.current,
+      }
+      const toAdd: ChatMessage[] = [myMsg]
+      if (d.botMsg) toAdd.push(d.botMsg as ChatMessage)
+      addMessages(toAdd)
+      setInputText(current => current === text ? '' : current)
+      setReplyTarget(null)
+      if (isDmSend) setDmTarget(null)
+      setAiTyping(false)
+    } catch (error) {
+      setAiTyping(false)
+      setSendError(error instanceof Error ? error.message : 'تعذر إرسال الرسالة. حاول مرة أخرى.')
+    } finally {
+      setSending(false)
+      inputRef.current?.focus()
+    }
+  }, [inputText, sending, dmTarget, localUser, replyTarget, addMessages])
 
   const clearChat = () => setMessages([])
 
@@ -1667,6 +1668,7 @@ export default function DZChat() {
                 ))}
               </div>
             )}
+            {sendError && <div className="dzc-send-error" role="status">{sendError}</div>}
             <div className="dzc-input-bar">
               <input
                 ref={inputRef}

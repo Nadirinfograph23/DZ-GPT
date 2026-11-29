@@ -483,6 +483,7 @@
 }
 
 /* ── Footer ── */
+.dzr-page:has(.dzr-now-playing) .dzr-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .dzr-footer {
   display: flex;
   align-items: center;

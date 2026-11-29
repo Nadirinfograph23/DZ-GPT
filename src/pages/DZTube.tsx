@@ -121,14 +121,11 @@ async function getCobaltDownloadCandidates(url: string, format: string, quality:
   const isAudio = format === 'mp3' || format === 'audio'
   const qualities = getCobaltQualityFallbacks(quality)
   const candidates = await Promise.all(COBALT_INSTANCES.map(async (base) => {
-    for (const videoQuality of qualities) {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 9000)
-      try {
-        const resp = await fetch(base + '/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
+    providerAttempts: for (const videoQuality of qualities) {
+      const requests = [
+        {
+          path: '/',
+          body: {
             url,
             downloadMode: isAudio ? 'audio' : 'auto',
             filenameStyle: 'basic',
@@ -138,26 +135,49 @@ async function getCobaltDownloadCandidates(url: string, format: string, quality:
             audioFormat: format === 'mp3' ? 'mp3' : 'best',
             audioBitrate: '128',
             alwaysProxy: true,
-          }),
-          signal: controller.signal,
-        })
-        if (!resp.ok) {
-          if (resp.status === 401 || resp.status === 403 || resp.status === 429) break
-          continue
+          },
+        },
+        // Compatibility with older Cobalt v7-compatible instances.
+        {
+          path: '/api/json',
+          body: {
+            url,
+            vQuality: videoQuality,
+            vCodec: 'h264',
+            aFormat: format === 'mp3' ? 'mp3' : 'best',
+            isAudioOnly: isAudio,
+            filenamePattern: 'basic',
+          },
+        },
+      ]
+      for (const request of requests) {
+        const controller = new AbortController()
+        const timeout = setTimeout(() => controller.abort(), 9000)
+        try {
+          const resp = await fetch(base + request.path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(request.body),
+            signal: controller.signal,
+          })
+          if (!resp.ok) {
+            if (resp.status === 401 || resp.status === 403 || resp.status === 429) break providerAttempts
+            continue
+          }
+          const data = await resp.json().catch(() => null)
+          if (/rate.?limit|auth|forbidden/i.test(String(data?.error?.code || data?.text || ''))) break providerAttempts
+          const downloadUrl = getCobaltResultUrl(data)
+          if (!downloadUrl) continue
+          const filename = String(data.filename || '')
+          const urlPath = new URL(downloadUrl).pathname
+          const extMatch = (filename || urlPath).match(/\.(mp3|m4a|webm|mp4|mkv)(?:$|[?#])/i)
+          const ext = extMatch?.[1]?.toLowerCase() || (isAudio ? (format === 'mp3' ? 'mp3' : 'm4a') : 'mp4')
+          return { url: downloadUrl, ext }
+        } catch {
+          // Try the legacy endpoint, a lower quality, then the next provider.
+        } finally {
+          clearTimeout(timeout)
         }
-        const data = await resp.json().catch(() => null)
-        if (/rate.?limit|auth|forbidden/i.test(String(data?.error?.code || ''))) break
-        const downloadUrl = getCobaltResultUrl(data)
-        if (!downloadUrl) continue
-        const filename = String(data.filename || '')
-        const urlPath = new URL(downloadUrl).pathname
-        const extMatch = (filename || urlPath).match(/\.(mp3|m4a|webm|mp4|mkv)(?:$|[?#])/i)
-        const ext = extMatch?.[1]?.toLowerCase() || (isAudio ? (format === 'mp3' ? 'mp3' : 'm4a') : 'mp4')
-        return { url: downloadUrl, ext }
-      } catch {
-        // Try a lower quality on this provider, then the next provider.
-      } finally {
-        clearTimeout(timeout)
       }
     }
     return null

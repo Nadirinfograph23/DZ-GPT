@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {
+  COBALT_INSTANCES,
   getCobaltQualityFallbacks,
   getCobaltResultUrl,
   shouldAttemptCobaltFallback,
@@ -22,5 +23,8 @@ assert.equal(getCobaltResultUrl({ status: 'tunnel', url: '/download/file.mp4' })
 assert.deepEqual(getCobaltQualityFallbacks('720'), ['720', '360', '240', '144'])
 assert.deepEqual(getCobaltQualityFallbacks('360'), ['360', '240', '144'])
 assert.deepEqual(getCobaltQualityFallbacks('best'), ['360', '240', '144'])
+assert.equal(COBALT_INSTANCES.length, 5)
+assert.equal(new Set(COBALT_INSTANCES).size, COBALT_INSTANCES.length)
+assert.ok(COBALT_INSTANCES.every(value => value.startsWith('https://')))
 
-console.log('DZ Tube download fallback tests passed (21 assertions)')
+console.log('DZ Tube download fallback tests passed (24 assertions)')

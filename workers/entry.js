@@ -1625,9 +1625,138 @@ async function fetchWorkerRadioStream(request, stationKey) {
   return workerRadioJson({ error: 'Radio stream unavailable' }, 502)
 }
 
+
+const WORKER_COBALT_HOSTS = new Set([
+  'api.cobalt.best',
+  'co.eepy.gg',
+  'cobalt.lol',
+  'cobalt-api.kwiatekmiki.com',
+  'cobalt.drgns.space',
+])
+
+function cobaltProxyJson(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'GET, POST, OPTIONS',
+      'access-control-allow-headers': 'Content-Type, Range',
+    },
+  })
+}
+
+async function handleCobaltApi(request, url) {
+  if (request.method === 'OPTIONS') return cobaltProxyJson({}, 204)
+  if (request.method !== 'POST') return cobaltProxyJson({ error: 'Method not allowed' }, 405)
+
+  const host = String(url.searchParams.get('instance') || '').toLowerCase()
+  const apiPath = url.searchParams.get('path') || '/'
+  if (!WORKER_COBALT_HOSTS.has(host) || !['/', '/api/json'].includes(apiPath)) {
+    return cobaltProxyJson({ error: 'Cobalt instance or API path is not allowed' }, 400)
+  }
+
+  let payload
+  try {
+    payload = await request.json()
+  } catch {
+    return cobaltProxyJson({ error: 'Invalid JSON body' }, 400)
+  }
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 12000)
+  try {
+    const upstream = await fetch(`https://${host}${apiPath}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(payload),
+      redirect: 'manual',
+      signal: controller.signal,
+    })
+    const body = await upstream.text()
+    return new Response(body, {
+      status: upstream.status,
+      headers: {
+        'content-type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+        'access-control-allow-origin': '*',
+      },
+    })
+  } catch (error) {
+    return cobaltProxyJson({ error: 'Cobalt API unavailable', message: error?.message || 'upstream request failed' }, 502)
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
+async function handleCobaltMediaProxy(request, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return cobaltProxyJson({ error: 'Method not allowed' }, 405)
+  }
+
+  const raw = url.searchParams.get('url') || ''
+  let target
+  try {
+    target = new URL(raw)
+  } catch {
+    return cobaltProxyJson({ error: 'Invalid media URL' }, 400)
+  }
+  if (
+    target.protocol !== 'https:' ||
+    target.username ||
+    target.password ||
+    target.port ||
+    !WORKER_COBALT_HOSTS.has(target.hostname.toLowerCase())
+  ) {
+    return cobaltProxyJson({ error: 'Media host is not allowed' }, 403)
+  }
+
+  const headers = { accept: request.headers.get('accept') || '*/*' }
+  const range = request.headers.get('range')
+  if (range) headers.range = range
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 20000)
+  try {
+    const upstream = await fetch(target.href, {
+      method: request.method,
+      headers,
+      redirect: 'manual',
+      signal: controller.signal,
+    })
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return cobaltProxyJson({ error: 'Cobalt media endpoint redirected; trying another provider is required' }, 502)
+    }
+    if (!upstream.ok || (!upstream.body && request.method !== 'HEAD')) {
+      return cobaltProxyJson({ error: 'Cobalt media download failed', upstreamStatus: upstream.status }, 502)
+    }
+
+    const responseHeaders = new Headers()
+    for (const name of ['content-type', 'content-length', 'content-disposition', 'content-range', 'accept-ranges', 'etag', 'last-modified']) {
+      const value = upstream.headers.get(name)
+      if (value) responseHeaders.set(name, value)
+    }
+    if (!responseHeaders.has('content-type')) responseHeaders.set('content-type', 'application/octet-stream')
+    responseHeaders.set('cache-control', 'no-store')
+    responseHeaders.set('access-control-allow-origin', '*')
+    responseHeaders.set('x-content-type-options', 'nosniff')
+    return new Response(request.method === 'HEAD' ? null : upstream.body, {
+      status: upstream.status,
+      headers: responseHeaders,
+    })
+  } catch (error) {
+    return cobaltProxyJson({ error: 'Cobalt media proxy unavailable', message: error?.message || 'upstream request failed' }, 502)
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)
+    if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url)
     const isApiOrWebSocketPath =
       url.pathname === '/api' ||
       url.pathname.startsWith('/api/') ||

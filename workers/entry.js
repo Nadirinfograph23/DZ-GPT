@@ -1692,13 +1692,15 @@ async function handleRemoteDownload(request, url, env) {
   }
 }
 
-const WORKER_COBALT_HOSTS = new Set([
-  'api.cobalt.best',
-  'co.eepy.gg',
-  'cobalt.lol',
-  'cobalt-api.kwiatekmiki.com',
-  'cobalt.drgns.space',
-])
+function getWorkerCobaltOrigin(env) {
+  try {
+    const value = new URL(String(env.DZ_TUBE_COBALT_URL || ''))
+    if (value.protocol !== 'https:' || value.username || value.password || value.pathname !== '/' || value.search || value.hash) return null
+    return value.origin
+  } catch {
+    return null
+  }
+}
 
 function cobaltProxyJson(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -1713,7 +1715,7 @@ function cobaltProxyJson(payload, status = 200) {
   })
 }
 
-async function handleCobaltApi(request, url) {
+async function handleCobaltApi(request, url, env) {
   if (request.method === 'OPTIONS') return new Response(null, {
     status: 204,
     headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'Content-Type, Range' },
@@ -1722,7 +1724,7 @@ async function handleCobaltApi(request, url) {
 
   const host = String(url.searchParams.get('instance') || '').toLowerCase()
   const apiPath = url.searchParams.get('path') || '/'
-  if (!WORKER_COBALT_HOSTS.has(host) || apiPath !== '/') {
+  const cobaltOrigin = getWorkerCobaltOrigin(env)\n  const cobaltApiKey = String(env.DZ_TUBE_COBALT_API_KEY || '')\n  if (!cobaltOrigin || !cobaltApiKey || new URL(cobaltOrigin).hostname !== host || apiPath !== '/') {
     return cobaltProxyJson({ error: 'Cobalt instance or API path is not allowed' }, 400)
   }
 
@@ -1759,7 +1761,7 @@ async function handleCobaltApi(request, url) {
   }
 }
 
-async function handleCobaltMediaProxy(request, url) {
+async function handleCobaltMediaProxy(request, url, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return cobaltProxyJson({ error: 'Method not allowed' }, 405)
   }
@@ -1825,8 +1827,8 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
     if (url.pathname === '/api/dz-tube/remote-download') return handleRemoteDownload(request, url, env)
-    if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)
-    if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url)
+    if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url, env)
+    if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url, env)
     const isApiOrWebSocketPath =
       url.pathname === '/api' ||
       url.pathname.startsWith('/api/') ||

@@ -1179,7 +1179,7 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
    - تجربة مزوّدي fallback الخمسة بالتوازي، مع خفض الجودة تدريجياً لكل مزوّد: الجودة المطلوبة ثم الدرجات الأدنى حتى 144p.
    - طلب H.264/MP4 للفيديو لتفضيل توافق الهاتف، وطلب الصوت فقط عند اختيار الصوت.
    - استعمال `alwaysProxy` لزيادة فرصة تمرير الملف عبر tunnel بدلاً من رابط CDN خارجي مباشر.
-   - قبول استجابات Cobalt الموثقة فقط من نوع `tunnel` أو `redirect`، مع رابط HTTPS.
+   - قبول استجابات Cobalt الحديثة (`tunnel`/`redirect`) وبعض استجابات الإصدارات الأقدم (`stream`/`success`) مع رابط HTTPS.
    - تجربة تنزيل الملف من كل مرشح على حدة؛ إذا فشل النقل أو CORS أو كان الرد فارغاً/HTML/JSON، ينتقل إلى المرشح التالي.
    - مهلة تنزيل 180 ثانية، مع عدم تجاوز أخطاء المصادقة أو الحظر أو rate-limit (401/403/429).
    - تشغيل fallback أيضاً عند 404 لأن مسار الخادم القديم قد لا يكون موجوداً في Worker، إضافة إلى network failure و408/425 و5xx.
@@ -1192,10 +1192,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 3. `tests/dz-tube-download-fallback.test.js`
    - توسيع اختبارات حالات HTTP، والتحقق من استجابة Cobalt، وروابط HTTPS، وقائمة مزوّدي الخدمة، وتسلسل خفض الجودة.
-   - العدد المتوقع: 26 assertion.
+   - العدد المتوقع: 30 assertion.
 
 4. `scripts/check-dz-tube-providers.mjs`
-   - فحص خفيف لمزودي الخدمة؛ يرسل رابطاً غير مدعوم كي يتحقق من استجابة API المنظمة ولا يبدأ تنزيل ملف فيديو.
+   - فحص خفيف لمزودي الخدمة؛ يجرب عقد Cobalt v10 على `/` ثم عقد v7 على `/api/json` برابط غير مدعوم كي يتحقق من استجابة API المنظمة ولا يبدأ تنزيل ملف فيديو.
    - يفشل الفحص إذا لم يستجب أي مزوّد بالعقد المتوقع.
 
 5. `.github/workflows/dz-tube-free-download-verification.yml`
@@ -1222,3 +1222,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 3. بعد نجاح CI، اختبر تنزيل فيديو وصوت فعلياً من متصفح هاتف، مع تسجيل endpoint الذي نجح والصيغة الفعلية.
 4. لا تدمج PR ولا تنشر إلى الإنتاج إلا بعد موافقة صريحة منفصلة من المستخدم.
 5. عند المتابعة، لا تعِد بناء DZTube من الصفر؛ ابدأ من هذا السجل ومن HEAD الحالي للفرع.
+
+### متابعة PR والتحقق — 2026-11-29
+
+- **PR مفتوح:** https://github.com/Nadirinfograph23/DZ-GPT/pull/66 — من `codex/dztube-free-download-reliability` إلى `devin/1774405518-init-dz-gpt`.
+- **آخر commit في فرع المهمة وقت التحديث:** `db4b4dafbf4e3dac21d79b165b61791ae5940391`.
+- **CI:** لم يظهر Workflow التحقق المستقل ضمن سجلات PR المتاحة بعد. حالة commit تعرض check باسم `Vercel` = failure ورابطه يشير إلى أن نشر Vercel محظور على مستوى الحساب؛ لا تعتبر ذلك نتيجة npm build أو اختبار DZTube. يجب مراجعة GitHub Actions مباشرة قبل الدمج.
+- **لا يوجد نشر Cloudflare:** الـPR مفتوح وغير مدموج. لا تدمجه دون موافقة المستخدم.
+- **توافق إضافي:** أضيفت محاولة لعقد Cobalt v7 عبر `/api/json` بعد عقد v10 `/`، وقبول حالات `stream` و`success` القديمة إلى جانب `tunnel` و`redirect` الحديثة.
+- **عدد الاختبارات المتوقع:** 30 assertion في `npm run test:dz-tube-download-fallback`.

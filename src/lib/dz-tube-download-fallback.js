@@ -1,3 +1,11 @@
+export const COBALT_INSTANCES = Object.freeze([
+  'https://api.cobalt.best',
+  'https://co.eepy.gg',
+  'https://cobalt.lol',
+  'https://cobalt-api.kwiatekmiki.com',
+  'https://cobalt.drgns.space',
+])
+
 export function shouldAttemptCobaltFallback(status) {
   return status === 0 || status === 404 || status === 408 || status === 425 ||
     (Number.isInteger(status) && status >= 500 && status < 600)

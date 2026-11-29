@@ -44,5 +44,7 @@ jobs:
         run: npm run test:dz-tube-download-fallback
       - name: Check self-hosted downloader syntax
         run: node --check services/dztube-downloader/server.mjs
+      - name: Validate downloader Docker Compose configuration
+        run: docker compose -f services/dztube-downloader/compose.yml config --quiet
       - name: Build application
         run: npm run build

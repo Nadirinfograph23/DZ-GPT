@@ -319,7 +319,7 @@ export default function DZTube() {
                     {selectedLiveChannel.externalUrl && <a className="dzt-live-official-link" href={selectedLiveChannel.externalUrl} target="_blank" rel="noopener noreferrer">إذا لم يعمل المشغل، افتح البث من المصدر الرسمي <ExternalLink size={14} /></a>}
                   </>
                 ) : (
-                  <div className="dzt-live-external"><Tv size={34} /><strong>{selectedLiveChannel.name}</strong><p>{selectedLiveChannel.note}</p><a href={selectedLiveChannel.externalUrl} target="_blank" rel="noopener noreferrer">فتح الخدمة الرسمية <ExternalLink size={14} /></a></div>
+                  <div className="dzt-live-external"><Tv size={34} /><strong>{selectedLiveChannel.name}</strong><p>{selectedLiveChannel.note || selectedLiveChannel.description}</p><a href={selectedLiveChannel.externalUrl} target="_blank" rel="noopener noreferrer">فتح الخدمة الرسمية <ExternalLink size={14} /></a></div>
                 )}
                 <p className="dzt-live-disclaimer">البث من القنوات المالكة أو منصاتها الرسمية. قد يتطلب beIN تسجيل الدخول أو اشتراكاً/توفراً إقليمياً، وقد تتغير إتاحة البث حسب البلد وحقوق العرض.</p>
               </div>

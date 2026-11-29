@@ -5,7 +5,6 @@ import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { pipeline } from 'node:stream/promises'
-import { randomUUID } from 'node:crypto'
 
 const PORT = Number(process.env.PORT || 8080)
 const TOKEN = process.env.DOWNLOAD_API_TOKEN || ''
@@ -24,12 +23,12 @@ const json = (res, status, payload) => {
 function safeYouTubeUrl(raw) {
   let url
   try { url = new URL(raw) } catch { return null }
-  const host = url.hostname.toLowerCase().replace(/\\.$/, '')
+  const host = url.hostname.toLowerCase().replace(/\.$/, '')
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null
   if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) return null
   const id = host === 'youtu.be'
     ? url.pathname.split('/').filter(Boolean)[0]
-    : (url.searchParams.get('v') || url.pathname.match(/\\/(?:shorts|embed|live)\\/([A-Za-z0-9_-]{11})/)?.[1])
+    : (url.searchParams.get('v') || url.pathname.match(/\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})/)?.[1])
   if (!/^[A-Za-z0-9_-]{11}$/.test(id || '')) return null
   return url.toString()
 }
@@ -44,7 +43,7 @@ function mediaType(file) {
 }
 
 function disposition(filename) {
-  const ascii = filename.replace(/[^\\x20-\\x7E]/g, '_').replace(/["\\\\]/g, '_')
+  const ascii = filename.replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '_')
   return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`
 }
 
@@ -105,7 +104,7 @@ function runYtDlp(url, format, quality, jobDir, res) {
     child.on('error', error => finish(error))
     child.on('close', code => {
       if (code !== 0) return finish(new Error(`yt_dlp_exit_${code}: ${stderr.slice(-1200)}`))
-      const printed = stdout.split(/\\r?\\n/).map(v => v.trim()).filter(Boolean).at(-1)
+      const printed = stdout.split(/\r?\n/).map(v => v.trim()).filter(Boolean).at(-1)
       const candidate = printed && path.isAbsolute(printed) ? printed : null
       finish(null, candidate)
     })

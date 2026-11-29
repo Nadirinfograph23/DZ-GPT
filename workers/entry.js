@@ -2042,6 +2042,30 @@ export default {
           return workerRadioJson({ error: 'Radio Browser unavailable', message: error?.message || 'Radio Browser mirrors unavailable' }, 503)
         }
       }
+      if (url.pathname === '/api/radio/browser/france' && request.method === 'GET') {
+        try {
+          const data = await fetchWorkerRadioBrowser('stations/bycountrycodeexact/FR?hidebroken=true&order=votes&reverse=true&limit=100')
+          return workerRadioJson(data)
+        } catch (error) {
+          return workerRadioJson({ error: 'Radio Browser unavailable', message: error?.message || 'Radio Browser mirrors unavailable' }, 503)
+        }
+      }
+      if (url.pathname === '/api/radio/browser/english' && request.method === 'GET') {
+        try {
+          const data = await fetchWorkerRadioBrowser('stations/bylanguage/english?hidebroken=true&order=votes&reverse=true&limit=120')
+          return workerRadioJson(data)
+        } catch (error) {
+          return workerRadioJson({ error: 'Radio Browser unavailable', message: error?.message || 'Radio Browser mirrors unavailable' }, 503)
+        }
+      }
+      if (url.pathname === '/api/radio/browser/usa' && request.method === 'GET') {
+        try {
+          const data = await fetchWorkerRadioBrowser('stations/bycountrycodeexact/US?hidebroken=true&order=votes&reverse=true&limit=100')
+          return workerRadioJson(data)
+        } catch (error) {
+          return workerRadioJson({ error: 'Radio Browser unavailable', message: error?.message || 'Radio Browser mirrors unavailable' }, 503)
+        }
+      }
       if (url.pathname === '/api/radio/browser/all' && request.method === 'GET') {
         try {
           const data = await fetchWorkerRadioBrowser('stations?hidebroken=true&order=votes&reverse=true&limit=250')

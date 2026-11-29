@@ -115,7 +115,7 @@ function isYouTubeUrl(u: string): boolean {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// 📥 COBALT FALLBACK — Modern free YouTube downloader (no server required)
+// 📥 COBALT FALLBACK — private self-hosted API outside Cloudflare Workers
 // ══════════════════════════════════════════════════════════════════════════════
 async function getCobaltDownloadCandidates(
   url: string,
@@ -131,7 +131,7 @@ async function getCobaltDownloadCandidates(
     const attempts = providers.map(async (base) => {
       const controller = new AbortController()
       controllers.push(controller)
-      const timeout = setTimeout(() => controller.abort(), 7000)
+      const timeout = setTimeout(() => controller.abort(), 75000)
       try {
         const instance = new URL(base).hostname
         const apiUrl = `/api/dz-tube/cobalt-api?instance=${encodeURIComponent(instance)}&path=%2F`

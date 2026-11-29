@@ -1,0 +1,22 @@
+name: DZ Tube Free Provider Health
+
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: devin/1774405518-init-dz-gpt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check configured free provider API contracts
+        run: node scripts/check-dz-tube-providers.mjs

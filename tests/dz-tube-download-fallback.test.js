@@ -1,12 +1,34 @@
 import assert from 'node:assert/strict'
-import { shouldAttemptCobaltFallback } from '../src/lib/dz-tube-download-fallback.js'
+import {
+  COBALT_INSTANCES,
+  getCobaltQualityFallbacks,
+  getCobaltResultUrl,
+  shouldAttemptCobaltFallback,
+} from '../src/lib/dz-tube-download-fallback.js'
 
-for (const status of [0, 500, 502, 503, 504, 599]) {
+for (const status of [0, 404, 408, 425, 500, 502, 503, 504, 599]) {
   assert.equal(shouldAttemptCobaltFallback(status), true, `status ${status} should use the fallback`)
 }
 
-for (const status of [200, 400, 401, 403, 404, 429]) {
+for (const status of [200, 400, 401, 403, 429]) {
   assert.equal(shouldAttemptCobaltFallback(status), false, `status ${status} should not use the fallback`)
 }
 
-console.log('DZ Tube download fallback tests passed (12 assertions)')
+assert.equal(getCobaltResultUrl({ status: 'tunnel', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
+assert.equal(getCobaltResultUrl({ status: 'redirect', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
+assert.equal(getCobaltResultUrl({ status: 'stream', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
+assert.equal(getCobaltResultUrl({ status: 'success', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
+assert.equal(getCobaltResultUrl({ status: 'error', url: 'https://cdn.example/file.mp4' }), null)
+assert.equal(getCobaltResultUrl({ status: 'local-processing', url: 'https://cdn.example/file.mp4' }), null)
+assert.equal(getCobaltResultUrl({ status: 'tunnel', url: 'http://cdn.example/file.mp4' }), null)
+assert.equal(getCobaltResultUrl({ status: 'tunnel', url: '/download/file.mp4' }), null)
+assert.deepEqual(getCobaltQualityFallbacks('720'), ['720', '480', '360', '240', '144'])
+assert.deepEqual(getCobaltQualityFallbacks('360'), ['360', '240', '144'])
+assert.deepEqual(getCobaltQualityFallbacks('144'), ['144'])
+assert.deepEqual(getCobaltQualityFallbacks('max'), ['max', '4320', '2160', '1440', '1080', '720', '480', '360', '240', '144'])
+assert.deepEqual(getCobaltQualityFallbacks('best'), ['360', '240', '144'])
+assert.equal(COBALT_INSTANCES.length, 5)
+assert.equal(new Set(COBALT_INSTANCES).size, COBALT_INSTANCES.length)
+assert.ok(COBALT_INSTANCES.every(value => value.startsWith('https://')))
+
+console.log('DZ Tube download fallback tests passed (30 assertions)')

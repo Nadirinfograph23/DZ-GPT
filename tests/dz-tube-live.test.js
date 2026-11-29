@@ -19,7 +19,8 @@ assert.match(css, /\.dzt-app \{ width: 100%; max-width: 100%; min-width: 0; over
 assert.match(css, /\.dzt-live-modal-root/)
 assert.match(navCss, /right: max\(18px, calc\(14px \+ env\(safe-area-inset-right, 0px\)\)\)/)
 for (const id of ['aljazeera-ar', 'aljazeera-mubasher', 'quran-makkah', 'sunnah-madinah', 'france24-ar', 'bein-sports', 'bein-news', 'france24-fr', 'france24-en', 'aljazeera-en']) assert.ok(catalog.includes(id), `missing channel: ${id}`)
-assert.match(catalog, /https:\/\/connect\.bein\.com\//)
+assert.match(catalog, /https:\/\/m\.youtube\.com\/watch\?v=ekMxMIexsJ8/)
+assert.match(catalog, /https:\/\/m\.youtube\.com\/watch\?v=2lJZPT6OljI/)
 console.log('DZ Tube responsive layout and Live TV regression tests passed')
 
 assert.match(catalog, /videoId: 'bNyUyrR0PHo'/)

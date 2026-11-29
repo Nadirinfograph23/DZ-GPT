@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
-  LayoutGrid, Home, Bot, MessageCircle, BookOpen,
+  Grid3X3, Home, Bot, MessageCircle, BookOpen,
   Video, BarChart2, Wrench, Globe, ScanText, X, ChevronRight,
   FileSpreadsheet, Gamepad2, Github, Radio, Award, Clapperboard, FolderOpen
 } from 'lucide-react'
@@ -51,6 +51,62 @@ export default function QuickNav() {
   const { pathname } = useLocation()
   const drawerRef   = useRef<HTMLDivElement>(null)
 
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null)
+  const suppressClickRef = useRef(false)
+  const [fabPosition, setFabPosition] = useState<{ x: number; y: number } | null>(null)
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('dz-quicknav-position')
+      if (!saved) return
+      const parsed = JSON.parse(saved)
+      if (Number.isFinite(parsed?.x) && Number.isFinite(parsed?.y)) {
+        setFabPosition({
+          x: Math.min(Math.max(28, parsed.x), window.innerWidth - 28),
+          y: Math.min(Math.max(28, parsed.y), window.innerHeight - 28),
+        })
+      }
+    } catch { /* Ignore invalid or unavailable local storage. */ }
+  }, [])
+
+  const handleFabPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    dragRef.current = {
+      pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
+      originX: rect.left + rect.width / 2, originY: rect.top + rect.height / 2, moved: false,
+    }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const handleFabPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== e.pointerId) return
+    const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY
+    if (!drag.moved && Math.hypot(dx, dy) < 7) return
+    drag.moved = true
+    const half = e.currentTarget.getBoundingClientRect().width / 2
+    setFabPosition({
+      x: Math.min(Math.max(half + 4, drag.originX + dx), window.innerWidth - half - 4),
+      y: Math.min(Math.max(half + 4, drag.originY + dy), window.innerHeight - half - 4),
+    })
+  }
+
+  const finishFabDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== e.pointerId) return
+    if (drag.moved) {
+      suppressClickRef.current = true
+      const half = e.currentTarget.getBoundingClientRect().width / 2
+      const finalPosition = fabPosition ?? {
+        x: Math.min(Math.max(half + 4, drag.originX), window.innerWidth - half - 4),
+        y: Math.min(Math.max(half + 4, drag.originY), window.innerHeight - half - 4),
+      }
+      try { localStorage.setItem('dz-quicknav-position', JSON.stringify(finalPosition)) } catch {}
+    }
+    dragRef.current = null
+  }
+
   useEffect(() => {
     if (HIDE_ON.includes(pathname)) { setVisible(false); return }
     setVisible(true)
@@ -95,11 +151,19 @@ export default function QuickNav() {
 
       <button
         className={`qnav-fab${open ? ' qnav-fab--open' : ''}`}
-        onClick={() => setOpen(v => !v)}
-        title="قائمة التنقل السريع"
-        aria-label="Quick navigation"
+        style={fabPosition ? { left: fabPosition.x, top: fabPosition.y, right: 'auto', bottom: 'auto', transform: 'translate(-50%, -50%)' } : undefined}
+        onPointerDown={handleFabPointerDown}
+        onPointerMove={handleFabPointerMove}
+        onPointerUp={finishFabDrag}
+        onPointerCancel={finishFabDrag}
+        onClick={() => {
+          if (suppressClickRef.current) { suppressClickRef.current = false; return }
+          setOpen(v => !v)
+        }}
+        title="اسحب لتحريك زر القائمة، واضغط لفتحها"
+        aria-label="Quick navigation — drag to move, tap to open"
       >
-        {open ? <X size={20} /> : <LayoutGrid size={20} />}
+        {open ? <X size={21} strokeWidth={2.4} /> : <Grid3X3 size={22} strokeWidth={2.2} />}
       </button>
 
       <div ref={drawerRef} className={`qnav-drawer${open ? ' qnav-drawer--open' : ''}`}>

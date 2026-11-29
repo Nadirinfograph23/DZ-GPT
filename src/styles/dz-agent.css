@@ -14840,7 +14840,7 @@
   background: var(--cs-surface-raised) !important;
   border-radius: 8px !important;
   font-size: 16px !important;
-  filter: saturate(0.55) brightness(0.9) !important;
+  filter: saturate(1.15) brightness(1.04) !important;
   flex-shrink: 0 !important;
 }
 
@@ -14957,4 +14957,32 @@
   .dza-layout {
     --cs-bg: #121212 !important;
   }
+}
+
+/* ===== Restore the original dark DZ Agent workspace (visual-only) =====
+   Keep all current themes, cards, tools, and interaction styles intact.
+   Only restore the dark surfaces that were lightened in recent UI edits.
+*/
+.dza-layout,
+.dza-layout .dz-agent-page {
+  background: #0a0a0a !important;
+  color-scheme: dark;
+}
+.dza-layout .dza-sidebar {
+  background: #080808 !important;
+  border-right-color: rgba(255,255,255,0.08) !important;
+}
+.dza-layout .dz-agent-header {
+  background: rgba(10,10,10,0.97) !important;
+  border-bottom-color: rgba(255,255,255,0.08) !important;
+}
+.dza-layout .dz-agent-body,
+.dza-layout .dz-chatbox,
+.dza-layout .dz-messages,
+.dza-layout .dz-input-area {
+  background: #0a0a0a !important;
+}
+.dza-layout .dz-input-container {
+  background: #111111 !important;
+  border-color: rgba(255,255,255,0.12) !important;
 }

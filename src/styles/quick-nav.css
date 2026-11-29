@@ -268,3 +268,53 @@ body.dz-lightbox-active .qnav-backdrop {
     transform: translateY(-50%) translateX(0) scale(1);
   }
 }
+
+
+/* ===== DZ Agent AMOLED / lime-glass floating navigation ===== */
+.qnav-fab {
+  width: 54px;
+  height: 54px;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  border: 1px solid rgba(200,255,0,.42);
+  border-radius: 18px;
+  color: #d9ff72;
+  background:
+    radial-gradient(circle at 27% 10%, rgba(255,255,255,.25), transparent 40%),
+    linear-gradient(145deg, rgba(39,48,18,.96), rgba(13,17,10,.94) 58%, rgba(25,32,13,.98));
+  box-shadow: 0 10px 26px rgba(0,0,0,.52), 0 0 18px rgba(200,255,0,.12),
+    inset 0 1px 1px rgba(255,255,255,.22), inset 0 -3px 8px rgba(0,0,0,.38);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  backdrop-filter: blur(22px) saturate(155%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.qnav-fab:active { cursor: grabbing; }
+.qnav-fab::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 16px;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgba(255,255,255,.14), transparent 48%, rgba(0,0,0,.2));
+}
+.qnav-fab svg { position: relative; z-index: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.65)); }
+.qnav-fab:hover {
+  color: #e7ff9b;
+  border-color: rgba(200,255,0,.72);
+  background: radial-gradient(circle at 27% 10%, rgba(255,255,255,.3), transparent 40%),
+    linear-gradient(145deg, rgba(51,63,22,.98), rgba(17,22,11,.98) 58%, rgba(32,42,14,.98));
+  box-shadow: 0 12px 30px rgba(0,0,0,.58), 0 0 22px rgba(200,255,0,.2),
+    inset 0 1px 1px rgba(255,255,255,.28);
+}
+.qnav-fab--open {
+  color: #c8ff00;
+  border-color: rgba(200,255,0,.8);
+  background: linear-gradient(145deg, rgba(55,68,20,.98), rgba(15,20,9,.98));
+}
+@media (max-width: 480px) {
+  .qnav-fab { width: 52px; height: 52px; border-radius: 17px; }
+  .qnav-fab::before { border-radius: 15px; }
+}

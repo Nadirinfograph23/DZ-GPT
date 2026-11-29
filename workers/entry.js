@@ -1693,25 +1693,31 @@ async function handleCobaltApi(request, url) {
   }
 }
 
+function isAllowedCobaltMediaUrl(value) {
+  try {
+    const target = new URL(value)
+    if (target.protocol !== 'https:' || target.username || target.password || target.port) return false
+    const host = target.hostname.toLowerCase()
+    return WORKER_COBALT_HOSTS.has(host) ||
+      host === 'googlevideo.com' ||
+      host.endsWith('.googlevideo.com')
+  } catch {
+    return false
+  }
+}
+
 async function handleCobaltMediaProxy(request, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return cobaltProxyJson({ error: 'Method not allowed' }, 405)
   }
 
-  const raw = url.searchParams.get('url') || ''
   let target
   try {
-    target = new URL(raw)
+    target = new URL(url.searchParams.get('url') || '')
   } catch {
     return cobaltProxyJson({ error: 'Invalid media URL' }, 400)
   }
-  if (
-    target.protocol !== 'https:' ||
-    target.username ||
-    target.password ||
-    target.port ||
-    !WORKER_COBALT_HOSTS.has(target.hostname.toLowerCase())
-  ) {
+  if (!isAllowedCobaltMediaUrl(target.href)) {
     return cobaltProxyJson({ error: 'Media host is not allowed' }, 403)
   }
 
@@ -1720,19 +1726,45 @@ async function handleCobaltMediaProxy(request, url) {
   if (range) headers.range = range
 
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 20000)
+  const timeout = setTimeout(() => controller.abort(), 30000)
   try {
-    const upstream = await fetch(target.href, {
-      method: request.method,
-      headers,
-      redirect: 'manual',
-      signal: controller.signal,
-    })
-    if (upstream.status >= 300 && upstream.status < 400) {
-      return cobaltProxyJson({ error: 'Cobalt media endpoint redirected; trying another provider is required' }, 502)
+    let upstream = null
+    let current = target
+
+    // Cobalt's "redirect" result can point directly at YouTube's googlevideo CDN.
+    // Follow redirects manually and validate every hop to prevent open-proxy/SSRF abuse.
+    for (let hop = 0; hop <= 5; hop += 1) {
+      upstream = await fetch(current.href, {
+        method: request.method,
+        headers,
+        redirect: 'manual',
+        signal: controller.signal,
+      })
+
+      if (upstream.status < 300 || upstream.status >= 400) break
+
+      const location = upstream.headers.get('location')
+      try { await upstream.body?.cancel() } catch {}
+      if (!location || hop === 5) {
+        return cobaltProxyJson({ error: 'Too many or invalid media redirects' }, 502)
+      }
+
+      let next
+      try {
+        next = new URL(location, current)
+      } catch {
+        return cobaltProxyJson({ error: 'Invalid media redirect target' }, 502)
+      }
+      if (!isAllowedCobaltMediaUrl(next.href)) {
+        return cobaltProxyJson({ error: 'Media redirect host is not allowed' }, 403)
+      }
+      current = next
     }
-    if (!upstream.ok || (!upstream.body && request.method !== 'HEAD')) {
-      return cobaltProxyJson({ error: 'Cobalt media download failed', upstreamStatus: upstream.status }, 502)
+
+    if (!upstream || !upstream.ok || (!upstream.body && request.method !== 'HEAD')) {
+      const status = upstream?.status || 502
+      try { await upstream?.body?.cancel() } catch {}
+      return cobaltProxyJson({ error: 'Cobalt media download failed', upstreamStatus: status }, 502)
     }
 
     const responseHeaders = new Headers()

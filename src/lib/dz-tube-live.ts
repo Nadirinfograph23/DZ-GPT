@@ -15,7 +15,6 @@ export interface LiveChannel {
 // YouTube stream; others are opened on the broadcaster's own live page.
 export const LIVE_CHANNELS: LiveChannel[] = [
   { id: 'aljazeera-ar', name: 'الجزيرة', language: 'ar', videoId: 'bNyUyrR0PHo', externalUrl: 'https://m.youtube.com/watch?v=bNyUyrR0PHo', description: 'أخبار عربية · البث الرسمي' },
-  { id: 'aljazeera-mubasher', name: 'الجزيرة مباشر', language: 'ar', externalUrl: 'https://www.aljazeera.net/video/live/الجزيرة-مباشر', description: 'تغطية حية للأحداث · المصدر الرسمي', note: 'افتح البث الحي مباشرة من موقع الجزيرة الرسمي؛ لم نعد نعتمد معرّف YouTube القديم.' },
   { id: 'quran-makkah', name: 'قناة القرآن الكريم – مكة', language: 'ar', channelId: 'UCos52azQNBgW63_9uDJoPDA', externalUrl: 'https://www.youtube.com/@SaudiQuranTv/live', description: 'بث الحرم المكي على مدار الساعة · هيئة الإذاعة والتلفزيون السعودية' },
   { id: 'sunnah-madinah', name: 'قناة السنة النبوية – المدينة', language: 'ar', channelId: 'UCROKYPep-UuODNwyipe6JMw', externalUrl: 'https://www.youtube.com/@SaudiSunnahTv/live', description: 'بث المسجد النبوي · هيئة الإذاعة والتلفزيون السعودية' },
   { id: 'france24-ar', name: 'فرانس 24 عربي', language: 'ar', channelId: 'UCdTyuXgmJkG_O8_75eqej-w', externalUrl: 'https://www.france24.com/ar/', description: 'أخبار دولية · البث الرسمي' },

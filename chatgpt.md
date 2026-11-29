@@ -1465,3 +1465,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 1. Run `npm run build` and confirm the exact branch workflow passes.
 2. Review phone-width layout and Live modal in a real browser; test language tabs, Arabic Al Jazeera, France 24 Arabic/French/English, Al Jazeera English, and official beIN CONNECT handoff.
 3. Ask for explicit approval before merging/publishing.
+
+
+## 2026-11-29 — DZ Tube Arabic Direct button and refreshed live TV sources
+
+- **Base:** production branch `devin/1774405518-init-dz-gpt` at `a07012f645ef9c4a16a2ff6e07eeb9f3cf928618`.
+- **Request:** remove the download-history button and replace it with an Arabic `مباشر` button that opens the Live TV panel; repair Al Jazeera and beIN access; add official Makkah Quran and Madinah Sunnah streams and refresh links.
+- **Implementation:** remove the history panel/state from DZTube; move the pulsing Live action to the header action slot and label it `مباشر`; retain Arabic/French/English language tabs; add official Al Jazeera Arabic and Al Jazeera Mubasher channels, Saudi Quran TV (Makkah), Saudi Sunnah TV (Madinah), France 24 Arabic/French/English, and Al Jazeera English. All YouTube-embedded channels include an official external fallback link. beIN SPORTS NEWS opens the official beIN CONNECT service because no public embeddable stream is offered.
+- **Verified official sources:** Al Jazeera live page `https://www.aljazeera.net/live`; Saudi Quran TV channel ID `UCos52azQNBgW63_9uDJoPDA`; Saudi Sunnah TV channel ID `UCROKYPep-UuODNwyipe6JMw`; beIN's FAQ confirms SPORTS NEWS is an FTA channel and says it can be watched through beIN CONNECT.
+- **Caveats:** YouTube live stream availability, embed permissions, and geoblocking may change. beIN CONNECT may require sign-in or region entitlement. Never claim every stream is playable in Algeria until tested on the user's device.
+- **Scope:** DZTube component, live channel catalog, regression test, and this handoff only. No DNS, Worker binding, other product page, or unrelated dashboard changes.
+- **Prior deployment note:** workflow #46316477713 deployed Worker version `34e94bed-8782-46a3-8a02-0fb9141c150f` and `/api/version` returned commit `a07012f645ef9c4a16a2ff6e07eeb9f3cf928618`; its final static `/version.json` check failed because the endpoint still returned old commit `d510e02d`. Treat Worker deploy and static fallback verification as separate checks and fix the stale static version verification before declaring future workflows fully green.

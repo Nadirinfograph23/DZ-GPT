@@ -1063,19 +1063,18 @@ export default function DZTube() {
                       <span className="dzt-dl-tile-q">SS</span>
                       <span className="dzt-dl-tile-tag">SSYouTube · MP4 / MP3</span>
                     </a>
-                    <a
+                    <button
                       className="dzt-dl-tile dzt-dl-tile-audio"
-                      href={getExternalDownloaderUrl(r.url, r.id, 'pp') || undefined}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="فتح خيارات التحميل عبر YouTubePP في صفحة جديدة"
-                      onClick={(e) => { if (!getExternalDownloaderUrl(r.url, r.id, 'pp')) e.preventDefault() }}
+                      type="button"
+                      disabled
+                      title="اختصار PP غير متاح حالياً؛ النطاق الأصلي لم يعد خدمة تنزيل"
+                      aria-label="اختصار PP غير متاح حالياً"
                     >
                       <span className="dzt-dl-tile-q">PP</span>
-                      <span className="dzt-dl-tile-tag">YouTubePP · MP4 / MP3</span>
-                    </a>
+                      <span className="dzt-dl-tile-tag">غير متاح حالياً</span>
+                    </button>
                   </div>
-                  <p className="dzt-dl-empty">تُفتح الخدمة الخارجية في تبويب جديد. تأكد من اختيار ملف الفيديو أو الصوت الصحيح، ولا تثبّت إضافات أو تطبيقات يطلبها الموقع.</p>
+                  <p className="dzt-dl-empty">يفتح SS في تبويب جديد. اختصار PP القديم غير متاح حالياً لأن youtubepp.com لم يعد خدمة تنزيل؛ لا نوجّهك إلى نطاق متوقف أو غير موثوق.</p>
                 </div>
 
                 <div className="dzt-dl-divider" />

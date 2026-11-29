@@ -9,7 +9,6 @@ import {
 } from 'lucide-react'
 import { useMiniPlayer } from '../context/MiniPlayerContext'
 import { warmTrackUrl } from '../utils/playerEnhancements'
-import { COBALT_INSTANCES, getCobaltQualityFallbacks, getCobaltResultUrl, isAllowedDownloadUrl, isUsableMediaResponse, shouldAttemptCobaltFallback } from '../lib/dz-tube-download-fallback.js'
 import '../styles/dz-tube.css'
 
 interface SearchResult {
@@ -32,7 +31,6 @@ interface HistoryItem {
   timestamp: number
 }
 
-type Quality = string
 const HISTORY_KEY = 'dz-tube-history'
 const HISTORY_MAX = 30
 const FAVORITES_KEY = 'dz-tube-favorites'
@@ -131,131 +129,6 @@ function isYouTubeUrl(u: string): boolean {
   try { const x = new URL(u); return /youtube\.com|youtu\.be/i.test(x.hostname) } catch { return false }
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// 📥 COBALT FALLBACK — Modern free YouTube downloader (no server required)
-// ══════════════════════════════════════════════════════════════════════════════
-async function getCobaltDownloadCandidates(url: string, format: string, quality: string): Promise<{ url: string; ext: string }[]> {
-  const isAudio = format === 'mp3' || format === 'audio'
-  const qualities = getCobaltQualityFallbacks(quality)
-  const candidates = await Promise.all(COBALT_INSTANCES.map(async (base) => {
-    providerAttempts: for (const videoQuality of qualities) {
-      const requests = [
-        {
-          path: '/',
-          body: {
-            url,
-            downloadMode: isAudio ? 'audio' : 'auto',
-            filenameStyle: 'basic',
-            videoQuality,
-            youtubeVideoCodec: 'h264',
-            youtubeVideoContainer: 'mp4',
-            audioFormat: format === 'mp3' ? 'mp3' : 'best',
-            audioBitrate: '128',
-            alwaysProxy: true,
-            // Keep processing on the instance; the browser cannot safely remux local-processing tunnels.
-            localProcessing: 'disabled',
-          },
-        },
-        // Compatibility with older Cobalt v7-compatible instances.
-        {
-          path: '/api/json',
-          body: {
-            url,
-            vQuality: videoQuality,
-            vCodec: 'h264',
-            aFormat: format === 'mp3' ? 'mp3' : 'best',
-            isAudioOnly: isAudio,
-            filenamePattern: 'basic',
-          },
-        },
-      ]
-      for (const request of requests) {
-        const controller = new AbortController()
-        const timeout = setTimeout(() => controller.abort(), 9000)
-        try {
-          const instance = new URL(base).hostname
-          const apiUrl = `/api/dz-tube/cobalt-api?instance=${encodeURIComponent(instance)}&path=${encodeURIComponent(request.path)}`
-          const resp = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(request.body),
-            signal: controller.signal,
-          })
-          if (!resp.ok) {
-            if (resp.status === 401 || resp.status === 403 || resp.status === 429) break providerAttempts
-            continue
-          }
-          const data = await resp.json().catch(() => null)
-          if (/rate.?limit|auth|forbidden/i.test(String(data?.error?.code || data?.text || ''))) break providerAttempts
-          const downloadUrl = getCobaltResultUrl(data)
-          // Only proxy tunnel URLs hosted by the selected Cobalt instance.
-          // Redirect/CDN URLs are deliberately skipped: they may block browser CORS.
-          if (!downloadUrl || !isAllowedDownloadUrl(downloadUrl)) continue
-          const filename = String(data.filename || '')
-          const urlPath = new URL(downloadUrl).pathname
-          const extMatch = (filename || urlPath).match(/\.(mp3|m4a|webm|mp4|mkv)(?:$|[?#])/i)
-          const ext = extMatch?.[1]?.toLowerCase() || (isAudio ? (format === 'mp3' ? 'mp3' : 'm4a') : 'mp4')
-          return { url: downloadUrl, ext }
-        } catch {
-          // Try the legacy endpoint, a lower quality, then the next provider.
-        } finally {
-          clearTimeout(timeout)
-        }
-      }
-    }
-    return null
-  }))
-  const unique = new Map<string, { url: string; ext: string }>()
-  for (const candidate of candidates) {
-    if (candidate && !unique.has(candidate.url)) unique.set(candidate.url, candidate)
-  }
-  return [...unique.values()]
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// 📥 DOWNLOAD WITH COBALT (fallback) — preserves progress bar via XMLHttpRequest
-// ══════════════════════════════════════════════════════════════════════════════
-function downloadBlobWithProgress(
-  dlUrl: string,
-  fallbackExt: string,
-  onProgress: (loaded: number, total: number) => void
-): Promise<{ blob: Blob; ext: string }> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('GET', `/api/dz-tube/cobalt-proxy?url=${encodeURIComponent(dlUrl)}`)
-    xhr.responseType = 'blob'
-    xhr.timeout = 180000
-    xhr.ontimeout = () => reject(new Error('download_timeout'))
-    xhr.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(e.loaded, e.total)
-    }
-    xhr.onload = async () => {
-      if (xhr.status < 200 || xhr.status >= 300) return reject(new Error(`HTTP ${xhr.status}`))
-      const blob = xhr.response as Blob
-      const ct = (xhr.getResponseHeader('content-type') || '').toLowerCase()
-      const prefix = blob ? await blob.slice(0, 96).text().catch(() => '') : ''
-      if (!isUsableMediaResponse({ size: blob?.size || 0, contentType: ct, prefix })) {
-        return reject(new Error('provider_returned_error_or_empty_file'))
-      }
-      const cd = xhr.getResponseHeader('content-disposition') || ''
-      const cdMatch = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i)
-      let ext = 'mp4'
-      if (cdMatch) {
-        try { ext = decodeURIComponent(cdMatch[1]).split('.').pop()?.toLowerCase() || 'mp4' } catch { ext = 'mp4' }
-      } else if (ct.includes('audio/mpeg')) ext = 'mp3'
-      else if (ct.includes('audio/mp4')) ext = 'm4a'
-      else if (ct.includes('audio/webm')) ext = 'webm'
-      else if (ct.includes('video/mp4')) ext = 'mp4'
-      else ext = fallbackExt
-      if (ct.includes('application/json') || ct.includes('text/html') || ct.includes('text/plain')) return reject(new Error('provider_returned_error_page'))
-      resolve({ blob, ext })
-    }
-    xhr.onerror = () => reject(new Error('download_network_error'))
-    xhr.onabort = () => reject(new Error('download_aborted'))
-    xhr.send()
-  })
-}
-
 export default function DZTube() {
   const navigate = useNavigate()
   const player = useMiniPlayer()
@@ -266,31 +139,6 @@ export default function DZTube() {
   const [embedId, setEmbedId] = useState<string | null>(null)
   const [embedTitle, setEmbedTitle] = useState<string>('')
   const [downloadMenuFor, setDownloadMenuFor] = useState<string | null>(null)
-  const [downloadingId, setDownloadingId] = useState<string | null>(null)
-  const [qualityCache, setQualityCache] = useState<Record<string, { qualities: Quality[]; loading: boolean; err: boolean }>>({})
-  // Active (in-flight) downloads keyed by `${videoId}-${format}-${quality}`.
-  // We render a progress bar + percent for each one in the history panel
-  // and a small percent badge on the result card while it's downloading.
-  interface ActiveDl {
-    key: string
-    videoId: string
-    title: string
-    thumbnail: string | null
-    format: 'mp4' | 'mp3' | 'audio'
-    quality: Quality
-    loaded: number
-    total: number
-    status: 'downloading' | 'failed'
-    xhr?: XMLHttpRequest
-  }
-  const [activeDownloads, setActiveDownloads] = useState<Record<string, ActiveDl>>({})
-  const activeForCardPct = useCallback((videoId: string): number | null => {
-    const list = Object.values(activeDownloads).filter(d => d.videoId === videoId && d.status === 'downloading')
-    if (list.length === 0) return null
-    const d = list[0]
-    if (d.total <= 0) return null
-    return Math.min(99, Math.floor((d.loaded / d.total) * 100))
-  }, [activeDownloads])
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory())
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -392,23 +240,6 @@ export default function DZTube() {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); search(query) }
   }
 
-  const fetchQualities = useCallback(async (r: SearchResult) => {
-    if (qualityCache[r.id]?.qualities || qualityCache[r.id]?.loading) return
-    setQualityCache(prev => ({ ...prev, [r.id]: { qualities: [], loading: true, err: false } }))
-    try {
-      const resp = await fetch('/api/dz-tube/info', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: r.url }),
-      })
-      const d = await resp.json()
-      if (!resp.ok) throw new Error(d.error || 'فشل')
-      const qualities: Quality[] = (d.downloadableHeights || []).map((h: number) => String(h))
-      setQualityCache(prev => ({ ...prev, [r.id]: { qualities, loading: false, err: false } }))
-    } catch {
-      setQualityCache(prev => ({ ...prev, [r.id]: { qualities: ['360'], loading: false, err: true } }))
-    }
-  }, [qualityCache])
-
   // SYNC by design: must call player.play() in the same task as the user's
   // click so HTMLMediaElement.play() inherits the gesture activation. Any
   // `await` between click and play() triggers NotAllowedError on Safari/iOS
@@ -438,214 +269,6 @@ export default function DZTube() {
     setTimeout(() => document.querySelector('.dzt-embed')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
   }, [player])
 
-  // Best-effort OS notification when a download finishes. Silently no-ops
-  // if the browser doesn't support Notifications or the user denied them.
-  const notifyDone = useCallback((title: string, body: string, icon?: string | null) => {
-    try {
-      if (typeof window === 'undefined' || !('Notification' in window)) return
-      const fire = () => {
-        try { new Notification(title, { body, icon: icon || undefined, tag: 'dz-tube-download' }) } catch {}
-      }
-      if (Notification.permission === 'granted') fire()
-      else if (Notification.permission !== 'denied') {
-        Notification.requestPermission().then(p => { if (p === 'granted') fire() }).catch(() => {})
-      }
-    } catch {}
-  }, [])
-
-  // Returns a Promise that resolves to `true` on success and `false` on
-  // failure / cancel. The Promise version is what makes the batch queue
-  // possible (it awaits each download before starting the next one).
-  // `opts.silent` skips the per-item start toast and history-panel auto-open
-  // so a batch run doesn't spam the user with N "بدأ التحميل" toasts.
-  const startDownload = useCallback((r: SearchResult, format: 'mp4' | 'mp3' | 'audio', quality: Quality, opts?: { silent?: boolean }): Promise<boolean> => {
-    return new Promise<boolean>((resolve) => {
-      setDownloadMenuFor(null)
-      setDownloadingId(r.id)
-      setError(null)
-      const dlKey = `${r.id}-${format}-${quality}`
-      const isAudioReq = format === 'mp3' || format === 'audio'
-
-      if (!opts?.silent) {
-        // Open the history panel automatically so the user can watch the
-        // percentage advance — and show a clear "started" toast.
-        setHistoryOpen(true)
-        showToast('⬇️ بدأ التحميل الآن')
-      }
-
-      const params = new URLSearchParams({ url: r.url, format, quality })
-      const xhr = new XMLHttpRequest()
-      xhr.open('GET', `/api/dz-tube/download?${params}`)
-      xhr.responseType = 'blob'
-
-      setActiveDownloads(prev => ({
-        ...prev,
-        [dlKey]: { key: dlKey, videoId: r.id, title: r.title, thumbnail: r.thumbnail, format, quality, loaded: 0, total: 0, status: 'downloading', xhr },
-      }))
-      const completeCobaltFallback = async (): Promise<boolean> => {
-        try {
-          if (!opts?.silent) showToast('جاري تجربة مصادر التحميل المجانية...')
-          const candidates = await getCobaltDownloadCandidates(r.url, format, quality)
-          if (!candidates.length) throw new Error('no_compatible_provider')
-          let lastError: unknown = null
-          for (const candidate of candidates) {
-            try {
-              const { blob, ext } = await downloadBlobWithProgress(
-                candidate.url,
-                candidate.ext,
-                (loaded, total) => {
-                  setActiveDownloads(prev => {
-                    const cur = prev[dlKey]; if (!cur) return prev
-                    return { ...prev, [dlKey]: { ...cur, loaded, total } }
-                  })
-                }
-              )
-              const safeTitle = r.title.replace(/[^\w\u0600-\u06FF\s.-]/g, '').slice(0, 80).trim() || 'video'
-              const filename = `${safeTitle}.${ext}`
-              const blobUrl = URL.createObjectURL(blob)
-              const a = document.createElement('a')
-              a.href = blobUrl; a.download = filename
-              document.body.appendChild(a); a.click(); document.body.removeChild(a)
-              // Mobile browsers may start the download asynchronously; keep the Blob URL alive long enough.
-              setTimeout(() => URL.revokeObjectURL(blobUrl), 60000)
-              if (!opts?.silent) showToast('✅ تم التحميل بنجاح')
-              notifyDone('DZ Tube — اكتمل التحميل', filename, r.thumbnail)
-              setActiveDownloads(prev => { const n = { ...prev }; delete n[dlKey]; return n })
-              setHistory(prev => {
-                const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-                return [{ id, url: r.url, title: r.title, thumbnail: r.thumbnail, format, quality, timestamp: Date.now() }, ...prev.filter(h => !(h.url === r.url && h.format === format && h.quality === quality))].slice(0, HISTORY_MAX)
-              })
-              return true
-            } catch (providerError) {
-              lastError = providerError
-              console.warn('[DZTube:Cobalt:provider-failed]', providerError)
-            }
-          }
-          throw lastError || new Error('all_download_providers_failed')
-        } catch (cobaltErr) {
-          console.warn('[DZTube:Cobalt:fallback:fail]', cobaltErr)
-          return false
-        }
-      }
-      const failDownload = (message: string) => {
-        setActiveDownloads(prev => prev[dlKey] ? { ...prev, [dlKey]: { ...prev[dlKey], status: 'failed' } } : prev)
-        setTimeout(() => setActiveDownloads(prev => { const n = { ...prev }; delete n[dlKey]; return n }), 4000)
-        setError(message)
-        if (!opts?.silent) showToast(message, 'err')
-        setDownloadingId(null)
-        resolve(false)
-      }
-      xhr.onprogress = (e) => {
-        setActiveDownloads(prev => {
-          const cur = prev[dlKey]; if (!cur) return prev
-          return { ...prev, [dlKey]: { ...cur, loaded: e.loaded, total: e.lengthComputable ? e.total : 0 } }
-        })
-      }
-      xhr.onabort = () => {
-        // User clicked the X on the active item — drop it from state and
-        // resolve with false so any awaiting batch loop moves on.
-        setActiveDownloads(prev => { const n = { ...prev }; delete n[dlKey]; return n })
-        setDownloadingId(null)
-        resolve(false)
-      }
-      xhr.onerror = async () => {
-        // A network/CORS failure has status 0; try the same Cobalt fallback
-        // used for server failures instead of ending the download immediately.
-        if (shouldAttemptCobaltFallback(xhr.status) && await completeCobaltFallback()) {
-          setDownloadingId(null)
-          resolve(true)
-          return
-        }
-        failDownload('فشل الاتصال بخادم التحميل')
-      }
-      xhr.onload = async () => {
-        try {
-          if (xhr.status < 200 || xhr.status >= 300) {
-            // Retry transient failures and a missing legacy route (404). Do not
-            // bypass authorization or rate-limit responses (403/429).
-            if (shouldAttemptCobaltFallback(xhr.status) && await completeCobaltFallback()) {
-              setDownloadingId(null)
-                resolve(true)
-                return
-            }
-            setActiveDownloads(prev => prev[dlKey] ? { ...prev, [dlKey]: { ...prev[dlKey], status: 'failed' } } : prev)
-            setTimeout(() => setActiveDownloads(prev => { const n = { ...prev }; delete n[dlKey]; return n }), 4000)
-            let serverMsg = ''
-            try {
-              const errBlob = xhr.response as Blob | null
-              if (errBlob && typeof errBlob.text === 'function') {
-                const txt = (await errBlob.text()).trim()
-                if (txt && txt.length < 300) serverMsg = txt
-              }
-            } catch {
-              // ignore response body parse failures
-            }
-            throw new Error(serverMsg || `HTTP ${xhr.status}`)
-          }
-          const blob = xhr.response as Blob
-          const responseType = (xhr.getResponseHeader('content-type') || '').toLowerCase()
-          const responsePrefix = blob ? await blob.slice(0, 96).text().catch(() => '') : ''
-          if (!isUsableMediaResponse({ size: blob?.size || 0, contentType: responseType, prefix: responsePrefix })) {
-            if (await completeCobaltFallback()) {
-              setDownloadingId(null)
-              resolve(true)
-              return
-            }
-            throw new Error('الخادم أعاد ملفاً فارغاً أو استجابة ليست فيديو')
-          }
-          // Server may downgrade mp3 → m4a if ffmpeg isn't available; respect the
-          // returned Content-Disposition / Content-Type so the file extension matches.
-          const cd = xhr.getResponseHeader('content-disposition') || ''
-          const ct = (xhr.getResponseHeader('content-type') || '').toLowerCase()
-          const cdMatch = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i)
-          const safeTitle = r.title.replace(/[^\w\u0600-\u06FF\s.-]/g, '').slice(0, 80).trim() || 'video'
-          let serverName = ''
-          try { serverName = cdMatch ? decodeURIComponent(cdMatch[1]) : '' } catch { serverName = cdMatch?.[1] || '' }
-          let ext: string
-          if (serverName && /\.(mp3|m4a|webm|mp4)$/i.test(serverName)) {
-            ext = serverName.split('.').pop()!.toLowerCase()
-          } else if (ct.includes('audio/mpeg')) ext = 'mp3'
-          else if (ct.includes('audio/mp4')) ext = 'm4a'
-          else if (ct.includes('audio/webm')) ext = 'webm'
-          else if (isAudioReq) ext = format === 'mp3' ? 'mp3' : 'm4a'
-          else ext = 'mp4'
-          const filename = isAudioReq ? `${safeTitle}.${ext}` : `${safeTitle}_${quality}p.${ext}`
-          const url = URL.createObjectURL(blob)
-          const a = document.createElement('a')
-          a.href = url; a.download = filename
-          document.body.appendChild(a); a.click(); document.body.removeChild(a)
-          // Mobile browsers may start the download asynchronously; keep the Blob URL alive long enough.
-          setTimeout(() => URL.revokeObjectURL(url), 60000)
-
-          if (!opts?.silent) showToast('✅ تم التحميل بنجاح')
-          notifyDone('DZ Tube — اكتمل التحميل', filename, r.thumbnail)
-          setActiveDownloads(prev => { const n = { ...prev }; delete n[dlKey]; return n })
-          setHistory(prev => {
-            const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-            return [{ id, url: r.url, title: r.title, thumbnail: r.thumbnail, format, quality, timestamp: Date.now() }, ...prev.filter(h => !(h.url === r.url && h.format === format && h.quality === quality))].slice(0, HISTORY_MAX)
-          })
-          resolve(true)
-        } catch (err) {
-          setError(err instanceof Error ? err.message : 'فشل التحميل')
-          if (!opts?.silent) showToast('فشل التحميل', 'err')
-          resolve(false)
-        } finally {
-          setDownloadingId(null)
-        }
-      }
-      xhr.send()
-    })
-  }, [showToast, notifyDone])
-
-  const cancelActiveDownload = useCallback((key: string) => {
-    setActiveDownloads(prev => {
-      const cur = prev[key]; if (!cur) return prev
-      try { cur.xhr?.abort() } catch {}
-      const n = { ...prev }; delete n[key]; return n
-    })
-    setDownloadingId(null)
-  }, [])
-
   const removeHistory = (id: string) => setHistory(prev => prev.filter(h => h.id !== id))
   const clearHistory = () => { if (confirm('حذف كل السجل؟')) setHistory([]) }
 
@@ -667,9 +290,7 @@ export default function DZTube() {
         <div className="dzt-header-actions">
           <button className="dzt-history-btn" onClick={() => setHistoryOpen(p => !p)} title="السجل">
             <History size={16} /><span className="dzt-history-label">السجل</span>
-            {(history.length > 0 || Object.values(activeDownloads).length > 0) && (
-              <span className="dzt-history-count">{Object.values(activeDownloads).length || history.length}</span>
-            )}
+            {history.length > 0 && <span className="dzt-history-count">{history.length}</span>}
           </button>
         </div>
       </header>
@@ -1012,55 +633,7 @@ export default function DZTube() {
               </div>
             </div>
             <div className="dzt-history-body">
-              {Object.values(activeDownloads).length > 0 && (
-                <div className="dzt-active-dl-section">
-                  <div className="dzt-active-dl-title">
-                    <Loader2 size={12} className="dzt-spin" /> تحميلات جارية
-                  </div>
-                  {Object.values(activeDownloads).map(d => {
-                    const pct = d.total > 0 ? Math.min(100, Math.floor((d.loaded / d.total) * 100)) : 0
-                    const mb = (d.loaded / 1048576).toFixed(1)
-                    const totalMb = d.total > 0 ? (d.total / 1048576).toFixed(1) : null
-                    const failed = d.status === 'failed'
-                    return (
-                      <div key={d.key} className={`dzt-active-dl-item${failed ? ' dzt-active-dl-failed' : ''}`}>
-                        {d.thumbnail && <img className="dzt-history-thumb" src={d.thumbnail} alt="" />}
-                        <div className="dzt-active-dl-info">
-                          <span className="dzt-history-item-title" title={d.title}>{d.title}</span>
-                          <div className="dzt-active-dl-meta">
-                            <span>{d.format === 'mp3' ? 'MP3' : d.format === 'audio' ? 'M4A' : `MP4 ${d.quality}p`}</span>
-                            <span>·</span>
-                            {failed ? (
-                              <span className="dzt-active-dl-fail-text">فشل التحميل</span>
-                            ) : totalMb ? (
-                              <span>{mb} / {totalMb} م.ب</span>
-                            ) : (
-                              <span>{mb} م.ب</span>
-                            )}
-                          </div>
-                          <div className="dzt-active-dl-bar">
-                            <div
-                              className={`dzt-active-dl-fill${d.total > 0 ? '' : ' dzt-active-dl-fill-indet'}`}
-                              style={d.total > 0 ? { width: `${pct}%` } : undefined}
-                            />
-                          </div>
-                        </div>
-                        <div className="dzt-active-dl-side">
-                          {d.total > 0 && !failed && <span className="dzt-active-dl-pct">{pct}%</span>}
-                          <button
-                            className="dzt-history-remove"
-                            onClick={() => cancelActiveDownload(d.key)}
-                            title="إلغاء"
-                          >
-                            <X size={13} />
-                          </button>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-              {history.length === 0 && Object.values(activeDownloads).length === 0 ? (
+              {history.length === 0 ? (
                 <div className="dzt-history-empty"><History size={28} /><p>لا توجد تحميلات بعد</p></div>
               ) : history.map(h => (
                 <div key={h.id} className="dzt-history-item">

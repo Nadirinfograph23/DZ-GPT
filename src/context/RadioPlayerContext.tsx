@@ -21,6 +21,7 @@ interface RadioPlayerCtx {
   stations: RadioStation[]
   searchResults: RadioStation[]
   loadingStations: boolean
+  unavailableStationIds: string[]
   currentStation: RadioStation | null
   playing: boolean
   loading: boolean
@@ -47,6 +48,15 @@ export function useRadioPlayer() {
 }
 
 const RADIO_STORAGE_KEY = 'dz-radio-state'
+const RADIO_UNAVAILABLE_KEY = 'dz-radio-unavailable-v1'
+const RADIO_SOURCE_TIMEOUT_MS = 12000
+
+function loadUnavailableStations(): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(RADIO_UNAVAILABLE_KEY) || '[]')
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
+  } catch { return [] }
+}
 const PROXY_BASE = '/api/radio/browser'
 const RADIO_STREAM_PROXY_KEYS: Record<string, string> = {
   'dz-chaine1': 'chaine1',
@@ -256,6 +266,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const [stations, setStations] = useState<RadioStation[]>(BUILTIN_STATIONS)
   const [apiStations, setApiStations] = useState<RadioStation[]>([])
   const [loadingStations, setLoadingStations] = useState(true)
+  const [unavailableStationIds, setUnavailableStationIds] = useState<string[]>(loadUnavailableStations)
   const [currentStation, setCurrentStation] = useState<RadioStation | null>(loadPersisted)
   const [playing, setPlaying] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -268,6 +279,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const playbackIndexRef = useRef(0)
   const failedPlaybackIndicesRef = useRef<Set<number>>(new Set())
   const failCurrentPlaybackRef = useRef<() => void>(() => {})
+  const sourceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Prefer fresh Algeria and global Radio Browser records; retain built-ins as outage fallbacks.
   const allStations = useMemo(() => mergeRadioStations(apiStations, BUILTIN_STATIONS), [apiStations])
@@ -278,10 +290,14 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     audio.preload = 'none'
     audioRef.current = audio
 
-    const onPlaying = () => { setPlaying(true); setLoading(false); setError(null) }
+    const clearSourceTimeout = () => {
+      if (sourceTimeoutRef.current) clearTimeout(sourceTimeoutRef.current)
+      sourceTimeoutRef.current = null
+    }
+    const onPlaying = () => { clearSourceTimeout(); setPlaying(true); setLoading(false); setError(null) }
     const onWaiting  = () => setLoading(true)
     const onStalled  = () => setLoading(true)
-    const onError    = () => failCurrentPlaybackRef.current()
+    const onError    = () => { clearSourceTimeout(); failCurrentPlaybackRef.current() }
     const onPause = () => setPlaying(false)
 
     audio.addEventListener('playing', onPlaying)
@@ -291,6 +307,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     audio.addEventListener('pause',   onPause)
 
     return () => {
+      clearSourceTimeout()
       audio.pause(); audio.src = ''
       audio.removeEventListener('playing', onPlaying)
       audio.removeEventListener('waiting', onWaiting)
@@ -321,11 +338,19 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    Promise.all([fetchCatalog('algeria'), fetchCatalog('all')])
-      .then(([algeriaData, globalData]) => {
+    Promise.all([
+      fetchCatalog('algeria'),
+      fetchCatalog('france'),
+      fetchCatalog('english'),
+      fetchCatalog('usa'),
+      fetchCatalog('all'),
+    ])
+      .then(([algeriaData, franceData, englishData, usaData, globalData]) => {
         if (cancelled) return
         const algeriaRecords = algeriaData.map(station => ({ ...station, countrycode: station.countrycode || 'DZ' }))
-        const valid = normalizeRadioStations([...algeriaRecords, ...globalData])
+        const franceRecords = franceData.map(station => ({ ...station, countrycode: station.countrycode || 'FR' }))
+        const usaRecords = usaData.map(station => ({ ...station, countrycode: station.countrycode || 'US' }))
+        const valid = normalizeRadioStations([...algeriaRecords, ...franceRecords, ...englishData, ...usaRecords, ...globalData])
         if (!valid.length) return
         setApiStations(valid)
         setStations(mergeRadioStations(valid, BUILTIN_STATIONS))
@@ -460,6 +485,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     }
 
     const generation = ++playbackGenerationRef.current
+    if (sourceTimeoutRef.current) clearTimeout(sourceTimeoutRef.current)
+    sourceTimeoutRef.current = null
     failedPlaybackIndicesRef.current = new Set()
     failCurrentPlaybackRef.current = () => {}
     audio.pause()
@@ -482,14 +509,24 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     const startSource = (index: number) => {
       if (generation !== playbackGenerationRef.current) return
       if (index >= sources.length) {
+        if (sourceTimeoutRef.current) clearTimeout(sourceTimeoutRef.current)
+        sourceTimeoutRef.current = null
         failCurrentPlaybackRef.current = () => {}
-        setPlaying(false); setLoading(false); setError('تعذّر الاتصال — جرّب إذاعة أخرى')
+        setUnavailableStationIds(previous => {
+          const next = Array.from(new Set([...previous, station.stationuuid]))
+          try { localStorage.setItem(RADIO_UNAVAILABLE_KEY, JSON.stringify(next)) } catch {}
+          return next
+        })
+        setApiStations(previous => previous.filter(item => item.stationuuid !== station.stationuuid))
+        setPlaying(false); setLoading(false); setError('تم إخفاء هذه الإذاعة لأنها لا تستجيب — اختر إذاعة أخرى')
         return
       }
+      if (sourceTimeoutRef.current) clearTimeout(sourceTimeoutRef.current)
       playbackIndexRef.current = index
       failCurrentPlaybackRef.current = () => failSource(index)
       setLoading(true); setError(null)
       audio.src = sources[index]; audio.volume = muted ? 0 : volume; audio.load()
+      sourceTimeoutRef.current = setTimeout(() => failSource(index), RADIO_SOURCE_TIMEOUT_MS)
       audio.play().catch(() => failSource(index))
     }
     startSource(0)
@@ -499,6 +536,8 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     const audio = audioRef.current
     if (!audio) return
     playbackGenerationRef.current += 1
+    if (sourceTimeoutRef.current) clearTimeout(sourceTimeoutRef.current)
+    sourceTimeoutRef.current = null
     failCurrentPlaybackRef.current = () => {}
     audio.pause(); audio.src = ''
     setPlaying(false); setLoading(false); setCurrentStation(null)
@@ -524,7 +563,9 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      stations, searchResults, loadingStations,
+      stations: stations.filter(station => !unavailableStationIds.includes(station.stationuuid)),
+      searchResults: searchResults.filter(station => !unavailableStationIds.includes(station.stationuuid)),
+      loadingStations, unavailableStationIds,
       currentStation, playing, loading, error,
       volume, muted, searchQuery, setSearchQuery,
       searchStations, clearSearch, playStation, stop, toggle, setVolume, setMuted,

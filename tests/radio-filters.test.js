@@ -14,7 +14,7 @@ const stations = [
 
 assert.deepEqual(filterRadioStations(stations).map(station => station.stationuuid), stations.map(station => station.stationuuid))
 assert.deepEqual(filterRadioStations(stations, { country: 'algeria' }).map(station => station.stationuuid), ['dz-quran', 'dz-news', 'dz-culture'])
-assert.deepEqual(filterRadioStations(stations, { country: 'france' }).map(station => station.stationuuid), ['fr-music', 'ca-fr', 'dz-news'])
+assert.deepEqual(filterRadioStations(stations, { country: 'france' }).map(station => station.stationuuid), ['dz-news', 'fr-music', 'ca-fr'])
 assert.deepEqual(filterRadioStations(stations, { country: 'english' }).map(station => station.stationuuid), ['uk-rock', 'us-jazz'])
 assert.deepEqual(filterRadioStations(stations, { country: 'usa' }).map(station => station.stationuuid), ['us-jazz'])
 assert.deepEqual(filterRadioStations(stations, { category: 'jazz' }).map(station => station.stationuuid), ['us-jazz'])

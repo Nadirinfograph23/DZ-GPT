@@ -210,7 +210,7 @@ function downloadBlobWithProgress(
     xhr.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded, e.total)
     }
-    xhr.onload = () => {
+    xhr.onload = async () => {
       if (xhr.status < 200 || xhr.status >= 300) return reject(new Error(`HTTP ${xhr.status}`))
       const blob = xhr.response as Blob
       const ct = (xhr.getResponseHeader('content-type') || '').toLowerCase()

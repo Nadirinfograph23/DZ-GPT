@@ -23,7 +23,10 @@ export function getCobaltResultUrl(payload) {
 }
 
 export function getCobaltQualityFallbacks(quality) {
-  const allowed = /^(144|240|360|480|720|1080|1440|2160|4320|max)$/
+  const ladder = ['4320', '2160', '1440', '1080', '720', '480', '360', '240', '144']
   const preferred = String(quality || '').trim()
-  return [...new Set([preferred, '360', '240', '144'].filter(value => allowed.test(value)))]
+  if (preferred === 'max') return ['max', ...ladder]
+  const index = ladder.indexOf(preferred)
+  if (index >= 0) return [preferred, ...ladder.slice(index + 1)]
+  return ['360', '240', '144']
 }

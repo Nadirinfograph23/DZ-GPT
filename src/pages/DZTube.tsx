@@ -564,7 +564,7 @@ export default function DZTube() {
           const responseType = (xhr.getResponseHeader('content-type') || '').toLowerCase()
           const responsePrefix = blob ? await blob.slice(0, 96).text().catch(() => '') : ''
           if (!isUsableMediaResponse({ size: blob?.size || 0, contentType: responseType, prefix: responsePrefix })) {
-            if (shouldAttemptCobaltFallback(200) && await completeCobaltFallback()) {
+            if (await completeCobaltFallback()) {
               setDownloadingId(null)
               resolve(true)
               return

@@ -3,6 +3,14 @@ main = "workers/entry.js"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat_v2"]
 
+[[durable_objects.bindings]]
+name = "DZ_CHAT_ROOM"
+class_name = "DZChatRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DZChatRoom"]
+
 # ── Static assets served via ASSETS binding ────────────────────────────────────
 [assets]
 directory = "./dist"

@@ -49,7 +49,7 @@ function disposition(filename) {
 
 function runYtDlp(url, format, quality, jobDir, res) {
   return new Promise((resolve, reject) => {
-    const outputTemplate = path.join(jobDir, '%(title).100B-%(id)s.%(ext)s')
+    const outputTemplate = path.join(jobDir, '%(title).100s-%(id)s.%(ext)s')
     const args = [
       '--no-playlist', '--no-warnings', '--newline',
       '--socket-timeout', '25', '--retries', '3',

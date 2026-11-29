@@ -28,7 +28,7 @@ assert.deepEqual(getCobaltQualityFallbacks('720'), ['720', '480', '360', '240', 
 assert.deepEqual(getCobaltQualityFallbacks('360'), ['360', '240', '144'])
 assert.deepEqual(getCobaltQualityFallbacks('144'), ['144'])
 assert.deepEqual(getCobaltQualityFallbacks('max'), ['max', '4320', '2160', '1440', '1080', '720', '480', '360', '240', '144'])
-assert.deepEqual(getCobaltQualityFallbacks('best'), ['360', '240', '144'])
+assert.deepEqual(getCobaltQualityFallbacks('best'), ['max', '4320', '2160', '1440', '1080', '720', '480', '360', '240', '144'])
 assert.equal(COBALT_INSTANCES.length, 1)
 assert.equal(new Set(COBALT_INSTANCES).size, COBALT_INSTANCES.length)
 assert.ok(COBALT_INSTANCES.every(value => value.startsWith('https://')))

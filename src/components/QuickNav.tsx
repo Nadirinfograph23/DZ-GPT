@@ -50,6 +50,71 @@ export default function QuickNav() {
   const navigate    = useNavigate()
   const { pathname } = useLocation()
   const drawerRef   = useRef<HTMLDivElement>(null)
+  const fabRef = useRef<HTMLButtonElement>(null)
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null)
+  const suppressClickRef = useRef(false)
+  const [fabPosition, setFabPosition] = useState<{ x: number; y: number } | null>(null)
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('dz-qnav-fab-position')
+      if (!saved) return
+      const parsed = JSON.parse(saved)
+      if (Number.isFinite(parsed?.x) && Number.isFinite(parsed?.y)) {
+        const width = fabRef.current?.offsetWidth || 50
+        const height = fabRef.current?.offsetHeight || 50
+        setFabPosition({
+          x: Math.max(8, Math.min(window.innerWidth - width - 8, parsed.x)),
+          y: Math.max(8, Math.min(window.innerHeight - height - 8, parsed.y)),
+        })
+      }
+    } catch { /* Ignore invalid or unavailable saved position */ }
+  }, [])
+
+  const onFabPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  const onFabPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const dx = event.clientX - drag.startX
+    const dy = event.clientY - drag.startY
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return
+    drag.moved = true
+    suppressClickRef.current = true
+    const width = event.currentTarget.offsetWidth
+    const height = event.currentTarget.offsetHeight
+    setFabPosition({
+      x: Math.max(8, Math.min(window.innerWidth - width - 8, drag.originX + dx)),
+      y: Math.max(8, Math.min(window.innerHeight - height - 8, drag.originY + dy)),
+    })
+  }
+
+  const onFabPointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    dragRef.current = null
+    if (drag.moved) {
+      const rect = event.currentTarget.getBoundingClientRect()
+      const next = { x: rect.left, y: rect.top }
+      setFabPosition(next)
+      try { localStorage.setItem('dz-qnav-fab-position', JSON.stringify(next)) } catch { /* Storage is optional */ }
+    }
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
 
   useEffect(() => {
     if (HIDE_ON.includes(pathname)) { setVisible(false); return }
@@ -94,8 +159,17 @@ export default function QuickNav() {
       {open && <div className="qnav-backdrop" onClick={() => setOpen(false)} />}
 
       <button
+        ref={fabRef}
         className={`qnav-fab${open ? ' qnav-fab--open' : ''}`}
-        onClick={() => setOpen(v => !v)}
+        style={fabPosition ? { left: fabPosition.x, top: fabPosition.y, right: 'auto', transform: 'none' } : undefined}
+        onPointerDown={onFabPointerDown}
+        onPointerMove={onFabPointerMove}
+        onPointerUp={onFabPointerUp}
+        onPointerCancel={onFabPointerUp}
+        onClick={() => {
+          if (suppressClickRef.current) { suppressClickRef.current = false; return }
+          setOpen(v => !v)
+        }}
         title="قائمة التنقل السريع"
         aria-label="Quick navigation"
       >

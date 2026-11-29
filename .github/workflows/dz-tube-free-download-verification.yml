@@ -5,11 +5,14 @@ on:
     branches:
       - codex/dztube-free-download-reliability
       - codex/dztube-download-proxy-fix
+      - codex/dztube-termux-local-engine
   pull_request:
     branches:
       - devin/1774405518-init-dz-gpt
     paths:
       - 'src/pages/DZTube.tsx'
+      - 'services/dztube-android/**'
+      - 'tests/dztube-termux-server.test.py'
       - 'workers/entry.js'
       - 'src/lib/dz-tube-download-fallback.*'
       - 'tests/dz-tube-download-fallback.test.js'
@@ -39,5 +42,10 @@ jobs:
         run: npm run postinstall
       - name: Test DZ Tube fallback logic
         run: npm run test:dz-tube-download-fallback
+      - name: Validate Android local downloader
+        run: |
+          python -m py_compile services/dztube-android/server.py
+          python tests/dztube-termux-server.test.py
+          bash -n services/dztube-android/install.sh
       - name: Build application
         run: npm run build

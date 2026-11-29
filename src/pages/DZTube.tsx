@@ -237,6 +237,48 @@ function downloadBlobWithProgress(
   })
 }
 
+function downloadTermuxBlobWithProgress(
+  dlUrl: string,
+  fallbackExt: string,
+  onProgress: (loaded: number, total: number) => void
+): Promise<{ blob: Blob; ext: string }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('GET', dlUrl)
+    xhr.responseType = 'blob'
+    xhr.timeout = 20 * 60 * 1000
+    xhr.ontimeout = () => reject(new Error('local_download_timeout'))
+    xhr.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(e.loaded, e.total)
+    }
+    xhr.onload = async () => {
+      if (xhr.status < 200 || xhr.status >= 300) {
+        const body = await (xhr.response as Blob | null)?.text?.().catch(() => '') || ''
+        return reject(new Error(body.slice(0, 500) || `local_http_${xhr.status}`))
+      }
+      const blob = xhr.response as Blob
+      const ct = (xhr.getResponseHeader('content-type') || '').toLowerCase()
+      const prefix = blob ? await blob.slice(0, 96).text().catch(() => '') : ''
+      if (!isUsableMediaResponse({ size: blob?.size || 0, contentType: ct, prefix })) {
+        return reject(new Error('local_engine_returned_empty_or_invalid_media'))
+      }
+      const cd = xhr.getResponseHeader('content-disposition') || ''
+      const cdMatch = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i)
+      let ext = fallbackExt
+      if (cdMatch) {
+        try { ext = decodeURIComponent(cdMatch[1]).split('.').pop()?.toLowerCase() || fallbackExt } catch {}
+      } else if (ct.includes('audio/mpeg')) ext = 'mp3'
+      else if (ct.includes('audio/mp4')) ext = 'm4a'
+      else if (ct.includes('audio/webm')) ext = 'webm'
+      else if (ct.includes('video/mp4')) ext = 'mp4'
+      resolve({ blob, ext })
+    }
+    xhr.onerror = () => reject(new Error('local_engine_unavailable'))
+    xhr.onabort = () => reject(new Error('local_download_aborted'))
+    xhr.send()
+  })
+}
+
 export default function DZTube() {
   const navigate = useNavigate()
   const player = useMiniPlayer()
@@ -461,7 +503,42 @@ export default function DZTube() {
         ...prev,
         [dlKey]: { key: dlKey, videoId: r.id, title: r.title, thumbnail: r.thumbnail, format, quality, loaded: 0, total: 0, status: 'downloading', xhr },
       }))
-      const completeCobaltFallback = async (): Promise<boolean> => {
+      const completeTermuxFallback = async (): Promise<boolean> => {
+        try {
+          if (!opts?.silent) showToast('جاري تجربة محرك التنزيل المحلي على الهاتف...')
+          const localParams = new URLSearchParams({ url: r.url, format, quality })
+          const localUrl = `http://127.0.0.1:8765/download?${localParams.toString()}`
+          const { blob, ext } = await downloadTermuxBlobWithProgress(
+            localUrl,
+            isAudioReq ? 'mp3' : 'mp4',
+            (loaded, total) => {
+              setActiveDownloads(prev => {
+                const cur = prev[dlKey]; if (!cur) return prev
+                return { ...prev, [dlKey]: { ...cur, loaded, total } }
+              })
+            }
+          )
+          const safeTitle = r.title.replace(/[^\w\u0600-\u06FF\s.-]/g, '').slice(0, 80).trim() || 'video'
+          const filename = `${safeTitle}${isAudioReq ? '' : `_${quality}p`}.${ext}`
+          const blobUrl = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = blobUrl; a.download = filename
+          document.body.appendChild(a); a.click(); document.body.removeChild(a)
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
+          if (!opts?.silent) showToast('✅ تم التحميل عبر محرك الهاتف المحلي')
+          notifyDone('DZ Tube — اكتمل التحميل', filename, r.thumbnail)
+          setActiveDownloads(prev => { const n = { ...prev }; delete n[dlKey]; return n })
+          setHistory(prev => {
+            const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+            return [{ id, url: r.url, title: r.title, thumbnail: r.thumbnail, format, quality, timestamp: Date.now() }, ...prev.filter(h => !(h.url === r.url && h.format === format && h.quality === quality))].slice(0, HISTORY_MAX)
+          })
+          return true
+        } catch (localErr) {
+          console.warn('[DZTube:Termux:local-failed]', localErr)
+          return false
+        }
+      }
+\n      const completeCobaltFallback = async (): Promise<boolean> => {
         try {
           if (!opts?.silent) showToast('جاري تجربة مصادر التحميل المجانية...')
           const candidates = await getCobaltDownloadCandidates(r.url, format, quality)
@@ -534,7 +611,12 @@ export default function DZTube() {
           resolve(true)
           return
         }
-        failDownload('فشل الاتصال بخادم التحميل')
+        if (await completeTermuxFallback()) {
+          setDownloadingId(null)
+          resolve(true)
+          return
+        }
+        failDownload('فشل التحميل. تحقق من تشغيل محرك Termux المحلي أو أعد المحاولة لاحقاً')
       }
       xhr.onload = async () => {
         try {
@@ -543,8 +625,13 @@ export default function DZTube() {
             // bypass authorization or rate-limit responses (403/429).
             if (shouldAttemptCobaltFallback(xhr.status) && await completeCobaltFallback()) {
               setDownloadingId(null)
-                resolve(true)
-                return
+              resolve(true)
+              return
+            }
+            if (await completeTermuxFallback()) {
+              setDownloadingId(null)
+              resolve(true)
+              return
             }
             setActiveDownloads(prev => prev[dlKey] ? { ...prev, [dlKey]: { ...prev[dlKey], status: 'failed' } } : prev)
             setTimeout(() => setActiveDownloads(prev => { const n = { ...prev }; delete n[dlKey]; return n }), 4000)
@@ -564,7 +651,7 @@ export default function DZTube() {
           const responseType = (xhr.getResponseHeader('content-type') || '').toLowerCase()
           const responsePrefix = blob ? await blob.slice(0, 96).text().catch(() => '') : ''
           if (!isUsableMediaResponse({ size: blob?.size || 0, contentType: responseType, prefix: responsePrefix })) {
-            if (await completeCobaltFallback()) {
+            if (await completeCobaltFallback() || await completeTermuxFallback()) {
               setDownloadingId(null)
               resolve(true)
               return

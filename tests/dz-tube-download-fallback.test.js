@@ -16,6 +16,8 @@ for (const status of [200, 400, 401, 403, 429]) {
 
 assert.equal(getCobaltResultUrl({ status: 'tunnel', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
 assert.equal(getCobaltResultUrl({ status: 'redirect', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
+assert.equal(getCobaltResultUrl({ status: 'stream', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
+assert.equal(getCobaltResultUrl({ status: 'success', url: 'https://cdn.example/file.mp4' }), 'https://cdn.example/file.mp4')
 assert.equal(getCobaltResultUrl({ status: 'error', url: 'https://cdn.example/file.mp4' }), null)
 assert.equal(getCobaltResultUrl({ status: 'local-processing', url: 'https://cdn.example/file.mp4' }), null)
 assert.equal(getCobaltResultUrl({ status: 'tunnel', url: 'http://cdn.example/file.mp4' }), null)
@@ -29,4 +31,4 @@ assert.equal(COBALT_INSTANCES.length, 5)
 assert.equal(new Set(COBALT_INSTANCES).size, COBALT_INSTANCES.length)
 assert.ok(COBALT_INSTANCES.every(value => value.startsWith('https://')))
 
-console.log('DZ Tube download fallback tests passed (26 assertions)')
+console.log('DZ Tube download fallback tests passed (28 assertions)')

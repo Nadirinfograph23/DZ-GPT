@@ -653,3 +653,23 @@ SearXNG يوثق `/search` و`format=json`، ويمكن للـ instance تشغي
 - PR branch: `fix/youtube-search-analysis`.
 
 - Extended the same dedicated YouTube routing to the Vercel/serverless fallback handlers (`api/chat.js` and `api/index.js`) so a platform fallback cannot silently lose video search/analysis.
+
+## 2026-11-29 — إزالة الروبوت العائم وتحديث زر القائمة وإخفاء الإشعار المثبّت
+
+### المطلوب والتنفيذ
+- إزالة مكوّن GlobalRobot من شجرة العرض العامة في src/main.tsx، وحذف استيراده؛ لم تُحذف ملفات الروبوت أو أي منطق آخر غير مستخدم حتى لا تتأثر أجزاء مستقلة.
+- تغيير أيقونة زر القائمة العائمة في src/components/QuickNav.tsx من LayoutGrid إلى Grid3X3 مع الإبقاء على فتح/إغلاق القائمة وكل روابط التنقل كما هي.
+- تحديث src/styles/quick-nav.css ليصبح زر القائمة مربعاً مستدير الزوايا بطابع iOS glass: تدرج أزرق/بنفسجي، لمعان علوي، حدود شفافة، ظلال داخلية وخارجية، ودعم safe-area للشاشات المحمولة.
+- إزالة عرض SiteAnnouncement من src/main.tsx بحذف الاستيراد وعنصر العرض؛ هذا يخفي الشريط/الإشعار المثبّت أعلى الواجهة فقط، ولا يحذف versionChecker أو إشعارات الجرس أو واجهات API الخاصة بالإعلانات.
+- لم يتم تغيير صفحات DZ Agent أو DZTube أو مشغل الصوت/الفيديو أو مسارات Worker أو إعدادات النشر.
+
+### الملفات المعدّلة
+- src/main.tsx
+- src/components/QuickNav.tsx
+- src/styles/quick-nav.css
+- chatgpt.md
+
+### التحقق والحالة
+- التعديلات أُجريت على فرع fix/restore-amoled-home-and-agent-ui ضمن PR #78.
+- لم يتم دمج PR أو نشر التغييرات على الإنتاج في هذه الخطوة.
+- يجب انتظار فحوصات البناء وCI بعد آخر commit، ثم مراجعة الموقع المباشر بعد النشر المصرّح به.

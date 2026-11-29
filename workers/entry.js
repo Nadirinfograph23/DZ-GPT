@@ -2057,7 +2057,11 @@ export default {
       if (url.pathname === '/api/dz-agent/prayer' && request.method === 'GET') {
         return fetchPrayerDirect(request)
       }
-      if (url.pathname === '/api/dz-agent/health') {\n        return handleWorkerHealthAgent(request, env)\n      }\n\n      if (url.pathname === '/api/dz-agent/doctor-search' && request.method === 'POST') {
+      if (url.pathname === '/api/dz-agent/health') {
+        return handleWorkerHealthAgent(request, env)
+      }
+
+      if (url.pathname === '/api/dz-agent/doctor-search' && request.method === 'POST') {
         try {
           const payload = await request.json()
           const speciality = String(payload?.speciality || '').trim()

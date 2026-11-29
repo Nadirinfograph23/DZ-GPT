@@ -1768,10 +1768,12 @@ async function handleCobaltMediaProxy(request, url) {
     }
 
     const responseHeaders = new Headers()
-    for (const name of ['content-type', 'content-length', 'content-disposition', 'content-range', 'accept-ranges', 'etag', 'last-modified']) {
+    for (const name of ['content-type', 'content-disposition', 'content-range', 'accept-ranges', 'etag', 'last-modified']) {
       const value = upstream.headers.get(name)
       if (value) responseHeaders.set(name, value)
     }
+    // Do not forward upstream Content-Length: Workers may transparently decode or reframe
+    // the streamed body, making the origin length stale and causing truncated/empty saves.
     if (!responseHeaders.has('content-type')) responseHeaders.set('content-type', 'application/octet-stream')
     responseHeaders.set('cache-control', 'no-store')
     responseHeaders.set('access-control-allow-origin', '*')

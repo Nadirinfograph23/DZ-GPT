@@ -487,7 +487,8 @@ export default function DZTube() {
               const a = document.createElement('a')
               a.href = blobUrl; a.download = filename
               document.body.appendChild(a); a.click(); document.body.removeChild(a)
-              setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
+              // Mobile browsers may start the download asynchronously; keep the Blob URL alive long enough.
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 60000)
               if (!opts?.silent) showToast('✅ تم التحميل بنجاح')
               notifyDone('DZ Tube — اكتمل التحميل', filename, r.thumbnail)
               setActiveDownloads(prev => { const n = { ...prev }; delete n[dlKey]; return n })
@@ -594,7 +595,8 @@ export default function DZTube() {
           const a = document.createElement('a')
           a.href = url; a.download = filename
           document.body.appendChild(a); a.click(); document.body.removeChild(a)
-          setTimeout(() => URL.revokeObjectURL(url), 1000)
+          // Mobile browsers may start the download asynchronously; keep the Blob URL alive long enough.
+          setTimeout(() => URL.revokeObjectURL(url), 60000)
 
           if (!opts?.silent) showToast('✅ تم التحميل بنجاح')
           notifyDone('DZ Tube — اكتمل التحميل', filename, r.thumbnail)

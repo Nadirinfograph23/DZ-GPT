@@ -266,7 +266,10 @@ export function MiniPlayerProvider({ children }: { children: ReactNode }) {
                 }
               } catch {}
             } else if (s === 2) {
-              setPlaying(false)
+              // The YouTube iframe may be suspended by the OS while the
+              // independent HTMLAudioElement is still playing. Keep the UI
+              // and Media Session state aligned with the audible engine.
+              setPlaying(!backgroundPlayer.isPaused())
               // Don't mutate wantPlayingRef here — pause may be browser-issued
               // (window blur, tab throttle); user-pause toggles wantPlaying.
               // We intentionally DO NOT pause the bg <audio> here because the

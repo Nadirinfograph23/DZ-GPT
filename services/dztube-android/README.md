@@ -5,8 +5,13 @@ This is the free, device-local download engine for Android. It runs yt-dlp + FFm
 ## Install
 
 1. Install **Termux from F-Droid or the official Termux GitHub releases**. Do not use the abandoned Play Store build.
-2. In Termux, install the service files from this repository or copy `server.py` and `install.sh` into one folder.
-3. Run:
+2. In Termux, clone the project branch containing this service:
+   ```sh
+   pkg install -y git
+   git clone --depth 1 --branch codex/dztube-termux-local-engine https://github.com/Nadirinfograph23/DZ-GPT.git ~/DZ-GPT
+   cd ~/DZ-GPT/services/dztube-android
+   ```
+3. Install the engine and grant storage access:
    ```sh
    bash install.sh
    termux-setup-storage

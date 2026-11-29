@@ -1648,7 +1648,10 @@ function cobaltProxyJson(payload, status = 200) {
 }
 
 async function handleCobaltApi(request, url) {
-  if (request.method === 'OPTIONS') return cobaltProxyJson({}, 204)
+  if (request.method === 'OPTIONS') return new Response(null, {
+    status: 204,
+    headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'Content-Type, Range' },
+  })
   if (request.method !== 'POST') return cobaltProxyJson({ error: 'Method not allowed' }, 405)
 
   const host = String(url.searchParams.get('instance') || '').toLowerCase()

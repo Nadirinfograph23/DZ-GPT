@@ -2408,3 +2408,17 @@
   color: #64748b;
   margin-top: auto;
 }
+
+
+/* Failed DZ Chat sends stay visible so users can retry without losing the draft. */
+.dzc-send-error {
+  margin: 0 4px 8px;
+  padding: 7px 10px;
+  border: 1px solid rgba(248, 113, 113, .28);
+  border-radius: 10px;
+  background: rgba(127, 29, 29, .16);
+  color: #fca5a5;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+}

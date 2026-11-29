@@ -1656,7 +1656,7 @@ async function handleCobaltApi(request, url) {
 
   const host = String(url.searchParams.get('instance') || '').toLowerCase()
   const apiPath = url.searchParams.get('path') || '/'
-  if (!WORKER_COBALT_HOSTS.has(host) || !['/', '/api/json'].includes(apiPath)) {
+  if (!WORKER_COBALT_HOSTS.has(host) || apiPath !== '/') {
     return cobaltProxyJson({ error: 'Cobalt instance or API path is not allowed' }, 400)
   }
 

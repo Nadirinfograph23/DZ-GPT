@@ -139,7 +139,6 @@ export default function DZTube() {
   const [embedId, setEmbedId] = useState<string | null>(null)
   const [embedTitle, setEmbedTitle] = useState<string>('')
   const [downloadMenuFor, setDownloadMenuFor] = useState<string | null>(null)
-  const [externalFrame, setExternalFrame] = useState<{ url: string; kind: 'video' | 'audio'; title: string } | null>(null)
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory())
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -163,8 +162,14 @@ export default function DZTube() {
       showToast('تعذر إنشاء رابط الخدمة الخارجية لهذا الفيديو', 'err')
       return
     }
-    setExternalFrame({ url: destination, kind, title: r.title })
+    // Open the provider in a separate tab so DZ Tube and its player remain available.
+    const link = document.createElement('a')
+    link.href = destination
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.click()
     setDownloadMenuFor(null)
+    showToast('تم فتح خدمة التحميل في تبويب جديد — DZ Tube ما زال مفتوحاً')
   }
 
   useEffect(() => { saveHistory(history) }, [history])
@@ -593,34 +598,6 @@ export default function DZTube() {
         )
       })()}
 
-
-      {externalFrame && createPortal(
-        <div className="dzt-provider-frame-root" role="dialog" aria-modal="true" aria-label={externalFrame.kind === 'video' ? 'تنزيل الفيديو عبر SSYouTube' : 'تنزيل الصوت عبر AudioFetcher'}>
-          <button className="dzt-provider-frame-backdrop" onClick={() => setExternalFrame(null)} aria-label="إغلاق نافذة الخدمة" />
-          <section className="dzt-provider-frame-panel">
-            <header className="dzt-provider-frame-header">
-              <div className="dzt-provider-frame-heading">
-                <strong>{externalFrame.kind === 'video' ? 'SSYouTube · تنزيل الفيديو' : 'AudioFetcher · استخراج الصوت'}</strong>
-                <span title={externalFrame.title}>{externalFrame.title}</span>
-              </div>
-              <div className="dzt-provider-frame-actions">
-                <a href={externalFrame.url} target="_blank" rel="noopener noreferrer">فتح خارجياً</a>
-                <button onClick={() => setExternalFrame(null)} aria-label="إغلاق"><X size={18} /></button>
-              </div>
-            </header>
-            <iframe
-              className="dzt-provider-frame"
-              src={externalFrame.url}
-              title={externalFrame.kind === 'video' ? 'SSYouTube' : 'AudioFetcher'}
-              referrerPolicy="strict-origin-when-cross-origin"
-              allow="clipboard-read; clipboard-write; fullscreen"
-              allowFullScreen
-            />
-            <p className="dzt-provider-frame-hint">إذا لم تظهر الصفحة أو منع الموقع عرضها داخل الإطار، استخدم «فتح خارجياً». قد يفرض الموقع الخارجي قيوداً على التضمين.</p>
-          </section>
-        </div>,
-        document.body
-      )}
 
       {toast && (
         <div className={`dzt-toast dzt-toast-${toast.kind}`} role="status">

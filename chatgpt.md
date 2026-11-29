@@ -1414,3 +1414,17 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Flow:** on audio action, DZTube best-effort copies the selected YouTube URL to clipboard and opens YTMP3; user may need to paste manually if clipboard access is unavailable.
 - **Preserved:** YouTube search, in-page playback, background playback, favorites, history, and queue logic; only external audio destination and related labels/help text changed.
 - **Release:** isolated change pending checks/merge/deploy. No DNS, Cloudflare Worker routing/bindings, or Vercel settings changed.
+
+
+## 2026-11-29 — DZ Tube background audio resilience
+
+- Base: devin/1774405518-init-dz-gpt at 3b819a5cf1c8d584ef26e74af0efba9173c5914f; isolated work branch fix/dztube-background-audio-resilience-20261129.
+- Inspection: DZTube already uses a persistent HTMLAudioElement, HLS.js on browsers without native HLS, and Media Session metadata/actions for lock-screen controls. A hidden YouTube iframe is also retained as a playback/foreground fallback. Background audio support existed, but its state could become inconsistent when the OS suspended the iframe while the independent audio element kept playing.
+- Fixes in this branch:
+  1. Add a source-generation guard around asynchronous HLS.js loading/attachment. If a user changes tracks or stops playback while the HLS module is still loading, a stale request can no longer attach the previous track over the current one or restart after Stop.
+  2. When the YouTube iframe reports PAUSED, derive the mini-player state from the independent audio element. This avoids falsely showing playback as stopped and avoids publishing a paused Media Session state while the audio element is still audible.
+  3. Remove the Screen Wake Lock request and its UI badges. A screen wake lock deliberately prevents automatic screen dimming/locking; it is not a background-audio solution and conflicts with the expected ability to let the phone screen turn off.
+  4. Add tests/background-audio-resilience.test.js to the production build checks.
+- Unchanged: DZTube search, external-only downloads (SSYouTube video / YTMP3 audio), favorites, history, queue, player layout, and existing audio-stream/audio-proxy routes.
+- Verification limits: Static regression assertions are added. The actual audio stream still depends on upstream YouTube extraction/stream endpoints and browser/OS background policies. Media Session controls are supported conditionally by the browser; this is not a guarantee against OS task killing, aggressive battery optimization, network loss, or upstream stream expiry. A real device test with screen locked is still required after deployment.
+- Release status: feature branch only until PR/CI review. Do not claim the live site is fixed until the branch is merged, GitHub Actions succeeds, Cloudflare shows the new deployment at 100% traffic, and the user confirms a real locked-screen playback test.

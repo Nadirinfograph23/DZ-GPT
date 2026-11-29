@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { useMiniPlayer } from '../context/MiniPlayerContext'
 import { warmTrackUrl } from '../utils/playerEnhancements'
-import { getCobaltQualityFallbacks, getCobaltResultUrl, shouldAttemptCobaltFallback } from '../lib/dz-tube-download-fallback.js'
+import { COBALT_INSTANCES, getCobaltQualityFallbacks, getCobaltResultUrl, shouldAttemptCobaltFallback } from '../lib/dz-tube-download-fallback.js'
 import '../styles/dz-tube.css'
 
 interface SearchResult {
@@ -117,14 +117,6 @@ function isYouTubeUrl(u: string): boolean {
 // ══════════════════════════════════════════════════════════════════════════════
 // 📥 COBALT FALLBACK — Modern free YouTube downloader (no server required)
 // ══════════════════════════════════════════════════════════════════════════════
-const COBALT_INSTANCES = [
-  'https://api.cobalt.best',
-  'https://co.eepy.gg',
-  'https://cobalt.lol',
-  'https://cobalt-api.kwiatekmiki.com',
-  'https://cobalt.drgns.space',
-]
-
 async function getCobaltDownloadCandidates(url: string, format: string, quality: string): Promise<{ url: string; ext: string }[]> {
   const isAudio = format === 'mp3' || format === 'audio'
   const qualities = getCobaltQualityFallbacks(quality)
@@ -516,8 +508,8 @@ export default function DZTube() {
       xhr.onload = async () => {
         try {
           if (xhr.status < 200 || xhr.status >= 300) {
-            // Retry transient server failures, but do not route client errors
-            // (including 403/404/429) around their intended response.
+            // Retry transient failures and a missing legacy route (404). Do not
+            // bypass authorization or rate-limit responses (403/429).
             if (shouldAttemptCobaltFallback(xhr.status) && await completeCobaltFallback()) {
               setDownloadingId(null)
                 resolve(true)

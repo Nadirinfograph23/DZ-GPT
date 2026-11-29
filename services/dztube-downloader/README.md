@@ -36,9 +36,12 @@ This service moves the actual YouTube extraction, download and FFmpeg work off C
 cp .env.example .env
 # edit .env and set a random DOWNLOAD_API_TOKEN
 docker compose -f compose.yml up -d --build
-curl -fsS http://localhost/health
+docker compose -f compose.yml ps
+docker compose -f compose.yml logs --tail=50 downloader bgutil caddy
+
+# After DNS and HTTPS are active, test a real file through the public hostname:
 curl -fS -H "Authorization: Bearer $DOWNLOAD_API_TOKEN" \
-  "http://localhost/download?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw&format=mp4&quality=144" \
+  "https://$DOWNLOAD_DOMAIN/download?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw&format=mp4&quality=144" \
   -o test.mp4
 test -s test.mp4
 ffprobe -v error -show_entries format=duration -of default=nw=1 test.mp4

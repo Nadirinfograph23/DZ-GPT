@@ -321,11 +321,19 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    Promise.all([fetchCatalog('algeria'), fetchCatalog('all')])
-      .then(([algeriaData, globalData]) => {
+    Promise.all([
+      fetchCatalog('algeria'),
+      fetchCatalog('france'),
+      fetchCatalog('english'),
+      fetchCatalog('usa'),
+      fetchCatalog('all'),
+    ])
+      .then(([algeriaData, franceData, englishData, usaData, globalData]) => {
         if (cancelled) return
         const algeriaRecords = algeriaData.map(station => ({ ...station, countrycode: station.countrycode || 'DZ' }))
-        const valid = normalizeRadioStations([...algeriaRecords, ...globalData])
+        const franceRecords = franceData.map(station => ({ ...station, countrycode: station.countrycode || 'FR' }))
+        const usaRecords = usaData.map(station => ({ ...station, countrycode: station.countrycode || 'US' }))
+        const valid = normalizeRadioStations([...algeriaRecords, ...franceRecords, ...englishData, ...usaRecords, ...globalData])
         if (!valid.length) return
         setApiStations(valid)
         setStations(mergeRadioStations(valid, BUILTIN_STATIONS))

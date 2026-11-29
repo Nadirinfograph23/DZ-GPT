@@ -1626,13 +1626,81 @@ async function fetchWorkerRadioStream(request, stationKey) {
 }
 
 
-const WORKER_COBALT_HOSTS = new Set([
-  'api.cobalt.best',
-  'co.eepy.gg',
-  'cobalt.lol',
-  'cobalt-api.kwiatekmiki.com',
-  'cobalt.drgns.space',
-])
+async function handleRemoteDownload(request, url, env) {
+  if (request.method !== 'GET') return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+    status: 405, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  })
+
+  const serviceOrigin = String(env.DZ_TUBE_DOWNLOAD_SERVICE_URL || '').trim()
+  const token = String(env.DZ_TUBE_DOWNLOAD_SERVICE_TOKEN || '')
+  if (!serviceOrigin || token.length < 32) return new Response(JSON.stringify({ error: 'External download engine is not configured' }), {
+    status: 503, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  })
+
+  let source
+  let service
+  try {
+    source = new URL(String(url.searchParams.get('url') || ''))
+    service = new URL(serviceOrigin)
+  } catch {
+    return new Response(JSON.stringify({ error: 'Invalid download URL or service configuration' }), {
+      status: 400, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+  const host = source.hostname.toLowerCase().replace(/^www\\./, '')
+  if (source.protocol !== 'https:' || !['youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(host)) {
+    return new Response(JSON.stringify({ error: 'Only valid YouTube URLs are supported' }), {
+      status: 400, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+  if (service.protocol !== 'https:' || service.username || service.password || service.pathname !== '/' || service.search || service.hash) {
+    return new Response(JSON.stringify({ error: 'Download service URL must be a clean HTTPS origin' }), {
+      status: 500, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+
+  const format = String(url.searchParams.get('format') || 'mp4').toLowerCase()
+  const quality = String(url.searchParams.get('quality') || 'best')
+  if (!['mp4', 'mp3', 'm4a', 'audio'].includes(format)) return new Response(JSON.stringify({ error: 'Unsupported format' }), {
+    status: 400, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  })
+
+  const target = new URL('/api/dz-tube/download', service.origin)
+  target.searchParams.set('url', source.href)
+  target.searchParams.set('format', format)
+  target.searchParams.set('quality', quality)
+
+  try {
+    // Allow a free Render instance to wake; the response is streamed, not buffered.
+    const upstream = await fetch(target.href, {
+      method: 'GET',
+      headers: { authorization: 'Bearer ' + token, accept: 'video/mp4,audio/mpeg,audio/mp4,application/json' },
+      redirect: 'manual',
+    })
+    const headers = new Headers()
+    for (const name of ['content-type', 'content-length', 'content-disposition', 'accept-ranges']) {
+      const value = upstream.headers.get(name)
+      if (value) headers.set(name, value)
+    }
+    headers.set('cache-control', 'no-store')
+    headers.set('x-content-type-options', 'nosniff')
+    return new Response(upstream.body, { status: upstream.status, headers })
+  } catch (error) {
+    return new Response(JSON.stringify({ error: 'External download engine unavailable', message: error?.message || 'upstream request failed' }), {
+      status: 502, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+}
+
+function getWorkerCobaltOrigin(env) {
+  try {
+    const value = new URL(String(env.DZ_TUBE_COBALT_URL || ''))
+    if (value.protocol !== 'https:' || value.username || value.password || value.pathname !== '/' || value.search || value.hash) return null
+    return value.origin
+  } catch {
+    return null
+  }
+}
 
 function cobaltProxyJson(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -1647,7 +1715,7 @@ function cobaltProxyJson(payload, status = 200) {
   })
 }
 
-async function handleCobaltApi(request, url) {
+async function handleCobaltApi(request, url, env) {
   if (request.method === 'OPTIONS') return new Response(null, {
     status: 204,
     headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'Content-Type, Range' },
@@ -1656,7 +1724,9 @@ async function handleCobaltApi(request, url) {
 
   const host = String(url.searchParams.get('instance') || '').toLowerCase()
   const apiPath = url.searchParams.get('path') || '/'
-  if (!WORKER_COBALT_HOSTS.has(host) || !['/', '/api/json'].includes(apiPath)) {
+  const cobaltOrigin = getWorkerCobaltOrigin(env)
+  const cobaltApiKey = String(env.DZ_TUBE_COBALT_API_KEY || '')
+  if (!cobaltOrigin || !cobaltApiKey || new URL(cobaltOrigin).hostname !== host || apiPath !== '/') {
     return cobaltProxyJson({ error: 'Cobalt instance or API path is not allowed' }, 400)
   }
 
@@ -1668,11 +1738,15 @@ async function handleCobaltApi(request, url) {
   }
 
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 12000)
+  const timeout = setTimeout(() => controller.abort(), 75000)
   try {
-    const upstream = await fetch(`https://${host}${apiPath}`, {
+    const upstream = await fetch(cobaltOrigin + apiPath, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        authorization: 'Api-Key ' + cobaltApiKey,
+      },
       body: JSON.stringify(payload),
       redirect: 'manual',
       signal: controller.signal,
@@ -1693,7 +1767,7 @@ async function handleCobaltApi(request, url) {
   }
 }
 
-async function handleCobaltMediaProxy(request, url) {
+async function handleCobaltMediaProxy(request, url, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return cobaltProxyJson({ error: 'Method not allowed' }, 405)
   }
@@ -1705,12 +1779,14 @@ async function handleCobaltMediaProxy(request, url) {
   } catch {
     return cobaltProxyJson({ error: 'Invalid media URL' }, 400)
   }
+  const cobaltOrigin = getWorkerCobaltOrigin(env)
   if (
+    !cobaltOrigin ||
+    target.origin !== cobaltOrigin ||
     target.protocol !== 'https:' ||
     target.username ||
     target.password ||
-    target.port ||
-    !WORKER_COBALT_HOSTS.has(target.hostname.toLowerCase())
+    target.port
   ) {
     return cobaltProxyJson({ error: 'Media host is not allowed' }, 403)
   }
@@ -1758,8 +1834,9 @@ async function handleCobaltMediaProxy(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
-    if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)
-    if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url)
+    if (url.pathname === '/api/dz-tube/remote-download') return handleRemoteDownload(request, url, env)
+    if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url, env)
+    if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url, env)
     const isApiOrWebSocketPath =
       url.pathname === '/api' ||
       url.pathname.startsWith('/api/') ||

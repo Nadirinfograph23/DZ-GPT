@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: dzagent-download-engine
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: .
+    dockerfilePath: ./services/download/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DOWNLOAD_API_TOKEN
+        generateValue: true
+  - type: web
+    name: dzagent-cobalt-fallback
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: .
+    dockerfilePath: ./services/download/cobalt.Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: API_URL
+        value: https://dzagent-cobalt-fallback.onrender.com/
+      - key: API_LISTEN_ADDRESS
+        value: 0.0.0.0
+      - key: API_AUTH_REQUIRED
+        value: "1"
+      - key: COBALT_API_KEY
+        sync: false

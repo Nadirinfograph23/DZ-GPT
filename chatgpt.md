@@ -1486,3 +1486,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Files:** `src/lib/dz-tube-live.ts`, `src/pages/DZTube.tsx`, `tests/dz-tube-live.test.js`.
 - **Verification limit:** the supplied links resolve to videos published by the verified Al Jazeera Arabic and beIN SPORTS YouTube accounts. This confirms source ownership, not continuous live status, iframe embed permission, or availability in Algeria. A YouTube live video may become unavailable or end; its watch-page fallback remains available.
 - **Release:** isolated branch `fix/dztube-user-live-video-ids-20261129`; PR/CI/deployment status must be checked before treating this as live. Do not merge or deploy without explicit approval.
+
+
+## 2026-11-29 — DZ Tube: repair Al Jazeera Mubasher live entry
+
+- **Base:** `devin/1774405518-init-dz-gpt` at `8475f3fc35552c640ee769d0049d90661603550c`.
+- **Issue:** user confirmed Al Jazeera Arabic works but Al Jazeera Mubasher does not.
+- **Diagnosis:** the Mubasher entry used an older YouTube channel-ID live embed. The current official Al Jazeera live page explicitly lists a separate `الجزيرة مباشر` stream.
+- **Change:** removed the stale YouTube `channelId` from the Mubasher entry and changed its fallback to the official dedicated page `https://www.aljazeera.net/video/live/الجزيرة-مباشر`; the UI presents a direct official-site handoff for this channel. The working Al Jazeera Arabic entry and all other channel entries remain unchanged.
+- **Official evidence:** the Al Jazeera live page lists `الجزيرة مباشر` as a distinct live stream: `https://www.aljazeera.net/video/live/الجزيرة-مباشر`.
+- **Files:** `src/lib/dz-tube-live.ts`, `tests/dz-tube-live.test.js`, this handoff.
+- **Release:** isolated branch `fix/dztube-aljazeera-mubasher-official-live-20261129`. Do not merge or deploy until checks pass and the user explicitly approves.

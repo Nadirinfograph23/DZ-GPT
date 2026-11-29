@@ -7,7 +7,7 @@ const navCss = readFileSync(new URL('../src/styles/quick-nav.css', import.meta.u
 const catalog = readFileSync(new URL('../src/lib/dz-tube-live.ts', import.meta.url), 'utf8')
 
 assert.match(page, /className="dzt-live-btn"/)
-assert.match(page, /<span>مباشر<\\/span>/)
+assert.ok(page.includes('<span>مباشر</span>'))
 assert.doesNotMatch(page, /سجل التحميلات|dzt-history-btn|historyOpen/)
 assert.match(page, /dzt-live-official-link/)
 assert.match(page, /referrerPolicy="strict-origin-when-cross-origin"/)

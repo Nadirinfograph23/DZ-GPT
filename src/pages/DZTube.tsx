@@ -119,7 +119,7 @@ function getExternalDownloaderUrl(videoUrl: string, videoId: string, provider: '
     if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'].includes(host)) return null
     const destination = provider === 'video'
       ? new URL('https://www.ssyoutube.com/watch')
-      : new URL('https://snapvid.live/youtube-to-mp3')
+      : new URL('https://ytmp3.nz/')
     if (provider === 'video') destination.searchParams.set('v', videoId)
     return destination.toString()
   } catch {
@@ -157,14 +157,14 @@ export default function DZTube() {
   const inputRef = useRef<HTMLInputElement>(null)
   const resultsTopRef = useRef<HTMLDivElement>(null)
 
-  // DZTUBE uses external providers only: SS for video and SnapVid for audio.
+  // DZTUBE uses external providers only: SS for video and YTMP3 for audio.
   const openExternalDownload = (r: Pick<SearchResult, 'id' | 'url' | 'title'>, kind: 'video' | 'audio') => {
     const destination = getExternalDownloaderUrl(r.url, r.id, kind)
     if (!destination) {
       showToast('تعذر إنشاء رابط الخدمة الخارجية لهذا الفيديو', 'err')
       return
     }
-    // SnapVid asks users to paste the source URL; copy it before opening its MP3 tool.
+    // YTMP3 accepts a pasted YouTube URL; copy the source URL before opening its MP3 tool.
     if (kind === 'audio') void navigator.clipboard?.writeText(r.url).catch(() => {})
     // Open the provider in a separate tab so DZ Tube and its player remain available.
     const link = document.createElement('a')
@@ -174,7 +174,7 @@ export default function DZTube() {
     link.click()
     setDownloadMenuFor(null)
     showToast(kind === 'audio'
-      ? 'تم فتح SnapVid — الصق رابط الفيديو في الخانة لتحويله إلى MP3'
+      ? 'تم فتح YTMP3 — الصق رابط الفيديو في الخانة لتحويله إلى MP3'
       : 'تم فتح SSYouTube في تبويب جديد — DZ Tube ما زال مفتوحاً')
   }
 
@@ -390,7 +390,7 @@ export default function DZTube() {
                         <button
                           className="dzt-fav-act dzt-fav-act-mp3"
                           onClick={() => openExternalDownload(f, 'audio')}
-                          title="فتح الصوت عبر SnapVid"
+                          title="فتح الصوت عبر YTMP3"
                         >
                           <Music size={12} />
                         </button>
@@ -574,7 +574,7 @@ export default function DZTube() {
               <div className="dzt-dl-modal-body">
                 <div className="dzt-dl-section">
                   <div className="dzt-dl-section-title"><Download size={12} /> اختر نوع الملف</div>
-                  <p className="dzt-dl-empty">اختر فيديو لفتحه عبر SSYouTube، أو صوت لاستخراجه عبر SnapVid. ستتم عملية التحويل والتنزيل داخل الموقع الخارجي.</p>
+                  <p className="dzt-dl-empty">اختر فيديو لفتحه عبر SSYouTube، أو صوت لاستخراجه عبر YTMP3. ستتم عملية التحويل والتنزيل داخل الموقع الخارجي.</p>
                   <div className="dzt-dl-grid">
                     <button
                       type="button"
@@ -589,13 +589,13 @@ export default function DZTube() {
                       type="button"
                       className="dzt-dl-tile dzt-dl-tile-audio"
                       onClick={() => openExternalDownload(r, 'audio')}
-                      aria-label="فتح استخراج الصوت عبر SnapVid"
+                      aria-label="فتح استخراج الصوت عبر YTMP3"
                     >
                       <span className="dzt-dl-tile-q"><Music size={19} /></span>
-                      <span className="dzt-dl-tile-tag">صوت · SnapVid</span>
+                      <span className="dzt-dl-tile-tag">صوت · YTMP3</span>
                     </button>
                   </div>
-                  <p className="dzt-dl-empty">SnapVid يفتح أداة تحويل MP3 خارجية. انسخ DZ Tube رابط الفيديو تلقائياً لتلصقه في خانة التحويل؛ قد تتغير شروط الخدمة أو حدودها. استخدمه للمحتوى الذي تملك حق تنزيله فقط.</p>
+                  <p className="dzt-dl-empty">YTMP3 يفتح أداة تحويل MP3 خارجية. انسخ DZ Tube رابط الفيديو تلقائياً لتلصقه في خانة التحويل؛ شروط الخدمة وحدودها قد تتغير. استخدمه للمحتوى الذي تملك حق تنزيله فقط.</p>
                 </div>
               </div>
             </div>

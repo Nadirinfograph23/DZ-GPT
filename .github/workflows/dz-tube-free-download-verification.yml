@@ -1,0 +1,41 @@
+name: DZ Tube Free Download Verification
+
+on:
+  push:
+    branches:
+      - codex/dztube-free-download-reliability
+  pull_request:
+    branches:
+      - devin/1774405518-init-dz-gpt
+    paths:
+      - 'src/pages/DZTube.tsx'
+      - 'src/lib/dz-tube-download-fallback.*'
+      - 'tests/dz-tube-download-fallback.test.js'
+      - 'scripts/check-dz-tube-providers.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dz-tube-free-download-verification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Use public npm registry in lockfile
+        run: sed -i 's#http://package-firewall\.replit\.local/npm/#https://registry.npmjs.org/#g' package-lock.json
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefer-online
+      - name: Apply required build patches
+        run: npm run postinstall
+      - name: Test DZ Tube fallback logic
+        run: npm run test:dz-tube-download-fallback
+      - name: Build application
+        run: npm run build

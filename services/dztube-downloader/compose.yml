@@ -1,0 +1,48 @@
+services:
+  bgutil:
+    image: brainicism/bgutil-ytdlp-pot-provider:2.0.2
+    restart: unless-stopped
+    expose:
+      - "4416"
+
+  downloader:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      DOWNLOAD_API_TOKEN: ${DOWNLOAD_API_TOKEN:?Set DOWNLOAD_API_TOKEN in .env}
+      MAX_CONCURRENT_DOWNLOADS: ${MAX_CONCURRENT_DOWNLOADS:-2}
+      JOB_TIMEOUT_MS: ${JOB_TIMEOUT_MS:-1200000}
+      BGUTIL_URL: http://bgutil:4416
+    expose:
+      - "8080"
+    depends_on:
+      - bgutil
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOWNLOAD_DOMAIN: ${DOWNLOAD_DOMAIN:?Set DOWNLOAD_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - downloader
+
+volumes:
+  caddy_data:
+  caddy_config:

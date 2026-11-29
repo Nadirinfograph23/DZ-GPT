@@ -19,7 +19,7 @@ assert.ok(page.includes('selectedLiveChannel.note || selectedLiveChannel.descrip
 assert.match(css, /\.dzt-app \{ width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; \}/)
 assert.match(css, /\.dzt-live-modal-root/)
 assert.match(navCss, /right: max\(18px, calc\(14px \+ env\(safe-area-inset-right, 0px\)\)\)/)
-for (const id of ['aljazeera-ar', 'quran-makkah', 'sunnah-madinah', 'france24-ar', 'bein-sports', 'bein-news', 'france24-fr', 'france24-en', 'aljazeera-en', 'skynews-ar', 'bbc-ar', 'dw-ar', 'euronews-fr', 'arte-fr', 'bbc-en', 'dw-en', 'euronews-en']) assert.ok(catalog.includes(id), `missing channel: ${id}`)
+for (const id of ['aljazeera-ar', 'quran-makkah', 'sunnah-madinah', 'france24-ar', 'bein-sports', 'bein-news', 'france24-fr', 'france24-en', 'aljazeera-en', 'skynews-ar', 'bbc-ar', 'dw-ar', 'euronews-fr', 'arte-fr', 'bbc-en', 'dw-en', 'euronews-en', 'alarabiya-ar']) assert.ok(catalog.includes(id), `missing channel: ${id}`)
 assert.match(catalog, /https:\/\/m\.youtube\.com\/watch\?v=ekMxMIexsJ8/)
 assert.match(catalog, /https:\/\/m\.youtube\.com\/watch\?v=2lJZPT6OljI/)
 console.log('DZ Tube responsive layout and Live TV regression tests passed')
@@ -28,8 +28,13 @@ assert.match(catalog, /videoId: 'bNyUyrR0PHo'/)
 assert.doesNotMatch(catalog, /aljazeera-mubasher|الجزيرة مباشر/)
 assert.match(catalog, /videoId: 'ekMxMIexsJ8'/)
 assert.match(catalog, /videoId: '2lJZPT6OljI'/)
+assert.match(catalog, /videoId: 'cNu2GaK8eNU'/)
+assert.match(catalog, /videoId: 'ppgTP8xQQsM'/)
+assert.match(catalog, /videoId: 'n7eQejkXbnM'/)
 for (const url of [
-  'https://www.skynewsarabia.com/livestream-البث-المباشر',
+  'https://m.youtube.com/watch?v=cNu2GaK8eNU',
+  'https://m.youtube.com/watch?v=ppgTP8xQQsM',
+  'https://m.youtube.com/watch?v=n7eQejkXbnM',
   'https://www.youtube.com/@bbcnewsarabic/live',
   'https://www.youtube.com/@dwarabic/live',
   'https://fr.euronews.com/live',

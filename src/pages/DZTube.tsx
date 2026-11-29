@@ -313,9 +313,9 @@ export default function DZTube() {
               </div>
               <div className="dzt-live-viewer">
                 <div className="dzt-live-viewer-title"><span className="dzt-live-channel-dot" />{selectedLiveChannel.name}</div>
-                {selectedLiveChannel.channelId ? (
+                {selectedLiveChannel.videoId || selectedLiveChannel.channelId ? (
                   <>
-                    <div className="dzt-live-video"><iframe src={`https://www.youtube.com/embed/live_stream?channel=${selectedLiveChannel.channelId}&autoplay=1&rel=0`} title={`بث مباشر ${selectedLiveChannel.name}`} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+                    <div className="dzt-live-video"><iframe src={selectedLiveChannel.videoId ? `https://www.youtube.com/embed/${selectedLiveChannel.videoId}?autoplay=1&rel=0` : `https://www.youtube.com/embed/live_stream?channel=${selectedLiveChannel.channelId}&autoplay=1&rel=0`} title={`بث مباشر ${selectedLiveChannel.name}`} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
                     {selectedLiveChannel.externalUrl && <a className="dzt-live-official-link" href={selectedLiveChannel.externalUrl} target="_blank" rel="noopener noreferrer">إذا لم يعمل المشغل، افتح البث من المصدر الرسمي <ExternalLink size={14} /></a>}
                   </>
                 ) : (

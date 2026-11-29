@@ -1419,7 +1419,10 @@ body.dz-mini-active .dzt-batch-bar { bottom: 110px; }
   border-radius: 10px;
   background: rgba(255, 75, 75, .08);
   color: #ffaaaa;
-  font: 700 12px/1.5 inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
   text-align: center;
   text-decoration: none;
 }

@@ -1724,7 +1724,9 @@ async function handleCobaltApi(request, url, env) {
 
   const host = String(url.searchParams.get('instance') || '').toLowerCase()
   const apiPath = url.searchParams.get('path') || '/'
-  const cobaltOrigin = getWorkerCobaltOrigin(env)\n  const cobaltApiKey = String(env.DZ_TUBE_COBALT_API_KEY || '')\n  if (!cobaltOrigin || !cobaltApiKey || new URL(cobaltOrigin).hostname !== host || apiPath !== '/') {
+  const cobaltOrigin = getWorkerCobaltOrigin(env)
+  const cobaltApiKey = String(env.DZ_TUBE_COBALT_API_KEY || '')
+  if (!cobaltOrigin || !cobaltApiKey || new URL(cobaltOrigin).hostname !== host || apiPath !== '/') {
     return cobaltProxyJson({ error: 'Cobalt instance or API path is not allowed' }, 400)
   }
 
@@ -1738,9 +1740,13 @@ async function handleCobaltApi(request, url, env) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 12000)
   try {
-    const upstream = await fetch(`https://${host}${apiPath}`, {
+    const upstream = await fetch(cobaltOrigin + apiPath, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        authorization: 'Api-Key ' + cobaltApiKey,
+      },
       body: JSON.stringify(payload),
       redirect: 'manual',
       signal: controller.signal,
@@ -1773,12 +1779,14 @@ async function handleCobaltMediaProxy(request, url, env) {
   } catch {
     return cobaltProxyJson({ error: 'Invalid media URL' }, 400)
   }
+  const cobaltOrigin = getWorkerCobaltOrigin(env)
   if (
+    !cobaltOrigin ||
+    target.origin !== cobaltOrigin ||
     target.protocol !== 'https:' ||
     target.username ||
     target.password ||
-    target.port ||
-    !WORKER_COBALT_HOSTS.has(target.hostname.toLowerCase())
+    target.port
   ) {
     return cobaltProxyJson({ error: 'Media host is not allowed' }, 403)
   }

@@ -12,7 +12,7 @@ export function shouldAttemptCobaltFallback(status) {
 }
 
 export function getCobaltResultUrl(payload) {
-  if (!payload || payload.status === 'error' || !['tunnel', 'redirect'].includes(payload.status)) return null
+  if (!payload || payload.status === 'error' || !['tunnel', 'redirect', 'stream', 'success'].includes(payload.status)) return null
   if (typeof payload.url !== 'string' || !payload.url.trim()) return null
   try {
     const url = new URL(payload.url)

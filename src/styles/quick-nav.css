@@ -268,3 +268,51 @@ body.dz-lightbox-active .qnav-backdrop {
     transform: translateY(-50%) translateX(0) scale(1);
   }
 }
+
+
+/* ===== iOS-inspired 3D glass launcher button ===== */
+.qnav-fab {
+  width: 56px;
+  height: 56px;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  border: 1px solid rgba(255,255,255,.34);
+  border-radius: 19px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 28% 12%, rgba(255,255,255,.42), transparent 38%),
+    linear-gradient(145deg, #48a9ff 0%, #3478f6 48%, #6558df 100%);
+  box-shadow:
+    0 12px 28px rgba(0,0,0,.48),
+    0 5px 12px rgba(37,99,235,.28),
+    inset 0 1.5px 1px rgba(255,255,255,.48),
+    inset 0 -3px 7px rgba(16,35,105,.28);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  overflow: hidden;
+}
+.qnav-fab::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 17px;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgba(255,255,255,.2), transparent 48%, rgba(0,0,0,.12));
+}
+.qnav-fab svg { position: relative; z-index: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.28)); }
+.qnav-fab:hover {
+  color: #fff;
+  border-color: rgba(255,255,255,.52);
+  background:
+    radial-gradient(circle at 28% 12%, rgba(255,255,255,.48), transparent 38%),
+    linear-gradient(145deg, #61b7ff 0%, #4388ff 48%, #796df0 100%);
+  box-shadow: 0 15px 32px rgba(0,0,0,.52), 0 6px 16px rgba(37,99,235,.34), inset 0 1.5px 1px rgba(255,255,255,.55);
+}
+.qnav-fab--open {
+  color: #fff;
+  border-color: rgba(255,255,255,.55);
+  background: linear-gradient(145deg, #5865e8, #3478f6);
+}
+@media (max-width: 480px) {
+  .qnav-fab { width: 54px; height: 54px; border-radius: 18px; }
+  .qnav-fab::before { border-radius: 16px; }
+}

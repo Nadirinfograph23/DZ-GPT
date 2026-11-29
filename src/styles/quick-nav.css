@@ -31,7 +31,10 @@
   -webkit-backdrop-filter: blur(22px) saturate(170%);
   backdrop-filter: blur(22px) saturate(170%);
   color: #64d2ff;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   display: grid;
   place-items: center;
   z-index: 9999;
@@ -71,6 +74,7 @@
               inset 0 1px 0 rgba(255, 255, 255, 0.32),
               inset 0 -3px 6px rgba(0, 0, 0, 0.34);
 }
+.qnav-fab:active { cursor: grabbing; }
 .qnav-fab--open {
   color: #ffffff;
   border-color: rgba(10, 132, 255, 0.62);

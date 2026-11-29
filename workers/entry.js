@@ -1976,7 +1976,7 @@ export default {
           botType: agentCall ? 'agent' : 'gpt',
           isMarkdown: true,
           triggeredBy: payload.sessionId || '',
-          room: 'عام',
+          room: payload.room || 'عام',
         }
         try {
           await stub.fetch(new Request('https://dz-chat-room.internal/_internal/bot-message', {

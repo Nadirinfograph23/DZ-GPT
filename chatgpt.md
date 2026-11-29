@@ -1523,3 +1523,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Replaced Sky News Arabia's external broadcaster page with the user-provided YouTube video `ppgTP8xQQsM`.
 - Added the Arabic-language Al Arabiya channel using the user-provided YouTube video `n7eQejkXbnM`.
 - Each entry uses `videoId` for the embedded player and the matching mobile YouTube watch URL as its external fallback.
+
+
+## 2026-11-30 — إصلاح DZ Chat على Cloudflare Workers
+
+- **العطل:** صفحة DZ Chat كانت تعتمد على WebSocketServer من حزمة ws، لكن Worker يستعمل workers/stubs/ws.js الذي لا يشغّل خادم WebSocket. كما أن الجلسات كانت محفوظة في Map داخل ذاكرة Worker والرسائل عبر fs/promises، وهي ليست حالة مشتركة موثوقة بين Worker isolates.
+- **الحل:** إضافة DZChatRoom Durable Object بقاعدة SQLite، مع تخزين دائم للجلسات والرسائل والتفاعلات والحظر والتثبيت، ودعم WebSocket Hibernation. جميع مسارات /api/chat-room/* و/ws/chat تُوجّه إلى غرفة واحدة ثابتة عبر binding DZ_CHAT_ROOM.
+- **الإرسال:** إرسال الرسائل عبر HTTP المؤكد من الخادم حتى عند وجود WebSocket؛ الخادم يحفظ الرسالة أولاً ثم يبثها. لا يمسح حقل الكتابة إلا بعد نجاح الاستجابة، ويعرض سبب الفشل ويحتفظ بمسودة الرسالة عند تعذر الإرسال.
+- **الذكاء الاصطناعي:** رسائل @dzagent و@dzgpt تمر عبر مسار Worker المباشر وتُحفظ إجابة الوكيل في غرفة الدردشة.
+- **الملفات:** workers/dz-chat-room.js, workers/entry.js, wrangler.toml, src/pages/DZChat.tsx, src/styles/dzchat.css, tests/dz-chat-room.test.js, package.json.
+- **الاختبار:** أضيف اختبار عقدي لمسارات Durable Object، ربط Wrangler، واستبقاء مسودة الرسالة. يلزم نجاح npm run build وWorkflow النشر، ثم التحقق من إرسال/استقبال رسالة فعلية قبل اعتبار الإصلاح مكتملاً.
+- **الفرع:** fix/dz-chat-cloudflare-persistent-room-20261130 مبني على devin/1774405518-init-dz-gpt عند ba80c6b40392fe07b4de8fb2b63253322e8186fb.
+- **النشر:** لا تدمج ولا تنشر دون موافقة صريحة. أول خطوة تالية: تشغيل الاختبارات والبناء على هذا الفرع وإصلاح أي خطأ قبل فتح PR.

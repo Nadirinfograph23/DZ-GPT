@@ -117,8 +117,10 @@ function getExternalDownloaderUrl(videoUrl: string, videoId: string, provider: '
     const parsed = new URL(videoUrl)
     const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
     if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'].includes(host)) return null
-    const destination = new URL(provider === 'video' ? 'https://www.ssyoutube.com/watch' : 'https://audiofetcher.com/watch')
-    destination.searchParams.set('v', videoId)
+    const destination = provider === 'video'
+      ? new URL('https://www.ssyoutube.com/watch')
+      : new URL('https://snapvid.live/youtube-to-mp3')
+    if (provider === 'video') destination.searchParams.set('v', videoId)
     return destination.toString()
   } catch {
     return null
@@ -155,13 +157,15 @@ export default function DZTube() {
   const inputRef = useRef<HTMLInputElement>(null)
   const resultsTopRef = useRef<HTMLDivElement>(null)
 
-  // DZTUBE uses external providers only: SS for video and AudioFetcher for audio.
+  // DZTUBE uses external providers only: SS for video and SnapVid for audio.
   const openExternalDownload = (r: Pick<SearchResult, 'id' | 'url' | 'title'>, kind: 'video' | 'audio') => {
     const destination = getExternalDownloaderUrl(r.url, r.id, kind)
     if (!destination) {
       showToast('تعذر إنشاء رابط الخدمة الخارجية لهذا الفيديو', 'err')
       return
     }
+    // SnapVid asks users to paste the source URL; copy it before opening its MP3 tool.
+    if (kind === 'audio') void navigator.clipboard?.writeText(r.url).catch(() => {})
     // Open the provider in a separate tab so DZ Tube and its player remain available.
     const link = document.createElement('a')
     link.href = destination
@@ -169,7 +173,9 @@ export default function DZTube() {
     link.rel = 'noopener noreferrer'
     link.click()
     setDownloadMenuFor(null)
-    showToast('تم فتح خدمة التحميل في تبويب جديد — DZ Tube ما زال مفتوحاً')
+    showToast(kind === 'audio'
+      ? 'تم فتح SnapVid — الصق رابط الفيديو في الخانة لتحويله إلى MP3'
+      : 'تم فتح SSYouTube في تبويب جديد — DZ Tube ما زال مفتوحاً')
   }
 
   useEffect(() => { saveHistory(history) }, [history])
@@ -384,7 +390,7 @@ export default function DZTube() {
                         <button
                           className="dzt-fav-act dzt-fav-act-mp3"
                           onClick={() => openExternalDownload(f, 'audio')}
-                          title="فتح الصوت عبر AudioFetcher"
+                          title="فتح الصوت عبر SnapVid"
                         >
                           <Music size={12} />
                         </button>
@@ -568,7 +574,7 @@ export default function DZTube() {
               <div className="dzt-dl-modal-body">
                 <div className="dzt-dl-section">
                   <div className="dzt-dl-section-title"><Download size={12} /> اختر نوع الملف</div>
-                  <p className="dzt-dl-empty">اختر فيديو لفتحه عبر SSYouTube، أو صوت لاستخراجه عبر AudioFetcher. ستتم عملية التحويل والتنزيل داخل الموقع الخارجي.</p>
+                  <p className="dzt-dl-empty">اختر فيديو لفتحه عبر SSYouTube، أو صوت لاستخراجه عبر SnapVid. ستتم عملية التحويل والتنزيل داخل الموقع الخارجي.</p>
                   <div className="dzt-dl-grid">
                     <button
                       type="button"
@@ -583,13 +589,13 @@ export default function DZTube() {
                       type="button"
                       className="dzt-dl-tile dzt-dl-tile-audio"
                       onClick={() => openExternalDownload(r, 'audio')}
-                      aria-label="فتح استخراج الصوت عبر AudioFetcher"
+                      aria-label="فتح استخراج الصوت عبر SnapVid"
                     >
                       <span className="dzt-dl-tile-q"><Music size={19} /></span>
-                      <span className="dzt-dl-tile-tag">صوت · AudioFetcher</span>
+                      <span className="dzt-dl-tile-tag">صوت · SnapVid</span>
                     </button>
                   </div>
-                  <p className="dzt-dl-empty">AudioFetcher يوفر MP3 وM4A وصيغاً صوتية أخرى. التحويل المجاني محدود عادةً بـ60 دقيقة للفيديو، وقد تنفد السعة اليومية. استخدمه للمحتوى الذي تملك حق تنزيله فقط.</p>
+                  <p className="dzt-dl-empty">SnapVid يفتح أداة تحويل MP3 خارجية. انسخ DZ Tube رابط الفيديو تلقائياً لتلصقه في خانة التحويل؛ قد تتغير شروط الخدمة أو حدودها. استخدمه للمحتوى الذي تملك حق تنزيله فقط.</p>
                 </div>
               </div>
             </div>

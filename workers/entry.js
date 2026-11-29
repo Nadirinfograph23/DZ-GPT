@@ -1767,6 +1767,58 @@ async function handleCobaltMediaProxy(request, url) {
       return cobaltProxyJson({ error: 'Cobalt media download failed', upstreamStatus: status }, 502)
     }
 
+    // A non-null ReadableStream does not guarantee that the provider sent any
+    // bytes. Read the first non-empty chunk before returning 200 so an empty
+    // upstream response is rejected and the client can try another provider.
+    let mediaBody = null
+    let firstChunkBytes = 0
+    if (request.method !== 'HEAD') {
+      const reader = upstream.body.getReader()
+      let firstChunk = null
+      try {
+        while (true) {
+          const part = await reader.read()
+          if (part.done) break
+          if (part.value?.byteLength) {
+            firstChunk = part.value
+            firstChunkBytes = part.value.byteLength
+            break
+          }
+        }
+      } catch (error) {
+        try { await reader.cancel(error) } catch {}
+        return cobaltProxyJson({ error: 'Cobalt media stream failed before sending data' }, 502)
+      }
+      if (!firstChunk) {
+        try { await reader.cancel() } catch {}
+        return cobaltProxyJson({ error: 'Cobalt provider returned an empty media stream' }, 502)
+      }
+
+      mediaBody = new ReadableStream({
+        start(controller) {
+          controller.enqueue(firstChunk)
+          const pump = async () => {
+            try {
+              while (true) {
+                const part = await reader.read()
+                if (part.done) {
+                  controller.close()
+                  break
+                }
+                if (part.value?.byteLength) controller.enqueue(part.value)
+              }
+            } catch (error) {
+              try { controller.error(error) } catch {}
+            }
+          }
+          void pump()
+        },
+        cancel(reason) {
+          return reader.cancel(reason)
+        },
+      })
+    }
+
     const responseHeaders = new Headers()
     for (const name of ['content-type', 'content-disposition', 'content-range', 'accept-ranges', 'etag', 'last-modified']) {
       const value = upstream.headers.get(name)
@@ -1778,7 +1830,8 @@ async function handleCobaltMediaProxy(request, url) {
     responseHeaders.set('cache-control', 'no-store')
     responseHeaders.set('access-control-allow-origin', '*')
     responseHeaders.set('x-content-type-options', 'nosniff')
-    return new Response(request.method === 'HEAD' ? null : upstream.body, {
+    if (request.method !== 'HEAD') responseHeaders.set('x-dz-media-first-chunk-bytes', String(firstChunkBytes))
+    return new Response(mediaBody, {
       status: upstream.status,
       headers: responseHeaders,
     })

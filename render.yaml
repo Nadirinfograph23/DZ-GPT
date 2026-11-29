@@ -3,6 +3,7 @@ services:
     name: dzagent-download-engine
     runtime: docker
     plan: free
+    region: frankfurt
     dockerContext: .
     dockerfilePath: ./services/download/Dockerfile
     healthCheckPath: /health

@@ -1508,3 +1508,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Files:** `src/lib/dz-tube-live.ts`, `src/pages/DZTube.tsx`, `tests/dz-tube-live.test.js`, this handoff.
 - **Source checks:** official Sky News Arabia live page, BBC News Arabic verified YouTube channel (currently showing a live stream), DW Arabic verified YouTube channel (currently showing a live stream), BBC News verified YouTube channel (currently showing a live stream), DW News verified channel, Euronews English/French live pages, and ARTE direct page. Sources and playback availability may change; regional rights and YouTube embed permissions can affect playback in Algeria.
 - **Release:** changes are on the existing PR #88 branch `fix/dztube-aljazeera-mubasher-official-live-20261129`, targeting `devin/1774405518-init-dz-gpt`. Not merged or deployed. Wait for CI and explicit user approval before release.
+
+
+## 2026-11-29 — Quick navigation FAB: draggable position
+
+- **User request:** make the floating quick-navigation menu button movable.
+- **Implementation:** added pointer-based dragging (mouse and touch), viewport-bound clamping so the button stays on-screen, a small movement threshold to preserve normal taps, and localStorage persistence under `dz-qnav-fab-position`.
+- **Files:** `src/components/QuickNav.tsx`, `src/styles/quick-nav.css`.
+- **Release:** included in the existing PR #88 branch `fix/dztube-aljazeera-mubasher-official-live-20261129`; no merge or production deployment without explicit approval.

@@ -58,6 +58,7 @@ function runYtDlp(url, format, quality, jobDir, res) {
       '--no-part', '--restrict-filenames',
       '--paths', jobDir, '--output', outputTemplate,
       '--print', 'after_move:filepath',
+      '--extractor-args', 'youtube:player_client=mweb',
       '--extractor-args', `youtubepot-bgutilhttp:base_url=${BGUTIL_URL}`,
     ]
 

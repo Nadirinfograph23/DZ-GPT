@@ -1476,3 +1476,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Caveats:** YouTube live stream availability, embed permissions, and geoblocking may change. beIN CONNECT may require sign-in or region entitlement. Never claim every stream is playable in Algeria until tested on the user's device.
 - **Scope:** DZTube component, live channel catalog, regression test, and this handoff only. No DNS, Worker binding, other product page, or unrelated dashboard changes.
 - **Prior deployment note:** workflow #46316477713 deployed Worker version `34e94bed-8782-46a3-8a02-0fb9141c150f` and `/api/version` returned commit `a07012f645ef9c4a16a2ff6e07eeb9f3cf928618`; its final static `/version.json` check failed because the endpoint still returned old commit `d510e02d`. Treat Worker deploy and static fallback verification as separate checks and fix the stale static version verification before declaring future workflows fully green.
+
+
+## 2026-11-29 — DZ Tube: user-supplied official YouTube live video IDs
+
+- **Base:** `devin/1774405518-init-dz-gpt` at `975b291f41a9f9c562345397bec657c7e803222a`.
+- **Request:** use the user-provided live YouTube watch URLs for Al Jazeera, beIN SPORTS, and beIN SPORTS NEWS.
+- **Changes:** live channel model supports a direct `videoId` embed as well as the existing channel-ID live embed. Al Jazeera now embeds video `bNyUyrR0PHo`; beIN SPORTS embeds `ekMxMIexsJ8`; beIN SPORTS NEWS embeds `2lJZPT6OljI`. Added beIN SPORTS as a separate Arabic channel; retained all other existing channels and the official watch-page fallbacks.
+- **Files:** `src/lib/dz-tube-live.ts`, `src/pages/DZTube.tsx`, `tests/dz-tube-live.test.js`.
+- **Verification limit:** the supplied links resolve to videos published by the verified Al Jazeera Arabic and beIN SPORTS YouTube accounts. This confirms source ownership, not continuous live status, iframe embed permission, or availability in Algeria. A YouTube live video may become unavailable or end; its watch-page fallback remains available.
+- **Release:** isolated branch `fix/dztube-user-live-video-ids-20261129`; PR/CI/deployment status must be checked before treating this as live. Do not merge or deploy without explicit approval.

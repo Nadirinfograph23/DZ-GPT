@@ -7,7 +7,7 @@ export const COBALT_INSTANCES = Object.freeze([
 ])
 
 export function shouldAttemptCobaltFallback(status) {
-  return status === 0 || status === 404 || status === 408 || status === 425 ||
+  return status === 0 || status === 404 || status === 408 || status === 425 || status === 429 ||
     (Number.isInteger(status) && status >= 500 && status < 600)
 }
 

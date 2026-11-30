@@ -9807,9 +9807,13 @@ async function fetchSofaScoreFootball(dateStr) {
     'Cache-Control': 'no-cache',
   }
 
+  // Historical dates must never fall back to today's live feed; that would
+  // mislabel unrelated live matches as results for the requested date.
   const endpoints = [
     `https://api.sofascore.com/api/v1/sport/football/scheduled-events/${today}`,
-    `https://api.sofascore.com/api/v1/sport/football/events/live`,
+    ...(today === new Date().toISOString().split('T')[0]
+      ? ['https://api.sofascore.com/api/v1/sport/football/events/live']
+      : []),
   ]
 
   for (const url of endpoints) {
@@ -9817,13 +9821,16 @@ async function fetchSofaScoreFootball(dateStr) {
       const r = await fetch(url, { headers: sfHeaders, signal: AbortSignal.timeout(10000) })
       if (!r.ok) { console.log(`[SofaScore] ${url} → ${r.status}`); continue }
       const d = await r.json()
-      const events = d.events || []
+      const events = Array.isArray(d.events) ? d.events : []
       if (!events.length) continue
 
-      const matches = events.slice(0, 30).map(e => {
-        const isLive = e.status?.type === 'inprogress'
+      const matches = events.slice(0, 100).map(e => {
+        const isLive = e.status?.type === 'inprogress' || e.status?.type === 'live'
         const isFinished = e.status?.type === 'finished'
         const startTs = e.startTimestamp ? new Date(e.startTimestamp * 1000) : null
+        const matchDate = startTs
+          ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit' }).format(startTs)
+          : today
         return {
           homeTeam: e.homeTeam?.name || '',
           awayTeam: e.awayTeam?.name || '',
@@ -9834,7 +9841,7 @@ async function fetchSofaScoreFootball(dateStr) {
           competition: e.tournament?.name || '',
           country: e.tournament?.category?.country?.name || e.tournament?.category?.name || '',
           startTime: startTs ? startTs.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' }) : '',
-          date: startTs ? startTs.toLocaleDateString('ar-DZ', { timeZone: 'Africa/Algiers' }) : today,
+          date: matchDate,
           id: e.id,
           source: 'SofaScore',
           link: e.id ? `https://www.sofascore.com/event/${e.id}` : 'https://www.sofascore.com',
@@ -12346,17 +12353,39 @@ async function fetchAlgerianLeagueAPIFootball() {
 
 async function fetchAlgerianLeagueSofaScore() {
   try {
-    const today = new Date().toISOString().split('T')[0]
-    const sf = await fetchSofaScoreFootball(today)
-    if (!sf?.matches?.length) return null
-    const dz = sf.matches.filter(m => {
-      const c = (m.country || '').toLowerCase()
-      const comp = (m.competition || '').toLowerCase()
-      return c.includes('algeria') || c.includes('algérie') || c.includes('الجزائر') ||
-             comp.includes('algeria') || comp.includes('ligue 1') && comp.includes('alger')
+    // Results are not limited to today's fixtures: scan the previous 14 days
+    // and next 7 days so the dashboard's Results tab has actual finished games.
+    const today = new Date()
+    const dates = []
+    for (let offset = -14; offset <= 7; offset++) {
+      const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + offset))
+      dates.push(day.toISOString().slice(0, 10))
+    }
+
+    const allEvents = []
+    // Keep concurrency bounded to avoid hammering SofaScore or timing out the Worker.
+    for (let index = 0; index < dates.length; index += 4) {
+      const batch = await Promise.allSettled(dates.slice(index, index + 4).map(date => fetchSofaScoreFootball(date)))
+      for (const result of batch) {
+        if (result.status === 'fulfilled' && Array.isArray(result.value?.matches)) allEvents.push(...result.value.matches)
+      }
+    }
+
+    const dz = allEvents.filter(m => {
+      const country = String(m.country || '').toLowerCase()
+      const competition = String(m.competition || '').toLowerCase()
+      return country.includes('algeria') || country.includes('algérie') || country.includes('الجزائر') ||
+        competition.includes('algeria') || competition.includes('algérie') ||
+        (competition.includes('ligue 1') && (country.includes('alger') || country.includes('الجزائر')))
     })
     if (!dz.length) return null
-    const matches = dz.map(m => ({
+
+    const byId = new Map()
+    for (const match of dz) {
+      const key = match.id || [match.homeTeam, match.awayTeam, match.date].join('|')
+      if (!byId.has(key)) byId.set(key, match)
+    }
+    const matches = [...byId.values()].map(m => ({
       round: m.competition || 'Ligue 1',
       home: m.homeTeam,
       away: m.awayTeam,
@@ -12367,8 +12396,15 @@ async function fetchAlgerianLeagueSofaScore() {
       date: m.date || '',
       time: m.startTime || '',
       link: m.link || '',
-    }))
-    return { matches, source: 'sofascore' }
+    })).sort((a, b) => {
+      const aDate = Date.parse(a.date) || 0
+      const bDate = Date.parse(b.date) || 0
+      if (a.played && b.played) return bDate - aDate
+      if (a.played !== b.played) return a.played ? -1 : 1
+      return aDate - bDate
+    }).slice(0, 80)
+
+    return matches.length ? { matches, source: 'sofascore' } : null
   } catch (err) {
     console.warn('[AlgerianLeague:SofaScore] error:', err.message)
     return null

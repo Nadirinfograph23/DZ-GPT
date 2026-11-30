@@ -39,6 +39,12 @@ const emptyScore = normalizeLfpDashboardPayload({ matches: [{ home: 'فريق أ
 assert.equal(emptyScore.matches[0].played, false)
 const partialScore = normalizeLfpDashboardPayload({ matches: [{ home: 'فريق أ', away: 'فريق ب', homeScore: 1, awayScore: null }] })
 assert.equal(partialScore.matches[0].played, false)
+const completedDespiteProviderFlag = normalizeLfpDashboardPayload({ matches: [{ home: 'فريق أ', away: 'فريق ب', homeScore: '3', awayScore: '1', played: false }] })
+assert.equal(completedDespiteProviderFlag.matches[0].played, true, 'numeric final scores must appear in results even if a provider sends played=false')
+const placeholderDespiteProviderFlag = normalizeLfpDashboardPayload({ matches: [{ home: 'فريق أ', away: 'فريق ب', homeScore: '-', awayScore: '-', played: true }] })
+assert.equal(placeholderDespiteProviderFlag.matches[0].played, false, 'placeholder scores must never appear as results')
+const liveWithScore = normalizeLfpDashboardPayload({ matches: [{ home: 'فريق أ', away: 'فريق ب', homeScore: 1, awayScore: 0, live: true }] })
+assert.equal(liveWithScore.matches[0].played, false, 'live scores must not be classified as final results')
 console.log('LFP upcoming/results filter tests passed')
 
 const serverSource = await readFile(new URL('../server.js', import.meta.url), 'utf8')

@@ -17,7 +17,7 @@ import { buildNewsAnswer } from '../lib/news-answer.js'
 import { DZChatRoom } from './dz-chat-room.js'
 
 export { DZChatRoom }
-import { parseWorkerRss } from '../lib/worker-news-rss.js'
+import { parseWorkerRss, dedupeWorkerNews } from '../lib/worker-news-rss.js'
 
 // Use the CI-generated metadata inside the Worker so reusable static /version.json cache
 // entries cannot make the API report a previous deployment.
@@ -888,17 +888,23 @@ const WORKER_NEWS_STALE_TTL = 6 * 60 * 60 * 1000
 // Google News is only an RSS transport; each query is locked to one Algerian publisher domain.
 // No pan-Arab, international, or generic "Algeria" search feeds are allowed here.
 const WORKER_NEWS_FEEDS_STANDALONE = [
-    { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/?format=feed&type=rss' },
-    { name: 'النهار أونلاين', url: 'https://www.ennaharonline.com/feed/' },
-  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://news.google.com/rss/search?q=site%3Aaps.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
-  { name: 'إذاعة الجزائر', url: 'https://news.google.com/rss/search?q=site%3Aradioalgerie.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
-  { name: 'الشروق أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aechoroukonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
-  { name: 'النهار أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aennaharonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
-  { name: 'الخبر', url: 'https://news.google.com/rss/search?q=site%3Aelkhabar.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
-  { name: 'البلاد', url: 'https://news.google.com/rss/search?q=site%3Aelbilad.net&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
-  { name: 'الفجر', url: 'https://news.google.com/rss/search?q=site%3Aal-fadjr.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
-  { name: 'المساء', url: 'https://news.google.com/rss/search?q=site%3Aelmassa.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
-  { name: 'الحياة', url: 'https://news.google.com/rss/search?q=site%3Aelhayat-dz.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  // Native RSS feeds are primary; publisher-scoped Google RSS is a fallback layer.
+  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/ar/feed', kind: 'direct' },
+  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/?format=feed&type=rss', kind: 'direct' },
+  { name: 'إذاعة الجزائر', url: 'https://news.radioalgerie.dz/ar/rss.xml', kind: 'direct' },
+  { name: 'الشروق أونلاين', url: 'https://www.echoroukonline.com/feed', kind: 'direct' },
+  { name: 'النهار أونلاين', url: 'https://www.ennaharonline.com/feed/', kind: 'direct' },
+  { name: 'الخبر', url: 'https://www.elkhabar.com/rss', kind: 'direct' },
+  { name: 'البلاد', url: 'https://www.elbilad.net/rss', kind: 'direct' },
+  { name: 'الشروق أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aechoroukonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'الخبر', url: 'https://news.google.com/rss/search?q=site%3Aelkhabar.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'النهار أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aennaharonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'البلاد', url: 'https://news.google.com/rss/search?q=site%3Aelbilad.net&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://news.google.com/rss/search?q=site%3Aaps.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'إذاعة الجزائر', url: 'https://news.google.com/rss/search?q=site%3Aradioalgerie.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'الفجر', url: 'https://news.google.com/rss/search?q=site%3Aal-fadjr.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'المساء', url: 'https://news.google.com/rss/search?q=site%3Aelmassa.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'الحياة', url: 'https://news.google.com/rss/search?q=site%3Aelhayat-dz.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
 ]
 
 let WORKER_NEWS_REFRESH_PROMISE = null
@@ -928,31 +934,22 @@ async function refreshWorkerNews() {
       })
       if (!response.ok) throw new Error('HTTP ' + response.status)
       const xml = await response.text()
-      if (!xml || xml.length < 40 || /<html[\s>]/i.test(xml.slice(0, 500))) {
+      if (!xml || xml.length < 40 || /<html[\s>]/i.test(xml.slice(0, 500)) || !/<(?:item|entry)\b/i.test(xml)) {
         throw new Error('Invalid RSS/XML response')
       }
       return parseWorkerRss(xml, feed.name, 12)
     }))
 
-    const seen = new Set()
-    const items = settled
-      .flatMap(result => result.status === 'fulfilled' ? result.value : [])
-      .filter(item => {
-        const title = String(item.title || '').normalize('NFKC').replace(/\s+/g, ' ').trim()
-        if (!title || !/[\u0600-\u06FF]/.test(title)) return false
-        const key = title.toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-        if (seen.has(key)) return false
-        seen.add(key)
-        item.title = title
-        return true
-      })
+    const items = dedupeWorkerNews(
+      settled.flatMap(result => result.status === 'fulfilled' ? result.value : [])
+    )
       .sort((a, b) => (Date.parse(b.pubDate || '') || 0) - (Date.parse(a.pubDate || '') || 0))
       .slice(0, 50)
 
-    const failedSources = settled.flatMap((result, index) =>
-      result.status === 'rejected' ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : [])
-    const successfulSources = settled.flatMap((result, index) =>
-      result.status === 'fulfilled' && result.value.length ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : [])
+    const failedSources = [...new Set(settled.flatMap((result, index) =>
+      result.status === 'rejected' ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : []))]
+    const successfulSources = [...new Set(settled.flatMap((result, index) =>
+      result.status === 'fulfilled' && result.value.length ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : []))]
     const payload = {
       items,
       total: items.length,

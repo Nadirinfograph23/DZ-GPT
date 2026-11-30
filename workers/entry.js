@@ -14,6 +14,7 @@ import { Readable } from 'node:stream'
 import { lookupStaticFact } from '../lib/static-facts.js'
 import workerBuildInfoText from '../data/build-info.json'
 import { buildNewsAnswer } from '../lib/news-answer.js'
+import { parseWorkerRss } from '../lib/worker-news-rss.js'
 
 // Use the CI-generated metadata inside the Worker so reusable static /version.json cache
 // entries cannot make the API report a previous deployment.
@@ -123,52 +124,6 @@ function isWorkerDeveloperQuestion(value) {
   const normalized = normalizeWorkerQuery(value)
   return WORKER_DEVELOPER_PATTERNS.some(pattern => normalized.includes(pattern))
 }
-
-function decodeXmlText(value = '') {
-  return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .trim()
-}
-
-function parseWorkerRss(xml, source) {
-  const items = []
-  const itemRegex = /<item[^>]*>([\s\S]*?)<\/item>/gi
-  let match
-
-  while ((match = itemRegex.exec(xml)) !== null && items.length < 10) {
-    const block = match[1]
-    const get = (tag) => {
-      const found = block.match(new RegExp(
-        `<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`,
-        'i',
-      ))
-      return found ? decodeXmlText(found[1]) : ''
-    }
-    const title = get('title')
-    if (!title) continue
-    const link = get('link') || (
-      block.match(/<link[^>]+href=["']([^"']+)["']/i) || []
-    )[1] || ''
-    items.push({
-      title,
-      link,
-      source,
-      pubDate: get('pubDate') || get('dc:date') || get('updated') || '',
-    })
-  }
-
-  return items
-}
-
-
-
 
 // ── Deterministic Doctor Search flow (restored from the original fixed responses) ──
 const WORKER_DOCTOR_SPECIALTIES = [
@@ -918,85 +873,163 @@ async function fetchChatDirect(request, env = {}) {
 
 // ===== NEWS DIRECT (Worker-native, no server.js) =====
 const WORKER_NEWS_CACHE = { data: null, ts: 0 }
-const WORKER_NEWS_TTL = 15 * 60 * 1000
+const WORKER_NEWS_TTL = 3 * 60 * 1000
+const WORKER_NEWS_STALE_TTL = 6 * 60 * 60 * 1000
 
+// Worker-native feed registry mirrors the broad Arabic dashboard sources.
+// Fetching is parallel and bounded; one unavailable publisher never blocks the others.
 const WORKER_NEWS_FEEDS_STANDALONE = [
-  { name: 'Google أخبار الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1&hl=ar&gl=DZ&ceid=DZ:ar' },
   { name: 'النهار', url: 'https://www.ennaharonline.com/feed/' },
-  { name: 'الشروق أونلاين', url: 'https://www.echoroukonline.com/feed' },
   { name: 'البلاد', url: 'https://www.elbilad.net/feed' },
+  { name: 'الشروق أونلاين', url: 'https://www.echoroukonline.com/feed' },
+  { name: 'الخبر', url: 'https://www.elkhabar.com/ar/feed/' },
+  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/ar/rss' },
+  { name: 'الجزائر 360', url: 'https://www.algerie360.com/feed/' },
+  { name: 'الفجر', url: 'https://www.al-fadjr.com/ar/feed/' },
+  { name: 'المساء', url: 'https://www.elmassa.com/feed/' },
+  { name: 'الإخبارية', url: 'https://www.alikhbariya.net/feeds/all.xml' },
+  { name: 'العربية', url: 'https://www.alarabiya.net/feed/rss2/ar/arab-and-world.xml' },
+  { name: 'الجزيرة', url: 'https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9' },
+  { name: 'BBC عربي', url: 'https://feeds.bbci.co.uk/arabic/rss.xml' },
+  { name: 'سكاي نيوز عربية', url: 'https://www.skynewsarabia.com/rss.xml' },
+  { name: 'صحيفة عاجل', url: 'https://ajel.sa/rss.xml' },
+  { name: 'Google أخبار الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1&hl=ar&gl=DZ&ceid=DZ:ar' },
+  { name: 'Google عاجل الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%B9%D8%A7%D8%AC%D9%84&hl=ar&gl=DZ&ceid=DZ:ar' },
+  { name: 'Google اقتصاد الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF&hl=ar&gl=DZ&ceid=DZ:ar' },
+  { name: 'Google سياسة الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%B3%D9%8A%D8%A7%D8%B3%D8%A9&hl=ar&gl=DZ&ceid=DZ:ar' },
 ]
 
-async function fetchNewsDirect(request) {
+let WORKER_NEWS_REFRESH_PROMISE = null
+
+function workerNewsResponse(payload, cacheControl = 'public, max-age=45, s-maxage=90, stale-while-revalidate=180') {
+  return new Response(JSON.stringify(payload), {
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': cacheControl,
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    },
+  })
+}
+
+async function refreshWorkerNews() {
+  if (WORKER_NEWS_REFRESH_PROMISE) return WORKER_NEWS_REFRESH_PROMISE
+  WORKER_NEWS_REFRESH_PROMISE = (async () => {
+    const settled = await Promise.allSettled(WORKER_NEWS_FEEDS_STANDALONE.map(async feed => {
+      const response = await fetch(feed.url, {
+        headers: {
+          Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
+          'User-Agent': 'DZ-Agent-Worker/2.0 (+https://dzagent.app)',
+        },
+        signal: AbortSignal.timeout(4500),
+      })
+      if (!response.ok) throw new Error('HTTP ' + response.status)
+      const xml = await response.text()
+      if (!xml || xml.length < 40 || /<html[\s>]/i.test(xml.slice(0, 500))) {
+        throw new Error('Invalid RSS/XML response')
+      }
+      return parseWorkerRss(xml, feed.name, 12)
+    }))
+
+    const seen = new Set()
+    const items = settled
+      .flatMap(result => result.status === 'fulfilled' ? result.value : [])
+      .filter(item => {
+        const title = String(item.title || '').normalize('NFKC').replace(/\s+/g, ' ').trim()
+        if (!title || !/[\u0600-\u06FF]/.test(title)) return false
+        const key = title.toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        if (seen.has(key)) return false
+        seen.add(key)
+        item.title = title
+        return true
+      })
+      .sort((a, b) => (Date.parse(b.pubDate || '') || 0) - (Date.parse(a.pubDate || '') || 0))
+      .slice(0, 50)
+
+    const failedSources = settled.flatMap((result, index) =>
+      result.status === 'rejected' ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : [])
+    const successfulSources = settled.flatMap((result, index) =>
+      result.status === 'fulfilled' && result.value.length ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : [])
+    const payload = {
+      items,
+      total: items.length,
+      sources: successfulSources,
+      failedSources,
+      generatedAt: new Date().toISOString(),
+      status: items.length ? 'ok' : 'unavailable',
+    }
+
+    // Never overwrite a known-good feed snapshot with an empty or broken refresh.
+    if (items.length) {
+      WORKER_NEWS_CACHE.data = payload
+      WORKER_NEWS_CACHE.ts = Date.now()
+    }
+    return payload
+  })().finally(() => { WORKER_NEWS_REFRESH_PROMISE = null })
+  return WORKER_NEWS_REFRESH_PROMISE
+}
+
+async function fetchNewsDirect(request, ctx) {
   const requestUrl = new URL(request.url)
   if (request.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
       headers: {
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',
-      }
+      },
     })
   }
+
   const now = Date.now()
-  if (WORKER_NEWS_CACHE.data && WORKER_NEWS_CACHE.ts > now - WORKER_NEWS_TTL) {
-    return new Response(JSON.stringify(WORKER_NEWS_CACHE.data), {
-      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
-    })
+  const bypassCache = requestUrl.searchParams.get('refresh') === '1'
+  const requestedLimit = Number.parseInt(requestUrl.searchParams.get('limit') || '20', 10)
+  const limit = Math.max(1, Math.min(40, Number.isFinite(requestedLimit) ? requestedLimit : 20))
+  const cached = WORKER_NEWS_CACHE.data
+  const cacheAge = cached ? now - WORKER_NEWS_CACHE.ts : Number.POSITIVE_INFINITY
+
+  if (!bypassCache && cached?.items?.length && cacheAge < WORKER_NEWS_TTL) {
+    return workerNewsResponse({ ...cached, items: cached.items.slice(0, limit), cached: true })
+  }
+
+  // Serve the last good snapshot immediately while refreshing it in the background.
+  if (!bypassCache && cached?.items?.length && cacheAge < WORKER_NEWS_STALE_TTL) {
+    if (ctx?.waitUntil) ctx.waitUntil(refreshWorkerNews().catch(error => console.warn('[Worker:News] background refresh failed:', error?.message || error)))
+    return workerNewsResponse({ ...cached, items: cached.items.slice(0, limit), cached: true, stale: true },
+      'public, max-age=20, s-maxage=45, stale-while-revalidate=240')
   }
 
   try {
-    const settled = await Promise.allSettled(
-      WORKER_NEWS_FEEDS_STANDALONE.map(async (feed) => {
-        const response = await fetch(feed.url, {
-          headers: { 'Accept': 'application/rss+xml,application/xml,text/xml,*/*', 'User-Agent': 'DZ-Agent-Worker/1.0' },
-          signal: (() => { const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 8000); return ctrl.signal })()
-        })
-        if (!response.ok) return []
-        const xml = await response.text()
-        return parseWorkerRss(xml, feed.name)
-      }),
-    )
-
-    const seen = new Set()
-    const items = settled
-      .flatMap(result => result.status === 'fulfilled' ? result.value : [])
-      .filter(item => {
-        const key = item.title.toLowerCase().replace(/\s+/g, ' ').trim()
-        if (!key || seen.has(key)) return false
-        seen.add(key)
-        return true
-      })
-      .sort((a, b) => {
-        const aTime = Date.parse(a.pubDate || '') || 0
-        const bTime = Date.parse(b.pubDate || '') || 0
-        return bTime - aTime
-      })
-      .slice(0, 20)
-
-    const data = { items, generatedAt: new Date().toISOString() }
-    WORKER_NEWS_CACHE.data = data
-    WORKER_NEWS_CACHE.ts = now
-    return new Response(JSON.stringify(data), {
-      headers: {
-        'content-type': 'application/json',
-        'cache-control': 'no-store',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
-      }
-    })
-  } catch (err) {
-    console.error('[Worker:News] Failed:', err.message)
-    return new Response(JSON.stringify({ items: [], error: 'تعذّر جلب الأخبار', generatedAt: new Date().toISOString() }), {
-      headers: {
-        'content-type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
-      }
-    })
+    const fresh = await refreshWorkerNews()
+    if (fresh.items.length) {
+      return workerNewsResponse({ ...fresh, items: fresh.items.slice(0, limit), cached: false })
+    }
+    if (WORKER_NEWS_CACHE.data?.items?.length) {
+      const lastGood = WORKER_NEWS_CACHE.data
+      return workerNewsResponse({ ...lastGood, items: lastGood.items.slice(0, limit), cached: true, stale: true },
+        'public, max-age=20, s-maxage=45, stale-while-revalidate=240')
+    }
+    return workerNewsResponse({
+      ...fresh,
+      items: [],
+      message: 'مصادر الأخبار لم تُرجع عناوين صالحة حالياً. أعد المحاولة بعد قليل.',
+    }, 'no-store')
+  } catch (error) {
+    console.error('[Worker:News] refresh failed:', error?.message || error)
+    if (WORKER_NEWS_CACHE.data?.items?.length) {
+      const lastGood = WORKER_NEWS_CACHE.data
+      return workerNewsResponse({ ...lastGood, items: lastGood.items.slice(0, limit), cached: true, stale: true },
+        'public, max-age=20, s-maxage=45, stale-while-revalidate=240')
+    }
+    return workerNewsResponse({
+      items: [],
+      total: 0,
+      status: 'unavailable',
+      error: 'تعذّر الوصول إلى مصادر الأخبار حالياً',
+      generatedAt: new Date().toISOString(),
+    }, 'no-store')
   }
 }
 
@@ -2141,7 +2174,7 @@ export default {
         return fetchChatDirect(request, env)
       }
       if (url.pathname === '/api/dz-agent/news' && request.method === 'GET') {
-        return fetchNewsDirect(request)
+        return fetchNewsDirect(request, ctx)
       }
       if (url.pathname === '/api/national-team/news' && request.method === 'GET') {
         return fetchNationalTeamNewsDirect(request)

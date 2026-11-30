@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { parse365ScoresStandings, parseEspnScoreboard, arabizeFootballName, arabizeLeagueName, arabizeSourceName, hasArabicText } from '../lib/dz-dashboard-data.js'
 
 const markdown = `
@@ -55,3 +56,16 @@ assert.equal(espn[1].awayScore, 1)
 assert.equal(espn[0].leagueName, 'الدوري الإنجليزي الممتاز')
 assert.ok(espn[0].startTime)
 assert.deepEqual(parseEspnScoreboard({ events: [] }, 'الدوري الإنجليزي', '2026-11-28'), [])
+
+// The dashboard's browser request must outlive the Worker RSS fan-out timeout.
+const dashboardSource = await readFile(new URL('../src/components/DZDashboard.tsx', import.meta.url), 'utf8')
+const workerSource = await readFile(new URL('../workers/entry.js', import.meta.url), 'utf8')
+const newsStart = dashboardSource.indexOf('async function fetchDzAgentNews')
+const newsFetcher = dashboardSource.slice(newsStart, dashboardSource.indexOf('// ═══════════════════════════════════════════════════════════════════════', newsStart))
+const workerNewsStart = workerSource.indexOf('async function refreshWorkerNews')
+const workerNewsSection = workerSource.slice(workerNewsStart, workerSource.indexOf('// ===== NATIONAL TEAM NEWS DIRECT', workerNewsStart))
+const clientNewsTimeout = Number(newsFetcher.match(/AbortSignal\.timeout\((\d+)\)/)?.[1] || 0)
+const workerFeedTimeout = Number(workerNewsSection.match(/AbortSignal\.timeout\((\d+)\)/)?.[1] || 0)
+assert.ok(clientNewsTimeout > workerFeedTimeout, 'dashboard news request timeout must exceed the Worker RSS per-feed timeout')
+assert.ok(clientNewsTimeout >= 12000, 'dashboard news request should allow enough time for RSS aggregation and network overhead')
+console.log('Dashboard newspaper card timeout regression test passed')

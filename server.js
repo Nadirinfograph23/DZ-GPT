@@ -3878,7 +3878,7 @@ function resolveVideoSelection(userMessage, candidates) {
   // 1) Ordinal match — "الأول", "رقم 2", etc.
   for (let i = 0; i < YT_ORDINALS.length; i++) {
     for (const kw of YT_ORDINALS[i]) {
-      const pattern = new RegExp(`(^|\\s)${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`, 'i')
+      const pattern = new RegExp(`(^|\s)${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\s|$)`, 'i')
       if (pattern.test(norm) && i < candidates.length) {
         return candidates[i]
       }
@@ -10109,7 +10109,7 @@ function detectMatchVsQuery(msg) {
       if (i === j || !msg.includes(NATIONAL_TEAMS[j])) continue
       const t1 = NATIONAL_TEAMS[i], t2 = NATIONAL_TEAMS[j]
       // متجاوران مباشرةً (بدون/مع "و")
-      const adjacent = new RegExp(`${t1}\\s+(?:و(?:ال)?)?${t2}`, 'i')
+      const adjacent = new RegExp(`${t1}\s+(?:و(?:ال)?)?${t2}`, 'i')
       if (adjacent.test(msg)) return _buildMatchVsResult(t1, t2, temporal)
       // أو: مجرد ذكر الاثنين مع وجود كلمة رياضية
       if (hasMatchCtx) return _buildMatchVsResult(t1, t2, temporal)
@@ -11160,8 +11160,14 @@ const NEWS_FEEDS_DASHBOARD = [
 // Algeria-focused / international football feeds only.
 const SPORTS_FEEDS_DASHBOARD = [
   { name: 'سبورت DZ', url: 'https://www.sport-dz.com/feed/' },
-  { name: 'سبورت 360', url: 'https://arabic.sport360.com/feed/' },
-  { name: 'Google رياضة جزائر', url: 'https://news.google.com/rss/search?q=%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9+%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1&hl=ar&gl=DZ&ceid=DZ:ar' },
+  { name: 'TSA الجزائر — رياضة', url: 'https://www.tsa-algerie.com/category/sport/feed/' },
+  { name: 'Express DZ — رياضة', url: 'https://www.expressdz.dz/category/sport/feed/' },
+  { name: 'Le Courrier d’Algérie — رياضة', url: 'https://lecourrier-dalgerie.com/category/spor/feed/' },
+  { name: 'Le Jour d’Algérie — رياضة', url: 'https://www.lejourdalgerie.com/category/sport/feed/' },
+  { name: 'ObservAlgérie — رياضة', url: 'https://observalgerie.com/sports/feed/' },
+  { name: 'سبورت 360 — كرة القدم', url: 'https://arabic.sport360.com/feed/' },
+  { name: 'أخبار الرابطة الجزائرية', url: 'https://news.google.com/rss/search?q=%22Ligue+1+Mobilis%22+OR+%22الدوري+الجزائري%22+OR+%22الرابطة+المحترفة%22&hl=ar&gl=DZ&ceid=DZ:ar' },
+  { name: 'أخبار الدوريات العالمية', url: 'https://news.google.com/rss/search?q=%D8%AF%D9%88%D8%B1%D9%8A%D8%A7%D8%AA+%D8%A3%D9%88%D8%B1%D9%88%D8%A8%D8%A7+%D9%83%D8%B1%D8%A9+%D8%A7%D9%84%D9%82%D8%AF%D9%85&hl=ar&gl=DZ&ceid=DZ:ar' },
 ]
 
 // ===== TECH INTELLIGENCE MODULE — RSS FEEDS =====
@@ -11291,27 +11297,60 @@ app.get('/api/dz-agent/sports-news', async (req, res) => {
   if (!force && SPORTS_NEWS_CACHE.data?.items?.length && Date.now() - SPORTS_NEWS_CACHE.ts < SPORTS_NEWS_TTL) return res.json(SPORTS_NEWS_CACHE.data)
   try {
     if (force) SPORTS_FEEDS_DASHBOARD.forEach(feed => RSS_CACHE.delete(feed.url))
-    const feeds = await fetchMultipleFeeds(SPORTS_FEEDS_DASHBOARD)
+    const [feedsResult, lfpResult] = await Promise.allSettled([
+      fetchMultipleFeeds(SPORTS_FEEDS_DASHBOARD),
+      fetchLFPData(),
+    ])
+    const feeds = feedsResult.status === 'fulfilled' ? feedsResult.value : []
+    if (feedsResult.status !== 'fulfilled') diagLog('source_fail', { module: 'sports-news.rss', reason: feedsResult.reason?.message })
+    const lfp = lfpResult.status === 'fulfilled' ? lfpResult.value : null
+    if (lfpResult.status !== 'fulfilled') diagLog('source_fail', { module: 'sports-news.lfp', reason: lfpResult.reason?.message })
+    const rssItems = feeds.flatMap(feed => (feed?.items || []).map(item => ({ ...item, feedName: feed.name })))
+    const officialItems = (lfp?.articles || []).map(article => ({
+      title: article.title,
+      link: article.link,
+      description: '',
+      pubDate: article.date || '',
+      feedName: 'الرابطة المحترفة LFP',
+    }))
+    const footballTitle = /(كرة القدم|الدوري|الرابطة|مباراة|مباريات|نادي|أندية|فريق|فرق|لاعب|مدرب|منتخب|كأس|بطولة|ليغ|ligue|football|soccer|club|league|match|fifa|caf|champions|championnat|mercato|transfert|goal|but)/i
     const seen = new Set()
-    const items = feeds.flatMap(feed => (feed?.items || []).map(item => ({ ...item, feedName: feed.name })))
+    const items = [...officialItems, ...rssItems]
       .filter(item => {
         const title = String(item.title || '').trim()
-        const key = title.toLowerCase().replace(/\\s+/g, ' ')
-        if (!title || !hasArabicText(title) || seen.has(key)) return false
+        if (!title || !hasArabicText(title) || !footballTitle.test(title)) return false
+        const normalized = title.normalize('NFKC')
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+          .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+          .replace(/\s+/g, ' ').trim().toLowerCase()
+        const link = String(item.link || '').split('#')[0].split('?')[0].toLowerCase()
+        const key = link || normalized
+        if (!key || seen.has(key) || seen.has(normalized)) return false
         seen.add(key)
+        seen.add(normalized)
         return true
-      }).slice(0, 20)
+      })
+      .sort((a, b) => {
+        const at = Date.parse(a.pubDate || '')
+        const bt = Date.parse(b.pubDate || '')
+        if (Number.isFinite(at) && Number.isFinite(bt)) return bt - at
+        if (Number.isFinite(bt)) return 1
+        if (Number.isFinite(at)) return -1
+        return 0
+      })
+      .slice(0, 20)
     if (items.length) {
-      const data = { items, count: items.length, source: 'مصادر رياضية عربية', fetchedAt: new Date().toISOString(), status: 'ok' }
+      const sourcesUsed = [...new Set(items.map(item => item.feedName).filter(Boolean))]
+      const data = { items, count: items.length, source: 'مصادر رياضية متعددة', sourcesUsed, fetchedAt: new Date().toISOString(), status: 'ok' }
       SPORTS_NEWS_CACHE.data = data; SPORTS_NEWS_CACHE.ts = Date.now()
       return res.json(data)
     }
     if (SPORTS_NEWS_CACHE.data?.items?.length) return res.json({ ...SPORTS_NEWS_CACHE.data, status: 'stale', stale: true })
-    return res.json({ items: [], count: 0, source: 'unavailable', status: 'unavailable', fetchedAt: new Date().toISOString() })
+    return res.json({ items: [], count: 0, source: 'unavailable', sourcesUsed: [], status: 'unavailable', fetchedAt: new Date().toISOString() })
   } catch (err) {
     console.error('[SportsNews] endpoint failed:', err.message)
     if (SPORTS_NEWS_CACHE.data?.items?.length) return res.json({ ...SPORTS_NEWS_CACHE.data, status: 'stale', stale: true })
-    return res.json({ items: [], count: 0, source: 'unavailable', status: 'unavailable', fetchedAt: new Date().toISOString() })
+    return res.json({ items: [], count: 0, source: 'unavailable', sourcesUsed: [], status: 'unavailable', fetchedAt: new Date().toISOString() })
   }
 })
 
@@ -12024,7 +12063,7 @@ function parseLFPMatches(html) {
         // A result is final only when BOTH teams have an actual score.
         // Empty/missing away scores must never be mislabeled as a played match.
         played: homeScore != null && awayScore != null &&
-          !/^[-–—\\s]*$/.test(String(homeScore)) && !/^[-–—\\s]*$/.test(String(awayScore)),
+          !/^[-–—\s]*$/.test(String(homeScore)) && !/^[-–—\s]*$/.test(String(awayScore)),
         date: dateMatches[idx] || '',
         time: timeMatches[idx] || '',
         link: matchId ? `https://lfp.dz/ar/match/${matchId}` : '',
@@ -12179,16 +12218,24 @@ const ALGERIAN_LEAGUE_TTL = 10 * 60 * 1000
 function _dedupAlgerianMatches(arr) {
   const seen = new Set()
   const out = []
+  const normalizeTeam = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+  const normalizeDate = value => {
+    const raw = String(value || '').trim()
+    let match = raw.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/)
+    if (match) return match[1] + '-' + match[2].padStart(2, '0') + '-' + match[3].padStart(2, '0')
+    match = raw.match(/(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})/)
+    if (match) return match[3] + '-' + match[2].padStart(2, '0') + '-' + match[1].padStart(2, '0')
+    return raw.toLowerCase()
+  }
   for (const m of arr || []) {
     if (!m?.home || !m?.away) continue
-    const key = `${(m.home || '').trim().toLowerCase()}|${(m.away || '').trim().toLowerCase()}|${m.date || ''}`
+    const key = normalizeTeam(m.home) + '|' + normalizeTeam(m.away) + '|' + normalizeDate(m.date)
     if (seen.has(key)) continue
     seen.add(key)
     out.push(m)
   }
   return out
 }
-
 // Global deduplication for match groups — prevents the same match pair
 // from appearing in multiple league groups (e.g. WC group stage showing
 // البرتغال twice when jdwel assigns it to both "كأس العالم" and "المجموعة F").
@@ -12242,6 +12289,7 @@ async function fetchAlgerianLeagueJdwel() {
           homeScore: finished ? m.homeScore : null,
           awayScore: finished ? m.awayScore : null,
           played: finished,
+          live: m.statusType === 'live' || m.statusType === 'inprogress',
           date: dateStr,
           time: m.startTime || '',
           link: m.link || 'https://jdwel.com/today/',
@@ -12283,6 +12331,7 @@ async function fetchAlgerianLeagueAPIFootball() {
         homeScore: played ? (f.goals?.home ?? null) : null,
         awayScore: played ? (f.goals?.away ?? null) : null,
         played,
+        live: ['1H', '2H', 'HT', 'ET', 'P', 'LIVE'].includes(status),
         date: dt ? dt.toLocaleDateString('ar-DZ', { timeZone: 'Africa/Algiers' }) : '',
         time: dt ? dt.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' }) : '',
         link: f.fixture?.id ? `https://www.api-football.com/fixture/${f.fixture.id}` : '',
@@ -12314,7 +12363,8 @@ async function fetchAlgerianLeagueSofaScore() {
       homeScore: m.homeScore,
       awayScore: m.awayScore,
       played: m.statusType === 'finished',
-      date: m.date || '',
+      live: m.statusType === 'live' || m.statusType === 'inprogress',
+      date: m.date || ''
       time: m.startTime || '',
       link: m.link || '',
     }))
@@ -12359,101 +12409,81 @@ async function fetchAlgerianLeagueFlashscore() {
 
 async function fetchAlgerianLeague(opts = {}) {
   const { bypassCache = false } = opts
-  // Serve fresh cache (5–10 min spec — using 10) unless caller forces a refresh
   if (!bypassCache && ALGERIAN_LEAGUE_CACHE.data && Date.now() - ALGERIAN_LEAGUE_CACHE.ts < ALGERIAN_LEAGUE_TTL) {
     return ALGERIAN_LEAGUE_CACHE.data
   }
-  // When the user clicks "Retry", invalidate every downstream cache so we
-  // actually re-hit lfp.dz / jdwel.com instead of returning the same stale
-  // empty payload that just made them click retry.
+  const staleData = ALGERIAN_LEAGUE_CACHE.data
   if (bypassCache) {
+    ALGERIAN_LEAGUE_CACHE.data = null
+    ALGERIAN_LEAGUE_CACHE.ts = 0
     LFP_CACHE.data = null; LFP_CACHE.ts = 0
     if (typeof SPORTS_CACHE_V2?.invalidate === 'function') SPORTS_CACHE_V2.invalidate('lfp')
     JDWEL_CACHE.data = null; JDWEL_CACHE.ts = 0; JDWEL_CACHE.date = null
   }
+
+  const attempted = ['lfp.dz/ar/calendar', 'jdwel.com', 'SofaScore', 'API-Football']
   const sources = []
-
-  // Step 1: PRIMARY — lfp.dz scrape
-  try {
-    const lfp = await fetchLFPData()
-    if (lfp?.matches?.length) {
-      sources.push({ source: 'lfp.dz', matches: lfp.matches, articles: lfp.articles || [] })
-    } else if (lfp?.articles?.length) {
-      sources.push({ source: 'lfp.dz', matches: [], articles: lfp.articles })
-    }
-  } catch (err) { diagLog('source_fail', { module: 'algerian-league.lfp', error: err.message }) }
-
-  // Step 2: BACKUP — jdwel.com (Algerian league today's matches via Jina reader)
-  // Activated when lfp.dz is blocked/unavailable (common when lfp.dz times out)
-  if (!sources.find(s => s.matches.length > 0)) {
-    try {
-      const jdwelAlg = await fetchAlgerianLeagueJdwel()
-      if (jdwelAlg?.matches?.length) {
-        sources.push({ source: 'jdwel.com', matches: jdwelAlg.matches, articles: [] })
-        diagLog('fallback', { module: 'algerian-league', from: 'lfp.dz', to: 'jdwel.com' })
-      }
-    } catch (err) { diagLog('source_fail', { module: 'algerian-league.jdwel', error: err.message }) }
+  const settled = await Promise.allSettled([
+    fetchLFPData(),
+    fetchAlgerianLeagueJdwel(),
+    fetchAlgerianLeagueSofaScore(),
+    fetchAlgerianLeagueAPIFootball(),
+  ])
+  const addSource = (name, value) => {
+    if (!value || (!Array.isArray(value.matches) && !Array.isArray(value.articles))) return
+    const matches = sanitizeAlgerianLeague(value.matches || []).map(match => ({ ...match, source: name }))
+    const articles = Array.isArray(value.articles) ? value.articles : []
+    if (matches.length || articles.length) sources.push({ source: name, matches, articles })
   }
 
-  // Step 3: BACKUP — jdwel fixtures page (full season schedule via Jina reader)
-  // Activated when today's jdwel data has no Algerian matches (no match day today)
-  if (!sources.find(s => s.matches.length > 0)) {
-    try {
-      const jinaUrl = 'https://r.jina.ai/https://jdwel.com/2025-2026-algerian-ligue-1-fixtures/'
-      const jinaRes = await fetch(jinaUrl, {
-        headers: { 'User-Agent': 'DZ-Agent/1.0' },
-        signal: AbortSignal.timeout(15000),
-      })
-      if (jinaRes.ok) {
-        const md = await jinaRes.text()
-        // Parse fixture lines: "* TEAM1\n![...] S1 - S2 ![...]\nTEAM2"
-        const fixtureRe = /\*\s+([^\n!*]+?)\n[^\n]*?(\d+)\s*-\s*(\d+)[^\n]*\n\n([^\n!*]+)/g
-        const fixtureMatches = []
-        let fm
-        while ((fm = fixtureRe.exec(md)) !== null) {
-          const home = fm[1].trim()
-          const away = fm[4].trim()
-          if (!home || !away || home.length < 3 || away.length < 3) continue
-          if (!isCleanTeamName(home) || !isCleanTeamName(away)) continue
-          fixtureMatches.push({
-            round: 'Ligue 1', home, away,
-            homeScore: parseInt(fm[2]), awayScore: parseInt(fm[3]),
-            played: true, date: '', time: '',
-            link: 'https://jdwel.com/2025-2026-algerian-ligue-1-fixtures/',
-          })
-        }
-        if (fixtureMatches.length > 0) {
-          sources.push({ source: 'jdwel.com (fixtures)', matches: fixtureMatches.slice(0, 30), articles: [] })
-          diagLog('fallback', { module: 'algerian-league', from: 'lfp.dz|jdwel.today', to: 'jdwel.fixtures' })
-        }
-      }
-    } catch (err) { diagLog('source_fail', { module: 'algerian-league.jdwel-fixtures', error: err.message }) }
-  }
+  if (settled[0].status === 'fulfilled') {
+    const officialOrFallback = settled[0].value
+    const reportedSource = String(officialOrFallback?.source || 'lfp.dz')
+    addSource(/jdwel/i.test(reportedSource) ? 'jdwel.com' : 'lfp.dz', officialOrFallback)
+  } else diagLog('source_fail', { module: 'algerian-league.lfp', error: settled[0].reason?.message })
+  if (settled[1].status === 'fulfilled') addSource('jdwel.com', settled[1].value)
+  else diagLog('source_fail', { module: 'algerian-league.jdwel', error: settled[1].reason?.message })
+  if (settled[2].status === 'fulfilled') addSource('SofaScore', settled[2].value)
+  else diagLog('source_fail', { module: 'algerian-league.sofascore', error: settled[2].reason?.message })
+  if (settled[3].status === 'fulfilled') addSource('API-Football', settled[3].value)
+  else diagLog('source_fail', { module: 'algerian-league.api-football', error: settled[3].reason?.message })
 
-  // Merge: take first non-empty `matches` source as primary, accumulate articles
-  const primary = sources.find(s => s.matches.length > 0) || sources[0] || null
-  const allMatches = primary ? sanitizeAlgerianLeague(primary.matches || []) : []
+  // LFP stays first in source priority; independent providers fill gaps.
+  const primary = sources.find(source => source.source === 'lfp.dz' && source.matches.length)
+    || sources.find(source => source.matches.length)
+    || sources[0]
+    || null
+  const allMatches = sources.flatMap(source => source.matches || [])
   const dedupedMatches = _dedupAlgerianMatches(allMatches)
-  const allArticles = sources.flatMap(s => s.articles || []).slice(0, 10)
+  const seenArticles = new Set()
+  const allArticles = sources.flatMap(source => source.articles || []).filter(article => {
+    const title = String(article.title || '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase()
+    const link = String(article.link || '').split('#')[0].split('?')[0].toLowerCase()
+    const key = link || title
+    if (!title || seenArticles.has(key)) return false
+    seenArticles.add(key)
+    return true
+  }).slice(0, 20)
 
   const data = {
     matches: dedupedMatches,
     articles: allArticles,
     fetchedAt: new Date().toISOString(),
-    source: primary?.source || 'lfp.dz',
-    sourcesAttempted: ['lfp.dz/ar/calendar', 'jdwel.com', 'jdwel.com (fixtures)'],
-    // إذا لا توجد مباريات — رسالة واضحة بدل البيانات القديمة
+    source: primary?.source || 'unavailable',
+    sourcesUsed: [...new Set(sources.map(source => source.source))],
+    sourcesAttempted: attempted,
     noMatches: dedupedMatches.length === 0,
   }
-
-  // Cache only when matches exist — لا نخزّن بيانات فارغة
-  if (dedupedMatches.length > 0 || allArticles.length > 0) {
+  if (dedupedMatches.length || allArticles.length) {
     ALGERIAN_LEAGUE_CACHE.data = data
     ALGERIAN_LEAGUE_CACHE.ts = Date.now()
+    return data
+  }
+  if (staleData?.matches?.length || staleData?.articles?.length) {
+    return { ...staleData, stale: true, sourcesAttempted: attempted }
   }
   return data
 }
-
 app.get('/api/dz-agent/lfp', async (req, res) => {
   const bypassCache = req.query.bypassCache === '1' || req.query.refresh === '1'
   const data = await fetchAlgerianLeague({ bypassCache })
@@ -26787,7 +26817,7 @@ ${_lastKnownEntity ? `📌 كيان مذكور مسبقاً في هذه المح
     // fallback نصي (إذا لم تتوفر البيانات الخام)
     const today = new Date().toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
     const _xr = (code) => {
-      const m = currencyContext.match(new RegExp(`\\|\\s*\\*\\*${code}\\*\\*\\s*\\|[^|]*\\|\\s*\\*\\*([\\d.,]+)\\s*دج\\*\\*`))
+      const m = currencyContext.match(new RegExp(`\\|\s*\\*\\*${code}\\*\\*\s*\\|[^|]*\\|\s*\\*\\*([\\d.,]+)\s*دج\\*\\*`))
       return m ? m[1] : null
     }
     const fallbackLines = [`## 💱 أسعار الصرف مقابل الدينار الجزائري`, `📅 ${today}`, '']
@@ -27181,23 +27211,23 @@ const _LIVE_DATA_RE = new RegExp(
   // ── طقس وأحوال جوية ──────────────────────────────────────────────────────
   'طقس|حرارة|أمطار|ضباب|رياح|الجو اليوم|weather|' +
   // ── كرة القدم عامة ────────────────────────────────────────────────────────
-  'مباراة|ماتش|ماتشات|أهداف|هدف\\s*من|ترتيب الدوري|ترتيب\\s*المجموعة|' +
+  'مباراة|ماتش|ماتشات|أهداف|هدف\s*من|ترتيب الدوري|ترتيب\s*المجموعة|' +
   'كأس أفريقيا|بطولة|دوري|الرابطة|lfp|لفب|' +
   // ── كأس العالم 2026 (الأهم — يجب أن يتجه دائماً للـ full endpoint) ──────
-  'كأس\\s*العالم|المونديال|مونديال|FIFA|فيفا|WC\\s*2026|world\\s*cup|' +
+  'كأس\s*العالم|المونديال|مونديال|FIFA|فيفا|WC\s*2026|world\s*cup|' +
   // ── تشكيلة / قائمة اللاعبين ───────────────────────────────────────────────
-  'تشكيل|تشكيلة|تشكيلات|قائمة\\s*اللاعبين|القائمة\\s*الرسمية|استدعاء|' +
-  'الـ\\s*26|26\\s*لاعب|أسماء\\s*اللاعبين|من\\s*استدعى|المستدعون|' +
+  'تشكيل|تشكيلة|تشكيلات|قائمة\s*اللاعبين|القائمة\s*الرسمية|استدعاء|' +
+  'الـ\s*26|26\s*لاعب|أسماء\s*اللاعبين|من\s*استدعى|المستدعون|' +
   // ── هداف / إحصائيات ───────────────────────────────────────────────────────
-  'هداف|هدافين|ترتيب\\s*الهداف|أكثر\\s*لاعب|إحصائيات|' +
+  'هداف|هدافين|ترتيب\s*الهداف|أكثر\s*لاعب|إحصائيات|' +
   // ── المنتخب الجزائري / الخضر ───────────────────────────────────────────────
-  'المنتخب\\s*الجزائري|المنتخب\\s*الوطني|الفريق\\s*الجزائري|' +
-  'منتخب\\s*الجزائر|الخضر|محاربو\\s*الصحراء|' +
+  'المنتخب\s*الجزائري|المنتخب\s*الوطني|الفريق\s*الجزائري|' +
+  'منتخب\s*الجزائر|الخضر|محاربو\s*الصحراء|' +
   // ── حكام / طاقم تحكيم ──────────────────────────────────────────────────────
-  'حكم\\s*المباراة|طاقم\\s*تحكيم|بطاقة\\s*صفراء|بطاقة\\s*حمراء|VAR|' +
+  'حكم\s*المباراة|طاقم\s*تحكيم|بطاقة\s*صفراء|بطاقة\s*حمراء|VAR|' +
   // ── نتائج مباشرة ───────────────────────────────────────────────────────────
-  'نتيجة\\s*مباراة|نتائج\\s*اليوم|مباريات\\s*اليوم|مباريات\\s*الليلة|' +
-  'ماذا\\s*كانت\\s*نتيجة|من\\s*فاز|من\\s*ربح|' +
+  'نتيجة\s*مباراة|نتائج\s*اليوم|مباريات\s*اليوم|مباريات\s*الليلة|' +
+  'ماذا\s*كانت\s*نتيجة|من\s*فاز|من\s*ربح|' +
   // ── صلاة وأذان ────────────────────────────────────────────────────────────
   'صلاة|أذان|فجر|مغرب|عشاء|ظهر|عصر|' +
   // ── أسعار الصرف ────────────────────────────────────────────────────────────
@@ -37827,7 +37857,7 @@ app.post('/api/tools/darija-translate', express.json({ limit: '64kb' }), async (
     // ── ENGINE: Arabic → Darija (response_map word substitution) ──
     const _engineAr2Dz = (txt) => {
       const sorted = Object.keys(responseMap).sort((a,b)=>b.length-a.length)
-      const SEP = '[\\s،,;؛!?؟.\\n\\r\\t]'
+      const SEP = '[\s،,;؛!?؟.\\n\\r\\t]'
       let p = '\n' + txt + '\n'
       for (const ar of sorted) {
         try { p = p.replace(new RegExp(`(?<=${SEP})${_esc(ar)}(?=${SEP})`, 'g'), responseMap[ar]) } catch { p = p.replace(ar, responseMap[ar]) }
@@ -37838,7 +37868,7 @@ app.post('/api/tools/darija-translate', express.json({ limit: '64kb' }), async (
     // ── ENGINE: Darija → Arabic (slang_map word substitution) ─────
     const _engineDz2Ar = (txt) => {
       const sorted = Object.keys(slangMap).sort((a,b)=>b.length-a.length)
-      const SEP = '[\\s،,;؛!?؟.\\n\\r\\t]'
+      const SEP = '[\s،,;؛!?؟.\\n\\r\\t]'
       let p = '\n' + txt + '\n'
       for (const dz of sorted) {
         try { p = p.replace(new RegExp(`(?<=${SEP})${_esc(dz)}(?=${SEP})`, 'g'), slangMap[dz]) } catch { p = p.replace(dz, slangMap[dz]) }
@@ -37865,7 +37895,7 @@ app.post('/api/tools/darija-translate', express.json({ limit: '64kb' }), async (
       for (const v of sorted) {
         if (!v.fr || !v.dz) continue
         try {
-          const re = new RegExp(`(?<=[\\s،,;؛!?؟.\\n\\r\\t]|^)${_esc(v.dz)}(?=[\\s،,;؛!?؟.\\n\\r\\t]|$)`, 'g')
+          const re = new RegExp(`(?<=[\s،,;؛!?؟.\\n\\r\\t]|^)${_esc(v.dz)}(?=[\s،,;؛!?؟.\\n\\r\\t]|$)`, 'g')
           const upd = result.replace(re, v.fr)
           if (upd !== result) { result = upd; changed = true }
         } catch {}

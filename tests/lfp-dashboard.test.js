@@ -49,3 +49,44 @@ assert.ok(lfpFetcherStart >= 0 && officialCalendarFetch > lfpFetcherStart, 'offi
 assert.ok(jdwelFallbackFetch > officialCalendarFetch, 'third-party match provider must remain fallback-only')
 assert.ok(serverSource.includes('played: homeScore != null && awayScore != null'), 'LFP match must be marked as a result only when both scores exist')
 console.log('LFP official-source priority and final-score tests passed')
+
+
+const datedMatches = [
+  { home: 'فريق أ', away: 'فريق ب', played: false, date: '2026-12-05' },
+  { home: 'فريق ج', away: 'فريق د', played: false, date: '2026-12-02' },
+  { home: 'فريق هـ', away: 'فريق و', played: true, date: '2026-11-28' },
+  { home: 'فريق ز', away: 'فريق ح', played: true, date: '2026-11-25' },
+]
+assert.deepEqual(filterLfpDashboardMatches(datedMatches, 'upcoming').map(match => match.home), ['فريق ج', 'فريق أ'])
+assert.deepEqual(filterLfpDashboardMatches(datedMatches, 'results').map(match => match.home), ['فريق هـ', 'فريق ز'])
+const liveMatch = normalizeLfpDashboardPayload({ matches: [{ home: 'فريق أ', away: 'فريق ب', statusType: 'inprogress', homeScore: 1, awayScore: 0, source: 'SofaScore' }] })
+assert.equal(liveMatch.matches[0].live, true)
+assert.equal(liveMatch.matches[0].played, false)
+assert.equal(liveMatch.matches[0].source, 'SofaScore')
+
+const leagueStart = serverSource.indexOf('async function fetchAlgerianLeague(opts = {})')
+const leagueEnd = serverSource.indexOf("app.get('/api/dz-agent/lfp'", leagueStart)
+const leagueAggregator = serverSource.slice(leagueStart, leagueEnd)
+assert.ok(leagueAggregator.includes('fetchLFPData()'), 'LFP must remain the primary match source')
+assert.ok(leagueAggregator.includes('fetchAlgerianLeagueJdwel()'), 'JDWEL must be used as an independent match source')
+assert.ok(leagueAggregator.includes('fetchAlgerianLeagueSofaScore()'), 'SofaScore must be used as an independent match source')
+assert.ok(leagueAggregator.includes('fetchAlgerianLeagueAPIFootball()'), 'API-Football must be used when its key is configured')
+assert.ok(leagueAggregator.includes('sourcesUsed'), 'match response must report actual sources used')
+
+const sportsStart = serverSource.indexOf("app.get('/api/dz-agent/sports-news'")
+const sportsEnd = serverSource.indexOf('// ╔══════════════════════════════════════════════════════════════════╗', sportsStart)
+const sportsRoute = serverSource.slice(sportsStart, sportsEnd)
+assert.ok(sportsRoute.includes('fetchLFPData()'), 'sports headlines must include official LFP news')
+assert.ok(sportsRoute.includes('Promise.allSettled'), 'sports news sources must fail independently')
+assert.ok(serverSource.includes('https://www.tsa-algerie.com/category/sport/feed/'), 'TSA sports RSS must be configured')
+assert.ok(serverSource.includes('https://observalgerie.com/sports/feed/'), 'ObservAlgérie sports RSS must be configured')
+
+const componentSource = await readFile(new URL('../src/components/DZDashboard.tsx', import.meta.url), 'utf8')
+assert.ok(componentSource.includes("setSelectedLeagueView('standings')"), 'standings button must open standings inside the league card')
+assert.ok(!componentSource.includes("onClick={() => onSend('ما هو ترتيب الدوري الجزائري المحترف؟')}"), 'standings must not be sent as a chat prompt')
+assert.ok(componentSource.includes("selectedLeagueView === 'matches'"), 'matches must have a dedicated view')
+assert.ok(componentSource.includes("selectedLeagueView === 'news'"), 'sports news must have a dedicated view')
+console.log('Unified league hub and multi-source regression tests passed')
+
+const whitespaceScore = normalizeLfpDashboardPayload({ matches: [{ home: 'فريق أ', away: 'فريق ب', homeScore: ' ', awayScore: '  ' }] })
+assert.equal(whitespaceScore.matches[0].played, false)

@@ -10,13 +10,14 @@ export function normalizeLfpDashboardPayload(payload = {}) {
     if (!home || !away) return []
     const homeScore = typeof match.homeScore === 'number' || typeof match.homeScore === 'string' ? match.homeScore : null
     const awayScore = typeof match.awayScore === 'number' || typeof match.awayScore === 'string' ? match.awayScore : null
-    const hasFinalScore = value => value !== null && value !== undefined && !/^[-–—\\s]*$/.test(String(value))
-    const played = typeof match.played === 'boolean'
+    const hasFinalScore = value => value !== null && value !== undefined && !/^[-–—\s]*$/.test(String(value))
+    const live = match.live === true || ['live', 'inprogress'].includes(asText(match.statusType).toLowerCase())
+    const played = !live && (typeof match.played === 'boolean'
       ? match.played
-      : hasFinalScore(homeScore) && hasFinalScore(awayScore)
+      : hasFinalScore(homeScore) && hasFinalScore(awayScore))
     return [{
-      round: asText(match.round), home, away, homeScore, awayScore, played,
-      date: asText(match.date), time: asText(match.time), link: asText(match.link),
+      round: asText(match.round), home, away, homeScore, awayScore, played, live,
+      date: asText(match.date), time: asText(match.time), link: asText(match.link), source: asText(match.source),
     }]
   })
   const rawArticles = Array.isArray(data.articles) ? data.articles : []
@@ -30,11 +31,29 @@ export function normalizeLfpDashboardPayload(payload = {}) {
     articles,
     fetchedAt: asText(data.fetchedAt) || new Date().toISOString(),
     source: asText(data.source) || 'LFP',
+    sourcesUsed: Array.isArray(data.sourcesUsed) ? data.sourcesUsed.map(asText).filter(Boolean) : [],
   }
 }
 
 
+function matchDateValue(value) {
+  const raw = asText(value)
+  const local = raw.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})/)
+  if (local) return Date.UTC(Number(local[3]), Number(local[2]) - 1, Number(local[1]))
+  const timestamp = Date.parse(raw)
+  return Number.isFinite(timestamp) ? timestamp : null
+}
+
 export function filterLfpDashboardMatches(matches, filter = 'upcoming') {
   if (!Array.isArray(matches)) return []
-  return matches.filter(match => filter === 'results' ? match?.played === true : match?.played !== true)
+  return matches
+    .filter(match => filter === 'results' ? match?.played === true : match?.played !== true)
+    .map((match, index) => ({ match, index, date: matchDateValue(match?.date) }))
+    .sort((a, b) => {
+      if (a.date === null && b.date === null) return a.index - b.index
+      if (a.date === null) return 1
+      if (b.date === null) return -1
+      return filter === 'results' ? b.date - a.date : a.date - b.date
+    })
+    .map(entry => entry.match)
 }

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { buildUnderstandingContext, isDarijaMessage } from '../lib/dz-understanding.js'
+import { classifyIntent } from '../lib/dz-intent-router.js'
 
 const darija = buildUnderstandingContext('Wesh kifach n3raf wach kayen match ghodwa?')
 assert.ok(darija, 'Franco-DZ should produce understanding context')
 assert.match(darija, /الدارجة الجزائرية/)
 assert.match(darija, /غدوة/)
 assert.equal(isDarijaMessage('rani mlih, saha khoya'), true)
+assert.equal(classifyIntent('Wesh sar f dzayer lyoum?').intent, 'NEWS', 'Franco-DZ current-events questions should use the existing live-news route')
 
 const dialect = buildUnderstandingContext('واش راك؟ علاش ما خدمش؟')
 assert.match(dialect, /نوع السؤال/)

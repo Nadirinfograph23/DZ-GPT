@@ -12019,9 +12019,12 @@ function parseLFPMatches(html) {
         round: roundMatches[idx] || '',
         home,
         away,
-        homeScore: homeScore === '-' ? null : homeScore,
-        awayScore: awayScore === '-' ? null : awayScore,
-        played: homeScore !== '-' && homeScore !== null && homeScore !== undefined,
+        homeScore: homeScore === '-' || homeScore == null || String(homeScore).trim() === '' ? null : homeScore,
+        awayScore: awayScore === '-' || awayScore == null || String(awayScore).trim() === '' ? null : awayScore,
+        // A result is final only when BOTH teams have an actual score.
+        // Empty/missing away scores must never be mislabeled as a played match.
+        played: homeScore != null && awayScore != null &&
+          !/^[-–—\\s]*$/.test(String(homeScore)) && !/^[-–—\\s]*$/.test(String(awayScore)),
         date: dateMatches[idx] || '',
         time: timeMatches[idx] || '',
         link: matchId ? `https://lfp.dz/ar/match/${matchId}` : '',

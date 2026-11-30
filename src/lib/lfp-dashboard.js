@@ -10,9 +10,10 @@ export function normalizeLfpDashboardPayload(payload = {}) {
     if (!home || !away) return []
     const homeScore = typeof match.homeScore === 'number' || typeof match.homeScore === 'string' ? match.homeScore : null
     const awayScore = typeof match.awayScore === 'number' || typeof match.awayScore === 'string' ? match.awayScore : null
+    const hasFinalScore = value => value !== null && value !== undefined && !/^[-–—\\s]*$/.test(String(value))
     const played = typeof match.played === 'boolean'
       ? match.played
-      : homeScore !== null && awayScore !== null && homeScore !== '-' && awayScore !== '-'
+      : hasFinalScore(homeScore) && hasFinalScore(awayScore)
     return [{
       round: asText(match.round), home, away, homeScore, awayScore, played,
       date: asText(match.date), time: asText(match.time), link: asText(match.link),
@@ -30,4 +31,10 @@ export function normalizeLfpDashboardPayload(payload = {}) {
     fetchedAt: asText(data.fetchedAt) || new Date().toISOString(),
     source: asText(data.source) || 'LFP',
   }
+}
+
+
+export function filterLfpDashboardMatches(matches, filter = 'upcoming') {
+  if (!Array.isArray(matches)) return []
+  return matches.filter(match => filter === 'results' ? match?.played === true : match?.played !== true)
 }

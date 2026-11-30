@@ -711,6 +711,12 @@
   color: var(--dzd-accent);
   border-color: var(--dzd-accent-border);
 }
+.dzd-sports-action-btn--active {
+  background: var(--dzd-accent-hover);
+  color: var(--dzd-accent);
+  border-color: var(--dzd-accent-border);
+  box-shadow: inset 0 0 0 1px var(--dzd-accent-border);
+}
 
 .dzd-match-list {
   display: grid;

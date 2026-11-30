@@ -1523,3 +1523,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Replaced Sky News Arabia's external broadcaster page with the user-provided YouTube video `ppgTP8xQQsM`.
 - Added the Arabic-language Al Arabiya channel using the user-provided YouTube video `n7eQejkXbnM`.
 - Each entry uses `videoId` for the embedded player and the matching mobile YouTube watch URL as its external fallback.
+
+## 2026-11-30 — DZ Agent response latency and loading UX
+
+- **User request:** make DZ Agent feel faster and replace the answer-search/loading animation with a polished modern AI-chat style, without changing answers, programmed responses, routing, tools, or agent behavior.
+- **Base:** `devin/1774405518-init-dz-gpt` at `ba80c6b40392fe07b4de8fb2b63253322e8186fb`. Work is isolated on `perf/dz-agent-response-ux-20261130`.
+- **Critical-path improvement:** the optional `/api/dz-agent/thinking-trace` request previously ran in parallel with the main answer request but was awaited with `Promise.all`, delaying the fallback answer until the trace completed (up to the 10-second safety timeout). The main answer now proceeds as soon as its own request completes; thinking-trace metadata is attached asynchronously to the exact assistant message when ready. Streaming behavior remains unchanged.
+- **Loading UI:** replaced the old rotating ring/dots with a compact dark glass status capsule, animated accent orb, contextual phase label, subtle activity dots, and a slim shimmer progress line. Added mobile sizing, accessible status semantics, and reduced-motion support. Existing `getLoadingPhases` labels and all specialized operation panels remain in use.
+- **Strict scope:** no changes to Worker/API endpoints, prompts, response text, answer generation, programmed answer branches, data sources, retry policy, or tool routing.
+- **Regression test:** `tests/dz-agent-response-ux.test.js`, included in `npm run build`.
+- **Release:** isolated branch only until tests/build pass and the user explicitly approves merge/deployment. No Cloudflare or Vercel configuration changes.

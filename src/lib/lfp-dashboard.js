@@ -1,5 +1,12 @@
 const asText = value => typeof value === 'string' ? value.trim() : ''
 
+function hasFinalScore(value) {
+  if (typeof value === 'number') return Number.isFinite(value) && value >= 0
+  if (typeof value !== 'string') return false
+  const score = value.trim()
+  return /^\d+(?:\.\d+)?$/.test(score)
+}
+
 export function normalizeLfpDashboardPayload(payload = {}) {
   const data = payload && typeof payload === 'object' ? payload : {}
   const rawMatches = Array.isArray(data.matches) ? data.matches : []
@@ -10,11 +17,11 @@ export function normalizeLfpDashboardPayload(payload = {}) {
     if (!home || !away) return []
     const homeScore = typeof match.homeScore === 'number' || typeof match.homeScore === 'string' ? match.homeScore : null
     const awayScore = typeof match.awayScore === 'number' || typeof match.awayScore === 'string' ? match.awayScore : null
-    const hasFinalScore = value => value !== null && value !== undefined && !/^[-–—\s]*$/.test(String(value))
     const live = match.live === true || ['live', 'inprogress'].includes(asText(match.statusType).toLowerCase())
-    const played = !live && (typeof match.played === 'boolean'
-      ? match.played
-      : hasFinalScore(homeScore) && hasFinalScore(awayScore))
+    // Scores are the source of truth: some providers send played=false for
+    // completed fixtures, while others send "-" or blank scores for fixtures.
+    // Never classify a live match or a dash/placeholder as a final result.
+    const played = !live && hasFinalScore(homeScore) && hasFinalScore(awayScore)
     return [{
       round: asText(match.round), home, away, homeScore, awayScore, played, live,
       date: asText(match.date), time: asText(match.time), link: asText(match.link), source: asText(match.source),
@@ -34,7 +41,6 @@ export function normalizeLfpDashboardPayload(payload = {}) {
     sourcesUsed: Array.isArray(data.sourcesUsed) ? data.sourcesUsed.map(asText).filter(Boolean) : [],
   }
 }
-
 
 function matchDateValue(value) {
   const raw = asText(value)

@@ -33,6 +33,8 @@ let expressApp = null
 // Node compatibility bridge is still warming up.
 // Strictly Algerian publishers only; Google RSS is scoped to each publisher domain.
 const WORKER_NEWS_FEEDS = [
+    { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/?format=feed&type=rss' },
+    { name: 'النهار أونلاين', url: 'https://www.ennaharonline.com/feed/' },
   { name: 'وكالة الأنباء الجزائرية APS', url: 'https://news.google.com/rss/search?q=site%3Aaps.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
   { name: 'إذاعة الجزائر', url: 'https://news.google.com/rss/search?q=site%3Aradioalgerie.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
   { name: 'الشروق أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aechoroukonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
@@ -886,6 +888,8 @@ const WORKER_NEWS_STALE_TTL = 6 * 60 * 60 * 1000
 // Google News is only an RSS transport; each query is locked to one Algerian publisher domain.
 // No pan-Arab, international, or generic "Algeria" search feeds are allowed here.
 const WORKER_NEWS_FEEDS_STANDALONE = [
+    { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/?format=feed&type=rss' },
+    { name: 'النهار أونلاين', url: 'https://www.ennaharonline.com/feed/' },
   { name: 'وكالة الأنباء الجزائرية APS', url: 'https://news.google.com/rss/search?q=site%3Aaps.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
   { name: 'إذاعة الجزائر', url: 'https://news.google.com/rss/search?q=site%3Aradioalgerie.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
   { name: 'الشروق أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aechoroukonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
@@ -920,7 +924,7 @@ async function refreshWorkerNews() {
           Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
           'User-Agent': 'DZ-Agent-Worker/2.0 (+https://dzagent.app)',
         },
-        signal: AbortSignal.timeout(4500),
+        signal: AbortSignal.timeout(7500),
       })
       if (!response.ok) throw new Error('HTTP ' + response.status)
       const xml = await response.text()

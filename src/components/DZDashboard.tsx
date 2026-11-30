@@ -10,7 +10,7 @@ import {
 import '../styles/dz-dashboard.css'
 import { withRetry } from '../utils/dzMemory'
 import { isAdvertisementHeadline } from '../../lib/news-answer.js'
-import { normalizeLfpDashboardPayload } from '../lib/lfp-dashboard.js'
+import { filterLfpDashboardMatches, normalizeLfpDashboardPayload } from '../lib/lfp-dashboard.js'
 import { arabizeFootballName, arabizeLeagueName, arabizeSourceName, hasArabicText } from '../../lib/dz-dashboard-data.js'
 
 // Arabic-only sports headlines are fetched server-side (no browser CORS proxies).
@@ -752,6 +752,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   const [dollarLoading, setDollarLoading] = useState(false)
 
   const [activeSection, setActiveSection] = useState<'prayer' | 'weather' | 'news' | 'sports' | 'standings' | 'global' | 'tech' | 'currency' | 'quran' | 'dollar'>('prayer')
+  const [selectedLfpFilter, setSelectedLfpFilter] = useState<'upcoming' | 'results'>('upcoming')
 
   const saveCity = useCallback((city: string) => {
     try { localStorage.setItem(STORAGE_KEY, city) } catch {}
@@ -1045,9 +1046,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   ]
 
   const matches = data?.lfp?.matches || []
-  const upcomingMatches = matches.filter(match => !match.played).slice(0, 8)
-  const playedMatches = matches.filter(match => match.played).slice(0, 8)
-  const visibleMatches = [...upcomingMatches, ...playedMatches].slice(0, 10)
+  const visibleMatches = filterLfpDashboardMatches(matches, selectedLfpFilter).slice(0, 10)
   const priorityCurrencies = ['USD', 'EUR', 'GBP', 'SAR', 'AED', 'TND', 'MAD', 'CAD']
 
   // City selector bar (shared between prayer & weather)
@@ -1301,14 +1300,24 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                 {loading ? 'جاري التحديث…' : 'تحديث سريع'}
               </button>
             </div>
-            <div className="dzd-sports-header-bar">
-              <button className="dzd-sports-action-btn" onClick={() => onSend('ما هو ترتيب الدوري الجزائري المحترف؟')}>
+            <div className="dzd-sports-header-bar" role="group" aria-label="تصفية مباريات الدوري الجزائري">
+              <button type="button" className="dzd-sports-action-btn" onClick={() => onSend('ما هو ترتيب الدوري الجزائري المحترف؟')}>
                 <BarChart2 size={13} /> الترتيب
               </button>
-              <button className="dzd-sports-action-btn" onClick={() => onSend('ما هي مباريات الدوري الجزائري القادمة؟')}>
+              <button
+                type="button"
+                className={`dzd-sports-action-btn ${selectedLfpFilter === 'upcoming' ? 'dzd-sports-action-btn--active' : ''}`}
+                aria-pressed={selectedLfpFilter === 'upcoming'}
+                onClick={() => setSelectedLfpFilter('upcoming')}
+              >
                 <CalendarDays size={13} /> القادمة
               </button>
-              <button className="dzd-sports-action-btn" onClick={() => onSend('ما هي نتائج مباريات الدوري الجزائري الأخيرة؟')}>
+              <button
+                type="button"
+                className={`dzd-sports-action-btn ${selectedLfpFilter === 'results' ? 'dzd-sports-action-btn--active' : ''}`}
+                aria-pressed={selectedLfpFilter === 'results'}
+                onClick={() => setSelectedLfpFilter('results')}
+              >
                 <CheckCircle2 size={13} /> النتائج
               </button>
             </div>

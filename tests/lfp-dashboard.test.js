@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { filterLfpDashboardMatches, normalizeLfpDashboardPayload } from '../src/lib/lfp-dashboard.js'
 
 const normalized = normalizeLfpDashboardPayload({
@@ -39,3 +40,12 @@ assert.equal(emptyScore.matches[0].played, false)
 const partialScore = normalizeLfpDashboardPayload({ matches: [{ home: 'فريق أ', away: 'فريق ب', homeScore: 1, awayScore: null }] })
 assert.equal(partialScore.matches[0].played, false)
 console.log('LFP upcoming/results filter tests passed')
+
+const serverSource = await readFile(new URL('../server.js', import.meta.url), 'utf8')
+const lfpFetcherStart = serverSource.indexOf('async function fetchLFPData()')
+const officialCalendarFetch = serverSource.indexOf("resilientFetch('https://lfp.dz/ar/calendar'", lfpFetcherStart)
+const jdwelFallbackFetch = serverSource.indexOf('fetchAlgerianLeagueJdwel()', lfpFetcherStart)
+assert.ok(lfpFetcherStart >= 0 && officialCalendarFetch > lfpFetcherStart, 'official LFP calendar must remain the primary match source')
+assert.ok(jdwelFallbackFetch > officialCalendarFetch, 'third-party match provider must remain fallback-only')
+assert.ok(serverSource.includes('played: homeScore != null && awayScore != null'), 'LFP match must be marked as a result only when both scores exist')
+console.log('LFP official-source priority and final-score tests passed')

@@ -1482,7 +1482,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
               </div>
             ) : filteredGlobalLeagues.length > 0 ? (
               <div className="dzd-match-list">
-                {globalLeagues.scheduleDate && globalLeagues.scheduleDate !== globalLeagues.date && (
+                {globalLeagues?.scheduleDate && globalLeagues.scheduleDate !== globalLeagues?.date && (
                   <div style={{ fontSize: '11px', color: '#a0a0b0', marginBottom: '8px', textAlign: 'center' }}>
                     المباريات القادمة بتاريخ {new Date(`${globalLeagues.scheduleDate}T12:00:00`).toLocaleDateString('ar-DZ')}
                   </div>

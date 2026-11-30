@@ -31,3 +31,12 @@ assert.match(worker, /WORKER_NEWS_CACHE\.data\?\.items\?\.length/)
 assert.match(worker, /status: 'unavailable'/)
 
 console.log('Worker news endpoint regression tests passed (14 assertions)')
+
+assert.match(worker, /www\\.aps\\.dz\\/ar\\/feed/)
+assert.match(worker, /news\\.radioalgerie\\.dz\\/ar\\/rss\\.xml/)
+assert.match(worker, /www\\.echoroukonline\\.com\\/feed/)
+assert.match(worker, /www\\.elkhabar\\.com\\/rss/)
+assert.match(worker, /www\\.elbilad\\.net\\/rss/)
+assert.match(worker, /kind: 'direct'/)
+assert.match(worker, /kind: 'fallback'/)
+assert.match(worker, /dedupeWorkerNews/)

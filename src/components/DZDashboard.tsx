@@ -1038,7 +1038,6 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
     { key: 'weather'  as const, label: 'الطقس',          icon: <Cloud       size={12} /> },
     { key: 'news'     as const, label: 'الأخبار',        icon: <Newspaper   size={12} /> },
     { key: 'dollar'   as const, label: 'سوق الصرف',     icon: <DollarSign  size={12} /> },
-    { key: 'sports'   as const, label: 'الدوري',         icon: <Trophy      size={12} /> },
     { key: 'standings'as const, label: 'الترتيب',        icon: <BarChart2   size={12} /> },
     { key: 'global'   as const, label: 'عالمي',          icon: <Globe       size={12} /> },
     { key: 'tech'     as const, label: 'تقنية',          icon: <Cpu         size={12} /> },

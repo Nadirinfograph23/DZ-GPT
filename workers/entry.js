@@ -888,7 +888,7 @@ const WORKER_NEWS_STALE_TTL = 6 * 60 * 60 * 1000
 // Google News is only an RSS transport; each query is locked to one Algerian publisher domain.
 // No pan-Arab, international, or generic "Algeria" search feeds are allowed here.
 const WORKER_NEWS_FEEDS_STANDALONE = [
-  // Native RSS feeds are primary; publisher-scoped Google RSS is a fallback layer.
+  // Native RSS feeds are prioritized; publisher-scoped Google RSS provides a parallel safety net.
   { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/ar/feed', kind: 'direct' },
   { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/?format=feed&type=rss', kind: 'direct' },
   { name: 'إذاعة الجزائر', url: 'https://news.radioalgerie.dz/ar/rss.xml', kind: 'direct' },
@@ -946,10 +946,11 @@ async function refreshWorkerNews() {
       .sort((a, b) => (Date.parse(b.pubDate || '') || 0) - (Date.parse(a.pubDate || '') || 0))
       .slice(0, 50)
 
-    const failedSources = [...new Set(settled.flatMap((result, index) =>
-      result.status === 'rejected' ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : []))]
     const successfulSources = [...new Set(settled.flatMap((result, index) =>
       result.status === 'fulfilled' && result.value.length ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : []))]
+    const failedSources = [...new Set(settled.flatMap((result, index) =>
+      result.status === 'rejected' ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : []))]
+      .filter(name => !successfulSources.includes(name))
     const payload = {
       items,
       total: items.length,

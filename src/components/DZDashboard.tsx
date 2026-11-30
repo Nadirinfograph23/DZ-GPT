@@ -150,7 +150,7 @@ async function fetchCurrencyFree(): Promise<CurrencyData> {
   }
 }
 
-async function fetchLfpFree(force = false): Promise<{ matches: MatchItem[]; articles: { title: string; link: string; date?: string }[]; fetchedAt: string; source: string }> {
+async function fetchLfpFree(force = false): Promise<{ matches: MatchItem[]; articles: { title: string; link: string; date?: string }[]; fetchedAt: string; source: string; sourcesUsed?: string[] }> {
   try {
     const endpoint = force ? '/api/dz-agent/lfp?refresh=1' : '/api/dz-agent/lfp'
     const response = await fetch(endpoint, {
@@ -346,6 +346,7 @@ interface DashboardData {
     articles: { title: string; link: string; date?: string }[]
     fetchedAt?: string | number
     source?: string
+    sourcesUsed?: string[]
   } | null
   fetchedAt: string
 }
@@ -357,9 +358,11 @@ interface MatchItem {
   homeScore?: string | number | null
   awayScore?: string | number | null
   played?: boolean
+  live?: boolean
   date?: string
   time?: string
   link?: string
+  source?: string
 }
 
 interface CurrencyData {
@@ -753,6 +756,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
 
   const [activeSection, setActiveSection] = useState<'prayer' | 'weather' | 'news' | 'sports' | 'standings' | 'global' | 'tech' | 'currency' | 'quran' | 'dollar'>('prayer')
   const [selectedLfpFilter, setSelectedLfpFilter] = useState<'upcoming' | 'results'>('upcoming')
+  const [selectedLeagueView, setSelectedLeagueView] = useState<'news' | 'matches' | 'standings'>('matches')
 
   const saveCity = useCallback((city: string) => {
     try { localStorage.setItem(STORAGE_KEY, city) } catch {}
@@ -780,19 +784,27 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
         articles: (leagueRaw.articles || []).filter(item => hasArabicText(item.title || '')),
       } : null
 
-      // LFP sports news (if league had articles)
-      const leagueNews = (league?.articles || []).filter(item => hasArabicText(item.title || '')).slice(0, 3).map(item => ({
+      // Keep football headlines in their own view; merge LFP articles with
+      // independent Arabic sports feeds and deduplicate by canonical link.
+      const leagueNews = (league?.articles || []).filter(item => hasArabicText(item.title || '')).map(item => ({
         title: item.title,
         link: item.link || 'https://lfp.dz',
         description: '',
         pubDate: item.date || '',
-        source: '🏆 رابطة LFP',
-        feedName: '🏆 رابطة LFP',
+        source: 'الرابطة المحترفة LFP',
+        feedName: 'الرابطة المحترفة LFP',
       }))
+      const sportsSeen = new Set<string>()
+      const combinedSports = [...sportsRaw, ...leagueNews].filter(item => {
+        const key = (item.link || item.title).split('#')[0].split('?')[0].trim().toLowerCase()
+        if (!key || sportsSeen.has(key)) return false
+        sportsSeen.add(key)
+        return true
+      })
 
       setData({
         news,
-        sports: leagueNews.length > 0 ? leagueNews : sportsRaw,
+        sports: combinedSports,
         tech,
         weather: [],
         lfp: league,
@@ -1046,7 +1058,48 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   ]
 
   const matches = data?.lfp?.matches || []
-  const visibleMatches = filterLfpDashboardMatches(matches, selectedLfpFilter).slice(0, 10)
+  const visibleMatches = filterLfpDashboardMatches(matches, selectedLfpFilter).slice(0, 12)
+  const leagueSourcesLabel = (data?.lfp?.sourcesUsed || []).map(arabizeSourceName).join(' • ') || arabizeSourceName(data?.lfp?.source || 'مصادر متعددة')
+  const renderLeagueStandings = () => (
+    <div className="dzd-league-standings">
+      {standingsLoading ? (
+        <div className="dzd-match-list">{[...Array(6)].map((_, i) => <div key={i} className="dzd-skeleton dzd-skeleton--match" />)}</div>
+      ) : standingsData?.standings?.length ? (
+        <div style={{ overflowX: 'auto' }}>
+          <div style={{ fontSize: '10px', color: '#a0a0b0', padding: '0 4px 8px' }}>
+            المصدر: {arabizeSourceName(standingsData.source || 'مصادر الترتيب')}
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', direction: 'rtl' }}>
+            <thead><tr style={{ background: 'rgba(255,255,255,0.05)', color: '#a0a0b0' }}>
+              <th style={{ padding: '6px 4px', textAlign: 'center' }}>#</th>
+              <th style={{ padding: '6px 8px', textAlign: 'right' }}>الفريق</th>
+              <th style={{ padding: '6px 4px', textAlign: 'center' }}>لعب</th>
+              <th style={{ padding: '6px 4px', textAlign: 'center' }}>ف</th>
+              <th style={{ padding: '6px 4px', textAlign: 'center' }}>ت</th>
+              <th style={{ padding: '6px 4px', textAlign: 'center' }}>خ</th>
+              <th style={{ padding: '6px 4px', textAlign: 'center', color: '#34d399' }}>ن</th>
+            </tr></thead>
+            <tbody>{standingsData.standings.slice(0, 20).map((row, i) => (
+              <tr key={row.team || i} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                <td style={{ padding: '6px 4px', textAlign: 'center', color: i < 3 ? '#34d399' : '#a0a0b0', fontWeight: 700 }}>{row.rank || i + 1}</td>
+                <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>{row.team}</td>
+                <td style={{ padding: '6px 4px', textAlign: 'center', color: '#a0a0b0' }}>{row.played}</td>
+                <td style={{ padding: '6px 4px', textAlign: 'center', color: '#34d399' }}>{row.wins}</td>
+                <td style={{ padding: '6px 4px', textAlign: 'center', color: '#facc15' }}>{row.draws}</td>
+                <td style={{ padding: '6px 4px', textAlign: 'center', color: '#f87171' }}>{row.losses}</td>
+                <td style={{ padding: '6px 4px', textAlign: 'center', fontWeight: 700, color: '#34d399' }}>{row.points}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="dzd-empty-state">
+          <p>لم تصل بيانات ترتيب موثوقة من المصادر حالياً.</p>
+          <button className="dzd-retry-btn" onClick={() => loadStandings({ force: true })}>إعادة المحاولة</button>
+        </div>
+      )}
+    </div>
+  )
   const priorityCurrencies = ['USD', 'EUR', 'GBP', 'SAR', 'AED', 'TND', 'MAD', 'CAD']
 
   // City selector bar (shared between prayer & weather)
@@ -1106,13 +1159,20 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
             <button
               key={tab.key}
               data-tab={tab.key}
-              className={`dzd-tab ${activeSection === tab.key ? 'dzd-tab--active' : ''} ${tab.key === 'quran' ? 'dzd-tab--quran' : ''}`}
+              className={'dzd-tab ' + ((activeSection === tab.key || (tab.key === 'standings' && activeSection === 'sports' && selectedLeagueView === 'standings')) ? 'dzd-tab--active' : '') + (tab.key === 'quran' ? ' dzd-tab--quran' : '')}
               onClick={() => {
                 if (tab.key === 'quran') {
                   navigate('/aiquran')
                   return
                 }
+                if (tab.key === 'standings') {
+                  setActiveSection('sports')
+                  setSelectedLeagueView('standings')
+                  if (!standingsData?.standings?.length) loadStandings()
+                  return
+                }
                 setActiveSection(tab.key)
+                if (tab.key === 'sports') setSelectedLeagueView('matches')
               }}
             >
               <span className="dzd-tab-icon">{tab.icon}</span>
@@ -1284,173 +1344,111 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
           </div>
         )}
 
-        {/* ===== SPORTS — الدوري الجزائري ===== */}
+        {/* ===== SPORTS — مركز الدوري الجزائري ===== */}
         {activeSection === 'sports' && (
           <div className="dzd-sports-panel">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 4px 6px', fontSize: '11px', color: '#a0a0b0' }}>
-              <span>⚽ الدوري الجزائري — المصدر: lfp.dz/ar/calendar</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 4px 8px', fontSize: '11px', color: '#a0a0b0', gap: '8px' }}>
+              <span>⚽ الدوري الجزائري · مصادر المباريات: {leagueSourcesLabel}</span>
               <button
                 className="dzd-retry-btn"
                 style={{ fontSize: '10px', padding: '3px 8px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                onClick={() => loadDashboard({ force: true })}
-                disabled={loading}
-                title="تحديث سريع من lfp.dz (يتجاوز ذاكرة التخزين المؤقت)"
+                onClick={() => { loadDashboard({ force: true }); if (selectedLeagueView === 'standings') loadStandings({ force: true }) }}
+                disabled={loading || standingsLoading}
+                title="تحديث أخبار ومباريات وترتيب الدوري"
               >
-                <RefreshCw size={11} className={loading ? 'dzd-spin' : ''} />
-                {loading ? 'جاري التحديث…' : 'تحديث سريع'}
+                <RefreshCw size={11} className={(loading || standingsLoading) ? 'dzd-spin' : ''} />
+                {(loading || standingsLoading) ? 'جاري التحديث…' : 'تحديث'}
               </button>
             </div>
-            <div className="dzd-sports-header-bar" role="group" aria-label="تصفية مباريات الدوري الجزائري">
-              <button type="button" className="dzd-sports-action-btn" onClick={() => onSend('ما هو ترتيب الدوري الجزائري المحترف؟')}>
+            <div className="dzd-sports-header-bar" role="tablist" aria-label="أقسام بطاقة الدوري">
+              <button type="button" role="tab" aria-selected={selectedLeagueView === 'news'} className={'dzd-sports-action-btn ' + (selectedLeagueView === 'news' ? 'dzd-sports-action-btn--active' : '')} onClick={() => setSelectedLeagueView('news')}>
+                <Newspaper size={13} /> الأخبار
+              </button>
+              <button type="button" role="tab" aria-selected={selectedLeagueView === 'matches'} className={'dzd-sports-action-btn ' + (selectedLeagueView === 'matches' ? 'dzd-sports-action-btn--active' : '')} onClick={() => setSelectedLeagueView('matches')}>
+                <Trophy size={13} /> المباريات
+              </button>
+              <button type="button" role="tab" aria-selected={selectedLeagueView === 'standings'} className={'dzd-sports-action-btn ' + (selectedLeagueView === 'standings' ? 'dzd-sports-action-btn--active' : '')} onClick={() => { setSelectedLeagueView('standings'); if (!standingsData?.standings?.length) loadStandings() }}>
                 <BarChart2 size={13} /> الترتيب
               </button>
-              <button
-                type="button"
-                className={`dzd-sports-action-btn ${selectedLfpFilter === 'upcoming' ? 'dzd-sports-action-btn--active' : ''}`}
-                aria-pressed={selectedLfpFilter === 'upcoming'}
-                onClick={() => setSelectedLfpFilter('upcoming')}
-              >
-                <CalendarDays size={13} /> القادمة
-              </button>
-              <button
-                type="button"
-                className={`dzd-sports-action-btn ${selectedLfpFilter === 'results' ? 'dzd-sports-action-btn--active' : ''}`}
-                aria-pressed={selectedLfpFilter === 'results'}
-                onClick={() => setSelectedLfpFilter('results')}
-              >
-                <CheckCircle2 size={13} /> النتائج
-              </button>
             </div>
-            {loading ? (
-              <div className="dzd-match-list">
-                {[...Array(4)].map((_, i) => <div key={i} className="dzd-skeleton dzd-skeleton--match" />)}
-              </div>
-            ) : (visibleMatches.length === 0 && data?.sports?.length === 0) ? (
-              <div className="dzd-empty-state">
-                <p>لا توجد مبارايات حاليا</p>
-                <button className="dzd-retry-btn" onClick={() => loadDashboard({ force: true })}>إعادة المحاولة</button>
-              </div>
-            ) : (
+
+            {selectedLeagueView === 'news' && (
+              loading ? (
+                <div className="dzd-match-list">{[...Array(4)].map((_, i) => <div key={i} className="dzd-skeleton dzd-skeleton--match" />)}</div>
+              ) : (data?.sports || []).length ? (
+                <div className="dzd-news-list dzd-sports-news-list">
+                  {(data?.sports || []).slice(0, 20).map((item, i) => (
+                    <div key={item.link || (item.title + i)} className="dzd-news-card dzd-news-card--sport" onClick={() => onSend('رياضة: ' + item.title)}>
+                      <div className="dzd-news-card-left">
+                        <span className="dzd-news-source dzd-news-source--sport"><Trophy size={9} /> {item.feedName}</span>
+                        <span className="dzd-news-time">{item.pubDate ? formatPubDate(item.pubDate) : 'آخر تحديث'}</span>
+                      </div>
+                      <div className="dzd-news-card-body"><p className="dzd-news-title">{item.title}</p></div>
+                      {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="dzd-news-link" onClick={e => e.stopPropagation()}><ExternalLink size={11} /></a>}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="dzd-empty-state">
+                  <p>لا توجد أخبار كروية حديثة من المصادر المتاحة حالياً.</p>
+                  <button className="dzd-retry-btn" onClick={() => loadDashboard({ force: true })}>إعادة المحاولة</button>
+                </div>
+              )
+            )}
+
+            {selectedLeagueView === 'matches' && (
               <>
-                {visibleMatches.length > 0 && (
+                <div className="dzd-sports-header-bar" role="group" aria-label="تصفية المباريات">
+                  <button type="button" className={'dzd-sports-action-btn ' + (selectedLfpFilter === 'upcoming' ? 'dzd-sports-action-btn--active' : '')} aria-pressed={selectedLfpFilter === 'upcoming'} onClick={() => setSelectedLfpFilter('upcoming')}>
+                    <CalendarDays size={13} /> القادمة
+                  </button>
+                  <button type="button" className={'dzd-sports-action-btn ' + (selectedLfpFilter === 'results' ? 'dzd-sports-action-btn--active' : '')} aria-pressed={selectedLfpFilter === 'results'} onClick={() => setSelectedLfpFilter('results')}>
+                    <CheckCircle2 size={13} /> النتائج
+                  </button>
+                </div>
+                {loading ? (
+                  <div className="dzd-match-list">{[...Array(4)].map((_, i) => <div key={i} className="dzd-skeleton dzd-skeleton--match" />)}</div>
+                ) : visibleMatches.length ? (
                   <div className="dzd-match-list">
                     {visibleMatches.map((match, i) => (
-                      <div key={`${match.home}-${match.away}-${i}`} className={`dzd-match-card ${match.played ? 'dzd-match-card--played' : ''}`} onClick={() => onSend(`الدوري الجزائري: ${match.home} ضد ${match.away}`)}>
+                      <div key={match.home + '-' + match.away + '-' + (match.date || i)} className={'dzd-match-card ' + (match.played ? 'dzd-match-card--played' : '')} onClick={() => onSend('الدوري الجزائري: ' + match.home + ' ضد ' + match.away)}>
                         <div className="dzd-match-meta">
                           <span><Trophy size={10} /> {match.round || 'الرابطة المحترفة'}</span>
-                          <span>{match.played ? 'نتيجة' : 'قادمة'}</span>
+                          <span>{match.live ? 'مباشرة' : match.played ? 'نتيجة نهائية' : 'قادمة'}</span>
                         </div>
                         <div className="dzd-match-teams">
                           <span>{match.home}</span>
-                          <strong>
-                            {match.played
-                              ? `${match.homeScore ?? '-'} - ${match.awayScore ?? '-'}`
-                              : 'VS'}
+                          <strong style={{ color: match.live ? '#f87171' : undefined }}>
+                            {match.played || match.live ? (match.homeScore ?? '-') + ' - ' + (match.awayScore ?? '-') : 'VS'}
                           </strong>
                           <span>{match.away}</span>
                         </div>
-                        {(match.date || match.time || match.link) && (
+                        {(match.date || match.time || match.link || match.source) && (
                           <div className="dzd-match-footer">
-                            <span>{[match.date, match.time].filter(Boolean).join(' · ') || 'LFP'}</span>
-                            {match.link && (
-                              <a href={match.link} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>
-                                <ExternalLink size={11} />
-                              </a>
-                            )}
+                            <span>{[match.date, match.time, match.source ? arabizeSourceName(match.source) : ''].filter(Boolean).join(' · ')}</span>
+                            {match.link && <a href={match.link} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}><ExternalLink size={11} /></a>}
                           </div>
                         )}
                       </div>
                     ))}
                   </div>
-                )}
-                {(data?.sports || []).length > 0 && (
-                  <div className="dzd-news-list dzd-sports-news-list">
-                    {(data?.sports || []).slice(0, 5).map((item, i) => (
-                      <div key={i} className="dzd-news-card dzd-news-card--sport" onClick={() => onSend(`رياضة: ${item.title}`)}>
-                        <div className="dzd-news-card-left">
-                          <span className="dzd-news-source dzd-news-source--sport"><Trophy size={9} /> {item.feedName}</span>
-                          <span className="dzd-news-time">{formatPubDate(item.pubDate)}</span>
-                        </div>
-                        <div className="dzd-news-card-body">
-                          <p className="dzd-news-title">{item.title}</p>
-                        </div>
-                        {item.link && (
-                          <a href={item.link} target="_blank" rel="noopener noreferrer" className="dzd-news-link" onClick={e => e.stopPropagation()}>
-                            <ExternalLink size={11} />
-                          </a>
-                        )}
-                      </div>
-                    ))}
+                ) : (
+                  <div className="dzd-empty-state">
+                    <p>{selectedLfpFilter === 'upcoming' ? 'لا توجد مباريات قادمة مؤكدة حالياً.' : 'لا توجد نتائج مباريات مؤكدة في البيانات المتاحة حالياً.'}</p>
+                    <p className="dzd-empty-sub">لن نستبدل المباريات بالأخبار؛ يمكنك تحديث مصادر المباريات أو المحاولة لاحقاً.</p>
+                    <button className="dzd-retry-btn" onClick={() => loadDashboard({ force: true })}>إعادة جلب المباريات</button>
                   </div>
                 )}
               </>
             )}
+
+            {selectedLeagueView === 'standings' && renderLeagueStandings()}
           </div>
         )}
 
-        {/* ===== STANDINGS — جدول الترتيب ===== */}
+        {/* Legacy route: standings shortcut opens the unified league card. */}
         {activeSection === 'standings' && (
-          <div className="dzd-sports-panel">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 4px 8px', fontSize: '11px', color: '#a0a0b0', gap: '8px', flexWrap: 'wrap' }}>
-              <span style={{ display:'flex', alignItems:'center', gap:'6px', color:'var(--dzd-accent)', fontWeight:700 }}><BarChart2 size={13} /> ترتيب الدوري الجزائري المحترف</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                {standingsData?.source && <span style={{ fontSize: '10px' }}>المصدر: {standingsData.source}</span>}
-                <button
-                  className="dzd-retry-btn"
-                  style={{ fontSize: '10px', padding: '3px 8px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                  onClick={() => loadStandings({ force: true })}
-                  disabled={standingsLoading}
-                  title="تحديث سريع"
-                >
-                  <RefreshCw size={11} className={standingsLoading ? 'dzd-spin' : ''} />
-                  {standingsLoading ? 'جاري…' : 'تحديث'}
-                </button>
-              </span>
-            </div>
-            {standingsLoading ? (
-              <div className="dzd-match-list">
-                {[...Array(6)].map((_, i) => <div key={i} className="dzd-skeleton dzd-skeleton--match" />)}
-              </div>
-            ) : standingsData?.standings && standingsData.standings.length > 0 ? (
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', direction: 'rtl' }}>
-                  <thead>
-                    <tr style={{ background: 'rgba(255,255,255,0.05)', color: '#a0a0b0' }}>
-                      <th style={{ padding: '6px 4px', textAlign: 'center', fontWeight: 600 }}>#</th>
-                      <th style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>الفريق</th>
-                      <th style={{ padding: '6px 4px', textAlign: 'center', fontWeight: 600 }}>ل</th>
-                      <th style={{ padding: '6px 4px', textAlign: 'center', fontWeight: 600 }}>ف</th>
-                      <th style={{ padding: '6px 4px', textAlign: 'center', fontWeight: 600 }}>ت</th>
-                      <th style={{ padding: '6px 4px', textAlign: 'center', fontWeight: 600 }}>خ</th>
-                      <th style={{ padding: '6px 4px', textAlign: 'center', fontWeight: 600, color: '#34d399' }}>ن</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {standingsData.standings.slice(0, 20).map((row, i) => (
-                      <tr
-                        key={i}
-                        style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', cursor: 'pointer' }}
-                        onClick={() => onSend(`أخبار ${row.team} في الدوري الجزائري`)}
-                      >
-                        <td style={{ padding: '6px 4px', textAlign: 'center', color: i < 3 ? '#34d399' : i >= (standingsData.standings.length - 3) ? '#f87171' : '#a0a0b0', fontWeight: 700 }}>{row.rank || i + 1}</td>
-                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>{row.team}</td>
-                        <td style={{ padding: '6px 4px', textAlign: 'center', color: '#a0a0b0' }}>{row.played}</td>
-                        <td style={{ padding: '6px 4px', textAlign: 'center', color: '#34d399' }}>{row.wins}</td>
-                        <td style={{ padding: '6px 4px', textAlign: 'center', color: '#facc15' }}>{row.draws}</td>
-                        <td style={{ padding: '6px 4px', textAlign: 'center', color: '#f87171' }}>{row.losses}</td>
-                        <td style={{ padding: '6px 4px', textAlign: 'center', fontWeight: 700, color: '#34d399' }}>{row.points}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="dzd-empty-state">
-                <p>لم تصل بيانات ترتيب موثوقة من المصادر حالياً.</p>
-                <button className="dzd-retry-btn" onClick={() => loadStandings({ force: true })}>إعادة المحاولة</button>
-              </div>
-            )}
-          </div>
+          <div className="dzd-sports-panel">{renderLeagueStandings()}</div>
         )}
 
         {/* ===== GLOBAL LEAGUES — الدوريات العالمية ===== */}

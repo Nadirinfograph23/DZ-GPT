@@ -12364,7 +12364,7 @@ async function fetchAlgerianLeagueSofaScore() {
       awayScore: m.awayScore,
       played: m.statusType === 'finished',
       live: m.statusType === 'live' || m.statusType === 'inprogress',
-      date: m.date || ''
+      date: m.date || '',
       time: m.startTime || '',
       link: m.link || '',
     }))

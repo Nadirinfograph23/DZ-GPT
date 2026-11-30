@@ -80,11 +80,12 @@ async function fetchDzAgentTechNews(force = false): Promise<TechItem[]> {
   }
 }
 
-async function fetchDzAgentNews(): Promise<NewsItem[]> {
+async function fetchDzAgentNews(force = false): Promise<NewsItem[]> {
   try {
-    const response = await fetch('/api/dz-agent/news?limit=8', {
+    const response = await fetch(force ? '/api/dz-agent/news?limit=8&refresh=1' : '/api/dz-agent/news?limit=8', {
       headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(10000),
+      cache: force ? 'no-store' : 'default',
+      signal: AbortSignal.timeout(7000),
     })
     if (!response.ok) return []
 
@@ -689,6 +690,16 @@ function DoctorSearchCard({ onSend, onDoctorGpsReady }: {
   )
 }
 
+const GLOBAL_LEAGUE_FILTERS = [
+  { key: 'all', label: 'الكل', aliases: [] as string[] },
+  { key: 'premier', label: 'بريميرليغ', aliases: ['الدوري الإنجليزي الممتاز', 'premier league'] },
+  { key: 'la-liga', label: 'ليغا', aliases: ['الدوري الإسباني', 'la liga'] },
+  { key: 'champions', label: 'تشامبيونز ليغ', aliases: ['دوري أبطال أوروبا', 'champions league'] },
+  { key: 'bundesliga', label: 'بوندسليغا', aliases: ['الدوري الألماني', 'bundesliga'] },
+  { key: 'serie-a', label: 'سيريا إيه', aliases: ['الدوري الإيطالي', 'serie a'] },
+  { key: 'ligue-1', label: 'ليغ 1', aliases: ['الدوري الفرنسي', 'ligue 1'] },
+]
+
 export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   onSend: (q: string, context?: DashboardContext) => void
   onDoctorGpsReady?: (lat: number, lon: number, city: string) => void
@@ -731,6 +742,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
 
   const [globalLeagues, setGlobalLeagues] = useState<{ leagues: { name: string; matches: { homeTeam: string; awayTeam: string; homeScore: number | null; awayScore: number | null; statusType: string; startTime: string; link: string; matchDate?: string }[] }[]; date: string; scheduleDate?: string; source: string; status?: string } | null>(null)
   const [globalLoading, setGlobalLoading] = useState(false)
+  const [selectedGlobalLeague, setSelectedGlobalLeague] = useState('all')
 
   // Welcome toast
   const [welcomeCity, setWelcomeCity] = useState<string | null>(null)
@@ -751,7 +763,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
     try {
       // News and technology feeds are fetched server-side; sports headlines retain their client fallback.
       const [newsItems, sportsItems, techItems, leagueData] = await Promise.allSettled([
-        fetchDzAgentNews(),
+        fetchDzAgentNews(Boolean(opts.force)),
         fetchDzAgentSportsNews(Boolean(opts.force)),
         fetchDzAgentTechNews(Boolean(opts.force)),
         fetchLfpFree(Boolean(opts.force)),
@@ -941,6 +953,13 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
       setGlobalLoading(false)
     }
   }, [])
+
+  const selectedLeagueFilter = GLOBAL_LEAGUE_FILTERS.find(filter => filter.key === selectedGlobalLeague) || GLOBAL_LEAGUE_FILTERS[0]
+  const filteredGlobalLeagues = (globalLeagues?.leagues || []).filter(league => {
+    if (selectedGlobalLeague === 'all') return true
+    const name = String(league.name || '').toLowerCase()
+    return selectedLeagueFilter.aliases.some(alias => name.includes(alias.toLowerCase()))
+  })
 
   const changeCity = useCallback((city: string) => {
     saveCity(city)
@@ -1445,9 +1464,15 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
               </span>
             </div>
             <div className="dzd-league-filter-bar">
-              {['بريميرليغ', 'ليغا', 'تشامبيونز ليغ', 'بوندسليغا', 'سيريا إيه'].map(league => (
-                <button key={league} className="dzd-league-filter-btn" onClick={() => onSend(`مباريات ${league} اليوم`)}>
-                  {league}
+              {GLOBAL_LEAGUE_FILTERS.map(filter => (
+                <button
+                  key={filter.key}
+                  type="button"
+                  className={`dzd-league-filter-btn${selectedGlobalLeague === filter.key ? ' dzd-league-filter-btn--active' : ''}`}
+                  aria-pressed={selectedGlobalLeague === filter.key}
+                  onClick={() => setSelectedGlobalLeague(filter.key)}
+                >
+                  {filter.label}
                 </button>
               ))}
             </div>
@@ -1455,14 +1480,14 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
               <div className="dzd-match-list">
                 {[...Array(5)].map((_, i) => <div key={i} className="dzd-skeleton dzd-skeleton--match" />)}
               </div>
-            ) : globalLeagues?.leagues && globalLeagues.leagues.length > 0 ? (
+            ) : filteredGlobalLeagues.length > 0 ? (
               <div className="dzd-match-list">
                 {globalLeagues.scheduleDate && globalLeagues.scheduleDate !== globalLeagues.date && (
                   <div style={{ fontSize: '11px', color: '#a0a0b0', marginBottom: '8px', textAlign: 'center' }}>
                     المباريات القادمة بتاريخ {new Date(`${globalLeagues.scheduleDate}T12:00:00`).toLocaleDateString('ar-DZ')}
                   </div>
                 )}
-                {globalLeagues.leagues.map((league, li) => (
+                {filteredGlobalLeagues.map((league, li) => (
                   <div key={li} style={{ marginBottom: '12px' }}>
                     <div className="dzd-league-title">
                       <Layers size={12} /> {league.name}
@@ -1490,6 +1515,11 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                     ))}
                   </div>
                 ))}
+              </div>
+            ) : globalLeagues?.leagues?.length ? (
+              <div className="dzd-empty-state">
+                <p>لا توجد مباريات مسجلة لـ{selectedLeagueFilter.label} في الجدول المتاح حالياً.</p>
+                <button className="dzd-retry-btn" onClick={() => setSelectedGlobalLeague('all')}>عرض جميع الدوريات</button>
               </div>
             ) : (
               <div className="dzd-empty-state">

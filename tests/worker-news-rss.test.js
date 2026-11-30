@@ -39,3 +39,16 @@ assert.equal(parseWorkerRss(unsafe, 'اختبار')[0].link, '')
 assert.deepEqual(parseWorkerRss('', 'اختبار'), [])
 assert.equal(parseWorkerRss(rss, 'اختبار', 0).length, 1)
 console.log('Worker RSS/Atom parser tests passed (14 assertions)')
+
+
+import { dedupeWorkerNews } from '../lib/worker-news-rss.js'
+const dedupedStories = dedupeWorkerNews([
+  { title: 'عاجل: الحكومة تعلن إطلاق مشروع جديد في الجزائر اليوم', link: 'https://www.aps.dz/story/1?utm_source=rss', source: 'APS' },
+  { title: 'الحكومة تعلن إطلاق مشروع جديد في الجزائر اليوم', link: 'https://news.google.com/rss/articles/duplicate', source: 'Google RSS' },
+  { title: 'الحكومة تعلن إطلاق مشروع جديد في الجزائر اليوم', link: 'https://www.aps.dz/story/1?utm_campaign=feed', source: 'APS mirror' },
+  { title: 'الطقس في الجزائر: أمطار مرتقبة غداً بعدة ولايات', link: 'https://www.radioalgerie.dz/story/weather', source: 'Radio' },
+  { title: 'Government announces a new project', link: 'https://example.test/en', source: 'English' },
+])
+assert.equal(dedupedStories.length, 2, 'syndicated copies should be collapsed and non-Arabic headlines excluded')
+assert.equal(dedupedStories[0].source, 'APS', 'keep the first publisher copy')
+assert.equal(dedupedStories[1].title, 'الطقس في الجزائر: أمطار مرتقبة غداً بعدة ولايات')

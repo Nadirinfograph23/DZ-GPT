@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict'
+import { buildUnderstandingContext, isDarijaMessage } from '../lib/dz-understanding.js'
+
+const darija = buildUnderstandingContext('Wesh kifach n3raf wach kayen match ghodwa?')
+assert.ok(darija, 'Franco-DZ should produce understanding context')
+assert.match(darija, /الدارجة الجزائرية/)
+assert.match(darija, /غدوة/)
+assert.equal(isDarijaMessage('rani mlih, saha khoya'), true)
+
+const dialect = buildUnderstandingContext('واش راك؟ علاش ما خدمش؟')
+assert.match(dialect, /نوع السؤال/)
+assert.match(dialect, /الدارجة الجزائرية/)
+
+const playful = buildUnderstandingContext('ههههه غير نضحك معاك 😂')
+assert.match(playful, /playful/)
+const serious = buildUnderstandingContext('بكل جدية، أعطني جواباً دقيقاً بلا مزاح')
+assert.match(serious, /serious/)
+const empathetic = buildUnderstandingContext('راني خايف ومقلق من هاد المشكل')
+assert.match(empathetic, /anxious/)
+
+const historyTone = buildUnderstandingContext('واش هي الخطوة الجاية؟', {
+  history: [
+    { role: 'user', content: 'هههه غير نضحك' },
+    { role: 'assistant', content: 'تمام' },
+  ],
+})
+assert.match(historyTone, /playful/)
+
+const temporal = buildUnderstandingContext('واش كاين جديد في العالم اليوم؟')
+assert.match(temporal, /مرجع الوقت في الجزائر/)
+assert.match(temporal, /حداثة المعلومة/)
+assert.match(temporal, /لا تدّعِ أنك بحثت/)
+const dateOnly = buildUnderstandingContext('موعدي يوم 12/03/2027')
+assert.match(dateOnly, /اطلب التوضيح عند الحاجة/)
+
+const staticQuestion = buildUnderstandingContext('واش معنى كلمة برمجة؟', { isStaticAnswer: true })
+assert.equal(staticQuestion, null, 'programmed/static answers must bypass enrichment')
+const ownerQuestion = buildUnderstandingContext('كيفاش ندير هذا؟', { isOwnerAnswer: true })
+assert.equal(ownerQuestion, null, 'owner answers must bypass enrichment')
+
+console.log('✓ DZ Agent Darija, adaptive tone, date awareness, and freshness tests passed')

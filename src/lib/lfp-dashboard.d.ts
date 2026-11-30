@@ -16,3 +16,5 @@ export interface LfpDashboardPayload {
   source: string
 }
 export function normalizeLfpDashboardPayload(payload?: unknown): LfpDashboardPayload
+
+export function filterLfpDashboardMatches(matches: LfpDashboardMatch[], filter?: 'upcoming' | 'results'): LfpDashboardMatch[]

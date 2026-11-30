@@ -1547,3 +1547,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Regression tests:** added parser fixtures for RSS/Atom, CDATA, namespaced dates, Atom link hrefs, unsafe URLs, plus static contract tests for cache policy, refresh behavior, feed registry, and interactive league filtering. The new tests are part of npm run build.
 - **Scope exclusions:** no changes to agent prompts, answer generation, programmed replies, tool routing, LFP Algerian league data, currency, weather, or other dashboard cards. No DNS, Vercel, or Cloudflare binding changes.
 - **Release rule:** this is a feature branch only. Wait for CI/build and Worker dry-run validation, then create/review a PR. Do not merge or deploy without the user's explicit approval. After an approved deployment, verify Cloudflare Worker deployment and production /api/version, /version.json, /api/dz-agent/news?limit=8, /api/dz-agent/global-leagues, and the visible card behavior. CI cannot guarantee every external RSS publisher remains reachable at runtime; the endpoint must continue to show partial results and stale last-good data rather than a blank card.
+
+
+## 2026-11-30 — تخصيص بطاقة الأخبار للمصادر الجزائرية
+
+- **النطاق:** الفرع المرجعي `devin/1774405518-init-dz-gpt`؛ HEAD قبل التغيير `dfb1c96c7f3255f5c02bfcafc6d623bb70222349`.
+- **الطلب:** عرض الأخبار الجزائرية في بطاقة الأخبار من مؤسسات إعلامية جزائرية فقط، دون خلطها بمصادر عربية/عالمية أو نتائج بحث عامة عن الجزائر.
+- **التغيير المقترح:** حصر قائمتي RSS في Worker (المسار الأساسي ومسار cold-start الاحتياطي) في نطاقات جزائرية محددة: APS، إذاعة الجزائر، الشروق، النهار، الخبر، البلاد، الفجر، المساء، والحياة. تستخدم Google News كناقل RSS فقط مع `site:` مقيد لكل ناشر، وليس كمصدر بحث عام.
+- **الحفاظ على النطاق:** لا تغيير في مصادر بطاقات الرياضة أو التقنية، ولا تغيير في واجهة البطاقة أو آلية التخزين المؤقت/التحديث.
+- **التحقق:** إضافة اختبارات تثبت وجود قائمة الناشرين الجزائرية وغياب مصادر الجزيرة/العربية/BBC/Sky News/عاجل من قائمة الأخبار الجزائرية.
+- **حالة النشر:** التغيير على فرع إصلاح مستقل؛ Workflow الإنتاج يعمل فقط عند الدفع إلى الفرع المرجعي أو main، لذلك لا يتغير الموقع الحي من هذا الفرع. لم يتم الدمج أو النشر بعد.
+- **الخطوة التالية:** تشغيل اختبارات الأخبار والبناء، مراجعة PR، ثم انتظار موافقة المستخدم الصريحة قبل الدمج والنشر.

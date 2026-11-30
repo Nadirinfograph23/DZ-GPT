@@ -31,14 +31,17 @@ let expressApp = null
 // populated its in-memory cache. Keep a small, keyless RSS fallback here so a
 // valid live-news request never degrades to "news unavailable" just because the
 // Node compatibility bridge is still warming up.
+// Strictly Algerian publishers only; Google RSS is scoped to each publisher domain.
 const WORKER_NEWS_FEEDS = [
-  {
-    name: 'Google أخبار الجزائر',
-    url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1&hl=ar&gl=DZ&ceid=DZ:ar',
-  },
-  { name: 'النهار', url: 'https://www.ennaharonline.com/feed/' },
-  { name: 'الشروق أونلاين', url: 'https://www.echoroukonline.com/feed' },
-  { name: 'البلاد', url: 'https://www.elbilad.net/feed' },
+  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://news.google.com/rss/search?q=site%3Aaps.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'إذاعة الجزائر', url: 'https://news.google.com/rss/search?q=site%3Aradioalgerie.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'الشروق أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aechoroukonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'النهار أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aennaharonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'الخبر', url: 'https://news.google.com/rss/search?q=site%3Aelkhabar.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'البلاد', url: 'https://news.google.com/rss/search?q=site%3Aelbilad.net&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'الفجر', url: 'https://news.google.com/rss/search?q=site%3Aal-fadjr.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'المساء', url: 'https://news.google.com/rss/search?q=site%3Aelmassa.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'الحياة', url: 'https://news.google.com/rss/search?q=site%3Aelhayat-dz.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
 ]
 
 const WORKER_NEWS_QUERY_RE = /(?:أخبار|خبر|عاجل|اليوم|الآن|آخر|news|breaking|actualité|derni[eè]res)/i
@@ -879,27 +882,19 @@ const WORKER_NEWS_CACHE = { data: null, ts: 0 }
 const WORKER_NEWS_TTL = 3 * 60 * 1000
 const WORKER_NEWS_STALE_TTL = 6 * 60 * 60 * 1000
 
-// Worker-native feed registry mirrors the broad Arabic dashboard sources.
-// Fetching is parallel and bounded; one unavailable publisher never blocks the others.
+// Strict Algerian-publisher allowlist for the Algeria news card.
+// Google News is only an RSS transport; each query is locked to one Algerian publisher domain.
+// No pan-Arab, international, or generic "Algeria" search feeds are allowed here.
 const WORKER_NEWS_FEEDS_STANDALONE = [
-  { name: 'النهار', url: 'https://www.ennaharonline.com/feed/' },
-  { name: 'البلاد', url: 'https://www.elbilad.net/feed' },
-  { name: 'الشروق أونلاين', url: 'https://www.echoroukonline.com/feed' },
-  { name: 'الخبر', url: 'https://www.elkhabar.com/ar/feed/' },
-  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/ar/rss' },
-  { name: 'الجزائر 360', url: 'https://www.algerie360.com/feed/' },
-  { name: 'الفجر', url: 'https://www.al-fadjr.com/ar/feed/' },
-  { name: 'المساء', url: 'https://www.elmassa.com/feed/' },
-  { name: 'الإخبارية', url: 'https://www.alikhbariya.net/feeds/all.xml' },
-  { name: 'العربية', url: 'https://www.alarabiya.net/feed/rss2/ar/arab-and-world.xml' },
-  { name: 'الجزيرة', url: 'https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9' },
-  { name: 'BBC عربي', url: 'https://feeds.bbci.co.uk/arabic/rss.xml' },
-  { name: 'سكاي نيوز عربية', url: 'https://www.skynewsarabia.com/rss.xml' },
-  { name: 'صحيفة عاجل', url: 'https://ajel.sa/rss.xml' },
-  { name: 'Google أخبار الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1&hl=ar&gl=DZ&ceid=DZ:ar' },
-  { name: 'Google عاجل الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%B9%D8%A7%D8%AC%D9%84&hl=ar&gl=DZ&ceid=DZ:ar' },
-  { name: 'Google اقتصاد الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF&hl=ar&gl=DZ&ceid=DZ:ar' },
-  { name: 'Google سياسة الجزائر', url: 'https://news.google.com/rss/search?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1+%D8%B3%D9%8A%D8%A7%D8%B3%D8%A9&hl=ar&gl=DZ&ceid=DZ:ar' },
+  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://news.google.com/rss/search?q=site%3Aaps.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'إذاعة الجزائر', url: 'https://news.google.com/rss/search?q=site%3Aradioalgerie.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'الشروق أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aechoroukonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'النهار أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aennaharonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'الخبر', url: 'https://news.google.com/rss/search?q=site%3Aelkhabar.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'البلاد', url: 'https://news.google.com/rss/search?q=site%3Aelbilad.net&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'الفجر', url: 'https://news.google.com/rss/search?q=site%3Aal-fadjr.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'المساء', url: 'https://news.google.com/rss/search?q=site%3Aelmassa.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
+  { name: 'الحياة', url: 'https://news.google.com/rss/search?q=site%3Aelhayat-dz.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date' },
 ]
 
 let WORKER_NEWS_REFRESH_PROMISE = null

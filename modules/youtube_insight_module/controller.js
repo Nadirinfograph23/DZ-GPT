@@ -13,7 +13,8 @@ const YT_HEADERS = {
 }
 
 // ── Invidious fallback instances (for metadata only, not search) ──────────
-// Public free instances used for video metadata and caption fallback.\nconst INVIDIOUS_INSTANCES = [
+// Public free instances used for video metadata and caption fallback.
+const INVIDIOUS_INSTANCES = [
   'https://invidious.materialio.us',
   'https://invidious.protokolla.fi',
   'https://iv.ggtyler.dev',

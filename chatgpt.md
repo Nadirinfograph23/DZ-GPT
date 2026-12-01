@@ -1855,3 +1855,42 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added regression assertions for synchronous AudioContext unlock, blob decode/playback, stop/start references, male device-voice preference, and punctuation preservation.
 - No Cloudflare Worker, API, TTS secret, inference hosting, DZTube, source icons, static answers, or other agent behavior changed. All Arabic inference remains browser-local.
 - Status at handoff: code PR pending CI; no merge, production deployment, or Android device listening test claimed. Next gate: CI/build, then integrate the exact upstream Arabic frontend and ONNX model before switching neural production voice to `am6`.
+
+
+## 2026-12-01 — Browser-local Arabic male Piper voice (Miro V2)
+
+- Branch: `fix/dz-agent-local-arabic-male-piper-tts-20261201`; base: `devin/1774405518-init-dz-gpt`.
+- Replaces the female Nabra Arabic synthesis path with Piper VITS Miro V2 (int8), a male Arabic voice classified as high quality; model file is about 18.6 MB at 22.05 kHz.
+- Browser-only inference: ONNX Runtime Web/WASM and Piper's espeak-ng phonemizer run on the user's device. Arabic text/audio are not sent to an inference API or Cloudflare Worker. Model/runtime assets are fetched from their public repositories and the model is cached in Cache Storage.
+- Preserves Arabic punctuation and paragraph boundaries; inserts silence pauses after commas, semicolons/colons, sentences, and paragraphs. Existing AudioContext tap-unlock and stop/restart handling remains in DZChatBox.
+- Model attribution: `csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8`, pinned revision `15a171fca97c8adc743963c6fa993bcffcd6d563`. The model is licensed CC BY-NC-SA 4.0: non-commercial use only, attribution and share-alike obligations apply. Do not use for a commercial/monetized DZ Agent deployment without obtaining separate permission or changing the model.
+- Runtime components: `@diffusionstudio/piper-wasm` 1.0.0 (MIT wrapper; bundled espeak-ng components retain their upstream GPL-3.0-or-later terms) and ONNX Runtime Web 1.22.0. No new TTS API, token, Worker route, or server inference requirement is added.
+- Not yet claimed: browser/Android audio quality or production playback until CI/build and real-device tests pass.
+
+
+## 2026-12-01 — Piper phonemizer input bug fix
+
+- Investigation of unintelligible/mismatched Arabic playback found a concrete integration defect: the browser wrapper was passing an unsupported `--input` argument and JSON text as a command-line argument, while Piper phonemize reads newline-delimited input from stdin. The JSON input mode flag was also missing.
+- Updated the Emscripten wrapper to feed UTF-8 JSONL through its stdin callback and invoke Piper with `--json_input`; now checks the phonemizer exit code and fails over to the existing device voice instead of synthesizing from invalid/empty tokens.
+- Added regression assertions for stdin wiring, JSONL mode, and absence of the unsupported `--input` option.
+- This is a code-level correction only. It has not yet been built, exercised in a browser, merged, or deployed. Arabic tashkeel/model quality and real Android playback remain separate validation gates.
+
+
+## 2026-12-01 — Piper output schema and runtime lifecycle correction
+
+- Source review of upstream `piper-phonemize` revealed that the JSON output field is spelled `phonemes_ids` (plural), not `phoneme_ids`. The previous browser wrapper was reading the wrong property and therefore could not reliably obtain the model's phoneme token sequence.
+- Corrected the output parser to read `phonemes_ids`.
+- Also changed the wrapper to feed all sentence JSONL records through stdin in one `callMain` invocation per speech request. A fresh Emscripten module instance is created for each request, avoiding repeated CLI entry into a runtime that may have exited after `main`.
+- Added regression assertions for the upstream output field and batched invocation.
+- This corrects a concrete token handoff defect. It does not yet prove word-for-word audio quality: Arabic tashkeel is still not supplied by the current phonemizer build, and Android browser playback remains unverified. No merge or production deployment has been performed.
+
+
+## 2026-12-01 — Switch Arabic speech to public no-key Algerian male API
+
+- Replaced the unreliable local Piper Arabic path as the primary Arabic reader with Nutq's documented public API: `POST https://nutq.online/api/generate`.
+- Selected `ar-DZ-IsmaelNeural`, the male Algerian voice listed by Nutq for Algerian Darija and Arabic.
+- No API key or account is required according to the provider's API documentation; browser CORS is documented.
+- The API accepts up to 3,000 characters per request. Long answers are split at punctuation/word boundaries into 2,800-character chunks, fetched sequentially, decoded locally, and joined with short pauses; no answer truncation is intended.
+- Existing non-Arabic TTS route and device speech fallback remain unchanged.
+- Privacy note: Arabic text sent for reading is transmitted to Nutq's third-party API for synthesis. Only use this mode for content the user is comfortable sending to that provider.
+- Provider uptime, rate limits, and Android playback still require real-device testing. No production merge or deployment performed.

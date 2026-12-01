@@ -41,7 +41,7 @@ import { trackFeatureUsage, withRetry } from '../utils/dzMemory'
 import AgentModeBar, { type AgentModeState } from './AgentModeBar'
 import { CurrencyWidget, type CurrencyWidgetData } from './CurrencyWidget'
 import { saveProject as saveToMyProjects } from '../pages/DZMyProjects'
-import { synthesizeNabraArabic } from '../lib/dz-browser-tts'
+import { synthesizeNutqArabic } from '../lib/dz-browser-tts'
 import '../styles/dz-chatbox.css'
 
 // ===== RATING PERSISTENCE =====
@@ -4765,10 +4765,12 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       const resumePromise = context.resume()
 
       let blob: Blob | null = null
+      let preparedAudioBuffer: AudioBuffer | null = null
 
       if (lang === 'ar') {
-        // Arabic remains fully local: no API, Worker route, or hosted inference.
-        blob = await synthesizeNabraArabic(readableText)
+        // Public no-key Nutq API: dedicated Algerian male neural voice.
+        // The answer is split safely for the provider's 3,000-character limit.
+        preparedAudioBuffer = await synthesizeNutqArabic(readableText, context)
       } else {
         const voice = TTS_VOICE_BY_LANG[lang] || TTS_VOICE_BY_LANG.ar
         const resp = await fetch('/api/tts/edge', {
@@ -4783,10 +4785,10 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         blob = await resp.blob()
       }
 
-      if (!blob?.size) throw new Error('Empty audio response')
+      if (!preparedAudioBuffer && !blob?.size) throw new Error('Empty audio response')
       await resumePromise
       if (context.state !== 'running') await context.resume()
-      const audioBuffer = await context.decodeAudioData(await blob.arrayBuffer())
+      const audioBuffer = preparedAudioBuffer || await context.decodeAudioData(await blob!.arrayBuffer())
       if (ttsAudioContextRef.current !== context) return
       const source = context.createBufferSource()
       source.buffer = audioBuffer
@@ -4802,7 +4804,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       source.start(0)
       setTtsState({ id: msgId, status: 'playing' })
     } catch (error) {
-      console.warn('[DZ TTS] Local playback failed; trying the device Arabic voice.', error)
+      console.warn('[DZ TTS] Neural synthesis or playback failed; trying the device voice.', error)
       if (context && context.state !== 'closed') void context.close().catch(() => {})
       if (ttsAudioContextRef.current === context) ttsAudioContextRef.current = null
       ttsAudioSourceRef.current = null

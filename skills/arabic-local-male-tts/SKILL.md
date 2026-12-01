@@ -1,71 +1,47 @@
 ---
-name: arabic-local-male-tts
-description: Select, integrate, test, and troubleshoot male Arabic neural text-to-speech that runs locally in the browser without API keys, inference servers, or Cloudflare hosting.
-license: Apache-2.0 (skill documentation; model/runtime retain their own licenses)
-source: https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1
+name: arabic-male-tts
+description: Integrate and validate a free Arabic male neural text-to-speech API without an API key, with an Algerian male voice.
+license: Project documentation
+source: https://nutq.online/api-docs/
 ---
 
-# Arabic Local Male TTS — DZ Agent
+# Arabic male TTS — DZ Agent
 
-## Goal and hard constraints
+## Current integration
 
-Provide a natural-sounding male Arabic voice for the DZ Agent answer speaker button. Synthesis must happen on the user's device in the browser. Do not call an inference API, add a hosted TTS endpoint, require a token, or run inference in the Cloudflare Worker. Keep the existing Cloudflare Worker and GitHub/Vercel deployment split unchanged.
+Use Nutq's public Arabic TTS endpoint:
 
-## Primary model candidate
+- Endpoint: `POST https://nutq.online/api/generate`
+- No API key or account required according to the published API documentation.
+- The provider documents browser CORS support and returns MP3 audio.
+- Selected voice: `ar-DZ-IsmaelNeural` (Algerian male neural voice).
+- Request fields: `text`, `voice`, `speed`, `pitch`.
+- Provider limit: 3,000 characters per request.
+- Public API documentation: https://nutq.online/api-docs/
+- Algerian voice listing: https://nutq.online/moroccan-voice/
 
-Use oddadmix/tiny-voca-arabic-v2.1:
-- Apache-2.0 model; 4.53M parameters, about 21 MB ONNX, 24 kHz mono.
-- Eight synthetic Modern Standard Arabic voices. Voice index 1 (am6) is the male assistant voice; 5 (sm3) is male story style; 3 (nm2) is male news style; 7 (pm2) is male promo style.
-- Includes the waveform generator; no separate vocoder or hosted inference.
-- Model card reports about 200x real-time on four CPU threads.
-- It is MSA, not Algerian dialect. All voices are synthetic; do not describe them as real human recordings.
-- Apache-2.0 applies to this model release. Preserve upstream attribution and license notices.
+## Runtime rules
 
-Model card: https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1
+1. Keep the existing speaker-button user-gesture unlock, stop/restart handling, loading state, and fallback to device speech synthesis.
+2. Split long answers at punctuation or word boundaries into chunks no longer than 2,800 characters. Never silently truncate the answer.
+3. Send chunks sequentially, validate HTTP status, content type, and non-empty response, then decode MP3 with the existing AudioContext.
+4. Join decoded chunks in one AudioBuffer with short pauses between them.
+5. Preserve punctuation and paragraphs. Do not alter the text shown in the chat.
+6. Keep non-Arabic TTS routing unchanged.
+7. Do not add an API key, paid subscription, Cloudflare Worker route, or new server-side secrets.
+8. If the public provider fails or rate-limits, fall back to the existing device Arabic voice and reset the speaker loading state.
 
-## Critical implementation caveat
+## Privacy and reliability
 
-The model is ONNX, but it is not a drop-in replacement for Nabra:
-- Its ONNX inputs are tokens, stress, voice, speed, pitch_shift, and pitch_range.
-- The upstream Arabic frontend uses CATT diacritization, Arabic phoneme conversion, and number expansion.
-- The upstream n4ze3m/tiny-voca JavaScript port is for English and must NOT be reused as if it handled Arabic.
-- Before shipping, inspect and port the exact Arabic frontend from the model's code/ directory (or use a proven browser-compatible port), verify token IDs against the model config, and add golden parity tests against upstream Python output.
-- Do not approximate phoneme IDs with a hand-written character map. That would produce plausible-looking but incorrect audio.
-- Confirm ONNX Runtime Web support for the model's operators in both WebGPU and WASM on Android Chrome. WASM must remain a fallback.
+- Arabic answer text is sent to Nutq's third-party service when the user presses the speaker button. Do not describe this as local/offline synthesis.
+- The API is a public best-effort service. Its uptime, rate limits, and long-term availability are not guaranteed by DZ Agent.
+- Do not send text to this API automatically; only synthesize after an explicit speaker-button action.
+- Do not claim the voice is perfect or verified until a native Arabic speaker has listened to real DZ Agent responses on Android Chrome.
 
-## Speech shaping
+## Regression requirements
 
-Prepare text without deleting punctuation:
-1. Remove Markdown code blocks, raw URLs, citation markup, and decorative UI symbols.
-2. Preserve Arabic punctuation and sentence boundaries.
-3. Expand common numbers/dates only through the upstream Arabic frontend; do not improvise pronunciation rules.
-4. Split at sentence/paragraph boundaries, respecting the model's phoneme/token limit.
-5. Generate sequentially and join audio with controlled pauses: comma ~120 ms, semicolon/colon ~180 ms, sentence end ~280 ms, paragraph ~450 ms. Use silence, not inserted spoken filler, to create breathing room.
-6. Normalize chunk loudness consistently and avoid clipping. Keep pitch/speed near the model defaults; do not pitch-shift merely to force a deeper voice.
-7. Start playback after the first completed chunk when practical, while generating later chunks in sequence.
-
-## Browser runtime and caching
-
-- Use ONNX Runtime Web locally in the browser (WebGPU preferred, WASM fallback).
-- Download model/runtime assets directly from their public model/package repositories and cache with Cache Storage/IndexedDB. No inference text or audio is sent to DZ Agent servers.
-- Lazy-load only after the user presses the speaker button. Show a real loading state and recover from interrupted downloads.
-- Revoke object URLs and release audio buffers/sessions when playback ends or is stopped.
-- Handle iOS/Android autoplay restrictions by starting playback from the user's click gesture.
-- If model load or synthesis fails, fall back to a locally installed Arabic voice via speechSynthesis; never silently switch to a paid/API service.
-- Keep a user-visible error/fallback state; do not leave the speaker button spinning.
-
-## Tests required before merge
-
-- Unit tests for Arabic cleanup, punctuation preservation, sentence splitting, silence insertion, and cancellation.
-- Golden frontend tests comparing Arabic tokens/stress/number expansion with upstream Python fixtures.
-- ONNX smoke test for male voice index 1 and sample rate 24 kHz.
-- Browser tests for WebGPU and WASM fallback, Cache Storage, repeated playback, stop/restart, long answers, no Arabic speechSynthesis race, and mobile autoplay.
-- Confirm no request to /api/tts/*, no TTS secrets/bindings, and no new Cloudflare hosting requirement.
-- Preserve the pre-existing static/programmed answers, answer rendering, source icons, DZTube, and all other agents.
-
-## Research notes / rejected shortcuts
-
-- Nabra-7M-Distill is browser-ready and small, but its published package has one female MSA voice; it cannot satisfy the male-voice requirement.
-- Piper ar_JO-kareem is male but the surfaced model package has no clearly stated upstream license and is not the selected production candidate.
-- XTTS/Fasih male Arabic checkpoints can sound richer but are much larger (about 1.87 GB for the fine-tuned XTTS checkpoint) and carry non-commercial model terms in the cited release; they are not suitable for this no-host, lightweight browser path.
-- Tiny-voca is the best current fit for the constraints, but a male voice model alone does not guarantee human-level breathiness or prosody. Validate its published male samples and native-speaker listening before claiming studio-natural quality.
+- Confirm the Algerian male voice ID remains `ar-DZ-IsmaelNeural`.
+- Confirm the API request contains the exact text chunks and no API key.
+- Test short Arabic, punctuation, paragraph pauses, mixed Arabic/Latin terms, numbers, and answers longer than 3,000 characters.
+- Test API errors, timeout, offline mode, stop/restart, and Android Chrome playback.
+- Preserve all pre-existing static/programmed answers, AI providers, source icons, DZTube, and other agents.

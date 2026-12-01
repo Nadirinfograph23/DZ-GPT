@@ -47,7 +47,7 @@ assert.match(styles, /\.dzc-source-chip--active/)
 assert.match(liveResearch, /const TIMEOUT=5000, OFFICIAL_PAGE_TIMEOUT=10000, MAX_RESULTS=8/)
 assert.match(liveResearch, /searchSearx\(query,env=\{\},maxInstances=3\)/)
 
-// Arabic answer speech prefers browser-local Nabra; device speech is the Arabic fallback.
+// Arabic answer speech uses Nutq's Algerian male voice; device speech is the recovery fallback.
 const api = fs.readFileSync(path.join(root, 'api/index.js'), 'utf8')
 assert.match(api, /url\.pathname === '\/api\/tts\/edge'/)
 assert.match(api, /ar-DZ-IsmaelNeural/)
@@ -58,13 +58,15 @@ assert.match(api, /AUDIO_24KHZ_48KBITRATE_MONO_MP3/)
 assert.match(component, /speechSynthesis\.speak\(utterance\)/)
 assert.match(component, /speechSynthesis\.cancel\(\)/)
 const browserTts = fs.readFileSync(path.join(root, 'src/lib/dz-browser-tts.ts'), 'utf8')
-assert.match(component, /synthesizeNabraArabic\(readableText\)/)
-assert.match(component, /Arabic remains fully local: no API, Worker route, or hosted inference/)
-assert.match(browserTts, /nabra-tts@0/)
-assert.match(browserTts, /dtype: 'fp16'/)
-assert.match(browserTts, /NabraTTS\.load/)
-assert.match(browserTts, /prepareArabicSpeechText/)
-assert.match(browserTts, /session\.generate\(prepared/)
+assert.ok(component.includes('synthesizeNutqArabic(readableText, context)'))
+assert.ok(component.includes('Public no-key Nutq API'))
+assert.ok(browserTts.includes('https://nutq.online/api/generate'))
+assert.ok(browserTts.includes('ar-DZ-IsmaelNeural'))
+assert.ok(browserTts.includes('speed: -2'))
+assert.ok(browserTts.includes('splitAtSafeBoundary'))
+assert.ok(browserTts.includes('decodeAudioData'))
+assert.ok(browserTts.includes('2800'))
+assert.doesNotMatch(browserTts, /piper|onnxruntime-web|phoneme_ids/i)
 assert.match(component, /fetch\('\/api\/tts\/edge'/)
 assert.match(component, /speechSynthesis\.speak\(utterance\)/)
 const workerEntry = fs.readFileSync(path.join(root, 'workers/entry.js'), 'utf8')
@@ -76,7 +78,7 @@ assert.match(styles, /linear-gradient\(145deg, rgba\(55, 61, 69, 0\.52\)/)
 assert.match(styles, /background: #aeb8c5/)
 
 
-// Arabic playback must not call the hosted Edge endpoint when local Nabra fails.
+// Arabic playback uses the explicit Nutq endpoint and falls back to the device voice on failure.
 const sourceIconHelper = component.slice(component.indexOf('function extractAllSourceIcons'), component.indexOf('// ===== SMART STUDY CARD'))
 assert.match(sourceIconHelper, /const markdownLink =/)
 assert.doesNotMatch(sourceIconHelper, /add\('open-meteo\.com'/)
@@ -91,11 +93,13 @@ assert.match(component, /rawResponseContent/);
 assert.match(component, /data\.liveResearch && Array\.isArray\(data\.sources\)/);
 
 
-// Mobile TTS must unlock Web Audio during the original tap, then decode and
-// play the generated blob without relying on a delayed HTMLAudioElement.play().
+// Mobile TTS must unlock Web Audio during the original tap, then play the
+// decoded Nutq buffer (or decode the non-Arabic Edge blob) without delayed autoplay.
 assert.match(component, /const ttsAudioContextRef = useRef<AudioContext \| null>/)
 assert.match(component, /const resumePromise = context\.resume\(\)/)
-assert.match(component, /context\.decodeAudioData\(await blob\.arrayBuffer\(\)\)/)
+assert.match(component, /preparedAudioBuffer \|\| await context\.decodeAudioData\(await blob!\.arrayBuffer\(\)\)/)
+assert.match(component, /synthesizeNutqArabic\(readableText, context\)/)
+assert.match(component, /speechSynthesis\.speak\(utterance\)/)
 assert.match(component, /source\.start\(0\)/)
 assert.match(component, /maleHint/)
 assert.match(component, /Keep punctuation and paragraph boundaries/)

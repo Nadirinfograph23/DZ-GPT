@@ -1087,7 +1087,16 @@ function extractAllSourceIcons(msg: DZMessage): _SourceIcon[] {
     } catch { /* ignore malformed links */ }
   }
 
-  return out.slice(0, 12)
+  // Stable evidence order: official institutions, Wikidata, Wikipedia, trusted press, other references.
+  const priority = (item: _SourceIcon) => {
+    const host = item.domain.toLowerCase().replace(/^www\./, '')
+    if (/^(?:carthage\.tn|presidency\.eg|el-mouradia\.dz|whitehouse\.gov|gov\.uk|elysee\.fr)$/.test(host) || /\.gov(?:\.[a-z]{2,})?$|\.gouv\.[a-z]{2,}$/.test(host)) return 0
+    if (host === 'wikidata.org' || host.endsWith('.wikidata.org')) return 1
+    if (host === 'wikipedia.org' || host.endsWith('.wikipedia.org')) return 2
+    if (/(?:^|\.)(?:reuters\.com|apnews\.com|bbc\.com|afp\.com|france24\.com|dw\.com|tap\.info\.tn|aps\.dz)$/.test(host)) return 3
+    return 4
+  }
+  return out.sort((a, b) => priority(a) - priority(b)).slice(0, 12)
 }
 
 // ===== SMART STUDY CARD (Auto-index from eddirasa.com) =====
@@ -8242,7 +8251,16 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           webReaderIntent: data.webReaderIntent as 'build' | 'reader' | 'update' | 'extract' | undefined,
         })
       } else {
-        const responseContent = (data.content as string) || '⚠️ DZ Agent لم يتمكن من توليد رد. يرجى المحاولة مرة أخرى.'
+        const rawResponseContent = (data.content as string) || '⚠️ DZ Agent لم يتمكن من توليد رد. يرجى المحاولة مرة أخرى.'
+        const responseContent = data.liveResearch && Array.isArray(data.sources) && data.sources.length
+          ? rawResponseContent
+              .replace(/\[([^\]]{1,120})\]\((https?:\/\/[^\s)]+)\)/g, '$1')
+              .split('\n')
+              .filter(line => !/^\s*(?:📚\s*)?(?:المصادر|المراجع|sources|references)\s*:?\s*$/i.test(line)
+                && !/^\s*(?:\[\d+\]\s*)?(?:https?:\/\/|المصدر\s*[:：])\s*/i.test(line))
+              .join('\n')
+              .trim()
+          : rawResponseContent
         const serverSuggestions = Array.isArray(data.quickSuggestions) && (data.quickSuggestions as string[]).length > 0
           ? (data.quickSuggestions as string[])
           : undefined
@@ -8257,13 +8275,25 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           showDevCard: !!data.showDevCard,
           hasMoreNews: !!data.hasMoreNews,
           newsQuery: data.newsQuery as string | undefined,
-          newsItems: Array.isArray(data.newsItems)
-            ? data.newsItems as { title: string; url: string; date?: string; source?: string; snippet?: string }[]
-            : Array.isArray(data.sources)
-              ? (data.sources as { title?: string; url?: string; source?: string; published?: string; snippet?: string }[])
-                  .filter(source => typeof source.url === 'string' && /^https?:\/\//i.test(source.url))
-                  .map(source => ({ title: source.title || source.source || 'المصدر', url: source.url!, date: source.published, source: source.source, snippet: source.snippet || source.title }))
-              : undefined,
+          newsItems: (() => {
+            const sourceItems = Array.isArray(data.newsItems)
+              ? data.newsItems as { title: string; url: string; date?: string; source?: string; snippet?: string }[]
+              : Array.isArray(data.sources)
+                ? (data.sources as { title?: string; url?: string; source?: string; published?: string; snippet?: string }[])
+                    .filter(source => typeof source.url === 'string' && /^https?:\/\//i.test(source.url))
+                    .map(source => ({ title: source.title || source.source || 'المصدر', url: source.url!, date: source.published, source: source.source, snippet: source.snippet || source.title }))
+                : []
+            const priority = (item: { url: string }) => {
+              let host = ''
+              try { host = new URL(item.url).hostname.toLowerCase().replace(/^www\./, '') } catch { return 9 }
+              if (/^(?:carthage\.tn|presidency\.eg|el-mouradia\.dz|whitehouse\.gov|gov\.uk|elysee\.fr)$/.test(host) || /\.gov(?:\.[a-z]{2,})?$|\.gouv\.[a-z]{2,}$/.test(host)) return 0
+              if (host === 'wikidata.org' || host.endsWith('.wikidata.org')) return 1
+              if (host === 'wikipedia.org' || host.endsWith('.wikipedia.org')) return 2
+              if (/(?:^|\.)(?:reuters\.com|apnews\.com|bbc\.com|afp\.com|france24\.com|dw\.com|tap\.info\.tn|aps\.dz)$/.test(host)) return 3
+              return 4
+            }
+            return sourceItems.sort((a, b) => priority(a) - priority(b))
+          })(),
           webReaderIntent: data.webReaderIntent as 'build' | 'reader' | 'update' | 'extract' | undefined,
           quickSuggestions: autoSuggestions,
           thinkingTrace: thinkingTraceRoles ?? undefined,

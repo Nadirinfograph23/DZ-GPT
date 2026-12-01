@@ -1894,3 +1894,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Existing non-Arabic TTS route and device speech fallback remain unchanged.
 - Privacy note: Arabic text sent for reading is transmitted to Nutq's third-party API for synthesis. Only use this mode for content the user is comfortable sending to that provider.
 - Provider uptime, rate limits, and Android playback still require real-device testing. No production merge or deployment performed.
+
+## 2026-12-01 — تمرير وصف فيديو YouTube المختار إلى التحليل والمناقشة
+
+- النطاق: Nadirinfograph23/DZ-GPT، الفرع الأساسي devin/1774405518-init-dz-gpt، فرع الإصلاح fix/youtube-selected-video-description-20261201، نقطة البداية 786a9de087a0e6ccd404485454b6d8878bdd98fc.
+- السبب المثبت: واجهة نتائج YouTube كانت تعرّف بيانات البطاقة دون description، كما أن Worker كان يحذف الوصف عند تحويل نتائج البحث إلى youtubeResults. لذلك كان زر تحليل ومناقشة الفيديو يرسل العنوان والمعرّف فقط في بعض الحالات، رغم أن وحدة التحليل تدعم العنوان والوصف والترجمة.
+- التغيير المحدود: إضافة الوصف اختيارياً إلى نوع نتيجة الفيديو، وتمريره من Worker إلى البطاقة ثم إلى youtubeContext عند اختيار الفيديو. عند النقاش، يُفضّل الوصف الأطول بين بيانات البطاقة والبيانات الوصفية المسترجعة.
+- حماية الدقة: إذا لم تتوفر ترجمة أو تفريغ، تبقى الإجابة مقيدة بالعنوان والوصف ولا تدّعي مشاهدة مشاهد أو سماع تصريحات غير متاحة.
+- الاختبارات المضافة: التحقق من أن الوصف لا يُسقط في تسلسل Worker أو واجهة البطاقة، وأن وصف البطاقة المختارة يصل إلى prompt المناقشة.
+- حالة التحقق: التغييرات على فرع إصلاح منفصل؛ لم يتم الدمج أو النشر. لا تعتبر الميزة منشورة حتى اكتمال CI وموافقة المستخدم على الدمج والنشر.

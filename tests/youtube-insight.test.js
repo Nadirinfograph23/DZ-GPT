@@ -5,6 +5,18 @@ import { handleVideoDiscussion, handleYouTubeInput } from '../modules/youtube_in
 import { isYouTubeResponse } from '../src/lib/youtube-response.js'
 
 const originalFetch = globalThis.fetch
+const workerSource = readFileSync(new URL('../workers/entry.js', import.meta.url), 'utf8')
+const chatBoxSource = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
+const apiAnalyzeSource = readFileSync(new URL('../api/youtube-insight/analyze.js', import.meta.url), 'utf8')
+const apiIndexSource = readFileSync(new URL('../api/index.js', import.meta.url), 'utf8')
+
+function testSelectedVideoCarriesDescriptionFromSearchCard() {
+  assert.match(workerSource, /youtubeResults:\s*\(yt\?\.results \|\| \[\]\)\.map\(v => \(\{[\s\S]*?description:\s*v\.description\s*\|\|\s*''/)
+  assert.match(apiAnalyzeSource, /youtubeResults:[\s\S]*?description: v\.description \|\| ''/)
+  assert.match(apiIndexSource, /youtubeResults:[\s\S]*?description: v\.description \|\| ''/)
+  assert.match(chatBoxSource, /interface YouTubeResult \{[\s\S]*?description\?: string/)
+  assert.match(chatBoxSource, /description:\s*ytResult\.description\s*\|\|\s*''/)
+}
 
 function testWorkerResponseRendersYouTubePanel() {
   const response = {
@@ -158,13 +170,14 @@ async function testInvidiousCaptionsFallbackForDiscussion() {
     return { content: 'إجابة مبنية على الترجمة المستخرجة.' }
   }
   const result = await handleVideoDiscussion(
-    { id: videoId, title: 'عنوان الفيديو', description: 'وصف الفيديو', channel: 'قناة الاختبار' },
+    { id: videoId, title: 'عنوان الفيديو', description: 'وصف البطاقة المختارة الذي يشرح موضوع الفيديو بالتفصيل ويحدد المحاور الأساسية التي يناقشها المتحدث.', channel: 'قناة الاختبار' },
     'اشرح لي الفكرة الرئيسية',
     [],
     aiGenerate,
   )
   assert.ok(result.captionText?.includes('نص حقيقي من ترجمة الفيديو'))
   assert.ok(prompt.includes('نص حقيقي مستخرج من الفيديو'))
+  assert.ok(prompt.includes('وصف البطاقة المختارة الذي يشرح موضوع الفيديو'))
   assert.ok(prompt.includes('نص حقيقي من ترجمة الفيديو'))
 }
 
@@ -199,6 +212,7 @@ async function testNoCaptionAnalysisIsExplicitlyLimited() {
 
 try {
   testWorkerResponseRendersYouTubePanel()
+  testSelectedVideoCarriesDescriptionFromSearchCard()
   testOrdinalSuggestionsUseTheSelectedVideoAction()
   console.log('✅ Arabic ordinal suggestions route to the correct selected video')
   await testInvidiousCaptionsFallbackForDiscussion()

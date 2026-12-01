@@ -4804,7 +4804,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       source.start(0)
       setTtsState({ id: msgId, status: 'playing' })
     } catch (error) {
-      console.warn('[DZ TTS] Local playback failed; trying the device Arabic voice.', error)
+      console.warn('[DZ TTS] Neural synthesis or playback failed; trying the device voice.', error)
       if (context && context.state !== 'closed') void context.close().catch(() => {})
       if (ttsAudioContextRef.current === context) ttsAudioContextRef.current = null
       ttsAudioSourceRef.current = null

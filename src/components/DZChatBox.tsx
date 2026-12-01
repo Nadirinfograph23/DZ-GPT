@@ -4432,7 +4432,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
   const ttsAudioRef = useRef<HTMLAudioElement | null>(null)
   const [thinkingStep, setThinkingStep] = useState<ThinkingStep | null>(null)
   const [agentSteps, setAgentSteps] = useState<AgentStep[]>([])
-  const [agentTaskType, setAgentTaskType] = useState<string | null>(null)
+  const [, setAgentTaskType] = useState<string | null>(null)
   const [liveReActSteps, setLiveReActSteps] = useState<ReActStep[]>([])
   const [isGithubReActLoading, setIsGithubReActLoading] = useState(false)
   const [isClaudeMode, setIsClaudeMode] = useState(false)
@@ -10236,9 +10236,6 @@ ${rows}
             <div className="dz-message-body">
               <div className="dz-message-sender">
                 DZ Agent
-                {agentSteps.length > 0 && (
-                  <span className="dz-autonomous-badge">⚡ Autonomous</span>
-                )}
                 {isGithubReActLoading && (
                   <span className="dz-github-react-badge">
                     {isClaudeMode ? '🤖 Claude Mode' : '⚙️ GitHub ReAct'}

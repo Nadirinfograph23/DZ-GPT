@@ -8257,7 +8257,13 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           showDevCard: !!data.showDevCard,
           hasMoreNews: !!data.hasMoreNews,
           newsQuery: data.newsQuery as string | undefined,
-          newsItems: Array.isArray(data.newsItems) ? data.newsItems as { title: string; url: string; date?: string; source?: string; snippet?: string }[] : undefined,
+          newsItems: Array.isArray(data.newsItems)
+            ? data.newsItems as { title: string; url: string; date?: string; source?: string; snippet?: string }[]
+            : Array.isArray(data.sources)
+              ? (data.sources as { title?: string; url?: string; source?: string; published?: string; snippet?: string }[])
+                  .filter(source => typeof source.url === 'string' && /^https?:\\/\\//i.test(source.url))
+                  .map(source => ({ title: source.title || source.source || 'المصدر', url: source.url!, date: source.published, source: source.source, snippet: source.snippet || source.title }))
+              : undefined,
           webReaderIntent: data.webReaderIntent as 'build' | 'reader' | 'update' | 'extract' | undefined,
           quickSuggestions: autoSuggestions,
           thinkingTrace: thinkingTraceRoles ?? undefined,

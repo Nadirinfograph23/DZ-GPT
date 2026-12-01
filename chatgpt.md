@@ -1912,3 +1912,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Fix: explicitly recognize the router's last-resort result in video analysis, selected-video discussion, and AI-generated follow-up suggestions. When model generation is unavailable, produce a structured deterministic response from the selected video's actual title, description, and any transcript already retrieved. Transcript evidence is preferred; without it, responses stay limited to metadata and never claim to have watched scenes or heard dialogue.
 - Added regression tests for both analysis and discussion, including verification that the generic provider-busy message is not exposed as the video answer.
 - Scope is limited to YouTube Insight controller/tests/documentation. No changes to AI provider order/configuration, static programmed answers, DZTube, dashboard cards, or other agents. No merge or production deployment has been performed yet.
+
+
+## 2026-12-01 — جعل مناقشة فيديو YouTube معتمدة على العنوان والوصف دون اشتراط الترجمة
+
+- الفرع: `fix/youtube-discussion-title-description-first-20261201`، انطلاقاً من `devin/1774405518-init-dz-gpt`.
+- مناقشة الفيديو تعتمد أساساً على عنوان الفيديو ووصفه، ولا تنتظر مشاهدة المحتوى أو استخراج captions.
+- أزيل جلب الترجمة الإجباري من مسار المناقشة، بما في ذلك محاولة Invidious؛ هذا يقلل التأخير ويمنع تعطل النقاش عندما تكون الترجمة غير متاحة.
+- إذا وصلت ترجمة جاهزة ضمن سياق الفيديو، يمكن استخدامها كمعلومة إضافية اختيارية، لكنها ليست شرطاً.
+- أضيفت تعليمات واضحة للنموذج: لا يخترع مشاهد أو تصريحات أو تفاصيل زمنية لا يسندها العنوان والوصف، ويصرّح عندما لا تكفي البيانات للإجابة عن تفصيل محدد.
+- أضيفت اختبارات تؤكد تمرير العنوان والوصف إلى prompt وعدم إجراء أي طلبات captions أثناء المناقشة.
+- النطاق محصور في وحدة YouTube Insight واختباراتها وملف التوثيق؛ لا تغيير على DZTube أو مزودي AI أو الإجابات المبرمجة أو بقية الوكلاء.
+- هذه التغييرات على فرع منفصل بانتظار CI وموافقة الدمج؛ لم يتم النشر بعد.

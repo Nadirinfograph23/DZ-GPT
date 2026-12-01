@@ -32,7 +32,7 @@ const liveResearch = fs.readFileSync(path.join(root, 'lib/worker-live-search.js'
 
 // Source icons remain icon-only; tapping one reveals its identity and a separate source link.
 assert.match(component, /activeSourcePreview/)
-assert.match(component, /dzc-source-preview/)
+assert.match(component, /dzc-source-preview/)\nassert.match(component, /dzc-source-preview__snippet/)
 assert.match(component, /dzc-source-preview__snippet/)
 assert.match(component, /aria-expanded=\{isActive\}/)
 assert.match(component, /فتح المصدر/)
@@ -57,7 +57,7 @@ assert.match(component, /speechSynthesis\.speak\(utterance\)/)
 assert.match(component, /speechSynthesis\.cancel\(\)/)
 const browserTts = fs.readFileSync(path.join(root, 'src/lib/dz-browser-tts.ts'), 'utf8')
 assert.match(component, /synthesizeNabraArabic\(readableText\)/)
-assert.match(component, /Local Piper Kareem unavailable; using existing Edge fallback/)
+assert.match(component, /Local Nabra unavailable; using device speech fallback/)
 assert.match(browserTts, /nabra-tts@0/)
 assert.match(browserTts, /dtype: 'fp16'/)
 assert.match(browserTts, /NabraTTS\.load/)

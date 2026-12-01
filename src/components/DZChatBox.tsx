@@ -4414,6 +4414,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       return saved ? JSON.parse(saved) : []
     } catch { return [] }
   })
+  const [activeSourcePreview, setActiveSourcePreview] = useState<{ messageId: string; source: _SourceIcon } | null>(null)
   const [input, setInput] = useState('')
   const [showFindDialog, setShowFindDialog] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -10056,35 +10057,60 @@ ${rows}
                         const _icons = extractAllSourceIcons(msg)
                         if (!_icons.length) return null
                         return (
-                          <div className="dzc-sources-bar">
-                            {_icons.map((src, i) => (
-                              <a
-                                key={i}
-                                href={src.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="dzc-source-chip"
-                                title={src.label}
-                                aria-label={src.label}
-                              >
-                                <img
-                                  src={src.faviconUrl}
-                                  alt=""
-                                  className="dzc-source-favicon"
-                                  onError={(e) => {
-                                    const el = e.target as HTMLImageElement
-                                    el.style.display = 'none'
-                                    if (!el.parentElement?.querySelector('.dzc-source-emoji')) {
-                                      const s = document.createElement('span')
-                                      s.className = 'dzc-source-emoji'
-                                      s.textContent = '🌐'
-                                      el.parentElement?.insertBefore(s, el.nextSibling)
-                                    }
-                                  }}
-                                  loading="lazy"
-                                />
-                              </a>
-                            ))}
+                          <div className="dzc-sources-wrap">
+                            <div className="dzc-sources-bar" aria-label="مصادر الإجابة">
+                              {_icons.map((src, i) => {
+                                const isActive = activeSourcePreview?.messageId === msg.id && activeSourcePreview.source.url === src.url
+                                return (
+                                  <button
+                                    key={i}
+                                    type="button"
+                                    className={`dzc-source-chip${isActive ? ' dzc-source-chip--active' : ''}`}
+                                    title={src.label}
+                                    aria-label={`عرض مصدر ${src.label}`}
+                                    aria-expanded={isActive}
+                                    onClick={() => setActiveSourcePreview(prev =>
+                                      prev?.messageId === msg.id && prev.source.url === src.url
+                                        ? null
+                                        : { messageId: msg.id, source: src }
+                                    )}
+                                  >
+                                    <img
+                                      src={src.faviconUrl}
+                                      alt=""
+                                      className="dzc-source-favicon"
+                                      onError={(e) => {
+                                        const el = e.target as HTMLImageElement
+                                        el.style.display = 'none'
+                                        if (!el.parentElement?.querySelector('.dzc-source-emoji')) {
+                                          const s = document.createElement('span')
+                                          s.className = 'dzc-source-emoji'
+                                          s.textContent = '🌐'
+                                          el.parentElement?.insertBefore(s, el.nextSibling)
+                                        }
+                                      }}
+                                      loading="lazy"
+                                    />
+                                  </button>
+                                )
+                              })}
+                            </div>
+                            {activeSourcePreview?.messageId === msg.id && (
+                              <div className="dzc-source-preview" role="dialog" aria-label="تفاصيل المصدر">
+                                <div className="dzc-source-preview__identity">
+                                  <strong>{activeSourcePreview.source.label}</strong>
+                                  <span>{activeSourcePreview.source.domain}</span>
+                                </div>
+                                <div className="dzc-source-preview__actions">
+                                  <a href={activeSourcePreview.source.url} target="_blank" rel="noopener noreferrer">
+                                    فتح المصدر ↗
+                                  </a>
+                                  <button type="button" onClick={() => setActiveSourcePreview(null)} aria-label="إغلاق تفاصيل المصدر">
+                                    إغلاق
+                                  </button>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         )
                       })()}

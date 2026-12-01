@@ -13,7 +13,7 @@ const YT_HEADERS = {
 }
 
 // ── Invidious fallback instances (for metadata only, not search) ──────────
-const INVIDIOUS_INSTANCES = [
+// Public free instances used for video metadata and caption fallback.\nconst INVIDIOUS_INSTANCES = [
   'https://invidious.materialio.us',
   'https://invidious.protokolla.fi',
   'https://iv.ggtyler.dev',
@@ -863,7 +863,7 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
   const originalCaptionText = String(captionData?.text || '').trim()
   const translatedCaptions = await translateTranscriptToArabic(originalCaptionText, captionData?.lang, aiGenerate)
   const captionText = translatedCaptions.text
-  const captionLang = translatedCaptions.translated || (captionData?.lang || '').toLowerCase().startsWith('ar') ? 'ar' : (captionData?.lang || 'und')
+  const transcriptHasArabic = [...captionText].some(char => char.charCodeAt(0) >= 0x0600 && char.charCodeAt(0) <= 0x06FF)\n  const captionLang = translatedCaptions.translated || transcriptHasArabic ? 'ar' : (captionData?.lang || 'und')
 
   const systemMsg = [
     `أنت DZ AGENT 🤖🇩🇿 — محلّل فيديوهات ذكي ومتخصص. مهمتك مناقشة هذا الفيديو وتحليله بعمق حقيقي.`,

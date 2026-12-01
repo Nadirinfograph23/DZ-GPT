@@ -1,62 +1,298 @@
 /**
- * Browser-local Arabic neural TTS using Nabra-7M-Distill (ONNX).
- * No server, API key, hosted inference endpoint, or project-side model hosting.
- * The browser downloads the FP16 model once, caches it, and runs WebGPU/WASM.
+ * Browser-local Arabic male neural TTS using Piper VITS + Miro V2 (int8).
+ *
+ * Inference runs on the user's device with ONNX Runtime Web/WASM. The Arabic
+ * text is never sent to a TTS API. Only public model/runtime assets are fetched.
+ *
+ * Model: csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8
+ * Model licence: CC BY-NC-SA 4.0 (non-commercial use only).
  */
-const NABRA_MODULE_URL = 'https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm'
+const MODEL_BASE = 'https://huggingface.co/csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8/resolve/15a171fca97c8adc743963c6fa993bcffcd6d563'
+const MODEL_URL = `${MODEL_BASE}/ar_JO-SA_miro_V2-high.onnx`
+const CONFIG_URL = `${MODEL_URL}.json`
+const ORT_MODULE_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/+esm'
+const ORT_WASM_BASE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/'
+const PHONEMIZER_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.js'
+const PHONEMIZER_ASSET_BASE = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize'
+const MODEL_CACHE = 'dz-agent-arabic-piper-miro-v1'
 
-type NabraSession = {
-  generate(text: string, options?: { speed?: number }): Promise<{ audio: Float32Array; sampleRate: number }>
-  toWav(audio: Float32Array): Blob
+type PiperConfig = {
+  audio: { sample_rate: number }
+  inference: { noise_scale: number; length_scale: number; noise_w: number }
+  espeak: { voice: string }
+  phoneme_id_map: Record<string, number[]>
+  speaker_id_map?: Record<string, number>
 }
-type NabraModule = {
-  NabraTTS: {
-    load(options?: {
-      dtype?: 'fp32' | 'fp16'
-      device?: 'auto' | 'webgpu' | 'wasm'
-      cache?: boolean
-      worker?: boolean
-    }): Promise<NabraSession>
+
+type OrtTensor = new (type: string, data: BigInt64Array | Float32Array, dims: number[]) => unknown
+type OrtSession = {
+  run(feeds: Record<string, unknown>): Promise<Record<string, { data: Float32Array }>>
+  release?: () => Promise<void>
+}
+type OrtModule = {
+  env: { wasm: { wasmPaths: string; numThreads: number } }
+  Tensor: OrtTensor
+  InferenceSession: {
+    create(model: ArrayBuffer, options: { executionProviders: string[]; graphOptimizationLevel: string }): Promise<OrtSession>
+  }
+}
+type PhonemizerOutput = { phoneme_ids?: number[] }
+type PiperPhonemizer = {
+  callMain(args: string[]): number
+}
+type PiperPhonemizerFactory = (options: {
+  print: (line: string) => void
+  printErr: (line: string) => void
+  locateFile: (file: string) => string
+}) => Promise<PiperPhonemizer>
+
+declare global {
+  interface Window {
+    createPiperPhonemize?: PiperPhonemizerFactory
   }
 }
 
-let sessionPromise: Promise<NabraSession> | null = null
+type PiperRuntime = { ort: OrtModule; session: OrtSession; config: PiperConfig }
+let runtimePromise: Promise<PiperRuntime> | null = null
+let phonemizerPromise: Promise<PiperPhonemizer> | null = null
+let scriptPromise: Promise<void> | null = null
 
 function prepareArabicSpeechText(text: string): string {
   return String(text || '')
     .replace(/[\u0640]/g, '')
     .replace(/[\u200e\u200f\u202a-\u202e]/g, '')
-    .replace(/\s+/g, ' ')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
 
-async function getNabraSession(): Promise<NabraSession> {
-  if (!sessionPromise) {
-    sessionPromise = (async () => {
-      if (typeof window === 'undefined' || !('caches' in window)) {
-        throw new Error('Browser Cache Storage is required for local Nabra speech')
+function loadPhonemizerScript(): Promise<void> {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.reject(new Error('Piper Arabic TTS requires a browser'))
+  }
+  if (window.createPiperPhonemize) return Promise.resolve()
+  if (!scriptPromise) {
+    scriptPromise = new Promise((resolve, reject) => {
+      const existing = document.querySelector<HTMLScriptElement>('script[data-dz-piper-phonemizer]')
+      const script = existing || document.createElement('script')
+      const fail = () => {
+        scriptPromise = null
+        script.remove()
+        reject(new Error('Could not load the local Arabic phonemizer'))
       }
-      const module = await import(/* @vite-ignore */ NABRA_MODULE_URL) as unknown as NabraModule
-      return module.NabraTTS.load({
-        dtype: 'fp16',
-        device: 'auto',
-        cache: true,
-        worker: true,
+      script.addEventListener('load', () => {
+        if (window.createPiperPhonemize) resolve()
+        else fail()
+      }, { once: true })
+      script.addEventListener('error', fail, { once: true })
+      if (!existing) {
+        script.src = PHONEMIZER_SCRIPT_URL
+        script.async = true
+        script.dataset.dzPiperPhonemizer = 'true'
+        document.head.appendChild(script)
+      }
+    })
+  }
+  return scriptPromise
+}
+
+async function getPhonemizer(): Promise<PiperPhonemizer> {
+  if (!phonemizerPromise) {
+    phonemizerPromise = (async () => {
+      await loadPhonemizerScript()
+      const factory = window.createPiperPhonemize
+      if (!factory) throw new Error('Piper phonemizer did not initialize')
+      return factory({
+        print: () => undefined,
+        printErr: (line) => console.warn('[DZ Piper phonemizer]', line),
+        locateFile: (file) => {
+          if (file.endsWith('.wasm')) return `${PHONEMIZER_ASSET_BASE}.wasm`
+          if (file.endsWith('.data')) return `${PHONEMIZER_ASSET_BASE}.data`
+          return file
+        },
       })
     })().catch((error) => {
-      sessionPromise = null
+      phonemizerPromise = null
       throw error
     })
   }
-  return sessionPromise
+  return phonemizerPromise
 }
 
-export async function synthesizeNabraArabic(text: string): Promise<Blob> {
+async function fetchCachedArrayBuffer(url: string): Promise<ArrayBuffer> {
+  const cache = 'caches' in window ? await caches.open(MODEL_CACHE) : null
+  if (cache) {
+    const cached = await cache.match(url)
+    if (cached) return cached.arrayBuffer()
+  }
+  const response = await fetch(url, { mode: 'cors', credentials: 'omit' })
+  if (!response.ok) throw new Error(`TTS asset download failed (${response.status})`)
+  if (cache) {
+    try { await cache.put(url, response.clone()) } catch { /* Browser quota/private mode: continue without persistent cache. */ }
+  }
+  return response.arrayBuffer()
+}
+
+async function getPiperRuntime(): Promise<PiperRuntime> {
+  if (!runtimePromise) {
+    runtimePromise = (async () => {
+      const ortModule = await import(/* @vite-ignore */ ORT_MODULE_URL) as unknown as OrtModule
+      ortModule.env.wasm.wasmPaths = ORT_WASM_BASE
+      // Cross-origin isolation is not enabled on every deployment/browser.
+      // A single WASM thread is the safe mobile-web default.
+      ortModule.env.wasm.numThreads = 1
+      const [model, configBuffer] = await Promise.all([
+        fetchCachedArrayBuffer(MODEL_URL),
+        fetchCachedArrayBuffer(CONFIG_URL),
+      ])
+      const config = JSON.parse(new TextDecoder().decode(configBuffer)) as PiperConfig
+      if (config.espeak?.voice !== 'ar' || !config.phoneme_id_map?.['$']) {
+        throw new Error('The downloaded Piper model configuration is not the expected Arabic voice')
+      }
+      const session = await ortModule.InferenceSession.create(model, {
+        executionProviders: ['wasm'],
+        graphOptimizationLevel: 'all',
+      })
+      return { ort: ortModule, session, config }
+    })().catch((error) => {
+      runtimePromise = null
+      throw error
+    })
+  }
+  return runtimePromise
+}
+
+function splitArabicSpeechSegments(text: string): Array<{ text: string; pauseMs: number }> {
+  const paragraphs = text.split(/\n{2,}/)
+  const segments: Array<{ text: string; pauseMs: number }> = []
+  for (const paragraph of paragraphs) {
+    const sentences = paragraph
+      .replace(/\n+/g, ' ')
+      .match(/[^،؛:,.!?؟]+[،؛:,.!?؟]?/gu)
+      ?.map((part) => part.trim())
+      .filter(Boolean) || []
+    sentences.forEach((sentence, index) => {
+      const ending = sentence.slice(-1)
+      const isLast = index === sentences.length - 1
+      const pauseMs = isLast ? 440
+        : ending === '،' || ending === ',' ? 130
+        : ending === '؛' || ending === ';' || ending === ':' ? 190
+        : 280
+      segments.push({ text: sentence, pauseMs })
+    })
+  }
+  return segments
+}
+
+async function phonemizeArabic(text: string, config: PiperConfig): Promise<number[]> {
+  const module = await getPhonemizer()
+  const output: PhonemizerOutput[] = []
+  // The Piper WASM CLI returns the same phoneme IDs expected by this ONNX model.
+  const originalPrint = (module as PiperPhonemizer & { __unused?: never })
+  void originalPrint
+  const factory = window.createPiperPhonemize
+  if (!factory) throw new Error('Arabic phonemizer is unavailable')
+  const captureModule = await factory({
+    print: (line) => {
+      try {
+        const parsed = JSON.parse(line) as PhonemizerOutput
+        if (Array.isArray(parsed.phoneme_ids)) output.push(parsed)
+      } catch { /* Ignore non-JSON progress lines. */ }
+    },
+    printErr: (line) => console.warn('[DZ Piper phonemizer]', line),
+    locateFile: (file) => {
+      if (file.endsWith('.wasm')) return `${PHONEMIZER_ASSET_BASE}.wasm`
+      if (file.endsWith('.data')) return `${PHONEMIZER_ASSET_BASE}.data`
+      return file
+    },
+  })
+  captureModule.callMain(['-l', config.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data'])
+  const ids = output[0]?.phoneme_ids
+  if (!ids?.length) throw new Error('Arabic phonemizer returned no speech tokens')
+  return ids
+}
+
+async function inferPiperSegment(runtime: PiperRuntime, ids: number[]): Promise<Float32Array> {
+  const { ort, session, config } = runtime
+  const input = new ort.Tensor('int64', BigInt64Array.from(ids.map((id) => BigInt(id))), [1, ids.length])
+  const inputLengths = new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1])
+  const scales = new ort.Tensor('float32', Float32Array.from([
+    config.inference.noise_scale,
+    config.inference.length_scale,
+    config.inference.noise_w,
+  ]), [3])
+  const result = await session.run({ input, input_lengths: inputLengths, scales })
+  const audio = result.output?.data
+  if (!(audio instanceof Float32Array) || !audio.length) throw new Error('Piper model returned empty audio')
+  return audio
+}
+
+function pcmToWav(samples: Float32Array, sampleRate: number): Blob {
+  const buffer = new ArrayBuffer(44 + samples.length * 2)
+  const view = new DataView(buffer)
+  const writeText = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i))
+  }
+  writeText(0, 'RIFF')
+  view.setUint32(4, 36 + samples.length * 2, true)
+  writeText(8, 'WAVE')
+  writeText(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, sampleRate, true)
+  view.setUint32(28, sampleRate * 2, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  writeText(36, 'data')
+  view.setUint32(40, samples.length * 2, true)
+  for (let i = 0; i < samples.length; i++) {
+    const sample = Math.max(-1, Math.min(1, samples[i]))
+    view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true)
+  }
+  return new Blob([buffer], { type: 'audio/wav' })
+}
+
+export async function synthesizePiperArabic(text: string): Promise<Blob> {
   const prepared = prepareArabicSpeechText(text)
   if (!prepared) throw new Error('No Arabic text to synthesize')
-  const session = await getNabraSession()
-  const { audio } = await session.generate(prepared, { speed: 1 })
-  const blob = session.toWav(audio)
-  if (!(blob instanceof Blob) || blob.size === 0) throw new Error('Nabra returned empty audio')
-  return blob
+  const runtime = await getPiperRuntime()
+  const segments = splitArabicSpeechSegments(prepared)
+  const eosId = runtime.config.phoneme_id_map['$']?.[0] ?? 2
+  const chunks: Float32Array[] = []
+  let totalSamples = 0
+
+  for (const segment of segments) {
+    const phonemeIds = await phonemizeArabic(segment.text, runtime.config)
+    const sentences: number[][] = []
+    let current: number[] = []
+    for (const id of phonemeIds) {
+      current.push(id)
+      if (id === eosId) {
+        if (current.length) sentences.push(current)
+        current = []
+      }
+    }
+    if (current.length) sentences.push(current)
+    for (const sentence of sentences) {
+      const pcm = await inferPiperSegment(runtime, sentence)
+      chunks.push(pcm)
+      totalSamples += pcm.length
+    }
+    const silence = new Float32Array(Math.round(runtime.config.audio.sample_rate * segment.pauseMs / 1000))
+    chunks.push(silence)
+    totalSamples += silence.length
+  }
+
+  if (!totalSamples) throw new Error('Piper produced no audio')
+  const combined = new Float32Array(totalSamples)
+  let offset = 0
+  for (const chunk of chunks) {
+    combined.set(chunk, offset)
+    offset += chunk.length
+  }
+  const wav = pcmToWav(combined, runtime.config.audio.sample_rate)
+  if (!wav.size) throw new Error('Piper returned empty audio')
+  return wav
 }

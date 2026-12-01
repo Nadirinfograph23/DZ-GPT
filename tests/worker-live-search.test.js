@@ -71,6 +71,7 @@ assert.equal(extractCountrySearchTerm('Who is the current president of South Kor
 assert.equal(extractCountrySearchTerm('Who is the current president of India?'), 'india')
 assert.equal(extractCountrySearchTerm('president of Denmark'), 'denmark')
 assert.equal(extractCountrySearchTerm('الرئيس الحالي في كوريا الجنوبية'), 'كوريا الجنوبية')
+assert.equal(extractCountrySearchTerm('من هو الرئيس الحالي في مصر؟'), 'مصر')
 
 const activeClaims = {
   claims: {

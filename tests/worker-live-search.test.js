@@ -14,6 +14,7 @@ import {
   fetchOfficialOfficeholderPages,
   inferOfficeholderFromOfficialPages,
   parseGoogleNewsRss,
+  parseBingNewsRss,
 } from '../lib/worker-live-search.js'
 
 const currentQuestions = [
@@ -88,6 +89,19 @@ assert.equal(parsedRss[0].url, 'https://news.google.com/rss/articles/example')
 assert.equal(parsedRss[0].source, 'Reuters')
 assert.equal(parsedRss[0].publisherUrl, 'https://www.reuters.com')
 assert.ok(Date.parse(parsedRss[0].published), 'RSS publication date must be preserved')
+const bingSample = `<rss><channel><item>
+<title>لقاء رئيس الجمهورية قيس سعيّد مع سفير الكويت</title>
+<link>https://www.bing.com/news/apiclick.aspx?url=https%3A%2F%2Fwww.carthage.tn%2Far%2F%D8%A8%D9%84%D8%A7%D8%BA%D8%A7%D8%AA</link>
+<description>رئيس الجمهورية قيس سعيّد استقبل السفير بقصر قرطاج.</description>
+<pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate>
+<source url="https://www.carthage.tn">رئاسة الجمهورية التونسية</source>
+</item></channel></rss>`;
+const parsedBing = parseBingNewsRss(bingSample);
+assert.equal(parsedBing.length, 1, 'Bing News RSS item must be parsed');
+assert.equal(parsedBing[0].url, 'https://www.carthage.tn/ar/بلاغات');
+assert.equal(parsedBing[0].publisherUrl, 'https://www.carthage.tn');
+assert.match(parsedBing[0].title, /قيس سعيّد/);
+assert.ok(Date.parse(parsedBing[0].published), 'Bing publication date must be preserved');
 assert.equal(parseCurrentOfficeholderIntent('من هو الرئيس الحالي؟').needsCountryClarification, true)
 assert.equal(parseCurrentOfficeholderIntent('رئيس الوزراء الحالي في بريطانيا').role.property, 'P6')
 assert.equal(extractCountrySearchTerm('Who is the current president of South Korea?'), 'south korea')

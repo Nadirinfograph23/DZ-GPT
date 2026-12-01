@@ -100,12 +100,12 @@ async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
   assert.equal(result.video.id, videoId)
   assert.equal(result.video.title, 'إنشاء تطبيق ويب باستخدام JavaScript')
   assert.equal(result.video.description, description)
-  assert.equal(captionFetches, 0, 'discussion must not fetch captions as a prerequisite')
+  assert.ok(captionFetches > 0, 'discussion should try free subtitle sources before falling back to metadata')
   assert.match(discussionPrompt, /إنشاء تطبيق ويب باستخدام JavaScript/)
   assert.match(discussionPrompt, /ربط الواجهة بواجهة API/)
-  assert.match(discussionPrompt, /لا تشترط مشاهدة الفيديو أو استخراج ترجمته/)
+  assert.match(discussionPrompt, /لم نعثر على ترجمة أو تفريغ مجاني/)
   assert.match(result.reply, /عنوان الفيديو ووصفه/)
-  assert.match(result.captionNote, /لا يلزم استخراج الترجمة/)
+  assert.match(result.captionNote, /لم نعثر على ترجمة أو تفريغ مجاني/)
 }
 
 function testOrdinalSuggestionsUseTheSelectedVideoAction() {
@@ -117,22 +117,46 @@ function testOrdinalSuggestionsUseTheSelectedVideoAction() {
 
 async function testInvidiousCaptionsFallbackForDiscussion() {
   const videoId = 'video000009'
-  let captionFetches = 0
+  let captionListFetches = 0
+  let translationCalls = 0
+  let answerPrompt = ''
   globalThis.fetch = async input => {
     const url = String(input)
-    if (url.includes('/api/v1/captions/')) captionFetches += 1
+    if (url.includes('/api/v1/captions/' + videoId) && !url.includes('?lang=')) {
+      captionListFetches += 1
+      return new Response(JSON.stringify({ captions: [{ languageCode: 'en', label: 'English' }] }), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      })
+    }
+    if (url.includes('/api/v1/captions/' + videoId) && url.includes('?lang=en')) {
+      return new Response('WEBVTT\n\n00:00:01.000 --> 00:00:04.000\n' + 'This video explains how to build a web application with JavaScript. '.repeat(4), { status: 200 })
+    }
     return new Response('', { status: 404 })
   }
-  const description = 'يعرض الفيديو خطوات إعداد بيئة تطوير وبرمجة تطبيق ويب باستخدام JavaScript.'
+  const description = 'يعرض الفيديو خطوات إعداد تطبيق ويب.'
   const result = await handleVideoDiscussion(
-    { id: videoId, title: 'إعداد بيئة تطوير ويب', description, channel: 'قناة الاختبار' },
-    'ما الخطوات التي يشرحها الفيديو؟',
+    { id: videoId, title: 'Building a web app', description, channel: 'Test channel' },
+    'اشرح لي ما يقوله الفيديو',
     [],
-    async () => ({ content: 'توضح البيانات أن الفيديو يشرح إعداد بيئة تطوير ويب باستخدام JavaScript.' }),
+    async ({ messages }) => {
+      const system = messages.find(message => message.role === 'system')?.content || ''
+      const user = messages.find(message => message.role === 'user')?.content || ''
+      if (system.includes('مترجم محترف')) {
+        translationCalls += 1
+        assert.match(user, /This video explains/)
+        return { content: 'يشرح هذا الفيديو كيفية إنشاء تطبيق ويب باستخدام جافاسكريبت. '.repeat(4) }
+      }
+      if (system && !system.includes('مترجم محترف')) answerPrompt = system
+      return { content: 'الفيديو يشرح إنشاء تطبيق ويب باستخدام جافاسكريبت.' }
+    },
   )
-  assert.equal(captionFetches, 0, 'Invidious captions are not required for video discussion')
-  assert.match(result.reply, /إعداد بيئة تطوير ويب/)
-  assert.equal(result.captionText, null)
+  assert.ok(captionListFetches >= 1, 'discussion should fetch free Invidious captions lazily')
+  assert.equal(translationCalls, 1, 'non-Arabic captions should be translated through the existing AI router')
+  assert.match(answerPrompt, /يشرح هذا الفيديو كيفية إنشاء تطبيق ويب/)
+  assert.match(result.captionText, /جافاسكريبت/)
+  assert.equal(result.captionLang, 'ar')
+  assert.match(result.captionNote, /تحويلها إلى العربية/)
+  assert.equal(result.captionSource, 'invidious')
 }
 
 async function testNoCaptionAnalysisIsExplicitlyLimited() {
@@ -184,7 +208,7 @@ async function testVideoDiscussionRecoversFromRouterLastResort() {
   assert.match(result.reply, /بياناته المتاحة/)
   assert.match(result.reply, /JavaScript/)
   assert.match(result.reply, /واجهة API/)
-  assert.match(result.captionNote, /لا يلزم استخراج الترجمة/)
+  assert.match(result.captionNote, /لم نعثر على ترجمة أو تفريغ مجاني/)
   assert.ok(Array.isArray(result.quickSuggestions) && result.quickSuggestions.length >= 2)
 }
 
@@ -209,14 +233,14 @@ try {
   testOrdinalSuggestionsUseTheSelectedVideoAction()
   console.log('✅ Arabic ordinal suggestions route to the correct selected video')
   await testInvidiousCaptionsFallbackForDiscussion()
-  console.log('✅ Discussion can retrieve free Invidious captions when YouTube tracks fail')
+  console.log('✅ Free Invidious captions are translated into Arabic for discussion')
   await testNoCaptionAnalysisIsExplicitlyLimited()
   console.log('✅ No-caption analysis does not pretend the video was watched')
   console.log('✅ Worker YouTube responses enter the rich thumbnail panel')
   await testWorkerSearchFillsEightDistinctCards()
   console.log('✅ YouTube worker search returns eight distinct thumbnail cards')
   await testSelectedVideoDiscussionUsesMetadataWithoutCaptions()
-  console.log('✅ Selected-video discussion uses metadata without fetching captions')
+  console.log('✅ Selected-video discussion tries free captions then honestly falls back to metadata')
   await testVideoDiscussionRecoversFromRouterLastResort()
   console.log('✅ Video discussion recovers when the AI router returns last-resort')
   await testVideoAnalysisRecoversFromRouterLastResort()

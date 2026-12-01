@@ -547,6 +547,7 @@ interface YouTubeVideoData {
   tags?: string[]
   description?: string
   captionText?: string
+  captionLang?: string
 }
 
 interface YouTubeResult {

@@ -4754,6 +4754,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     }
 
     setTtsState({ id: msgId, status: 'loading' })
+    const lang = (language || 'ar').slice(0, 2)
     let context: AudioContext | null = null
     try {
       // Unlock Web Audio synchronously inside the speaker-button gesture.
@@ -4763,7 +4764,6 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       ttsAudioContextRef.current = context
       const resumePromise = context.resume()
 
-      const lang = (language || 'ar').slice(0, 2)
       let blob: Blob | null = null
 
       if (lang === 'ar') {

@@ -14,6 +14,11 @@ assert.match(plan.translated_query_en, /luxury/i)
 assert.match(plan.translated_query_en, /black/i)
 assert.match(plan.translated_query_en, /wallpaper/i)
 assert.equal(plan.detected_style.includes('luxury'), true)
+assert.ok(plan.detected_colors.includes('black'))
+assert.equal(plan.detected_resolution, 'high-resolution')
+const frenchPlan = buildImageSearchPlan('cherche des photos fond d’écran noir de luxe')
+assert.match(frenchPlan.translated_query_en, /black/i)
+assert.match(frenchPlan.translated_query_en, /wallpaper/i)
 assert.ok(plan.target_sources.includes('wikimedia_commons'))
 assert.ok(plan.target_sources.includes('openverse'))
 
@@ -54,7 +59,7 @@ try {
 }
 
 const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
-assert.ok(appSource.indexOf('fetchAIResponse(apiMessages, selectedModel') < appSource.indexOf('imageSearchQuery: selectedModel ==='), 'the existing DZ Agent response must be obtained before attaching the gallery')
+assert.ok(appSource.indexOf('const response = await fetchAIResponse(apiMessages, selectedModel, abortRef.current.signal') < appSource.indexOf('imageSearchQuery: selectedModel ==='), 'the existing DZ Agent response must be obtained before attaching the gallery')
 assert.match(appSource, /isConfirmedImageSearchResponse\(text, response\)/)
 assert.match(appSource, /message\.imageSearchQuery && <ImageSearchStudio/)
 assert.doesNotMatch(appSource, /if\s*\(selectedModel\s*===\s*'dz-agent'\s*&&\s*isClientImageSearchQuery\(text\)\)\s*\{/)

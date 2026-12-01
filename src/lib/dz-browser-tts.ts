@@ -203,7 +203,7 @@ async function phonemizeArabic(text: string, config: PiperConfig): Promise<numbe
   phonemizerOutput = []
   // piper-phonemize reads newline-delimited input from stdin; --json_input is
   // required because each input line is a JSON object, not plain text.
-  phonemizerInput = new TextEncoder().encode(`${JSON.stringify({ text })}\\n`)
+  phonemizerInput = new TextEncoder().encode(`${JSON.stringify({ text })}\n`)
   phonemizerInputOffset = 0
   const exitCode = module.callMain(['-l', config.espeak.voice, '--espeak_data', '/espeak-ng-data', '--json_input'])
   phonemizerInput = new Uint8Array(0)

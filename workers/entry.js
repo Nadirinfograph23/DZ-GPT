@@ -670,6 +670,7 @@ async function fetchChatDirect(request, env = {}) {
             duration: v.duration || 0,
             views: v.views || 0,
             thumbnail: v.thumbnail || '',
+            description: v.description || '',
           })),
           youtubeAnalysis: yt?.analysis ? {
             ok: true,

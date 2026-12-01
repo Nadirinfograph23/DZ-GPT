@@ -34,6 +34,8 @@ const liveResearch = fs.readFileSync(path.join(root, 'lib/worker-live-search.js'
 assert.match(component, /activeSourcePreview/)
 assert.match(component, /dzc-source-preview/)
 assert.match(component, /dzc-source-preview__snippet/)
+assert.match(component, /Array\.isArray\(data\.sources\)/)
+assert.match(component, /source\.published/)
 assert.match(component, /aria-expanded=\{isActive\}/)
 assert.match(component, /فتح المصدر/)
 assert.match(styles, /\.dzc-source-preview \{/)

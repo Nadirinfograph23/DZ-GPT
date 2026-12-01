@@ -716,20 +716,27 @@ async function fetchChatDirect(request, env = {}) {
     // researched live via free SearXNG public instances + Google News RSS +
     // Wikipedia, then grounded by the existing AI Router.
     try {
-      const { liveResearch } = await import('../lib/worker-live-search.js')
+      const { liveResearch, isCurrentOfficeholderQuery } = await import('../lib/worker-live-search.js')
+      const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)
       const research = await liveResearch(lastUser, env, { maxResults: 8 })
-      if (research?.context) {
+      if (research?.context && (!requiresCurrentOfficeholderVerification || research.hasAuthoritativeEvidence)) {
+        const policy = [
+          'أنت DZ Agent. أجب عن سؤال المستخدم اعتماداً على سياق البحث الحي المرفق.',
+          'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_WEB_RESEARCH] فقط.',
+          'لا تخترع مصدراً أو رابطاً. اذكر المصادر المهمة في نهاية الإجابة بروابطها.',
+          'إذا كانت المصادر متعارضة، وضّح التعارض والتاريخ بدلاً من التخمين.',
+          'لا تغيّر أسلوب DZ Agent أو الإجابات الثابتة؛ هذا المسار مخصص فقط للأسئلة التي تحتاج بحثاً حياً.',
+        ]
+        if (requiresCurrentOfficeholderVerification) {
+          policy.push(
+            'هذا سؤال عن شاغل منصب حالي: لا تجب من معلومات التدريب أو الذاكرة الدلالية.',
+            'اعتمد أولاً على دليل رسمي يثبت شغل المنصب الآن، وادعمه بمصدر مستقل موثوق عند توفره.',
+            'لا تخلط بين الرئيس/المسؤول السابق والحالي، ولا بين الفوز بالانتخابات وتولي المنصب فعلياً.',
+            'اذكر تاريخ التحقق وروابط المصادر. إذا لم يتوفر دليل حديث كافٍ أو اختلفت المصادر، قل إنك لم تتمكن من التحقق ولا تستنتج اسماً.',
+          )
+        }
         const researchMessages = [
-          {
-            role: 'system',
-            content: [
-              'أنت DZ Agent. أجب عن سؤال المستخدم اعتماداً على سياق البحث الحي المرفق.',
-              'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_WEB_RESEARCH] فقط.',
-              'لا تخترع مصدراً أو رابطاً. اذكر المصادر المهمة في نهاية الإجابة بروابطها.',
-              'إذا كانت المصادر متعارضة، وضّح التعارض والتاريخ بدلاً من التخمين.',
-              'لا تغيّر أسلوب DZ Agent أو الإجابات الثابتة؛ هذا المسار مخصص فقط للأسئلة التي تحتاج بحثاً حياً.',
-            ].join('\\n'),
-          },
+          { role: 'system', content: policy.join('\n') },
           { role: 'user', content: lastUser },
           { role: 'system', content: research.context },
         ]
@@ -746,8 +753,30 @@ async function fetchChatDirect(request, env = {}) {
           }), { headers: corsHeaders })
         }
       }
+      // A current officeholder must never fall through to stale model knowledge.
+      // This guard is deliberately AFTER lookupStaticFact above, preserving every
+      // developer-programmed/static answer exactly as it currently behaves.
+      if (requiresCurrentOfficeholderVerification) {
+        return new Response(JSON.stringify({
+          content: 'لم أتمكن من التحقق من شاغل المنصب الحالي من مصدر حديث وموثوق الآن؛ لذلك لن أخمّن أو أستخدم معلومة قديمة.',
+          model: 'current-officeholder-unverified',
+          liveResearch: false,
+          sources: research?.sources || [],
+        }), { headers: corsHeaders })
+      }
     } catch (e) {
-      console.warn('[Worker:Chat] Live research failed; continuing normal AI path:', e?.message)
+      console.warn('[Worker:Chat] Live research failed:', e?.message || e)
+      try {
+        const { isCurrentOfficeholderQuery } = await import('../lib/worker-live-search.js')
+        if (isCurrentOfficeholderQuery(lastUser)) {
+          return new Response(JSON.stringify({
+            content: 'تعذّر التحقق من شاغل المنصب الحالي بسبب تعذّر البحث الحي. لن أقدّم اسماً من الذاكرة قد يكون قديماً.',
+            model: 'current-officeholder-unverified',
+            liveResearch: false,
+            sources: [],
+          }), { headers: corsHeaders })
+        }
+      } catch {}
     }
 
     // ── SHARED AI ROUTER — single source of truth for provider fallback ──

@@ -73,4 +73,12 @@ assert.match(workerEntry, /EL-HARRACHI-Lite\/rawi/)
 assert.match(styles, /linear-gradient\(145deg, rgba\(55, 61, 69, 0\.52\)/)
 assert.match(styles, /background: #aeb8c5/)
 
+
+// Arabic playback must not call the hosted Edge endpoint when local Nabra fails.
+assert.match(component, /if \(!blob && lang !== 'ar'\)/)
+const sourceIconHelper = component.slice(component.indexOf('function extractAllSourceIcons'), component.indexOf('// ===== SMART STUDY CARD'))
+assert.match(sourceIconHelper, /const markdownLink =/)
+assert.doesNotMatch(sourceIconHelper, /add\('open-meteo\.com'/)
+assert.doesNotMatch(sourceIconHelper, /add\('kooora\.com'/)
+
 console.log('DZ Agent response UX tests passed.')

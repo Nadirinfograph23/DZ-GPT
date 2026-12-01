@@ -212,7 +212,7 @@ assert.equal(tunisiaIntent.role.key, 'president');
 assert.equal(tunisiaIntent.role.property, 'P35');
 assert.equal(tunisiaIntent.country.qid, 'Q948');
 assert.equal(tunisiaIntent.country.officialHosts.includes('carthage.tn'), true);
-assert.deepEqual(tunisiaIntent.country.officialPaths, ['/ar/رئيس_الجمهورية', '/ar/بلاغات']);
+assert.deepEqual(tunisiaIntent.country.officialPaths, ['/ar', '/ar/رئيس_الجمهورية', '/ar/بلاغات']);
 
 const tunisiaOfficeholder = {
   labelAr: 'قيس سعيد', labelEn: 'Kais Saied', aliases: ['قيس سعيّد', 'Kaïs Saïed'],
@@ -223,13 +223,16 @@ const tunisiaOfficeholder = {
 const tunisiaOfficialPages = await fetchOfficialOfficeholderPages(tunisiaOfficeholder, async (url) => {
   const parsed = new URL(url);
   let html = '<html><head><title>رئاسة الجمهورية التونسية</title></head><body>رئاسة الجمهورية التونسية</body></html>';
-  if (decodeURIComponent(parsed.pathname).includes('بلاغات')) {
+  if (decodeURIComponent(parsed.pathname) === '/ar') {
+    html = '<html><head><title>رئاسة الجمهورية التونسية</title><meta property="article:published_time" content="2026-11-23T12:00:00Z"></head><body>لقاء رئيس الجمهورية قيس سعيّد مع سفير دولة الكويت يوم 23 نوفمبر 2026.</body></html>';
+  } else if (decodeURIComponent(parsed.pathname).includes('بلاغات')) {
     html = '<html><head><title>بلاغات رئاسة الجمهورية</title></head><body>رئيس الجمهورية قيس سعيّد استقبل سفير دولة الكويت بقصر قرطاج يوم 23 نوفمبر 2026.</body></html>';
   } else if (decodeURIComponent(parsed.pathname).includes('رئيس_الجمهورية')) {
     html = '<html><head><title>رئيس الجمهورية قيس سعيد</title></head><body>رئيس الجمهورية قيس سعيد</body></html>';
   }
   return { ok: true, status: 200, url: parsed.toString(), text: async () => html };
 });
+assert.ok(tunisiaOfficialPages.some(page => decodeURIComponent(page.url) === '/ar'), 'Tunisia Arabic Presidency homepage must be fetched directly');
 assert.ok(tunisiaOfficialPages.some(page => decodeURIComponent(page.url).includes('بلاغات')), 'Tunisia official bulletin path must be fetched directly');
 const tunisiaEvidence = evaluateOfficeholderEvidence(tunisiaOfficialPages, tunisiaOfficeholder, tunisiaOfficeholder.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'))
 assert.equal(tunisiaEvidence.official.length >= 1, true, 'dated official Carthage bulletin naming Kais Saied must verify current officeholder');

@@ -1726,3 +1726,20 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **مؤشر التحميل:** استبدال اللمسات البيضاء/الخضراء الساطعة بتدرجات رمادية خفيفة متناسقة مع ثيم المحادثة الداكن، دون تعديل مراحل التحميل أو منطق الإجابة.
 - **الحماية والاختبارات:** لا تغيير على البحث أو الإجابات الثابتة أو DZTube أو البطاقات أو وكلاء الصحة/الرياضة. إضافة assertions لمسار TTS والأصوات والبديل المحلي واللون الرمادي.
 - **الحالة:** فرع مراجعة فقط؛ لم يتم إنشاء PR أو دمج أو نشر هذه التغييرات. يجب اجتياز CI ثم فحص الصوت فعلياً على الهاتف. كما أن نشر واجهة Vercel كان يعيد حالة account blocked وقت إعداد هذا الإصلاح.
+
+
+## YouTube video analysis / discussion reliability — 2026-12-01
+
+- **Reference branch:** `devin/1774405518-init-dz-gpt`; work branch: `fix/youtube-first-video-analysis-discussion-20261201`, created from merged audio/loading commit `01a343426e4f1c2e1fd15468fef21c5976e14a57`.
+- **Root cause of ordinal suggestion failure:** the generated suggestion text was `شرح لي الفيديو الأول`, while `public/dz-youtube-ordinal-fix.js` only intercepted `اشرح لي الفيديو`; `حلّل الفيديو الثاني` was also not covered. The bridge now routes the supported Arabic analysis verbs and ordinal positions (1–8) through the actual result card and its native `تحليل و مناقشة الفيديو` action, preserving selected-video state.
+- **Transcript retrieval:** native YouTube caption tracks remain first choice. Added a free Invidious captions fallback using the documented `/api/v1/captions/:id` endpoint, parallelized across a small set of existing public instances with timeouts and Arabic → English → French preference. WebVTT is normalized with timestamps.
+- **Grounded context:** retained transcript window increased from 3,500 to 12,000 characters; analysis/discussion prompts can now use up to 10,000 transcript characters. If no transcript is available, the model is explicitly forbidden from pretending it watched the video or inventing scenes/quotes; the user is told the analysis is limited to metadata.
+- **Open-source research (reference only; no unreviewed dependency copied into runtime):**
+  - `khou/watch-video` (MIT): yt-dlp + native captions / whisper.cpp fallback + FFmpeg frame extraction; practical agent-skill pattern, but designed for local machine execution.
+  - `dewdad/media-ingest` (fork of claude-video): YouTube and other URLs, frame extraction, transcript acquisition and timestamped evidence; useful workflow reference, not a drop-in serverless package.
+  - `shepnerd/vidify` (Apache-2.0): ASR-first video understanding, searchable Q&A, OCR/frame descriptions and reports; requires a separate service-oriented backend.
+  - `dazzie/momentsearch` (Apache-2.0): transcript + CLIP frame fusion and grounded visual RAG; requires embeddings/vector database and a vision model.
+  - Invidious API documentation confirms the captions endpoint and VTT response; used as a best-effort fallback only because public instances can be rate-limited or unavailable.
+- **Architecture limitation:** this patch improves transcript-grounded analysis and selected-video routing; it does not yet provide full visual scene understanding. True visual analysis needs a controlled frame-extraction service (yt-dlp/FFmpeg) and a vision-capable model. Do not claim the current text-only AI router has watched or visually inspected every frame.
+- **Regression tests:** ordinal wording variants, Invidious VTT fallback for discussion, and explicit no-caption honesty are added to `tests/youtube-insight.test.js`, now included in `npm run build`.
+- **Scope safeguards:** no changes to DZTube search/download behavior, general AI providers, static-answer precedence, dashboards, health/sports agents, or existing video search providers. This work is PR review only until user approval.

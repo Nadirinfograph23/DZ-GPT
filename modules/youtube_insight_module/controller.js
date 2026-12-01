@@ -176,7 +176,8 @@ async function fetchCaptionsFromTracks(tracks = []) {
           .trim()
         if (text.length <= 100) throw new Error('Caption track is empty')
         console.log(`[YouTube:captions] ✅ Got ${text.length} chars in "${track.lang}" for video`)
-        return { text: text.slice(0, 3500), lang: track.lang, name: track.name }
+        // Preserve a substantial transcript window for grounded summaries and follow-up Q&A.
+        return { text: text.slice(0, 12000), lang: track.lang, name: track.name, source: 'youtube-captions' }
       } finally {
         clearTimeout(tmt)
       }
@@ -189,6 +190,45 @@ async function fetchCaptionsFromTracks(tracks = []) {
   }
 }
 
+// ── Free Invidious captions fallback (WebVTT) ──────────────────────────────
+// Used only when YouTube's page-provided caption tracks cannot be fetched.
+async function fetchCaptionsFromInvidious(videoId) {
+  const instances = INVIDIOUS_INSTANCES.slice(0, 4)
+  const attempts = instances.map(async base => {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 6500)
+    try {
+      const endpoint = base + '/api/v1/captions/' + encodeURIComponent(videoId)
+      const response = await fetch(endpoint, { signal: ctrl.signal, headers: { 'User-Agent': 'DZ-GPT/2.0', Accept: 'application/json' } })
+      if (!response.ok) throw new Error('Invidious captions list HTTP ' + response.status)
+      const data = await response.json()
+      const tracks = Array.isArray(data && data.captions) ? data.captions : []
+      const priority = ['ar', 'en', 'fr']
+      const track = priority.map(lang => tracks.find(t => String(t.languageCode || '').toLowerCase().startsWith(lang))).find(Boolean) || tracks[0]
+      if (!track) throw new Error('No Invidious caption tracks')
+      const lang = String(track.languageCode || 'und')
+      const captionUrl = base + '/api/v1/captions/' + encodeURIComponent(videoId) + '?lang=' + encodeURIComponent(lang)
+      const captionResponse = await fetch(captionUrl, { signal: ctrl.signal, headers: { 'User-Agent': 'DZ-GPT/2.0', Accept: 'text/vtt,text/plain,*/*' } })
+      if (!captionResponse.ok) throw new Error('Invidious VTT HTTP ' + captionResponse.status)
+      const vtt = await captionResponse.text()
+      const transcript = vtt.replace(/^WEBVTT[^\n]*\n/i, '').split(/\n\s*\n/).map(block => {
+        const lines = block.split('\n').map(line => line.trim())
+        const time = lines.find(line => /\d{2}:\d{2}(?::\d{2})?[.,]\d+\s+-->/.test(line))
+        const content = lines.filter(line => line && line !== time && !/^NOTE|^STYLE|^REGION/.test(line) && !/^\d+$/.test(line)).join(' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim()
+        if (!content) return ''
+        const stamp = time ? time.split('-->')[0].trim() : ''
+        return stamp ? '[' + stamp + '] ' + content : content
+      }).filter(Boolean).join(' ').trim()
+      if (transcript.length < 100) throw new Error('Invidious transcript too short')
+      return { text: transcript.slice(0, 12000), lang, name: track.label || lang, source: 'invidious' }
+    } finally { clearTimeout(timer) }
+  })
+  try {
+    const result = await Promise.any(attempts)
+    console.log('[YouTube:captions] Invidious fallback supplied ' + result.text.length + ' transcript characters (' + result.lang + ')')
+    return result
+  } catch { return null }
+}
 // ── Invidious fallback for metadata (when page scrape fails) ──────────────
 async function fetchVideoMetaInvidious(videoId) {
   for (const base of INVIDIOUS_INSTANCES) {
@@ -440,8 +480,8 @@ function buildAnalysisPrompt(video, captionData) {
   const hasKeywords = video.keywords && video.keywords.length > 0
 
   const noCaptionsInstruction = hasDesc
-    ? `لا يوجد نص مُستخرج من الفيديو — لكن لديك العنوان والوصف والكلمات المفتاحية. استخدم هذه البيانات **إضافةً إلى معرفتك التدريبية الكاملة** عن هذا الموضوع لتقديم ملخص وافٍ ومفيد حقيقي — كأنك شاهدت الفيديو وتعرف محتواه جيداً.`
-    : `لا يوجد وصف ولا نص مُستخرج — لديك فقط العنوان: "${video.title}". استنِد على معرفتك التدريبية الكاملة عن هذا الموضوع وقدّم ملخصاً تعليمياً مفيداً يشرح ما يتناوله هذا النوع من المحتوى عادةً، بناءً على العنوان.`
+    ? 'لا تتوفر ترجمة أو تفريغ موثوق للفيديو. يمكنك تلخيص موضوع الفيديو من العنوان والوصف فقط، لكن لا تنسب أي معلومة أو مشهد أو تصريح إلى الفيديو ما لم يظهر في البيانات المتاحة. وضّح للمستخدم أن التحليل محدود بالعنوان والوصف.'
+    : 'لا يتوفر نص أو وصف كافٍ للتحقق من محتوى الفيديو. لا تخمّن تفاصيله ولا تدّعِ مشاهدته. اطلب من المستخدم توفير رابط بديل أو نص/ترجمة الفيديو، مع ذكر أن البيانات الحالية غير كافية.';
 
   const lines = [
     `أنت DZ Agent — محلّل فيديوهات خبير. مهمتك تقديم ملخص عميق ومفيد فعلاً للمستخدم.`,
@@ -455,7 +495,7 @@ function buildAnalysisPrompt(video, captionData) {
     hasKeywords ? `- **الكلمات المفتاحية:** ${video.keywords.slice(0, 8).join(', ')}` : null,
     ``,
     hasDesc ? `## وصف الفيديو\n${video.description.slice(0, 1200)}` : null,
-    hasCaptions ? `## نص مقتطف من الفيديو (${captionData.name || captionData.lang})\n${captionData.text.slice(0, 3000)}` : null,
+    hasCaptions ? `## نص مقتطف من الفيديو (${captionData.name || captionData.lang})\n${captionData.text.slice(0, 10000)}` : null,
     ``,
     `## مهمتك`,
     hasCaptions
@@ -551,8 +591,9 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
     if (video.captionTracks && video.captionTracks.length > 0) {
       captionData = await fetchCaptionsFromTracks(video.captionTracks)
     }
+    if (!captionData) captionData = await fetchCaptionsFromInvidious(videoId)
     const captionNote = !captionData
-      ? 'لا تتوفر ترجمة — التحليل مبني على العنوان والوصف والكلمات المفتاحية.'
+      ? 'لا تتوفر ترجمة — هذا الملخص محدود بالعنوان والوصف ولا يمثل مشاهدة فعلية لمحتوى الفيديو.'
       : null
 
     // ── 3. AI analysis ───────────────────────────────────────────────────
@@ -690,6 +731,10 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     const captions = await fetchCaptionsFromTracks(video.captionTracks)
     captionText = captions?.text || ''
   }
+  if (!captionText) {
+    const captions = await fetchCaptionsFromInvidious(videoId)
+    captionText = captions?.text || ''
+  }
 
   const systemMsg = [
     `أنت DZ AGENT 🤖🇩🇿 — محلّل فيديوهات ذكي ومتخصص. مهمتك مناقشة هذا الفيديو وتحليله بعمق حقيقي.`,
@@ -699,8 +744,8 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     video.channel ? `- **القناة:** ${video.channel}` : null,
     video.description ? `- **الوصف:**\n${video.description.slice(0, 1000)}` : null,
     captionText
-      ? `\n## نص حقيقي مستخرج من الفيديو (captions)\n> استخدم هذا النص كمرجع أساسي — هو المحتوى الفعلي للفيديو\n${captionText.slice(0, 3500)}`
-      : `\n> ℹ️ النص الكامل للفيديو غير متاح — استنتج من العنوان والوصف والسياق`,
+      ? `\n## نص حقيقي مستخرج من الفيديو (captions)\n> استخدم هذا النص كمرجع أساسي — هو المحتوى الفعلي للفيديو\n${captionText.slice(0, 10000)}`
+      : `\n> ℹ️ النص الكامل للفيديو غير متاح — لا تدّعِ معرفة مشاهد أو تصريحات غير موجودة في العنوان والوصف`,
     ``,
     `## قدراتك في هذه الجلسة`,
     `- الإجابة على أسئلة حول أي جزء من الفيديو`,
@@ -756,6 +801,6 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
       description: video.description,
     },
     captionText: captionText || null,
-    captionNote: captionText ? null : 'لا تتوفر ترجمة لهذا الفيديو؛ الإجابة مبنية على العنوان والوصف والسياق.',
+    captionNote: captionText ? null : 'لا تتوفر ترجمة لهذا الفيديو؛ الإجابة محدودة بالعنوان والوصف ولا تمثل تحليلاً للمشاهد الفعلية.',
   }
 }

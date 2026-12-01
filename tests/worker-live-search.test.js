@@ -177,4 +177,33 @@ const lateIndependentEvidence=[{title:'Egypt President Abdel Fattah el-Sisi meet
 const rankedEvidence=rankAndEvaluateOfficeholderResults([...noisyOfficialPages,...lateIndependentEvidence],officeholder,officeholder.role,['presidency.eg'],8,new Date('2026-12-01T00:00:00Z'))
 assert.equal(rankedEvidence.results.length,8);assert.equal(rankedEvidence.totalResults,12);assert.equal(rankedEvidence.evidence.verified,true,'late evidence must still count');assert.equal(rankedEvidence.evidence.independent.length,2)
 
-console.log('✓ Officeholder RAG evaluates full retrieval pool, rejects undated official-only evidence, and preserves static-answer priority')
+
+const tunisiaIntent = parseCurrentOfficeholderIntent('الرئيس التونسي الحالي');
+assert.equal(tunisiaIntent.role.key, 'president');
+assert.equal(tunisiaIntent.role.property, 'P35');
+assert.equal(tunisiaIntent.country.qid, 'Q948');
+assert.equal(tunisiaIntent.country.officialHosts.includes('carthage.tn'), true);
+assert.deepEqual(tunisiaIntent.country.officialPaths, ['/ar/رئيس_الجمهورية', '/ar/بلاغات']);
+
+const tunisiaOfficeholder = {
+  labelAr: 'قيس سعيد', labelEn: 'Kais Saied', aliases: ['قيس سعيّد', 'Kaïs Saïed'],
+  country: { ar: 'تونس', en: 'Tunisia' },
+  role: { key: 'president', ar: 'الرئيس', en: 'president' },
+  officialHosts: ['carthage.tn'], officialPaths: ['/ar/رئيس_الجمهورية', '/ar/بلاغات'],
+};
+const tunisiaOfficialPages = await fetchOfficialOfficeholderPages(tunisiaOfficeholder, async (url) => {
+  const parsed = new URL(url);
+  let html = '<html><head><title>رئاسة الجمهورية التونسية</title></head><body>رئاسة الجمهورية التونسية</body></html>';
+  if (decodeURIComponent(parsed.pathname).includes('بلاغات')) {
+    html = '<html><head><title>بلاغات رئاسة الجمهورية</title><meta property="article:published_time" content="2026-11-23T10:00:00+01:00"></head><body>رئيس الجمهورية قيس سعيّد استقبل سفير دولة الكويت بقصر قرطاج يوم 23 نوفمبر 2026.</body></html>';
+  } else if (decodeURIComponent(parsed.pathname).includes('رئيس_الجمهورية')) {
+    html = '<html><head><title>رئيس الجمهورية قيس سعيد</title></head><body>رئيس الجمهورية قيس سعيد</body></html>';
+  }
+  return { ok: true, status: 200, url: parsed.toString(), text: async () => html };
+});
+assert.ok(tunisiaOfficialPages.some(page => decodeURIComponent(page.url).includes('بلاغات')), 'Tunisia official bulletin path must be fetched directly');
+const tunisiaEvidence = evaluateOfficeholderEvidence(tunisiaOfficialPages, tunisiaOfficeholder, tunisiaOfficeholder.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'));
+assert.equal(tunisiaEvidence.official.length >= 1, true, 'dated official Carthage bulletin naming Kais Saied must verify current officeholder');
+assert.equal(tunisiaEvidence.verified, true);
+
+console.log('✓ Officeholder RAG verifies Tunisia from dated official Carthage bulletins and preserves static-answer priority')

@@ -2522,3 +2522,24 @@ body.has-downloads .agent-input-area {
     transform: none;
   }
 }
+
+
+/* Unified DZ Agent loader — restrained monochrome treatment */
+.dza-response-loader {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: linear-gradient(145deg, rgba(30, 30, 30, 0.96), rgba(12, 12, 12, 0.96));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  color: #f5f5f5;
+}
+.dza-response-loader__orb {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035));
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.dza-response-loader__orb-icon { display: grid; place-items: center; color: #f5f5f5; }
+.dza-response-loader__orb-core { background: #f5f5f5; box-shadow: none; }
+.dza-response-loader__orb-ring { border-color: rgba(255, 255, 255, 0.42); border-left-color: transparent; border-bottom-color: transparent; }
+.dza-response-loader__label { color: #f5f5f5; }
+.dza-response-loader__caption { color: #929292; }
+.dza-response-loader__activity i { background: #d4d4d4; }
+.dza-response-loader__progress { background: rgba(255, 255, 255, 0.09); }
+.dza-response-loader__progress i { background: linear-gradient(90deg, transparent, #737373, #f5f5f5, #737373, transparent); }

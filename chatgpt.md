@@ -1834,3 +1834,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Wikipedia lookup now fetches current article leads and revision timestamps in Arabic, English and French; search snippets alone are not treated as evidence. A recent matching Wikipedia article may corroborate an active Wikidata P35/P6 statement, but Wikipedia alone cannot establish a current officeholder and is not counted as independent news.
 - Source references are ranked: official institution, Wikidata, Wikipedia, trusted press, then other references. Live-research answer text strips visible Markdown citation URLs and standalone source lines while structured references remain available to the icon row.
 - Static programmed answers remain first. DZTube, AI providers, and unrelated agents are untouched. CI and deployment pending.
+
+
+## 2026-12-01 — Local male Arabic TTS research and skill
+
+- Researched browser-local Arabic male TTS options. Selected oddadmix/tiny-voca-arabic-v2.1 as the best current fit for no API/no inference hosting: Apache-2.0, ~21 MB ONNX, 24 kHz, 4.53M parameters, with male assistant voice am6 (voice index 1), male story sm3 (5), male news nm2 (3), and male promo pm2 (7).
+- Added skills/arabic-local-male-tts/SKILL.md with model selection, licensing, browser-only architecture, punctuation/pause shaping, caching, fallback, and test requirements.
+- Important integration blocker: this ONNX model is not plug-compatible with Nabra. Its Arabic frontend (CATT diacritization, phonemization, number expansion) must be ported accurately and checked against the upstream config and Python golden outputs. The n4ze3m/tiny-voca JS port is English-only; do not reuse it for Arabic or fake the phoneme IDs.
+- Nabra remains the current production code path on the base branch and has one female MSA voice; no audio engine switch was made in this skill-only change. No Worker, Vercel, Cloudflare binding, or API was added. No claim is made that the speaker-button bug is fixed or that male speech has been tested on a phone.
+- Next implementation gate: port and validate the exact Arabic frontend, then integrate ONNX Runtime Web with WebGPU/WASM fallback and pause-aware chunk playback. Keep all inference local to the browser.

@@ -84,3 +84,9 @@ assert.doesNotMatch(sourceIconHelper, /add\('open-meteo\.com'/)
 assert.doesNotMatch(sourceIconHelper, /add\('kooora\.com'/)
 
 console.log('DZ Agent response UX tests passed.')
+
+
+// Source references remain icon-only and ordered by evidence quality.
+assert.match(component, /Stable evidence order: official institutions, Wikidata, Wikipedia, trusted press/);
+assert.match(component, /rawResponseContent/);
+assert.match(component, /data\.liveResearch && Array\.isArray\(data\.sources\)/);

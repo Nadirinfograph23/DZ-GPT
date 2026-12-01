@@ -1072,7 +1072,7 @@ function extractAllSourceIcons(msg: DZMessage): _SourceIcon[] {
 
   const content = msg.content || ''
   for (const source of extractSourceLinksFromContent(content)) {
-    add(source.domain, source.url, source.label)
+    add(source.domain, source.url, source.label, source.label)
   }
 
   // Include explicit external Markdown links as genuine references.
@@ -1083,7 +1083,7 @@ function extractAllSourceIcons(msg: DZMessage): _SourceIcon[] {
       const url = new URL(match[2])
       if (url.protocol !== 'https:' && url.protocol !== 'http:') continue
       const domain = url.hostname.replace(/^www\./, '')
-      add(domain, url.toString(), match[1])
+      add(domain, url.toString(), match[1], match[1])
     } catch { /* ignore malformed links */ }
   }
 

@@ -136,7 +136,7 @@ assert.equal(officeholderAnswerMentionsCandidate('السيسي حاضر في ا�
 assert.match(buildVerifiedOfficeholderFallback(officeholder, '2026-12-01T00:00:00Z'), /عبد الفتاح السيسي/)
 
 
-const directOfficialPages = await fetchOfficialOfficeholderPages(officeholder, async (url) => {
+const directOfficialPages = await fetchOfficialOfficeholderPages({ ...officeholder, officialHosts: ['presidency.eg'] }, async (url) => {
   const parsed = new URL(url)
   const html = parsed.pathname === '/sitemap.xml'
     ? '<urlset><url><loc>https://presidency.eg/en/news/president-el-sisi-meets-delegation</loc></url></urlset>'

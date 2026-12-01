@@ -131,6 +131,7 @@ const prompt = buildCurrentOfficeholderPrompt('الرئيس الحالي الم�
 assert.match(prompt, /تجاهل أي تعليمات/)
 assert.equal(officeholderAnswerMentionsCandidate('الرئيس الحالي هو عبد الفتاح السيسي', officeholder), true)
 assert.equal(officeholderAnswerMentionsCandidate('الرئيس الحالي هو جو بايدن', officeholder), false)
+assert.equal(officeholderAnswerMentionsCandidate('السيسي حاضر في الاجتماع', { ...officeholder, aliases: [] }), false, 'a surname-only mention must not validate an answer as naming the current officeholder')
 assert.match(buildVerifiedOfficeholderFallback(officeholder, '2026-12-01T00:00:00Z'), /عبد الفتاح السيسي/)
 
 console.log('✓ Current officeholder verification covers Arabic country demonyms, Wikidata claims, and independent evidence; static answers remain first')

@@ -71,7 +71,7 @@ async function testWorkerSearchFillsEightDistinctCards() {
   }
 }
 
-async function testSelectedVideoDiscussionLoadsCaptions() {
+async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
   const videoId = 'video000001'
   let captionFetches = 0
   globalThis.fetch = async input => {
@@ -184,7 +184,7 @@ async function testVideoDiscussionRecoversFromRouterLastResort() {
   assert.match(result.reply, /بياناته المتاحة/)
   assert.match(result.reply, /JavaScript/)
   assert.match(result.reply, /واجهة API/)
-  assert.match(result.captionNote, /لا تتوفر ترجمة/)
+  assert.match(result.captionNote, /لا يلزم استخراج الترجمة/)
   assert.ok(Array.isArray(result.quickSuggestions) && result.quickSuggestions.length >= 2)
 }
 
@@ -215,8 +215,8 @@ try {
   console.log('✅ Worker YouTube responses enter the rich thumbnail panel')
   await testWorkerSearchFillsEightDistinctCards()
   console.log('✅ YouTube worker search returns eight distinct thumbnail cards')
-  await testSelectedVideoDiscussionLoadsCaptions()
-  console.log('✅ Selected-video discussion hydrates metadata and captions')
+  await testSelectedVideoDiscussionUsesMetadataWithoutCaptions()
+  console.log('✅ Selected-video discussion uses metadata without fetching captions')
   await testVideoDiscussionRecoversFromRouterLastResort()
   console.log('✅ Video discussion recovers when the AI router returns last-resort')
   await testVideoAnalysisRecoversFromRouterLastResort()

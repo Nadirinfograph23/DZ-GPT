@@ -1052,7 +1052,7 @@ function extractAllSourceIcons(msg: DZMessage): _SourceIcon[] {
     const key = domain.toLowerCase().replace(/^www\./, '').trim()
     if (!key || key.length < 3 || seen.has(key)) return
     seen.add(key)
-    const resolved = url || _KNOWN_SOURCE_URLS[key] || \`https://\${key}\`
+    const resolved = url || _KNOWN_SOURCE_URLS[key] || 'https://' + key
     out.push({
       domain: key,
       url: resolved,

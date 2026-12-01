@@ -13,6 +13,7 @@ import {
   buildVerifiedOfficeholderFallback,
   fetchOfficialOfficeholderPages,
   parseGoogleNewsRss,
+  parseBingNewsRss,
 } from '../lib/worker-live-search.js'
 
 const currentQuestions = [
@@ -87,6 +88,22 @@ assert.equal(parsedRss[0].url, 'https://news.google.com/rss/articles/example')
 assert.equal(parsedRss[0].source, 'Reuters')
 assert.equal(parsedRss[0].publisherUrl, 'https://www.reuters.com')
 assert.ok(Date.parse(parsedRss[0].published), 'RSS publication date must be preserved')
+
+const bingRssSample = `<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:News="https://www.bing.com/news">
+<channel><item>
+<title>Egypt President Abdel Fattah el-Sisi meets officials</title>
+<link>https://www.bing.com/news/apiclick.aspx?url=https%3A%2F%2Fwww.reuters.com%2Fworld%2Fafrica%2Fegypt-story%2F</link>
+<description>Reuters reports on the Egyptian president.</description>
+<pubDate>Mon, 30 Nov 2026 10:00:00 GMT</pubDate>
+<News:Source>Reuters</News:Source>
+</item></channel></rss>`;
+const parsedBing = parseBingNewsRss(bingRssSample)
+assert.equal(parsedBing.length, 1, 'Bing News RSS item must be parsed')
+assert.match(parsedBing[0].title, /el-Sisi/)
+assert.equal(parsedBing[0].source, 'Reuters')
+assert.equal(new URL(parsedBing[0].publisherUrl).hostname, 'www.reuters.com')
+assert.ok(Date.parse(parsedBing[0].published), 'Bing publication date must be preserved')
 assert.equal(parseCurrentOfficeholderIntent('من هو الرئيس الحالي؟').needsCountryClarification, true)
 assert.equal(parseCurrentOfficeholderIntent('رئيس الوزراء الحالي في بريطانيا').role.property, 'P6')
 assert.equal(extractCountrySearchTerm('Who is the current president of South Korea?'), 'south korea')

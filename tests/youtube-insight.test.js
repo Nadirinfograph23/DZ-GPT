@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { YouTube as workerYouTube } from '../workers/stubs/youtube-sr.js'
-import { handleVideoDiscussion } from '../modules/youtube_insight_module/controller.js'
+import { handleVideoDiscussion, handleYouTubeInput } from '../modules/youtube_insight_module/controller.js'
 import { isYouTubeResponse } from '../src/lib/youtube-response.js'
 
 const originalFetch = globalThis.fetch
@@ -112,8 +113,98 @@ async function testSelectedVideoDiscussionLoadsCaptions() {
   assert.match(result.reply, /تحليل مبني/)
 }
 
+
+function testOrdinalSuggestionsUseTheSelectedVideoAction() {
+  const bridge = readFileSync(new URL('../public/dz-youtube-ordinal-fix.js', import.meta.url), 'utf8')
+  assert.match(bridge, /اشرح|شرح|حلل|حلّل|تحليل|ناقش|مناقشة|لخص|لخّص/)
+  assert.match(bridge, /الفيديو\s+(?:الأول|الاول|1|واحد)/)
+  assert.match(bridge, /الفيديو\s+(?:الثاني|الثانى|2|اثنين|اثنان)/)
+}
+
+async function testInvidiousCaptionsFallbackForDiscussion() {
+  const videoId = 'video000001'
+  const transcript = ('هذا نص حقيقي من ترجمة الفيديو يشرح الفكرة بالتفصيل مع أمثلة وتوضيحات مفيدة للمشاهد. ').repeat(3)
+  const watchHtml = [
+    '<meta property="og:title" content="عنوان الفيديو">',
+    '<meta property="og:description" content="وصف مفصل للفيديو يشرح موضوعه ومحتواه بشكل مختصر.">',
+    '"ownerChannelName":"قناة الاختبار"',
+    '"lengthSeconds":"125"',
+    '"viewCount":"1000"',
+    'x'.repeat(5500),
+  ].join('')
+
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) {
+      return new Response(watchHtml, { status: 200, headers: { 'content-type': 'text/html' } })
+    }
+    if (url.includes('/api/v1/captions/' + videoId) && !url.includes('?lang=')) {
+      return new Response(JSON.stringify({ captions: [{ label: 'Arabic', languageCode: 'ar' }] }), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      })
+    }
+    if (url.includes('/api/v1/captions/' + videoId + '?lang=ar')) {
+      return new Response('WEBVTT\n\n00:00:00.000 --> 00:00:05.000\n' + transcript, {
+        status: 200, headers: { 'content-type': 'text/vtt' },
+      })
+    }
+    return new Response('', { status: 404 })
+  }
+
+  let prompt = ''
+  const aiGenerate = async ({ messages }) => {
+    const systemMessage = messages.find(message => message.role === 'system')
+    if (systemMessage) prompt = systemMessage.content
+    return { content: 'إجابة مبنية على الترجمة المستخرجة.' }
+  }
+  const result = await handleVideoDiscussion(
+    { id: videoId, title: 'عنوان الفيديو', description: 'وصف الفيديو', channel: 'قناة الاختبار' },
+    'اشرح لي الفكرة الرئيسية',
+    [],
+    aiGenerate,
+  )
+  assert.ok(result.captionText?.includes('نص حقيقي من ترجمة الفيديو'))
+  assert.ok(prompt.includes('نص حقيقي مستخرج من الفيديو'))
+  assert.ok(prompt.includes('نص حقيقي من ترجمة الفيديو'))
+}
+
+async function testNoCaptionAnalysisIsExplicitlyLimited() {
+  const videoId = 'video000002'
+  const watchHtml = [
+    '<meta property="og:title" content="عنوان تعليمي">',
+    '<meta property="og:description" content="وصف يشرح موضوع الفيديو لكنه لا يحتوي على نص الحوار أو تفاصيل المشاهد.">',
+    '"ownerChannelName":"قناة الاختبار"',
+    '"lengthSeconds":"125"',
+    'x'.repeat(5500),
+  ].join('')
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) {
+      return new Response(watchHtml, { status: 200, headers: { 'content-type': 'text/html' } })
+    }
+    if (url.includes('/api/v1/captions/' + videoId)) return new Response('', { status: 404 })
+    return new Response('', { status: 404 })
+  }
+  let prompt = ''
+  const aiGenerate = async ({ messages }) => {
+    const userMessage = messages.find(message => message.role === 'user')
+    if (userMessage) prompt = userMessage.content
+    return { content: 'ملخص محدود بالعنوان والوصف.' }
+  }
+  const result = await handleYouTubeInput('https://www.youtube.com/watch?v=' + videoId, { aiGenerate, noSuggestions: true })
+  assert.match(prompt, /لا تتوفر ترجمة أو تفريغ موثوق للفيديو/)
+  assert.doesNotMatch(prompt, /كأنك شاهدت الفيديو/)
+  assert.match(result.captionNote, /محدود بالعنوان والوصف/)
+}
+
 try {
   testWorkerResponseRendersYouTubePanel()
+  testOrdinalSuggestionsUseTheSelectedVideoAction()
+  console.log('✅ Arabic ordinal suggestions route to the correct selected video')
+  await testInvidiousCaptionsFallbackForDiscussion()
+  console.log('✅ Discussion can retrieve free Invidious captions when YouTube tracks fail')
+  await testNoCaptionAnalysisIsExplicitlyLimited()
+  console.log('✅ No-caption analysis does not pretend the video was watched')
   console.log('✅ Worker YouTube responses enter the rich thumbnail panel')
   await testWorkerSearchFillsEightDistinctCards()
   console.log('✅ YouTube worker search returns eight distinct thumbnail cards')

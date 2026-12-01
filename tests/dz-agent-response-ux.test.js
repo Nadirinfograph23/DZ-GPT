@@ -32,7 +32,7 @@ const liveResearch = fs.readFileSync(path.join(root, 'lib/worker-live-search.js'
 
 // Source icons remain icon-only; tapping one reveals its identity and a separate source link.
 assert.match(component, /activeSourcePreview/)
-assert.match(component, /dzc-source-preview/)\nassert.match(component, /dzc-source-preview__snippet/)
+assert.match(component, /dzc-source-preview/)
 assert.match(component, /dzc-source-preview__snippet/)
 assert.match(component, /aria-expanded=\{isActive\}/)
 assert.match(component, /فتح المصدر/)

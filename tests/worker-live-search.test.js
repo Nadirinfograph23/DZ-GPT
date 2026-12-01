@@ -232,7 +232,7 @@ const tunisiaOfficialPages = await fetchOfficialOfficeholderPages(tunisiaOfficeh
   }
   return { ok: true, status: 200, url: parsed.toString(), text: async () => html };
 });
-assert.ok(tunisiaOfficialPages.some(page => decodeURIComponent(page.url) === '/ar'), 'Tunisia Arabic Presidency homepage must be fetched directly');
+assert.ok(tunisiaOfficialPages.some(page => new URL(page.url).pathname === '/ar'), 'Tunisia Arabic Presidency homepage must be fetched directly');
 assert.ok(tunisiaOfficialPages.some(page => decodeURIComponent(page.url).includes('بلاغات')), 'Tunisia official bulletin path must be fetched directly');
 const tunisiaEvidence = evaluateOfficeholderEvidence(tunisiaOfficialPages, tunisiaOfficeholder, tunisiaOfficeholder.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'))
 assert.equal(tunisiaEvidence.official.length >= 1, true, 'dated official Carthage bulletin naming Kais Saied must verify current officeholder');

@@ -69,3 +69,13 @@ Prepare text without deleting punctuation:
 - Piper ar_JO-kareem is male but the surfaced model package has no clearly stated upstream license and is not the selected production candidate.
 - XTTS/Fasih male Arabic checkpoints can sound richer but are much larger (about 1.87 GB for the fine-tuned XTTS checkpoint) and carry non-commercial model terms in the cited release; they are not suitable for this no-host, lightweight browser path.
 - Tiny-voca is the best current fit for the constraints, but a male voice model alone does not guarantee human-level breathiness or prosody. Validate its published male samples and native-speaker listening before claiming studio-natural quality.
+
+
+## Current implementation candidate — Piper Miro V2 (2026-12-01)
+
+The DZ Agent implementation now uses the browser-local Piper route as the practical male-voice candidate:
+- Model: `csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8`, pinned revision `15a171fca97c8adc743963c6fa993bcffcd6d563`; 18.6 MB int8 ONNX, Arabic espeak phonemes, 22.05 kHz, one speaker.
+- Male voice, Saudi/Modern Standard Arabic leaning; not Algerian Darija. The model directory classifies it as high quality, but native-speaker listening remains required before claiming it sounds natural enough.
+- License: CC BY-NC-SA 4.0, non-commercial only. Attribution and share-alike conditions must be retained. Do not ship this model in a commercial or monetized product without separate permission.
+- Browser stack: `onnxruntime-web` WASM + `@diffusionstudio/piper-wasm` espeak-ng phonemizer. All inference stays on the user's device; the model and runtime assets are downloaded and cached locally.
+- This replaces Nabra only after model loading and synthesis succeed. Existing device speech fallback remains for recovery; it is not guaranteed male on every device.

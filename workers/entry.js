@@ -2025,9 +2025,41 @@ async function handleCobaltMediaProxy(request, url) {
   }
 }
 
+
+async function handleWorkerAlgerianTTS(request, env = {}) {
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
+  if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
+  if (request.method !== 'POST') return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { ...cors, 'content-type': 'application/json' } });
+  const serviceUrl = String(env.ALGERIAN_TTS_URL || '').trim();
+  if (!serviceUrl) return new Response(JSON.stringify({ error: 'Algerian TTS service is not configured; client fallback may be used.' }), { status: 503, headers: { ...cors, 'content-type': 'application/json' } });
+  try {
+    const body = await request.json();
+    const text = String(body?.text || '').trim();
+    if (!text) return new Response(JSON.stringify({ error: 'text is required' }), { status: 400, headers: { ...cors, 'content-type': 'application/json' } });
+    if (text.length > 8000) return new Response(JSON.stringify({ error: 'Text is too long. Maximum 8000 characters.' }), { status: 413, headers: { ...cors, 'content-type': 'application/json' } });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 55000);
+    try {
+      const headers = { 'content-type': 'application/json', 'accept': 'audio/wav' };
+      if (env.ALGERIAN_TTS_TOKEN) headers.authorization = 'Bearer ' + env.ALGERIAN_TTS_TOKEN;
+      const upstream = await fetch(new URL('/tts', serviceUrl).toString(), { method: 'POST', headers, body: JSON.stringify({ text, speaker: 'rawi' }), signal: controller.signal });
+      if (!upstream.ok) throw new Error('Algerian TTS upstream HTTP ' + upstream.status);
+      const contentType = String(upstream.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('audio/wav') && !contentType.includes('audio/x-wav')) throw new Error('Algerian TTS upstream returned a non-WAV response');
+      const audio = await upstream.arrayBuffer();
+      if (!audio.byteLength || audio.byteLength > 15 * 1024 * 1024) throw new Error('Algerian TTS audio size is invalid');
+      return new Response(audio, { status: 200, headers: { ...cors, 'content-type': 'audio/wav', 'content-length': String(audio.byteLength), 'X-DZ-TTS-Provider': 'EL-HARRACHI-Lite/rawi' } });
+    } finally { clearTimeout(timer); }
+  } catch (error) {
+    console.warn('[Worker:TTS] Algerian synthesis failed:', error?.message || error);
+    return new Response(JSON.stringify({ error: 'تعذر إنشاء الصوت الجزائري حالياً. يمكن استخدام الصوت الاحتياطي في الجهاز.' }), { status: 502, headers: { ...cors, 'content-type': 'application/json' } });
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    if (url.pathname === '/api/tts/edge') return handleWorkerAlgerianTTS(request, env)
     // Keep DZ Chat on its existing persistent Durable Object namespace.
     if (url.pathname === '/ws/chat' || url.pathname.startsWith('/api/chat-room/')) {
       const namespace = env.DZ_CHAT_ROOM

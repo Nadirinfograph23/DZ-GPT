@@ -1630,3 +1630,16 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **النطاق:** `lib/worker-live-search.js`, `workers/entry.js`, اختبار `tests/worker-live-search.test.js`, وسكربت البناء.
 - **الفرع:** `fix/current-officeholder-live-verification-20261201`، مبني على `devin/1774405518-init-dz-gpt`.
 - **النشر:** لم يتم الدمج أو النشر؛ ينتظر نتائج CI ومراجعة المستخدم.
+
+
+## 2026-12-01 — DZ Agent client-side Image Search & Visual Studio
+
+- **Starting point:** branch `devin/1774405518-init-dz-gpt` after merged PR #106 (merge commit `401b3ae52fc795bcf28245e83f96aff0045b1409`). Work is isolated on `feat/client-image-search-studio-20261201`.
+- **Existing implementation found:** `lib/image-search/index.js` already contains a server-oriented image search engine and `src/pages/DZMediaStudio.tsx` has a separate Pinterest-focused gallery. The new feature does not replace or edit either implementation.
+- **Client-only search module:** added `lib/image-search/client.js`. It performs browser-side anonymous search against Wikimedia Commons and Openverse, applies safe HTTP(S) URL checks, deduplicates results, preserves source pages/licensing and dimensions, and returns the requested structured payload (`original_query`, `translated_query_en`, `detected_style`, `target_sources`, `results`). Query translation is deterministic and dictionary-based; unknown Arabic words are not silently guessed.
+- **Source availability:** Pinterest, Unsplash, Pexels and Pixabay are offered as direct search links. No private API keys are embedded. The official Unsplash/Pexels/Pixabay APIs require credentials; anonymous direct browser scraping is intentionally not used. Pinterest's private search endpoint is not called from the browser because it is not a supported public CORS API.
+- **Visual Studio UI:** added `src/components/ImageSearchStudio.tsx` and `src/styles/image-search-studio.css`: responsive masonry gallery, source badges, dimensions, license metadata, full-screen preview, zoom controls, previous/next navigation, original-source links, and Blob download with a safe direct-link fallback when CORS blocks fetching.
+- **Static-answer protection:** the normal user message is still sent through the existing DZ Agent route first. The gallery is attached only after the existing response is recognizable as an image-search response (Markdown image result or explicit image-search result wording). It does not intercept messages, alter prompts, change worker routing, or replace any programmed/static response text. Developer and other fixed-answer paths remain untouched.
+- **Files:** `lib/image-search/client.js`, `src/components/ImageSearchStudio.tsx`, `src/styles/image-search-studio.css`, `src/App.tsx`, `tests/client-image-search.test.js`, `package.json`, and this file.
+- **Regression coverage:** explicit image-search intent vs generation/chat, Arabic query normalization/translation, source preference, structured result fields, public endpoint URL isolation, and the chat integration contract. Added to `npm run build`.
+- **Release status:** isolated feature branch only. No PR merge, Cloudflare Worker deployment, Vercel deployment, or production changes. Run targeted test and full build/CI, inspect the diff, then open a PR for review. Do not merge or deploy without explicit approval.

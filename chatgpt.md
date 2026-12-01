@@ -1874,3 +1874,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Updated the Emscripten wrapper to feed UTF-8 JSONL through its stdin callback and invoke Piper with `--json_input`; now checks the phonemizer exit code and fails over to the existing device voice instead of synthesizing from invalid/empty tokens.
 - Added regression assertions for stdin wiring, JSONL mode, and absence of the unsupported `--input` option.
 - This is a code-level correction only. It has not yet been built, exercised in a browser, merged, or deployed. Arabic tashkeel/model quality and real Android playback remain separate validation gates.
+
+
+## 2026-12-01 — Piper output schema and runtime lifecycle correction
+
+- Source review of upstream `piper-phonemize` revealed that the JSON output field is spelled `phonemes_ids` (plural), not `phoneme_ids`. The previous browser wrapper was reading the wrong property and therefore could not reliably obtain the model's phoneme token sequence.
+- Corrected the output parser to read `phonemes_ids`.
+- Also changed the wrapper to feed all sentence JSONL records through stdin in one `callMain` invocation per speech request. A fresh Emscripten module instance is created for each request, avoiding repeated CLI entry into a runtime that may have exited after `main`.
+- Added regression assertions for the upstream output field and batched invocation.
+- This corrects a concrete token handoff defect. It does not yet prove word-for-word audio quality: Arabic tashkeel is still not supplied by the current phonemizer build, and Android browser playback remains unverified. No merge or production deployment has been performed.

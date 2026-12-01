@@ -129,7 +129,7 @@ async function testInvidiousCaptionsFallbackForDiscussion() {
       })
     }
     if (url.includes('/api/v1/captions/' + videoId) && url.includes('?lang=en')) {
-      return new Response('WEBVTT\\n\\n00:00:01.000 --> 00:00:04.000\\n' + 'This video explains how to build a web application with JavaScript. '.repeat(4), { status: 200 })
+      return new Response('WEBVTT\n\n00:00:01.000 --> 00:00:04.000\n' + 'This video explains how to build a web application with JavaScript. '.repeat(4), { status: 200 })
     }
     return new Response('', { status: 404 })
   }

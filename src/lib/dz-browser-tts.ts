@@ -183,7 +183,7 @@ async function phonemizeArabicSegments(texts: string[], config: PiperConfig): Pr
   const output: PhonemizerOutput[] = []
   // Emscripten's stdin is consumed by main(). Feed every sentence in one
   // invocation because callMain terminates the CLI runtime afterwards.
-  const input = new TextEncoder().encode(texts.map((text) => JSON.stringify({ text })).join('\\n') + '\\n')
+  const input = new TextEncoder().encode(texts.map((text) => JSON.stringify({ text })).join('\n') + '\n')
   let inputOffset = 0
   const module = await factory({
     print: (line) => {

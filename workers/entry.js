@@ -737,7 +737,7 @@ async function fetchChatDirect(request, env = {}) {
         const isRefusal = /لم أتمكن من التحقق|لا أستطيع التحقق|cannot verify|unable to verify|not verified/i.test(generatedAnswer)
         const answer = generatedAnswer && !isRefusal && officeholderAnswerMentionsCandidate(generatedAnswer, research.officeholder)
           ? generatedAnswer
-          : buildVerifiedOfficeholderFallback(research.officeholder, research.verifiedAt)
+          : buildVerifiedOfficeholderFallback(research.officeholder, research.verifiedAt, research.officeholder.evidence)
         const sourceLines = (research.sources || []).filter(source => source.url).slice(0, 6)
           .map(source => '- [' + source.title + '](' + source.url + ')')
         return new Response(JSON.stringify({

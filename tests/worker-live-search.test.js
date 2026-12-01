@@ -6,6 +6,7 @@ import {
   parseCurrentOfficeholderIntent,
   extractCountrySearchTerm,
   evaluateOfficeholderEvidence,
+  buildOfficeholderSearchQueries,
   rankAndEvaluateOfficeholderResults,
   getActiveOfficeholderStatement,
   buildCurrentOfficeholderPrompt,
@@ -168,6 +169,12 @@ assert.equal(evidence.verified, true)
 assert.equal(evidence.confidence, 'high')
 const undatedOfficialOnly = evaluateOfficeholderEvidence([{title:'President Abdel Fattah El-Sisi',source:'Presidency of Egypt',url:'https://presidency.eg/en/president',published:''}],officeholder,officeholder.role,['presidency.eg'],new Date('2026-12-01T00:00:00Z'))
 assert.equal(undatedOfficialOnly.verified,false,'undated official-only evidence is insufficient')
+const undatedOfficialWithIndependent = evaluateOfficeholderEvidence([
+  { title: 'رئيس الجمهورية قيس سعيد', source: 'رئاسة الجمهورية التونسية', url: 'https://www.carthage.tn/ar/رئيس_الجمهورية', published: '' },
+  { title: 'Tunisian President Kais Saied meets officials', source: 'Reuters', url: 'https://www.reuters.com/world/africa/tunisia-president-example/', published: '2026-11-29T10:00:00Z' },
+], { labelAr: 'قيس سعيد', labelEn: 'Kais Saied', aliases: ['Kaïs Saïed'], currentClaim: true }, { key: 'president', ar: 'الرئيس', en: 'president' }, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'));
+assert.equal(undatedOfficialWithIndependent.verified, true, 'a live official profile without a timestamp may corroborate an active structured claim when one independent recent publisher confirms it');
+assert.equal(undatedOfficialWithIndependent.corroboratedUndatedOfficial, true);
 const samePublisherOnly = evaluateOfficeholderEvidence([
   { title: 'President Abdel Fattah al-Sisi attends event', source: 'Reuters', url: 'https://www.reuters.com/world/egypt/story-one/', published: '2026-11-28T10:00:00Z' },
   { title: 'President Abdel Fattah al-Sisi meets officials', source: 'Reuters', url: 'https://reuters.com/world/egypt/story-two/', published: '2026-11-29T10:00:00Z' },
@@ -207,6 +214,14 @@ assert.equal(rankedEvidence.results.length,8);assert.equal(rankedEvidence.totalR
 
 
 assert.equal(isCurrentOfficeholderQuery('الرئيس التونسي الحالي'), true, 'Arabic hamza normalization must preserve current-officeholder intent detection');
+const identityQueries = buildOfficeholderSearchQueries('الرئيس الحالي التونسي', {
+  labelAr: 'قيس سعيد', labelEn: 'Kais Saied', aliases: ['Kaïs Saïed'],
+  country: { ar: 'تونس', en: 'Tunisia' }, role: { ar: 'الرئيس', en: 'president' },
+  officialHosts: ['carthage.tn'],
+});
+assert.ok(identityQueries.some(q => q.includes('"Kais Saied" president Tunisia')), 'search must issue exact candidate-name query in English');
+assert.ok(identityQueries.some(q => q.includes('"قيس سعيد" الرئيس تونس')), 'search must issue exact candidate-name query in Arabic');
+
 const tunisiaIntent = parseCurrentOfficeholderIntent('الرئيس التونسي الحالي');
 assert.equal(tunisiaIntent.role.key, 'president');
 assert.equal(tunisiaIntent.role.property, 'P35');

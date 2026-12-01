@@ -211,10 +211,10 @@ async function fetchCaptionsFromInvidious(videoId) {
       const captionResponse = await fetch(captionUrl, { signal: ctrl.signal, headers: { 'User-Agent': 'DZ-GPT/2.0', Accept: 'text/vtt,text/plain,*/*' } })
       if (!captionResponse.ok) throw new Error('Invidious VTT HTTP ' + captionResponse.status)
       const vtt = await captionResponse.text()
-      const transcript = vtt.replace(/^WEBVTT[^\\n]*\\n/i, '').split(/\\n\\s*\\n/).map(block => {
-        const lines = block.split('\\n').map(line => line.trim())
-        const time = lines.find(line => /\\d{2}:\\d{2}(?::\\d{2})?[.,]\\d+\\s+-->/.test(line))
-        const content = lines.filter(line => line && line !== time && !/^NOTE|^STYLE|^REGION/.test(line) && !/^\\d+$/.test(line)).join(' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\s+/g, ' ').trim()
+      const transcript = vtt.replace(/^WEBVTT[^\n]*\n/i, '').split(/\n\s*\n/).map(block => {
+        const lines = block.split('\n').map(line => line.trim())
+        const time = lines.find(line => /\d{2}:\d{2}(?::\d{2})?[.,]\d+\s+-->/.test(line))
+        const content = lines.filter(line => line && line !== time && !/^NOTE|^STYLE|^REGION/.test(line) && !/^\d+$/.test(line)).join(' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim()
         if (!content) return ''
         const stamp = time ? time.split('-->')[0].trim() : ''
         return stamp ? '[' + stamp + '] ' + content : content

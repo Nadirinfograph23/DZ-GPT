@@ -43,6 +43,7 @@ type PiperPhonemizer = {
 type PiperPhonemizerFactory = (options: {
   print: (line: string) => void
   printErr: (line: string) => void
+  stdin: () => number | null
   locateFile: (file: string) => string
 }) => Promise<PiperPhonemizer>
 
@@ -56,6 +57,8 @@ type PiperRuntime = { ort: OrtModule; session: OrtSession; config: PiperConfig }
 let runtimePromise: Promise<PiperRuntime> | null = null
 let phonemizerPromise: Promise<PiperPhonemizer> | null = null
 let phonemizerOutput: PhonemizerOutput[] = []
+let phonemizerInput = new Uint8Array(0)
+let phonemizerInputOffset = 0
 let scriptPromise: Promise<void> | null = null
 
 function prepareArabicSpeechText(text: string): string {
@@ -112,6 +115,10 @@ async function getPhonemizer(): Promise<PiperPhonemizer> {
           } catch { /* Ignore non-JSON progress lines. */ }
         },
         printErr: (line) => console.warn('[DZ Piper phonemizer]', line),
+        // Emscripten's stdin callback supplies the JSONL input consumed by piper-phonemize.
+        stdin: () => phonemizerInputOffset < phonemizerInput.length
+          ? phonemizerInput[phonemizerInputOffset++]
+          : null,
         locateFile: (file) => {
           if (file.endsWith('.wasm')) return `${PHONEMIZER_ASSET_BASE}.wasm`
           if (file.endsWith('.data')) return `${PHONEMIZER_ASSET_BASE}.data`
@@ -194,8 +201,14 @@ function splitArabicSpeechSegments(text: string): Array<{ text: string; pauseMs:
 async function phonemizeArabic(text: string, config: PiperConfig): Promise<number[]> {
   const module = await getPhonemizer()
   phonemizerOutput = []
-  // Piper WASM emits token IDs using the exact espeak phoneme map shipped with this model.
-  module.callMain(['-l', config.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data'])
+  // piper-phonemize reads newline-delimited input from stdin; --json_input is
+  // required because each input line is a JSON object, not plain text.
+  phonemizerInput = new TextEncoder().encode(`${JSON.stringify({ text })}\\n`)
+  phonemizerInputOffset = 0
+  const exitCode = module.callMain(['-l', config.espeak.voice, '--espeak_data', '/espeak-ng-data', '--json_input'])
+  phonemizerInput = new Uint8Array(0)
+  phonemizerInputOffset = 0
+  if (exitCode !== 0) throw new Error(`Arabic phonemizer failed (exit ${exitCode})`)
   const ids = phonemizerOutput[0]?.phoneme_ids
   if (!ids?.length) throw new Error('Arabic phonemizer returned no speech tokens')
   return ids

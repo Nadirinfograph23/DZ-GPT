@@ -1780,3 +1780,17 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Status: implementation branch only; PR/CI review pending; no merge or production deployment authorized.
 
 - Additional resilience added after the first CI pass: a keyless Bing News RSS fallback now runs alongside Google News RSS for officeholder, candidate, and official-domain queries. Its parser unwraps Bing click-through URLs, preserves publisher URLs and publication dates, and feeds the same strict evidence evaluator. Bing's `format=rss` endpoint is an undocumented/best-effort feed, so it is supplemental and never treated as the sole basis when publisher provenance/date cannot be established.
+
+
+## 2026-12-01 — Browser-local Arabic male voice (Piper Kareem)
+
+- Branch: \`feature/browser-kareem-arabic-tts-20261201\`; base: \`devin/1774405518-init-dz-gpt\`; base application commit: \`b9bcbada48eee6e02de3d1207f6ae41122c91227\`.
+- User-approved direction: replace the need for a separately hosted Algerian TTS service with a male Arabic neural voice loaded directly by the user's browser.
+- Implementation:
+  - Added \`src/lib/dz-browser-tts.ts\`, which lazy-loads \`@realtimex/piper-tts-web@1.1.1\` and creates a Piper \`TtsSession\` for \`ar_JO-kareem-medium\`.
+  - Piper model/runtime assets are fetched from their public repositories/CDN on first Arabic playback and model data is cached in browser OPFS by the library. Inference runs client-side; no \`ALGERIAN_TTS_URL\`, HF Space, Docker service, Cloudflare Container, or new Worker secret is required for the primary Arabic voice.
+  - \`DZChatBox\` now tries local Kareem first for Arabic; on failure it retains the existing Edge endpoint and then the device \`speechSynthesis\` fallback. French and English continue using the existing Edge route.
+  - Arabic preprocessing only removes tatweel and invisible direction marks; it does not rewrite user text or alter meaning.
+- Voice/model caveat: Kareem is a male Jordanian Arabic voice, not Algerian Darija. The selected Piper voice repository identifies the repository as MIT-licensed, and the web runtime package is MIT-licensed. The runtime downloads a medium model on first use; expect a substantial first download (roughly 60+ MB) and browser/device performance depends on the phone. Do not describe it as a native Algerian accent or claim a listening-quality test until tested on the target phone.
+- No changes to static answers, AI routing, DZTube, dashboard cards, medical/sports agents, or YouTube features. Existing server-side EL-HARRACHI service files/routes are left intact but are no longer the primary Arabic playback path.
+- Verification status: source-level regression assertions updated; no local npm build, browser playback, mobile audio quality, or production deployment has yet been verified. This feature branch does not trigger the production Worker deploy workflow. Open a PR for CI/review; merge/deploy requires a separate explicit approval.

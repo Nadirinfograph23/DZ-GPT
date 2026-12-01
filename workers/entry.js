@@ -741,7 +741,7 @@ async function fetchChatDirect(request, env = {}) {
         const sourceLines = (research.sources || []).filter(source => source.url).slice(0, 6)
           .map(source => '- [' + source.title + '](' + source.url + ')')
         return new Response(JSON.stringify({
-          content: answer + (sourceLines.length ? '\\n\\n**المصادر:**\\n' + sourceLines.join('\\n') : ''),
+          content: answer + (sourceLines.length ? '\n\n**المصادر:**\n' + sourceLines.join('\n') : ''),
           model: officeholderResult?.model || 'current-officeholder-verified',
           provider: officeholderResult?.model?.split(':')[0] || 'verified-retrieval',
           requestId: officeholderResult?.requestId,

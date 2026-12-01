@@ -2030,10 +2030,12 @@ async function handleWorkerAlgerianTTS(request, env = {}) {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
   if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (request.method !== 'POST') return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: { ...cors, 'content-type': 'application/json' } });
-  const serviceUrl = String(env.ALGERIAN_TTS_URL || '').trim();
-  if (!serviceUrl) return new Response(JSON.stringify({ error: 'Algerian TTS service is not configured; client fallback may be used.' }), { status: 503, headers: { ...cors, 'content-type': 'application/json' } });
   try {
     const body = await request.json();
+    const lang = String(body?.lang || 'ar').slice(0, 2);
+    if (lang !== 'ar') return new Response(JSON.stringify({ error: 'This route uses the Algerian Darija voice only; client fallback may be used for other languages.' }), { status: 503, headers: { ...cors, 'content-type': 'application/json' } });
+    const serviceUrl = String(env.ALGERIAN_TTS_URL || '').trim();
+    if (!serviceUrl) return new Response(JSON.stringify({ error: 'Algerian TTS service is not configured; client fallback may be used.' }), { status: 503, headers: { ...cors, 'content-type': 'application/json' } });
     const text = String(body?.text || '').trim();
     if (!text) return new Response(JSON.stringify({ error: 'text is required' }), { status: 400, headers: { ...cors, 'content-type': 'application/json' } });
     if (text.length > 8000) return new Response(JSON.stringify({ error: 'Text is too long. Maximum 8000 characters.' }), { status: 413, headers: { ...cors, 'content-type': 'application/json' } });

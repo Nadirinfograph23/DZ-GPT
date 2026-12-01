@@ -733,7 +733,7 @@ async function fetchChatDirect(request, env = {}) {
           { role: 'system', content: officeholderPrompt },
           { role: 'user', content: lastUser },
         ], { ...payload, _env: env })
-        const generatedAnswer = String(officeholderResult?.content || '').trim()
+        const generatedAnswer = officeholderResult?.model === 'last-resort' ? '' : String(officeholderResult?.content || '').trim()
         const isRefusal = /لم أتمكن من التحقق|لا أستطيع التحقق|cannot verify|unable to verify|not verified/i.test(generatedAnswer)
         const answer = generatedAnswer && !isRefusal && officeholderAnswerMentionsCandidate(generatedAnswer, research.officeholder)
           ? generatedAnswer

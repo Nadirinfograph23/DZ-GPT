@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { buildImageSearchPlan, isClientImageSearchQuery, searchClientImages } from '../lib/image-search/client.js'
 
 assert.equal(isClientImageSearchQuery('أريد صور خلفيات سوداء فخمة'), true)
@@ -51,4 +52,11 @@ try {
 } finally {
   globalThis.fetch = originalFetch
 }
+
+const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+assert.ok(appSource.indexOf('fetchAIResponse(apiMessages, selectedModel') < appSource.indexOf('imageSearchQuery: selectedModel ==='), 'the existing DZ Agent response must be obtained before attaching the gallery')
+assert.match(appSource, /isConfirmedImageSearchResponse\(text, response\)/)
+assert.match(appSource, /message\.imageSearchQuery && <ImageSearchStudio/)
+assert.doesNotMatch(appSource, /if\s*\(selectedModel\s*===\s*'dz-agent'\s*&&\s*isClientImageSearchQuery\(text\)\)\s*\{/)
+
 console.log('Client image search studio tests passed.')

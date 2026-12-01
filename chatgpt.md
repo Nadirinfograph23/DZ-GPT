@@ -1883,3 +1883,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Also changed the wrapper to feed all sentence JSONL records through stdin in one `callMain` invocation per speech request. A fresh Emscripten module instance is created for each request, avoiding repeated CLI entry into a runtime that may have exited after `main`.
 - Added regression assertions for the upstream output field and batched invocation.
 - This corrects a concrete token handoff defect. It does not yet prove word-for-word audio quality: Arabic tashkeel is still not supplied by the current phonemizer build, and Android browser playback remains unverified. No merge or production deployment has been performed.
+
+
+## 2026-12-01 — Switch Arabic speech to public no-key Algerian male API
+
+- Replaced the unreliable local Piper Arabic path as the primary Arabic reader with Nutq's documented public API: `POST https://nutq.online/api/generate`.
+- Selected `ar-DZ-IsmaelNeural`, the male Algerian voice listed by Nutq for Algerian Darija and Arabic.
+- No API key or account is required according to the provider's API documentation; browser CORS is documented.
+- The API accepts up to 3,000 characters per request. Long answers are split at punctuation/word boundaries into 2,800-character chunks, fetched sequentially, decoded locally, and joined with short pauses; no answer truncation is intended.
+- Existing non-Arabic TTS route and device speech fallback remain unchanged.
+- Privacy note: Arabic text sent for reading is transmitted to Nutq's third-party API for synthesis. Only use this mode for content the user is comfortable sending to that provider.
+- Provider uptime, rate limits, and Android playback still require real-device testing. No production merge or deployment performed.

@@ -12,6 +12,7 @@ import {
   officeholderAnswerMentionsCandidate,
   buildVerifiedOfficeholderFallback,
   fetchOfficialOfficeholderPages,
+  inferOfficeholderFromOfficialPages,
   parseGoogleNewsRss,
 } from '../lib/worker-live-search.js'
 
@@ -206,5 +207,30 @@ assert.ok(tunisiaOfficialPages.some(page => decodeURIComponent(page.url).include
 const tunisiaEvidence = evaluateOfficeholderEvidence(tunisiaOfficialPages, tunisiaOfficeholder, tunisiaOfficeholder.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'))
 assert.equal(tunisiaEvidence.official.length >= 1, true, 'dated official Carthage bulletin naming Kais Saied must verify current officeholder');
 assert.equal(tunisiaEvidence.verified, true);
+
+// If Wikidata cannot provide P35, a dated first-party bulletin may supply
+// the candidate itself; it must still be verified against the same official page.
+const officialOnlyCandidate = inferOfficeholderFromOfficialPages([{
+  title: 'لقاء رئيس الجمهورية قيس سعيّد مع سعادة سفير الكويت',
+  snippet: 'رئيس الجمهورية قيس سعيّد استقبل السفير بقصر قرطاج يوم 23 نوفمبر 2026.',
+  url: 'https://www.carthage.tn/ar/بلاغات',
+  source: 'Official website — carthage.tn',
+  publisherUrl: 'https://www.carthage.tn/ar/بلاغات',
+  published: '2026-11-23T12:00:00Z',
+  official: true,
+}], tunisiaIntent);
+assert.ok(officialOnlyCandidate, 'dated official Carthage bulletin should recover candidate if Wikidata is unavailable');
+assert.equal(officialOnlyCandidate.labelAr, 'قيس سعيد');
+assert.equal(officialOnlyCandidate.officialSourceDerived, true);
+const officialOnlyEvidence = evaluateOfficeholderEvidence([{
+  title: 'لقاء رئيس الجمهورية قيس سعيّد مع سعادة سفير الكويت',
+  snippet: 'رئيس الجمهورية قيس سعيّد استقبل السفير بقصر قرطاج يوم 23 نوفمبر 2026.',
+  url: 'https://www.carthage.tn/ar/بلاغات',
+  source: 'Official website — carthage.tn',
+  publisherUrl: 'https://www.carthage.tn/ar/بلاغات',
+  published: '2026-11-23T12:00:00Z',
+  official: true,
+}], officialOnlyCandidate, officialOnlyCandidate.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'));
+assert.equal(officialOnlyEvidence.verified, true, 'official-source-derived candidate must still require dated official evidence');
 
 console.log('✓ Officeholder RAG verifies Tunisia from dated official Carthage bulletins and preserves static-answer priority')

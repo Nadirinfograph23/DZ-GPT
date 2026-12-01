@@ -1855,3 +1855,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added regression assertions for synchronous AudioContext unlock, blob decode/playback, stop/start references, male device-voice preference, and punctuation preservation.
 - No Cloudflare Worker, API, TTS secret, inference hosting, DZTube, source icons, static answers, or other agent behavior changed. All Arabic inference remains browser-local.
 - Status at handoff: code PR pending CI; no merge, production deployment, or Android device listening test claimed. Next gate: CI/build, then integrate the exact upstream Arabic frontend and ONNX model before switching neural production voice to `am6`.
+
+
+## 2026-12-01 — Browser-local Arabic male Piper voice (Miro V2)
+
+- Branch: `fix/dz-agent-local-arabic-male-piper-tts-20261201`; base: `devin/1774405518-init-dz-gpt`.
+- Replaces the female Nabra Arabic synthesis path with Piper VITS Miro V2 (int8), a male Arabic voice classified as high quality; model file is about 18.6 MB at 22.05 kHz.
+- Browser-only inference: ONNX Runtime Web/WASM and Piper's espeak-ng phonemizer run on the user's device. Arabic text/audio are not sent to an inference API or Cloudflare Worker. Model/runtime assets are fetched from their public repositories and the model is cached in Cache Storage.
+- Preserves Arabic punctuation and paragraph boundaries; inserts silence pauses after commas, semicolons/colons, sentences, and paragraphs. Existing AudioContext tap-unlock and stop/restart handling remains in DZChatBox.
+- Model attribution: `csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8`, pinned revision `15a171fca97c8adc743963c6fa993bcffcd6d563`. The model is licensed CC BY-NC-SA 4.0: non-commercial use only, attribution and share-alike obligations apply. Do not use for a commercial/monetized DZ Agent deployment without obtaining separate permission or changing the model.
+- Runtime components: `@diffusionstudio/piper-wasm` 1.0.0 (MIT wrapper; bundled espeak-ng components retain their upstream GPL-3.0-or-later terms) and ONNX Runtime Web 1.22.0. No new TTS API, token, Worker route, or server inference requirement is added.
+- Not yet claimed: browser/Android audio quality or production playback until CI/build and real-device tests pass.

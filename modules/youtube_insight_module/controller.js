@@ -718,7 +718,9 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     title: source.title || metadata?.title || 'فيديو YouTube',
     channel: source.channel || source.author || metadata?.author || '',
     author: source.author || source.channel || metadata?.author || '',
-    description: source.description || metadata?.description || '',
+    description: [source.description, metadata?.description]
+      .filter(value => typeof value === 'string' && value.trim())
+      .sort((a, b) => b.length - a.length)[0] || '',
     duration: Number(source.duration) || Number(metadata?.duration) || 0,
     views: Number(source.views) || Number(metadata?.views) || 0,
     thumbnail: source.thumbnail || metadata?.thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,

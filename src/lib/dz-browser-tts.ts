@@ -27,7 +27,7 @@ export async function synthesizeNutqArabic(text: string, context: AudioContext):
   const splitAtSafeBoundary = (value: string, maxLength: number): string[] => {
     const chunks: string[] = []
     let remaining = value
-    const punctuation = ['؟', '!', '.', '۔', '؛', '،', '\\n']
+    const punctuation = ['؟', '!', '.', '۔', '؛', '،', '\n']
     while (remaining.length > maxLength) {
       const window = remaining.slice(0, maxLength)
       let cut = -1

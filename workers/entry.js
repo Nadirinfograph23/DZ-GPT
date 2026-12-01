@@ -794,6 +794,7 @@ async function fetchChatDirect(request, env = {}) {
           model: 'current-officeholder-unverified',
           liveResearch: false,
           sources: research?.sources || [],
+          diagnostics: research?.diagnostics || null,
         }), { headers: corsHeaders })
       }
     } catch (e) {
@@ -810,6 +811,7 @@ async function fetchChatDirect(request, env = {}) {
             model: 'current-officeholder-unverified',
             liveResearch: false,
             sources: [],
+            diagnostics: { failureStage: 'live_research_exception' },
           }), { headers: corsHeaders })
         }
       } catch {}

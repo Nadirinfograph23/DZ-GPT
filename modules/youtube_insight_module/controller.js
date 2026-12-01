@@ -406,6 +406,80 @@ async function searchYouTubeViaJina(query, limit = 8) {
   }
 }
 
+// ── Detect the router's explicit last-resort payload (it is returned, not thrown) ──
+function isAiRouterLastResort(result) {
+  return result?.isLastResort === true || result?.model === 'last-resort'
+    || /جميع مزودي الذكاء الاصطناعي مشغولون حالياً/.test(String(result?.content || ''))
+}
+
+function getEvidenceSentences(text, limit = 5) {
+  return String(text || '')
+    .replace(/\r/g, '\n')
+    .split(/(?<=[.!?؟。])\s+|\n+/)
+    .map(part => part.replace(/^\[[^\]]+\]\s*/, '').trim())
+    .filter(part => part.length > 18)
+    .slice(0, limit)
+}
+
+function buildFallbackVideoAnalysis(video, captionData = null) {
+  const title = String(video?.title || 'فيديو YouTube').trim()
+  const description = String(video?.description || '').trim()
+  const transcript = String(captionData?.text || '').trim()
+  const evidence = transcript || description
+  const points = getEvidenceSentences(evidence, 5)
+  const sourceLabel = transcript ? 'الترجمة النصية المستخرجة من الفيديو' : 'وصف الفيديو وبياناته'
+  return [
+    '### 🎬 ملخص الفيديو',
+    transcript
+      ? 'اعتماداً على النص المستخرج، يتناول الفيديو المحاور التالية:'
+      : description
+        ? 'يبدو من العنوان والوصف أن الفيديو يتناول الموضوع التالي:'
+        : 'لا تتوفر حالياً إلا معلومات محدودة عن هذا الفيديو.',
+    ...points.map(point => '- ' + point),
+    !points.length && description ? '- ' + description.slice(0, 700) : null,
+    '### 🔎 قراءة وتحليل',
+    transcript
+      ? 'النقاط أعلاه مستندة إلى النص المتاح، ويمكن مناقشة الأفكار والمصطلحات الواردة فيه دون افتراض مشاهد غير موصوفة.'
+      : description
+        ? 'يمكن فهم موضوع الفيديو ومحاوره العامة من الوصف، لكن لا يمكن تأكيد تفاصيل الشرح أو الأمثلة أو المشاهد دون تفريغ نصي.'
+        : 'العنوان وحده لا يكفي لاستخلاص محتوى موثوق. يلزم وصف أطول أو ترجمة نصية لتحليل التفاصيل.',
+    '> مصدر هذه القراءة: ' + sourceLabel + '. لم يتم افتراض مشاهدة لقطات غير متاحة.',
+  ].filter(Boolean).join('\n\n')
+}
+
+function buildFallbackVideoDiscussion(video, question, captionText = '') {
+  const title = String(video?.title || 'فيديو YouTube').trim()
+  const description = String(video?.description || '').trim()
+  const transcript = String(captionText || '').trim()
+  const evidence = transcript || description
+  const sentences = getEvidenceSentences(evidence, 18)
+  const normalizedQuestion = String(question || '').toLowerCase()
+  const tokens = normalizedQuestion.match(/[\p{L}\p{N}]{3,}/gu) || []
+  const stopWords = new Set(['اشرح', 'لخص', 'الفيديو', 'فيديو', 'ماذا', 'كيف', 'هل', 'يمكن', 'حول', 'هذا', 'هذه', 'the', 'what', 'how', 'video', 'please'])
+  const keywords = [...new Set(tokens.filter(token => !stopWords.has(token)))].slice(0, 8)
+  const matched = sentences.filter(sentence => keywords.some(keyword => sentence.toLowerCase().includes(keyword))).slice(0, 4)
+  const selected = matched.length ? matched : sentences.slice(0, 4)
+  return [
+    transcript
+      ? '### 💬 مناقشة الفيديو اعتماداً على الترجمة المتاحة'
+      : '### 💬 مناقشة الفيديو اعتماداً على بياناته المتاحة',
+    '**الفيديو:** ' + title,
+    transcript
+      ? selected.length
+        ? 'المقاطع النصية الأقرب إلى سؤالك:'
+        : 'لم يظهر في النص المتاح مقطع يجيب مباشرة عن السؤال. وهذه أبرز النقاط المستخرجة من الترجمة:'
+      : description
+        ? 'الوصف يوضح موضوع الفيديو، لكنه لا يكشف كل ما قيل أو عُرض داخله.'
+        : 'لا يتوفر وصف أو تفريغ كافٍ لتأكيد تفاصيل محتوى الفيديو.',
+    ...selected.map(sentence => '- ' + sentence),
+    !transcript && description ? '**ما يمكن استنتاجه من الوصف:** ' + description.slice(0, 900) : null,
+    transcript
+      ? 'يمكن الاستناد إلى هذه المقاطع لمناقشة الأفكار الواردة فيها؛ أما نقطة محددة لا تظهر في النص فلا أنسبها إلى الفيديو.'
+      : 'بالنسبة إلى سؤالك، لا تتضمن البيانات المتاحة دليلاً كافياً على التفاصيل المطلوبة. أستطيع شرح موضوع الفيديو العام، لكن لا أنسب إليه مشاهد أو تصريحات غير موجودة في العنوان والوصف.',
+    '> هذه إجابة احتياطية مبنية على بيانات الفيديو المتاحة، وليست ادعاءً بمشاهدة المشاهد الفعلية.',
+  ].filter(Boolean).join('\n\n')
+}
+
 // ── Static fallback suggestions (used when AI is unavailable) ─────────────
 function buildFallbackSuggestions(video) {
   const ctx = `${video.title || ''} ${video.description || ''} ${(video.keywords || []).join(' ')}`.toLowerCase()
@@ -454,6 +528,8 @@ async function buildAISuggestions(video, aiGenerate) {
       aiGenerate({ messages: [{ role: 'user', content: prompt }], max_tokens: 200 }),
       new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000)),
     ])
+
+    if (isAiRouterLastResort(result)) return buildFallbackSuggestions(video)
 
     const raw = (result?.content || '').trim()
     const suggestions = raw
@@ -606,13 +682,13 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
           query: video.title,
           max_tokens: 1400,
         })
-        analysisText = result?.content || ''
+        analysisText = isAiRouterLastResort(result) ? buildFallbackVideoAnalysis(video, captionData) : (result?.content || buildFallbackVideoAnalysis(video, captionData))
       } catch (err) {
         console.error('[YouTube Insight] AI analysis error:', err.message)
-        analysisText = `### 🎬 ملخص الفيديو\n**${video.title}**${video.author ? ` — ${video.author}` : ''}\n\n${video.description?.slice(0, 500) || ''}`
+        analysisText = buildFallbackVideoAnalysis(video, captionData)
       }
     } else {
-      analysisText = `**${video.title}**${video.author ? ` — ${video.author}` : ''}\n\n${video.description?.slice(0, 500) || ''}`
+      analysisText = buildFallbackVideoAnalysis(video, captionData)
     }
 
     const analysis = {
@@ -778,10 +854,10 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
   let reply = ''
   try {
     const result = await aiGenerate({ messages: apiMessages, query: question, max_tokens: 900 })
-    reply = result?.content || 'لم أتمكن من الإجابة على سؤالك.'
+    reply = isAiRouterLastResort(result) || !result?.content ? buildFallbackVideoDiscussion(video, question, captionText) : result.content
   } catch (err) {
     console.error('[YouTube Discussion] AI error:', err.message)
-    reply = '⚠️ حدث خطأ أثناء معالجة سؤالك. يرجى المحاولة مرة أخرى.'
+    reply = buildFallbackVideoDiscussion(video, question, captionText)
   }
 
   const quickSuggestions = await buildAISuggestions(

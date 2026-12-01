@@ -117,8 +117,8 @@ async function testSelectedVideoDiscussionLoadsCaptions() {
 function testOrdinalSuggestionsUseTheSelectedVideoAction() {
   const bridge = readFileSync(new URL('../public/dz-youtube-ordinal-fix.js', import.meta.url), 'utf8')
   assert.match(bridge, /اشرح|شرح|حلل|حلّل|تحليل|ناقش|مناقشة|لخص|لخّص/)
-  assert.match(bridge, /الفيديو\s+(?:الأول|الاول|1|واحد)/)
-  assert.match(bridge, /الفيديو\s+(?:الثاني|الثانى|2|اثنين|اثنان)/)
+  assert.ok(bridge.includes('الأول|الاول|1|واحد'))
+  assert.ok(bridge.includes('الثاني|الثانى|2|اثنين|اثنان'))
 }
 
 async function testInvidiousCaptionsFallbackForDiscussion() {

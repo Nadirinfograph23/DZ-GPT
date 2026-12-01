@@ -178,6 +178,7 @@ const rankedEvidence=rankAndEvaluateOfficeholderResults([...noisyOfficialPages,.
 assert.equal(rankedEvidence.results.length,8);assert.equal(rankedEvidence.totalResults,12);assert.equal(rankedEvidence.evidence.verified,true,'late evidence must still count');assert.equal(rankedEvidence.evidence.independent.length,2)
 
 
+assert.equal(isCurrentOfficeholderQuery('الرئيس التونسي الحالي'), true, 'Arabic hamza normalization must preserve current-officeholder intent detection');
 const tunisiaIntent = parseCurrentOfficeholderIntent('الرئيس التونسي الحالي');
 assert.equal(tunisiaIntent.role.key, 'president');
 assert.equal(tunisiaIntent.role.property, 'P35');
@@ -203,7 +204,6 @@ const tunisiaOfficialPages = await fetchOfficialOfficeholderPages(tunisiaOfficeh
 });
 assert.ok(tunisiaOfficialPages.some(page => decodeURIComponent(page.url).includes('بلاغات')), 'Tunisia official bulletin path must be fetched directly');
 const tunisiaEvidence = evaluateOfficeholderEvidence(tunisiaOfficialPages, tunisiaOfficeholder, tunisiaOfficeholder.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'))
-console.log('[Tunisia test diagnostics]', tunisiaOfficialPages.map(page => ({ title: page.title, url: page.url, published: page.published, snippet: page.snippet })), tunisiaEvidence);
 assert.equal(tunisiaEvidence.official.length >= 1, true, 'dated official Carthage bulletin naming Kais Saied must verify current officeholder');
 assert.equal(tunisiaEvidence.verified, true);
 

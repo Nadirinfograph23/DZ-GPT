@@ -55,6 +55,7 @@ declare global {
 type PiperRuntime = { ort: OrtModule; session: OrtSession; config: PiperConfig }
 let runtimePromise: Promise<PiperRuntime> | null = null
 let phonemizerPromise: Promise<PiperPhonemizer> | null = null
+let phonemizerOutput: PhonemizerOutput[] = []
 let scriptPromise: Promise<void> | null = null
 
 function prepareArabicSpeechText(text: string): string {
@@ -104,7 +105,12 @@ async function getPhonemizer(): Promise<PiperPhonemizer> {
       const factory = window.createPiperPhonemize
       if (!factory) throw new Error('Piper phonemizer did not initialize')
       return factory({
-        print: () => undefined,
+        print: (line) => {
+          try {
+            const parsed = JSON.parse(line) as PhonemizerOutput
+            if (Array.isArray(parsed.phoneme_ids)) phonemizerOutput.push(parsed)
+          } catch { /* Ignore non-JSON progress lines. */ }
+        },
         printErr: (line) => console.warn('[DZ Piper phonemizer]', line),
         locateFile: (file) => {
           if (file.endsWith('.wasm')) return `${PHONEMIZER_ASSET_BASE}.wasm`
@@ -187,28 +193,10 @@ function splitArabicSpeechSegments(text: string): Array<{ text: string; pauseMs:
 
 async function phonemizeArabic(text: string, config: PiperConfig): Promise<number[]> {
   const module = await getPhonemizer()
-  const output: PhonemizerOutput[] = []
-  // The Piper WASM CLI returns the same phoneme IDs expected by this ONNX model.
-  const originalPrint = (module as PiperPhonemizer & { __unused?: never })
-  void originalPrint
-  const factory = window.createPiperPhonemize
-  if (!factory) throw new Error('Arabic phonemizer is unavailable')
-  const captureModule = await factory({
-    print: (line) => {
-      try {
-        const parsed = JSON.parse(line) as PhonemizerOutput
-        if (Array.isArray(parsed.phoneme_ids)) output.push(parsed)
-      } catch { /* Ignore non-JSON progress lines. */ }
-    },
-    printErr: (line) => console.warn('[DZ Piper phonemizer]', line),
-    locateFile: (file) => {
-      if (file.endsWith('.wasm')) return `${PHONEMIZER_ASSET_BASE}.wasm`
-      if (file.endsWith('.data')) return `${PHONEMIZER_ASSET_BASE}.data`
-      return file
-    },
-  })
-  captureModule.callMain(['-l', config.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data'])
-  const ids = output[0]?.phoneme_ids
+  phonemizerOutput = []
+  // Piper WASM emits token IDs using the exact espeak phoneme map shipped with this model.
+  module.callMain(['-l', config.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data'])
+  const ids = phonemizerOutput[0]?.phoneme_ids
   if (!ids?.length) throw new Error('Arabic phonemizer returned no speech tokens')
   return ids
 }

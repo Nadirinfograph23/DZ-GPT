@@ -2522,3 +2522,89 @@ body.has-downloads .agent-input-area {
     transform: none;
   }
 }
+
+
+/* ── DZ Agent compact horizontal answer loader refinement ─────────────── */
+.dza-response-loader {
+  min-width: min(226px, 100%);
+  min-height: 46px;
+  gap: 9px;
+  padding: 7px 11px 9px;
+  border-color: rgba(110, 231, 183, 0.2);
+  border-radius: 13px;
+  background:
+    radial-gradient(150px 58px at 5% 50%, rgba(16, 163, 127, 0.16), transparent 78%),
+    linear-gradient(110deg, rgba(28, 34, 37, 0.97), rgba(19, 25, 29, 0.96));
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+.dza-response-loader__orb {
+  flex-basis: 29px;
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+}
+
+.dza-response-loader__orb-core {
+  width: 8px;
+  height: 8px;
+  animation-duration: 1.25s;
+}
+
+.dza-response-loader__orb-ring { animation-duration: 1.8s; }
+
+.dza-response-loader__content {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+}
+
+.dza-response-loader__label {
+  flex: 0 1 auto;
+  font-size: 0.78rem;
+  animation-duration: 0.18s;
+}
+
+.dza-response-loader__caption {
+  flex: 0 0 auto;
+  padding-inline-start: 7px;
+  border-inline-start: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.61rem;
+}
+
+.dza-response-loader__activity { gap: 3px; }
+.dza-response-loader__activity i {
+  width: 3px;
+  height: 3px;
+  animation-duration: 0.78s;
+}
+
+.dza-response-loader__progress {
+  right: 11px;
+  left: 11px;
+  height: 2px;
+}
+.dza-response-loader__progress i { animation-duration: 1.35s; }
+
+@media (max-width: 520px) {
+  .dza-response-loader {
+    min-width: min(210px, 100%);
+    min-height: 43px;
+    gap: 8px;
+    padding: 6px 9px 8px;
+  }
+  .dza-response-loader__content { gap: 6px; }
+  .dza-response-loader__label { font-size: 0.74rem; }
+  .dza-response-loader__caption { font-size: 0.58rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dza-response-loader__orb-core,
+  .dza-response-loader__orb-ring,
+  .dza-response-loader__activity i,
+  .dza-response-loader__progress i,
+  .dza-response-loader__label {
+    animation: none !important;
+  }
+}

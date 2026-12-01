@@ -13,6 +13,8 @@ export interface ClientImageSearchPlan {
   original_query: string;
   translated_query_en: string;
   detected_style: string;
+  detected_colors: string[];
+  detected_resolution: string;
   target_sources: string[];
   results: ClientImageSearchResult[];
 }

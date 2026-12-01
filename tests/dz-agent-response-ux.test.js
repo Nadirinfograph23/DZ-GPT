@@ -23,3 +23,10 @@ assert.match(styles, /\.dza-response-loader \{/)
 assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/)
 
 console.log('DZ Agent response UX tests passed.')
+
+// The compact loader stays horizontal, responsive, and presentation-only.
+assert.match(component, /}, 1550\)/, 'loading phase copy should feel responsive without affecting request timing')
+assert.match(styles, /flex-direction: row;[\s\S]*\.dza-response-loader__label/)
+assert.match(styles, /min-height: 46px/)
+assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/)
+

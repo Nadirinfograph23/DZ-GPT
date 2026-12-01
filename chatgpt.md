@@ -1757,3 +1757,24 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Deployment limitation: this branch prepares service and proxy wiring only. It does not provision hosting, create a public URL, configure Cloudflare/Vercel secrets, or prove actual audio output. Do not call the Algerian voice live until `/health` and a sample WAV are verified on the hosted service.
 - Scope safeguards: no change to fixed/static answer lookup order, existing AI providers, DZTube, dashboard cards, health/sports agents, or video analysis.
 - Status: review branch only; no PR merge or production deployment authorized.
+
+
+## 2026-12-01 — Follow-up: official-source-first officeholder recovery
+
+- Branch: `fix/officeholder-tunisia-algerian-tts-20261201`; base remains `devin/1774405518-init-dz-gpt`.
+- Root-cause refinement: Tunisia alias/domain/profile support and a mocked direct-fetch test already existed in the base commit. Re-adding `carthage.tn` would not fix the production failure. The weakness was that direct institutional retrieval and official-site search were gated by a successful Wikidata officeholder candidate.
+- Implemented in `lib/worker-live-search.js`:
+  - Always attempt direct first-party profile/bulletin retrieval from the country's configured official host and paths, even when Wikidata cannot resolve P35/P6.
+  - Run official-domain search queries independently of the candidate name, in addition to SearXNG, Google News RSS, Wikipedia and GDELT paths already present.
+  - Recover a candidate from a dated official page or an official publisher result when the page explicitly states the role and name; still require matching role, country, official host/publisher and a publication date within the evidence window.
+  - Treat Wikidata as a structured starting point, not a hard prerequisite. Do not let a search-engine outage alone force the generic refusal.
+  - Keep the existing evidence policy: dated official evidence or two recent independent trusted news publishers; no stale-memory fallback.
+- Regression tests in `tests/worker-live-search.test.js` now cover recovery of the Tunisia president's name from a dated official Carthage bulletin / official publisher result when Wikidata is absent. Existing test continues to assert static-answer lookup precedes live research.
+- Tunisia live reference checked on 2026-12-01: the official Presidency website's Arabic home and bulletins identify Kaïs Saïed as President; its bulletin list includes a dated 23 November 2026 item naming him. The UN protocol list independently lists him as Tunisia's head of state. Sources: https://www.carthage.tn/ar and https://www.carthage.tn/ar/بلاغات ; https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf
+- TTS status clarification:
+  - The repository already contains `services/algerian-tts/app.py`, Dockerfile, requirements, Worker route and Vercel proxy for `EL-HARRACHI-Lite/rawi`; this is prepared code, not proof of a hosted service.
+  - Cloudflare Worker `/api/tts/edge` requires `ALGERIAN_TTS_URL` (and optional matching token). If missing or unavailable, it returns a controlled error and the client uses device `speechSynthesis`. The separate Vercel route's Microsoft Edge fallback does not prove production behavior because the Worker owns the live domain route.
+  - Added Hugging Face Docker Space deployment and smoke-test instructions to `services/algerian-tts/README.md`.
+  - No Hugging Face Space was created, no public inference URL was provisioned, and no Cloudflare production secret/variable was changed. Therefore `rawi` is not confirmed active on dzagent.app. Activation requires hosting the service, verifying `/health` reports `loaded: true`, synthesizing a real WAV, setting Worker variables/secrets, and deploying the Worker.
+- No changes to DZTube, dashboards, medical/sports agents, YouTube analysis, AI provider selection, or programmed static answers.
+- Status: implementation branch only; PR/CI review pending; no merge or production deployment authorized.

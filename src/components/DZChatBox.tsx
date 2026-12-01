@@ -557,6 +557,7 @@ interface YouTubeResult {
   duration: number
   views: number
   thumbnail: string
+  description?: string
 }
 
 interface YouTubeAnalysis {
@@ -9352,6 +9353,7 @@ ${rows}
                               duration: ytResult.duration,
                               views: ytResult.views,
                               thumbnail: ytResult.thumbnail,
+                              description: ytResult.description || '',
                             }
                             // Update ref BEFORE sendMessage so the request carries youtubeContext
                             // (setState is async — ref ensures sendMessage reads the latest value)

@@ -609,6 +609,7 @@ async function fetchChatDirect(request, env = {}) {
             thumbnail: video.thumbnail || ctx.thumbnail || `https://i.ytimg.com/vi/${ctx.id}/hqdefault.jpg`,
             description: video.description || ctx.description || '',
             captionText,
+            captionLang: discussion?.captionLang || (captionText ? 'ar' : undefined),
           },
           youtubeAnalysis: {
             ok: true,

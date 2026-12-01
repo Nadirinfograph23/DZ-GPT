@@ -39,7 +39,7 @@ assert.match(styles, /\.dzc-source-preview \{/)
 assert.match(styles, /\.dzc-source-chip--active/)
 
 // Reduce avoidable live-search wait while retaining multiple SearX instances and parallel providers.
-assert.match(liveResearch, /const TIMEOUT=5000, MAX_RESULTS=8/)
+assert.match(liveResearch, /const TIMEOUT=5000, OFFICIAL_PAGE_TIMEOUT=10000, MAX_RESULTS=8/)
 assert.match(liveResearch, /searchSearx\(query,env=\{\},maxInstances=3\)/)
 
 // The answer speaker uses the server-side Edge TTS route with an Algerian Arabic neural voice,

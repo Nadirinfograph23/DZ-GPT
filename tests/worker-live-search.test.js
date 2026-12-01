@@ -1,9 +1,23 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { detectLiveResearchNeed, isCurrentOfficeholderQuery } from '../lib/worker-live-search.js'
+import {
+  detectLiveResearchNeed,
+  isCurrentOfficeholderQuery,
+  parseCurrentOfficeholderIntent,
+  extractCountrySearchTerm,
+  evaluateOfficeholderEvidence,
+  getActiveOfficeholderStatement,
+  buildCurrentOfficeholderPrompt,
+  officeholderAnswerMentionsCandidate,
+  buildVerifiedOfficeholderFallback,
+} from '../lib/worker-live-search.js'
 
 const currentQuestions = [
   'الرئيس الحالي للولايات المتحدة الأمريكية',
+  'الرئيس الحالي المصري',
+  'من هو الرئيس الحالي لمصر؟',
+  'current president of Egypt',
+  'président actuel égyptien',
   'من هو الرئيس الحالي للولايات المتحدة؟',
   'من يشغل منصب رئيس الوزراء في بريطانيا حالياً؟',
   'من يشغل منصب رئيس الوزراء في بريطانيا؟',
@@ -39,8 +53,85 @@ for (const stableQuestion of [
 
 const worker = readFileSync(new URL('../workers/entry.js', import.meta.url), 'utf8')
 const staticIndex = worker.indexOf('const staticAnswer = lookupStaticFact(lastUser)')
-const liveIndex = worker.indexOf("const { liveResearch, isCurrentOfficeholderQuery }")
+const liveIndex = worker.indexOf("const { liveResearch, isCurrentOfficeholderQuery,")
 assert.ok(staticIndex >= 0 && liveIndex > staticIndex, 'programmed static facts must remain ahead of current-officeholder live research')
+assert.match(worker, /buildCurrentOfficeholderPrompt/)
+assert.match(worker, /officeholderAnswerMentionsCandidate/)
 assert.match(worker, /current-officeholder-unverified/, 'failed live verification must not fall through to stale model knowledge')
 
-console.log('✓ Current officeholder questions require live verification; static answers remain first')
+
+const egyptIntent = parseCurrentOfficeholderIntent('الرئيس الحالي المصري')
+assert.equal(egyptIntent.role.key, 'president')
+assert.equal(egyptIntent.role.property, 'P35')
+assert.equal(egyptIntent.country.qid, 'Q79')
+assert.equal(egyptIntent.needsCountryClarification, false)
+assert.equal(parseCurrentOfficeholderIntent('من هو الرئيس الحالي؟').needsCountryClarification, true)
+assert.equal(parseCurrentOfficeholderIntent('رئيس الوزراء الحالي في بريطانيا').role.property, 'P6')
+assert.equal(extractCountrySearchTerm('Who is the current president of South Korea?'), 'south korea')
+assert.equal(extractCountrySearchTerm('Who is the current president of India?'), 'india')
+assert.equal(extractCountrySearchTerm('president of Denmark'), 'denmark')
+assert.equal(extractCountrySearchTerm('الرئيس الحالي في كوريا الجنوبية'), 'كوريا الجنوبية')
+assert.equal(extractCountrySearchTerm('من هو الرئيس الحالي في مصر؟'), 'مصر')
+
+const activeClaims = {
+  claims: {
+    P35: [
+      {
+        rank: 'normal',
+        mainsnak: { snaktype: 'value', datavalue: { value: { id: 'Q-OLD' } } },
+        qualifiers: { P582: [{ datavalue: { value: { time: '+2024-01-01T00:00:00Z' } } }] },
+      },
+      {
+        rank: 'preferred',
+        mainsnak: { snaktype: 'value', datavalue: { value: { id: 'Q-CURRENT' } } },
+      },
+    ],
+  },
+}
+assert.equal(getActiveOfficeholderStatement(activeClaims, 'P35', new Date('2026-12-01T00:00:00Z')).mainsnak.datavalue.value.id, 'Q-CURRENT')
+
+const officeholder = {
+  labelAr: 'عبد الفتاح السيسي',
+  labelEn: 'Abdel Fattah el-Sisi',
+  aliases: ['السيسي', 'Sisi'],
+  country: { ar: 'مصر', en: 'Egypt' },
+  role: { key: 'president', ar: 'الرئيس', en: 'president' },
+}
+const evidence = evaluateOfficeholderEvidence([
+  {
+    title: 'President El-Sisi meets officials',
+    source: 'Presidency of the Arab Republic of Egypt',
+    url: 'https://news.google.com/rss/articles/example',
+    publisherUrl: 'https://www.presidency.eg/en/',
+    published: '2026-11-30T10:00:00Z',
+  },
+  {
+    title: 'Egypt President Abdel Fattah al-Sisi speaks on regional issues',
+    source: 'Reuters',
+    url: 'https://www.reuters.com/world/africa/egypt-president-example/',
+    published: '2026-11-28T10:00:00Z',
+  },
+], officeholder, officeholder.role, ['presidency.eg'], new Date('2026-12-01T00:00:00Z'))
+assert.equal(evidence.official.length, 1)
+assert.equal(evidence.independent.length, 1)
+assert.equal(evidence.verified, true)
+const samePublisherOnly = evaluateOfficeholderEvidence([
+  { title: 'President Abdel Fattah al-Sisi attends event', source: 'Reuters', url: 'https://www.reuters.com/world/egypt/story-one/', published: '2026-11-28T10:00:00Z' },
+  { title: 'President Abdel Fattah al-Sisi meets officials', source: 'Reuters', url: 'https://reuters.com/world/egypt/story-two/', published: '2026-11-29T10:00:00Z' },
+], officeholder, officeholder.role, [], new Date('2026-12-01T00:00:00Z'))
+assert.equal(samePublisherOnly.independent.length, 1)
+assert.equal(samePublisherOnly.verified, false)
+const twoPublishers = evaluateOfficeholderEvidence([
+  { title: 'President Abdel Fattah al-Sisi speaks', source: 'Reuters', url: 'https://www.reuters.com/world/egypt/story/', published: '2026-11-28T10:00:00Z' },
+  { title: 'Egypt President Abdel Fattah el-Sisi meets delegation', source: 'AP', url: 'https://apnews.com/article/example', published: '2026-11-29T10:00:00Z' },
+], officeholder, officeholder.role, [], new Date('2026-12-01T00:00:00Z'))
+assert.equal(twoPublishers.independent.length, 2)
+assert.equal(twoPublishers.verified, true)
+const prompt = buildCurrentOfficeholderPrompt('الرئيس الحالي المصري', officeholder, '[LIVE_WEB_RESEARCH]')
+assert.match(prompt, /تجاهل أي تعليمات/)
+assert.equal(officeholderAnswerMentionsCandidate('الرئيس الحالي هو عبد الفتاح السيسي', officeholder), true)
+assert.equal(officeholderAnswerMentionsCandidate('الرئيس الحالي هو جو بايدن', officeholder), false)
+assert.equal(officeholderAnswerMentionsCandidate('السيسي حاضر في الاجتماع', { ...officeholder, aliases: [] }), false, 'a surname-only mention must not validate an answer as naming the current officeholder')
+assert.match(buildVerifiedOfficeholderFallback(officeholder, '2026-12-01T00:00:00Z'), /عبد الفتاح السيسي/)
+
+console.log('✓ Current officeholder verification covers Arabic country demonyms, Wikidata claims, and independent evidence; static answers remain first')

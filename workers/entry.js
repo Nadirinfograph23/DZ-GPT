@@ -716,9 +716,41 @@ async function fetchChatDirect(request, env = {}) {
     // researched live via free SearXNG public instances + Google News RSS +
     // Wikipedia, then grounded by the existing AI Router.
     try {
-      const { liveResearch, isCurrentOfficeholderQuery } = await import('../lib/worker-live-search.js')
+      const { liveResearch, isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent, buildCurrentOfficeholderPrompt, officeholderAnswerMentionsCandidate, buildVerifiedOfficeholderFallback } = await import('../lib/worker-live-search.js')
       const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)
       const research = await liveResearch(lastUser, env, { maxResults: 8 })
+      if (requiresCurrentOfficeholderVerification && research?.officeholder?.needsCountryClarification) {
+        return new Response(JSON.stringify({
+          content: 'أي دولة تقصد؟ حدّد الدولة حتى أتحقق من شاغل المنصب الحالي بدقة.',
+          model: 'current-officeholder-clarification',
+          liveResearch: false,
+          sources: [],
+        }), { headers: corsHeaders })
+      }
+      if (requiresCurrentOfficeholderVerification && research?.officeholder?.verified) {
+        const officeholderPrompt = buildCurrentOfficeholderPrompt(lastUser, research.officeholder, research.context)
+        const officeholderResult = await callResearchRouter([
+          { role: 'system', content: officeholderPrompt },
+          { role: 'user', content: lastUser },
+        ], { ...payload, _env: env })
+        const generatedAnswer = officeholderResult?.model === 'last-resort' ? '' : String(officeholderResult?.content || '').trim()
+        const isRefusal = /لم أتمكن من التحقق|لا أستطيع التحقق|cannot verify|unable to verify|not verified/i.test(generatedAnswer)
+        const answer = generatedAnswer && !isRefusal && officeholderAnswerMentionsCandidate(generatedAnswer, research.officeholder)
+          ? generatedAnswer
+          : buildVerifiedOfficeholderFallback(research.officeholder, research.verifiedAt)
+        const sourceLines = (research.sources || []).filter(source => source.url).slice(0, 6)
+          .map(source => '- [' + source.title + '](' + source.url + ')')
+        return new Response(JSON.stringify({
+          content: answer + (sourceLines.length ? '\n\n**المصادر:**\n' + sourceLines.join('\n') : ''),
+          model: officeholderResult?.model || 'current-officeholder-verified',
+          provider: officeholderResult?.model?.split(':')[0] || 'verified-retrieval',
+          requestId: officeholderResult?.requestId,
+          taskHint: 'retrieval',
+          liveResearch: true,
+          verifiedAt: research.verifiedAt,
+          sources: research.sources,
+        }), { headers: corsHeaders })
+      }
       if (research?.context && (!requiresCurrentOfficeholderVerification || research.hasAuthoritativeEvidence)) {
         const policy = [
           'أنت DZ Agent. أجب عن سؤال المستخدم اعتماداً على سياق البحث الحي المرفق.',
@@ -767,8 +799,12 @@ async function fetchChatDirect(request, env = {}) {
     } catch (e) {
       console.warn('[Worker:Chat] Live research failed:', e?.message || e)
       try {
-        const { isCurrentOfficeholderQuery } = await import('../lib/worker-live-search.js')
+        const { isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent } = await import('../lib/worker-live-search.js')
         if (isCurrentOfficeholderQuery(lastUser)) {
+          const officeholderIntent = parseCurrentOfficeholderIntent(lastUser)
+          if (officeholderIntent.needsCountryClarification) {
+            return new Response(JSON.stringify({ content: 'أي دولة تقصد؟ حدّد الدولة حتى أتحقق من شاغل المنصب الحالي بدقة.', model: 'current-officeholder-clarification', liveResearch: false, sources: [] }), { headers: corsHeaders })
+          }
           return new Response(JSON.stringify({
             content: 'تعذّر التحقق من شاغل المنصب الحالي بسبب تعذّر البحث الحي. لن أقدّم اسماً من الذاكرة قد يكون قديماً.',
             model: 'current-officeholder-unverified',

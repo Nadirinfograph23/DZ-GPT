@@ -4759,7 +4759,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
 
   const speakMessage = useCallback(async (msgId: string, rawText: string) => {
     const readableText = rawText
-      .replace(/\`\`\`[\s\S]*?\`\`\`/g, ' ')
+      .replace(/\x60{3}[\s\S]*?\x60{3}/g, ' ')
       .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
       .replace(/https?:\/\/\S+/g, ' ')

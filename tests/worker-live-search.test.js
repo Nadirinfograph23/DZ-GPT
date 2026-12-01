@@ -68,6 +68,8 @@ assert.equal(egyptIntent.needsCountryClarification, false)
 assert.equal(parseCurrentOfficeholderIntent('من هو الرئيس الحالي؟').needsCountryClarification, true)
 assert.equal(parseCurrentOfficeholderIntent('رئيس الوزراء الحالي في بريطانيا').role.property, 'P6')
 assert.equal(extractCountrySearchTerm('Who is the current president of South Korea?'), 'south korea')
+assert.equal(extractCountrySearchTerm('Who is the current president of India?'), 'india')
+assert.equal(extractCountrySearchTerm('president of Denmark'), 'denmark')
 assert.equal(extractCountrySearchTerm('الرئيس الحالي في كوريا الجنوبية'), 'كوريا الجنوبية')
 
 const activeClaims = {

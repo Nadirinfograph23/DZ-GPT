@@ -36,7 +36,7 @@ type OrtModule = {
     create(model: ArrayBuffer, options: { executionProviders: string[]; graphOptimizationLevel: string }): Promise<OrtSession>
   }
 }
-type PhonemizerOutput = { phoneme_ids?: number[] }
+type PhonemizerOutput = { phonemes_ids?: number[] }
 type PiperPhonemizer = {
   callMain(args: string[]): number
 }
@@ -55,10 +55,7 @@ declare global {
 
 type PiperRuntime = { ort: OrtModule; session: OrtSession; config: PiperConfig }
 let runtimePromise: Promise<PiperRuntime> | null = null
-let phonemizerPromise: Promise<PiperPhonemizer> | null = null
-let phonemizerOutput: PhonemizerOutput[] = []
-let phonemizerInput = new Uint8Array(0)
-let phonemizerInputOffset = 0
+let phonemizerPromise: Promise<PiperPhonemizerFactory> | null = null
 let scriptPromise: Promise<void> | null = null
 
 function prepareArabicSpeechText(text: string): string {
@@ -101,30 +98,13 @@ function loadPhonemizerScript(): Promise<void> {
   return scriptPromise
 }
 
-async function getPhonemizer(): Promise<PiperPhonemizer> {
+async function getPhonemizerFactory(): Promise<PiperPhonemizerFactory> {
   if (!phonemizerPromise) {
     phonemizerPromise = (async () => {
       await loadPhonemizerScript()
       const factory = window.createPiperPhonemize
       if (!factory) throw new Error('Piper phonemizer did not initialize')
-      return factory({
-        print: (line) => {
-          try {
-            const parsed = JSON.parse(line) as PhonemizerOutput
-            if (Array.isArray(parsed.phoneme_ids)) phonemizerOutput.push(parsed)
-          } catch { /* Ignore non-JSON progress lines. */ }
-        },
-        printErr: (line) => console.warn('[DZ Piper phonemizer]', line),
-        // Emscripten's stdin callback supplies the JSONL input consumed by piper-phonemize.
-        stdin: () => phonemizerInputOffset < phonemizerInput.length
-          ? phonemizerInput[phonemizerInputOffset++]
-          : null,
-        locateFile: (file) => {
-          if (file.endsWith('.wasm')) return `${PHONEMIZER_ASSET_BASE}.wasm`
-          if (file.endsWith('.data')) return `${PHONEMIZER_ASSET_BASE}.data`
-          return file
-        },
-      })
+      return factory
     })().catch((error) => {
       phonemizerPromise = null
       throw error
@@ -198,22 +178,39 @@ function splitArabicSpeechSegments(text: string): Array<{ text: string; pauseMs:
   return segments
 }
 
-async function phonemizeArabic(text: string, config: PiperConfig): Promise<number[]> {
-  const module = await getPhonemizer()
-  phonemizerOutput = []
-  // piper-phonemize reads newline-delimited input from stdin; --json_input is
-  // required because each input line is a JSON object, not plain text.
-  phonemizerInput = new TextEncoder().encode(`${JSON.stringify({ text })}\n`)
-  phonemizerInputOffset = 0
+async function phonemizeArabicSegments(texts: string[], config: PiperConfig): Promise<number[][]> {
+  const factory = await getPhonemizerFactory()
+  const output: PhonemizerOutput[] = []
+  // Emscripten's stdin is consumed by main(). Feed every sentence in one
+  // invocation because callMain terminates the CLI runtime afterwards.
+  const input = new TextEncoder().encode(texts.map((text) => JSON.stringify({ text })).join('\\n') + '\\n')
+  let inputOffset = 0
+  const module = await factory({
+    print: (line) => {
+      try {
+        const parsed = JSON.parse(line) as PhonemizerOutput
+        if (Array.isArray(parsed.phonemes_ids)) output.push(parsed)
+      } catch { /* Ignore non-JSON progress lines. */ }
+    },
+    printErr: (line) => console.warn('[DZ Piper phonemizer]', line),
+    stdin: () => inputOffset < input.length ? input[inputOffset++] : null,
+    locateFile: (file) => {
+      if (file.endsWith('.wasm')) return `${PHONEMIZER_ASSET_BASE}.wasm`
+      if (file.endsWith('.data')) return `${PHONEMIZER_ASSET_BASE}.data`
+      return file
+    },
+  })
   const exitCode = module.callMain(['-l', config.espeak.voice, '--espeak_data', '/espeak-ng-data', '--json_input'])
-  phonemizerInput = new Uint8Array(0)
-  phonemizerInputOffset = 0
   if (exitCode !== 0) throw new Error(`Arabic phonemizer failed (exit ${exitCode})`)
-  const ids = phonemizerOutput[0]?.phoneme_ids
-  if (!ids?.length) throw new Error('Arabic phonemizer returned no speech tokens')
-  return ids
+  if (output.length !== texts.length) {
+    throw new Error(`Arabic phonemizer returned ${output.length} of ${texts.length} sentence results`)
+  }
+  return output.map((item) => {
+    const ids = item.phonemes_ids
+    if (!ids?.length) throw new Error('Arabic phonemizer returned no speech tokens')
+    return ids
+  })
 }
-
 async function inferPiperSegment(runtime: PiperRuntime, ids: number[]): Promise<Float32Array> {
   const { ort, session, config } = runtime
   const input = new ort.Tensor('int64', BigInt64Array.from(ids.map((id) => BigInt(id))), [1, ids.length])
@@ -264,8 +261,9 @@ export async function synthesizePiperArabic(text: string): Promise<Blob> {
   const chunks: Float32Array[] = []
   let totalSamples = 0
 
-  for (const segment of segments) {
-    const phonemeIds = await phonemizeArabic(segment.text, runtime.config)
+  const phonemeGroups = await phonemizeArabicSegments(segments.map((segment) => segment.text), runtime.config)
+  for (const [segmentIndex, segment] of segments.entries()) {
+    const phonemeIds = phonemeGroups[segmentIndex]
     const sentences: number[][] = []
     let current: number[] = []
     for (const id of phonemeIds) {

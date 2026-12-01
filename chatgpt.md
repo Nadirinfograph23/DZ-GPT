@@ -1743,3 +1743,17 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Architecture limitation:** this patch improves transcript-grounded analysis and selected-video routing; it does not yet provide full visual scene understanding. True visual analysis needs a controlled frame-extraction service (yt-dlp/FFmpeg) and a vision-capable model. Do not claim the current text-only AI router has watched or visually inspected every frame.
 - **Regression tests:** ordinal wording variants, Invidious VTT fallback for discussion, and explicit no-caption honesty are added to `tests/youtube-insight.test.js`, now included in `npm run build`.
 - **Scope safeguards:** no changes to DZTube search/download behavior, general AI providers, static-answer precedence, dashboards, health/sports agents, or existing video search providers. This work is PR review only until user approval.
+
+
+## 2026-12-01 — Tunisia officeholder verification + Algerian TTS integration preparation
+
+- Working branch: `fix/officeholder-tunisia-algerian-tts-20261201`, created from reference-branch HEAD `cdbe2dcab5c332f60273c4be8a05a41e00089c8c`.
+- Tunisia diagnosis: `COUNTRY_ALIASES` recognized Tunisia (`Q948`) but omitted the Presidency domain and direct bulletin/profile paths; the official-domain classifier also did not recognize `carthage.tn`. This could discard fresh Carthage Presidency evidence and trigger the generic unverified response.
+- Proposed fix: add `carthage.tn`, fetch the official Arabic profile and bulletin paths directly, preserve those paths through Wikidata resolution, and require dated official evidence matching both candidate and role. No country-specific hardcoded answer is added. Static-answer lookup remains first in `workers/entry.js`.
+- Regression coverage: parse `الرئيس التونسي الحالي` as Tunisia/P35 and verify a mocked dated November 2026 Carthage bulletin; existing static-answer priority assertions remain.
+- Algerian TTS status before this branch: PR #115 merged Microsoft Edge TTS (`ar-DZ-IsmaelNeural`) and browser fallback only. `EL-HARRACHI-Lite/rawi` was documented as a future self-hosted candidate, not a running production service.
+- Proposed integration: add a self-hostable FastAPI/Docker inference service using the upstream model-card path and fixed `rawi` voice. Cloudflare Worker and Vercel API prefer it only when `ALGERIAN_TTS_URL` and optional token are configured; Vercel retains Edge fallback. The Worker returns controlled 503/502 responses when the optional service is unavailable so the browser speech fallback can run.
+- Upstream facts: 82M parameters, 24 kHz WAV, `rawi` recommended speed 0.88x, weights/card Apache-2.0, no Hugging Face Inference Provider deployment, and no formal MOS/ASR intelligibility benchmark. https://huggingface.co/algerian-nlp/EL-HARRACHI-Lite
+- Deployment limitation: this branch prepares service and proxy wiring only. It does not provision hosting, create a public URL, configure Cloudflare/Vercel secrets, or prove actual audio output. Do not call the Algerian voice live until `/health` and a sample WAV are verified on the hosted service.
+- Scope safeguards: no change to fixed/static answer lookup order, existing AI providers, DZTube, dashboard cards, health/sports agents, or video analysis.
+- Status: review branch only; no PR merge or production deployment authorized.

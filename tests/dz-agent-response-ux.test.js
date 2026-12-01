@@ -47,7 +47,7 @@ assert.match(styles, /\.dzc-source-chip--active/)
 assert.match(liveResearch, /const TIMEOUT=5000, OFFICIAL_PAGE_TIMEOUT=10000, MAX_RESULTS=8/)
 assert.match(liveResearch, /searchSearx\(query,env=\{\},maxInstances=3\)/)
 
-// Arabic answer speech prefers browser-local Nabra; device speech is the Arabic fallback.
+// Arabic answer speech prefers browser-local Piper Miro; device speech is the recovery fallback.
 const api = fs.readFileSync(path.join(root, 'api/index.js'), 'utf8')
 assert.match(api, /url\.pathname === '\/api\/tts\/edge'/)
 assert.match(api, /ar-DZ-IsmaelNeural/)

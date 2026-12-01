@@ -114,6 +114,18 @@ const evidence = evaluateOfficeholderEvidence([
 assert.equal(evidence.official.length, 1)
 assert.equal(evidence.independent.length, 1)
 assert.equal(evidence.verified, true)
+const samePublisherOnly = evaluateOfficeholderEvidence([
+  { title: 'President Abdel Fattah al-Sisi attends event', source: 'Reuters', url: 'https://www.reuters.com/world/egypt/story-one/', published: '2026-11-28T10:00:00Z' },
+  { title: 'President Abdel Fattah al-Sisi meets officials', source: 'Reuters', url: 'https://reuters.com/world/egypt/story-two/', published: '2026-11-29T10:00:00Z' },
+], officeholder, officeholder.role, [], new Date('2026-12-01T00:00:00Z'))
+assert.equal(samePublisherOnly.independent.length, 1)
+assert.equal(samePublisherOnly.verified, false)
+const twoPublishers = evaluateOfficeholderEvidence([
+  { title: 'President Abdel Fattah al-Sisi speaks', source: 'Reuters', url: 'https://www.reuters.com/world/egypt/story/', published: '2026-11-28T10:00:00Z' },
+  { title: 'Egypt President Abdel Fattah el-Sisi meets delegation', source: 'AP', url: 'https://apnews.com/article/example', published: '2026-11-29T10:00:00Z' },
+], officeholder, officeholder.role, [], new Date('2026-12-01T00:00:00Z'))
+assert.equal(twoPublishers.independent.length, 2)
+assert.equal(twoPublishers.verified, true)
 const prompt = buildCurrentOfficeholderPrompt('الرئيس الحالي المصري', officeholder, '[LIVE_WEB_RESEARCH]')
 assert.match(prompt, /تجاهل أي تعليمات/)
 assert.equal(officeholderAnswerMentionsCandidate('الرئيس الحالي هو عبد الفتاح السيسي', officeholder), true)

@@ -218,7 +218,7 @@ const tunisiaOfficeholder = {
   labelAr: 'قيس سعيد', labelEn: 'Kais Saied', aliases: ['قيس سعيّد', 'Kaïs Saïed'],
   country: { ar: 'تونس', en: 'Tunisia' },
   role: { key: 'president', ar: 'الرئيس', en: 'president' },
-  officialHosts: ['carthage.tn'], officialPaths: ['/ar/رئيس_الجمهورية', '/ar/بلاغات'],
+  officialHosts: ['carthage.tn'], officialPaths: ['/ar', '/ar/رئيس_الجمهورية', '/ar/بلاغات'],
 };
 const tunisiaOfficialPages = await fetchOfficialOfficeholderPages(tunisiaOfficeholder, async (url) => {
   const parsed = new URL(url);

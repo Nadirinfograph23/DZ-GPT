@@ -4737,7 +4737,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       const lang = (language || 'ar').slice(0, 2)
       let blob: Blob | null = null
 
-      // Arabic defaults to Piper Kareem running on this device. The model/runtime
+      // Arabic defaults to Nabra running on this device. The model/runtime
       // are fetched from their public repositories and cached by the browser;
       // no DZ Agent TTS server or hosted inference endpoint is needed.
       if (lang === 'ar') {
@@ -4748,8 +4748,8 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         }
       }
 
-      // Keep the already-configured free Edge route as a resilient fallback,
-      // and retain the device speechSynthesis fallback below if that route fails.
+      // French and English keep the existing Edge route; Arabic remains server-free.
+      // The device speechSynthesis fallback below handles local Nabra failures.
       if (!blob && lang !== 'ar') {
         const voice = TTS_VOICE_BY_LANG[lang] || TTS_VOICE_BY_LANG.ar
         const resp = await fetch('/api/tts/edge', {
@@ -4781,7 +4781,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       await audio.play()
       setTtsState({ id: msgId, status: 'playing' })
     } catch {
-      // Device speech is the final fallback if both neural paths are unavailable.
+      // Device speech is the final fallback if local Nabra is unavailable.
       if ('speechSynthesis' in window && readableText) {
         const utterance = new SpeechSynthesisUtterance(readableText)
         const voices = window.speechSynthesis.getVoices()

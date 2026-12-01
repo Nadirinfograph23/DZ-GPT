@@ -175,6 +175,15 @@ const undatedOfficialWithIndependent = evaluateOfficeholderEvidence([
 ], { labelAr: 'قيس سعيد', labelEn: 'Kais Saied', aliases: ['Kaïs Saïed'], currentClaim: true }, { key: 'president', ar: 'الرئيس', en: 'president' }, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'));
 assert.equal(undatedOfficialWithIndependent.verified, true, 'a live official profile without a timestamp may corroborate an active structured claim when one independent recent publisher confirms it');
 assert.equal(undatedOfficialWithIndependent.corroboratedUndatedOfficial, true);
+const wikidataWikipedia = evaluateOfficeholderEvidence([
+  { title: 'قيس سعيد', snippet: 'قيس سعيد هو رئيس الجمهورية التونسية منذ 2019', source: 'Wikipedia العربية', url: 'https://ar.wikipedia.org/wiki/قيس_سعيد', published: '2026-11-20T10:00:00Z', wikipedia: true },
+], { labelAr: 'قيس سعيد', labelEn: 'Kais Saied', currentClaim: true }, { key: 'president', ar: 'الرئيس', en: 'president' }, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'));
+assert.equal(wikidataWikipedia.verified, true, 'active Wikidata officeholder statement plus a recent matching Wikipedia lead should corroborate');
+assert.equal(wikidataWikipedia.wikidataWikipediaCorroborated, true);
+const wikipediaWithoutActiveClaim = evaluateOfficeholderEvidence([
+  { title: 'قيس سعيد', snippet: 'قيس سعيد هو رئيس الجمهورية التونسية', source: 'Wikipedia العربية', url: 'https://ar.wikipedia.org/wiki/قيس_سعيد', published: '2026-11-20T10:00:00Z', wikipedia: true },
+], { labelAr: 'قيس سعيد', labelEn: 'Kais Saied', currentClaim: false }, { key: 'president', ar: 'الرئيس', en: 'president' }, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'));
+assert.equal(wikipediaWithoutActiveClaim.verified, false, 'Wikipedia alone must not prove current office');
 const samePublisherOnly = evaluateOfficeholderEvidence([
   { title: 'President Abdel Fattah al-Sisi attends event', source: 'Reuters', url: 'https://www.reuters.com/world/egypt/story-one/', published: '2026-11-28T10:00:00Z' },
   { title: 'President Abdel Fattah al-Sisi meets officials', source: 'Reuters', url: 'https://reuters.com/world/egypt/story-two/', published: '2026-11-29T10:00:00Z' },

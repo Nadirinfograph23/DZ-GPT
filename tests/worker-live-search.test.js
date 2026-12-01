@@ -4,6 +4,7 @@ import {
   detectLiveResearchNeed,
   isCurrentOfficeholderQuery,
   parseCurrentOfficeholderIntent,
+  extractCountrySearchTerm,
   evaluateOfficeholderEvidence,
   getActiveOfficeholderStatement,
   buildCurrentOfficeholderPrompt,
@@ -52,8 +53,10 @@ for (const stableQuestion of [
 
 const worker = readFileSync(new URL('../workers/entry.js', import.meta.url), 'utf8')
 const staticIndex = worker.indexOf('const staticAnswer = lookupStaticFact(lastUser)')
-const liveIndex = worker.indexOf("const { liveResearch, isCurrentOfficeholderQuery }")
+const liveIndex = worker.indexOf("const { liveResearch, isCurrentOfficeholderQuery,")
 assert.ok(staticIndex >= 0 && liveIndex > staticIndex, 'programmed static facts must remain ahead of current-officeholder live research')
+assert.match(worker, /buildCurrentOfficeholderPrompt/)
+assert.match(worker, /officeholderAnswerMentionsCandidate/)
 assert.match(worker, /current-officeholder-unverified/, 'failed live verification must not fall through to stale model knowledge')
 
 
@@ -64,6 +67,8 @@ assert.equal(egyptIntent.country.qid, 'Q79')
 assert.equal(egyptIntent.needsCountryClarification, false)
 assert.equal(parseCurrentOfficeholderIntent('من هو الرئيس الحالي؟').needsCountryClarification, true)
 assert.equal(parseCurrentOfficeholderIntent('رئيس الوزراء الحالي في بريطانيا').role.property, 'P6')
+assert.equal(extractCountrySearchTerm('Who is the current president of South Korea?'), 'south korea')
+assert.equal(extractCountrySearchTerm('الرئيس الحالي في كوريا الجنوبية'), 'كوريا الجنوبية')
 
 const activeClaims = {
   claims: {

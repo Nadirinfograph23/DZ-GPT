@@ -196,7 +196,7 @@ const tunisiaOfficialPages = await fetchOfficialOfficeholderPages(tunisiaOfficeh
   const parsed = new URL(url);
   let html = '<html><head><title>رئاسة الجمهورية التونسية</title></head><body>رئاسة الجمهورية التونسية</body></html>';
   if (decodeURIComponent(parsed.pathname).includes('بلاغات')) {
-    html = '<html><head><title>بلاغات رئاسة الجمهورية</title><meta property="article:published_time" content="2026-11-23T10:00:00+01:00"></head><body>رئيس الجمهورية قيس سعيّد استقبل سفير دولة الكويت بقصر قرطاج يوم 23 نوفمبر 2026.</body></html>';
+    html = '<html><head><title>بلاغات رئاسة الجمهورية</title></head><body>رئيس الجمهورية قيس سعيّد استقبل سفير دولة الكويت بقصر قرطاج يوم 23 نوفمبر 2026.</body></html>';
   } else if (decodeURIComponent(parsed.pathname).includes('رئيس_الجمهورية')) {
     html = '<html><head><title>رئيس الجمهورية قيس سعيد</title></head><body>رئيس الجمهورية قيس سعيد</body></html>';
   }

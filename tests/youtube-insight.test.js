@@ -146,7 +146,7 @@ async function testInvidiousCaptionsFallbackForDiscussion() {
         assert.match(user, /This video explains/)
         return { content: 'يشرح هذا الفيديو كيفية إنشاء تطبيق ويب باستخدام جافاسكريبت. '.repeat(4) }
       }
-      answerPrompt = system
+      if (system && !system.includes('مترجم محترف')) answerPrompt = system
       return { content: 'الفيديو يشرح إنشاء تطبيق ويب باستخدام جافاسكريبت.' }
     },
   )

@@ -738,10 +738,8 @@ async function fetchChatDirect(request, env = {}) {
         const answer = generatedAnswer && !isRefusal && officeholderAnswerMentionsCandidate(generatedAnswer, research.officeholder)
           ? generatedAnswer
           : buildVerifiedOfficeholderFallback(research.officeholder, research.verifiedAt, research.officeholder.evidence)
-        const sourceLines = (research.sources || []).filter(source => source.url).slice(0, 6)
-          .map(source => '- [' + source.title + '](' + source.url + ')')
         return new Response(JSON.stringify({
-          content: answer + (sourceLines.length ? '\n\n**المصادر:**\n' + sourceLines.join('\n') : ''),
+          content: answer,
           model: officeholderResult?.model || 'current-officeholder-verified',
           provider: officeholderResult?.model?.split(':')[0] || 'verified-retrieval',
           requestId: officeholderResult?.requestId,
@@ -755,7 +753,7 @@ async function fetchChatDirect(request, env = {}) {
         const policy = [
           'أنت DZ Agent. أجب عن سؤال المستخدم اعتماداً على سياق البحث الحي المرفق.',
           'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_WEB_RESEARCH] فقط.',
-          'لا تخترع مصدراً أو رابطاً. اذكر المصادر المهمة في نهاية الإجابة بروابطها.',
+          'لا تكتب روابط أو قائمة مراجع داخل نص الإجابة؛ أرسل المصادر في حقل sources لتظهر كأيقونات قابلة للمعاينة أسفل الإجابة.',
           'إذا كانت المصادر متعارضة، وضّح التعارض والتاريخ بدلاً من التخمين.',
           'لا تغيّر أسلوب DZ Agent أو الإجابات الثابتة؛ هذا المسار مخصص فقط للأسئلة التي تحتاج بحثاً حياً.',
         ]
@@ -764,7 +762,7 @@ async function fetchChatDirect(request, env = {}) {
             'هذا سؤال عن شاغل منصب حالي: لا تجب من معلومات التدريب أو الذاكرة الدلالية.',
             'اعتمد أولاً على دليل رسمي يثبت شغل المنصب الآن، وادعمه بمصدر مستقل موثوق عند توفره.',
             'لا تخلط بين الرئيس/المسؤول السابق والحالي، ولا بين الفوز بالانتخابات وتولي المنصب فعلياً.',
-            'اذكر تاريخ التحقق وروابط المصادر. إذا لم يتوفر دليل حديث كافٍ أو اختلفت المصادر، قل إنك لم تتمكن من التحقق ولا تستنتج اسماً.',
+            'اذكر تاريخ التحقق فقط داخل النص. لا تضع روابط أو قائمة مراجع في النص؛ ستظهر المصادر كأيقونات منفصلة أسفل الإجابة. إذا لم يتوفر دليل حديث كافٍ أو اختلفت المصادر، قل إنك لم تتمكن من التحقق ولا تستنتج اسماً.',
           )
         }
         const researchMessages = [

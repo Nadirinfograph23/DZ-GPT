@@ -250,8 +250,8 @@ async function fetchCaptionsFromInvidious(videoId) {
 async function translateTranscriptToArabic(text, lang, aiGenerate) {
   const transcript = String(text || '').trim()
   if (!transcript) return { text: '', translated: false }
-  const letters = transcript.match(/[\\p{L}]/gu) || []
-  const arabicLetters = transcript.match(/[\\u0600-\\u06FF]/g) || []
+  const letters = [...transcript].filter(char => /[A-Za-z]/.test(char) || (char.charCodeAt(0) >= 0x0600 && char.charCodeAt(0) <= 0x06FF))
+  const arabicLetters = [...transcript].filter(char => char.charCodeAt(0) >= 0x0600 && char.charCodeAt(0) <= 0x06FF)
   if ((lang && String(lang).toLowerCase().startsWith('ar')) || (letters.length && arabicLetters.length / letters.length > 0.18)) {
     return { text: transcript, translated: false }
   }
@@ -873,8 +873,8 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     video.channel ? `- **القناة:** ${video.channel}` : null,
     video.description ? `- **الوصف:**\n${video.description.slice(0, 1000)}` : null,
     captionText
-      ? `\n## نص حقيقي مستخرج من الفيديو (captions)\n> استخدم هذا النص كمرجع أساسي — هو المحتوى الفعلي للفيديو\n${captionText.slice(0, 10000)}`
-      : `\n> ℹ️ تعتمد المناقشة أساساً على العنوان والوصف؛ لا حاجة إلى ترجمة الفيديو أو مشاهدة مشاهده. لا تنسب إليه تفاصيل غير واردة في البيانات المتاحة.`,
+      ? `\\n## نص الفيديو المستخرج ${captionLang === 'ar' ? 'بالعربية' : 'بلغته الأصلية'}\\n> هذا تفريغ من مسار الترجمة المتاح، وليس تحليلاً بصرياً للمشاهد. اعتمد عليه مرجعاً أساسياً.\\n${captionText.slice(0, 12000)}`
+      : `\\n> ℹ️ لم نعثر على ترجمة أو تفريغ مجاني قابل للاستخدام. المتاح حالياً هو العنوان والوصف فقط؛ لا تخمّن الكلام أو المشاهد.`,
     ``,
     `## قدراتك في هذه الجلسة`,
     `- الإجابة على أسئلة حول أي جزء من الفيديو`,
@@ -886,9 +886,9 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     `- اكتشاف الأدوات والمواقع والتقنيات المذكورة`,
     ``,
     `## قواعد الإجابة`,
-    `- اعتمد أساساً على عنوان الفيديو ووصفه للإجابة عن الأسئلة؛ لا تشترط مشاهدة الفيديو أو استخراج ترجمته`,
-    `- استخدم الترجمة فقط إذا وصلت جاهزة ضمن السياق، بوصفها معلومة إضافية اختيارية لا شرطاً للمناقشة`,
-    `- إذا سأل المستخدم عن مشهد أو توقيت أو تصريح لا يذكره العنوان أو الوصف، وضّح أن البيانات لا تكفي لتأكيده ولا تخمّن`,
+    `- إذا توفر تفريغ/ترجمة، فهو المرجع الأساسي للمناقشة بعد عرضه بالعربية؛ ميّز بين النص المستخرج والاستنتاج`,
+    `- إذا لم يتوفر التفريغ، اقتصر على العنوان والوصف وصرّح بأن الكلام الفعلي لم يُستخرج`,
+    `- إذا سأل المستخدم عن مشهد أو توقيت أو تصريح لا يظهر في النص المستخرج، وضّح أن البيانات لا تكفي لتأكيده ولا تخمّن`,
     `- ميّز دائماً بين ما هو من الفيديو مباشرة وما هو استنتاج`,
     `- أجب بالعربية الجزائرية أو الفصحى المبسطة حسب أسلوب المستخدم`,
     `- كن مفيداً وملموساً — لا تكتفِ بالقول "لا أعرف"`,
@@ -932,6 +932,10 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
       description: video.description,
     },
     captionText: captionText || null,
-    captionNote: captionText ? null : 'المناقشة مبنية على عنوان الفيديو ووصفه؛ لا يلزم استخراج الترجمة أو تحليل المشاهد.',
+    captionLang,
+    captionSource: captionData?.source || null,
+    captionNote: captionText
+      ? (translatedCaptions.translated ? 'تم استخراج الترجمة المجانية وتحويلها إلى العربية لمناقشة محتوى الفيديو.' : 'تم استخراج نص الترجمة المجانية واستخدامه مرجعاً للمناقشة.')
+      : 'لم نعثر على ترجمة أو تفريغ مجاني لهذا الفيديو؛ الإجابة محدودة بالعنوان والوصف ولا تمثل معرفة الكلام أو المشاهد.',
   }
 }

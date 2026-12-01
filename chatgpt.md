@@ -1817,3 +1817,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - The chat client now maps structured `data.sources` to its existing source-icon row when `newsItems` are not supplied, so retrieved citations remain inspectable from the icons without showing raw reference URLs in the answer.
 - No changes to DZTube, AI provider selection, fixed-answer priority, dashboards, or health/sports agents.
 - Production status: source changes only until CI, merge, and Cloudflare deployment are verified.
+
+
+## 2026-12-01 — Officeholder retrieval and evidence corroboration hardening
+
+- Work branch: `fix/officeholder-evidence-retrieval-20261201`, based on `devin/1774405518-init-dz-gpt`.
+- Root cause in the current-officeholder pipeline: a source icon only proves a URL was retrieved. Verification separately requires the result text to match the candidate and role, a parseable recent publication date for official evidence, or two recent trusted independent publishers. A current official profile page with no timestamp was discarded even when a live active Wikidata claim existed; candidate-name retrieval was also too narrow and mostly used one preferred label.
+- Changes: broaden exact-name search using Arabic, English, French labels and Wikidata aliases; add targeted Google News searches in Arabic and English and expand SearXNG/Bing identity queries; retain the existing date/role/name safeguards; allow an undated live official profile to corroborate an active Wikidata claim only when at least one recent independent trusted publisher confirms the same name and role.
+- Regression tests: exact Arabic/English identity queries, undated official profile + recent independent report, and existing controls rejecting undated official-only evidence and duplicate single-publisher articles.
+- Static programmed-answer priority and DZTube/UI/provider paths are untouched. CI/build and production deployment remain pending.

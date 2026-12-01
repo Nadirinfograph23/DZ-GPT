@@ -394,7 +394,7 @@ function SmartLoadingPhases({ msg, step }: { msg: string; step: ThinkingStep | n
     if (step || phases.length < 2) return
     const timer = window.setInterval(() => {
       setIdx(current => (current + 1) % phases.length)
-    }, 2400)
+    }, 1550)
     return () => window.clearInterval(timer)
   }, [phases.length, step])
   const label = step?.label ?? phases[idx]

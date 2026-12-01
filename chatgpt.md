@@ -1903,3 +1903,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - حماية الدقة: إذا لم تتوفر ترجمة أو تفريغ، تبقى الإجابة مقيدة بالعنوان والوصف ولا تدّعي مشاهدة مشاهد أو سماع تصريحات غير متاحة.
 - الاختبارات المضافة: التحقق من أن الوصف لا يُسقط في تسلسل Worker أو واجهة البطاقة، وأن وصف البطاقة المختارة يصل إلى prompt المناقشة.
 - حالة التحقق: التغييرات على فرع إصلاح منفصل؛ لم يتم الدمج أو النشر. لا تعتبر الميزة منشورة حتى اكتمال CI وموافقة المستخدم على الدمج والنشر.
+
+
+## 2026-12-01 — YouTube analysis/discussion recovery when all AI providers fail
+
+- Branch: `fix/youtube-discussion-last-resort-fallback-20261201`, based on `devin/1774405518-init-dz-gpt` at `2ae44a6de35b2f77859d79e422df66cd0c9b97a1`.
+- Root cause: the AI router returns its emergency response as a normal result object (`model: last-resort`, `isLastResort: true`) instead of throwing. The YouTube controller previously treated that object as a successful video answer, so its catch/fallback path never ran.
+- Fix: explicitly recognize the router's last-resort result in video analysis, selected-video discussion, and AI-generated follow-up suggestions. When model generation is unavailable, produce a structured deterministic response from the selected video's actual title, description, and any transcript already retrieved. Transcript evidence is preferred; without it, responses stay limited to metadata and never claim to have watched scenes or heard dialogue.
+- Added regression tests for both analysis and discussion, including verification that the generic provider-busy message is not exposed as the video answer.
+- Scope is limited to YouTube Insight controller/tests/documentation. No changes to AI provider order/configuration, static programmed answers, DZTube, dashboard cards, or other agents. No merge or production deployment has been performed yet.

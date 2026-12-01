@@ -55,7 +55,30 @@ async function handleEdgeTTS(req, res) {
     }
     const requestedVoice = String(body.voice || '')
     const allowedVoices = new Set(['ar-DZ-IsmaelNeural', 'ar-DZ-AminaNeural', 'fr-FR-HenriNeural', 'en-US-GuyNeural'])
-    const voice = allowedVoices.has(requestedVoice) ? requestedVoice : (voiceByLang[String(body.lang || 'ar').slice(0, 2)] || voiceByLang.ar)
+    const lang = String(body.lang || 'ar').slice(0, 2)
+    const voice = allowedVoices.has(requestedVoice) ? requestedVoice : (voiceByLang[lang] || voiceByLang.ar)
+
+    // Prefer the separately hosted Algerian Darija model when configured; retain Edge as fallback.
+    if (lang === 'ar' && process.env.ALGERIAN_TTS_URL) {
+      try {
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), 50000)
+        try {
+          const headers = { 'content-type': 'application/json', accept: 'audio/wav' }
+          if (process.env.ALGERIAN_TTS_TOKEN) headers.authorization = `Bearer ${process.env.ALGERIAN_TTS_TOKEN}`
+          const upstream = await fetch(new URL('/tts', process.env.ALGERIAN_TTS_URL).toString(), { method: 'POST', headers, body: JSON.stringify({ text, speaker: 'rawi' }), signal: controller.signal })
+          const contentType = String(upstream.headers.get('content-type') || '').toLowerCase()
+          if (upstream.ok && (contentType.includes('audio/wav') || contentType.includes('audio/x-wav'))) {
+            const audio = Buffer.from(await upstream.arrayBuffer())
+            if (audio.length && audio.length <= 15 * 1024 * 1024) {
+              res.setHeader('Content-Type', 'audio/wav'); res.setHeader('Content-Length', String(audio.length)); res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-DZ-TTS-Provider', 'EL-HARRACHI-Lite/rawi')
+              return res.status(200).send(audio)
+            }
+          }
+          console.warn('[TTS] Algerian model unavailable; using Edge fallback:', upstream.status)
+        } finally { clearTimeout(timer) }
+      } catch (error) { console.warn('[TTS] Algerian model request failed; using Edge fallback:', error?.message || error) }
+    }
 
     const tts = new MsEdgeTTS({ connectionTimeoutMs: 10000, synthesisTimeoutMs: 45000 })
     await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3)

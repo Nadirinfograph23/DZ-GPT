@@ -12,11 +12,13 @@ import {
   officeholderAnswerMentionsCandidate,
   buildVerifiedOfficeholderFallback,
   fetchOfficialOfficeholderPages,
+  parseGoogleNewsRss,
 } from '../lib/worker-live-search.js'
 
 const currentQuestions = [
   'الرئيس الحالي للولايات المتحدة الأمريكية',
   'الرئيس الحالي المصري',
+  'الرئيس المصري الحالي',
   'من هو الرئيس الحالي لمصر؟',
   'current president of Egypt',
   'président actuel égyptien',
@@ -67,6 +69,24 @@ assert.equal(egyptIntent.role.key, 'president')
 assert.equal(egyptIntent.role.property, 'P35')
 assert.equal(egyptIntent.country.qid, 'Q79')
 assert.equal(egyptIntent.needsCountryClarification, false)
+
+const egyptianOrderIntent = parseCurrentOfficeholderIntent('الرئيس المصري الحالي')
+assert.equal(egyptianOrderIntent.role.key, 'president')
+assert.equal(egyptianOrderIntent.country.qid, 'Q79')
+const rssSample = `<?xml version="1.0" encoding="UTF-8"?>
+<rss><channel><item>
+<title>President Abdel Fattah El-Sisi meets delegation</title>
+<link>https://news.google.com/rss/articles/example</link>
+<pubDate>Mon, 30 Nov 2026 10:00:00 GMT</pubDate>
+<source url="https://www.reuters.com">Reuters</source>
+</item></channel></rss>`;
+const parsedRss = parseGoogleNewsRss(rssSample)
+assert.equal(parsedRss.length, 1, 'Google News RSS item must be parsed')
+assert.match(parsedRss[0].title, /El-Sisi/)
+assert.equal(parsedRss[0].url, 'https://news.google.com/rss/articles/example')
+assert.equal(parsedRss[0].source, 'Reuters')
+assert.equal(parsedRss[0].publisherUrl, 'https://www.reuters.com')
+assert.ok(Date.parse(parsedRss[0].published), 'RSS publication date must be preserved')
 assert.equal(parseCurrentOfficeholderIntent('من هو الرئيس الحالي؟').needsCountryClarification, true)
 assert.equal(parseCurrentOfficeholderIntent('رئيس الوزراء الحالي في بريطانيا').role.property, 'P6')
 assert.equal(extractCountrySearchTerm('Who is the current president of South Korea?'), 'south korea')

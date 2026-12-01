@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { buildImageSearchPlan, searchClientImages, downloadImageDirect } from '../../lib/image-search/client.js'
-import '../../styles/image-search-studio.css'
+import '../styles/image-search-studio.css'
 
 type SearchPayload = Awaited<ReturnType<typeof searchClientImages>>
 type SearchResult = SearchPayload['results'][number]

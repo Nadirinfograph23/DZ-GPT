@@ -12,7 +12,9 @@ import {
   officeholderAnswerMentionsCandidate,
   buildVerifiedOfficeholderFallback,
   fetchOfficialOfficeholderPages,
+  inferOfficeholderFromOfficialPages,
   parseGoogleNewsRss,
+  parseBingNewsRss,
 } from '../lib/worker-live-search.js'
 
 const currentQuestions = [
@@ -64,6 +66,19 @@ assert.match(worker, /officeholderAnswerMentionsCandidate/)
 assert.match(worker, /current-officeholder-unverified/, 'failed live verification must not fall through to stale model knowledge')
 
 
+// Regression: both natural Arabic word orders must route to Tunisia live officeholder verification.
+for (const question of ['الرئيس الحالي التونسي', 'الرئيس التونسي الحالي', 'من هو الرئيس الحالي في تونس؟']) {
+  assert.equal(isCurrentOfficeholderQuery(question), true, question);
+  const decision = detectLiveResearchNeed(question);
+  assert.equal(decision.search, true, question);
+  assert.equal(decision.reason, 'current_officeholder', question);
+  const intent = parseCurrentOfficeholderIntent(question);
+  assert.equal(intent.role.key, 'president', question);
+  assert.equal(intent.role.property, 'P35', question);
+  assert.equal(intent.country.qid, 'Q948', question);
+  assert.equal(intent.needsCountryClarification, false, question);
+}
+
 const egyptIntent = parseCurrentOfficeholderIntent('الرئيس الحالي المصري')
 assert.equal(egyptIntent.role.key, 'president')
 assert.equal(egyptIntent.role.property, 'P35')
@@ -87,6 +102,19 @@ assert.equal(parsedRss[0].url, 'https://news.google.com/rss/articles/example')
 assert.equal(parsedRss[0].source, 'Reuters')
 assert.equal(parsedRss[0].publisherUrl, 'https://www.reuters.com')
 assert.ok(Date.parse(parsedRss[0].published), 'RSS publication date must be preserved')
+const bingSample = `<rss><channel><item>
+<title>لقاء رئيس الجمهورية قيس سعيّد مع سفير الكويت</title>
+<link>https://www.bing.com/news/apiclick.aspx?url=https%3A%2F%2Fwww.carthage.tn%2Far%2F%D8%A8%D9%84%D8%A7%D8%BA%D8%A7%D8%AA</link>
+<description>رئيس الجمهورية قيس سعيّد استقبل السفير بقصر قرطاج.</description>
+<pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate>
+<source url="https://www.carthage.tn">رئاسة الجمهورية التونسية</source>
+</item></channel></rss>`;
+const parsedBing = parseBingNewsRss(bingSample);
+assert.equal(parsedBing.length, 1, 'Bing News RSS item must be parsed');
+assert.equal(decodeURIComponent(parsedBing[0].url), 'https://www.carthage.tn/ar/بلاغات');
+assert.equal(parsedBing[0].publisherUrl, 'https://www.carthage.tn');
+assert.match(parsedBing[0].title, /قيس سعيّد/);
+assert.ok(Date.parse(parsedBing[0].published), 'Bing publication date must be preserved');
 assert.equal(parseCurrentOfficeholderIntent('من هو الرئيس الحالي؟').needsCountryClarification, true)
 assert.equal(parseCurrentOfficeholderIntent('رئيس الوزراء الحالي في بريطانيا').role.property, 'P6')
 assert.equal(extractCountrySearchTerm('Who is the current president of South Korea?'), 'south korea')
@@ -177,4 +205,57 @@ const lateIndependentEvidence=[{title:'Egypt President Abdel Fattah el-Sisi meet
 const rankedEvidence=rankAndEvaluateOfficeholderResults([...noisyOfficialPages,...lateIndependentEvidence],officeholder,officeholder.role,['presidency.eg'],8,new Date('2026-12-01T00:00:00Z'))
 assert.equal(rankedEvidence.results.length,8);assert.equal(rankedEvidence.totalResults,12);assert.equal(rankedEvidence.evidence.verified,true,'late evidence must still count');assert.equal(rankedEvidence.evidence.independent.length,2)
 
-console.log('✓ Officeholder RAG evaluates full retrieval pool, rejects undated official-only evidence, and preserves static-answer priority')
+
+assert.equal(isCurrentOfficeholderQuery('الرئيس التونسي الحالي'), true, 'Arabic hamza normalization must preserve current-officeholder intent detection');
+const tunisiaIntent = parseCurrentOfficeholderIntent('الرئيس التونسي الحالي');
+assert.equal(tunisiaIntent.role.key, 'president');
+assert.equal(tunisiaIntent.role.property, 'P35');
+assert.equal(tunisiaIntent.country.qid, 'Q948');
+assert.equal(tunisiaIntent.country.officialHosts.includes('carthage.tn'), true);
+assert.deepEqual(tunisiaIntent.country.officialPaths, ['/ar/رئيس_الجمهورية', '/ar/بلاغات']);
+
+const tunisiaOfficeholder = {
+  labelAr: 'قيس سعيد', labelEn: 'Kais Saied', aliases: ['قيس سعيّد', 'Kaïs Saïed'],
+  country: { ar: 'تونس', en: 'Tunisia' },
+  role: { key: 'president', ar: 'الرئيس', en: 'president' },
+  officialHosts: ['carthage.tn'], officialPaths: ['/ar/رئيس_الجمهورية', '/ar/بلاغات'],
+};
+const tunisiaOfficialPages = await fetchOfficialOfficeholderPages(tunisiaOfficeholder, async (url) => {
+  const parsed = new URL(url);
+  let html = '<html><head><title>رئاسة الجمهورية التونسية</title></head><body>رئاسة الجمهورية التونسية</body></html>';
+  if (decodeURIComponent(parsed.pathname).includes('بلاغات')) {
+    html = '<html><head><title>بلاغات رئاسة الجمهورية</title></head><body>رئيس الجمهورية قيس سعيّد استقبل سفير دولة الكويت بقصر قرطاج يوم 23 نوفمبر 2026.</body></html>';
+  } else if (decodeURIComponent(parsed.pathname).includes('رئيس_الجمهورية')) {
+    html = '<html><head><title>رئيس الجمهورية قيس سعيد</title></head><body>رئيس الجمهورية قيس سعيد</body></html>';
+  }
+  return { ok: true, status: 200, url: parsed.toString(), text: async () => html };
+});
+assert.ok(tunisiaOfficialPages.some(page => decodeURIComponent(page.url).includes('بلاغات')), 'Tunisia official bulletin path must be fetched directly');
+const tunisiaEvidence = evaluateOfficeholderEvidence(tunisiaOfficialPages, tunisiaOfficeholder, tunisiaOfficeholder.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'))
+assert.equal(tunisiaEvidence.official.length >= 1, true, 'dated official Carthage bulletin naming Kais Saied must verify current officeholder');
+assert.equal(tunisiaEvidence.verified, true);
+
+// If Wikidata cannot provide P35, a dated first-party bulletin may supply
+// the candidate itself; it must still be verified against the same official page.
+const officialOnlyCandidate = inferOfficeholderFromOfficialPages([{
+  title: 'لقاء رئيس الجمهورية قيس سعيّد مع سعادة سفير الكويت',
+  snippet: 'رئيس الجمهورية قيس سعيّد استقبل السفير بقصر قرطاج يوم 23 نوفمبر 2026.',
+  url: 'https://www.carthage.tn/ar/بلاغات',
+  source: 'Official website — carthage.tn',
+  publisherUrl: 'https://www.carthage.tn/ar/بلاغات',
+  published: '2026-11-23T12:00:00Z',
+}], tunisiaIntent);
+assert.ok(officialOnlyCandidate, 'dated official Carthage bulletin should recover candidate if Wikidata is unavailable');
+assert.equal(officialOnlyCandidate.labelAr, 'قيس سعيد');
+assert.equal(officialOnlyCandidate.officialSourceDerived, true);
+const officialOnlyEvidence = evaluateOfficeholderEvidence([{
+  title: 'لقاء رئيس الجمهورية قيس سعيّد مع سعادة سفير الكويت',
+  snippet: 'رئيس الجمهورية قيس سعيّد استقبل السفير بقصر قرطاج يوم 23 نوفمبر 2026.',
+  url: 'https://www.carthage.tn/ar/بلاغات',
+  source: 'Official website — carthage.tn',
+  publisherUrl: 'https://www.carthage.tn/ar/بلاغات',
+  published: '2026-11-23T12:00:00Z',
+}], officialOnlyCandidate, officialOnlyCandidate.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'));
+assert.equal(officialOnlyEvidence.verified, true, 'official-source-derived candidate must still require dated official evidence');
+
+console.log('✓ Officeholder RAG verifies Tunisia from dated official Carthage bulletins and preserves static-answer priority')

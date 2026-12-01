@@ -39,7 +39,7 @@ assert.match(styles, /\.dzc-source-preview \{/)
 assert.match(styles, /\.dzc-source-chip--active/)
 
 // Reduce avoidable live-search wait while retaining multiple SearX instances and parallel providers.
-assert.match(liveResearch, /const TIMEOUT=5000, MAX_RESULTS=8/)
+assert.match(liveResearch, /const TIMEOUT=5000, OFFICIAL_PAGE_TIMEOUT=10000, MAX_RESULTS=8/)
 assert.match(liveResearch, /searchSearx\(query,env=\{\},maxInstances=3\)/)
 
 // The answer speaker uses the server-side Edge TTS route with an Algerian Arabic neural voice,
@@ -47,10 +47,18 @@ assert.match(liveResearch, /searchSearx\(query,env=\{\},maxInstances=3\)/)
 const api = fs.readFileSync(path.join(root, 'api/index.js'), 'utf8')
 assert.match(api, /url\.pathname === '\/api\/tts\/edge'/)
 assert.match(api, /ar-DZ-IsmaelNeural/)
+assert.match(api, /ALGERIAN_TTS_URL/)
+assert.match(api, /EL-HARRACHI-Lite\/rawi/)
+assert.match(api, /using Edge fallback/)
 assert.match(api, /AUDIO_24KHZ_48KBITRATE_MONO_MP3/)
 assert.match(component, /ar-DZ-IsmaelNeural/)
 assert.match(component, /speechSynthesis\.speak\(utterance\)/)
 assert.match(component, /speechSynthesis\.cancel\(\)/)
+const workerEntry = fs.readFileSync(path.join(root, 'workers/entry.js'), 'utf8')
+assert.match(workerEntry, /handleWorkerAlgerianTTS/)
+assert.match(workerEntry, /ALGERIAN_TTS_URL/)
+assert.match(workerEntry, /speaker: 'rawi'/)
+assert.match(workerEntry, /EL-HARRACHI-Lite\/rawi/)
 assert.match(styles, /linear-gradient\(145deg, rgba\(55, 61, 69, 0\.52\)/)
 assert.match(styles, /background: #aeb8c5/)
 

@@ -719,7 +719,7 @@ async function fetchChatDirect(request, env = {}) {
       const { liveResearch, isCurrentOfficeholderQuery } = await import('../lib/worker-live-search.js')
       const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)
       const research = await liveResearch(lastUser, env, { maxResults: 8 })
-      if (research?.context) {
+      if (research?.context && (!requiresCurrentOfficeholderVerification || research.hasAuthoritativeEvidence)) {
         const policy = [
           'أنت DZ Agent. أجب عن سؤال المستخدم اعتماداً على سياق البحث الحي المرفق.',
           'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_WEB_RESEARCH] فقط.',

@@ -21,5 +21,11 @@ assert.match(component, /className="dza-response-loader"/)
 assert.match(component, /aria-live="polite"/)
 assert.match(styles, /\.dza-response-loader \{/)
 assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/)
+// Search and ordinary queries share one answer-waiting loader; progress panels must not stack.
+assert.doesNotMatch(component, /<SearchStepsPanel/)
+assert.doesNotMatch(component, /<AgentStepsPanel/)
+assert.match(component, /dza-response-loader__orb-icon/)
+assert.match(styles, /Unified DZ Agent loader — restrained monochrome treatment/)
+assert.match(styles, /dza-response-loader__orb-icon/)
 
 console.log('DZ Agent response UX tests passed.')

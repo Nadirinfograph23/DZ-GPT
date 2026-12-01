@@ -1684,3 +1684,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Free references: Wikidata entity/API and SPARQL docs; OWASP RAG Security; installed Cloudflare Workers best-practices and Vercel verification skills.
 - Regression coverage: undated official-only evidence is insufficient; two independent recent publishers remain sufficient; evidence beyond the eight-result prompt context still counts; static-answer precedence remains tested.
 - Status: isolated review branch only. No merge or production deployment without separate approval; CI and live end-to-end verification remain required.
+
+
+## 2026-12-01 — توحيد تحميل إجابات DZ Agent بتصميم أحادي اللون
+
+- **النطاق:** `src/components/DZChatBox.tsx` و`src/styles/dz-chatbox.css` فقط ضمن واجهة DZ Agent.
+- **الطلب:** إزالة ازدواجية لوحات التحميل التي تظهر قبل الإجابة، خصوصاً SearchStepsPanel مع SmartLoadingPhases، والإبقاء على مؤشر واحد أنيق بالأبيض والأسود مع أيقونات صغيرة توحي بالبحث والتحليل والاستنتاج.
+- **التغيير:** توحيد مسار التحميل العادي والبحث والاستعلام على SmartLoadingPhases واحد؛ إيقاف عرض SearchStepsPanel وAgentStepsPanel داخل فقاعة انتظار الإجابة، مع إبقاء منطق الطلبات والبحث الفعلي كما هو. مسار GitHub ReAct المتخصص بقي كما هو لأنه يعرض حالة تنفيذ أدوات GitHub وليس لوحة بحث عادية. أضيفت أيقونات صغيرة متغيرة داخل مؤشر التحميل، مع طبقة CSS أحادية اللون.
+- **حدود التغيير:** لا تغيير في API أو البحث أو صياغة الإجابات أو البطاقات أو DZTube أو الوكلاء الآخرين. لم يُنشر هذا التغيير إلى الإنتاج.
+- **التحقق المطلوب:** تشغيل `npm run build` واختبارات الواجهة، ثم مراجعة شكل التحميل على الهاتف وسطح المكتب قبل طلب موافقة النشر.

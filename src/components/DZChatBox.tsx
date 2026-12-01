@@ -28,9 +28,7 @@ import DoctorResultsPanel, { type DoctorResult, type DirLink } from './DoctorRes
 import DoctorSelectionPanel, { type DoctorSelectionData } from './DoctorSelectionPanel'
 import { DeveloperCard } from './DeveloperCard'
 import VoicePanel from './VoicePanel'
-import AgentStepsPanel from './AgentStepsPanel'
 import type { AgentStep } from './AgentStepsPanel'
-import SearchStepsPanel from './SearchStepsPanel'
 import { isYouTubeResponse } from '../lib/youtube-response'
 import GitHubReActPanel from './GitHubReActPanel'
 import type { ReActStep } from './GitHubReActPanel'
@@ -398,10 +396,15 @@ function SmartLoadingPhases({ msg, step }: { msg: string; step: ThinkingStep | n
     return () => window.clearInterval(timer)
   }, [phases.length, step])
   const label = step?.label ?? phases[idx]
+  const phaseIcon = step?.type === 'search' ? <Search size={14} strokeWidth={1.8} /> :
+    step?.type === 'analyze' ? <Brain size={14} strokeWidth={1.8} /> :
+    step?.type === 'write' ? <Pencil size={14} strokeWidth={1.8} /> :
+    step?.type === 'read' || step?.type === 'list' ? <BookOpen size={14} strokeWidth={1.8} /> :
+    [<Search size={14} strokeWidth={1.8} />, <Brain size={14} strokeWidth={1.8} />, <Lightbulb size={14} strokeWidth={1.8} />][idx % 3]
   return (
     <div className="dza-response-loader" role="status" aria-live="polite" aria-atomic="true">
       <span className="dza-response-loader__orb" aria-hidden="true">
-        <span className="dza-response-loader__orb-core" />
+        <span className="dza-response-loader__orb-icon">{phaseIcon}</span>
         <span className="dza-response-loader__orb-ring" />
       </span>
       <span className="dza-response-loader__content">
@@ -4429,7 +4432,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
   const ttsAudioRef = useRef<HTMLAudioElement | null>(null)
   const [thinkingStep, setThinkingStep] = useState<ThinkingStep | null>(null)
   const [agentSteps, setAgentSteps] = useState<AgentStep[]>([])
-  const [agentTaskType, setAgentTaskType] = useState<string | null>(null)
+  const [, setAgentTaskType] = useState<string | null>(null)
   const [liveReActSteps, setLiveReActSteps] = useState<ReActStep[]>([])
   const [isGithubReActLoading, setIsGithubReActLoading] = useState(false)
   const [isClaudeMode, setIsClaudeMode] = useState(false)
@@ -4481,8 +4484,6 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [lightbox])
-  const [searchStepsQuery, setSearchStepsQuery] = useState<string | null>(null)
-  const [searchStepsMode, setSearchStepsMode] = useState<'person' | 'weather' | 'sports' | 'news'>('person')
   const [currentPath, setCurrentPath] = useState<string>('')
   // ── Weather city prompt ──────────────────────────────────────────────────
   const [awaitingWeatherCity, setAwaitingWeatherCity] = useState(false)
@@ -7047,8 +7048,6 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       setMessages(prev => [...prev, { id: generateId(), role: 'user', content: cityName, richType: 'text' }])
       setInput('')
       setIsLoading(true)
-      setSearchStepsMode('weather')
-      setSearchStepsQuery(cityName)
       try {
         const res = await fetch(`/api/dz-agent/weather?city=${encodeURIComponent(cityName)}`)
         const data: WeatherCardData = await res.json()
@@ -7072,7 +7071,6 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         })
       } finally {
         setIsLoading(false)
-        setSearchStepsQuery(null)
       }
       return
     }
@@ -7275,19 +7273,10 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     )
 
     if (_isWeatherQ) {
-      setSearchStepsMode('weather')
-      setSearchStepsQuery(_t)
     } else if (_isSportsQ) {
-      setSearchStepsMode('sports')
-      setSearchStepsQuery(_t)
     } else if (_isPersonQ) {
-      setSearchStepsMode('person')
-      setSearchStepsQuery(_sfpClean)
     } else if (_isNewsQ) {
-      setSearchStepsMode('news')
-      setSearchStepsQuery(_t)
     } else {
-      setSearchStepsQuery(null)
     }
 
     // ── Client-side match-vs detection (X ضد Y) ──────────────────────────────
@@ -10247,9 +10236,6 @@ ${rows}
             <div className="dz-message-body">
               <div className="dz-message-sender">
                 DZ Agent
-                {agentSteps.length > 0 && (
-                  <span className="dz-autonomous-badge">⚡ Autonomous</span>
-                )}
                 {isGithubReActLoading && (
                   <span className="dz-github-react-badge">
                     {isClaudeMode ? '🤖 Claude Mode' : '⚙️ GitHub ReAct'}
@@ -10260,23 +10246,6 @@ ${rows}
                 liveReActSteps.length > 0
                   ? <GitHubReActPanel steps={liveReActSteps} isLive={true} claudeMode={isClaudeMode} />
                   : <GitHubLoadingIndicator />
-              ) : agentSteps.length > 0 ? (
-                <AgentStepsPanel
-                  steps={agentSteps}
-                  taskType={agentTaskType || undefined}
-                />
-              ) : searchStepsQuery ? (
-                <>
-                  <SearchStepsPanel
-                    query={searchStepsQuery}
-                    mode={searchStepsMode}
-                    onDone={() => setSearchStepsQuery(null)}
-                  />
-                  <SmartLoadingPhases
-                    msg={[...messages].reverse().find(m => m.role === 'user')?.content || ''}
-                    step={null}
-                  />
-                </>
               ) : (
                 <SmartLoadingPhases
                   msg={[...messages].reverse().find(m => m.role === 'user')?.content || ''}

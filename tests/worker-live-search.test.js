@@ -66,6 +66,19 @@ assert.match(worker, /officeholderAnswerMentionsCandidate/)
 assert.match(worker, /current-officeholder-unverified/, 'failed live verification must not fall through to stale model knowledge')
 
 
+// Regression: both natural Arabic word orders must route to Tunisia live officeholder verification.
+for (const question of ['الرئيس الحالي التونسي', 'الرئيس التونسي الحالي', 'من هو الرئيس الحالي في تونس؟']) {
+  assert.equal(isCurrentOfficeholderQuery(question), true, question);
+  const decision = detectLiveResearchNeed(question);
+  assert.equal(decision.search, true, question);
+  assert.equal(decision.reason, 'current_officeholder', question);
+  const intent = parseCurrentOfficeholderIntent(question);
+  assert.equal(intent.role.key, 'president', question);
+  assert.equal(intent.role.property, 'P35', question);
+  assert.equal(intent.country.qid, 'Q948', question);
+  assert.equal(intent.needsCountryClarification, false, question);
+}
+
 const egyptIntent = parseCurrentOfficeholderIntent('الرئيس الحالي المصري')
 assert.equal(egyptIntent.role.key, 'president')
 assert.equal(egyptIntent.role.property, 'P35')

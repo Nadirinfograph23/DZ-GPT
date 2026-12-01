@@ -41,7 +41,7 @@ import { trackFeatureUsage, withRetry } from '../utils/dzMemory'
 import AgentModeBar, { type AgentModeState } from './AgentModeBar'
 import { CurrencyWidget, type CurrencyWidgetData } from './CurrencyWidget'
 import { saveProject as saveToMyProjects } from '../pages/DZMyProjects'
-import { synthesizeNabraArabic } from '../lib/dz-browser-tts'
+import { synthesizePiperArabic } from '../lib/dz-browser-tts'
 import '../styles/dz-chatbox.css'
 
 // ===== RATING PERSISTENCE =====
@@ -4767,8 +4767,8 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       let blob: Blob | null = null
 
       if (lang === 'ar') {
-        // Arabic remains fully local: no API, Worker route, or hosted inference.
-        blob = await synthesizeNabraArabic(readableText)
+        // Arabic Piper synthesis runs locally in the browser; only public model/runtime assets are downloaded.
+        blob = await synthesizePiperArabic(readableText)
       } else {
         const voice = TTS_VOICE_BY_LANG[lang] || TTS_VOICE_BY_LANG.ar
         const resp = await fetch('/api/tts/edge', {

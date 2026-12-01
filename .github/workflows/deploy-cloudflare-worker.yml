@@ -199,3 +199,38 @@ jobs:
           if (!valid) throw new Error('YouTube results are malformed: ' + JSON.stringify(results));
           console.log(`YouTube production smoke test passed: ${results.length} valid result(s)`);
           NODE
+
+
+      - name: Smoke test current Egyptian president verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(curl -fsSL --max-time 75 \
+            -H 'Content-Type: application/json' \
+            -d '{"messages":[{"role":"user","content":"الرئيس المصري الحالي"}]}' \
+            "https://dzagent.app/api/dz-agent-chat?_=$GITHUB_RUN_ID-officeholder")"
+          printf '%s' "$response" > /tmp/officeholder-response.json
+          node <<'NODE'
+          const fs = require('fs');
+          const body = JSON.parse(fs.readFileSync('/tmp/officeholder-response.json', 'utf8'));
+          const answer = String(body.content || '');
+          const candidate = /عبد الفتاح السيسي|Abdel Fattah (?:el-)?Sisi/i.test(answer);
+          if (!candidate || body.model === 'current-officeholder-unverified') {
+            console.error(JSON.stringify({
+              model: body.model || null,
+              diagnostics: body.diagnostics || null,
+              sourceCount: Array.isArray(body.sources) ? body.sources.length : 0,
+              answer: answer.slice(0, 500)
+            }, null, 2));
+            throw new Error('Current Egyptian president verification failed in production');
+          }
+          if (!Array.isArray(body.sources) || body.sources.length < 1) {
+            throw new Error('Verified officeholder answer did not return source references');
+          }
+          console.log(JSON.stringify({
+            model: body.model,
+            verifiedCandidate: true,
+            sourceCount: body.sources.length,
+            officialSources: body.sources.filter(source => source.official).length
+          }));
+          NODE

@@ -210,6 +210,45 @@ async function testNoCaptionAnalysisIsExplicitlyLimited() {
   assert.match(result.captionNote, /محدود بالعنوان والوصف/)
 }
 
+
+async function testVideoDiscussionRecoversFromRouterLastResort() {
+  const videoId = 'video000003'
+  const description = 'يشرح الفيديو أساسيات إنشاء تطبيق ويب باستخدام JavaScript، ثم يوضح تنظيم الملفات وربط الواجهة بواجهة API مع أمثلة عملية.'
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) return new Response('', { status: 404 })
+    return new Response('', { status: 404 })
+  }
+  const lastResort = { content: '⚠️ جميع مزودي الذكاء الاصطناعي مشغولون حالياً.', model: 'last-resort', isLastResort: true }
+  const result = await handleVideoDiscussion(
+    { id: videoId, title: 'إنشاء تطبيق ويب باستخدام JavaScript', description, channel: 'قناة الاختبار' },
+    'اشرح لي الفكرة الرئيسية وكيفية ربط الواجهة بواجهة API',
+    [],
+    async () => lastResort,
+  )
+  assert.doesNotMatch(result.reply, /جميع مزودي الذكاء الاصطناعي مشغولون/)
+  assert.match(result.reply, /بياناته المتاحة/)
+  assert.match(result.reply, /JavaScript/)
+  assert.match(result.reply, /واجهة API/)
+  assert.match(result.captionNote, /لا تتوفر ترجمة/)
+  assert.ok(Array.isArray(result.quickSuggestions) && result.quickSuggestions.length >= 2)
+}
+
+async function testVideoAnalysisRecoversFromRouterLastResort() {
+  const videoId = 'video000004'
+  const description = 'يعرض هذا الدرس خطوات إعداد بيئة Python وتثبيت الحزم وتشغيل أول مشروع تجريبي.'
+  globalThis.fetch = async () => new Response('', { status: 404 })
+  const result = await handleYouTubeInput('https://www.youtube.com/watch?v=' + videoId, {
+    preloadedMeta: { title: 'تعلم Python', description },
+    noSuggestions: true,
+    aiGenerate: async () => ({ content: '⚠️ جميع مزودي الذكاء الاصطناعي مشغولون حالياً.', model: 'last-resort', isLastResort: true }),
+  })
+  assert.doesNotMatch(result.analysis.summary, /جميع مزودي الذكاء الاصطناعي مشغولون/)
+  assert.match(result.analysis.summary, /ملخص الفيديو/)
+  assert.match(result.analysis.summary, /Python/)
+  assert.match(result.analysis.summary, /وصف الفيديو/)
+}
+
 try {
   testWorkerResponseRendersYouTubePanel()
   testSelectedVideoCarriesDescriptionFromSearchCard()
@@ -224,6 +263,10 @@ try {
   console.log('✅ YouTube worker search returns eight distinct thumbnail cards')
   await testSelectedVideoDiscussionLoadsCaptions()
   console.log('✅ Selected-video discussion hydrates metadata and captions')
+  await testVideoDiscussionRecoversFromRouterLastResort()
+  console.log('✅ Video discussion recovers when the AI router returns last-resort')
+  await testVideoAnalysisRecoversFromRouterLastResort()
+  console.log('✅ Video analysis recovers when the AI router returns last-resort')
 } finally {
   globalThis.fetch = originalFetch
 }

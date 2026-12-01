@@ -4390,6 +4390,8 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
   const [typingId, setTypingId] = useState<string | null>(null)
   const [ttsState, setTtsState] = useState<{ id: string; status: 'loading' | 'playing' } | null>(null)
   const ttsAudioRef = useRef<HTMLAudioElement | null>(null)
+  const ttsAudioContextRef = useRef<AudioContext | null>(null)
+  const ttsAudioSourceRef = useRef<AudioBufferSourceNode | null>(null)
   const [thinkingStep, setThinkingStep] = useState<ThinkingStep | null>(null)
   const [agentSteps, setAgentSteps] = useState<AgentStep[]>([])
   const [, setAgentTaskType] = useState<string | null>(null)
@@ -4723,43 +4725,51 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       .replace(/https?:\/\/\S+/g, ' ')
       .replace(/[*_~>#|]/g, ' ')
       .replace(/\x60/g, ' ')
-      .replace(/\s+/g, ' ')
+      // Keep punctuation and paragraph boundaries: they carry prosody cues.
+      .replace(/\r\n?/g, '\n')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
       .trim()
       .slice(0, 8000)
 
-    if (ttsState?.id === msgId && ttsState.status === 'playing') {
-      ttsAudioRef.current?.pause()
-      if (ttsAudioRef.current?.src) URL.revokeObjectURL(ttsAudioRef.current.src)
+    const stopCurrentSpeech = () => {
+      try { ttsAudioSourceRef.current?.stop() } catch {}
+      ttsAudioSourceRef.current = null
+      const context = ttsAudioContextRef.current
+      ttsAudioContextRef.current = null
+      if (context && context.state !== 'closed') void context.close().catch(() => {})
       ttsAudioRef.current = null
       if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    }
+
+    if (ttsState?.id === msgId && ttsState.status === 'playing') {
+      stopCurrentSpeech()
       setTtsState(null)
       return
     }
-    if (ttsAudioRef.current) {
-      ttsAudioRef.current.pause()
-      try { URL.revokeObjectURL(ttsAudioRef.current.src) } catch {}
-      ttsAudioRef.current = null
+    stopCurrentSpeech()
+    if (!readableText) {
+      setTtsState(null)
+      return
     }
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+
     setTtsState({ id: msgId, status: 'loading' })
+    const lang = (language || 'ar').slice(0, 2)
+    let context: AudioContext | null = null
     try {
-      const lang = (language || 'ar').slice(0, 2)
+      // Unlock Web Audio synchronously inside the speaker-button gesture.
+      // Waiting for model download/synthesis before audio.play() can lose the
+      // mobile browser's transient user activation and silently block playback.
+      context = new AudioContext()
+      ttsAudioContextRef.current = context
+      const resumePromise = context.resume()
+
       let blob: Blob | null = null
 
-      // Arabic defaults to Nabra running on this device. The model/runtime
-      // are fetched from their public repositories and cached by the browser;
-      // no DZ Agent TTS server or hosted inference endpoint is needed.
       if (lang === 'ar') {
-        try {
-          blob = await synthesizeNabraArabic(readableText)
-        } catch (browserTtsError) {
-          console.warn('[DZ TTS] Local Nabra unavailable; using device speech fallback.', browserTtsError)
-        }
-      }
-
-      // French and English keep the existing Edge route; Arabic remains server-free.
-      // The device speechSynthesis fallback below handles local Nabra failures.
-      if (!blob && lang !== 'ar') {
+        // Arabic remains fully local: no API, Worker route, or hosted inference.
+        blob = await synthesizeNabraArabic(readableText)
+      } else {
         const voice = TTS_VOICE_BY_LANG[lang] || TTS_VOICE_BY_LANG.ar
         const resp = await fetch('/api/tts/edge', {
           method: 'POST',
@@ -4774,31 +4784,40 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       }
 
       if (!blob?.size) throw new Error('Empty audio response')
-      const url = URL.createObjectURL(blob)
-      const audio = new Audio(url)
-      ttsAudioRef.current = audio
-      audio.onended = () => {
-        try { URL.revokeObjectURL(url) } catch {}
-        ttsAudioRef.current = null
+      await resumePromise
+      if (context.state !== 'running') await context.resume()
+      const audioBuffer = await context.decodeAudioData(await blob.arrayBuffer())
+      if (ttsAudioContextRef.current !== context) return
+      const source = context.createBufferSource()
+      source.buffer = audioBuffer
+      source.connect(context.destination)
+      source.onended = () => {
+        if (ttsAudioContextRef.current !== context) return
+        ttsAudioSourceRef.current = null
+        ttsAudioContextRef.current = null
+        void context?.close().catch(() => {})
         setTtsState(null)
       }
-      audio.onerror = () => {
-        try { URL.revokeObjectURL(url) } catch {}
-        ttsAudioRef.current = null
-        setTtsState(null)
-      }
-      await audio.play()
+      ttsAudioSourceRef.current = source
+      source.start(0)
       setTtsState({ id: msgId, status: 'playing' })
-    } catch {
-      // Device speech is the final fallback if local Nabra is unavailable.
+    } catch (error) {
+      console.warn('[DZ TTS] Local playback failed; trying the device Arabic voice.', error)
+      if (context && context.state !== 'closed') void context.close().catch(() => {})
+      if (ttsAudioContextRef.current === context) ttsAudioContextRef.current = null
+      ttsAudioSourceRef.current = null
       if ('speechSynthesis' in window && readableText) {
         const utterance = new SpeechSynthesisUtterance(readableText)
         const voices = window.speechSynthesis.getVoices()
-        const preferred = voices.find(v => /^ar-DZ$/i.test(v.lang)) ||
-          voices.find(v => /^ar-/i.test(v.lang)) || null
-        utterance.lang = preferred?.lang || (language === 'fr' ? 'fr-FR' : language === 'en' ? 'en-US' : 'ar-DZ')
+        const arabicVoices = voices.filter(v => /^ar(?:-|$)/i.test(v.lang))
+        const maleHint = /male|mascul|ismail|ham[a-z]*d|kareem|karim/i
+        const preferred = lang === 'ar'
+          ? arabicVoices.find(v => maleHint.test(v.name)) || arabicVoices.find(v => /^ar-DZ$/i.test(v.lang)) || arabicVoices[0] || null
+          : voices.find(v => v.lang.toLowerCase().startsWith(lang)) || null
+        utterance.lang = preferred?.lang || (lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'ar')
         if (preferred) utterance.voice = preferred
         utterance.rate = 0.96
+        utterance.pitch = 0.92
         utterance.onend = () => setTtsState(null)
         utterance.onerror = () => setTtsState(null)
         window.speechSynthesis.cancel()

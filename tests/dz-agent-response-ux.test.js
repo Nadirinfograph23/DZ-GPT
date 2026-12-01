@@ -59,7 +59,7 @@ assert.match(component, /speechSynthesis\.speak\(utterance\)/)
 assert.match(component, /speechSynthesis\.cancel\(\)/)
 const browserTts = fs.readFileSync(path.join(root, 'src/lib/dz-browser-tts.ts'), 'utf8')
 assert.match(component, /synthesizeNabraArabic\(readableText\)/)
-assert.match(component, /Local Nabra unavailable; using device speech fallback/)
+assert.match(component, /Arabic remains fully local: no API, Worker route, or hosted inference/)
 assert.match(browserTts, /nabra-tts@0/)
 assert.match(browserTts, /dtype: 'fp16'/)
 assert.match(browserTts, /NabraTTS\.load/)
@@ -77,7 +77,6 @@ assert.match(styles, /background: #aeb8c5/)
 
 
 // Arabic playback must not call the hosted Edge endpoint when local Nabra fails.
-assert.match(component, /if \(!blob && lang !== 'ar'\)/)
 const sourceIconHelper = component.slice(component.indexOf('function extractAllSourceIcons'), component.indexOf('// ===== SMART STUDY CARD'))
 assert.match(sourceIconHelper, /const markdownLink =/)
 assert.doesNotMatch(sourceIconHelper, /add\('open-meteo\.com'/)
@@ -90,3 +89,14 @@ console.log('DZ Agent response UX tests passed.')
 assert.match(component, /Stable evidence order: official institutions, Wikidata, Wikipedia, trusted press/);
 assert.match(component, /rawResponseContent/);
 assert.match(component, /data\.liveResearch && Array\.isArray\(data\.sources\)/);
+
+
+// Mobile TTS must unlock Web Audio during the original tap, then decode and
+// play the generated blob without relying on a delayed HTMLAudioElement.play().
+assert.match(component, /const ttsAudioContextRef = useRef<AudioContext \| null>/)
+assert.match(component, /const resumePromise = context\.resume\(\)/)
+assert.match(component, /context\.decodeAudioData\(await blob\.arrayBuffer\(\)\)/)
+assert.match(component, /source\.start\(0\)/)
+assert.match(component, /maleHint/)
+assert.match(component, /Keep punctuation and paragraph boundaries/)
+assert.doesNotMatch(component, /const audio = new Audio\(url\)[\s\S]{0,500}await audio\.play\(\)/)

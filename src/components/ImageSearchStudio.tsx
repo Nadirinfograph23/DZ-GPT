@@ -44,8 +44,8 @@ export function ImageSearchStudio({ query }: { query: string }) {
   const handleDownload = async (item: SearchResult) => {
     setDownloadState(item.id)
     const downloaded = await downloadImageDirect(item.full_image_url, 'dz-agent-' + item.id.replace(/[^a-z0-9_-]/gi, '-') + '.jpg')
-    setDownloadState(downloaded ? 'تم بدء التحميل' : 'فتح رابط الصورة')
-    window.setTimeout(() => setDownloadState(''), 2200)
+    setDownloadState((downloaded ? 'done:' : 'fallback:') + item.id)
+    window.setTimeout(() => setDownloadState(''), 5000)
   }
 
   return (
@@ -101,6 +101,7 @@ export function ImageSearchStudio({ query }: { query: string }) {
                   <p title={item.title}>{item.title}</p>
                   <div className="dza-is-card-actions">
                     <button type="button" onClick={() => handleDownload(item)}>{downloadState === item.id ? '...' : '⬇ تحميل'}</button>
+                    {downloadState === 'fallback:' + item.id && <a href={item.full_image_url} target="_blank" rel="noopener noreferrer">فتح الصورة ↗</a>}
                     <a href={item.source_page_url} target="_blank" rel="noopener noreferrer">المصدر ↗</a>
                   </div>
                   {item.license && <small className="dza-is-license">{item.license}</small>}
@@ -129,6 +130,7 @@ export function ImageSearchStudio({ query }: { query: string }) {
             <div><strong>{active.title}</strong><small>{active.source} · {active.dimensions.width || '?'} × {active.dimensions.height || '?'}</small></div>
             <a href={active.source_page_url} target="_blank" rel="noopener noreferrer">فتح المصدر الأصلي ↗</a>
             <button type="button" onClick={() => handleDownload(active)}>⬇ تحميل الصورة</button>
+            {downloadState === 'fallback:' + active.id && <a href={active.full_image_url} target="_blank" rel="noopener noreferrer">فتح الصورة مباشرة ↗</a>}
           </footer>
         </div>
       )}

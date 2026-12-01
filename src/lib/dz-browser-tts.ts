@@ -35,7 +35,7 @@ function prepareArabicSpeechText(text: string): string {
 async function getKareemSession(): Promise<PiperSession> {
   if (!sessionPromise) {
     sessionPromise = (async () => {
-      if (typeof window === 'undefined' || !('indexedDB' in window) || !('caches' in window)) {
+      if (typeof window === 'undefined' || !('indexedDB' in window)) {
         // Piper's browser runtime requires a modern browser storage/runtime environment.
         throw new Error('Browser storage required for local Arabic speech')
       }

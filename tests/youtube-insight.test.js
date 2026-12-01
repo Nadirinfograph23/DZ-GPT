@@ -71,33 +71,13 @@ async function testWorkerSearchFillsEightDistinctCards() {
   }
 }
 
-async function testSelectedVideoDiscussionLoadsCaptions() {
+async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
   const videoId = 'video000001'
-  const captionText = ('نص تجريبي من الفيديو يشرح الفكرة الأساسية مع تفاصيل عملية وأمثلة واضحة. ').repeat(4).trim()
-  const captionTrack = {
-    baseUrl: `https://www.youtube.com/api/timedtext?v=${videoId}&lang=ar`,
-    languageCode: 'ar',
-    name: { simpleText: 'Arabic' },
-  }
-  const watchHtml = [
-    '<meta property="og:title" content="عنوان الفيديو الحقيقي">',
-    '<meta property="og:description" content="وصف الفيديو الحقيقي">',
-    '"ownerChannelName":"قناة الاختبار"',
-    '"lengthSeconds":"125"',
-    '"viewCount":"1000"',
-    `"captionTracks":[${JSON.stringify(captionTrack)}]`,
-    'x'.repeat(5500),
-  ].join('')
-
+  let captionFetches = 0
   globalThis.fetch = async input => {
     const url = String(input)
-    if (url.includes(`youtube.com/watch?v=${videoId}`)) {
-      return new Response(watchHtml, { status: 200, headers: { 'content-type': 'text/html' } })
-    }
-    if (url.includes('youtube.com/api/timedtext')) {
-      return new Response(JSON.stringify({
-        events: [{ segs: [{ utf8: captionText }] }],
-      }), { status: 200, headers: { 'content-type': 'application/json' } })
+    if (url.includes('youtube.com/api/timedtext') || url.includes('/api/v1/captions/')) {
+      captionFetches += 1
     }
     return new Response('', { status: 404 })
   }
@@ -106,25 +86,27 @@ async function testSelectedVideoDiscussionLoadsCaptions() {
   const aiGenerate = async ({ messages }) => {
     const systemMessage = messages.find(message => message.role === 'system')
     if (systemMessage) discussionPrompt = systemMessage.content
-    return { content: 'تحليل مبني على النص المستخرج من الفيديو.' }
+    return { content: 'إجابة مبنية على عنوان الفيديو ووصفه.' }
   }
 
+  const description = 'يشرح الفيديو أساسيات إنشاء تطبيق ويب باستخدام JavaScript، وتنظيم الملفات وربط الواجهة بواجهة API.'
   const result = await handleVideoDiscussion(
-    { id: videoId, title: 'عنوان بطاقة البحث' },
-    'لخص لي الفيديو',
+    { id: videoId, title: 'إنشاء تطبيق ويب باستخدام JavaScript', description, channel: 'قناة الاختبار' },
+    'اشرح لي الفكرة الرئيسية',
     [],
     aiGenerate,
   )
 
   assert.equal(result.video.id, videoId)
-  assert.equal(result.video.title, 'عنوان بطاقة البحث', 'selected-card metadata should be retained')
-  assert.equal(result.video.channel, 'قناة الاختبار')
-  assert.ok(result.captionText?.includes('نص تجريبي'))
-  assert.ok(discussionPrompt.includes('نص حقيقي مستخرج من الفيديو'))
-  assert.ok(discussionPrompt.includes('نص تجريبي'))
-  assert.match(result.reply, /تحليل مبني/)
+  assert.equal(result.video.title, 'إنشاء تطبيق ويب باستخدام JavaScript')
+  assert.equal(result.video.description, description)
+  assert.equal(captionFetches, 0, 'discussion must not fetch captions as a prerequisite')
+  assert.match(discussionPrompt, /إنشاء تطبيق ويب باستخدام JavaScript/)
+  assert.match(discussionPrompt, /ربط الواجهة بواجهة API/)
+  assert.match(discussionPrompt, /لا تشترط مشاهدة الفيديو أو استخراج ترجمته/)
+  assert.match(result.reply, /عنوان الفيديو ووصفه/)
+  assert.match(result.captionNote, /لا يلزم استخراج الترجمة/)
 }
-
 
 function testOrdinalSuggestionsUseTheSelectedVideoAction() {
   const bridge = readFileSync(new URL('../public/dz-youtube-ordinal-fix.js', import.meta.url), 'utf8')
@@ -134,51 +116,23 @@ function testOrdinalSuggestionsUseTheSelectedVideoAction() {
 }
 
 async function testInvidiousCaptionsFallbackForDiscussion() {
-  const videoId = 'video000001'
-  const transcript = ('هذا نص حقيقي من ترجمة الفيديو يشرح الفكرة بالتفصيل مع أمثلة وتوضيحات مفيدة للمشاهد. ').repeat(3)
-  const watchHtml = [
-    '<meta property="og:title" content="عنوان الفيديو">',
-    '<meta property="og:description" content="وصف مفصل للفيديو يشرح موضوعه ومحتواه بشكل مختصر.">',
-    '"ownerChannelName":"قناة الاختبار"',
-    '"lengthSeconds":"125"',
-    '"viewCount":"1000"',
-    'x'.repeat(5500),
-  ].join('')
-
+  const videoId = 'video000009'
+  let captionFetches = 0
   globalThis.fetch = async input => {
     const url = String(input)
-    if (url.includes('youtube.com/watch?v=' + videoId)) {
-      return new Response(watchHtml, { status: 200, headers: { 'content-type': 'text/html' } })
-    }
-    if (url.includes('/api/v1/captions/' + videoId) && !url.includes('?lang=')) {
-      return new Response(JSON.stringify({ captions: [{ label: 'Arabic', languageCode: 'ar' }] }), {
-        status: 200, headers: { 'content-type': 'application/json' },
-      })
-    }
-    if (url.includes('/api/v1/captions/' + videoId + '?lang=ar')) {
-      return new Response('WEBVTT\n\n00:00:00.000 --> 00:00:05.000\n' + transcript, {
-        status: 200, headers: { 'content-type': 'text/vtt' },
-      })
-    }
+    if (url.includes('/api/v1/captions/')) captionFetches += 1
     return new Response('', { status: 404 })
   }
-
-  let prompt = ''
-  const aiGenerate = async ({ messages }) => {
-    const systemMessage = messages.find(message => message.role === 'system')
-    if (systemMessage) prompt = systemMessage.content
-    return { content: 'إجابة مبنية على الترجمة المستخرجة.' }
-  }
+  const description = 'يعرض الفيديو خطوات إعداد بيئة تطوير وبرمجة تطبيق ويب باستخدام JavaScript.'
   const result = await handleVideoDiscussion(
-    { id: videoId, title: 'عنوان الفيديو', description: 'وصف البطاقة المختارة الذي يشرح موضوع الفيديو بالتفصيل ويحدد المحاور الأساسية التي يناقشها المتحدث.', channel: 'قناة الاختبار' },
-    'اشرح لي الفكرة الرئيسية',
+    { id: videoId, title: 'إعداد بيئة تطوير ويب', description, channel: 'قناة الاختبار' },
+    'ما الخطوات التي يشرحها الفيديو؟',
     [],
-    aiGenerate,
+    async () => ({ content: 'توضح البيانات أن الفيديو يشرح إعداد بيئة تطوير ويب باستخدام JavaScript.' }),
   )
-  assert.ok(result.captionText?.includes('نص حقيقي من ترجمة الفيديو'))
-  assert.ok(prompt.includes('نص حقيقي مستخرج من الفيديو'))
-  assert.ok(prompt.includes('وصف البطاقة المختارة الذي يشرح موضوع الفيديو'))
-  assert.ok(prompt.includes('نص حقيقي من ترجمة الفيديو'))
+  assert.equal(captionFetches, 0, 'Invidious captions are not required for video discussion')
+  assert.match(result.reply, /إعداد بيئة تطوير ويب/)
+  assert.equal(result.captionText, null)
 }
 
 async function testNoCaptionAnalysisIsExplicitlyLimited() {
@@ -230,7 +184,7 @@ async function testVideoDiscussionRecoversFromRouterLastResort() {
   assert.match(result.reply, /بياناته المتاحة/)
   assert.match(result.reply, /JavaScript/)
   assert.match(result.reply, /واجهة API/)
-  assert.match(result.captionNote, /لا تتوفر ترجمة/)
+  assert.match(result.captionNote, /لا يلزم استخراج الترجمة/)
   assert.ok(Array.isArray(result.quickSuggestions) && result.quickSuggestions.length >= 2)
 }
 
@@ -261,8 +215,8 @@ try {
   console.log('✅ Worker YouTube responses enter the rich thumbnail panel')
   await testWorkerSearchFillsEightDistinctCards()
   console.log('✅ YouTube worker search returns eight distinct thumbnail cards')
-  await testSelectedVideoDiscussionLoadsCaptions()
-  console.log('✅ Selected-video discussion hydrates metadata and captions')
+  await testSelectedVideoDiscussionUsesMetadataWithoutCaptions()
+  console.log('✅ Selected-video discussion uses metadata without fetching captions')
   await testVideoDiscussionRecoversFromRouterLastResort()
   console.log('✅ Video discussion recovers when the AI router returns last-resort')
   await testVideoAnalysisRecoversFromRouterLastResort()

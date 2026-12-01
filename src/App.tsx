@@ -7,6 +7,8 @@ import * as pdfjsLib from 'pdfjs-dist'
 import Tesseract from 'tesseract.js'
 import { DeveloperCard } from './components/DeveloperCard'
 import { getToolRedirectIntent } from './lib/tool-redirect-intents.js'
+import { isClientImageSearchQuery } from '../lib/image-search/client.js'
+import { ImageSearchStudio } from './components/ImageSearchStudio'
 import BreakingNewsBanner from './components/BreakingNewsBanner'
 import './App.css'
 import './styles/dz-agent.css'
@@ -38,6 +40,7 @@ interface Message {
   content: string
   showDevCard?: boolean
   toolRedirect?: NonNullable<ReturnType<typeof getToolRedirectIntent>>
+  imageSearchQuery?: string
 }
 
 interface Chat {
@@ -94,6 +97,17 @@ const SUGGESTIONS: Record<Lang, string[]> = {
 // ===== HELPERS =====
 function generateId(): string {
   return Math.random().toString(36).substring(2, 15) + Date.now().toString(36)
+}
+
+/**
+ * Only attach the client-side gallery after the existing DZ Agent has already
+ * returned a recognizable image-search response. This preserves all existing
+ * static/programmed replies and the normal server-side routing order.
+ */
+function isConfirmedImageSearchResponse(query: string, response: string): boolean {
+  if (!isClientImageSearchQuery(query)) return false
+  return /!\[[^\]]*\]\(https?:\/\/[^)]+\)/i.test(response)
+    || /(?:نتائج البحث عن|لم أجد صوراً مطابقة|لم أجد صورا مطابقة|IMAGE_SEARCH_INTENT)/i.test(response)
 }
 
 // ===== API =====
@@ -747,6 +761,7 @@ function App() {
         id: generateId(),
         role: 'assistant',
         content: response,
+        imageSearchQuery: selectedModel === 'dz-agent' && isConfirmedImageSearchResponse(text, response) ? text : undefined,
       }
 
       setChats(prev => prev.map(c => {
@@ -1436,6 +1451,7 @@ function App() {
                         message.content
                       )}
                     </div>
+                    {message.imageSearchQuery && <ImageSearchStudio query={message.imageSearchQuery} />}
                     {message.toolRedirect && (
                       <div
                         dir="rtl"
@@ -1483,7 +1499,7 @@ function App() {
                           {copiedId === message.id ? <Check size={14} /> : <Copy size={14} />}
                           {copiedId === message.id ? 'Copied' : 'Copy'}
                         </button>
-                        {message.id === activeChat.messages[activeChat.messages.length - 1]?.id && !message.toolRedirect && (
+                        {message.id === activeChat.messages[activeChat.messages.length - 1]?.id && !message.toolRedirect && !message.imageSearchQuery && (
                           <button className="action-btn" onClick={regenerate}>
                             <RotateCcw size={14} />
                             Regenerate

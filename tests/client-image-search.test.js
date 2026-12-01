@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { buildImageSearchPlan, isClientImageSearchQuery, searchClientImages } from '../lib/image-search/client.js'
+
+assert.equal(isClientImageSearchQuery('أريد صور خلفيات سوداء فخمة'), true)
+assert.equal(isClientImageSearchQuery('صور ديكور مودرن من بنترست'), true)
+assert.equal(isClientImageSearchQuery('ابحث عن صور ميسي بدقة عالية'), true)
+assert.equal(isClientImageSearchQuery('ما رأيك في هذه الصورة؟'), false)
+assert.equal(isClientImageSearchQuery('أنشئ صورة لمدينة مستقبلية'), false)
+
+const plan = buildImageSearchPlan('أريد صور خلفيات سوداء فخمة')
+assert.equal(plan.original_query, 'أريد صور خلفيات سوداء فخمة')
+assert.match(plan.translated_query_en, /luxury/i)
+assert.match(plan.translated_query_en, /black/i)
+assert.match(plan.translated_query_en, /wallpaper/i)
+assert.equal(plan.detected_style.includes('luxury'), true)
+assert.ok(plan.detected_colors.includes('black'))
+const hiResPlan = buildImageSearchPlan('ابحث عن صور ميسي بدقة عالية')
+assert.equal(hiResPlan.detected_resolution, 'high-resolution')
+const frenchPlan = buildImageSearchPlan('cherche des photos fond d’écran noir de luxe')
+assert.match(frenchPlan.translated_query_en, /black/i)
+assert.match(frenchPlan.translated_query_en, /wallpaper/i)
+assert.ok(plan.target_sources.includes('wikimedia_commons'))
+assert.ok(plan.target_sources.includes('openverse'))
+
+const pinterestPlan = buildImageSearchPlan('صور ديكور مودرن من بنترست')
+assert.equal(pinterestPlan.target_sources[0], 'pinterest')
+
+// Verify public browser endpoints, structured output, safe URLs, and partial-provider resilience.
+const originalFetch = globalThis.fetch
+const requested = []
+globalThis.fetch = async (input) => {
+  const url = String(input)
+  requested.push(url)
+  if (url.startsWith('https://commons.wikimedia.org/')) {
+    return new Response(JSON.stringify({ query: { pages: {
+      1: { pageid: 1, title: 'File:Studio.jpg', imageinfo: [{ url: 'https://upload.wikimedia.org/studio.jpg', thumburl: 'https://upload.wikimedia.org/thumb.jpg', width: 1600, height: 1000, mime: 'image/jpeg', descriptionurl: 'https://commons.wikimedia.org/wiki/File:Studio.jpg', extmetadata: { LicenseShortName: { value: 'CC BY-SA' } } }] },
+    } } }), { status: 200, headers: { 'content-type': 'application/json' } })
+  }
+  if (url.startsWith('https://api.openverse.org/')) {
+    return new Response(JSON.stringify({ results: [{
+      id: 'ov-1', title: 'Open image', url: 'https://images.example/full.jpg',
+      thumbnail: 'https://images.example/thumb.jpg', foreign_landing_url: 'https://openverse.org/image/ov-1',
+      width: 800, height: 600, license: 'by', license_version: '4.0',
+    }] }), { status: 200, headers: { 'content-type': 'application/json' } })
+  }
+  throw new Error('Unexpected request: ' + url)
+}
+try {
+  const result = await searchClientImages(plan, { limit: 10 })
+  assert.equal(result.results.length, 2)
+  assert.equal(result.results[0].source, 'Wikimedia Commons')
+  assert.equal(result.results[1].source, 'Openverse')
+  assert.equal(result.results[0].dimensions.width, 1600)
+  assert.ok(result.external_searches.some((item) => item.source === 'Pinterest'))
+  assert.ok(result.external_searches.some((item) => item.source === 'Unsplash'))
+  assert.ok(requested.every((url) => url.startsWith('https://commons.wikimedia.org/') || url.startsWith('https://api.openverse.org/')))
+} finally {
+  globalThis.fetch = originalFetch
+}
+
+const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+assert.ok(appSource.indexOf('const response = await fetchAIResponse(apiMessages, selectedModel, abortRef.current.signal') < appSource.indexOf('imageSearchQuery: selectedModel ==='), 'the existing DZ Agent response must be obtained before attaching the gallery')
+assert.match(appSource, /isConfirmedImageSearchResponse\(text, response\)/)
+assert.match(appSource, /message\.imageSearchQuery && <ImageSearchStudio/)
+assert.doesNotMatch(appSource, /if\s*\(selectedModel\s*===\s*'dz-agent'\s*&&\s*isClientImageSearchQuery\(text\)\)\s*\{/)
+
+console.log('Client image search studio tests passed.')

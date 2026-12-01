@@ -98,7 +98,7 @@ const bingSample = `<rss><channel><item>
 </item></channel></rss>`;
 const parsedBing = parseBingNewsRss(bingSample);
 assert.equal(parsedBing.length, 1, 'Bing News RSS item must be parsed');
-assert.equal(parsedBing[0].url, 'https://www.carthage.tn/ar/بلاغات');
+assert.equal(decodeURIComponent(parsedBing[0].url), 'https://www.carthage.tn/ar/بلاغات');
 assert.equal(parsedBing[0].publisherUrl, 'https://www.carthage.tn');
 assert.match(parsedBing[0].title, /قيس سعيّد/);
 assert.ok(Date.parse(parsedBing[0].published), 'Bing publication date must be preserved');

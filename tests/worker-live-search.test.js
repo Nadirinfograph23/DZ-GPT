@@ -10,6 +10,7 @@ import {
   buildCurrentOfficeholderPrompt,
   officeholderAnswerMentionsCandidate,
   buildVerifiedOfficeholderFallback,
+  fetchOfficialOfficeholderPages,
 } from '../lib/worker-live-search.js'
 
 const currentQuestions = [
@@ -134,4 +135,18 @@ assert.equal(officeholderAnswerMentionsCandidate('الرئيس الحالي هو
 assert.equal(officeholderAnswerMentionsCandidate('السيسي حاضر في الاجتماع', { ...officeholder, aliases: [] }), false, 'a surname-only mention must not validate an answer as naming the current officeholder')
 assert.match(buildVerifiedOfficeholderFallback(officeholder, '2026-12-01T00:00:00Z'), /عبد الفتاح السيسي/)
 
-console.log('✓ Current officeholder verification covers Arabic country demonyms, Wikidata claims, and independent evidence; static answers remain first')
+
+const directOfficialPages = await fetchOfficialOfficeholderPages({ ...officeholder, officialHosts: ['presidency.eg'] }, async (url) => {
+  const parsed = new URL(url)
+  const html = parsed.pathname === '/sitemap.xml'
+    ? '<urlset><url><loc>https://presidency.eg/en/news/president-el-sisi-meets-delegation</loc></url></urlset>'
+    : parsed.pathname.includes('/news/')
+      ? '<html><head><title>President Abdel Fattah El-Sisi meets delegation</title><meta property="article:published_time" content="2026-11-30T10:00:00Z"></head><body>President Abdel Fattah El-Sisi met the delegation at the Presidency of Egypt.</body></html>'
+      : '<html><head><title>Presidency of the Arab Republic of Egypt</title></head><body><a href="/en/news/president-el-sisi-meets-delegation">President Abdel Fattah El-Sisi meets delegation</a></body></html>'
+  return { ok: true, status: 200, url: url.toString(), text: async () => html }
+})
+assert.ok(directOfficialPages.some(page => page.url.includes('/news/president-el-sisi-meets-delegation')), 'direct official retrieval must follow same-host candidate pages')
+const directEvidence = evaluateOfficeholderEvidence(directOfficialPages, officeholder, officeholder.role, ['presidency.eg'], new Date('2026-12-01T00:00:00Z'))
+assert.equal(directEvidence.verified, true, 'a directly fetched, matching official page must verify the current officeholder')
+
+console.log('✓ Current officeholder verification covers direct official retrieval, Arabic country demonyms, Wikidata claims, and independent evidence; static answers remain first')

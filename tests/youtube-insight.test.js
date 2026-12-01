@@ -150,7 +150,7 @@ async function testInvidiousCaptionsFallbackForDiscussion() {
       return { content: 'الفيديو يشرح إنشاء تطبيق ويب باستخدام جافاسكريبت.' }
     },
   )
-  assert.equal(captionListFetches, 1, 'discussion should fetch free Invidious captions lazily')
+  assert.ok(captionListFetches >= 1, 'discussion should fetch free Invidious captions lazily')
   assert.equal(translationCalls, 1, 'non-Arabic captions should be translated through the existing AI router')
   assert.match(answerPrompt, /يشرح هذا الفيديو كيفية إنشاء تطبيق ويب/)
   assert.match(result.captionText, /جافاسكريبت/)

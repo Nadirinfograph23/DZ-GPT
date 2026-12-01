@@ -110,6 +110,7 @@ async function handleChat(req, res) {
 
 export default async function handler(req, res) {
   const url = new URL(req.url || `http://localhost${req.url}`)
+  if (url.pathname === '/api/tts/edge') return handleEdgeTTS(req, res)
   if (url.pathname === '/api/youtube-insight/analyze' && req.method === 'POST') return handleYouTubeAnalyze(req, res)
   if (url.pathname === '/api/youtube-insight/discuss' && req.method === 'POST') return handleYouTubeDiscuss(req, res)
   if (req.method === 'OPTIONS' && url.pathname.startsWith('/api/youtube-insight/')) { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); return res.status(200).end('') }

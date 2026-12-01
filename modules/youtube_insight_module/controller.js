@@ -147,51 +147,66 @@ async function scrapeYouTubePage(videoId) {
   }
 }
 
-// ── Fetch captions from YouTube timedtext API via tracks extracted from page
+// ── Fetch free YouTube captions; prefer Arabic auto/manual translation ─────
 async function fetchCaptionsFromTracks(tracks = []) {
-  // Priority: ar → en (auto) → en → first available
   const priority = ['ar', 'en', 'fr']
   const sorted = [
-    ...priority.flatMap(lang => tracks.filter(t => t.lang === lang || t.lang.startsWith(lang))),
-    ...tracks.filter(t => !priority.some(p => t.lang === p || t.lang.startsWith(p))),
+    ...priority.flatMap(lang => tracks.filter(t => String(t.lang || '').toLowerCase().startsWith(lang))),
+    ...tracks.filter(t => !priority.some(p => String(t.lang || '').toLowerCase().startsWith(p))),
   ]
-
-  const attempts = sorted.slice(0, 4).map(async track => {
+  const attempts = sorted.slice(0, 5).map(async track => {
+    const originalUrl = new URL(track.url)
+    const translatedUrl = new URL(track.url)
+    translatedUrl.searchParams.set('tlang', 'ar')
+    translatedUrl.searchParams.set('fmt', 'json3')
+    originalUrl.searchParams.set('fmt', 'json3')
+    const candidates = String(track.lang || '').toLowerCase().startsWith('ar')
+      ? [{ url: originalUrl, translated: false }]
+      : [{ url: translatedUrl, translated: true }, { url: originalUrl, translated: false }]
+    let lastError = null
+    for (const candidate of candidates) {
       const ctrl = new AbortController()
-      const tmt = setTimeout(() => ctrl.abort(), 5500)
-      // Try JSON3 format first, then XML
-      const url = track.url + '&fmt=json3'
+      const timer = setTimeout(() => ctrl.abort(), 5500)
       try {
-        const r = await fetch(url, { headers: { 'User-Agent': YT_HEADERS['User-Agent'] }, signal: ctrl.signal })
-        if (!r.ok) throw new Error(`Caption request failed (${r.status})`)
-        const ct = r.headers.get('content-type') || ''
-        if (!ct.includes('json') && !ct.includes('text')) throw new Error('Unsupported caption response')
-        const data = await r.json().catch(() => null)
-        if (!data?.events) throw new Error('No caption events')
+        const response = await fetch(candidate.url.toString(), {
+          headers: { 'User-Agent': YT_HEADERS['User-Agent'] },
+          signal: ctrl.signal,
+        })
+        if (!response.ok) throw new Error('Caption request failed (' + response.status + ')')
+        const data = await response.json().catch(() => null)
+        if (!data?.events) throw new Error('No JSON3 caption events')
         const text = data.events
-          .filter(e => e.segs && Array.isArray(e.segs))
-          .map(e => e.segs.map(s => s.utf8 || '').join(''))
+          .filter(event => Array.isArray(event.segs))
+          .map(event => event.segs.map(segment => segment.utf8 || '').join(''))
           .join(' ')
-          .replace(/\s+/g, ' ')
+          .replace(/\\s+/g, ' ')
           .trim()
         if (text.length <= 100) throw new Error('Caption track is empty')
-        console.log(`[YouTube:captions] ✅ Got ${text.length} chars in "${track.lang}" for video`)
-        // Preserve a substantial transcript window for grounded summaries and follow-up Q&A.
-        return { text: text.slice(0, 12000), lang: track.lang, name: track.name, source: 'youtube-captions' }
+        return {
+          text: text.slice(0, 14000),
+          lang: candidate.translated ? 'ar' : String(track.lang || 'und'),
+          originalLang: String(track.lang || 'und'),
+          name: track.name || track.lang || '',
+          source: candidate.translated ? 'youtube-auto-translation' : 'youtube-captions',
+        }
+      } catch (error) {
+        lastError = error
       } finally {
-        clearTimeout(tmt)
+        clearTimeout(timer)
       }
+    }
+    throw lastError || new Error('No usable caption track')
   })
-
   try {
-    return await Promise.any(attempts)
+    const result = await Promise.any(attempts)
+    console.log('[YouTube:captions] Got ' + result.text.length + ' chars (' + result.lang + ')')
+    return result
   } catch {
     return null
   }
 }
 
 // ── Free Invidious captions fallback (WebVTT) ──────────────────────────────
-// Used only when YouTube's page-provided caption tracks cannot be fetched.
 async function fetchCaptionsFromInvidious(videoId) {
   const instances = INVIDIOUS_INSTANCES.slice(0, 4)
   const attempts = instances.map(async base => {
@@ -211,16 +226,16 @@ async function fetchCaptionsFromInvidious(videoId) {
       const captionResponse = await fetch(captionUrl, { signal: ctrl.signal, headers: { 'User-Agent': 'DZ-GPT/2.0', Accept: 'text/vtt,text/plain,*/*' } })
       if (!captionResponse.ok) throw new Error('Invidious VTT HTTP ' + captionResponse.status)
       const vtt = await captionResponse.text()
-      const transcript = vtt.replace(/^WEBVTT[^\n]*\n/i, '').split(/\n\s*\n/).map(block => {
-        const lines = block.split('\n').map(line => line.trim())
-        const time = lines.find(line => /\d{2}:\d{2}(?::\d{2})?[.,]\d+\s+-->/.test(line))
-        const content = lines.filter(line => line && line !== time && !/^NOTE|^STYLE|^REGION/.test(line) && !/^\d+$/.test(line)).join(' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim()
+      const transcript = vtt.replace(/^WEBVTT[^\\n]*\\n/i, '').split(/\\n\\s*\\n/).map(block => {
+        const lines = block.split('\\n').map(line => line.trim())
+        const time = lines.find(line => /\\d{2}:\\d{2}(?::\\d{2})?[.,]\\d+\\s+-->/.test(line))
+        const content = lines.filter(line => line && line !== time && !/^NOTE|^STYLE|^REGION/.test(line) && !/^\\d+$/.test(line)).join(' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\s+/g, ' ').trim()
         if (!content) return ''
         const stamp = time ? time.split('-->')[0].trim() : ''
         return stamp ? '[' + stamp + '] ' + content : content
       }).filter(Boolean).join(' ').trim()
       if (transcript.length < 100) throw new Error('Invidious transcript too short')
-      return { text: transcript.slice(0, 12000), lang, name: track.label || lang, source: 'invidious' }
+      return { text: transcript.slice(0, 14000), lang, originalLang: lang, name: track.label || lang, source: 'invidious' }
     } finally { clearTimeout(timer) }
   })
   try {
@@ -229,6 +244,37 @@ async function fetchCaptionsFromInvidious(videoId) {
     return result
   } catch { return null }
 }
+
+// Translate non-Arabic captions using the existing DZ Agent AI router only.
+// No external translation API, paid key, or separate provider is introduced.
+async function translateTranscriptToArabic(text, lang, aiGenerate) {
+  const transcript = String(text || '').trim()
+  if (!transcript) return { text: '', translated: false }
+  const letters = transcript.match(/[\\p{L}]/gu) || []
+  const arabicLetters = transcript.match(/[\\u0600-\\u06FF]/g) || []
+  if ((lang && String(lang).toLowerCase().startsWith('ar')) || (letters.length && arabicLetters.length / letters.length > 0.18)) {
+    return { text: transcript, translated: false }
+  }
+  if (typeof aiGenerate !== 'function') return { text: transcript, translated: false }
+  try {
+    const result = await aiGenerate({
+      messages: [
+        { role: 'system', content: 'أنت مترجم محترف. ترجم التفريغ التالي إلى العربية ترجمة أمينة كاملة، مع الحفاظ على الأسماء والأرقام والتوقيتات وترتيب الكلام. لا تلخص ولا تضف أي معلومة. أخرج الترجمة فقط.' },
+        { role: 'user', content: transcript.slice(0, 11000) },
+      ],
+      query: 'ترجمة تفريغ فيديو إلى العربية',
+      max_tokens: 2600,
+    })
+    const translated = String(result?.content || '').trim()
+    if (!isAiRouterLastResort(result) && translated.length >= Math.min(80, transcript.length * 0.25)) {
+      return { text: translated.slice(0, 14000), translated: true }
+    }
+  } catch (error) {
+    console.warn('[YouTube:captions] Free in-router Arabic translation failed:', error?.message || error)
+  }
+  return { text: transcript, translated: false }
+}
+
 // ── Invidious fallback for metadata (when page scrape fails) ──────────────
 async function fetchVideoMetaInvidious(videoId) {
   for (const base of INVIDIOUS_INSTANCES) {
@@ -804,10 +850,20 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
       ? source.captionTracks
       : metadata?.captionTracks || [],
   }
-  // Discussion is intentionally title/description-first. Captions are optional
-  // supplemental context only when already supplied by the caller; never fetch
-  // transcripts as a prerequisite for discussing a selected video.
-  const captionText = String(source.captionText || '').trim()
+  // Fetch captions lazily when the user actually discusses the selected video.
+  // Free order: YouTube's own caption tracks (including auto-translation) → public Invidious VTT.
+  let captionData = source.captionText
+    ? { text: String(source.captionText), lang: source.captionLang || 'und', source: 'selected-context' }
+    : null
+  if (!captionData && video.captionTracks.length) {
+    captionData = await fetchCaptionsFromTracks(video.captionTracks)
+  }
+  if (!captionData) captionData = await fetchCaptionsFromInvidious(videoId)
+
+  const originalCaptionText = String(captionData?.text || '').trim()
+  const translatedCaptions = await translateTranscriptToArabic(originalCaptionText, captionData?.lang, aiGenerate)
+  const captionText = translatedCaptions.text
+  const captionLang = translatedCaptions.translated || (captionData?.lang || '').toLowerCase().startsWith('ar') ? 'ar' : (captionData?.lang || 'und')
 
   const systemMsg = [
     `أنت DZ AGENT 🤖🇩🇿 — محلّل فيديوهات ذكي ومتخصص. مهمتك مناقشة هذا الفيديو وتحليله بعمق حقيقي.`,

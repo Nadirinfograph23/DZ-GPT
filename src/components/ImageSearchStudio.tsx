@@ -66,6 +66,8 @@ export function ImageSearchStudio({ query }: { query: string }) {
         <b dir="ltr">{payload?.searched_query || plan.translated_query_en}</b>
         <span>النمط المستنتج</span>
         <b>{plan.detected_style}</b>
+        <span>الألوان والدقة</span>
+        <b>{plan.detected_colors.length ? plan.detected_colors.join('، ') : 'غير محددة'} · {plan.detected_resolution === 'high-resolution' ? 'دقة عالية' : 'الدقة غير محددة'}</b>
       </div>
 
       <div className="dza-is-source-row">

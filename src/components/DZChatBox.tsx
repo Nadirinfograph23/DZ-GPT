@@ -41,7 +41,7 @@ import { trackFeatureUsage, withRetry } from '../utils/dzMemory'
 import AgentModeBar, { type AgentModeState } from './AgentModeBar'
 import { CurrencyWidget, type CurrencyWidgetData } from './CurrencyWidget'
 import { saveProject as saveToMyProjects } from '../pages/DZMyProjects'
-import { synthesizeKareemArabic } from '../lib/dz-browser-tts'
+import { synthesizeNabraArabic } from '../lib/dz-browser-tts'
 import '../styles/dz-chatbox.css'
 
 // ===== RATING PERSISTENCE =====
@@ -973,7 +973,7 @@ const _KNOWN_SOURCE_URLS: Record<string, string> = {
   'youtube.com':         'https://www.youtube.com',
 }
 
-type _SourceIcon = { domain: string; url: string; label: string; faviconUrl: string }
+type _SourceIcon = { domain: string; url: string; label: string; faviconUrl: string; snippet?: string }
 
 function _srcDomain(url: string): string {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' }
@@ -1048,94 +1048,43 @@ function extractAllSourceIcons(msg: DZMessage): _SourceIcon[] {
   const seen = new Set<string>()
   const out: _SourceIcon[] = []
 
-  function add(domain: string, url?: string, label?: string) {
+  function add(domain: string, url?: string, label?: string, snippet?: string) {
     const key = domain.toLowerCase().replace(/^www\./, '').trim()
     if (!key || key.length < 3 || seen.has(key)) return
     seen.add(key)
-    const resolved = url || _KNOWN_SOURCE_URLS[key] || `https://${key}`
-    out.push({ domain: key, url: resolved, label: label || key.split('.')[0], faviconUrl: _srcFaviconUrl(key) })
+    const resolved = url || _KNOWN_SOURCE_URLS[key] || 'https://' + key
+    out.push({
+      domain: key,
+      url: resolved,
+      label: label || key.split('.')[0],
+      faviconUrl: _srcFaviconUrl(key),
+      snippet: snippet?.trim().slice(0, 420) || undefined,
+    })
   }
 
-  // ① من newsItems — أخبار / بحث ويب / ويكيبيديا
+  // Only use URLs actually returned by the retrieval pipeline or present as citations.
   if (msg.newsItems?.length) {
     for (const item of msg.newsItems) {
       const d = _srcDomain(item.url)
-      if (d) add(d, item.url, item.source || d.split('.')[0])
+      if (d) add(d, item.url, item.source || item.title || d.split('.')[0], item.snippet || item.title)
     }
   }
 
-  // ② أنواع ردود معروفة
   const content = msg.content || ''
-
-  // طقس
-  if (/طقس|درجة.*حرارة|الجو|🌤|🌡|⛅|weather/i.test(content)) {
-    add('open-meteo.com',      'https://open-meteo.com',      'Open-Meteo')
-    add('openweathermap.org',  'https://openweathermap.org',  'OpenWeather')
-  }
-  // خرائط / أماكن / GPS
-  if (/خريطة|📍|📌|openstreetmap|nominatim|إحداثيات|lat.*lon/i.test(content)) {
-    add('openstreetmap.org', 'https://www.openstreetmap.org', 'OpenStreetMap')
-  }
-  // أسعار صرف
-  if (/صرف|دولار|يورو|دينار|💰|💵|currency|exchange|dzd/i.test(content) && !/رياضة|مباراة|ملعب/i.test(content)) {
-    add('open.er-api.com', 'https://open.er-api.com', 'ExchangeRate')
-  }
-  // أطباء
-  if (msg.richType === 'doctor-results' || /sifamed|pages.jaunes|دليل.*الأطباء/i.test(content)) {
-    add('sifamed.dz', 'https://www.sifamed.dz', 'SifaMed')
-  }
-  // رياضة / كرة قدم
-  if ((msg as any)._sportsAgent || (msg as any).wc2026) {
-    add('kooora.com', 'https://www.kooora.com', 'كووورة')
-    if ((msg as any).wc2026) add('fifa.com', 'https://www.fifa.com', 'FIFA')
-    if (/espn/i.test(content))  add('espn.com', 'https://www.espn.com', 'ESPN')
-    if (/fotmob/i.test(content)) add('fotmob.com', 'https://www.fotmob.com', 'FotMob')
-    if (/365scores/i.test(content)) add('365scores.com', 'https://www.365scores.com', '365Scores')
-  }
-  // ويكيبيديا / ويكي بيانات / دي بيديا — أيقونات متتالية أفقياً بدون نص
-  // يشمل نتائج البحث المعرفي الجديد (📚 معلومات موسوعية)
-  if (/wikipedia|ويكيبيديا|معلومات موسوعية|📚.*مصدر|ar\.wikipedia|en\.wikipedia|fr\.wikipedia/i.test(content)) {
-    add('wikipedia.org', 'https://ar.wikipedia.org', 'Wikipedia')
-  }
-  if (/wikidata|ويكي\s*بيانات/i.test(content)) {
-    add('wikidata.org', 'https://www.wikidata.org', 'Wikidata')
-  }
-  if (/dbpedia/i.test(content)) {
-    add('dbpedia.org', 'https://dbpedia.org', 'DBpedia')
-  }
-  // قرآن
-  if (/quran\.com|القرآن.*الكريم.*API/i.test(content)) {
-    add('quran.com', 'https://quran.com', 'Quran.com')
-  }
-  // كتب
-  if (msg.books?.length || /openlibrary/i.test(content)) {
-    add('openlibrary.org', 'https://openlibrary.org', 'Open Library')
+  for (const source of extractSourceLinksFromContent(content)) {
+    add(source.domain, source.url, source.label, source.label)
   }
 
-  // ③ استخراج روابط مصادر من أسطر footer المصادر (📡 المصادر: ... / 🔗 نتائج حية: ...)
-  const footerLinks = extractSourceLinksFromContent(content)
-  for (const fl of footerLinks) {
-    add(fl.domain, fl.url, fl.label)
-  }
-
-  // ④ تحليل نص الماركداون — أنماط "المصدر: ..."
-  const srcRx = [
-    /[مM]صدر[:\s*]+([^\n\|\u060C،,\u200f]{3,60})/g,
-    /[Ss]ource[:\s*]+([^\n\|\u060C،,]{3,60})/g,
-    /📡\s*\*{0,2}([a-zA-Z0-9][a-zA-Z0-9\-.]{3,40}\.[a-z]{2,6})/g,
-  ]
-  for (const rx of srcRx) {
-    let m: RegExpExecArray | null
-    while ((m = rx.exec(content)) !== null) {
-      const raw = m[1].replace(/[*_`\[\]()]/g, '').split(/[\s|،,\u200f]/)[0].trim()
-      if (!raw || raw.length < 3 || raw.length > 60) continue
-      if (/\.\w{2,6}$/.test(raw)) {
-        add(raw, _KNOWN_SOURCE_URLS[raw.toLowerCase()] || `https://${raw}`, raw.split('.')[0])
-      } else {
-        const key = raw.toLowerCase()
-        if (_KNOWN_SOURCE_URLS[key]) add(key, _KNOWN_SOURCE_URLS[key], raw)
-      }
-    }
+  // Include explicit external Markdown links as genuine references.
+  const markdownLink = /\[([^\]]{1,120})\]\((https?:\/\/[^\s)]+)\)/g
+  let match: RegExpExecArray | null
+  while ((match = markdownLink.exec(content)) !== null) {
+    try {
+      const url = new URL(match[2])
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') continue
+      const domain = url.hostname.replace(/^www\./, '')
+      add(domain, url.toString(), match[1], match[1])
+    } catch { /* ignore malformed links */ }
   }
 
   return out.slice(0, 12)
@@ -4788,20 +4737,20 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       const lang = (language || 'ar').slice(0, 2)
       let blob: Blob | null = null
 
-      // Arabic defaults to Piper Kareem running on this device. The model/runtime
+      // Arabic defaults to Nabra running on this device. The model/runtime
       // are fetched from their public repositories and cached by the browser;
       // no DZ Agent TTS server or hosted inference endpoint is needed.
       if (lang === 'ar') {
         try {
-          blob = await synthesizeKareemArabic(readableText)
+          blob = await synthesizeNabraArabic(readableText)
         } catch (browserTtsError) {
-          console.warn('[DZ TTS] Local Piper Kareem unavailable; using existing Edge fallback.', browserTtsError)
+          console.warn('[DZ TTS] Local Nabra unavailable; using device speech fallback.', browserTtsError)
         }
       }
 
-      // Keep the already-configured free Edge route as a resilient fallback,
-      // and retain the device speechSynthesis fallback below if that route fails.
-      if (!blob) {
+      // French and English keep the existing Edge route; Arabic remains server-free.
+      // The device speechSynthesis fallback below handles local Nabra failures.
+      if (!blob && lang !== 'ar') {
         const voice = TTS_VOICE_BY_LANG[lang] || TTS_VOICE_BY_LANG.ar
         const resp = await fetch('/api/tts/edge', {
           method: 'POST',
@@ -4832,7 +4781,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       await audio.play()
       setTtsState({ id: msgId, status: 'playing' })
     } catch {
-      // Device speech is the final fallback if both neural paths are unavailable.
+      // Device speech is the final fallback if local Nabra is unavailable.
       if ('speechSynthesis' in window && readableText) {
         const utterance = new SpeechSynthesisUtterance(readableText)
         const voices = window.speechSynthesis.getVoices()
@@ -10150,6 +10099,9 @@ ${rows}
                                 <div className="dzc-source-preview__identity">
                                   <strong>{activeSourcePreview.source.label}</strong>
                                   <span>{activeSourcePreview.source.domain}</span>
+                                  {activeSourcePreview.source.snippet && (
+                                    <p className="dzc-source-preview__snippet">{activeSourcePreview.source.snippet}</p>
+                                  )}
                                 </div>
                                 <div className="dzc-source-preview__actions">
                                   <a href={activeSourcePreview.source.url} target="_blank" rel="noopener noreferrer">

@@ -1794,3 +1794,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Voice/model caveat: Kareem is a male Jordanian Arabic voice, not Algerian Darija. The Piper voice collection repository and the web runtime package identify MIT licensing; however, model-specific dataset provenance/voice-data rights should be checked in the upstream model card before commercial use. The runtime downloads a medium model on first use; expect a substantial first download (roughly 60+ MB) and browser/device performance depends on the phone. Do not describe it as a native Algerian accent or claim a listening-quality test until tested on the target phone.
 - No changes to static answers, AI routing, DZTube, dashboard cards, medical/sports agents, or YouTube features. Existing server-side EL-HARRACHI service files/routes are left intact but are no longer the primary Arabic playback path.
 - Verification status: source-level regression assertions updated; no local npm build, browser playback, mobile audio quality, or production deployment has yet been verified. This feature branch does not trigger the production Worker deploy workflow. Open a PR for CI/review; merge/deploy requires a separate explicit approval.
+
+
+## 2026-12-01 — Nabra browser-local Arabic TTS and real source icon previews
+
+- Branch: `feature/nabra-browser-tts-source-icons-20261201`; base: `devin/1774405518-init-dz-gpt`.
+- Replaces the disliked Piper Kareem voice as the primary Arabic answer TTS with Nabra-7M-Distill via the `nabra-tts` browser package.
+- Runtime and model load lazily from public CDN/Hugging Face assets; FP16 model is about 16 MB, plus ONNX Runtime Web assets. The browser caches assets; inference uses WebGPU when available and WASM otherwise. Arabic synthesis does not call the project's Edge TTS endpoint; if local Nabra fails, browser speechSynthesis is used. French/English continue using the existing Edge path.
+- Nabra provides one female Modern Standard Arabic voice; it is not a dialect voice. Correct pronunciation benefits from diacritics. No real-device quality test has yet been completed.
+- Source icons now come only from actual `newsItems` URLs or explicit Markdown/source-footer links. Removed heuristic provider icons inferred merely from words such as weather, currency, sport, or Wikipedia.
+- Source icon row is explicitly left-aligned and LTR at the bottom of the answer. Tapping an icon opens its source preview, including an available news snippet/title and a separate open-source link.
+- No changes to fixed answers, AI routing, search providers, DZTube, dashboard cards, health/sports agents, or Cloudflare Worker.
+- Verification status: regression tests updated; build/CI and browser playback still need verification. No production deployment is claimed.

@@ -1556,6 +1556,8 @@
 .dzc-sources-bar {
   display: flex;
   flex-direction: row;
+  direction: ltr;
+  justify-content: flex-start;
   align-items: center;
   gap: 0.3rem;
   margin-top: 0.55rem;
@@ -1570,7 +1572,10 @@
 
 .dzc-sources-wrap {
   position: relative;
+  direction: ltr;
   align-self: flex-start;
+  margin-left: 0;
+  margin-right: auto;
   max-width: 100%;
   z-index: 4;
 }
@@ -1611,7 +1616,8 @@
 .dzc-source-preview {
   position: absolute;
   top: calc(100% + 7px);
-  right: 0;
+  left: 0;
+  right: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1643,6 +1649,15 @@
   font-size: 0.68rem;
   direction: ltr;
   text-align: right;
+  overflow-wrap: anywhere;
+}
+.dzc-source-preview__snippet {
+  margin: 0.28rem 0 0;
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  max-height: 5.8em;
+  overflow: auto;
   overflow-wrap: anywhere;
 }
 .dzc-source-preview__actions {

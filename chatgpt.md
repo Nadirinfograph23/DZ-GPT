@@ -1806,3 +1806,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Source icon row is explicitly left-aligned and LTR at the bottom of the answer. Tapping an icon opens its source preview, including an available news snippet/title and a separate open-source link.
 - No changes to fixed answers, AI routing, search providers, DZTube, dashboard cards, health/sports agents, or Cloudflare Worker.
 - Verification status: regression tests updated; build/CI and browser playback still need verification. No production deployment is claimed.
+
+
+## 2026-12-01 — Public officeholder verification and icon-only citations
+
+- Reference branch: `devin/1774405518-init-dz-gpt`; work branch: `fix/officeholder-evidence-source-icons-20261201`.
+- Tunisia current-president retrieval now fetches the Arabic Presidency homepage `https://www.carthage.tn/ar` in addition to the official profile and bulletin paths. This supplements Wikidata with the institution's latest dated presidential activity; the same strict official-source/date/role evidence checks remain in force.
+- Added regression coverage for the Arabic Presidency homepage and dated November 2026 evidence. Static/developer-programmed answers remain ahead of live research in `workers/entry.js`.
+- Reference links are no longer appended as Markdown lines to verified officeholder answers. The live-research system instructions now direct the model to keep references out of answer text and return them through the structured `sources` field.
+- The chat client now maps structured `data.sources` to its existing source-icon row when `newsItems` are not supplied, so retrieved citations remain inspectable from the icons without showing raw reference URLs in the answer.
+- No changes to DZTube, AI provider selection, fixed-answer priority, dashboards, or health/sports agents.
+- Production status: source changes only until CI, merge, and Cloudflare deployment are verified.

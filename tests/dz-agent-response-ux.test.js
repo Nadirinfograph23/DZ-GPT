@@ -42,4 +42,16 @@ assert.match(styles, /\.dzc-source-chip--active/)
 assert.match(liveResearch, /const TIMEOUT=5000, MAX_RESULTS=8/)
 assert.match(liveResearch, /searchSearx\(query,env=\{\},maxInstances=3\)/)
 
+// The answer speaker uses the server-side Edge TTS route with an Algerian Arabic neural voice,
+// and retains a browser speech fallback if the free upstream service is unavailable.
+const api = fs.readFileSync(path.join(root, 'api/index.js'), 'utf8')
+assert.match(api, /url\.pathname === '\/api\/tts\/edge'/)
+assert.match(api, /ar-DZ-IsmaelNeural/)
+assert.match(api, /AUDIO_24KHZ_48KBITRATE_MONO_MP3/)
+assert.match(component, /ar-DZ-IsmaelNeural/)
+assert.match(component, /speechSynthesis\.speak\(utterance\)/)
+assert.match(component, /speechSynthesis\.cancel\(\)/)
+assert.match(styles, /linear-gradient\(145deg, rgba\(55, 61, 69, 0\.52\)/)
+assert.match(styles, /background: #aeb8c5/)
+
 console.log('DZ Agent response UX tests passed.')

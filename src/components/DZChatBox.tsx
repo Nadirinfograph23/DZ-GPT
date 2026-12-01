@@ -4751,16 +4751,27 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
   }, [])
 
   const TTS_VOICE_BY_LANG: Record<string, string> = {
-    ar: 'ar-EG-ShakirNeural',
-    fr: 'fr-FR-RemyMultilingualNeural',
-    en: 'fr-FR-RemyMultilingualNeural',
+    ar: 'ar-DZ-IsmaelNeural',
+    fr: 'fr-FR-HenriNeural',
+    en: 'en-US-GuyNeural',
   }
 
-  const speakMessage = useCallback(async (msgId: string, text: string) => {
+  const speakMessage = useCallback(async (msgId: string, rawText: string) => {
+    const readableText = rawText
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/[*_~`>#|]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 8000)
+
     if (ttsState?.id === msgId && ttsState.status === 'playing') {
       ttsAudioRef.current?.pause()
       if (ttsAudioRef.current?.src) URL.revokeObjectURL(ttsAudioRef.current.src)
       ttsAudioRef.current = null
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
       setTtsState(null)
       return
     }
@@ -4769,19 +4780,22 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       try { URL.revokeObjectURL(ttsAudioRef.current.src) } catch {}
       ttsAudioRef.current = null
     }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
     setTtsState({ id: msgId, status: 'loading' })
     try {
-      const voice = TTS_VOICE_BY_LANG[language || 'ar'] || 'ar-EG-ShakirNeural'
+      const lang = (language || 'ar').slice(0, 2)
+      const voice = TTS_VOICE_BY_LANG[lang] || TTS_VOICE_BY_LANG.ar
       const resp = await fetch('/api/tts/edge', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, voice, lang: language || 'ar' }),
+        body: JSON.stringify({ text: readableText, voice, lang }),
       })
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({ error: 'TTS failed' }))
         throw new Error(err.error || `HTTP ${resp.status}`)
       }
       const blob = await resp.blob()
+      if (!blob.size) throw new Error('Empty audio response')
       const url = URL.createObjectURL(blob)
       const audio = new Audio(url)
       ttsAudioRef.current = audio
@@ -4798,7 +4812,23 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       await audio.play()
       setTtsState({ id: msgId, status: 'playing' })
     } catch {
-      setTtsState(null)
+      // Browser speech is a resilient fallback when the free Edge endpoint is unavailable.
+      if ('speechSynthesis' in window && readableText) {
+        const utterance = new SpeechSynthesisUtterance(readableText)
+        const voices = window.speechSynthesis.getVoices()
+        const preferred = voices.find(v => /^ar-DZ$/i.test(v.lang)) ||
+          voices.find(v => /^ar-/i.test(v.lang)) || null
+        utterance.lang = preferred?.lang || (language === 'fr' ? 'fr-FR' : language === 'en' ? 'en-US' : 'ar-DZ')
+        if (preferred) utterance.voice = preferred
+        utterance.rate = 0.96
+        utterance.onend = () => setTtsState(null)
+        utterance.onerror = () => setTtsState(null)
+        window.speechSynthesis.cancel()
+        window.speechSynthesis.speak(utterance)
+        setTtsState({ id: msgId, status: 'playing' })
+      } else {
+        setTtsState(null)
+      }
     }
   }, [ttsState, language])
 

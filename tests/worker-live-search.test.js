@@ -217,7 +217,6 @@ const officialOnlyCandidate = inferOfficeholderFromOfficialPages([{
   source: 'Official website — carthage.tn',
   publisherUrl: 'https://www.carthage.tn/ar/بلاغات',
   published: '2026-11-23T12:00:00Z',
-  official: true,
 }], tunisiaIntent);
 assert.ok(officialOnlyCandidate, 'dated official Carthage bulletin should recover candidate if Wikidata is unavailable');
 assert.equal(officialOnlyCandidate.labelAr, 'قيس سعيد');
@@ -229,7 +228,6 @@ const officialOnlyEvidence = evaluateOfficeholderEvidence([{
   source: 'Official website — carthage.tn',
   publisherUrl: 'https://www.carthage.tn/ar/بلاغات',
   published: '2026-11-23T12:00:00Z',
-  official: true,
 }], officialOnlyCandidate, officialOnlyCandidate.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'));
 assert.equal(officialOnlyEvidence.verified, true, 'official-source-derived candidate must still require dated official evidence');
 

@@ -1673,3 +1673,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **حماية النطاق:** التغييرات محصورة في lib/worker-live-search.js وlib/wikidata.js واختباراتهما وهذا الملف. لا تغيير على إجابات المطور الثابتة أو DZTube أو البطاقات أو وكلاء الصحة/الرياضة أو مزودي الذكاء الاصطناعي.
 - **الفرع:** fix/officeholder-live-source-fallback-20261201، مبني على الفرع المرجعي devin/1774405518-init-dz-gpt.
 - **الحالة:** التعديل على فرع منفصل للمراجعة؛ لم يتم دمجه أو نشره إلى الإنتاج.
+
+
+## 2026-12-01 — Current-officeholder RAG retrieval and confidence hardening (review branch)
+
+- Scope: lib/worker-live-search.js, workers/entry.js, tests/worker-live-search.test.js on fix/current-officeholder-rag-confidence-20261201; based on production commit 01f1d169fc342d0d32e78dc93e1cdaa249b149a0.
+- Diagnosis: ranked results were truncated to eight before evidence evaluation, so later independent sources could be discarded. SearXNG returned the first non-empty public instance rather than aggregating. Undated official pages could count as current proof.
+- Changes: aggregate free SearXNG instances; search several query formulations and all known official hosts; evaluate the complete retrieval pool before bounding model context; require recent dates for official-page proof; retain the two-independent-publisher route; expose confidence and non-sensitive diagnostics; strengthen specialized System Prompt and delimit retrieved content as untrusted RAG data; add confidence wording to deterministic verified fallback.
+- Safety: lookupStaticFact(lastUser) remains ahead of live research and is unchanged. No fixed developer answers, AI providers, DZTube, cards, health, sports, or UI routes are changed. No paid provider or runtime dependency is added.
+- Free references: Wikidata entity/API and SPARQL docs; OWASP RAG Security; installed Cloudflare Workers best-practices and Vercel verification skills.
+- Regression coverage: undated official-only evidence is insufficient; two independent recent publishers remain sufficient; evidence beyond the eight-result prompt context still counts; static-answer precedence remains tested.
+- Status: isolated review branch only. No merge or production deployment without separate approval; CI and live end-to-end verification remain required.

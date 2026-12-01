@@ -6,6 +6,7 @@ import {
   parseCurrentOfficeholderIntent,
   extractCountrySearchTerm,
   evaluateOfficeholderEvidence,
+  rankAndEvaluateOfficeholderResults,
   getActiveOfficeholderStatement,
   buildCurrentOfficeholderPrompt,
   officeholderAnswerMentionsCandidate,
@@ -116,6 +117,9 @@ const evidence = evaluateOfficeholderEvidence([
 assert.equal(evidence.official.length, 1)
 assert.equal(evidence.independent.length, 1)
 assert.equal(evidence.verified, true)
+assert.equal(evidence.confidence, 'high')
+const undatedOfficialOnly = evaluateOfficeholderEvidence([{title:'President Abdel Fattah El-Sisi',source:'Presidency of Egypt',url:'https://presidency.eg/en/president',published:''}],officeholder,officeholder.role,['presidency.eg'],new Date('2026-12-01T00:00:00Z'))
+assert.equal(undatedOfficialOnly.verified,false,'undated official-only evidence is insufficient')
 const samePublisherOnly = evaluateOfficeholderEvidence([
   { title: 'President Abdel Fattah al-Sisi attends event', source: 'Reuters', url: 'https://www.reuters.com/world/egypt/story-one/', published: '2026-11-28T10:00:00Z' },
   { title: 'President Abdel Fattah al-Sisi meets officials', source: 'Reuters', url: 'https://reuters.com/world/egypt/story-two/', published: '2026-11-29T10:00:00Z' },
@@ -148,5 +152,9 @@ const directOfficialPages = await fetchOfficialOfficeholderPages({ ...officehold
 assert.ok(directOfficialPages.some(page => page.url.includes('/news/president-el-sisi-meets-delegation')), 'direct official retrieval must follow same-host candidate pages')
 const directEvidence = evaluateOfficeholderEvidence(directOfficialPages, officeholder, officeholder.role, ['presidency.eg'], new Date('2026-12-01T00:00:00Z'))
 assert.equal(directEvidence.verified, true, 'a directly fetched, matching official page must verify the current officeholder')
+const noisyOfficialPages=Array.from({length:10},(_,i)=>({title:'Presidency of Egypt — institutional information '+i,source:'Official website',url:'https://presidency.eg/en/about/'+i,published:'2026-11-20T10:00:00Z',snippet:'Institutional information'}))
+const lateIndependentEvidence=[{title:'Egypt President Abdel Fattah el-Sisi meets delegation',source:'Reuters',url:'https://www.reuters.com/world/egypt/story-one/',published:'2026-11-28T10:00:00Z'},{title:'Egyptian President Abdel Fattah el-Sisi addresses nation',source:'AP',url:'https://apnews.com/article/story-two',published:'2026-11-29T10:00:00Z'}]
+const rankedEvidence=rankAndEvaluateOfficeholderResults([...noisyOfficialPages,...lateIndependentEvidence],officeholder,officeholder.role,['presidency.eg'],8,new Date('2026-12-01T00:00:00Z'))
+assert.equal(rankedEvidence.results.length,8);assert.equal(rankedEvidence.totalResults,12);assert.equal(rankedEvidence.evidence.verified,true,'late evidence must still count');assert.equal(rankedEvidence.evidence.independent.length,2)
 
-console.log('✓ Current officeholder verification covers direct official retrieval, Arabic country demonyms, Wikidata claims, and independent evidence; static answers remain first')
+console.log('✓ Officeholder RAG evaluates full retrieval pool, rejects undated official-only evidence, and preserves static-answer priority')

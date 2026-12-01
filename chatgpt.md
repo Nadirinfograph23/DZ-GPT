@@ -1866,3 +1866,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Model attribution: `csukuangfj/vits-piper-ar_JO-SA_miro_V2-high-int8`, pinned revision `15a171fca97c8adc743963c6fa993bcffcd6d563`. The model is licensed CC BY-NC-SA 4.0: non-commercial use only, attribution and share-alike obligations apply. Do not use for a commercial/monetized DZ Agent deployment without obtaining separate permission or changing the model.
 - Runtime components: `@diffusionstudio/piper-wasm` 1.0.0 (MIT wrapper; bundled espeak-ng components retain their upstream GPL-3.0-or-later terms) and ONNX Runtime Web 1.22.0. No new TTS API, token, Worker route, or server inference requirement is added.
 - Not yet claimed: browser/Android audio quality or production playback until CI/build and real-device tests pass.
+
+
+## 2026-12-01 — Piper phonemizer input bug fix
+
+- Investigation of unintelligible/mismatched Arabic playback found a concrete integration defect: the browser wrapper was passing an unsupported `--input` argument and JSON text as a command-line argument, while Piper phonemize reads newline-delimited input from stdin. The JSON input mode flag was also missing.
+- Updated the Emscripten wrapper to feed UTF-8 JSONL through its stdin callback and invoke Piper with `--json_input`; now checks the phonemizer exit code and fails over to the existing device voice instead of synthesizing from invalid/empty tokens.
+- Added regression assertions for stdin wiring, JSONL mode, and absence of the unsupported `--input` option.
+- This is a code-level correction only. It has not yet been built, exercised in a browser, merged, or deployed. Arabic tashkeel/model quality and real Android playback remain separate validation gates.

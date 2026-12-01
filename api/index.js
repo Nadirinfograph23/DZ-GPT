@@ -1,6 +1,7 @@
 // deploy-trigger: 20260924-youtube-intent-routing-fix
 import { callAIRouter } from '../lib/ai-router/index.js'
 import { lookupStaticFact } from '../lib/static-facts.js'
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts'
 
 // Vercel serverless entry point — routes DZ Agent and the dedicated YouTube Insight API.
 const DZ_SYSTEM_PROMPT = `أنت DZ Agent — مساعد ذكي جزائري متعدد المهام.
@@ -31,6 +32,47 @@ async function handleYouTubeDiscuss(req, res) {
     const result = await handleVideoDiscussion(body.youtubeContext || body.video || body.context || {}, question, Array.isArray(body.history) ? body.history : [], youtubeAiGenerate)
     return res.status(200).json({ ok: true, ...result, model: 'youtube-insight' })
   } catch (e) { console.error('[YouTube Insight] discussion failed:', e); return res.status(502).json({ ok: false, error: e?.message || 'YouTube discussion failed' }) }
+}
+
+async function handleEdgeTTS(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+  if (req.method === 'OPTIONS') return res.status(200).end('')
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {})
+    const text = String(body.text || '').trim()
+    if (!text) return res.status(400).json({ error: 'text is required' })
+    if (text.length > 8000) return res.status(413).json({ error: 'Text is too long. Maximum 8000 characters.' })
+
+    // Restrict voice names to known Microsoft neural voices; never accept arbitrary SSML or voice identifiers.
+    const voiceByLang = {
+      ar: 'ar-DZ-IsmaelNeural',
+      fr: 'fr-FR-HenriNeural',
+      en: 'en-US-GuyNeural',
+    }
+    const requestedVoice = String(body.voice || '')
+    const allowedVoices = new Set(['ar-DZ-IsmaelNeural', 'ar-DZ-AminaNeural', 'fr-FR-HenriNeural', 'en-US-GuyNeural'])
+    const voice = allowedVoices.has(requestedVoice) ? requestedVoice : (voiceByLang[String(body.lang || 'ar').slice(0, 2)] || voiceByLang.ar)
+
+    const tts = new MsEdgeTTS({ connectionTimeoutMs: 10000, synthesisTimeoutMs: 45000 })
+    await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3)
+    const { audioStream } = tts.toStream(text, { rate: 0.94, pitch: '-1Hz' })
+    const chunks = []
+    for await (const chunk of audioStream) chunks.push(Buffer.from(chunk))
+    const audio = Buffer.concat(chunks)
+    if (!audio.length) throw new Error('Empty TTS audio')
+
+    res.setHeader('Content-Type', 'audio/mpeg')
+    res.setHeader('Content-Length', String(audio.length))
+    res.setHeader('Cache-Control', 'private, no-store')
+    return res.status(200).send(audio)
+  } catch (err) {
+    console.error('[TTS] Edge synthesis failed:', err?.message || 'unknown error')
+    return res.status(502).json({ error: 'تعذر إنشاء الصوت حالياً. حاول مرة أخرى.' })
+  }
 }
 
 async function handleChat(req, res) {

@@ -41,7 +41,7 @@ import { trackFeatureUsage, withRetry } from '../utils/dzMemory'
 import AgentModeBar, { type AgentModeState } from './AgentModeBar'
 import { CurrencyWidget, type CurrencyWidgetData } from './CurrencyWidget'
 import { saveProject as saveToMyProjects } from '../pages/DZMyProjects'
-import { synthesizePiperArabic } from '../lib/dz-browser-tts'
+import { synthesizeNutqArabic } from '../lib/dz-browser-tts'
 import '../styles/dz-chatbox.css'
 
 // ===== RATING PERSISTENCE =====
@@ -4765,10 +4765,12 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       const resumePromise = context.resume()
 
       let blob: Blob | null = null
+      let preparedAudioBuffer: AudioBuffer | null = null
 
       if (lang === 'ar') {
-        // Arabic Piper synthesis runs locally in the browser; only public model/runtime assets are downloaded.
-        blob = await synthesizePiperArabic(readableText)
+        // Public no-key Nutq API: dedicated Algerian male neural voice.
+        // The answer is split safely for the provider's 3,000-character limit.
+        preparedAudioBuffer = await synthesizeNutqArabic(readableText, context)
       } else {
         const voice = TTS_VOICE_BY_LANG[lang] || TTS_VOICE_BY_LANG.ar
         const resp = await fetch('/api/tts/edge', {
@@ -4783,10 +4785,10 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         blob = await resp.blob()
       }
 
-      if (!blob?.size) throw new Error('Empty audio response')
+      if (!preparedAudioBuffer && !blob?.size) throw new Error('Empty audio response')
       await resumePromise
       if (context.state !== 'running') await context.resume()
-      const audioBuffer = await context.decodeAudioData(await blob.arrayBuffer())
+      const audioBuffer = preparedAudioBuffer || await context.decodeAudioData(await blob!.arrayBuffer())
       if (ttsAudioContextRef.current !== context) return
       const source = context.createBufferSource()
       source.buffer = audioBuffer

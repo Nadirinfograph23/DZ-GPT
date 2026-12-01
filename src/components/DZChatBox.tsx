@@ -41,6 +41,7 @@ import { trackFeatureUsage, withRetry } from '../utils/dzMemory'
 import AgentModeBar, { type AgentModeState } from './AgentModeBar'
 import { CurrencyWidget, type CurrencyWidgetData } from './CurrencyWidget'
 import { saveProject as saveToMyProjects } from '../pages/DZMyProjects'
+import { synthesizeKareemArabic } from '../lib/dz-browser-tts'
 import '../styles/dz-chatbox.css'
 
 // ===== RATING PERSISTENCE =====
@@ -4758,11 +4759,12 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
 
   const speakMessage = useCallback(async (msgId: string, rawText: string) => {
     const readableText = rawText
-      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/\x60{3}[\s\S]*?\x60{3}/g, ' ')
       .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
       .replace(/https?:\/\/\S+/g, ' ')
-      .replace(/[*_~`>#|]/g, ' ')
+      .replace(/[*_~>#|]/g, ' ')
+      .replace(/\x60/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 8000)
@@ -4784,18 +4786,36 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     setTtsState({ id: msgId, status: 'loading' })
     try {
       const lang = (language || 'ar').slice(0, 2)
-      const voice = TTS_VOICE_BY_LANG[lang] || TTS_VOICE_BY_LANG.ar
-      const resp = await fetch('/api/tts/edge', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: readableText, voice, lang }),
-      })
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({ error: 'TTS failed' }))
-        throw new Error(err.error || `HTTP ${resp.status}`)
+      let blob: Blob | null = null
+
+      // Arabic defaults to Piper Kareem running on this device. The model/runtime
+      // are fetched from their public repositories and cached by the browser;
+      // no DZ Agent TTS server or hosted inference endpoint is needed.
+      if (lang === 'ar') {
+        try {
+          blob = await synthesizeKareemArabic(readableText)
+        } catch (browserTtsError) {
+          console.warn('[DZ TTS] Local Piper Kareem unavailable; using existing Edge fallback.', browserTtsError)
+        }
       }
-      const blob = await resp.blob()
-      if (!blob.size) throw new Error('Empty audio response')
+
+      // Keep the already-configured free Edge route as a resilient fallback,
+      // and retain the device speechSynthesis fallback below if that route fails.
+      if (!blob) {
+        const voice = TTS_VOICE_BY_LANG[lang] || TTS_VOICE_BY_LANG.ar
+        const resp = await fetch('/api/tts/edge', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: readableText, voice, lang }),
+        })
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({ error: 'TTS failed' }))
+          throw new Error(err.error || 'HTTP ' + resp.status)
+        }
+        blob = await resp.blob()
+      }
+
+      if (!blob?.size) throw new Error('Empty audio response')
       const url = URL.createObjectURL(blob)
       const audio = new Audio(url)
       ttsAudioRef.current = audio
@@ -4812,7 +4832,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       await audio.play()
       setTtsState({ id: msgId, status: 'playing' })
     } catch {
-      // Browser speech is a resilient fallback when the free Edge endpoint is unavailable.
+      // Device speech is the final fallback if both neural paths are unavailable.
       if ('speechSynthesis' in window && readableText) {
         const utterance = new SpeechSynthesisUtterance(readableText)
         const voices = window.speechSynthesis.getVoices()

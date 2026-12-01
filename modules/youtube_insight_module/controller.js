@@ -804,15 +804,10 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
       ? source.captionTracks
       : metadata?.captionTracks || [],
   }
-  let captionText = String(source.captionText || '').trim()
-  if (!captionText && video.captionTracks.length) {
-    const captions = await fetchCaptionsFromTracks(video.captionTracks)
-    captionText = captions?.text || ''
-  }
-  if (!captionText) {
-    const captions = await fetchCaptionsFromInvidious(videoId)
-    captionText = captions?.text || ''
-  }
+  // Discussion is intentionally title/description-first. Captions are optional
+  // supplemental context only when already supplied by the caller; never fetch
+  // transcripts as a prerequisite for discussing a selected video.
+  const captionText = String(source.captionText || '').trim()
 
   const systemMsg = [
     `أنت DZ AGENT 🤖🇩🇿 — محلّل فيديوهات ذكي ومتخصص. مهمتك مناقشة هذا الفيديو وتحليله بعمق حقيقي.`,
@@ -823,7 +818,7 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     video.description ? `- **الوصف:**\n${video.description.slice(0, 1000)}` : null,
     captionText
       ? `\n## نص حقيقي مستخرج من الفيديو (captions)\n> استخدم هذا النص كمرجع أساسي — هو المحتوى الفعلي للفيديو\n${captionText.slice(0, 10000)}`
-      : `\n> ℹ️ النص الكامل للفيديو غير متاح — لا تدّعِ معرفة مشاهد أو تصريحات غير موجودة في العنوان والوصف`,
+      : `\n> ℹ️ تعتمد المناقشة أساساً على العنوان والوصف؛ لا حاجة إلى ترجمة الفيديو أو مشاهدة مشاهده. لا تنسب إليه تفاصيل غير واردة في البيانات المتاحة.`,
     ``,
     `## قدراتك في هذه الجلسة`,
     `- الإجابة على أسئلة حول أي جزء من الفيديو`,
@@ -835,7 +830,9 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     `- اكتشاف الأدوات والمواقع والتقنيات المذكورة`,
     ``,
     `## قواعد الإجابة`,
-    `- أجب على سؤال المستخدم بدقة استناداً للمحتوى الفعلي المتوفر`,
+    `- اعتمد أساساً على عنوان الفيديو ووصفه للإجابة عن الأسئلة؛ لا تشترط مشاهدة الفيديو أو استخراج ترجمته`,
+    `- استخدم الترجمة فقط إذا وصلت جاهزة ضمن السياق، بوصفها معلومة إضافية اختيارية لا شرطاً للمناقشة`,
+    `- إذا سأل المستخدم عن مشهد أو توقيت أو تصريح لا يذكره العنوان أو الوصف، وضّح أن البيانات لا تكفي لتأكيده ولا تخمّن`,
     `- ميّز دائماً بين ما هو من الفيديو مباشرة وما هو استنتاج`,
     `- أجب بالعربية الجزائرية أو الفصحى المبسطة حسب أسلوب المستخدم`,
     `- كن مفيداً وملموساً — لا تكتفِ بالقول "لا أعرف"`,
@@ -879,6 +876,6 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
       description: video.description,
     },
     captionText: captionText || null,
-    captionNote: captionText ? null : 'لا تتوفر ترجمة لهذا الفيديو؛ الإجابة محدودة بالعنوان والوصف ولا تمثل تحليلاً للمشاهد الفعلية.',
+    captionNote: captionText ? null : 'المناقشة مبنية على عنوان الفيديو ووصفه؛ لا يلزم استخراج الترجمة أو تحليل المشاهد.',
   }
 }

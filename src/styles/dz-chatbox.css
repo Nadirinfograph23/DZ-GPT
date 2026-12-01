@@ -1568,6 +1568,13 @@
 }
 .dzc-sources-bar::-webkit-scrollbar { display: none; } /* Chrome/Safari */
 
+.dzc-sources-wrap {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  z-index: 4;
+}
+
 /* supprime l'ancien label texte "المصادر" */
 .dzc-sources-label { display: none; }
 
@@ -1586,12 +1593,82 @@
   transition: background 0.15s, border-color 0.15s, transform 0.12s, box-shadow 0.12s;
   overflow: hidden;
   position: relative;
+  padding: 0;
+  cursor: pointer;
 }
 .dzc-source-chip:hover {
   background: rgba(16, 163, 127, 0.14);
   border-color: rgba(16, 163, 127, 0.40);
   transform: scale(1.12);
   box-shadow: 0 2px 8px rgba(16, 163, 127, 0.20);
+}
+
+.dzc-source-chip--active {
+  background: rgba(16, 163, 127, 0.18);
+  border-color: rgba(16, 163, 127, 0.55);
+  box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.10);
+}
+.dzc-source-preview {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  width: min(330px, calc(100vw - 48px));
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(16, 163, 127, 0.24);
+  border-radius: 11px;
+  background: rgba(24, 26, 30, 0.98);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
+  direction: rtl;
+  text-align: right;
+  z-index: 30;
+  animation: dz-source-preview-in 0.14s ease-out;
+}
+.dzc-source-preview__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+.dzc-source-preview__identity strong {
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.dzc-source-preview__identity span {
+  color: #94a3b8;
+  font-size: 0.68rem;
+  direction: ltr;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.dzc-source-preview__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+.dzc-source-preview__actions a {
+  color: #6ee7b7;
+  font-size: 0.72rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dzc-source-preview__actions button {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font: inherit;
+  font-size: 0.68rem;
+  padding: 0.2rem;
+  cursor: pointer;
+}
+@keyframes dz-source-preview-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .dzc-source-favicon {
   width: 15px;

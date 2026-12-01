@@ -6,6 +6,7 @@ const currentQuestions = [
   'الرئيس الحالي للولايات المتحدة الأمريكية',
   'من هو الرئيس الحالي للولايات المتحدة؟',
   'من يشغل منصب رئيس الوزراء في بريطانيا حالياً؟',
+  'من يشغل منصب رئيس الوزراء في بريطانيا؟',
   'شكون هو رئيس الحكومة الحالي؟',
   'Who is the current president of the United States?',
   'Who is president of the United States?',

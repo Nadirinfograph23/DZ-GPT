@@ -47,7 +47,7 @@ assert.match(styles, /\.dzc-source-chip--active/)
 assert.match(liveResearch, /const TIMEOUT=5000, OFFICIAL_PAGE_TIMEOUT=10000, MAX_RESULTS=8/)
 assert.match(liveResearch, /searchSearx\(query,env=\{\},maxInstances=3\)/)
 
-// Arabic answer speech prefers browser-local Piper Miro; device speech is the recovery fallback.
+// Arabic answer speech uses Nutq's Algerian male voice; device speech is the recovery fallback.
 const api = fs.readFileSync(path.join(root, 'api/index.js'), 'utf8')
 assert.match(api, /url\.pathname === '\/api\/tts\/edge'/)
 assert.match(api, /ar-DZ-IsmaelNeural/)
@@ -78,7 +78,7 @@ assert.match(styles, /linear-gradient\(145deg, rgba\(55, 61, 69, 0\.52\)/)
 assert.match(styles, /background: #aeb8c5/)
 
 
-// Arabic playback must not call the hosted Edge endpoint when local Piper synthesis fails.
+// Arabic playback uses the explicit Nutq endpoint and falls back to the device voice on failure.
 const sourceIconHelper = component.slice(component.indexOf('function extractAllSourceIcons'), component.indexOf('// ===== SMART STUDY CARD'))
 assert.match(sourceIconHelper, /const markdownLink =/)
 assert.doesNotMatch(sourceIconHelper, /add\('open-meteo\.com'/)
@@ -93,11 +93,13 @@ assert.match(component, /rawResponseContent/);
 assert.match(component, /data\.liveResearch && Array\.isArray\(data\.sources\)/);
 
 
-// Mobile TTS must unlock Web Audio during the original tap, then decode and
-// play the generated blob without relying on a delayed HTMLAudioElement.play().
+// Mobile TTS must unlock Web Audio during the original tap, then play the
+// decoded Nutq buffer (or decode the non-Arabic Edge blob) without delayed autoplay.
 assert.match(component, /const ttsAudioContextRef = useRef<AudioContext \| null>/)
 assert.match(component, /const resumePromise = context\.resume\(\)/)
-assert.match(component, /context\.decodeAudioData\(await blob\.arrayBuffer\(\)\)/)
+assert.match(component, /preparedAudioBuffer \|\| await context\.decodeAudioData\(await blob!\.arrayBuffer\(\)\)/)
+assert.match(component, /synthesizeNutqArabic\(readableText, context\)/)
+assert.match(component, /speechSynthesis\.speak\(utterance\)/)
 assert.match(component, /source\.start\(0\)/)
 assert.match(component, /maleHint/)
 assert.match(component, /Keep punctuation and paragraph boundaries/)

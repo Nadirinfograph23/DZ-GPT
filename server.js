@@ -6280,13 +6280,29 @@ function extractWebBuilderMeta(msg) {
   else if (/وكالة|agency|creative studio|استوديو/i.test(msg)) type = 'agency'
   else if (/شركة|company|business|entreprise|startup|saas/i.test(msg)) type = 'business'
   else if (/مدرسة|تعليم|دورة|school|education|course|learning/i.test(msg)) type = 'education'
+  else if (/عيادة|طبي|مستشفى|صيدلية|healthcare|clinic|medical|pharmacy/i.test(msg)) type = 'healthcare'
+  else if (/عقار|عقارات|سكن|real.?estate|property|housing/i.test(msg)) type = 'realestate'
+  else if (/سفر|سياحة|رحلات|travel|tourism|trip|flight/i.test(msg)) type = 'travel'
+  else if (/fintech|مالية|مصرف|بنك|finance|banking|budget|payments/i.test(msg)) type = 'finance'
+  else if (/لياقة|رياضة|fitness|gym|workout|training/i.test(msg)) type = 'fitness'
+  else if (/فعالية|مؤتمر|تذاكر|event|conference|ticket/i.test(msg)) type = 'event'
+  else if (/لوجستيك|شحن|توصيل|logistics|shipping|delivery|tracking/i.test(msg)) type = 'logistics'
+  else if (/مجتمع|جمعية|community|membership|forum|nonprofit|ngo/i.test(msg)) type = 'community'
 
-  // Detect style hint
+  // Detect explicit visual preset before generic words like "professional".
   let style = 'modern'
-  if (/احترافي|professional|premium|luxury|راقي|فخم/i.test(msg)) style = 'premium'
+  if (/editorial|تحريري|مجلة/i.test(msg)) style = 'editorial'
+  else if (/soft|ناعم|pastel/i.test(msg)) style = 'soft'
+  else if (/brutalist|brutalism|جريء/i.test(msg)) style = 'brutalist'
+  else if (/organic|nature|طبيعي/i.test(msg)) style = 'nature'
+  else if (/glassmorphism|زجاجي/i.test(msg)) style = 'glassmorphism'
+  else if (/corporate|كوربوريت/i.test(msg)) style = 'corporate'
+  else if (/neon|نيون/i.test(msg)) style = 'neon'
+  else if (/gradient|تدرجات/i.test(msg)) style = 'gradient'
   else if (/بسيط|simple|minimal|clean|واضح/i.test(msg)) style = 'minimal'
-  else if (/مذهل|رائع|amazing|stunning|creative|إبداعي/i.test(msg)) style = 'creative'
   else if (/داكن|dark|أسود/i.test(msg)) style = 'dark'
+  else if (/احترافي|professional|premium|luxury|راقي|فخم/i.test(msg)) style = 'premium'
+  else if (/مذهل|رائع|amazing|stunning|creative|إبداعي/i.test(msg)) style = 'creative'
 
   const TYPE_META = {
     store:     { icon: '🛒', nameAr: 'متجر إلكتروني',  desc: 'موقع متجر إلكتروني مع عرض المنتجات وسلة التسوق' },
@@ -6298,6 +6314,14 @@ function extractWebBuilderMeta(msg) {
     agency:    { icon: '🚀', nameAr: 'وكالة إبداعية',   desc: 'موقع وكالة مع أعمال وخدمات وفريق' },
     business:  { icon: '🏢', nameAr: 'موقع شركة',       desc: 'موقع شركة احترافي مع خدمات وتواصل' },
     education: { icon: '📚', nameAr: 'موقع تعليمي',     desc: 'منصة تعليمية مع دورات وإحصائيات' },
+    healthcare:{ icon: '🏥', nameAr: 'موقع صحي',         desc: 'موقع صحي مع التخصصات والخدمات وحجز المواعيد' },
+    realestate:{ icon: '🏠', nameAr: 'منصة عقارية',      desc: 'منصة عقارية مع البحث والفلترة وبطاقات العقارات' },
+    travel:    { icon: '✈️', nameAr: 'موقع سياحي',       desc: 'موقع سفر وسياحة مع الوجهات والرحلات والحجوزات' },
+    finance:   { icon: '💳', nameAr: 'تطبيق مالي',       desc: 'واجهة مالية مع ملخص الحساب والمعاملات والتحليلات' },
+    fitness:   { icon: '💪', nameAr: 'منصة لياقة',       desc: 'موقع لياقة مع البرامج والمدربين والاشتراكات' },
+    event:     { icon: '🎟️', nameAr: 'منصة فعاليات',     desc: 'منصة فعاليات مع الجدول والمتحدثين والتسجيل' },
+    logistics: { icon: '🚚', nameAr: 'لوحة لوجستية',     desc: 'لوحة لوجستية لتتبع الشحنات وإدارة العمليات' },
+    community: { icon: '🤝', nameAr: 'منصة مجتمع',       desc: 'منصة مجتمع للأعضاء والمجموعات والفعاليات' },
     landing:   { icon: '✨', nameAr: 'صفحة هبوط',       desc: 'صفحة هبوط احترافية مع hero وخدمات وتواصل' },
   }
 
@@ -6562,9 +6586,9 @@ ABSOLUTE NON-NEGOTIABLE RULES:
 ✦ NEVER use outdated gradients, flat shadows, or generic UI patterns
 ✦ NEVER use childish or neon-abuse colors
 ✦ NEVER use Lorem ipsum or placeholder text — always real contextual content
-✦ ALWAYS produce futuristic AI-startup aesthetics (Vercel / Linear / OpenAI / Notion quality)
-✦ ALWAYS generate premium dark-mode-first interfaces
-✦ ALWAYS use smooth animations, glassmorphism, bento grids, and modern typography
+✦ ALWAYS produce a distinctive, polished aesthetic tailored to the product category and audience — never a generic one-size-fits-all template
+✦ Choose light or dark mode to fit the industry, audience, and user's explicit preference — never force one theme universally
+✦ Use purposeful motion, suitable layout patterns, and a coherent type system; glass and bento are optional tools, not mandatory decoration
 ✦ ALWAYS produce fully responsive mobile-first design (320px → 1920px)
 ✦ ALWAYS output a SINGLE complete HTML file — all CSS in <style>, all JS in <script>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -6589,10 +6613,10 @@ ABSOLUTE OUTPUT RULE:
 Output ONLY raw HTML — NOTHING ELSE.
 No markdown fences. No explanations. No comments outside code.
 Response = ONE complete file: <!DOCTYPE html> … </html>
-All CSS inside <style> block. All JS inside <script> block. ZERO external files.
+All custom CSS inside <style> and project JS inside <script>. Use only the CDN libraries actually needed; do not create separate local files in this single-file mode.
 ════════════════════════════════════════════
 
-MANDATORY CDNs (ALWAYS include ALL of these):
+AVAILABLE CDNs (include only what the chosen design and working features actually need):
 - Tailwind CSS: <script src="https://cdn.tailwindcss.com"></script>
 - Font Awesome 6: <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 - Google Fonts: @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap')
@@ -6612,7 +6636,7 @@ DESIGN INTELLIGENCE (auto-detect from request):
 - default                     → Premium AI-startup: animated mesh-gradient + Bento feature grid + glassmorphism cards
 
 ════════════════════════════════════════════
-MANDATORY HTML STRUCTURE:
+REFERENCE HTML STRUCTURE — ADAPT TO THE PRODUCT TYPE:
 1. <head>
    - charset + viewport
    - Contextual title + SEO meta (description, og:title, og:description, og:image)
@@ -6622,7 +6646,7 @@ MANDATORY HTML STRUCTURE:
    - AOS CDN
    - <style> block with ALL custom CSS (extending Tailwind)
 
-2. <body> sections (ALL required):
+2. <body> sections — choose the sections required by the product; do NOT force every item below into every site:
    a. Sticky navbar — logo (gradient text) + nav links + CTA pill button + hamburger mobile
    b. Hero — full-viewport, animated gradient/mesh bg, large headline (gradient text), subtext, 2 CTA buttons, animated decorative shape/blob
    c. Features/Services — Modern Bento Grid (3–6 cards, mixed sizes, glassmorphism)
@@ -6834,20 +6858,49 @@ DESIGN REFERENCES (match this quality tier):
 ════════════════════════════════════════════
 MANDATORY QUALITY BARS (NO EXCEPTIONS):
 ✅ MUST look like Vercel / Linear / OpenAI / Notion — 2026 Silicon Valley quality
-✅ MUST use gradient text on hero headline (background-clip:text technique)
-✅ MUST use Bento Grid layout for features section
-✅ MUST use glassmorphism for cards (backdrop-filter:blur + rgba bg)
+✅ Use a distinctive headline treatment suited to the selected art direction; gradient text is optional
+✅ Use Bento Grid only when it improves the information hierarchy; choose another layout when it fits better
+✅ Choose card surfaces that fit the visual style; glassmorphism is optional, not universal
 ✅ MUST use realistic contextual content (NO Lorem ipsum, NO "Title here")
-✅ MUST use Font Awesome icons on every feature card
+✅ Use one consistent accessible icon set only where icons add meaning
 ✅ MUST have fully working JS (no dead buttons, no broken interactions)
 ✅ MUST be fully responsive (320px → 1920px tested breakpoints)
-✅ MUST have smooth entrance animations via AOS + IntersectionObserver
+✅ Use restrained purposeful motion, and respect prefers-reduced-motion
 ✅ REAL images from REAL IMAGES POOL — every <img> has onerror fallback + loading="lazy"
 ✅ SEO meta tags: description + og:title + og:description in <head>
 ✅ Dynamic footer year: document.getElementById('cr-year').textContent = new Date().getFullYear()
 ✅ Self-healing: never leave any section empty — fill with contextually appropriate content
 
 START OUTPUT NOW — PURE HTML ONLY:`
+
+// DZ Web Builder quality layer — distilled from public UI/UX guidance and
+// permissively licensed design systems; no third-party source code is vendored.
+const WEB_BUILDER_CONTEXT_FIT_LAYER = `
+DESIGN QUALITY SKILL — CONTEXT FIRST:
+- Begin with the product's audience, primary task, trust needs, and content hierarchy. Pick one deliberate art direction and keep it consistent.
+- Match the page structure to its industry. A clinic needs services, practitioners, appointment flow, and patient trust; real estate needs search, filters, listing details, and contact; finance needs balances, transactions, clear states, and privacy cues; education needs course discovery, progress, instructors, and learning navigation; logistics needs shipment states, timelines, and operational tables.
+- Do not force the same hero/features/pricing/testimonials template onto dashboards, portals, editorial sites, stores, or booking apps. Use the information architecture that fits the task.
+- Do not fabricate customer logos, testimonials, awards, statistics, addresses, certifications, prices, inventory, or claims. Use clearly labelled sample/demo data when real data is not supplied.
+- Use a compact design system: spacing scale, typography scale, color tokens, border/radius rules, elevation, and consistent iconography. Avoid random gradients, excessive glassmorphism, emoji-as-icons, and decorative animation overload.
+- Accessibility is a release gate: semantic landmarks, logical heading order, visible keyboard focus, keyboard-operable controls, labels, useful alt text, sufficient contrast, and reduced-motion support.
+- Interaction quality is a release gate: every CTA, nav item, filter, tab, form, search, menu, cart, and modal must have a working behavior or be explicitly presented as a non-functional demo. Include empty, loading, success, and error states where relevant.
+- Responsive QA targets: 360px, 390px, 768px, 1024px, and 1440px. Prevent horizontal overflow, clipped dialogs, tiny controls, and hover-only functionality.
+- Performance: minimize dependencies, lazy-load non-critical imagery, reserve image dimensions, avoid layout shifts, and use CSS transforms/opacity for motion.
+- Respect the selected visual style and palette in the user's brief. Use light, dark, or mixed surfaces according to the business context rather than defaulting everything to dark.
+- Use reusable patterns inspired by shadcn/ui and MIT-licensed OpenPage/OrbynAdmin references; do not copy premium assets or import code without checking its exact license.
+- Final pass: mentally test the main user journey and inspect for broken links, dead buttons, missing mobile nav behavior, invalid forms, empty sections, and inconsistent states.
+`
+
+const WEB_BUILDER_EDIT_PROMPT = `
+EXISTING PROJECT EDIT MODE:
+- The user supplied an existing complete HTML project. Treat it as the source of truth.
+- Apply only the requested additions, removals, or modifications. Preserve all unrelated sections, copy, responsive behavior, interactions, IDs, styles, and working functionality.
+- Before editing, identify dependencies between the requested change and existing JavaScript/CSS. Update event handlers and styles when removing or renaming elements.
+- Do not rebuild the project from a generic template and do not silently replace its design system.
+- Return the complete updated HTML document, not a diff, fragment, explanation, or placeholder.
+- If the requested change conflicts with existing behavior, preserve existing behavior unless the user explicitly asks to replace it.
+`
+
 
 // ── News: domain → friendly label map ─────────────────────────────────────────
 // Converts a raw URL or `source` string into a readable Arabic/French label.
@@ -7097,6 +7150,11 @@ const SITE_TYPE_TO_IMAGE_KEY = {
   healthcare: 'healthcare', medical: 'healthcare', clinic: 'healthcare', doctor: 'healthcare',
   realestate: 'realestate', property: 'realestate', عقار: 'realestate',
   fitness: 'fitness', gym: 'fitness', sport: 'fitness', رياضة: 'fitness',
+  travel: 'hotel', tourism: 'hotel', سياحة: 'hotel', سفر: 'hotel',
+  finance: 'dashboard', fintech: 'dashboard', bank: 'dashboard', مالية: 'dashboard',
+  event: 'agency', events: 'agency', conference: 'agency', فعالية: 'agency',
+  logistics: 'dashboard', shipping: 'dashboard', delivery: 'dashboard', لوجستيك: 'dashboard',
+  community: 'agency', nonprofit: 'agency', ngo: 'agency', مجتمع: 'agency',
   beauty: 'beauty', spa: 'beauty', salon: 'beauty', جمال: 'beauty',
   automotive: 'automotive', car: 'automotive', سيارة: 'automotive',
   landing: 'landing',
@@ -20439,19 +20497,24 @@ app.post('/api/dz-agent-chat', async (req, res) => {
   let weatherPriorityContext = ''
 
   // ── Web Reader Mode — URL detection ──────────────────────────────────────
+  // Existing HTML supplied for an edit can contain many CDN/image links; those are
+  // project assets, not a request to fetch web pages.
+  const _isWebBuilderEditRequest = req.body.source === 'web-builder-edit'
   const _detectedUrls = extractUrlsFromMessage(lastUserMessage)
-  const isWebReaderQuery = _detectedUrls.length > 0
+  const isWebReaderQuery = !_isWebBuilderEditRequest && _detectedUrls.length > 0
   let webReaderContext = ''
 
   // ── YouTube intent — pre-computed EARLY so we can guard other blocks ──────
   // Must be defined before isAlgerianCitizenQuery / detectAmbiguity checks.
-  const _ytUrlInMsg_pre = _detectedUrls.find(u => isValidYouTubeUrl(u))
+  const _ytUrlInMsg_pre = _isWebBuilderEditRequest ? null : _detectedUrls.find(u => isValidYouTubeUrl(u))
   const _ytKwRe_pre = /(?:فيديو|فيديوهات|فيديوها|يوتيوب|يوتيب|يوتيوبي|بالفيديو|شرحلي.*فيديو|جيبلي.*فيديو|شوفلي.*فيديو|ا?بحث.*فيديو|ا?بحث.*يوتيوب|عطيني.*فيديو|ا?بحث.*اغنية|جيبلي.*اغنية|شوفلي.*اغنية|tutorial|documentaire|review\s+(?:de|of|فيديو)|cours?\s+(?:sur|عن|about)|شرح.*بالفيديو|درس.*بالفيديو|فيديو.*يشرح|أفضل.*فيديو|best.*video|اغنية|أغنية|أغاني|اغاني|موسيقى|كليب|كليبات|video\s*clip|music\s*video|نشيد|أنشودة|مقطع.*فيديو|فيديو.*مقطع|شاهد.*فيديو|watch.*video)/i
-  const _isYouTubeQuery_pre = !!_ytUrlInMsg_pre
+  const _isYouTubeQuery_pre = !_isWebBuilderEditRequest && (
+    !!_ytUrlInMsg_pre
     || (_ytKwRe_pre.test(lastUserMessage)
         && !detectWebsiteBuilderQuery(lastUserMessage)
         && !detectCodeExecutionQuery(lastUserMessage)
         && !isMapQuery(lastUserMessage))
+  )
 
   // ══════════════════════════════════════════════════════════════════════
   // DZ LANGUAGE LAYER V2 — Algerian Darja Understanding System
@@ -22330,7 +22393,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
 
   // ── Code Execution Mode (Programming Section ONLY) ─────────────────────────
   // Guard: never intercept web-builder requests (they contain "html"+"كود" which triggers false positive)
-  const _isFromWebBuilder = req.body.source === 'web-builder'
+  const _isFromWebBuilder = req.body.source === 'web-builder' || req.body.source === 'web-builder-edit'
   const execLang = !_isFromWebBuilder ? detectCodeExecutionQuery(lastUserMessage) : null
   if (execLang && !detectWebsiteBuilderQuery(lastUserMessage)) {
     console.log(`[Code Execution] Detected: lang=${execLang} query="${lastUserMessage.slice(0, 80)}"`)
@@ -23443,12 +23506,20 @@ app.post('/api/dz-agent-chat', async (req, res) => {
     // يكسر الطلب إلى خطوات متسلسلة: Blueprint → HTML → CSS → JS → Assembly
     // بدل طلب LLM واحد ضخم → جودة أعلى + أخطاء أقل
     // ══════════════════════════════════════════════════════════════════════
-    const _isComplexWebsite = isComplexBuildTask(lastUserMessage, 'website')
+    const _isWebBuilderEdit = req.body.source === 'web-builder-edit'
+    const _isDZWebBuilderRequest = req.body.source === 'web-builder' || _isWebBuilderEdit
+    const _webBuilderCurrentHtml = _isWebBuilderEdit && typeof req.body.webBuilderCurrentHtml === 'string'
+      ? req.body.webBuilderCurrentHtml.slice(0, 70000)
+      : ''
+    if (_isWebBuilderEdit && !/<html[\s>]/i.test(_webBuilderCurrentHtml)) {
+      return res.status(400).json({ content: 'تعذّر العثور على كود المشروع الحالي. أعد فتح المشروع من صفحة مشاريعي ثم حاول مجدداً.' })
+    }
+    const _isComplexWebsite = !_isWebBuilderEdit && isComplexBuildTask(lastUserMessage, 'website')
     if (_isComplexWebsite) {
       console.log(`[WEB_BUILDER_MODE] 🏗️ MULTI-TASK MODE activated for complex build`)
       try {
         const multiResult = await buildWebsiteMultiTask(
-          lastUserMessage,
+          _isDZWebBuilderRequest ? `${lastUserMessage}\n\n${WEB_BUILDER_CONTEXT_FIT_LAYER}` : lastUserMessage,
           (args) => safeGenerateAI(args),
           ({ step, icon, name, status }) => {
             console.log(`[AgentBuildEngine] ${icon} ${name}: ${status}`)
@@ -23476,11 +23547,12 @@ app.post('/api/dz-agent-chat', async (req, res) => {
     }
 
     // ── Single-shot fallback (simple sites or multi-task failure) ─────────
-    const inspirationBlock = ''
+    const inspirationBlock = WEB_BUILDER_CONTEXT_FIT_LAYER + (_isWebBuilderEdit ? WEB_BUILDER_EDIT_PROMPT : '')
     const enrichedUserMsg = [
       lastUserMessage,
+      _isWebBuilderEdit ? `\n[EXISTING PROJECT HTML SOURCE — preserve and edit this exact project]\n${_webBuilderCurrentHtml}` : '',
       `\n[SITE TYPE: ${wbMeta.type} | STYLE: ${wbMeta.style} | TITLE: ${wbMeta.title}]`,
-      `[Generate a complete, production-quality ${wbMeta.description}]`,
+      _isWebBuilderEdit ? '[Apply the requested change to the existing project; return the complete updated HTML.]' : `[Generate a complete, production-quality ${wbMeta.description}]`,
     ].join('\n')
 
     const MAX_WB_ATTEMPTS = 2

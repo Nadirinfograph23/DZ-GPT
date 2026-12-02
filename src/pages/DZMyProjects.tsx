@@ -10,6 +10,9 @@ export interface SavedProject {
   stylePreset: string
   prompt: string
   savedAt: string
+  updatedAt?: string
+  version?: number
+  history?: Array<{ savedAt: string; htmlCode: string; prompt: string }>
   thumbnail?: string
 }
 
@@ -24,16 +27,46 @@ export function loadProjects(): SavedProject[] {
   }
 }
 
-export function saveProject(project: Omit<SavedProject, 'id' | 'savedAt'>): SavedProject {
+export function saveProject(project: Omit<SavedProject, 'id' | 'savedAt' | 'updatedAt' | 'version' | 'history'> & { projectId?: string }): SavedProject {
   const projects = loadProjects()
-  const newProject: SavedProject = {
-    ...project,
-    id: `proj_${Date.now()}`,
-    savedAt: new Date().toISOString(),
+  const { projectId, ...payload } = project
+  const existingIndex = projectId ? projects.findIndex(item => item.id === projectId) : -1
+  const existing = existingIndex >= 0 ? projects[existingIndex] : null
+  const now = new Date().toISOString()
+  const previousVersion = existing ? {
+    savedAt: existing.updatedAt || existing.savedAt,
+    htmlCode: existing.htmlCode,
+    prompt: existing.prompt,
+  } : null
+  const saved: SavedProject = {
+    ...existing,
+    ...payload,
+    id: existing?.id || projectId || `proj_${Date.now()}`,
+    savedAt: existing?.savedAt || now,
+    updatedAt: now,
+    version: existing ? (existing.version || 1) + 1 : 1,
+    history: existing
+      ? [...(existing.history || []), ...(previousVersion ? [previousVersion] : [])].slice(-3)
+      : [],
   }
-  projects.unshift(newProject)
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects.slice(0, 50)))
-  return newProject
+
+  if (existingIndex >= 0) projects[existingIndex] = saved
+  else projects.unshift(saved)
+
+  const next = projects.slice(0, 50)
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+  } catch (error) {
+    // Keep the current project safe if browser storage is near quota.
+    const compacted = next.map(item => ({ ...item, history: [] }))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(compacted))
+      saved.history = []
+    } catch {
+      throw new Error('مساحة حفظ المشاريع في المتصفح ممتلئة. نزّل نسخة ZIP قبل متابعة التعديل.')
+    }
+  }
+  return saved
 }
 
 export function deleteProject(id: string): void {
@@ -52,6 +85,14 @@ const SITE_TYPE_LABELS: Record<string, string> = {
   agency: '🏢 وكالة',
   ai: '🤖 AI',
   education: '🎓 تعليم',
+  healthcare: '🏥 عيادة وصحة',
+  realestate: '🏠 عقارات',
+  travel: '✈️ سياحة وسفر',
+  finance: '💳 مالية وفنتك',
+  fitness: '💪 رياضة ولياقة',
+  event: '🎟️ فعاليات',
+  logistics: '🚚 لوجستيك',
+  community: '🤝 مجتمع',
 }
 
 const STYLE_LABELS: Record<string, string> = {
@@ -61,6 +102,10 @@ const STYLE_LABELS: Record<string, string> = {
   gradient: '🌈 تدرجات',
   corporate: '💼 كوربوريت',
   luxury: '🌟 فاخر',
+  editorial: '📰 تحريري',
+  soft: '☁️ ناعم وعصري',
+  brutalist: '🟨 جريء',
+  nature: '🌿 طبيعي',
 }
 
 function formatDate(iso: string): string {
@@ -100,6 +145,26 @@ export default function DZMyProjects() {
   const handleRestore = useCallback((project: SavedProject) => {
     navigate('/web-builder', { state: { restoreProject: project } })
   }, [navigate])
+
+  const handleRestorePrevious = useCallback((project: SavedProject) => {
+    const previous = project.history?.[project.history.length - 1]
+    if (!previous) return
+    try {
+      const restored = saveProject({
+        projectId: project.id,
+        title: project.title,
+        htmlCode: previous.htmlCode,
+        siteType: project.siteType,
+        stylePreset: project.stylePreset,
+        prompt: previous.prompt || project.prompt,
+      })
+      setProjects(loadProjects())
+      if (preview?.id === project.id) setPreview(restored)
+      showToast('↶ تمت استعادة النسخة السابقة وحُفظت كإصدار جديد')
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'تعذّرت استعادة النسخة')
+    }
+  }, [preview])
 
   const handleDownload = useCallback((project: SavedProject) => {
     const blob = new Blob([project.htmlCode], { type: 'text/html;charset=utf-8' })
@@ -208,7 +273,8 @@ export default function DZMyProjects() {
                   <span className="dzmp-tag dzmp-tag--type">{SITE_TYPE_LABELS[project.siteType] || project.siteType}</span>
                   <span className="dzmp-tag dzmp-tag--style">{STYLE_LABELS[project.stylePreset] || project.stylePreset}</span>
                 </div>
-                <p className="dzmp-card-date">📅 {formatDate(project.savedAt)}</p>
+                <p className="dzmp-card-date">📅 {formatDate(project.updatedAt || project.savedAt)}</p>
+                {(project.version || 0) > 1 && <p className="dzmp-card-date">🕘 الإصدار {project.version} · {project.history?.length || 0} نسخ سابقة</p>}
               </div>
 
               {/* Actions */}
@@ -227,6 +293,15 @@ export default function DZMyProjects() {
                 >
                   🔍 معاينة
                 </button>
+                {(project.history?.length || 0) > 0 && (
+                  <button
+                    className="dzmp-action dzmp-action--restore"
+                    onClick={() => handleRestorePrevious(project)}
+                    title="استعادة آخر نسخة محفوظة قبل التعديل"
+                  >
+                    ↶ نسخة سابقة
+                  </button>
+                )}
                 <button
                   className="dzmp-action dzmp-action--download"
                   onClick={() => handleDownload(project)}

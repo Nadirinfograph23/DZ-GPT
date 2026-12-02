@@ -44,7 +44,7 @@ export function saveProject(project: Omit<SavedProject, 'id' | 'savedAt' | 'upda
     id: existing?.id || projectId || `proj_${Date.now()}`,
     savedAt: existing?.savedAt || now,
     updatedAt: now,
-    version: (existing?.version || 0) + 1,
+    version: existing ? (existing.version || 1) + 1 : 1,
     history: existing
       ? [...(existing.history || []), ...(previousVersion ? [previousVersion] : [])].slice(-3)
       : [],

@@ -6562,7 +6562,7 @@ ABSOLUTE NON-NEGOTIABLE RULES:
 ✦ NEVER use outdated gradients, flat shadows, or generic UI patterns
 ✦ NEVER use childish or neon-abuse colors
 ✦ NEVER use Lorem ipsum or placeholder text — always real contextual content
-✦ ALWAYS produce futuristic AI-startup aesthetics (Vercel / Linear / OpenAI / Notion quality)
+✦ ALWAYS produce a distinctive, polished aesthetic tailored to the product category and audience — never a generic one-size-fits-all template
 ✦ Choose light or dark mode to fit the industry, audience, and user's explicit preference — never force one theme universally
 ✦ Use purposeful motion, suitable layout patterns, and a coherent type system; glass and bento are optional tools, not mandatory decoration
 ✦ ALWAYS produce fully responsive mobile-first design (320px → 1920px)
@@ -6592,7 +6592,7 @@ Response = ONE complete file: <!DOCTYPE html> … </html>
 All CSS inside <style> block. All JS inside <script> block. ZERO external files.
 ════════════════════════════════════════════
 
-MANDATORY CDNs (ALWAYS include ALL of these):
+AVAILABLE CDNs (include only what the chosen design and working features actually need):
 - Tailwind CSS: <script src="https://cdn.tailwindcss.com"></script>
 - Font Awesome 6: <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 - Google Fonts: @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap')
@@ -6612,7 +6612,7 @@ DESIGN INTELLIGENCE (auto-detect from request):
 - default                     → Premium AI-startup: animated mesh-gradient + Bento feature grid + glassmorphism cards
 
 ════════════════════════════════════════════
-MANDATORY HTML STRUCTURE:
+REFERENCE HTML STRUCTURE — ADAPT TO THE PRODUCT TYPE:
 1. <head>
    - charset + viewport
    - Contextual title + SEO meta (description, og:title, og:description, og:image)
@@ -6834,14 +6834,14 @@ DESIGN REFERENCES (match this quality tier):
 ════════════════════════════════════════════
 MANDATORY QUALITY BARS (NO EXCEPTIONS):
 ✅ MUST look like Vercel / Linear / OpenAI / Notion — 2026 Silicon Valley quality
-✅ MUST use gradient text on hero headline (background-clip:text technique)
-✅ MUST use Bento Grid layout for features section
-✅ MUST use glassmorphism for cards (backdrop-filter:blur + rgba bg)
+✅ Use a distinctive headline treatment suited to the selected art direction; gradient text is optional
+✅ Use Bento Grid only when it improves the information hierarchy; choose another layout when it fits better
+✅ Choose card surfaces that fit the visual style; glassmorphism is optional, not universal
 ✅ MUST use realistic contextual content (NO Lorem ipsum, NO "Title here")
-✅ MUST use Font Awesome icons on every feature card
+✅ Use one consistent accessible icon set only where icons add meaning
 ✅ MUST have fully working JS (no dead buttons, no broken interactions)
 ✅ MUST be fully responsive (320px → 1920px tested breakpoints)
-✅ MUST have smooth entrance animations via AOS + IntersectionObserver
+✅ Use restrained purposeful motion, and respect prefers-reduced-motion
 ✅ REAL images from REAL IMAGES POOL — every <img> has onerror fallback + loading="lazy"
 ✅ SEO meta tags: description + og:title + og:description in <head>
 ✅ Dynamic footer year: document.getElementById('cr-year').textContent = new Date().getFullYear()

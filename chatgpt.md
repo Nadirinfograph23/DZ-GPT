@@ -2063,3 +2063,6 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أظهر GitHub Actions أن اختبار `sports-matchday.test.js` توقف بسبب صياغة regex غير صالحة عند فحص `Africa/Algiers`.
 - تصحيح regex، وتصحيح فاصل أسطر تعليمات التاريخ حتى تُحقن كأسطر فعلية بدلاً من محارف backslash-n.
 - إعادة تشغيل build واختبار Worker dry-run مطلوبة قبل الدمج أو النشر؛ لم يتم نشر هذا الإصلاح بعد.
+
+
+- استكمال إصلاح CI: بعد تصحيح regex للمنطقة الزمنية، كشف الاختبار أن عبارة `today's football matches` غير مغطاة في نمط النية الإنجليزي؛ تمت إضافة كلمة `football` الاختيارية بين today's وmatches دون تغيير توجيه الاستعلامات الأخرى.

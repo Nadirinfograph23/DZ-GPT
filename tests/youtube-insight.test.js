@@ -227,12 +227,81 @@ async function testVideoAnalysisRecoversFromRouterLastResort() {
   assert.match(result.analysis.summary, /وصف الفيديو/)
 }
 
+
+async function testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadata() {
+  const videoId = 'yH14qE9MmDk'
+  let watchPageFetches = 0
+  let captionFetches = 0
+  const transcript = 'هذا تفريغ عربي تجريبي يشرح خطوات العمل على برنامج فوتوشوب بالفيديو، مع توضيح الأدوات المستخدمة وطريقة تطبيق التأثيرات خطوة بخطوة. '.repeat(2)
+  const playerResponse = {
+    videoDetails: {
+      videoId,
+      title: 'فوتوشوب بالفيديو',
+      shortDescription: 'شرح عملي لتقنيات فوتوشوب وتحرير الفيديو.',
+      author: 'قناة التصميم',
+    },
+    captions: {
+      playerCaptionsTracklistRenderer: {
+        captionTracks: [{
+          baseUrl: 'https://www.youtube.com/api/timedtext?v=' + videoId + '&lang=ar',
+          languageCode: 'ar',
+          name: { simpleText: 'العربية' },
+          kind: 'asr',
+        }],
+      },
+    },
+  }
+  const watchHtml = [
+    '<meta property="og:title" content="فوتوشوب بالفيديو">',
+    '<meta property="og:description" content="شرح عملي لتقنيات فوتوشوب.">',
+    '<script>var ytInitialPlayerResponse = ' + JSON.stringify(playerResponse) + ';</script>',
+    'x'.repeat(5500),
+  ].join('')
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) {
+      watchPageFetches += 1
+      return new Response(watchHtml, { status: 200, headers: { 'content-type': 'text/html' } })
+    }
+    if (url.includes('youtube.com/api/timedtext')) {
+      captionFetches += 1
+      return new Response(JSON.stringify({
+        events: [{ segs: [{ utf8: transcript }] }],
+      }), { status: 200, headers: { 'content-type': 'application/json' } })
+    }
+    if (url.includes('/api/v1/captions/' + videoId)) {
+      return new Response('', { status: 404 })
+    }
+    return new Response('', { status: 404 })
+  }
+
+  let prompt = ''
+  const result = await handleVideoDiscussion(
+    { id: videoId, title: 'فوتوشوب بالفيديو', description: 'وصف موجود مسبقاً من بطاقة الفيديو.', channel: 'قناة التصميم' },
+    'اشرح لي محتوى الفيديو',
+    [],
+    async ({ messages }) => {
+      const systemMessage = messages.find(message => message.role === 'system')?.content || ''
+      if (systemMessage.includes('محلّل فيديوهات ذكي')) prompt = systemMessage
+      return { content: 'يعرض الفيديو شرحاً عملياً لتقنيات فوتوشوب.' }
+    },
+  )
+  assert.equal(watchPageFetches, 1, 'selected-video discussion must scrape the page for captions even when card metadata exists')
+  assert.ok(captionFetches >= 1, 'nested player response caption tracks should be fetched')
+  assert.match(prompt, /هذا تفريغ عربي تجريبي/)
+  assert.match(result.captionText, /طريقة تطبيق التأثيرات/)
+  assert.equal(result.captionLang, 'ar')
+  assert.equal(result.captionSource, 'youtube-captions')
+}
+
 try {
   testWorkerResponseRendersYouTubePanel()
   testSelectedVideoCarriesDescriptionFromSearchCard()
   testOrdinalSuggestionsUseTheSelectedVideoAction()
   console.log('✅ Arabic ordinal suggestions route to the correct selected video')
-  await testInvidiousCaptionsFallbackForDiscussion()
+  await testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadata()
+  console.log('✅ Selected video fetches nested YouTube captions even when card metadata is already present')
+    await testInvidiousCaptionsFallbackForDiscussion()
   console.log('✅ Free Invidious captions are translated into Arabic for discussion')
   await testNoCaptionAnalysisIsExplicitlyLimited()
   console.log('✅ No-caption analysis does not pretend the video was watched')

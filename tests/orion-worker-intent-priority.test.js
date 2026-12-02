@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { isAllowedDownloadHost, isAllowedDownloadUrl, isAndroidAppSearchIntent } from '../lib/skills/orion-android-app-skill.js'
+import { expandAppSearchTerms, isAllowedDownloadHost, isAllowedDownloadUrl, isAndroidAppSearchIntent, rankOrionApps } from '../lib/skills/orion-android-app-skill.js'
 
 const appRequests = [
   'أريد تطبيقاً لتحميل الفيديوهات',
@@ -51,4 +51,29 @@ assert.ok(worker.indexOf("url.pathname.startsWith('/api/android-apps/download/')
 const panel = readFileSync(new URL('../src/components/AndroidAppResultsPanel.tsx', import.meta.url), 'utf8')
 assert.match(panel, /anchor\.href = app\.downloadPath/)
 assert.doesNotMatch(panel, /URL\.createObjectURL|response\.body\.getReader/)
+
+const streamingQueries = [
+  'أريد تطبيق لمشاهدة الأفلام والمسلسلات',
+  'نحب تطبيق نتفرج فيه على الأفلام والمسلسلات',
+  'application pour regarder des films et séries',
+  'app to watch movies and TV series',
+]
+const expectedStreamingTerms = ['streaming', 'movies', 'series', 'television', 'entertainment']
+for (const query of streamingQueries) {
+  const expanded = expandAppSearchTerms(query)
+  for (const term of expectedStreamingTerms) {
+    assert.ok(expanded.includes(term), `Expected translated term "${term}" for query: ${query}`)
+  }
+}
+const streamingCatalog = [
+  { id: 'netmirror', name: 'NetMirror', description: 'Watch movies and TV series online with streaming entertainment', category: 'Entertainment' },
+  { id: 'music-player', name: 'Simple Music Player', description: 'Play local audio files', category: 'Music' },
+  { id: 'file-manager', name: 'File Manager', description: 'Manage files and storage', category: 'Tools' },
+]
+for (const query of streamingQueries) {
+  const matches = rankOrionApps(query, streamingCatalog, 8)
+  assert.equal(matches[0]?.id, 'netmirror', `Streaming query should rank a relevant movie/series app first: ${query}`)
+}
+console.log('Orion multilingual semantic app-search tests passed')
+
 console.log('Orion download streaming and redirect tests passed')

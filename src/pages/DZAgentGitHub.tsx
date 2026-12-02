@@ -217,9 +217,9 @@ export default function DZAgentGitHub() {
 
   const handleLoadRepository = useCallback(() => {
     const raw = repoUrl.trim()
-    const match = raw.match(/(?:https?:\\/\\/)?(?:www\\.)?github\\.com\\/([^/\\s?#]+)\\/([^/\\s?#]+)/i) || raw.match(/^([A-Za-z0-9-]+)\\/([A-Za-z0-9_.-]+)$/)
+    const match = raw.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/([^/\s?#]+)\/([^/\s?#]+)/i) || raw.match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)$/)
     if (!match) { setError('أدخل رابط GitHub صحيحاً أو بصيغة owner/repository.'); return }
-    const owner = match[1], repo = match[2].replace(/\\.git$/i, '').replace(/[?#].*$/, '')
+    const owner = match[1], repo = match[2].replace(/\.git$/i, '').replace(/[?#].*$/, '')
     setCurrentRepo({ owner, repo })
     setResult({ repoUrl: 'https://github.com/' + owner + '/' + repo })
     setError(null); setEditError(null); setPreviewHtml(null); setEditMode(true); setEditRequest('')

@@ -312,6 +312,16 @@
   color: #fca5a5;
 }
 
+/* One-tap copy affordance for completed chat bubbles */
+.dz-message-text--copyable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(16, 163, 127, 0.12);
+}
+.dz-message-text--copyable:active {
+  border-color: rgba(16, 163, 127, 0.35);
+}
+
+
 /* markdown inside messages */
 .dz-message-text p { margin: 0 0 0.5rem; }
 .dz-message-text p:last-child { margin-bottom: 0; }

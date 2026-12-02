@@ -4738,6 +4738,45 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     }
   }, [addToast])
 
+  // Copy a completed assistant answer from its bubble, with the same mobile-safe fallback.
+  const copyAssistantAnswer = useCallback(async (answer: string) => {
+    const text = String(answer || '').trim()
+    if (!text) return
+
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable')
+      await navigator.clipboard.writeText(text)
+      addToast({ type: 'success', title: 'تم نسخ الإجابة', duration: 1800 })
+      return
+    } catch (clipboardError) {
+      console.warn('[dz-agent-answer-copy] Clipboard API rejected; trying fallback:', clipboardError)
+    }
+
+    let temporaryInput: HTMLTextAreaElement | null = null
+    try {
+      temporaryInput = document.createElement('textarea')
+      temporaryInput.value = text
+      temporaryInput.setAttribute('readonly', '')
+      temporaryInput.setAttribute('aria-hidden', 'true')
+      temporaryInput.style.position = 'fixed'
+      temporaryInput.style.top = '0'
+      temporaryInput.style.left = '-9999px'
+      temporaryInput.style.opacity = '0'
+      temporaryInput.style.pointerEvents = 'none'
+      document.body.appendChild(temporaryInput)
+      temporaryInput.focus()
+      temporaryInput.select()
+      temporaryInput.setSelectionRange(0, temporaryInput.value.length)
+      if (!document.execCommand('copy')) throw new Error('execCommand copy returned false')
+      addToast({ type: 'success', title: 'تم نسخ الإجابة', duration: 1800 })
+    } catch (error) {
+      console.warn('[dz-agent-answer-copy] Clipboard fallback failed:', error)
+      addToast({ type: 'error', title: 'تعذّر النسخ، حاول مجدداً', duration: 2600 })
+    } finally {
+      temporaryInput?.remove()
+    }
+  }, [addToast])
+
   const dismissToast = useCallback((id: string) => {
     setToasts(prev => prev.filter(t => t.id !== id))
   }, [])
@@ -8870,9 +8909,13 @@ ${rows}
                 {msg.role === 'user' ? 'You' : 'DZ Agent'}
               </div>
               <div
-                className={`dz-message-text ${msg.isError ? 'dz-message-text--error' : ''} ${msg.role === 'user' ? 'dz-message-text--copyable' : ''}`}
+                className={`dz-message-text ${msg.isError ? 'dz-message-text--error' : ''} ${msg.role === 'user' ? 'dz-message-text--copyable' : ''} ${msg.role === 'assistant' && !msg.isStreaming ? 'dz-message-text--answer-copyable' : ''}`}
                 dir="rtl"
-                onClick={msg.role === 'user' ? () => { void copyUserQuestion(msg.content) } : undefined}
+                onClick={msg.role === 'user' ? () => { void copyUserQuestion(msg.content) } : msg.role === 'assistant' && !msg.isStreaming ? (event) => {
+                  const target = event.target
+                  if (target instanceof Element && target.closest('button, a, input, textarea, select, [role="button"], [data-no-copy]')) return
+                  void copyAssistantAnswer(msg.content)
+                } : undefined}
                 onKeyDown={msg.role === 'user' ? (event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault()

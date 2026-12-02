@@ -18075,7 +18075,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
     const _RF_CTX_EN  = /\b(?:world\s*cup|wc\s*2026|wc2026|fifa|algeria|algerian|morocco|france|argentina|brazil|spain|national\s+team|cup\s+2026)\b/i
 
     // كاشف عربي — حالات لم تُكتشف في interceptors أعلاه
-    const _RF_DYN_AR  = /(?:إصاب(?:ة|ات)\s*(?:اللاعبين|الفريق|المنتخب)|انتقال(?:ات)?\s*(?:اللاعبين|الصيف|الشتاء)|قرار(?:ات)?\s*المدرب|مستدع(?:ون|ين)\s+(?:جدد)?|من\s+(?:سجل|أحرز)\s+(?:هدف|الأهداف)|أفضل\s+لاعب\s+(?:اليوم|الجولة|المباراة))/i
+    const _RF_DYN_AR  = /(?:مباريات?\s*(?:اليوم|الليلة)|(?:اليوم|الليلة)\s*مباريات?|جدول\s*مباريات\s*اليوم|إصاب(?:ة|ات)\s*(?:اللاعبين|الفريق|المنتخب)|انتقال(?:ات)?\s*(?:اللاعبين|الصيف|الشتاء)|قرار(?:ات)?\s*المدرب|مستدع(?:ون|ين)\s+(?:جدد)?|من\s+(?:سجل|أحرز)\s+(?:هدف|الأهداف)|أفضل\s+لاعب\s+(?:اليوم|الجولة|المباراة))/i
 
     const _rfIsEn = _RF_DYN_EN.test(_rfRaw) && _RF_CTX_EN.test(_rfRaw)
     const _rfIsAr = _RF_DYN_AR.test(_rfRaw)
@@ -18096,7 +18096,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
             content: _rfContent,
             model: 'sports-agent-retrieval-first',
             _sportsAgent: true, _bypassLLM: true, _retrievalFirst: true,
-            found: _rfRes.found, type: _rfRes.type, sources: _rfRes.sources, wc2026: _rfRes.wc2026,
+            found: _rfRes.found, type: _rfRes.type, sources: _rfRes.sources, matches: _rfRes.matches, wc2026: _rfRes.wc2026,
             _log: { query: _rfRaw.slice(0,80), intent: 'SPORTS_DYNAMIC', agent: 'sports-agent', retrievalExecuted: true, sourcesReturned: _rfRes.sources?.length ?? 0, contextLen: _rfContent.length },
           })
         }

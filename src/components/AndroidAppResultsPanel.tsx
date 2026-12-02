@@ -59,7 +59,7 @@ export default function AndroidAppResultsPanel({ apps }: { apps: AndroidAppResul
         <div className="dz-app-results__heading">
           <span className="dz-app-results__mark">A</span>
           <div>
-            <strong>Orion Store · تطبيقات أندرويد</strong>
+            <strong>DZ AGENT STORE · تطبيقات أندرويد</strong>
             <small>{apps.length ? 'التطبيقات المطابقة لوصفك' : 'لم نعثر على تطبيق مطابق بدرجة كافية'}</small>
           </div>
         </div>

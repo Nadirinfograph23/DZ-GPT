@@ -67,6 +67,16 @@ for (const query of streamingQueries) {
     assert.ok(expanded.includes(term), `Expected translated term "${term}" for query: ${query}`)
   }
 }
+const liveOrionNetMirrorRecord = {
+  id: 'netflix-mod',
+  name: 'Netflix Mod',
+  description: 'NetMirror – It is a clone version of Netflix that offers access to premium and exclusive content without ads. It is compatible with phone, TV and PC devices featuring Netflix like interface and all its advanced features, so instead of buying subscription plan, it is time to switch to Net Mirror App to watch Netflix original content library—now for free!',
+  packageName: 'app.netmirror.netmirrornew',
+  category: 'Media',
+  platform: 'Android',
+}
+const liveCatalogMatch = rankOrionApps('أبحث عن تطبيق لمشاهدة الأفلام و المسلسلات', [liveOrionNetMirrorRecord], 8)
+assert.equal(liveCatalogMatch[0]?.id, 'netflix-mod', 'The actual Orion Netflix Mod/NetMirror Media record must match the Arabic movie/series request')
 const categoryOnlyMatch = rankOrionApps('تطبيق لمشاهدة الأفلام والمسلسلات', [
   { id: 'entertainment-app', name: 'Media Hub', description: 'A general-purpose mobile app', category: 'Entertainment' },
 ], 8)

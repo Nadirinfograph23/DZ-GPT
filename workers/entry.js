@@ -760,9 +760,11 @@ async function fetchChatDirect(request, env = {}) {
     // ── Football matchday: use the dedicated sports data pipeline before generic web search ──
     // This Worker route is the production entry point; do not let generic web search
     // replace a requested fixture list with unrelated historical football articles.
+    let footballMatchdayRequested = false
     try {
       const { buildFootballContext, detectFootballQueryType } = await import('../lib/football-context-builder.js')
       const footballIntent = detectFootballQueryType(lastUser)
+      footballMatchdayRequested = footballIntent.isTodayMatches
       if (footballIntent.isTodayMatches) {
         const todayAlgiers = new Intl.DateTimeFormat('en-CA', {
           timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -792,6 +794,16 @@ async function fetchChatDirect(request, env = {}) {
       }
     } catch (e) {
       console.warn('[Worker:Chat] Football matchday retrieval failed:', e?.message || e)
+      if (footballMatchdayRequested) {
+        return new Response(JSON.stringify({
+          content: 'تعذّر الوصول إلى مصادر المباريات الحالية. لن أقدّم جدولاً تاريخياً أو نتائج غير متحققة.',
+          model: 'football-matchday-unavailable',
+          _sportsAgent: true,
+          matches: [],
+          liveResearch: false,
+          sources: [],
+        }), { headers: corsHeaders })
+      }
     }
 
     // ── LIVE RESEARCH BRAIN — only after static knowledge ──────────────────

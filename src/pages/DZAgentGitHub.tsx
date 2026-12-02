@@ -498,6 +498,11 @@ export default function DZAgentGitHub() {
                       </a>
                     )}
                   </div>
+                  {result.files && result.files.length > 0 && (
+                    <div className="dzgh-result-commit">
+                      <strong>الملفات المعدّلة:</strong> {result.files.join('، ')}
+                    </div>
+                  )}
                   {result.commitSha && (
                     <div className="dzgh-result-commit">
                       <code>commit: {result.commitSha.slice(0, 12)}</code>

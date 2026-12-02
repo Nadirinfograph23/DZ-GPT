@@ -22,7 +22,7 @@ assert.equal(classifySportsQuery('أخبار كرة القدم اليوم').type
 assert.equal(classifySportsQuery('ريال مدريد ضد برشلونة اليوم').type, 'MATCH_SEARCH')
 
 const serverSource = readFileSync(new URL('../server.js', import.meta.url), 'utf8')
-assert.ok(serverSource.includes('مباريات?\\\\s*(?:اليوم|الليلة)'), 'Arabic today matches must reach the retrieval-first sports route')
+assert.ok(serverSource.includes('مباريات?\\s*(?:اليوم|الليلة)'), 'Arabic today matches must reach the retrieval-first sports route')
 assert.ok(serverSource.includes('matches: _rfRes.matches'), 'Structured match data must reach the match-card UI')
 
 console.log('✅ sports-today-intent: all tests passed')

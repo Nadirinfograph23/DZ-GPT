@@ -12,7 +12,7 @@
 
 import { Readable } from 'node:stream'
 import { lookupStaticFact } from '../lib/static-facts.js'
-import { isAndroidAppSearchIntent, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
+import { getOrionAppForDownload, isAllowedDownloadHost, isAllowedDownloadUrl, isAndroidAppSearchIntent, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
 import workerBuildInfoText from '../data/build-info.json'
 import { buildNewsAnswer } from '../lib/news-answer.js'
 import { DZChatRoom } from './dz-chat-room.js'
@@ -2103,9 +2103,88 @@ async function handleWorkerAlgerianTTS(request, env = {}) {
   }
 }
 
+async function handleWorkerOrionDownload(request, url) {
+  const cors = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+    'access-control-allow-headers': 'Range, Content-Type',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  }
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(JSON.stringify({ ok: false, error: 'Method not allowed' }), {
+      status: 405, headers: { ...cors, 'content-type': 'application/json; charset=utf-8' },
+    })
+  }
+  try {
+    const prefix = '/api/android-apps/download/'
+    const encodedId = url.pathname.slice(prefix.length)
+    let appId = ''
+    try { appId = decodeURIComponent(encodedId) } catch {}
+    if (!appId || appId.includes('/') || !/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(appId)) {
+      return new Response(JSON.stringify({ ok: false, error: 'معرّف التطبيق غير صالح.' }), {
+        status: 400, headers: { ...cors, 'content-type': 'application/json; charset=utf-8' },
+      })
+    }
+    const result = await getOrionAppForDownload(appId)
+    if (!result?.asset?.url || !isAllowedDownloadUrl(result.asset.url)) {
+      return new Response(JSON.stringify({ ok: false, error: 'لا يتوفر ملف تنزيل موثوق لهذا التطبيق حالياً.' }), {
+        status: 404, headers: { ...cors, 'content-type': 'application/json; charset=utf-8' },
+      })
+    }
+    const upstreamHeaders = { 'User-Agent': 'DZ-Agent-Orion-App-Finder/1.0', 'Accept': 'application/octet-stream,*/*' }
+    const range = request.headers.get('range')
+    if (range) upstreamHeaders.Range = range
+    const upstream = await fetch(result.asset.url, {
+      method: request.method, redirect: 'follow', headers: upstreamHeaders,
+      signal: AbortSignal.timeout(12 * 60 * 1000),
+    })
+    if (!upstream.ok || (request.method !== 'HEAD' && !upstream.body)) {
+      return new Response(JSON.stringify({ ok: false, error: 'فشل جلب ملف التطبيق من مصدر Orion.' }), {
+        status: 502, headers: { ...cors, 'content-type': 'application/json; charset=utf-8' },
+      })
+    }
+    // The final signed CDN URL may have no file extension. Validate HTTPS + host only.
+    if (!isAllowedDownloadHost(upstream.url)) {
+      try { await upstream.body?.cancel() } catch {}
+      return new Response(JSON.stringify({ ok: false, error: 'أعاد المصدر رابطاً خارج قائمة المصادر المسموحة.' }), {
+        status: 502, headers: { ...cors, 'content-type': 'application/json; charset=utf-8' },
+      })
+    }
+    const upstreamType = String(upstream.headers.get('content-type') || '').toLowerCase()
+    if (upstreamType.includes('text/html') || upstreamType.includes('application/json')) {
+      try { await upstream.body?.cancel() } catch {}
+      return new Response(JSON.stringify({ ok: false, error: 'أعاد مصدر التنزيل صفحة ويب بدلاً من ملف التطبيق.' }), {
+        status: 502, headers: { ...cors, 'content-type': 'application/json; charset=utf-8' },
+      })
+    }
+    const rawName = result.asset.name || new URL(result.asset.url).pathname.split('/').pop() || (appId + '.apk')
+    const filename = String(rawName).replace(/[^a-zA-Z0-9._-]/g, '_').slice(-120) || (appId + '.apk')
+    const headers = new Headers(cors)
+    headers.set('content-type', upstream.headers.get('content-type') || 'application/octet-stream')
+    headers.set('content-disposition', 'attachment; filename="' + filename + '"')
+    for (const name of ['content-range', 'accept-ranges', 'etag', 'last-modified']) {
+      const value = upstream.headers.get(name)
+      if (value) headers.set(name, value)
+    }
+    // Stream directly: no full APK Buffer in the Worker or Blob in the browser.
+    return new Response(request.method === 'HEAD' ? null : upstream.body, {
+      status: upstream.status === 206 ? 206 : 200, headers,
+    })
+  } catch (error) {
+    console.warn('[Worker:OrionDownload] failed:', error?.message || error)
+    return new Response(JSON.stringify({ ok: false, error: 'تعذر تنزيل الملف حالياً. حاول مرة أخرى لاحقاً.' }), {
+      status: 502, headers: { ...cors, 'content-type': 'application/json; charset=utf-8' },
+    })
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    // Stream Orion APKs directly, bypassing the buffering Express bridge.
+    if (url.pathname.startsWith('/api/android-apps/download/')) return handleWorkerOrionDownload(request, url)
     if (url.pathname === '/api/tts/edge') return handleWorkerAlgerianTTS(request, env)
     // Keep DZ Chat on its existing persistent Durable Object namespace.
     if (url.pathname === '/ws/chat' || url.pathname.startsWith('/api/chat-room/')) {

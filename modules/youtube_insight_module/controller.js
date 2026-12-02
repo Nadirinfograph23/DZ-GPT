@@ -59,9 +59,10 @@ function parseEmbeddedJsonAfterKey(source, key, expectedOpen) {
   while (from < source.length) {
     const keyAt = source.indexOf(key, from)
     if (keyAt < 0) return null
-    const colonAt = source.indexOf(':', keyAt + key.length)
-    if (colonAt < 0) return null
-    let start = colonAt + 1
+    let separatorAt = keyAt + key.length
+    while (/\\s/.test(source[separatorAt] || '')) separatorAt += 1
+    if (source[separatorAt] !== ':' && source[separatorAt] !== '=') { from = keyAt + key.length; continue }
+    let start = separatorAt + 1
     while (/\s/.test(source[start] || '')) start += 1
     const opener = source[start]
     if (opener === expectedOpen) {

@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const source = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
+const styles = readFileSync(new URL('../src/styles/dz-chatbox.css', import.meta.url), 'utf8')
 
-assert.match(source, /onClick=\{message\.role === 'user' \? \(\) => \{ void copySentQuestion\(message\.content\) \} : undefined\}/)
-assert.match(source, /onKeyDown=\{message\.role === 'user'/)
+assert.match(source, /const copyMessage = useCallback\(async/)
 assert.match(source, /navigator\.clipboard\?\.writeText/)
 assert.match(source, /catch \(clipboardError\)/, 'Clipboard API rejection must enter fallback path')
 assert.match(source, /document\.execCommand\('copy'\)/, 'legacy clipboard fallback must be retained')
-assert.match(source, /showQuestionCopyToast\('تم نسخ السؤال'\)/)
-assert.match(source, /showQuestionCopyToast\('تعذّر النسخ، حاول مجدداً'\)/)
-assert.match(source, /questionCopyToastMessage/)
-assert.match(source, /message\.role === 'user' \? 'button' : undefined/)
+assert.match(source, /title: 'تم النسخ'/, 'successful copy must show a success toast')
+assert.match(source, /title: 'تعذّر النسخ'/, 'failed copy must show a failure toast')
+assert.match(source, /onClick=\{msg\.content && !msg\.isStreaming \? \(event\)/, 'completed user and assistant bubbles must copy on a single click/tap')
+assert.match(source, /target\.closest\('a,button,input,textarea,select,\[role="button"\]/, 'nested links and controls must keep their original actions')
+assert.match(source, /dz-message-text--copyable/)
+assert.match(styles, /\.dz-message-text--copyable\s*\{[\s\S]*?cursor:\s*pointer/)
 
-console.log('✅ Sent user questions copy on click, retry via fallback on Clipboard API rejection, and announce success/failure')
+console.log('✅ DZ Agent user/assistant bubbles copy on one tap with success/failure toast and clipboard fallback')

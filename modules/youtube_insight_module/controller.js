@@ -53,6 +53,82 @@ function isYtUrl(u) {
   } catch { return false }
 }
 
+
+function parseEmbeddedJsonAfterKey(source, key, expectedOpen) {
+  let from = 0
+  while (from < source.length) {
+    const keyAt = source.indexOf(key, from)
+    if (keyAt < 0) return null
+    const colonAt = source.indexOf(':', keyAt + key.length)
+    if (colonAt < 0) return null
+    let start = colonAt + 1
+    while (/\s/.test(source[start] || '')) start += 1
+    const opener = source[start]
+    if (opener === expectedOpen) {
+      const closer = opener === '[' ? ']' : '}'
+      let depth = 0
+      let inString = false
+      let escaped = false
+      for (let i = start; i < source.length; i += 1) {
+        const char = source[i]
+        if (inString) {
+          if (escaped) escaped = false
+          else if (char === '\\') escaped = true
+          else if (char === '"') inString = false
+          continue
+        }
+        if (char === '"') { inString = true; continue }
+        if (char === opener) depth += 1
+        else if (char === closer) {
+          depth -= 1
+          if (depth === 0) {
+            try { return JSON.parse(source.slice(start, i + 1)) } catch { break }
+          }
+        }
+      }
+    }
+    from = keyAt + key.length
+  }
+  return null
+}
+
+function decodeYouTubeText(value) {
+  return String(value || '')
+    .replace(/\\u0026/gi, '&')
+    .replace(/\\n/g, '\n')
+    .replace(/\\r/g, '\r')
+    .replace(/\\t/g, '\t')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .trim()
+}
+
+function extractYouTubePlayerResponse(html) {
+  return parseEmbeddedJsonAfterKey(html, '"ytInitialPlayerResponse"', '{')
+    || parseEmbeddedJsonAfterKey(html, '"playerResponse"', '{')
+    || null
+}
+
+function mapYouTubeCaptionTracks(html, playerResponse) {
+  const rendererTracks = playerResponse?.captions?.playerCaptionsTracklistRenderer?.captionTracks
+  const parsedTracks = Array.isArray(rendererTracks)
+    ? rendererTracks
+    : parseEmbeddedJsonAfterKey(html, '"captionTracks"', '[')
+  if (!Array.isArray(parsedTracks)) return []
+  return parsedTracks
+    .filter(track => track?.baseUrl && track?.languageCode)
+    .map(track => ({
+      lang: String(track.languageCode),
+      name: track.name?.simpleText || track.name?.runs?.map(run => run.text || '').join('') || track.languageCode,
+      url: decodeYouTubeText(track.baseUrl),
+      kind: track.kind || '',
+      vssId: track.vssId || '',
+    }))
+}
+
 // ════════════════════════════════════════════════════════════════════════════
 // scrapeYouTubePage — primary metadata + captions extraction
 // Fetches the watch page HTML and extracts: title, description, channel,
@@ -100,29 +176,11 @@ async function scrapeYouTubePage(videoId) {
     const kwRaw = html.match(/<meta name="keywords" content="([^"]+)"/)?.[1] || ''
     const keywords  = kwRaw ? kwRaw.split(',').map(k => k.trim()).filter(Boolean).slice(0, 12) : []
 
-    // ── Full description (shortDescription in player response) ─────────
-    let description = ''
-    try {
-      const sdMatch = html.match(/"shortDescription":"((?:[^"\\]|\\[\s\S])*?)"/)
-      if (sdMatch) {
-        description = sdMatch[1]
-          .replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\')
-          .slice(0, 2000)
-      }
-    } catch {}
-    if (!description) description = ogDesc
-
-    // ── Caption tracks ─────────────────────────────────────────────────
-    let captionTracks = []
-    try {
-      const capMatch = html.match(/"captionTracks":\[(.*?)\]/)
-      if (capMatch) {
-        const tracks = JSON.parse('[' + capMatch[1] + ']')
-        captionTracks = tracks
-          .filter(t => t.baseUrl && t.languageCode)
-          .map(t => ({ lang: t.languageCode, name: t.name?.simpleText || t.languageCode, url: t.baseUrl }))
-      }
-    } catch {}
+    // ── Full description and captions from the structured player response ──
+    const playerResponse = extractYouTubePlayerResponse(html)
+    const playerDetails = playerResponse?.videoDetails || {}
+    const description = decodeYouTubeText(playerDetails.shortDescription || ogDesc).slice(0, 2000)
+    const captionTracks = mapYouTubeCaptionTracks(html, playerResponse)
 
     // ── Thumbnail ──────────────────────────────────────────────────────
     const thumbnail = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`
@@ -826,7 +884,7 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
   console.log(`[YouTube Discussion] videoId=${videoId} question="${question?.slice(0, 60)}"`)
 
   let metadata = null
-  if (!source.captionText || !source.description || !(source.channel || source.author)) {
+  if (!source.captionText || !Array.isArray(source.captionTracks) || !source.captionTracks.length || !source.description || !(source.channel || source.author)) {
     metadata = await scrapeYouTubePage(videoId)
     if (!metadata && (!source.description || !(source.channel || source.author))) {
       metadata = await fetchVideoMetaInvidious(videoId)

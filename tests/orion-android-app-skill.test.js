@@ -3,6 +3,7 @@ import { isAndroidAppSearchIntent, normalizeAppSearchText, rankOrionApps } from 
 
 assert.equal(normalizeAppSearchText('أندرويد'), 'اندرويد')
 assert.equal(isAndroidAppSearchIntent('أريد تطبيق لتحميل الفيديوهات'), true)
+assert.equal(isAndroidAppSearchIntent('je cherche une application pour télécharger des vidéos'), true)
 assert.equal(isAndroidAppSearchIntent('نحب برنامج لإدارة الملفات'), true)
 assert.equal(isAndroidAppSearchIntent('صمم لي تطبيق أندرويد لإدارة المخزون'), false)
 assert.equal(isAndroidAppSearchIntent('ابحث عن تطبيق Android'), true)

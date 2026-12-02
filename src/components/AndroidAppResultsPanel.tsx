@@ -65,7 +65,9 @@ export default function AndroidAppResultsPanel({ apps }: { apps: AndroidAppResul
       const objectUrl = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = objectUrl
-      anchor.download = app.id + '.apk'
+      const disposition = response.headers.get('content-disposition') || ''
+      const fileMatch = disposition.match(/filename=\"?([^\";]+)\"?/i)
+      anchor.download = fileMatch?.[1] || (app.id + '.apk')
       document.body.appendChild(anchor)
       anchor.click()
       anchor.remove()

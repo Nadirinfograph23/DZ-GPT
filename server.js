@@ -20468,15 +20468,18 @@ app.post('/api/dz-agent-chat', async (req, res) => {
   let weatherPriorityContext = ''
 
   // ── Web Reader Mode — URL detection ──────────────────────────────────────
+  // Existing HTML supplied for an edit can contain many CDN/image links; those are
+  // project assets, not a request to fetch web pages.
+  const _isWebBuilderEditRequest = req.body.source === 'web-builder-edit'
   const _detectedUrls = extractUrlsFromMessage(lastUserMessage)
-  const isWebReaderQuery = _detectedUrls.length > 0
+  const isWebReaderQuery = !_isWebBuilderEditRequest && _detectedUrls.length > 0
   let webReaderContext = ''
 
   // ── YouTube intent — pre-computed EARLY so we can guard other blocks ──────
   // Must be defined before isAlgerianCitizenQuery / detectAmbiguity checks.
-  const _ytUrlInMsg_pre = _detectedUrls.find(u => isValidYouTubeUrl(u))
+  const _ytUrlInMsg_pre = _isWebBuilderEditRequest ? null : _detectedUrls.find(u => isValidYouTubeUrl(u))
   const _ytKwRe_pre = /(?:فيديو|فيديوهات|فيديوها|يوتيوب|يوتيب|يوتيوبي|بالفيديو|شرحلي.*فيديو|جيبلي.*فيديو|شوفلي.*فيديو|ا?بحث.*فيديو|ا?بحث.*يوتيوب|عطيني.*فيديو|ا?بحث.*اغنية|جيبلي.*اغنية|شوفلي.*اغنية|tutorial|documentaire|review\s+(?:de|of|فيديو)|cours?\s+(?:sur|عن|about)|شرح.*بالفيديو|درس.*بالفيديو|فيديو.*يشرح|أفضل.*فيديو|best.*video|اغنية|أغنية|أغاني|اغاني|موسيقى|كليب|كليبات|video\s*clip|music\s*video|نشيد|أنشودة|مقطع.*فيديو|فيديو.*مقطع|شاهد.*فيديو|watch.*video)/i
-  const _isYouTubeQuery_pre = !!_ytUrlInMsg_pre
+  const _isYouTubeQuery_pre = !_isWebBuilderEditRequest && (!!_ytUrlInMsg_pre
     || (_ytKwRe_pre.test(lastUserMessage)
         && !detectWebsiteBuilderQuery(lastUserMessage)
         && !detectCodeExecutionQuery(lastUserMessage)

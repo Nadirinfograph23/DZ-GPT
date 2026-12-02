@@ -24,3 +24,11 @@ assert.match(dzAgentChat, /addToast\(\{ type: 'success', title: 'تم نسخ ا�
 assert.match(dzAgentChat, /addToast\(\{ type: 'error', title: 'تعذّر النسخ، حاول مجدداً'/)
 assert.match(dzAgentChat, /msg\.role === 'user' \? 'button' : undefined/)
 console.log('✅ Actual DZ Agent chat user bubbles copy on tap and show truthful success/failure toasts')
+
+assert.match(dzAgentChat, /copyAssistantAnswer = useCallback\(async \(answer: string\)/)
+assert.match(dzAgentChat, /onClick=\{msg\.role === 'user' \? \(\) => \{ void copyUserQuestion\(msg\.content\) \} : msg\.role === 'assistant' && !msg\.isStreaming \? \(event\) =>/)
+assert.match(dzAgentChat, /void copyAssistantAnswer\(msg\.content\)/, 'completed assistant answer bubble must copy on tap')
+assert.match(dzAgentChat, /target\.closest\('button, a, input, textarea, select, \[role="button"\], \[data-no-copy\]'\)/, 'interactive controls inside rich answers must keep their own actions')
+assert.match(dzAgentChat, /addToast\(\{ type: 'success', title: 'تم نسخ الإجابة'/)
+assert.match(dzAgentChat, /\[dz-agent-answer-copy\] Clipboard fallback failed/)
+console.log('✅ Completed assistant answer bubbles copy on tap without intercepting embedded controls')

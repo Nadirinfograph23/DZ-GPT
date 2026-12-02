@@ -248,6 +248,7 @@ import { classifyIntent, buildIntentBlock, detectEntities, detectAmbiguousEntity
 import { isEntityDefinitionQuery, isExplicitNewsQuery } from './lib/entity-question-guard.js'
 import { analyzeMultiIntent, buildMultiIntentSystemLayer, verifyCompleteness, buildRetryInstruction, logMultiIntentAnalysis } from './lib/multi-intent-engine.js'
 import { isComplexBuildTask, buildWebsiteMultiTask, buildCodeMultiTask } from './lib/agent-build-engine.js'
+import { selectGitHubEditFiles, parseGitHubEditPayload, validateGitHubEditFiles, GITHUB_AGENT_ARABIC_EDIT_PROMPT } from './lib/github-agent-edit.js'
 import { GITHUB_AGENT_LAYER, INTENT_SEPARATION_GUARD, PUBLIC_FIGURES_VERIFICATION_POLICY, SEARCH_KNOWLEDGE_ARCHITECTURE_POLICY, COGNITIVE_BEHAVIOR_RULES, SEVEN_STAGE_MANDATORY_PIPELINE, DEVELOPER_LOCK_LAYER, ADVANCED_INJECTION_GUARD, SERVICES_GUIDE_LAYER, SPORTS_AGENT_ORCHESTRATOR_POLICY } from './lib/prompts.js'
 import { lookupStaticFact, isStaticQuery } from './lib/static-facts.js'
 import { getDZKBContext } from './lib/dz-kb/index.js'
@@ -29503,112 +29504,77 @@ app.post('/api/dz-agent/android/build', async (req, res) => {
   res.end()
 })
 
-// ===== AGENT EDIT — تعديل موقع منشور وإعادة نشره =====
-// POST /api/dz-agent/github/agent-edit  (SSE)
-// يعدّل index.html الموجود بناءً على طلب المستخدم ويعيد النشر
+// ===== AGENT EDIT — تعديل مشروع GitHub متعدد الملفات =====
+// POST /api/dz-agent/github/agent-edit (SSE)
 app.post('/api/dz-agent/github/agent-edit', async (req, res) => {
-  res.writeHead(200, {
-    'Content-Type': 'text/event-stream',
-    'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive',
-    'X-Accel-Buffering': 'no',
-  })
-  const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`)
-
-  const { owner, repo, editRequest, currentHtml } = req.body
-  if (!owner || !repo || !editRequest) {
-    send({ type: 'error', message: 'owner, repo, editRequest مطلوبة' })
-    return res.end()
+  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'Connection': 'keep-alive', 'X-Accel-Buffering': 'no' })
+  const send = obj => res.write('data: ' + JSON.stringify(obj) + '\n\n')
+  const { owner, repo, editRequest, branch: requestedBranch } = req.body || {}
+  if (!/^[a-zA-Z0-9-]{1,39}$/.test(owner || '') || !/^[a-zA-Z0-9_.-]{1,100}$/.test(repo || '') || !String(editRequest || '').trim()) {
+    send({ type: 'error', message: 'تحقق من اسم مالك المستودع واسمه، واكتب أمر التعديل.' }); return res.end()
   }
-
   const tok = resolveGitHubToken()
-  if (!tok) { send({ type: 'error', message: 'GITHUB_TOKEN غير مضبوط' }); return res.end() }
-
+  if (!tok) { send({ type: 'error', message: 'اتصال GitHub غير مكتمل: لم يتم العثور على GITHUB_TOKEN.' }); return res.end() }
+  const headers = { ...ghHeaders(tok), Accept: 'application/vnd.github+json' }
+  const api = 'https://api.github.com/repos/' + owner + '/' + repo
   try {
-    // STEP 1: Fetch current HTML from GitHub
-    send({ type: 'step', step: 'fetch', status: 'running', detail: 'جلب الكود الحالي من GitHub...' })
-
-    let existingHtml = currentHtml || ''
-    if (!existingHtml) {
-      const fileRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/index.html`, {
-        headers: ghHeaders(tok), signal: AbortSignal.timeout(10000),
-      })
-      if (fileRes.ok) {
-        const fileData = await fileRes.json()
-        existingHtml = Buffer.from(fileData.content, 'base64').toString('utf-8')
-        send({ type: 'detail', step: 'fetch', text: `✅ جُلب index.html (${(existingHtml.length / 1024).toFixed(1)} KB)` })
-      } else {
-        send({ type: 'detail', step: 'fetch', text: '⚠️ لم يُعثر على index.html — سيتم التوليد من الصفر' })
-      }
-    } else {
-      send({ type: 'detail', step: 'fetch', text: `✅ استُخدم HTML المحلي (${(existingHtml.length / 1024).toFixed(1)} KB)` })
+    send({ type: 'step', step: 'fetch', status: 'running', detail: 'أتحقق من المستودع والفرع وأحلل بنية المشروع...' })
+    const repoRes = await fetch(api, { headers, signal: AbortSignal.timeout(12000) })
+    if (!repoRes.ok) { const err = await repoRes.json().catch(() => ({})); throw new Error(repoRes.status === 404 ? 'المستودع غير موجود أو لا يملك التوكن صلاحية الوصول إليه.' : (err.message || 'GitHub API ' + repoRes.status)) }
+    const repoInfo = await repoRes.json()
+    const branch = requestedBranch || repoInfo.default_branch
+    if (!branch || !/^[A-Za-z0-9._/-]{1,200}$/.test(branch) || branch.includes('..')) throw new Error('تعذر تحديد فرع صالح للتعديل.')
+    const treeRes = await fetch(api + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1', { headers, signal: AbortSignal.timeout(15000) })
+    if (!treeRes.ok) throw new Error('تعذر قراءة شجرة ملفات المستودع. تحقق من صلاحية Contents للتوكن.')
+    const treeData = await treeRes.json()
+    if (treeData.truncated) throw new Error('المستودع كبير جداً لقراءة شجرته كاملة؛ لم يتم إجراء أي تعديل.')
+    const selected = selectGitHubEditFiles(treeData.tree || [], editRequest, 18)
+    if (!selected.length) throw new Error('لم أعثر على ملفات نصية قابلة للتعديل في المستودع.')
+    send({ type: 'detail', step: 'fetch', text: 'تم اكتشاف ' + (treeData.tree || []).length + ' مساراً؛ أختار الملفات ذات الصلة من الفرع ' + branch + '.' })
+    const loaded = await Promise.all(selected.map(async entry => {
+      const blobRes = await fetch(api + '/git/blobs/' + entry.sha, { headers, signal: AbortSignal.timeout(12000) })
+      if (!blobRes.ok) return null
+      const blob = await blobRes.json()
+      if (blob.encoding !== 'base64' || !blob.content) return null
+      const content = Buffer.from(blob.content.replace(/\n/g, ''), 'base64').toString('utf8')
+      if (content.includes(String.fromCharCode(0)) || content.length > 18000) return null
+      return { path: entry.path, content, size: content.length }
+    }))
+    const projectFiles = []; let contextChars = 0
+    for (const file of loaded.filter(Boolean)) { if (contextChars + file.content.length > 65000) continue; projectFiles.push(file); contextChars += file.content.length }
+    if (!projectFiles.length) throw new Error('تعذر جلب محتوى الملفات النصية أو تجاوزت الملفات الحدود الآمنة.')
+    send({ type: 'step', step: 'fetch', status: 'done', detail: 'قُرئت ' + projectFiles.length + ' ملفات فعلية من المستودع.' })
+    send({ type: 'step', step: 'modify', status: 'running', detail: 'أحلل الطلب بالعربية وأبني تعديلات متوافقة مع إطار المشروع...' })
+    const fileContext = projectFiles.map(file => '\n===== FILE: ' + file.path + ' =====\n' + file.content + '\n===== END FILE =====').join('\n')
+    const userPrompt = 'المستودع: ' + owner + '/' + repo + '\nالفرع: ' + branch + '\nالتقنية: ' + (repoInfo.language || 'غير محددة') + '\nالملفات المتاحة:\n' + projectFiles.map(file => '- ' + file.path + ' (' + file.size + ' حرف)').join('\n') + '\n\nطلب المستخدم (افهم قصده ونفّذه):\n' + String(editRequest).trim() + '\n\nالمصدر البرمجي الحالي:\n' + fileContext + '\n\nأعد الملفات التي تحتاج تغييراً فقط. لا تخمّن محتوى ملفات لم تُعرض عليك.'
+    const aiResult = await safeGenerateAI({ messages: [{ role: 'system', content: GITHUB_AGENT_ARABIC_EDIT_PROMPT }, { role: 'user', content: userPrompt }], query: editRequest, max_tokens: 10000, taskHint: 'github-code-edit' })
+    if (!aiResult || !aiResult.content) throw new Error('لم يستجب محرك البرمجة هذه المرة. لم نغيّر أي ملف؛ أعد المحاولة بعد قليل.')
+    const parsed = parseGitHubEditPayload(aiResult.content)
+    if (!parsed.ok) throw new Error(parsed.reason)
+    const validation = validateGitHubEditFiles(parsed.files)
+    if (!validation.ok) throw new Error(validation.reason)
+    const existingPaths = new Set((treeData.tree || []).map(item => item.path))
+    for (const file of parsed.files) {
+      if (!existingPaths.has(file.path) && !/(أضف|اضف|أنشئ|انشئ|create|add|new file|إضافة)/i.test(editRequest)) throw new Error('حاول النموذج إنشاء ملف جديد دون طلب صريح: ' + file.path)
     }
-    send({ type: 'step', step: 'fetch', status: 'done' })
-
-    // STEP 2: AI modifies the HTML
-    send({ type: 'step', step: 'modify', status: 'running', detail: 'الذكاء الاصطناعي يعدّل الموقع...' })
-
-    const editSystem = `You are an expert web developer. The user wants to modify an existing HTML website.
-Apply ONLY the requested changes. Keep all other parts of the site exactly as they are.
-Return ONLY the complete modified HTML file — no explanations, no markdown fences.
-The output must be a valid, complete HTML file starting with <!DOCTYPE html>.`
-
-    const editUser = existingHtml
-      ? `CURRENT WEBSITE HTML:\n\`\`\`html\n${existingHtml.slice(0, 12000)}\n\`\`\`\n\nREQUESTED CHANGE: "${editRequest}"\n\nReturn the complete modified HTML.`
-      : `Create a new website with this request: "${editRequest}"\nReturn complete HTML only.`
-
-    const aiResult = await safeGenerateAI({
-      messages: [
-        { role: 'system', content: editSystem },
-        { role: 'user',   content: editUser },
-      ],
-      query: editRequest,
-      max_tokens: 8000,
-      taskHint: 'web-builder',
-    })
-
-    const modifiedHtml = extractHtmlFromResponse(aiResult.content || '') || aiResult.content || ''
-    const valid = validateHtmlOutput(modifiedHtml)
-
-    if (!valid.ok) {
-      send({ type: 'error', message: `فشل توليد HTML: ${valid.reason}` })
-      return res.end()
-    }
-
-    send({ type: 'detail', step: 'modify', text: `✅ HTML معدَّل (${(modifiedHtml.length / 1024).toFixed(1)} KB)` })
-    send({ type: 'preview', html: modifiedHtml })
+    send({ type: 'detail', step: 'modify', text: parsed.summary || 'تم تجهيز ' + parsed.files.length + ' ملفات للتعديل بعد التحقق.' })
+    const htmlFile = parsed.files.find(file => /(^|\/)index\.html$/i.test(file.path) && /<html/i.test(file.content))
+    if (htmlFile) send({ type: 'preview', html: htmlFile.content })
     send({ type: 'step', step: 'modify', status: 'done' })
-
-    // STEP 3: Push modified file to GitHub
-    send({ type: 'step', step: 'push', status: 'running', detail: 'رفع التعديلات إلى GitHub...' })
-
-    const { waitForMainBranch } = await import('./lib/github-pages/index.js')
-    const branchInfo = await waitForMainBranch(tok, owner, repo)
-
-    const pushResult = await ghPagesBatchPush(
-      tok, owner, repo,
-      [{ path: 'index.html', content: modifiedHtml }],
-      `✏️ تعديل: ${editRequest.slice(0, 80)} — DZ Agent 🤖`,
-      branchInfo.branch
-    )
-    const commitSha = typeof pushResult === 'string' ? pushResult : pushResult?.sha || ''
-    send({ type: 'detail', step: 'push', text: `✅ commit: ${commitSha.slice(0, 12)}` })
+    send({ type: 'step', step: 'push', status: 'running', detail: 'أنشئ commit واحداً يحتوي الملفات المعدّلة على الفرع المحدد...' })
+    const pushResult = await ghPagesBatchPush(tok, owner, repo, parsed.files.map(file => ({ path: file.path, content: file.content })), 'DZ Agent: ' + String(editRequest).trim().slice(0, 100), branch)
+    const commitSha = typeof pushResult === 'string' ? pushResult : (pushResult && pushResult.sha) || ''
+    if (!commitSha) throw new Error('لم يؤكد GitHub إنشاء commit؛ لا أستطيع إعلان نجاح التعديل.')
+    const verifyRes = await fetch(api + '/commits/' + commitSha, { headers, signal: AbortSignal.timeout(12000) })
+    if (!verifyRes.ok) throw new Error('أُرسل commit لكن تعذر التحقق منه لدى GitHub (HTTP ' + verifyRes.status + ').')
+    const verifiedCommit = await verifyRes.json()
+    send({ type: 'detail', step: 'push', text: 'تم التحقق من commit ' + commitSha.slice(0, 12) + ' وتسجيل ' + parsed.files.length + ' ملفات.' })
     send({ type: 'step', step: 'push', status: 'done' })
-
-    send({
-      type: 'result',
-      data: {
-        repoUrl:   `https://github.com/${owner}/${repo}`,
-        pagesUrl:  `https://${owner}.github.io/${repo}`,
-        commitSha,
-        modifiedHtml,
-      },
-    })
-
-    console.log(`[AgentEdit] ✅ ${owner}/${repo} — "${editRequest.slice(0, 60)}"`)
+    send({ type: 'result', data: { repoUrl: 'https://github.com/' + owner + '/' + repo, commitSha, branch, files: parsed.files.map(file => file.path), modifiedHtml: htmlFile && htmlFile.content, summary: parsed.summary, verified: !!verifiedCommit.sha } })
+    console.log('[AgentEdit] verified ' + owner + '/' + repo + '@' + branch + ' ' + commitSha.slice(0, 12) + ' files=' + parsed.files.length)
   } catch (err) {
-    send({ type: 'error', message: err.message })
-    console.error('[AgentEdit]', err.message)
+    send({ type: 'error', message: err instanceof Error ? err.message : 'حدث خطأ غير متوقع أثناء تعديل المشروع.' })
+    console.error('[AgentEdit]', err instanceof Error ? err.message : err)
   }
   res.end()
 })

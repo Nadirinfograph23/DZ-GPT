@@ -603,7 +603,7 @@ function buildFallbackSuggestions(video) {
 }
 
 // ── Build AI-powered contextual suggestions from video title + description ──
-async function buildAISuggestions(video, aiGenerate) {
+async function buildAISuggestions(video, aiGenerate, metadataOnly = false) {
   const title = (video.title || '').trim()
   const desc  = (video.description || '').slice(0, 600).trim()
   const kw    = (video.keywords || []).slice(0, 6).join(', ')
@@ -611,7 +611,10 @@ async function buildAISuggestions(video, aiGenerate) {
   if (!aiGenerate || !title) return buildFallbackSuggestions(video)
 
   const prompt = [
-    `أنت مساعد يولّد أسئلة متابعة ذكية ومحددة بناءً على محتوى فيديو YouTube.`,
+    `أنت مساعد يولّد أسئلة متابعة ذكية ومحددة حول موضوع فيديو YouTube.`,
+    metadataOnly
+      ? `تنبيه مهم: لم تتوفر ترجمة أو تفريغ للفيديو. اعتمد حصراً على العنوان والوصف والكلمات المفتاحية أدناه، ولا توحِ بأنك تعرف تفاصيل المشاهد أو الحوار.`
+      : `يمكنك الاستفادة من بيانات الفيديو ونصه المتاح، مع عدم اختراع تفاصيل غير موجودة في الأدلة.`,
     ``,
     `## بيانات الفيديو`,
     `- العنوان: ${title}`,
@@ -619,8 +622,11 @@ async function buildAISuggestions(video, aiGenerate) {
     desc ? `- الوصف: ${desc}` : null,
     ``,
     `## مهمتك`,
-    `اقترح بالضبط 4 أسئلة قصيرة ومحددة يمكن للمستخدم أن يسألها عن **موضوع هذا الفيديو تحديداً**.`,
-    `- الأسئلة يجب أن تكون مباشرة ومرتبطة فعلياً بمحتوى الفيديو (الأشخاص، الأحداث، المفاهيم، التواريخ، التقنيات المذكورة).`,
+    `اقترح بالضبط 4 أسئلة متابعة قصيرة ومفيدة تفتح نقاشاً حقيقياً حول موضوع هذا الفيديو تحديداً.`,
+    metadataOnly
+      ? `اجعل الأسئلة قابلة للإجابة انطلاقاً من الموضوع العام والعنوان والوصف والمعرفة العامة الموثوقة؛ لا تسأل عن مشاهد أو تصريحات أو خطوات قيلت داخل الفيديو لأن التفريغ غير متاح.`
+      : `اجعل الأسئلة مرتبطة بالنقاط التي يدعمها النص أو الوصف، ولا تنسب للفيديو معلومة غير مثبتة.`,
+    `- الأسئلة مباشرة ومحددة، وتستهدف الفهم والتفسير والأسباب والتطبيقات والمقارنة عند ملاءمتها للموضوع.`,
     `- لا تذكر عبارات عامة مثل "هل الفيديو مناسب للمبتدئين" أو "ما الجمهور المستهدف" أو "قارن مع محتوى مشابه".`,
     `- اكتب كل سؤال في سطر منفصل يبدأ بـ "-".`,
     `- الأسئلة بالعربية، قصيرة (لا تتجاوز 10 كلمات).`,
@@ -974,9 +980,11 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     reply = buildFallbackVideoDiscussion(video, question, captionText)
   }
 
+  const metadataOnly = !captionText
   const quickSuggestions = await buildAISuggestions(
     { title: video.title, description: video.description || '', keywords: [] },
     aiGenerate,
+    metadataOnly,
   )
 
   return {
@@ -997,6 +1005,6 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     captionSource: captionData?.source || null,
     captionNote: captionText
       ? (translatedCaptions.translated ? 'تم استخراج الترجمة المجانية وتحويلها إلى العربية لمناقشة محتوى الفيديو.' : 'تم استخراج نص الترجمة المجانية واستخدامه مرجعاً للمناقشة.')
-      : 'لم نعثر على ترجمة أو تفريغ مجاني لهذا الفيديو؛ الإجابة محدودة بالعنوان والوصف ولا تمثل معرفة الكلام أو المشاهد.',
+      : 'لم نعثر على ترجمة أو تفريغ مجاني لهذا الفيديو؛ يمكنك مناقشة موضوعه عبر أسئلة المتابعة أدناه، والإجابات ستعتمد على العنوان والوصف والمعرفة العامة لا على كلام أو مشاهد غير متاحة.',
   }
 }

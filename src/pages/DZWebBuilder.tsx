@@ -46,6 +46,10 @@ const STYLE_PRESETS: StylePreset[] = [
   { id: 'gradient',      label: 'Gradient',      labelAr: 'تدرجات',     colors: ['#f97316','#ec4899','#8b5cf6'] },
   { id: 'corporate',     label: 'Corporate',     labelAr: 'كوربوريت',   colors: ['#1e40af','#0ea5e9','#f8fafc'] },
   { id: 'luxury',        label: 'Luxury Gold',   labelAr: 'فاخر ذهبي',  colors: ['#d4af37','#1a1a1a','#fff'] },
+  { id: 'editorial',     label: 'Editorial',     labelAr: 'تحريري',      colors: ['#f3eee5','#25221f','#a44b35'] },
+  { id: 'soft',          label: 'Soft Modern',   labelAr: 'ناعم وعصري',  colors: ['#dbeafe','#f8fafc','#6366f1'] },
+  { id: 'brutalist',     label: 'Neo Brutalist', labelAr: 'جريء',        colors: ['#facc15','#171717','#f97316'] },
+  { id: 'nature',        label: 'Organic',       labelAr: 'طبيعي',       colors: ['#dce8d5','#243b2d','#b7a66a'] },
 ]
 
 const TECH_FEATURES = [
@@ -66,6 +70,12 @@ const EXAMPLES = [
   { icon: '🛍️', text: 'متجر إلكتروني لمنتجات عصرية مع شبكة منتجات وسلة تسوق وفلترة' },
   { icon: '🤖', text: 'منصة AI chatbot بتصميم glassmorphism وواجهة محادثة متحركة' },
   { icon: '🏢', text: 'موقع وكالة تسويق إبداعية مع Bold typography وعرض أعمال cinematic' },
+  { icon: '🏥', text: 'موقع عيادة طبية حديثة يعرض التخصصات والأطباء ومواعيد الحجز مع تجربة سهلة للمرضى' },
+  { icon: '🏠', text: 'منصة عقارات مع بحث متقدم وفلترة حسب السعر والموقع وبطاقات عقارات احترافية' },
+  { icon: '✈️', text: 'موقع وكالة سفر يعرض الوجهات والرحلات والباقات مع نموذج طلب حجز' },
+  { icon: '💳', text: 'تطبيق Fintech لإدارة المصاريف والمعاملات والميزانية بلوحة بيانات واضحة' },
+  { icon: '🎟️', text: 'منصة فعاليات ومؤتمرات مع برنامج زمني والمتحدثين والتذاكر والتسجيل' },
+  { icon: '🚚', text: 'لوحة لوجستية لتتبع الشحنات وإدارة الطلبات وحالة التسليم' },
 ]
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -88,14 +98,17 @@ export default function DZWebBuilder() {
   const [cloneInputVal, setCloneInputVal] = useState('')
   const [previewHtml, setPreviewHtml]     = useState<string>('')
   const [saveToast, setSaveToast]         = useState('')
+  const [currentProjectId, setCurrentProjectId] = useState<string | null>(null)
+  const [editInstruction, setEditInstruction] = useState('')
 
   const cloneInputRef = { current: null as HTMLInputElement | null }
 
   // ── Restore project from My Projects page ──────────────────────────────────
   useEffect(() => {
-    const state = location.state as { restoreProject?: { htmlCode: string; prompt: string; siteType: string; stylePreset: string; title: string } } | null
+    const state = location.state as { restoreProject?: { id?: string; htmlCode: string; prompt: string; siteType: string; stylePreset: string; title: string } } | null
     if (state?.restoreProject) {
       const rp = state.restoreProject
+      setCurrentProjectId(rp.id || null)
       setPrompt(rp.prompt || '')
       setSiteType(rp.siteType || 'landing')
       setStylePreset(rp.stylePreset || 'glassmorphism')
@@ -115,8 +128,13 @@ export default function DZWebBuilder() {
   const handleSaveProject = () => {
     if (!result?.htmlCode) return
     const title = result.meta?.title || prompt.slice(0, 40) || `موقع ${new Date().toLocaleDateString('ar-DZ')}`
-    saveProject({ title, htmlCode: result.htmlCode, siteType, stylePreset, prompt })
-    showSaveToast('✅ تم حفظ المشروع في "مشاريعي"')
+    try {
+      const saved = saveProject({ projectId: currentProjectId || undefined, title, htmlCode: result.htmlCode, siteType, stylePreset, prompt })
+      setCurrentProjectId(saved.id)
+      showSaveToast('✅ تم حفظ المشروع وتحديث نسخته')
+    } catch (error) {
+      showSaveToast(error instanceof Error ? error.message : 'تعذّر حفظ المشروع') 
+    }
   }
 
   // ── Clone bar ───────────────────────────────────────────────────────────────
@@ -180,8 +198,9 @@ export default function DZWebBuilder() {
         setPreviewHtml(data.htmlCode)
         setActiveTab('preview')
         setStatusText('✅ تم الاستنساخ!')
-        saveProject({ title: `نسخة ${url.replace(/https?:\/\//,'').slice(0,30)}`, htmlCode: data.htmlCode, siteType, stylePreset, prompt: url })
-        showSaveToast('💾 حُفظ تلقائياً في "مشاريعي"')
+        const saved = saveProject({ projectId: currentProjectId || undefined, title: `نسخة ${url.replace(/https?:\/\//,'').slice(0,30)}`, htmlCode: data.htmlCode, siteType, stylePreset, prompt: url })
+        setCurrentProjectId(saved.id)
+        showSaveToast('💾 حُفظ المشروع في "مشاريعي"')
       } else {
         setErrorMsg(data.content || 'لم يتم توليد الموقع. يرجى المحاولة مجدداً.')
       }
@@ -204,19 +223,27 @@ export default function DZWebBuilder() {
     const year  = new Date().getFullYear()
     return `أنشئ موقع ويب احترافي كامل من النوع "${type?.label}" (${type?.hint}).
 
-التصميم المطلوب:
-- النمط المرئي: ${style?.label} — استخدم بالضبط هذه الألوان: ${style?.colors.join(', ')}
-- الميزات التقنية: ${feats || 'Tailwind CSS, Smooth Animations, Font Awesome Icons'}
-${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
+نظام التصميم المطلوب:
+- النمط: ${style?.labelAr} / ${style?.label}
+- لوحة الألوان المقصودة: ${style?.colors.join(', ')}
+- الميزات: ${feats || 'Responsive layout, accessible components, purposeful motion, semantic HTML'}
+- المجال: اختر تخطيطاً ومحتوى يناسب هذا النشاط تحديداً، ولا تستخدم قالب SaaS عاماً لكل المجالات.
+- اللغة والاتجاه: استنتج اللغة من وصف المستخدم؛ ادعم RTL حقيقياً عند العربية وLTR عند الإنجليزية/الفرنسية.
+${prompt ? `- متطلبات المستخدم: ${prompt}` : ''}
 
-قواعد صارمة:
-1. الكود يجب أن يكون HTML كامل ومكتفٍ بذاته (DOCTYPE + head + body)
-2. استخدم CDN فقط (Tailwind CDN، Font Awesome CDN)
-3. التصميم حديث جداً لسنة ${year} — لا تستخدم أي تصميم قديم
-4. حقوق النشر: © ${year} — استخدم السنة الصحيحة دائماً
-5. الموقع متجاوب 100% (mobile-first)
-6. أضف animations ناعمة على العناصر (fade-in, slide-up)
-7. الجودة يجب أن تكون على مستوى Vercel/Linear/Stripe
+معايير التنفيذ والجودة:
+1. ملف HTML5 كامل وصالح مع metadata وSEO وعناوين واضحة.
+2. بنية دلالية، تسلسل عناوين صحيح، وأسماء واضحة للأقسام والعناصر.
+3. تصميم متجاوب mobile-first واختبر ذهنياً 360px و768px و1280px و1440px دون تمرير أفقي.
+4. تباين نصوص واضح (4.5:1 للنص العادي)، focus states، labels، aria-labels، ولوحة مفاتيح.
+5. كل زر ورابط ونموذج يجب أن يؤدي وظيفة حقيقية؛ لا أزرار وهمية ولا بيانات أو شهادات عملاء مختلقة.
+6. محتوى واقعي مناسب للمجال، لا Lorem ipsum ولا نصوص حشو ولا أرقام/تقييمات توحي بأنها حقيقية دون مصدر.
+7. استخدم نظام spacing وtypography وألوان متسقاً؛ تجنب ازدحام البطاقات والتدرجات والمؤثرات الزائدة.
+8. الحركة هادئة وذات غرض، واحترم prefers-reduced-motion.
+9. الصور ذات صلة ومحمّلة lazy مع alt وصورة بديلة عند الفشل.
+10. لا تفرض الوضع الداكن أو الزجاجي أو Bento على كل المجالات؛ اختر الاتجاه البصري الأنسب للنشاط ولوحة الألوان.
+11. حقوق النشر © ${year}.
+12. أعد HTML كاملاً فقط، ولا تحذف أي وظيفة طلبها المستخدم.
 
 ابدأ الكود مباشرة بـ <!DOCTYPE html>`
   }, [prompt, siteType, stylePreset, techFeatures])
@@ -260,8 +287,9 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
         setActiveTab('preview')
         setStatusText('✅ اكتمل البناء!')
         const autoTitle = data.webBuilderMeta?.title || prompt.slice(0, 40) || `موقع ${new Date().toLocaleDateString('ar-DZ')}`
-        saveProject({ title: autoTitle, htmlCode: finalHtml, siteType, stylePreset, prompt })
-        showSaveToast('💾 حُفظ تلقائياً في "مشاريعي"')
+        const saved = saveProject({ projectId: currentProjectId || undefined, title: autoTitle, htmlCode: finalHtml, siteType, stylePreset, prompt })
+        setCurrentProjectId(saved.id)
+        showSaveToast('💾 حُفظ المشروع تلقائياً في "مشاريعي"')
       } else {
         setErrorMsg(data.content || data.error || 'لم يتم توليد موقع — تحقق من مفاتيح الـ API.')
       }
@@ -272,6 +300,69 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
       setLoading(false)
     }
   }, [buildSitePrompt])
+
+  const applyEdit = useCallback(async () => {
+    const instruction = editInstruction.trim()
+    if (!result?.htmlCode || !instruction || loading) return
+
+    setLoading(true)
+    setErrorMsg('')
+    setStatusText('يفهم طلب التعديل ويحافظ على بنية المشروع…')
+    const editPrompt = `أنشئ موقع ويب كامل بعد إجراء التعديل التالي على المشروع الحالي.
+تعليمات المستخدم (نفّذها بدقة): ${instruction}
+
+قواعد التعديل:
+- اعتبر HTML الحالي هو المصدر الأساسي للمشروع، وليس مجرد مرجع بصري.
+- نفّذ المطلوب فقط: أضف أو احذف أو عدّل الأقسام والعناصر التي طلبها المستخدم.
+- حافظ على الهوية البصرية والمحتوى والروابط والوظائف الحالية التي لم يطلب المستخدم تغييرها.
+- لا تحذف أي ميزة قائمة لمجرد تبسيط الكود.
+- أصلح أي خلل واضح تصادفه، ولا تضف مكتبات أو خدمات مدفوعة.
+- أعد ملف HTML كاملاً صالحاً للمعاينة، وليس مقتطفاً أو شرحاً.
+
+نوع المشروع: ${siteType}
+النمط: ${stylePreset}
+الكود الحالي:
+${result.htmlCode.slice(0, 70000)}`
+
+    try {
+      const res = await fetch('/api/dz-agent-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [{ role: 'user', content: editPrompt }], lang: 'ar', source: 'web-builder-edit' }),
+      })
+      if (!res.ok) throw new Error(`Server error ${res.status}`)
+      const data = await res.json()
+      let htmlCode = data.htmlCode || ''
+      if (!htmlCode && data.content) {
+        const match = data.content.match(/```(?:html)?\\s*([\\s\\S]*?)```/i)
+        if (match) htmlCode = match[1].trim()
+        else if (/<html|<!DOCTYPE/i.test(data.content)) htmlCode = data.content
+      }
+      if (!htmlCode || !/<html/i.test(htmlCode) || !/<\\/html>/i.test(htmlCode)) {
+        throw new Error(data.content || 'لم يُرجع محرك البناء ملف HTML كاملاً؛ احتفظنا بالنسخة الحالية.')
+      }
+      const nextResult = { htmlCode, message: data.content || 'تم تطبيق التعديل بنجاح', meta: data.webBuilderMeta || result.meta }
+      setResult(nextResult)
+      setPreviewHtml(htmlCode)
+      setActiveTab('preview')
+      const saved = saveProject({
+        projectId: currentProjectId || undefined,
+        title: nextResult.meta?.title || prompt.slice(0, 40) || 'مشروع Web Builder',
+        htmlCode,
+        siteType,
+        stylePreset,
+        prompt: prompt || instruction,
+      })
+      setCurrentProjectId(saved.id)
+      setEditInstruction('')
+      setStatusText('اكتمل التعديل وحُفظ إصدار جديد')
+      showSaveToast('✅ تم التعديل وحفظ نسخة جديدة في مشاريعي')
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : 'تعذّر تطبيق التعديل')
+    } finally {
+      setLoading(false)
+    }
+  }, [editInstruction, result, loading, siteType, stylePreset, currentProjectId, prompt])
 
   const downloadHtml = () => {
     if (!result?.htmlCode) return
@@ -554,6 +645,31 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
                     </button>
                   </div>
                 </div>
+
+                <section className="dzwb-edit-panel" aria-label="تعديل المشروع بالأوامر">
+                  <div className="dzwb-edit-heading">
+                    <div>
+                      <strong>✦ عدّل مشروعك بالأوامر</strong>
+                      <p>أضف قسماً، احذف عنصراً، غيّر الألوان أو أعد تصميم جزء محدد — مع الحفاظ على بقية الموقع.</p>
+                    </div>
+                    <span className="dzwb-edit-project-state">{currentProjectId ? 'مشروع محفوظ · إصدار قابل للتحديث' : 'مشروع جديد'}</span>
+                  </div>
+                  <textarea
+                    className="dzwb-edit-input"
+                    value={editInstruction}
+                    onChange={event => setEditInstruction(event.target.value)}
+                    placeholder="مثال: أضف صفحة من نحن وقسم آراء العملاء، واحذف قسم الأسعار، واجعل زر الحجز يفتح نموذجاً..."
+                    rows={3}
+                    dir="auto"
+                    aria-label="تعليمات تعديل الموقع"
+                  />
+                  <div className="dzwb-edit-actions">
+                    <span>يمكنك طلب الإضافة أو الإزالة أو إعادة التصميم بلغة طبيعية.</span>
+                    <button type="button" className="dzwb-edit-submit" onClick={applyEdit} disabled={!editInstruction.trim() || loading}>
+                      {loading ? 'جارٍ تطبيق التعديل…' : '✦ تطبيق التعديل وحفظ نسخة'}
+                    </button>
+                  </div>
+                </section>
 
                 {activeTab === 'preview' && (
                   <div className="dzwb-iframe-wrap">

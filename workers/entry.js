@@ -12,6 +12,7 @@
 
 import { Readable } from 'node:stream'
 import { lookupStaticFact } from '../lib/static-facts.js'
+import { isAndroidAppSearchIntent, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
 import workerBuildInfoText from '../data/build-info.json'
 import { buildNewsAnswer } from '../lib/news-answer.js'
 import { DZChatRoom } from './dz-chat-room.js'
@@ -564,6 +565,50 @@ async function fetchChatDirect(request, env = {}) {
       }
     } catch (e) {
       console.warn('[Worker:Chat] Doctor search interception failed:', e?.message || e)
+    }
+
+    // ── Orion Android App Finder — Worker production route ─────────────────
+    // App intent wins over media-keyword matches: "an app to download videos"
+    // is an app-store request, not a request to search for YouTube videos.
+    const isOrionAndroidAppRequest = isAndroidAppSearchIntent(lastUser);
+    if (isOrionAndroidAppRequest) {
+      try {
+        const orionResult = await searchOrionApps(lastUser, 8);
+        const apps = orionResult?.apps || [];
+        const content = apps.length
+          ? 'وجدت ' + apps.length + ' تطبيقات مطابقة في كتالوج Orion Store. راجع الوصف والمصدر، ثم اضغط «تحميل التطبيق» لبدء التنزيل.'
+          : 'لم أجد تطبيقاً مطابقاً بدرجة كافية في كتالوج Orion Store. صف لي الوظيفة المطلوبة بتفصيل أكثر، أو اذكر اسماً قريباً للتطبيق.';
+        return new Response(JSON.stringify({
+          content,
+          model: 'orion-android-app-agent',
+          richType: 'android-apps',
+          apps,
+          query: lastUser,
+          _androidAppAgent: true,
+          _bypassLLM: true,
+        }), { headers: {
+          'content-type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }});
+      } catch (error) {
+        console.error('[Worker:OrionAndroidAppAgent] search failed:', error?.message || error);
+        return new Response(JSON.stringify({
+          content: 'تعذر الاتصال بكتالوج Orion Store حالياً. حاول بعد قليل.',
+          model: 'orion-android-app-agent',
+          richType: 'android-apps',
+          apps: [],
+          query: lastUser,
+          _androidAppAgent: true,
+          _bypassLLM: true,
+        }), { headers: {
+          'content-type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }});
+      }
     }
 
     // ── YouTube selected-video discussion path ─────────────────────────────

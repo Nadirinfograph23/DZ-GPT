@@ -1971,3 +1971,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added an allowlisted download proxy and a chat result panel with app icons, version/category/publisher metadata, source link and real streamed download progress when Content-Length is provided. If the upstream omits size, the UI shows an indeterminate animated bar instead of a false percentage.
 - Downloads are user-triggered; the agent never installs an app automatically. The card warns users to inspect source and permissions.
 - Validation: added tests for Arabic normalization, search-intent routing and semantic matching. Build and deployment are pending; this feature branch is not production.
+
+
+## 2026-12-02 — إصلاح أولوية Orion على بحث YouTube في Cloudflare Worker
+
+- السبب المثبت: مسار المحادثة الإنتاجي في `workers/entry.js` كان يلتقط كلمات «فيديو/فيديوهات» مباشرةً قبل المرور إلى منطق Orion الموجود في `server.js`. لذلك كان طلب «أريد تطبيقاً لتحميل الفيديوهات» يُعامل كبحث فيديو بدلاً من بحث تطبيق.
+- الإصلاح: ربط مهارة Orion نفسها بمسار Cloudflare Worker، وتشغيلها قبل مساري مناقشة/بحث YouTube. عند اكتشاف نية البحث عن تطبيق، يعيد Worker بطاقة `android-apps` المنظمة ويوقف المسارات اللاحقة. تبقى طلبات إنشاء التطبيقات خارج Orion، وطلبات البحث عن الفيديو وتحليله ضمن YouTube.
+- الاختبارات: طلب التطبيق بالعربية مع التنوين، الدارجة، الفرنسية والإنجليزية؛ بحث الفيديو وتحليله؛ طلب إنشاء تطبيق؛ وترتيب أولوية Orion قبل YouTube في Worker.
+- النطاق محصور في `workers/entry.js` والاختبار الجديد وسكربت البناء وسجل `chatgpt.md`. لا تغيير على وحدة YouTube أو DZTube أو مزودي AI أو الإجابات الثابتة أو بقية الوكلاء.
+- حالة التنفيذ: فرع إصلاح مستقل؛ لم يتم الدمج أو النشر الإنتاجي.

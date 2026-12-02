@@ -73,7 +73,8 @@ function getCountdownParts(dateStr?: string, timeStr?: string): { days: number; 
   if (!dateStr) return null
   try {
     const [h, m] = (timeStr || '21:00').split(':').map(Number)
-    const localWallTimeAsUtc = Date.UTC(...dateStr.split('-').map(Number).map((value, index) => index === 1 ? value - 1 : value), h, m)
+    const [year, month, day] = dateStr.split('-').map(Number)
+    const localWallTimeAsUtc = Date.UTC(year, month - 1, day, h, m)
     const algiersParts = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23',

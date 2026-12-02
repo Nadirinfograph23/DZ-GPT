@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { detectFootballQueryType, isFootballQuery } from '../lib/football-context-builder.js'
+import { detectFootballQueryType, isFootballQuery, filterMatchesForRequestedLeague } from '../lib/football-context-builder.js'
 
 const arabic = detectFootballQueryType('ما هي مباريات اليوم في كرة القدم؟')
 assert.equal(arabic.isTodayMatches, true)
@@ -19,3 +19,20 @@ const live = detectFootballQueryType('المباريات المباشرة الآ
 assert.equal(live.isLive, true)
 
 console.log('✅ sports matchday intent tests passed')
+
+const laligaQuery = 'مباريات اليوم في الدوري الإسباني'
+const laliga = detectFootballQueryType(laligaQuery)
+assert.equal(laliga.isTodayMatches, true)
+assert.equal(laliga.isLaLiga, true)
+assert.equal(isFootballQuery(laligaQuery), true)
+
+const fixtures = [
+  { homeTeam: 'Real Sociedad', awayTeam: 'Real Madrid', league: 'LaLiga', leagueId: 87 },
+  { homeTeam: 'Barcelona', awayTeam: 'Atletico Madrid', league: 'LaLiga', leagueId: 87 },
+  { homeTeam: 'Liverpool', awayTeam: 'Everton', league: 'Premier League', leagueId: 39 },
+  { homeTeam: 'Almeria', awayTeam: 'Granada', league: 'Copa del Rey', leagueId: 143 },
+]
+const filteredLaLiga = filterMatchesForRequestedLeague(fixtures, laliga)
+assert.deepEqual(filteredLaLiga.map(m => m.homeTeam), ['Real Sociedad', 'Barcelona'])
+assert.deepEqual(filterMatchesForRequestedLeague(fixtures, { isLaLiga: true }).length, 2)
+console.log('✅ league-specific match filtering tests passed')

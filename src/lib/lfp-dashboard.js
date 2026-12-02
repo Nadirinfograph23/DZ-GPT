@@ -15,7 +15,7 @@ export function normalizeLfpDashboardPayload(payload = {}) {
       ? match.played
       : hasFinalScore(homeScore) && hasFinalScore(awayScore)
     return [{
-      round: asText(match.round), home, away, homeScore, awayScore, played,
+      round: asText(match.round), home, away, homeLogo: asText(match.homeLogo), awayLogo: asText(match.awayLogo), homeScore, awayScore, played,
       date: asText(match.date), time: asText(match.time), link: asText(match.link),
     }]
   })

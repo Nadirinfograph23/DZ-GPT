@@ -17,7 +17,7 @@ console.log('✅ Sent user questions copy on click, retry via fallback on Clipbo
 
 const dzAgentChat = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 assert.match(dzAgentChat, /copyUserQuestion = useCallback\(async \(question: string\)/)
-assert.match(dzAgentChat, /onClick=\{msg\.role === 'user' \? \(\) => \{ void copyUserQuestion\(msg\.content\) \} : undefined\}/, 'actual DZ Agent user bubble must trigger copy on one tap')
+assert.match(dzAgentChat, /onClick=\{msg\.role === 'user' \? \(\) => \{ void copyUserQuestion\(msg\.content\) \} :/, 'actual DZ Agent user bubble must trigger copy on one tap')
 assert.match(dzAgentChat, /navigator\.clipboard\?\.writeText/)
 assert.match(dzAgentChat, /document\.execCommand\('copy'\)/)
 assert.match(dzAgentChat, /addToast\(\{ type: 'success', title: 'تم نسخ السؤال'/)

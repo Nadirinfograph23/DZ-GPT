@@ -7,6 +7,7 @@ on:
     paths:
       - 'lib/sports-data-router.js'
       - 'lib/football-context-builder.js'
+      - 'lib/dz-unified-pipeline.js'
       - 'tests/sports-matchday.test.js'
       - 'package.json'
       - '.github/workflows/validate-sports-matchday.yml'

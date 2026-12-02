@@ -29570,8 +29570,12 @@ app.post('/api/dz-agent/github/agent-edit', async (req, res) => {
     const pushResult = await ghPagesBatchPush(tok, owner, repo, parsed.files.map(file => ({ path: file.path, content: file.content })), 'DZ Agent: ' + String(editRequest).trim().slice(0, 100), branch)
     const commitSha = typeof pushResult === 'string' ? pushResult : (pushResult && pushResult.sha) || ''
     if (!commitSha) throw new Error('لم يؤكد GitHub إنشاء commit؛ لا أستطيع إعلان نجاح التعديل.')
+    const verifyBranchRes = await fetch(api + '/branches/' + encodeURIComponent(branch), { headers, signal: AbortSignal.timeout(12000) })
+    if (!verifyBranchRes.ok) throw new Error('تم إنشاء commit لكن تعذر التحقق من تحديث الفرع على GitHub.')
+    const verifiedBranch = await verifyBranchRes.json()
+    if (!verifiedBranch.commit || verifiedBranch.commit.sha !== commitSha) throw new Error('GitHub لم يؤكد أن الفرع يشير إلى commit الجديد؛ لم أعتبر التعديل مكتملاً.')
     const verifyRes = await fetch(api + '/commits/' + commitSha, { headers, signal: AbortSignal.timeout(12000) })
-    if (!verifyRes.ok) throw new Error('أُرسل commit لكن تعذر التحقق منه لدى GitHub (HTTP ' + verifyRes.status + ').')
+    if (!verifyRes.ok) throw new Error('تحديث الفرع تم لكن تعذر قراءة commit للتحقق (HTTP ' + verifyRes.status + ').')
     const verifiedCommit = await verifyRes.json()
     send({ type: 'detail', step: 'push', text: 'تم التحقق من commit ' + commitSha.slice(0, 12) + ' وتسجيل ' + parsed.files.length + ' ملفات.' })
     send({ type: 'step', step: 'push', status: 'done' })

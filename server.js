@@ -6280,6 +6280,14 @@ function extractWebBuilderMeta(msg) {
   else if (/وكالة|agency|creative studio|استوديو/i.test(msg)) type = 'agency'
   else if (/شركة|company|business|entreprise|startup|saas/i.test(msg)) type = 'business'
   else if (/مدرسة|تعليم|دورة|school|education|course|learning/i.test(msg)) type = 'education'
+  else if (/عيادة|طبي|مستشفى|صيدلية|healthcare|clinic|medical|pharmacy/i.test(msg)) type = 'healthcare'
+  else if (/عقار|عقارات|سكن|real.?estate|property|housing/i.test(msg)) type = 'realestate'
+  else if (/سفر|سياحة|رحلات|travel|tourism|trip|flight/i.test(msg)) type = 'travel'
+  else if (/fintech|مالية|مصرف|بنك|finance|banking|budget|payments/i.test(msg)) type = 'finance'
+  else if (/لياقة|رياضة|fitness|gym|workout|training/i.test(msg)) type = 'fitness'
+  else if (/فعالية|مؤتمر|تذاكر|event|conference|ticket/i.test(msg)) type = 'event'
+  else if (/لوجستيك|شحن|توصيل|logistics|shipping|delivery|tracking/i.test(msg)) type = 'logistics'
+  else if (/مجتمع|جمعية|community|membership|forum|nonprofit|ngo/i.test(msg)) type = 'community'
 
   // Detect style hint
   let style = 'modern'
@@ -6287,6 +6295,10 @@ function extractWebBuilderMeta(msg) {
   else if (/بسيط|simple|minimal|clean|واضح/i.test(msg)) style = 'minimal'
   else if (/مذهل|رائع|amazing|stunning|creative|إبداعي/i.test(msg)) style = 'creative'
   else if (/داكن|dark|أسود/i.test(msg)) style = 'dark'
+  else if (/editorial|تحريري|مجلة/i.test(msg)) style = 'editorial'
+  else if (/soft|ناعم|pastel/i.test(msg)) style = 'soft'
+  else if (/brutalist|brutalism|جريء/i.test(msg)) style = 'brutalist'
+  else if (/organic|nature|طبيعي/i.test(msg)) style = 'nature'
 
   const TYPE_META = {
     store:     { icon: '🛒', nameAr: 'متجر إلكتروني',  desc: 'موقع متجر إلكتروني مع عرض المنتجات وسلة التسوق' },
@@ -6298,6 +6310,14 @@ function extractWebBuilderMeta(msg) {
     agency:    { icon: '🚀', nameAr: 'وكالة إبداعية',   desc: 'موقع وكالة مع أعمال وخدمات وفريق' },
     business:  { icon: '🏢', nameAr: 'موقع شركة',       desc: 'موقع شركة احترافي مع خدمات وتواصل' },
     education: { icon: '📚', nameAr: 'موقع تعليمي',     desc: 'منصة تعليمية مع دورات وإحصائيات' },
+    healthcare:{ icon: '🏥', nameAr: 'موقع صحي',         desc: 'موقع صحي مع التخصصات والخدمات وحجز المواعيد' },
+    realestate:{ icon: '🏠', nameAr: 'منصة عقارية',      desc: 'منصة عقارية مع البحث والفلترة وبطاقات العقارات' },
+    travel:    { icon: '✈️', nameAr: 'موقع سياحي',       desc: 'موقع سفر وسياحة مع الوجهات والرحلات والحجوزات' },
+    finance:   { icon: '💳', nameAr: 'تطبيق مالي',       desc: 'واجهة مالية مع ملخص الحساب والمعاملات والتحليلات' },
+    fitness:   { icon: '💪', nameAr: 'منصة لياقة',       desc: 'موقع لياقة مع البرامج والمدربين والاشتراكات' },
+    event:     { icon: '🎟️', nameAr: 'منصة فعاليات',     desc: 'منصة فعاليات مع الجدول والمتحدثين والتسجيل' },
+    logistics: { icon: '🚚', nameAr: 'لوحة لوجستية',     desc: 'لوحة لوجستية لتتبع الشحنات وإدارة العمليات' },
+    community: { icon: '🤝', nameAr: 'منصة مجتمع',       desc: 'منصة مجتمع للأعضاء والمجموعات والفعاليات' },
     landing:   { icon: '✨', nameAr: 'صفحة هبوط',       desc: 'صفحة هبوط احترافية مع hero وخدمات وتواصل' },
   }
 
@@ -7126,6 +7146,11 @@ const SITE_TYPE_TO_IMAGE_KEY = {
   healthcare: 'healthcare', medical: 'healthcare', clinic: 'healthcare', doctor: 'healthcare',
   realestate: 'realestate', property: 'realestate', عقار: 'realestate',
   fitness: 'fitness', gym: 'fitness', sport: 'fitness', رياضة: 'fitness',
+  travel: 'hotel', tourism: 'hotel', سياحة: 'hotel', سفر: 'hotel',
+  finance: 'dashboard', fintech: 'dashboard', bank: 'dashboard', مالية: 'dashboard',
+  event: 'agency', events: 'agency', conference: 'agency', فعالية: 'agency',
+  logistics: 'dashboard', shipping: 'dashboard', delivery: 'dashboard', لوجستيك: 'dashboard',
+  community: 'agency', nonprofit: 'agency', ngo: 'agency', مجتمع: 'agency',
   beauty: 'beauty', spa: 'beauty', salon: 'beauty', جمال: 'beauty',
   automotive: 'automotive', car: 'automotive', سيارة: 'automotive',
   landing: 'landing',

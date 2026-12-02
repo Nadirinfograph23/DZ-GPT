@@ -1,0 +1,35 @@
+name: Validate Football Matchday Feature
+
+on:
+  pull_request:
+    branches:
+      - devin/1774405518-init-dz-gpt
+    paths:
+      - 'lib/sports-data-router.js'
+      - 'lib/football-context-builder.js'
+      - 'tests/sports-matchday.test.js'
+      - 'package.json'
+      - '.github/workflows/validate-sports-matchday.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-worker-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Use public npm tarballs
+        run: sed -i 's#http://package-firewall\\.replit\\.local/npm/#https://registry.npmjs.org/#g' package-lock.json
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Apply compatibility patches
+        run: npm run postinstall
+      - name: Run regression tests and production build
+        run: npm run build
+      - name: Validate Cloudflare Worker bundle without deploying
+        run: npx --yes wrangler@latest deploy --dry-run --config wrangler.toml

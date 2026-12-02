@@ -760,11 +760,11 @@ async function fetchChatDirect(request, env = {}) {
     // ── Football matchday: use the dedicated sports data pipeline before generic web search ──
     // This Worker route is the production entry point; do not let generic web search
     // replace a requested fixture list with unrelated historical football articles.
-    let footballMatchdayRequested = false
+    let footballMatchdayRequested = /مباريات?\s*(?:اليوم|نهار اليوم)|ماتشات?\s*(?:اليوم|نهار اليوم)|لقاءات?\s*(?:اليوم)|today'?s?\s+(?:football\s+)?matches|matches\s+today|fixtures\s+today|matchs?\s+d['’]?aujourd['’]?hui|rencontres?\s+d['’]?aujourd['’]?hui/i.test(lastUser)
     try {
-      const { buildFootballContext, detectFootballQueryType } = await import('../lib/football-context-builder.js')
-      const footballIntent = detectFootballQueryType(lastUser)
-      footballMatchdayRequested = footballIntent.isTodayMatches
+      if (footballMatchdayRequested) {
+        const { buildFootballContext, detectFootballQueryType } = await import('../lib/football-context-builder.js')
+        const footballIntent = detectFootballQueryType(lastUser)
       if (footballIntent.isTodayMatches) {
         const todayAlgiers = new Intl.DateTimeFormat('en-CA', {
           timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -791,6 +791,7 @@ async function fetchChatDirect(request, env = {}) {
           }] : [],
           fetchedAt: footballContext?.fetchedAt || new Date().toISOString(),
         }), { headers: corsHeaders })
+      }
       }
     } catch (e) {
       console.warn('[Worker:Chat] Football matchday retrieval failed:', e?.message || e)

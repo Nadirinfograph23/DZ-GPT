@@ -4581,7 +4581,7 @@ async function safeGenerateAI({ messages, query = '', max_tokens = 3000, taskHin
       aiSemaphore.run(() =>
         stallGuard(
           () => _safeGenerateAI_inner({ messages, query, max_tokens, taskHint }),
-          taskHint === 'github-code-edit' ? 45_000 : 13_000, // مهام تعديل المستودع تحتاج وقتاً أطول لتوليد ملفات كاملة
+          taskHint === 'github-code-edit' ? 24_000 : 13_000, // مهام تعديل المستودع تحتاج وقتاً أطول مع احترام مهلة الطلب
           'safeGenerateAI'
         )
       )

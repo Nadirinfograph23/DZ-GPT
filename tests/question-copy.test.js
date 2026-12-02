@@ -16,3 +16,8 @@ assert.match(source, /dz-message-text--copyable/)
 assert.match(styles, /\.dz-message-text--copyable\s*\{[\s\S]*?cursor:\s*pointer/)
 
 console.log('✅ DZ Agent user/assistant bubbles copy on one tap with success/failure toast and clipboard fallback')
+
+const agentPage = readFileSync(new URL('../src/pages/DZAgent.tsx', import.meta.url), 'utf8')
+assert.match(agentPage, /import DZChatBox from ['"]\.\.\/components\/DZChatBox['"]/, 'all saved conversations must use the shared DZChatBox component')
+assert.match(agentPage, /<DZChatBox\b/, 'the shared chat component must render for the active conversation')
+console.log('✅ one-tap copy behavior is shared by every DZ Agent conversation')

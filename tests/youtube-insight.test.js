@@ -281,7 +281,8 @@ async function testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadat
     'اشرح لي محتوى الفيديو',
     [],
     async ({ messages }) => {
-      prompt = messages.find(message => message.role === 'system')?.content || ''
+      const systemMessage = messages.find(message => message.role === 'system')?.content || ''
+      if (systemMessage.includes('محلّل فيديوهات ذكي')) prompt = systemMessage
       return { content: 'يعرض الفيديو شرحاً عملياً لتقنيات فوتوشوب.' }
     },
   )

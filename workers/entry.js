@@ -19,6 +19,7 @@ import { DZChatRoom } from './dz-chat-room.js'
 
 export { DZChatRoom }
 import { parseWorkerRss, dedupeWorkerNews } from '../lib/worker-news-rss.js'
+import { isAiNewsIntent, fetchAiNewsItems, buildAiNewsAnswer } from '../lib/ai-news.js'
 
 // Use the CI-generated metadata inside the Worker so reusable static /version.json cache
 // entries cannot make the API report a previous deployment.
@@ -505,6 +506,45 @@ async function fetchChatDirect(request, env = {}) {
         console.warn('[Worker:Chat] Currency fetch failed:', e?.message || e)
       }
     }
+    // Dedicated Arabic AI-news route must run before generic Algerian news.
+    // Do not fall back to local headlines when the user explicitly asks about AI.
+    if (isAiNewsIntent(lastUser)) {
+      try {
+        const aiNewsItems = await fetchAiNewsItems()
+        if (aiNewsItems.length) {
+          const answer = buildAiNewsAnswer(aiNewsItems, 10)
+          return new Response(JSON.stringify({ ...answer, model: 'arabic-ai-news-rss' }), { headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type',
+          }})
+        }
+        return new Response(JSON.stringify({
+          content: 'لم أعثر على أخبار ذكاء اصطناعي منشورة خلال الأيام السبعة الأخيرة في المصادر التقنية العربية المتاحة. لم أستبدلها بأخبار محلية أو أخبار عامة غير مرتبطة.',
+          model: 'arabic-ai-news-rss',
+          newsItems: [],
+        }), { headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }})
+      } catch (e) {
+        console.warn('[Worker:AI News] fetch failed:', e?.message || e)
+        return new Response(JSON.stringify({
+          content: 'تعذّر جلب أخبار الذكاء الاصطناعي من المصادر التقنية العربية حالياً. حاول مجدداً بعد قليل.',
+          model: 'arabic-ai-news-rss',
+          newsItems: [],
+        }), { headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }})
+      }
+    }
+
     // News intent
     if (/أخبار|خبر|مستجدات|عاجل|اليوم.*الجزائر|الجزائر.*اليوم|news/i.test(lower)) {
       try {

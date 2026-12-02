@@ -14,4 +14,5 @@ const catalog = [
 ]
 const matches = rankOrionApps('أريد تطبيق لإدارة الملفات', catalog)
 assert.equal(matches[0]?.id, 'files')
+assert.equal(matches.some(app => app.id === 'music'), false)
 console.log('Orion Android App Finder tests passed')

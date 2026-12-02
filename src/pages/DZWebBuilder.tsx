@@ -37,6 +37,14 @@ const SITE_TYPES: SiteType[] = [
   { id: 'agency',     icon: '🏢', label: 'Agency',        labelAr: 'وكالة',         hint: 'Bold Type + Work Grid + Team' },
   { id: 'ai',         icon: '🤖', label: 'AI Platform',   labelAr: 'منصة AI',       hint: 'Dark Glass + Streaming Chat UI' },
   { id: 'education',  icon: '🎓', label: 'Education',     labelAr: 'تعليم',         hint: 'Course Cards + Progress + FAQ' },
+  { id: 'healthcare',  icon: '🏥', label: 'Healthcare',    labelAr: 'عيادة وصحة',     hint: 'Services + Doctors + Appointment flow' },
+  { id: 'realestate',  icon: '🏠', label: 'Real Estate',   labelAr: 'عقارات',         hint: 'Property search + Listings + Details' },
+  { id: 'travel',      icon: '✈️', label: 'Travel',        labelAr: 'سياحة وسفر',     hint: 'Destinations + Packages + Booking' },
+  { id: 'finance',     icon: '💳', label: 'Fintech',       labelAr: 'مالية وفنتك',    hint: 'Financial overview + Transactions + Trust' },
+  { id: 'fitness',     icon: '💪', label: 'Fitness',       labelAr: 'رياضة ولياقة',   hint: 'Programs + Coaches + Membership' },
+  { id: 'event',       icon: '🎟️', label: 'Events',        labelAr: 'فعاليات',        hint: 'Event schedule + Speakers + Tickets' },
+  { id: 'logistics',   icon: '🚚', label: 'Logistics',     labelAr: 'لوجستيك',        hint: 'Tracking + Operations + Service areas' },
+  { id: 'community',   icon: '🤝', label: 'Community',    labelAr: 'مجتمع',          hint: 'Member stories + Groups + Events' },
 ]
 
 const STYLE_PRESETS: StylePreset[] = [

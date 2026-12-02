@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { detectFootballQueryType, isFootballQuery, filterMatchesForRequestedLeague } from '../lib/football-context-builder.js'
+import { buildCurrentDateInstruction } from '../lib/dz-unified-pipeline.js'
 
 const arabic = detectFootballQueryType('ما هي مباريات اليوم في كرة القدم؟')
 assert.equal(arabic.isTodayMatches, true)
@@ -36,3 +37,9 @@ const filteredLaLiga = filterMatchesForRequestedLeague(fixtures, laliga)
 assert.deepEqual(filteredLaLiga.map(m => m.homeTeam), ['Real Sociedad', 'Barcelona'])
 assert.deepEqual(filterMatchesForRequestedLeague(fixtures, { isLaLiga: true }).length, 2)
 console.log('✅ league-specific match filtering tests passed')
+
+const currentDateRule = buildCurrentDateInstruction(new Date('2026-12-02T12:00:00Z'))
+assert.match(currentDateRule, /2026-12-02/)
+assert.match(currentDateRule, /لا تستخدم معلومات التدريب/)
+assert.match(currentDateRule, /Africa\\/Algiers/)
+console.log('✅ current-date grounding rule tests passed')

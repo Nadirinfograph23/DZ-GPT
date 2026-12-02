@@ -1961,3 +1961,19 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - عند عدم توفر ترجمة للفيديو، تُصاغ أسئلة المتابعة صراحةً من العنوان والوصف فقط، مع منع الإيحاء بمعرفة المشاهد أو الحوار. تبقى الاقتراحات قابلة للنقر داخل بطاقة الفيديو وترسل السؤال إلى نقاش الفيديو النشط.
 - إضافة اختبارات انحدار لنسخ الرسائل وللتأكد من أن اقتراحات الفيديو في وضع metadata-only مفيدة ومقيدة بالمعلومات المتاحة.
 - لا تغيير على مسارات DZTube أو ترتيب مزودي AI أو الإجابات المبرمجة أو الوكلاء الآخرين.
+
+
+---
+
+## 2026-12-02 — DZ Web Builder Pro workspace (prompt editing + project versions)
+
+- **Scope:** src/pages/DZWebBuilder.tsx, src/pages/DZMyProjects.tsx, their scoped styles, server.js, package.json, tests/web-builder-workspace.test.js, and docs/web-builder-open-source-foundations.md.
+- **Baseline:** devin/1774405518-init-dz-gpt; work is isolated on feat/web-builder-pro-workspace-20261202. No production deployment was requested or started.
+- **Audit findings:** the existing builder already had a 5-stage build engine for complex sites, a single-file HTML generator, preview and export, and My Projects. However, edits to an existing project were not supported as a dedicated workflow; saved projects were browser-local only and saves always created a new ID; the available industry presets were limited.
+- **Changes:** expanded industry presets (healthcare, real estate, travel, fintech, fitness, events, logistics, community) and visual directions; added a prompt-edit panel that sends the current HTML plus the requested add/remove/change instructions to /api/dz-agent-chat with the dedicated web-builder-edit source; edits preserve the current project ID and store a new version; My Projects can restore the latest prior snapshot. The server routes edit requests away from the generic code-execution path and away from the multi-stage full-rebuild path, then uses the existing website builder and validation flow with a preserve-existing-project instruction.
+- **Quality guidance:** added a context-aware design skill layer for industry-fit layouts, accessibility, responsive QA, functional controls, non-fabricated content, performance and reduced motion. The global website prompt no longer universally forces dark mode or glass/Bento decoration.
+- **Open-source research:** documented license-checked references and integration decisions in docs/web-builder-open-source-foundations.md. OpenPage, OrbynAdmin and shadcn/ui are MIT references; Open Builder is GPL-3.0 and is not vendored; Weblab remains under development; no third-party runtime dependency or paid API was added.
+- **Persistence boundary:** project data still uses localStorage in this phase. It survives returning to the same browser/device but is not account/cloud sync and is not shared across devices. Up to three prior HTML snapshots are retained per project, with a storage-quota fallback that drops history before failing.
+- **Regression coverage:** tests/web-builder-workspace.test.js is added to the production build test chain. CI/build outcome is pending.
+- **Not changed:** existing agent providers, routing outside the dedicated edit source guard, DZTube, other tools, Cloudflare bindings, domain, and deployment workflow.
+- **Next step:** run PR CI and fix any regression before asking for approval. Do not merge or deploy without the user's explicit release approval. A future separate phase should design a typed multi-page project schema and account-level persistence before claiming full React/Next/full-stack app generation.

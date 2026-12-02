@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { expandAppSearchTerms, isAllowedDownloadHost, isAllowedDownloadUrl, isAndroidAppSearchIntent, rankOrionApps } from '../lib/skills/orion-android-app-skill.js'
 
 const appRequests = [
+  'تطبيق لمشاهدة الأفلام والمسلسلات',
+  'أريد تطبيقاً لمشاهدة الأفلام والمسلسلات',
   'أريد تطبيقاً لتحميل الفيديوهات',
   'أريد تطبيق لتحميل الفيديوهات',
   'نحب برنامج ينزّل فيديوهات من الإنترنت',

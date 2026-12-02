@@ -22359,7 +22359,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
 
   // ── Code Execution Mode (Programming Section ONLY) ─────────────────────────
   // Guard: never intercept web-builder requests (they contain "html"+"كود" which triggers false positive)
-  const _isFromWebBuilder = req.body.source === 'web-builder'
+  const _isFromWebBuilder = req.body.source === 'web-builder' || req.body.source === 'web-builder-edit'
   const execLang = !_isFromWebBuilder ? detectCodeExecutionQuery(lastUserMessage) : null
   if (execLang && !detectWebsiteBuilderQuery(lastUserMessage)) {
     console.log(`[Code Execution] Detected: lang=${execLang} query="${lastUserMessage.slice(0, 80)}"`)

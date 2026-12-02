@@ -2056,3 +2056,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أضيف اختبار انحدار لقاعدة التاريخ إلى `tests/sports-matchday.test.js`، وتم توسيع مسارات تشغيل Workflow لتشمل ملف pipeline.
 - لا تغيير في مصادر البيانات أو مفاتيح API أو DZTube أو Orion أو الإجابات الثابتة المقصودة.
 - الحالة: التعديلات محفوظة على فرع إصلاح مباريات LaLiga، وتنتظر نجاح GitHub Actions للبناء واختبار Worker dry-run قبل الدمج والنشر.
+
+
+## 2026-12-02 — تصحيح فشل التحقق الآلي
+
+- أظهر GitHub Actions أن اختبار `sports-matchday.test.js` توقف بسبب صياغة regex غير صالحة عند فحص `Africa/Algiers`.
+- تصحيح regex، وتصحيح فاصل أسطر تعليمات التاريخ حتى تُحقن كأسطر فعلية بدلاً من محارف backslash-n.
+- إعادة تشغيل build واختبار Worker dry-run مطلوبة قبل الدمج أو النشر؛ لم يتم نشر هذا الإصلاح بعد.

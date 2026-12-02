@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict'
+import { isSafeGitHubEditPath, selectGitHubEditFiles, parseGitHubEditPayload, validateGitHubEditFiles } from '../lib/github-agent-edit.js'
+assert.equal(isSafeGitHubEditPath('src/components/App.tsx'), true)
+assert.equal(isSafeGitHubEditPath('../.env'), false)
+assert.equal(isSafeGitHubEditPath('/etc/passwd'), false)
+assert.equal(isSafeGitHubEditPath('secrets/private.pem'), false)
+assert.equal(isSafeGitHubEditPath('node_modules/react/index.js'), false)
+const selected = selectGitHubEditFiles([{path:'src/pages/Profile.tsx',type:'blob',size:1000,sha:'a'},{path:'src/styles/global.css',type:'blob',size:1000,sha:'b'},{path:'node_modules/react/index.js',type:'blob',size:1000,sha:'c'},{path:'package.json',type:'blob',size:300,sha:'d'}], 'عدّل صفحة Profile وأضف تنسيق CSS', 10)
+assert.ok(selected.some(file => file.path === 'src/pages/Profile.tsx'))
+assert.ok(selected.some(file => file.path === 'src/styles/global.css'))
+assert.ok(!selected.some(file => file.path.includes('node_modules')))
+const parsed = parseGitHubEditPayload('```json\n{"summary":"تم","files":[{"path":"src/a.js","content":"export const a = 1"}]}\n```')
+assert.equal(parsed.ok, true); assert.equal(parsed.files.length, 1)
+assert.equal(validateGitHubEditFiles(parsed.files).ok, true)
+assert.equal(validateGitHubEditFiles([{path:'../oops.js',content:'x'}]).ok, false)
+assert.equal(validateGitHubEditFiles([{path:'package.json',content:'{broken'}]).ok, false)
+assert.equal(parseGitHubEditPayload('لا يوجد JSON').ok, false)
+console.log('GitHub Agent edit parsing, Arabic file selection, path safety and output validation passed')

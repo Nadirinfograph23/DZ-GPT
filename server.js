@@ -4581,7 +4581,7 @@ async function safeGenerateAI({ messages, query = '', max_tokens = 3000, taskHin
       aiSemaphore.run(() =>
         stallGuard(
           () => _safeGenerateAI_inner({ messages, query, max_tokens, taskHint }),
-          13_000, // ✅ FIX2: كان 20_000 → 13_000 يضمن إجمالي < 25ث على Vercel (RSS 9ث + AI 13ث)
+          taskHint === 'github-code-edit' ? 45_000 : 13_000, // مهام تعديل المستودع تحتاج وقتاً أطول لتوليد ملفات كاملة
           'safeGenerateAI'
         )
       )
@@ -29524,7 +29524,12 @@ app.post('/api/dz-agent/github/agent-edit', async (req, res) => {
     const repoInfo = await repoRes.json()
     const branch = requestedBranch || repoInfo.default_branch
     if (!branch || !/^[A-Za-z0-9._/-]{1,200}$/.test(branch) || branch.includes('..')) throw new Error('تعذر تحديد فرع صالح للتعديل.')
-    const treeRes = await fetch(api + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1', { headers, signal: AbortSignal.timeout(15000) })
+    const branchRes = await fetch(api + '/branches/' + encodeURIComponent(branch), { headers, signal: AbortSignal.timeout(12000) })
+    if (!branchRes.ok) throw new Error('الفرع المحدد غير موجود أو لا يمكن الوصول إليه.')
+    const branchData = await branchRes.json()
+    const treeSha = branchData.commit && branchData.commit.commit && branchData.commit.commit.tree && branchData.commit.commit.tree.sha
+    if (!treeSha) throw new Error('تعذر تحديد شجرة ملفات الفرع.')
+    const treeRes = await fetch(api + '/git/trees/' + treeSha + '?recursive=1', { headers, signal: AbortSignal.timeout(15000) })
     if (!treeRes.ok) throw new Error('تعذر قراءة شجرة ملفات المستودع. تحقق من صلاحية Contents للتوكن.')
     const treeData = await treeRes.json()
     if (treeData.truncated) throw new Error('المستودع كبير جداً لقراءة شجرته كاملة؛ لم يتم إجراء أي تعديل.')

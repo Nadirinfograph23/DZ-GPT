@@ -6289,13 +6289,9 @@ function extractWebBuilderMeta(msg) {
   else if (/لوجستيك|شحن|توصيل|logistics|shipping|delivery|tracking/i.test(msg)) type = 'logistics'
   else if (/مجتمع|جمعية|community|membership|forum|nonprofit|ngo/i.test(msg)) type = 'community'
 
-  // Detect style hint
+  // Detect explicit visual preset before generic words like "professional".
   let style = 'modern'
-  if (/احترافي|professional|premium|luxury|راقي|فخم/i.test(msg)) style = 'premium'
-  else if (/بسيط|simple|minimal|clean|واضح/i.test(msg)) style = 'minimal'
-  else if (/مذهل|رائع|amazing|stunning|creative|إبداعي/i.test(msg)) style = 'creative'
-  else if (/داكن|dark|أسود/i.test(msg)) style = 'dark'
-  else if (/editorial|تحريري|مجلة/i.test(msg)) style = 'editorial'
+  if (/editorial|تحريري|مجلة/i.test(msg)) style = 'editorial'
   else if (/soft|ناعم|pastel/i.test(msg)) style = 'soft'
   else if (/brutalist|brutalism|جريء/i.test(msg)) style = 'brutalist'
   else if (/organic|nature|طبيعي/i.test(msg)) style = 'nature'
@@ -6303,6 +6299,10 @@ function extractWebBuilderMeta(msg) {
   else if (/corporate|كوربوريت/i.test(msg)) style = 'corporate'
   else if (/neon|نيون/i.test(msg)) style = 'neon'
   else if (/gradient|تدرجات/i.test(msg)) style = 'gradient'
+  else if (/بسيط|simple|minimal|clean|واضح/i.test(msg)) style = 'minimal'
+  else if (/داكن|dark|أسود/i.test(msg)) style = 'dark'
+  else if (/احترافي|professional|premium|luxury|راقي|فخم/i.test(msg)) style = 'premium'
+  else if (/مذهل|رائع|amazing|stunning|creative|إبداعي/i.test(msg)) style = 'creative'
 
   const TYPE_META = {
     store:     { icon: '🛒', nameAr: 'متجر إلكتروني',  desc: 'موقع متجر إلكتروني مع عرض المنتجات وسلة التسوق' },

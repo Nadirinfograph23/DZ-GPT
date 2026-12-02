@@ -1495,6 +1495,15 @@ function App() {
                       className={`message-text ${message.role === 'user' ? 'user-question-copyable' : ''}`}
                       dir="auto"
                       onClick={message.role === 'user' ? () => { void copySentQuestion(message.content) } : undefined}
+                      onKeyDown={message.role === 'user' ? (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          void copySentQuestion(message.content)
+                        }
+                      } : undefined}
+                      role={message.role === 'user' ? 'button' : undefined}
+                      tabIndex={message.role === 'user' ? 0 : undefined}
+                      aria-label={message.role === 'user' ? 'نسخ السؤال المرسل' : undefined}
                       title={message.role === 'user' ? 'انقر لنسخ السؤال' : undefined}
                     >
                       {message.role === 'assistant' ? (

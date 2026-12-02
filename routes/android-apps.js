@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { Readable } from 'node:stream'
-import { getOrionAppForDownload, isAllowedDownloadUrl, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
+import { getOrionAppForDownload, isAllowedDownloadHost, isAllowedDownloadUrl, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
 
 export function createAndroidAppsRouter() {
   const router = Router()
@@ -32,7 +32,8 @@ export function createAndroidAppsRouter() {
       if (!upstream.ok || !upstream.body) {
         return res.status(502).json({ ok: false, error: 'فشل جلب ملف التطبيق من المصدر.' })
       }
-      if (!isAllowedDownloadUrl(upstream.url)) {
+      // Signed release CDN URLs may omit the APK extension after redirect; validate only the host here.
+      if (!isAllowedDownloadHost(upstream.url)) {
         await upstream.body.cancel().catch(() => {})
         return res.status(502).json({ ok: false, error: 'أعاد المصدر رابطاً خارج قائمة المصادر المسموحة.' })
       }

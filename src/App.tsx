@@ -281,6 +281,7 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [questionCopyToast, setQuestionCopyToast] = useState(false)
+  const [questionCopyToastMessage, setQuestionCopyToastMessage] = useState('تم نسخ السؤال')
   const questionCopyToastTimer = useRef<number | null>(null)
   const [showModelDropdown, setShowModelDropdown] = useState(false)
   const [showMobileModelMenu, setShowMobileModelMenu] = useState(false)
@@ -877,33 +878,58 @@ function App() {
 
   const currentModel = AI_MODELS.find(m => m.id === selectedModel)!
 
-  const copySentQuestion = async (question: string) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(question)
-      } else {
-        const temporaryInput = document.createElement('textarea')
-        temporaryInput.value = question
-        temporaryInput.setAttribute('readonly', '')
-        temporaryInput.style.position = 'fixed'
-        temporaryInput.style.opacity = '0'
-        document.body.appendChild(temporaryInput)
-        temporaryInput.select()
-        const copied = document.execCommand('copy')
-        temporaryInput.remove()
-        if (!copied) throw new Error('Clipboard copy was unavailable')
-      }
+  const showQuestionCopyToast = (message: string) => {
+    setQuestionCopyToastMessage(message)
+    setQuestionCopyToast(true)
+    if (questionCopyToastTimer.current !== null) {
+      window.clearTimeout(questionCopyToastTimer.current)
+    }
+    questionCopyToastTimer.current = window.setTimeout(() => {
+      setQuestionCopyToast(false)
+      questionCopyToastTimer.current = null
+    }, 1800)
+  }
 
-      setQuestionCopyToast(true)
-      if (questionCopyToastTimer.current !== null) {
-        window.clearTimeout(questionCopyToastTimer.current)
-      }
-      questionCopyToastTimer.current = window.setTimeout(() => {
-        setQuestionCopyToast(false)
-        questionCopyToastTimer.current = null
-      }, 1800)
+  const copySentQuestion = async (question: string) => {
+    const text = String(question || '').trim()
+    if (!text) return
+
+    // Start the Clipboard API call directly from the user's click/tap.
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable')
+      await navigator.clipboard.writeText(text)
+      showQuestionCopyToast('تم نسخ السؤال')
+      return
+    } catch (clipboardError) {
+      // Some mobile browsers expose Clipboard API but reject writeText.
+      // Fall through to the legacy selection-based copy instead of silently failing.
+      console.warn('[question-copy] Clipboard API unavailable; trying fallback:', clipboardError)
+    }
+
+    let temporaryInput: HTMLTextAreaElement | null = null
+    try {
+      temporaryInput = document.createElement('textarea')
+      temporaryInput.value = text
+      temporaryInput.setAttribute('readonly', '')
+      temporaryInput.setAttribute('aria-hidden', 'true')
+      temporaryInput.style.position = 'fixed'
+      temporaryInput.style.top = '0'
+      temporaryInput.style.left = '-9999px'
+      temporaryInput.style.width = '1px'
+      temporaryInput.style.height = '1px'
+      temporaryInput.style.opacity = '0'
+      document.body.appendChild(temporaryInput)
+      temporaryInput.focus()
+      temporaryInput.select()
+      temporaryInput.setSelectionRange(0, temporaryInput.value.length)
+      const copied = document.execCommand('copy')
+      if (!copied) throw new Error('Legacy clipboard copy was rejected')
+      showQuestionCopyToast('تم نسخ السؤال')
     } catch (error) {
       console.warn('[question-copy] Clipboard copy failed:', error)
+      showQuestionCopyToast('تعذّر النسخ، حاول مجدداً')
+    } finally {
+      temporaryInput?.remove()
     }
   }
 
@@ -1689,7 +1715,7 @@ function App() {
       {questionCopyToast && (
         <div className="question-copy-toast" role="status" aria-live="polite">
           <CheckCircle size={16} />
-          <span>تم نسخ السؤال</span>
+          <span>{questionCopyToastMessage}</span>
         </div>
       )}
 

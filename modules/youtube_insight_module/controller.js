@@ -108,8 +108,8 @@ function decodeYouTubeText(value) {
 }
 
 function extractYouTubePlayerResponse(html) {
-  return parseEmbeddedJsonAfterKey(html, '"ytInitialPlayerResponse"', '{')
-    || parseEmbeddedJsonAfterKey(html, '"playerResponse"', '{')
+  return parseEmbeddedJsonAfterKey(html, 'ytInitialPlayerResponse', '{')
+    || parseEmbeddedJsonAfterKey(html, 'playerResponse', '{')
     || null
 }
 

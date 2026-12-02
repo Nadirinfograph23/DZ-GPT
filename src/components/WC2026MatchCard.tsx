@@ -15,6 +15,8 @@ interface MatchFix {
   group?: string
   homeTeam: string
   awayTeam: string
+  homeLogo?: string
+  awayLogo?: string
   date?: string
   startTime?: string
   venue?: string
@@ -214,8 +216,8 @@ function MiniFlag({ name, size = 36 }: { name: string; size?: number }) {
 }
 
 // ─── Large Team Block (for single-match card) ─────────────────────────────────
-function TeamBlock({ name }: { name: string }) {
-  const url = getFlagUrl(name)
+function TeamBlock({ name, logo }: { name: string; logo?: string }) {
+  const url = logo || getFlagUrl(name)
   const dz = isAlgeria(name)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1, minWidth: 0, maxWidth: '40%' }}>
@@ -226,7 +228,7 @@ function TeamBlock({ name }: { name: string }) {
           : '0 4px 20px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1)',
       }}>
         {url ? (
-          <img src={url} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} loading="eager" />
+          <img src={url} alt={name} style={{ width: '100%', height: '100%', objectFit: logo ? 'contain' : 'cover', padding: logo ? 5 : 0, boxSizing: 'border-box', background: logo ? '#fff' : 'transparent', display: 'block' }} loading="eager" />
         ) : (
           <div style={{ width: '100%', height: '100%', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28 }}>🏴</div>
         )}
@@ -352,9 +354,9 @@ function MatchCard({ match }: { match: MatchFix }) {
 
       {/* Teams + Score */}
       <div style={{ padding: 'clamp(14px,4.5vw,22px) clamp(10px,3.5vw,20px) 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'clamp(4px,1.5vw,8px)' }}>
-        <TeamBlock name={match.homeTeam} />
+        <TeamBlock name={match.homeTeam} logo={match.homeLogo} />
         <ScoreBox match={match} />
-        <TeamBlock name={match.awayTeam} />
+        <TeamBlock name={match.awayTeam} logo={match.awayLogo} />
       </div>
 
       {isUpcoming && <CountdownTimer dateStr={match.date} timeStr={match.startTime} />}

@@ -28,6 +28,7 @@ assert.match(projects, /مساحة حفظ المشاريع في المتصفح �
 assert.match(server, /const _isWebBuilderEditRequest = req\.body\.source === 'web-builder-edit'/)
 assert.match(server, /isWebReaderQuery = !_isWebBuilderEditRequest/)
 assert.match(server, /_isYouTubeQuery_pre = !_isWebBuilderEditRequest/)
+assert.match(server, /Detect explicit visual preset before generic words/)
 assert.match(server, /type = 'healthcare'/)
 assert.match(server, /type = 'realestate'/)
 assert.match(server, /type = 'travel'/)

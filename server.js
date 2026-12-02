@@ -29552,7 +29552,7 @@ app.post('/api/dz-agent/github/agent-edit', async (req, res) => {
     send({ type: 'step', step: 'modify', status: 'running', detail: 'أحلل الطلب بالعربية وأبني تعديلات متوافقة مع إطار المشروع...' })
     const fileContext = projectFiles.map(file => '\n===== FILE: ' + file.path + ' =====\n' + file.context + '\n===== END FILE =====').join('\n')
     const userPrompt = 'المستودع: ' + owner + '/' + repo + '\nالفرع: ' + branch + '\nالتقنية: ' + (repoInfo.language || 'غير محددة') + '\nالملفات المتاحة:\n' + projectFiles.map(file => '- ' + file.path + ' (' + file.size + ' حرف)').join('\n') + '\n\nطلب المستخدم (افهم قصده ونفّذه):\n' + String(editRequest).trim() + '\n\nالمصدر البرمجي الحالي:\n' + fileContext + '\n\nأعد JSON فقط. استخدم files لإنشاء ملفات جديدة أو إعادة ملفات صغيرة كاملة. للملفات الكبيرة استخدم patches بصيغة [{path,find,replace}]، ويجب أن يكون find مقطعاً حرفياً فريداً من الكود الحالي الظاهر في السياق، وreplace هو النص البديل الكامل لذلك المقطع. لا ترسل ملفاً كاملاً إذا كان حجمه كبيراً. لا تخمّن محتوى ملفات لم تُعرض عليك. الصيغة: {summary,files:[{path,content}],patches:[{path,find,replace}]}.'
-    const aiResult = await safeGenerateAI({ messages: [{ role: 'system', content: GITHUB_AGENT_ARABIC_EDIT_PROMPT }, { role: 'user', content: userPrompt }], query: editRequest, max_tokens: 10000, taskHint: 'github-code-edit' })
+    const aiResult = await safeGenerateAI({ messages: [{ role: 'system', content: GITHUB_AGENT_LAYER + '\n\n' + GITHUB_AGENT_ARABIC_EDIT_PROMPT }, { role: 'user', content: userPrompt }], query: editRequest, max_tokens: 10000, taskHint: 'github-code-edit' })
     if (!aiResult || !aiResult.content) throw new Error('لم يستجب محرك البرمجة هذه المرة. لم نغيّر أي ملف؛ أعد المحاولة بعد قليل.')
     const parsed = parseGitHubEditPayload(aiResult.content)
     if (!parsed.ok) throw new Error(parsed.reason)
@@ -29577,7 +29577,7 @@ app.post('/api/dz-agent/github/agent-edit', async (req, res) => {
     }
     for (const patch of parsed.patches) if (!existingPaths.has(patch.path)) throw new Error('لا يمكن تطبيق تعديل جزئي على ملف غير موجود: ' + patch.path)
     send({ type: 'detail', step: 'modify', text: parsed.summary || 'تم تجهيز ' + finalFiles.length + ' ملفات للتعديل بعد التحقق.' })
-    const htmlFile = finalFiles.find(file => /(^|\\/)index\\.html$/i.test(file.path) && /<html/i.test(file.content))
+    const htmlFile = finalFiles.find(file => /(^|\/)index\.html$/i.test(file.path) && /<html/i.test(file.content))
     if (htmlFile) send({ type: 'preview', html: htmlFile.content })
     send({ type: 'step', step: 'modify', status: 'done' })
     send({ type: 'step', step: 'push', status: 'running', detail: 'أنشئ commit واحداً يحتوي الملفات المعدّلة على الفرع المحدد...' })

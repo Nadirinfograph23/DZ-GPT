@@ -15,6 +15,8 @@ interface MatchFix {
   group?: string
   homeTeam: string
   awayTeam: string
+  homeLogo?: string
+  awayLogo?: string
   date?: string
   startTime?: string
   venue?: string
@@ -71,7 +73,15 @@ function getCountdownParts(dateStr?: string, timeStr?: string): { days: number; 
   if (!dateStr) return null
   try {
     const [h, m] = (timeStr || '21:00').split(':').map(Number)
-    const target = new Date(`${dateStr}T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00Z`)
+    const [year, month, day] = dateStr.split('-').map(Number)
+    const localWallTimeAsUtc = Date.UTC(year, month - 1, day, h, m)
+    const algiersParts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date(localWallTimeAsUtc))
+    const part = (type: string) => Number(algiersParts.find(p => p.type === type)?.value || 0)
+    const algiersAsUtc = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'))
+    const target = new Date(localWallTimeAsUtc - (algiersAsUtc - localWallTimeAsUtc))
     const diff = target.getTime() - Date.now()
     if (diff <= 0) return null
     return {
@@ -200,8 +210,8 @@ function CountdownTimer({ dateStr, timeStr }: { dateStr?: string; timeStr?: stri
 }
 
 // ─── Mini Flag Image ──────────────────────────────────────────────────────────
-function MiniFlag({ name, size = 36 }: { name: string; size?: number }) {
-  const url = getFlagUrl(name)
+function MiniFlag({ name, logo, size = 36 }: { name: string; logo?: string; size?: number }) {
+  const url = logo || getFlagUrl(name)
   const dz = isAlgeria(name)
   const h = Math.round(size * 0.7)
   return url ? (
@@ -214,8 +224,8 @@ function MiniFlag({ name, size = 36 }: { name: string; size?: number }) {
 }
 
 // ─── Large Team Block (for single-match card) ─────────────────────────────────
-function TeamBlock({ name }: { name: string }) {
-  const url = getFlagUrl(name)
+function TeamBlock({ name, logo }: { name: string; logo?: string }) {
+  const url = logo || getFlagUrl(name)
   const dz = isAlgeria(name)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1, minWidth: 0, maxWidth: '40%' }}>
@@ -352,9 +362,9 @@ function MatchCard({ match }: { match: MatchFix }) {
 
       {/* Teams + Score */}
       <div style={{ padding: 'clamp(14px,4.5vw,22px) clamp(10px,3.5vw,20px) 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'clamp(4px,1.5vw,8px)' }}>
-        <TeamBlock name={match.homeTeam} />
+        <TeamBlock name={match.homeTeam} logo={match.homeLogo} />
         <ScoreBox match={match} />
-        <TeamBlock name={match.awayTeam} />
+        <TeamBlock name={match.awayTeam} logo={match.awayLogo} />
       </div>
 
       {isUpcoming && <CountdownTimer dateStr={match.date} timeStr={match.startTime} />}
@@ -495,7 +505,7 @@ function ScoreCenterRow({ match, compact = false }: { match: MatchFix; compact?:
         }}>{match.homeTeam}</span>
 
         {/* علم المضيف */}
-        <MiniFlag name={match.homeTeam} size={flagSize} />
+        <MiniFlag name={match.homeTeam} logo={match.homeLogo} size={flagSize} />
 
         {/* ── النتيجة في الوسط بين العلمين — أفقية على سطر واحد ── */}
         <div style={{
@@ -527,7 +537,7 @@ function ScoreCenterRow({ match, compact = false }: { match: MatchFix; compact?:
         </div>
 
         {/* علم الضيف */}
-        <MiniFlag name={match.awayTeam} size={flagSize} />
+        <MiniFlag name={match.awayTeam} logo={match.awayLogo} size={flagSize} />
 
         {/* اسم الفريق الضيف — يمين خارجي */}
         <span style={{

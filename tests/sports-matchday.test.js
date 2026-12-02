@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { detectFootballQueryType, isFootballQuery } from '../lib/football-context-builder.js'
+import { detectFootballQueryType, isFootballQuery, filterMatchesForRequestedLeague } from '../lib/football-context-builder.js'
+import { buildCurrentDateInstruction } from '../lib/dz-unified-pipeline.js'
+import { parseOpenMatchdayCsv } from '../lib/sports-data-router.js'
+import { readFile } from 'node:fs/promises'
 
 const arabic = detectFootballQueryType('ما هي مباريات اليوم في كرة القدم؟')
 assert.equal(arabic.isTodayMatches, true)
@@ -19,3 +22,45 @@ const live = detectFootballQueryType('المباريات المباشرة الآ
 assert.equal(live.isLive, true)
 
 console.log('✅ sports matchday intent tests passed')
+
+const laligaQuery = 'مباريات اليوم في الدوري الإسباني'
+const laliga = detectFootballQueryType(laligaQuery)
+assert.equal(laliga.isTodayMatches, true)
+assert.equal(laliga.isLaLiga, true)
+assert.equal(isFootballQuery(laligaQuery), true)
+
+const fixtures = [
+  { homeTeam: 'Real Sociedad', awayTeam: 'Real Madrid', league: 'LaLiga', leagueId: 87 },
+  { homeTeam: 'Barcelona', awayTeam: 'Atletico Madrid', league: 'LaLiga', leagueId: 87 },
+  { homeTeam: 'Liverpool', awayTeam: 'Everton', league: 'Premier League', leagueId: 39 },
+  { homeTeam: 'Almeria', awayTeam: 'Granada', league: 'Copa del Rey', leagueId: 143 },
+]
+const filteredLaLiga = filterMatchesForRequestedLeague(fixtures, laliga)
+assert.deepEqual(filteredLaLiga.map(m => m.homeTeam), ['Real Sociedad', 'Barcelona'])
+assert.deepEqual(filterMatchesForRequestedLeague(fixtures, { isLaLiga: true }).length, 2)
+console.log('✅ league-specific match filtering tests passed')
+
+const currentDateRule = buildCurrentDateInstruction(new Date('2026-12-02T12:00:00Z'))
+assert.match(currentDateRule, /2026-12-02/)
+assert.match(currentDateRule, /لا تستخدم معلومات التدريب/)
+assert.match(currentDateRule, /Africa\/Algiers/)
+console.log('✅ current-date grounding rule tests passed')
+
+
+const openMatchdayRows = parseOpenMatchdayCsv(
+  'gw,date,time,home,away\n23,2026-12-02,19:00,Real Sociedad,Real Madrid\n' +
+  '23,2026-12-02,21:30,"FC Barcelona","Atlético de Madrid"\n' +
+  '23,2026-12-02,20:00,"Club, Athletic",Celta\n'
+)
+assert.equal(openMatchdayRows.length, 3)
+assert.equal(openMatchdayRows[1].away, 'Atlético de Madrid')
+assert.equal(openMatchdayRows[2].home, 'Club, Athletic')
+assert.equal(openMatchdayRows[0].date, '2026-12-02')
+console.log('✅ open-matchday CSV parser tests passed')
+
+const workerSource = await readFile(new URL('../workers/entry.js', import.meta.url), 'utf8')
+const workerFootballRoute = workerSource.indexOf('Football matchday: use the dedicated sports data pipeline')
+const genericResearchRoute = workerSource.indexOf('LIVE RESEARCH BRAIN')
+assert.ok(workerFootballRoute >= 0 && workerFootballRoute < genericResearchRoute,
+  'Worker must route matchday queries through football data before generic live research')
+console.log('✅ Cloudflare Worker matchday routing test passed')

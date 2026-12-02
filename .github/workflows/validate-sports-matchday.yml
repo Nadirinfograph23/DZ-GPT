@@ -7,6 +7,10 @@ on:
     paths:
       - 'lib/sports-data-router.js'
       - 'lib/football-context-builder.js'
+      - 'lib/dz-unified-pipeline.js'
+      - 'workers/entry.js'
+      - 'src/components/DZChatBox.tsx'
+      - 'src/components/WC2026MatchCard.tsx'
       - 'tests/sports-matchday.test.js'
       - 'package.json'
       - '.github/workflows/validate-sports-matchday.yml'
@@ -31,5 +35,9 @@ jobs:
         run: npm run postinstall
       - name: Run regression tests and production build
         run: npm run build
+      - name: Use Node 22 for current Wrangler
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
       - name: Validate Cloudflare Worker bundle without deploying
         run: npx --yes wrangler@latest deploy --dry-run --config wrangler.toml

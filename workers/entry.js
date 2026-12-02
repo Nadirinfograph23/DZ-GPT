@@ -757,6 +757,56 @@ async function fetchChatDirect(request, env = {}) {
       console.warn('[Worker:Chat] lookupStaticFact failed:', e.message)
     }
 
+    // ── Football matchday: use the dedicated sports data pipeline before generic web search ──
+    // This Worker route is the production entry point; do not let generic web search
+    // replace a requested fixture list with unrelated historical football articles.
+    let footballMatchdayRequested = /مباريات?\s*(?:اليوم|نهار اليوم)|ماتشات?\s*(?:اليوم|نهار اليوم)|لقاءات?\s*(?:اليوم)|today'?s?\s+(?:football\s+)?matches|matches\s+today|fixtures\s+today|matchs?\s+d['’]?aujourd['’]?hui|rencontres?\s+d['’]?aujourd['’]?hui/i.test(lastUser)
+    try {
+      if (footballMatchdayRequested) {
+        const { buildFootballContext, detectFootballQueryType } = await import('../lib/football-context-builder.js')
+        const footballIntent = detectFootballQueryType(lastUser)
+      if (footballIntent.isTodayMatches) {
+        const todayAlgiers = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit',
+        }).format(new Date())
+        const footballContext = await buildFootballContext(lastUser, todayAlgiers)
+        const matchRows = Array.isArray(footballContext?.matches) ? footballContext.matches : []
+        const hasVerifiedMatches = matchRows.length > 0
+        const fallbackContent = footballContext?.content ||
+          'لم أتمكن من جلب جدول مباريات اليوم من مصادر رياضية قابلة للتحقق. لن أستبدل الجدول بمقالات تاريخية أو بمباريات من بطولة أخرى.'
+        return new Response(JSON.stringify({
+          content: fallbackContent,
+          model: hasVerifiedMatches ? 'football-matchday-live' : 'football-matchday-unavailable',
+          provider: footballContext?.source || 'multi-source-football',
+          taskHint: 'realtime',
+          _sportsAgent: true,
+          matches: matchRows,
+          sportsTitle: footballContext?.title || '⚽ مباريات اليوم',
+          liveResearch: hasVerifiedMatches,
+          sources: hasVerifiedMatches ? [{
+            title: 'مصادر بيانات المباريات الرياضية',
+            source: footballContext.source || 'Football data',
+            url: 'https://github.com/oladeeayo/open-matchday',
+            published: footballContext.fetchedAt,
+          }] : [],
+          fetchedAt: footballContext?.fetchedAt || new Date().toISOString(),
+        }), { headers: corsHeaders })
+      }
+      }
+    } catch (e) {
+      console.warn('[Worker:Chat] Football matchday retrieval failed:', e?.message || e)
+      if (footballMatchdayRequested) {
+        return new Response(JSON.stringify({
+          content: 'تعذّر الوصول إلى مصادر المباريات الحالية. لن أقدّم جدولاً تاريخياً أو نتائج غير متحققة.',
+          model: 'football-matchday-unavailable',
+          _sportsAgent: true,
+          matches: [],
+          liveResearch: false,
+          sources: [],
+        }), { headers: corsHeaders })
+      }
+    }
+
     // ── LIVE RESEARCH BRAIN — only after static knowledge ──────────────────
     // Existing fixed/static answers above are intentionally untouched.
     // Time-sensitive, explicit-search, and current-information questions are

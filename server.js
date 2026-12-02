@@ -23482,7 +23482,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
     const _webBuilderCurrentHtml = _isWebBuilderEdit && typeof req.body.webBuilderCurrentHtml === 'string'
       ? req.body.webBuilderCurrentHtml.slice(0, 70000)
       : ''
-    if (_isWebBuilderEdit && !/<html[\\s>]/i.test(_webBuilderCurrentHtml)) {
+    if (_isWebBuilderEdit && !/<html[\s>]/i.test(_webBuilderCurrentHtml)) {
       return res.status(400).json({ content: 'تعذّر العثور على كود المشروع الحالي. أعد فتح المشروع من صفحة مشاريعي ثم حاول مجدداً.' })
     }
     const _isComplexWebsite = !_isWebBuilderEdit && isComplexBuildTask(lastUserMessage, 'website')
@@ -23521,10 +23521,10 @@ app.post('/api/dz-agent-chat', async (req, res) => {
     const inspirationBlock = WEB_BUILDER_CONTEXT_FIT_LAYER + (_isWebBuilderEdit ? WEB_BUILDER_EDIT_PROMPT : '')
     const enrichedUserMsg = [
       lastUserMessage,
-      _isWebBuilderEdit ? `\\n[EXISTING PROJECT HTML SOURCE — preserve and edit this exact project]\\n${_webBuilderCurrentHtml}` : '',
-      `\\n[SITE TYPE: ${wbMeta.type} | STYLE: ${wbMeta.style} | TITLE: ${wbMeta.title}]`,
+      _isWebBuilderEdit ? `\n[EXISTING PROJECT HTML SOURCE — preserve and edit this exact project]\n${_webBuilderCurrentHtml}` : '',
+      `\n[SITE TYPE: ${wbMeta.type} | STYLE: ${wbMeta.style} | TITLE: ${wbMeta.title}]`,
       _isWebBuilderEdit ? '[Apply the requested change to the existing project; return the complete updated HTML.]' : `[Generate a complete, production-quality ${wbMeta.description}]`,
-    ].join('\\n')
+    ].join('\n')
 
     const MAX_WB_ATTEMPTS = 2
     let lastHtml = null

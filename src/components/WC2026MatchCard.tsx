@@ -228,7 +228,7 @@ function TeamBlock({ name, logo }: { name: string; logo?: string }) {
           : '0 4px 20px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1)',
       }}>
         {url ? (
-          <img src={url} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} loading="eager" />
+          <img src={url} alt={name} style={{ width: '100%', height: '100%', objectFit: logo ? 'contain' : 'cover', padding: logo ? 5 : 0, boxSizing: 'border-box', background: logo ? '#fff' : 'transparent', display: 'block' }} loading="eager" />
         ) : (
           <div style={{ width: '100%', height: '100%', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28 }}>🏴</div>
         )}

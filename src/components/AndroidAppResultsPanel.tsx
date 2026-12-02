@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Download, ExternalLink, Loader2, CheckCircle2, AlertCircle, Package, ShieldCheck } from 'lucide-react'
+import { Download, ExternalLink, CheckCircle2, AlertCircle, Package, ShieldCheck } from 'lucide-react'
 import '../styles/android-app-results.css'
 
 export interface AndroidAppResult {
@@ -18,7 +18,7 @@ export interface AndroidAppResult {
   sourceType: string
 }
 
-type DownloadState = { status: 'idle' | 'downloading' | 'done' | 'error'; progress: number | null; error?: string }
+type DownloadState = { status: 'idle' | 'started' | 'error'; progress: null; error?: string }
 
 function AppIcon({ app }: { app: AndroidAppResult }) {
   const [failed, setFailed] = useState(false)
@@ -36,45 +36,20 @@ export default function AndroidAppResultsPanel({ apps }: { apps: AndroidAppResul
 
   const update = (id: string, state: DownloadState) => setStates(previous => ({ ...previous, [id]: state }))
 
-  const downloadApp = async (app: AndroidAppResult) => {
+  const downloadApp = (app: AndroidAppResult) => {
     if (!app.downloadAvailable || !app.downloadPath) return
-    update(app.id, { status: 'downloading', progress: 0 })
     try {
-      const response = await fetch(app.downloadPath, { cache: 'no-store' })
-      if (!response.ok || !response.body) {
-        const error = await response.json().catch(() => ({}))
-        throw new Error(error.error || 'تعذر تنزيل التطبيق من المصدر.')
-      }
-      const total = Number(response.headers.get('content-length') || 0)
-      const reader = response.body.getReader()
-      const chunks: Uint8Array[] = []
-      let received = 0
-      while (true) {
-        const part = await reader.read()
-        if (part.done) break
-        if (part.value) {
-          chunks.push(part.value)
-          received += part.value.byteLength
-          update(app.id, {
-            status: 'downloading',
-            progress: total > 0 ? Math.min(100, Math.round(received / total * 100)) : null,
-          })
-        }
-      }
-      const blob = new Blob(chunks as unknown as BlobPart[], { type: response.headers.get('content-type') || 'application/vnd.android.package-archive' })
-      const objectUrl = URL.createObjectURL(blob)
+      // Native browser download avoids buffering a complete APK in mobile memory.
       const anchor = document.createElement('a')
-      anchor.href = objectUrl
-      const disposition = response.headers.get('content-disposition') || ''
-      const fileMatch = disposition.match(/filename=\"?([^\";]+)\"?/i)
-      anchor.download = fileMatch?.[1] || (app.id + '.apk')
+      anchor.href = app.downloadPath
+      anchor.download = ''
+      anchor.rel = 'noopener'
       document.body.appendChild(anchor)
       anchor.click()
       anchor.remove()
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000)
-      update(app.id, { status: 'done', progress: 100 })
+      update(app.id, { status: 'started', progress: null })
     } catch (error) {
-      update(app.id, { status: 'error', progress: null, error: error instanceof Error ? error.message : 'حدث خطأ أثناء التحميل.' })
+      update(app.id, { status: 'error', progress: null, error: error instanceof Error ? error.message : 'تعذر بدء التحميل.' })
     }
   }
 
@@ -117,21 +92,13 @@ export default function AndroidAppResultsPanel({ apps }: { apps: AndroidAppResul
                     {app.sourceType && <span>مصدر الملف: {app.sourceType}</span>}
                   </div>
                   {app.packageName && <code>{app.packageName}</code>}
-                  {state.status === 'downloading' && (
-                    <div className="dz-app-result__progress" aria-live="polite">
-                      <div className="dz-app-result__progress-track">
-                        <i className={state.progress === null ? 'is-indeterminate' : ''} style={state.progress === null ? undefined : { width: state.progress + '%' }} />
-                      </div>
-                      <span>{state.progress === null ? 'جارٍ التحميل…' : state.progress + '%'}</span>
-                    </div>
-                  )}
-                  {state.status === 'done' && <div className="dz-app-result__success"><CheckCircle2 size={14} /> اكتمل التحميل. افتح الملف لتثبيته.</div>}
+                  {state.status === 'started' && <div className="dz-app-result__success"><CheckCircle2 size={14} /> بدأ تنزيل الملف عبر المتصفح. تابع التنزيلات لانتظار اكتماله.</div>}
                   {state.status === 'error' && <div className="dz-app-result__error"><AlertCircle size={14} /> {state.error}</div>}
                   <div className="dz-app-result__actions">
                     {app.downloadAvailable ? (
-                      <button type="button" onClick={() => downloadApp(app)} disabled={state.status === 'downloading'}>
-                        {state.status === 'downloading' ? <Loader2 size={15} className="dz-app-spin" /> : state.status === 'done' ? <CheckCircle2 size={15} /> : <Download size={15} />}
-                        {state.status === 'downloading' ? 'جارٍ التحميل' : state.status === 'done' ? 'إعادة التحميل' : 'تحميل التطبيق'}
+                      <button type="button" onClick={() => downloadApp(app)} >
+                        {state.status === 'started' ? <CheckCircle2 size={15} /> : <Download size={15} />}
+                        {state.status === 'started' ? 'إعادة التحميل' : 'تحميل التطبيق'}
                       </button>
                     ) : (
                       <span className="dz-app-result__unavailable">لا يتوفر ملف تنزيل مباشر حالياً</span>

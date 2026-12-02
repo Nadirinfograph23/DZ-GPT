@@ -8887,7 +8887,7 @@ ${rows}
                         return (
                           <WC2026MatchCard
                             matches={_deduped}
-                            title="⚽ كأس العالم FIFA 2026"
+                            title={_deduped.some((m: any) => /world cup|كأس العالم/i.test(m.competition || m.league || "")) ? "⚽ كأس العالم FIFA 2026" : "⚽ مباريات كرة القدم"}
                             autoRefresh={_deduped.some((m: any) => m.statusType === 'live' || m.statusType === 'upcoming')}
                             allFixtures={_deduped}
                           />

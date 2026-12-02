@@ -40,6 +40,7 @@ const aiQueries = [
 ]
 for (const query of aiQueries) assert.equal(isAiNewsIntent(query), true, 'AI news query should use the dedicated route')
 assert.equal(isAiNewsIntent('ما هو الذكاء الاصطناعي؟'), false, 'general AI explanations are not news requests')
+assert.equal(isAiNewsIntent('ما هي أبرز أخبار الذكاء الاصطناعي هذا الأسبوع؟'), true, 'the exact dashboard prompt must match Arabic AI news intent')
 assert.equal(isAiNewsIntent('ما هي أخبار الجزائر اليوم؟'), false, 'general Algeria news must remain on its original route')
 const now = Date.parse('2026-12-02T12:00:00Z')
 const aiItems = filterAiNewsItems([

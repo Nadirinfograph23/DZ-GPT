@@ -4697,6 +4697,47 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     setToasts(prev => [...prev.slice(-2), { ...t, id }])
   }, [])
 
+  // Copy a sent user question from the actual DZ Agent chat page.
+  // Clipboard API can exist but still reject writes on some mobile browsers,
+  // so retry with a temporary textarea and only announce success if it worked.
+  const copyUserQuestion = useCallback(async (question: string) => {
+    const text = String(question || '').trim()
+    if (!text) return
+
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable')
+      await navigator.clipboard.writeText(text)
+      addToast({ type: 'success', title: 'تم نسخ السؤال', duration: 1800 })
+      return
+    } catch (clipboardError) {
+      console.warn('[dz-agent-question-copy] Clipboard API rejected; trying fallback:', clipboardError)
+    }
+
+    let temporaryInput: HTMLTextAreaElement | null = null
+    try {
+      temporaryInput = document.createElement('textarea')
+      temporaryInput.value = text
+      temporaryInput.setAttribute('readonly', '')
+      temporaryInput.setAttribute('aria-hidden', 'true')
+      temporaryInput.style.position = 'fixed'
+      temporaryInput.style.top = '0'
+      temporaryInput.style.left = '-9999px'
+      temporaryInput.style.opacity = '0'
+      temporaryInput.style.pointerEvents = 'none'
+      document.body.appendChild(temporaryInput)
+      temporaryInput.focus()
+      temporaryInput.select()
+      temporaryInput.setSelectionRange(0, temporaryInput.value.length)
+      if (!document.execCommand('copy')) throw new Error('execCommand copy returned false')
+      addToast({ type: 'success', title: 'تم نسخ السؤال', duration: 1800 })
+    } catch (error) {
+      console.warn('[dz-agent-question-copy] Clipboard fallback failed:', error)
+      addToast({ type: 'error', title: 'تعذّر النسخ، حاول مجدداً', duration: 2600 })
+    } finally {
+      temporaryInput?.remove()
+    }
+  }, [addToast])
+
   const dismissToast = useCallback((id: string) => {
     setToasts(prev => prev.filter(t => t.id !== id))
   }, [])
@@ -8828,7 +8869,21 @@ ${rows}
               <div className="dz-message-sender">
                 {msg.role === 'user' ? 'You' : 'DZ Agent'}
               </div>
-              <div className={`dz-message-text ${msg.isError ? 'dz-message-text--error' : ''}`} dir="rtl">
+              <div
+                className={`dz-message-text ${msg.isError ? 'dz-message-text--error' : ''} ${msg.role === 'user' ? 'dz-message-text--copyable' : ''}`}
+                dir="rtl"
+                onClick={msg.role === 'user' ? () => { void copyUserQuestion(msg.content) } : undefined}
+                onKeyDown={msg.role === 'user' ? (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    void copyUserQuestion(msg.content)
+                  }
+                } : undefined}
+                role={msg.role === 'user' ? 'button' : undefined}
+                tabIndex={msg.role === 'user' ? 0 : undefined}
+                aria-label={msg.role === 'user' ? 'نسخ السؤال المرسل' : undefined}
+                title={msg.role === 'user' ? 'انقر لنسخ السؤال' : undefined}
+              >
                 {msg.role === 'assistant' && msg.thinkingTrace && msg.thinkingTrace.length > 0 && (
                   <ThinkingTracePanel roles={msg.thinkingTrace} />
                 )}

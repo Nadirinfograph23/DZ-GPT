@@ -73,7 +73,14 @@ function getCountdownParts(dateStr?: string, timeStr?: string): { days: number; 
   if (!dateStr) return null
   try {
     const [h, m] = (timeStr || '21:00').split(':').map(Number)
-    const target = new Date(`${dateStr}T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00Z`)
+    const localWallTimeAsUtc = Date.UTC(...dateStr.split('-').map(Number).map((value, index) => index === 1 ? value - 1 : value), h, m)
+    const algiersParts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date(localWallTimeAsUtc))
+    const part = (type: string) => Number(algiersParts.find(p => p.type === type)?.value || 0)
+    const algiersAsUtc = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'))
+    const target = new Date(localWallTimeAsUtc - (algiersAsUtc - localWallTimeAsUtc))
     const diff = target.getTime() - Date.now()
     if (diff <= 0) return null
     return {
@@ -202,8 +209,8 @@ function CountdownTimer({ dateStr, timeStr }: { dateStr?: string; timeStr?: stri
 }
 
 // ─── Mini Flag Image ──────────────────────────────────────────────────────────
-function MiniFlag({ name, size = 36 }: { name: string; size?: number }) {
-  const url = getFlagUrl(name)
+function MiniFlag({ name, logo, size = 36 }: { name: string; logo?: string; size?: number }) {
+  const url = logo || getFlagUrl(name)
   const dz = isAlgeria(name)
   const h = Math.round(size * 0.7)
   return url ? (
@@ -497,7 +504,7 @@ function ScoreCenterRow({ match, compact = false }: { match: MatchFix; compact?:
         }}>{match.homeTeam}</span>
 
         {/* علم المضيف */}
-        <MiniFlag name={match.homeTeam} size={flagSize} />
+        <MiniFlag name={match.homeTeam} logo={match.homeLogo} size={flagSize} />
 
         {/* ── النتيجة في الوسط بين العلمين — أفقية على سطر واحد ── */}
         <div style={{
@@ -529,7 +536,7 @@ function ScoreCenterRow({ match, compact = false }: { match: MatchFix; compact?:
         </div>
 
         {/* علم الضيف */}
-        <MiniFlag name={match.awayTeam} size={flagSize} />
+        <MiniFlag name={match.awayTeam} logo={match.awayLogo} size={flagSize} />
 
         {/* اسم الفريق الضيف — يمين خارجي */}
         <span style={{

@@ -350,10 +350,26 @@ interface DashboardData {
   fetchedAt: string
 }
 
+function TeamLogo({ name, src, size = 22 }: { name: string; src?: string; size?: number }) {
+  const fallback = String(name || '⚽').trim().slice(0, 1) || '⚽'
+  return (
+    <span style={{ width: size, height: size, borderRadius: '50%', display: 'inline-grid', placeItems: 'center', flexShrink: 0, overflow: 'hidden', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#cbd5e1', fontSize: Math.max(10, Math.round(size * 0.55)), fontWeight: 800 }}>
+      {src ? (
+        <>
+          <img src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain' }} onError={event => { event.currentTarget.style.display = 'none'; const fallbackNode = event.currentTarget.nextElementSibling as HTMLElement | null; if (fallbackNode) fallbackNode.style.display = 'grid' }} />
+          <span style={{ display: 'none', width: '100%', height: '100%', placeItems: 'center' }}>{fallback}</span>
+        </>
+      ) : fallback}
+    </span>
+  )
+}
+
 interface MatchItem {
   round?: string
   home: string
   away: string
+  homeLogo?: string
+  awayLogo?: string
   homeScore?: string | number | null
   awayScore?: string | number | null
   played?: boolean
@@ -737,10 +753,10 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   const [currencyData, setCurrencyData] = useState<CurrencyData | null>(null)
   const [currencyLoading, setCurrencyLoading] = useState(false)
 
-  const [standingsData, setStandingsData] = useState<{ standings: { rank: string; team: string; played: string; wins: string; draws: string; losses: string; points: string }[]; source: string; fetchedAt: string } | null>(null)
+  const [standingsData, setStandingsData] = useState<{ standings: { rank: string; team: string; teamLogo?: string; played: string; wins: string; draws: string; losses: string; points: string }[]; source: string; fetchedAt: string } | null>(null)
   const [standingsLoading, setStandingsLoading] = useState(false)
 
-  const [globalLeagues, setGlobalLeagues] = useState<{ leagues: { name: string; matches: { homeTeam: string; awayTeam: string; homeScore: number | null; awayScore: number | null; statusType: string; startTime: string; link: string; matchDate?: string }[] }[]; date: string; scheduleDate?: string; source: string; status?: string } | null>(null)
+  const [globalLeagues, setGlobalLeagues] = useState<{ leagues: { name: string; matches: { homeTeam: string; awayTeam: string; homeLogo?: string; awayLogo?: string; homeScore: number | null; awayScore: number | null; statusType: string; startTime: string; link: string; matchDate?: string }[] }[]; date: string; scheduleDate?: string; source: string; status?: string } | null>(null)
   const [globalLoading, setGlobalLoading] = useState(false)
   const [selectedGlobalLeague, setSelectedGlobalLeague] = useState('all')
 
@@ -912,7 +928,12 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
       setStandingsData(rows.length ? {
         ...result,
         source: arabizeSourceName(result.source),
-        standings: rows.map((row: Record<string, unknown>) => ({ ...row, team: arabizeFootballName(String(row.team || '')) })),
+        standings: rows.map((row: Record<string, unknown>) => {
+          const teamObject = row.team && typeof row.team === 'object' ? row.team as Record<string, unknown> : null
+          const teamName = teamObject?.name || row.teamName || row.name || row.team || ''
+          const teamLogo = row.teamLogo || row.logo || row.crest || row.badge || teamObject?.logo || teamObject?.crest || ''
+          return { ...row, team: arabizeFootballName(String(teamName)), teamLogo: typeof teamLogo === 'string' ? teamLogo : '' }
+        }),
       } : null)
     } catch (err) {
       console.error('[DZDashboard] loadStandings failed:', err)
@@ -1340,13 +1361,13 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                           <span>{match.played ? 'نتيجة' : 'قادمة'}</span>
                         </div>
                         <div className="dzd-match-teams">
-                          <span>{match.home}</span>
+                          <span className="dzd-match-team-identity"><TeamLogo name={match.home} src={match.homeLogo} />{match.home}</span>
                           <strong>
                             {match.played
                               ? `${match.homeScore ?? '-'} - ${match.awayScore ?? '-'}`
                               : 'VS'}
                           </strong>
-                          <span>{match.away}</span>
+                          <span className="dzd-match-team-identity"><TeamLogo name={match.away} src={match.awayLogo} />{match.away}</span>
                         </div>
                         {(match.date || match.time || match.link) && (
                           <div className="dzd-match-footer">
@@ -1432,7 +1453,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                         onClick={() => onSend(`أخبار ${row.team} في الدوري الجزائري`)}
                       >
                         <td style={{ padding: '6px 4px', textAlign: 'center', color: i < 3 ? '#34d399' : i >= (standingsData.standings.length - 3) ? '#f87171' : '#a0a0b0', fontWeight: 700 }}>{row.rank || i + 1}</td>
-                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>{row.team}</td>
+                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}><span className="dzd-match-team-identity"><TeamLogo name={row.team} src={row.teamLogo} size={22} />{row.team}</span></td>
                         <td style={{ padding: '6px 4px', textAlign: 'center', color: '#a0a0b0' }}>{row.played}</td>
                         <td style={{ padding: '6px 4px', textAlign: 'center', color: '#34d399' }}>{row.wins}</td>
                         <td style={{ padding: '6px 4px', textAlign: 'center', color: '#facc15' }}>{row.draws}</td>
@@ -1508,13 +1529,13 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                         style={{ marginBottom: '4px' }}
                       >
                         <div className="dzd-match-teams" style={{ fontSize: '12px' }}>
-                          <span>{match.homeTeam}</span>
+                          <span className="dzd-match-team-identity"><TeamLogo name={match.homeTeam} src={match.homeLogo} />{match.homeTeam}</span>
                           <strong style={{ color: match.statusType === 'inprogress' ? '#f87171' : undefined }}>
                             {match.statusType === 'notstarted'
                               ? (match.startTime || 'VS')
                               : `${match.homeScore ?? 0} - ${match.awayScore ?? 0}`}
                           </strong>
-                          <span>{match.awayTeam}</span>
+                          <span className="dzd-match-team-identity"><TeamLogo name={match.awayTeam} src={match.awayLogo} />{match.awayTeam}</span>
                         </div>
                         {match.statusType === 'inprogress' && (
                           <div className="dzd-live-badge"><Radio size={9} /> جارية الآن</div>

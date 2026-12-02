@@ -248,7 +248,7 @@ import { classifyIntent, buildIntentBlock, detectEntities, detectAmbiguousEntity
 import { isEntityDefinitionQuery, isExplicitNewsQuery } from './lib/entity-question-guard.js'
 import { analyzeMultiIntent, buildMultiIntentSystemLayer, verifyCompleteness, buildRetryInstruction, logMultiIntentAnalysis } from './lib/multi-intent-engine.js'
 import { isComplexBuildTask, buildWebsiteMultiTask, buildCodeMultiTask } from './lib/agent-build-engine.js'
-import { selectGitHubEditFiles, parseGitHubEditPayload, validateGitHubEditFiles, GITHUB_AGENT_ARABIC_EDIT_PROMPT } from './lib/github-agent-edit.js'
+import { selectGitHubEditFiles, parseGitHubEditPayload, validateGitHubEditFiles, validateGitHubEditPatches, applyGitHubEditPatches, buildGitHubEditSnippet, GITHUB_AGENT_ARABIC_EDIT_PROMPT } from './lib/github-agent-edit.js'
 import { GITHUB_AGENT_LAYER, INTENT_SEPARATION_GUARD, PUBLIC_FIGURES_VERIFICATION_POLICY, SEARCH_KNOWLEDGE_ARCHITECTURE_POLICY, COGNITIVE_BEHAVIOR_RULES, SEVEN_STAGE_MANDATORY_PIPELINE, DEVELOPER_LOCK_LAYER, ADVANCED_INJECTION_GUARD, SERVICES_GUIDE_LAYER, SPORTS_AGENT_ORCHESTRATOR_POLICY } from './lib/prompts.js'
 import { lookupStaticFact, isStaticQuery } from './lib/static-facts.js'
 import { getDZKBContext } from './lib/dz-kb/index.js'
@@ -29542,32 +29542,46 @@ app.post('/api/dz-agent/github/agent-edit', async (req, res) => {
       const blob = await blobRes.json()
       if (blob.encoding !== 'base64' || !blob.content) return null
       const content = Buffer.from(blob.content.replace(/\n/g, ''), 'base64').toString('utf8')
-      if (content.includes(String.fromCharCode(0)) || content.length > 18000) return null
-      return { path: entry.path, content, size: content.length }
+      if (content.includes(String.fromCharCode(0)) || content.length > 2500000) return null
+      return { path: entry.path, content, size: content.length, context: buildGitHubEditSnippet(entry.path, content, editRequest, 8500) }
     }))
     const projectFiles = []; let contextChars = 0
-    for (const file of loaded.filter(Boolean)) { if (contextChars + file.content.length > 65000) continue; projectFiles.push(file); contextChars += file.content.length }
+    for (const file of loaded.filter(Boolean)) { if (contextChars + file.context.length > 65000) continue; projectFiles.push(file); contextChars += file.context.length }
     if (!projectFiles.length) throw new Error('تعذر جلب محتوى الملفات النصية أو تجاوزت الملفات الحدود الآمنة.')
     send({ type: 'step', step: 'fetch', status: 'done', detail: 'قُرئت ' + projectFiles.length + ' ملفات فعلية من المستودع.' })
     send({ type: 'step', step: 'modify', status: 'running', detail: 'أحلل الطلب بالعربية وأبني تعديلات متوافقة مع إطار المشروع...' })
-    const fileContext = projectFiles.map(file => '\n===== FILE: ' + file.path + ' =====\n' + file.content + '\n===== END FILE =====').join('\n')
-    const userPrompt = 'المستودع: ' + owner + '/' + repo + '\nالفرع: ' + branch + '\nالتقنية: ' + (repoInfo.language || 'غير محددة') + '\nالملفات المتاحة:\n' + projectFiles.map(file => '- ' + file.path + ' (' + file.size + ' حرف)').join('\n') + '\n\nطلب المستخدم (افهم قصده ونفّذه):\n' + String(editRequest).trim() + '\n\nالمصدر البرمجي الحالي:\n' + fileContext + '\n\nأعد الملفات التي تحتاج تغييراً فقط. لا تخمّن محتوى ملفات لم تُعرض عليك.'
+    const fileContext = projectFiles.map(file => '\n===== FILE: ' + file.path + ' =====\n' + file.context + '\n===== END FILE =====').join('\n')
+    const userPrompt = 'المستودع: ' + owner + '/' + repo + '\nالفرع: ' + branch + '\nالتقنية: ' + (repoInfo.language || 'غير محددة') + '\nالملفات المتاحة:\n' + projectFiles.map(file => '- ' + file.path + ' (' + file.size + ' حرف)').join('\n') + '\n\nطلب المستخدم (افهم قصده ونفّذه):\n' + String(editRequest).trim() + '\n\nالمصدر البرمجي الحالي:\n' + fileContext + '\n\nأعد JSON فقط. استخدم files لإنشاء ملفات جديدة أو إعادة ملفات صغيرة كاملة. للملفات الكبيرة استخدم patches بصيغة [{path,find,replace}]، ويجب أن يكون find مقطعاً حرفياً فريداً من الكود الحالي الظاهر في السياق، وreplace هو النص البديل الكامل لذلك المقطع. لا ترسل ملفاً كاملاً إذا كان حجمه كبيراً. لا تخمّن محتوى ملفات لم تُعرض عليك. الصيغة: {summary,files:[{path,content}],patches:[{path,find,replace}]}.'
     const aiResult = await safeGenerateAI({ messages: [{ role: 'system', content: GITHUB_AGENT_ARABIC_EDIT_PROMPT }, { role: 'user', content: userPrompt }], query: editRequest, max_tokens: 10000, taskHint: 'github-code-edit' })
     if (!aiResult || !aiResult.content) throw new Error('لم يستجب محرك البرمجة هذه المرة. لم نغيّر أي ملف؛ أعد المحاولة بعد قليل.')
     const parsed = parseGitHubEditPayload(aiResult.content)
     if (!parsed.ok) throw new Error(parsed.reason)
-    const validation = validateGitHubEditFiles(parsed.files)
-    if (!validation.ok) throw new Error(validation.reason)
+    const fileValidation = validateGitHubEditFiles(parsed.files)
+    if (!fileValidation.ok && parsed.files.length) throw new Error(fileValidation.reason)
+    const patchValidation = validateGitHubEditPatches(parsed.patches)
+    if (!patchValidation.ok) throw new Error(patchValidation.reason)
+    const patched = applyGitHubEditPatches(projectFiles, parsed.patches)
+    if (!patched.ok) throw new Error(patched.reason)
+    const finalFiles = [...parsed.files, ...patched.files]
+    if (!finalFiles.length) throw new Error(parsed.summary || 'لم ينتج الوكيل أي تغيير قابل للتطبيق.')
+    const finalValidation = validateGitHubEditFiles(finalFiles, 8, 2500000, 4000000)
+    if (!finalValidation.ok) throw new Error(finalValidation.reason)
+    const finalPaths = new Set()
+    for (const file of finalFiles) {
+      if (finalPaths.has(file.path)) throw new Error('تم إنشاء تعديلين متعارضين للملف نفسه: ' + file.path)
+      finalPaths.add(file.path)
+    }
     const existingPaths = new Set((treeData.tree || []).map(item => item.path))
     for (const file of parsed.files) {
       if (!existingPaths.has(file.path) && !/(أضف|اضف|أنشئ|انشئ|create|add|new file|إضافة)/i.test(editRequest)) throw new Error('حاول النموذج إنشاء ملف جديد دون طلب صريح: ' + file.path)
     }
-    send({ type: 'detail', step: 'modify', text: parsed.summary || 'تم تجهيز ' + parsed.files.length + ' ملفات للتعديل بعد التحقق.' })
-    const htmlFile = parsed.files.find(file => /(^|\/)index\.html$/i.test(file.path) && /<html/i.test(file.content))
+    for (const patch of parsed.patches) if (!existingPaths.has(patch.path)) throw new Error('لا يمكن تطبيق تعديل جزئي على ملف غير موجود: ' + patch.path)
+    send({ type: 'detail', step: 'modify', text: parsed.summary || 'تم تجهيز ' + finalFiles.length + ' ملفات للتعديل بعد التحقق.' })
+    const htmlFile = finalFiles.find(file => /(^|\\/)index\\.html$/i.test(file.path) && /<html/i.test(file.content))
     if (htmlFile) send({ type: 'preview', html: htmlFile.content })
     send({ type: 'step', step: 'modify', status: 'done' })
     send({ type: 'step', step: 'push', status: 'running', detail: 'أنشئ commit واحداً يحتوي الملفات المعدّلة على الفرع المحدد...' })
-    const pushResult = await ghPagesBatchPush(tok, owner, repo, parsed.files.map(file => ({ path: file.path, content: file.content })), 'DZ Agent: ' + String(editRequest).trim().slice(0, 100), branch)
+    const pushResult = await ghPagesBatchPush(tok, owner, repo, finalFiles.map(file => ({ path: file.path, content: file.content })), 'DZ Agent: ' + String(editRequest).trim().slice(0, 100), branch)
     const commitSha = typeof pushResult === 'string' ? pushResult : (pushResult && pushResult.sha) || ''
     if (!commitSha) throw new Error('لم يؤكد GitHub إنشاء commit؛ لا أستطيع إعلان نجاح التعديل.')
     const verifyBranchRes = await fetch(api + '/branches/' + encodeURIComponent(branch), { headers, signal: AbortSignal.timeout(12000) })
@@ -29577,10 +29591,10 @@ app.post('/api/dz-agent/github/agent-edit', async (req, res) => {
     const verifyRes = await fetch(api + '/commits/' + commitSha, { headers, signal: AbortSignal.timeout(12000) })
     if (!verifyRes.ok) throw new Error('تحديث الفرع تم لكن تعذر قراءة commit للتحقق (HTTP ' + verifyRes.status + ').')
     const verifiedCommit = await verifyRes.json()
-    send({ type: 'detail', step: 'push', text: 'تم التحقق من commit ' + commitSha.slice(0, 12) + ' وتسجيل ' + parsed.files.length + ' ملفات.' })
+    send({ type: 'detail', step: 'push', text: 'تم التحقق من commit ' + commitSha.slice(0, 12) + ' وتسجيل ' + finalFiles.length + ' ملفات.' })
     send({ type: 'step', step: 'push', status: 'done' })
-    send({ type: 'result', data: { repoUrl: 'https://github.com/' + owner + '/' + repo, commitSha, branch, files: parsed.files.map(file => file.path), modifiedHtml: htmlFile && htmlFile.content, summary: parsed.summary, verified: !!verifiedCommit.sha } })
-    console.log('[AgentEdit] verified ' + owner + '/' + repo + '@' + branch + ' ' + commitSha.slice(0, 12) + ' files=' + parsed.files.length)
+    send({ type: 'result', data: { repoUrl: 'https://github.com/' + owner + '/' + repo, commitSha, branch, files: finalFiles.map(file => file.path), modifiedHtml: htmlFile && htmlFile.content, summary: parsed.summary, verified: !!verifiedCommit.sha } })
+    console.log('[AgentEdit] verified ' + owner + '/' + repo + '@' + branch + ' ' + commitSha.slice(0, 12) + ' files=' + finalFiles.length)
   } catch (err) {
     send({ type: 'error', message: err instanceof Error ? err.message : 'حدث خطأ غير متوقع أثناء تعديل المشروع.' })
     console.error('[AgentEdit]', err instanceof Error ? err.message : err)

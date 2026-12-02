@@ -6563,8 +6563,8 @@ ABSOLUTE NON-NEGOTIABLE RULES:
 ✦ NEVER use childish or neon-abuse colors
 ✦ NEVER use Lorem ipsum or placeholder text — always real contextual content
 ✦ ALWAYS produce futuristic AI-startup aesthetics (Vercel / Linear / OpenAI / Notion quality)
-✦ ALWAYS generate premium dark-mode-first interfaces
-✦ ALWAYS use smooth animations, glassmorphism, bento grids, and modern typography
+✦ Choose light or dark mode to fit the industry, audience, and user's explicit preference — never force one theme universally
+✦ Use purposeful motion, suitable layout patterns, and a coherent type system; glass and bento are optional tools, not mandatory decoration
 ✦ ALWAYS produce fully responsive mobile-first design (320px → 1920px)
 ✦ ALWAYS output a SINGLE complete HTML file — all CSS in <style>, all JS in <script>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -6848,6 +6848,35 @@ MANDATORY QUALITY BARS (NO EXCEPTIONS):
 ✅ Self-healing: never leave any section empty — fill with contextually appropriate content
 
 START OUTPUT NOW — PURE HTML ONLY:`
+
+// DZ Web Builder quality layer — distilled from public UI/UX guidance and
+// permissively licensed design systems; no third-party source code is vendored.
+const WEB_BUILDER_CONTEXT_FIT_LAYER = `
+DESIGN QUALITY SKILL — CONTEXT FIRST:
+- Begin with the product's audience, primary task, trust needs, and content hierarchy. Pick one deliberate art direction and keep it consistent.
+- Match the page structure to its industry. A clinic needs services, practitioners, appointment flow, and patient trust; real estate needs search, filters, listing details, and contact; finance needs balances, transactions, clear states, and privacy cues; education needs course discovery, progress, instructors, and learning navigation; logistics needs shipment states, timelines, and operational tables.
+- Do not force the same hero/features/pricing/testimonials template onto dashboards, portals, editorial sites, stores, or booking apps. Use the information architecture that fits the task.
+- Do not fabricate customer logos, testimonials, awards, statistics, addresses, certifications, prices, inventory, or claims. Use clearly labelled sample/demo data when real data is not supplied.
+- Use a compact design system: spacing scale, typography scale, color tokens, border/radius rules, elevation, and consistent iconography. Avoid random gradients, excessive glassmorphism, emoji-as-icons, and decorative animation overload.
+- Accessibility is a release gate: semantic landmarks, logical heading order, visible keyboard focus, keyboard-operable controls, labels, useful alt text, sufficient contrast, and reduced-motion support.
+- Interaction quality is a release gate: every CTA, nav item, filter, tab, form, search, menu, cart, and modal must have a working behavior or be explicitly presented as a non-functional demo. Include empty, loading, success, and error states where relevant.
+- Responsive QA targets: 360px, 390px, 768px, 1024px, and 1440px. Prevent horizontal overflow, clipped dialogs, tiny controls, and hover-only functionality.
+- Performance: minimize dependencies, lazy-load non-critical imagery, reserve image dimensions, avoid layout shifts, and use CSS transforms/opacity for motion.
+- Respect the selected visual style and palette in the user's brief. Use light, dark, or mixed surfaces according to the business context rather than defaulting everything to dark.
+- Use reusable patterns inspired by shadcn/ui and MIT-licensed OpenPage/OrbynAdmin references; do not copy premium assets or import code without checking its exact license.
+- Final pass: mentally test the main user journey and inspect for broken links, dead buttons, missing mobile nav behavior, invalid forms, empty sections, and inconsistent states.
+`
+
+const WEB_BUILDER_EDIT_PROMPT = `
+EXISTING PROJECT EDIT MODE:
+- The user supplied an existing complete HTML project. Treat it as the source of truth.
+- Apply only the requested additions, removals, or modifications. Preserve all unrelated sections, copy, responsive behavior, interactions, IDs, styles, and working functionality.
+- Before editing, identify dependencies between the requested change and existing JavaScript/CSS. Update event handlers and styles when removing or renaming elements.
+- Do not rebuild the project from a generic template and do not silently replace its design system.
+- Return the complete updated HTML document, not a diff, fragment, explanation, or placeholder.
+- If the requested change conflicts with existing behavior, preserve existing behavior unless the user explicitly asks to replace it.
+`
+
 
 // ── News: domain → friendly label map ─────────────────────────────────────────
 // Converts a raw URL or `source` string into a readable Arabic/French label.
@@ -22342,7 +22371,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
       console.log(`[Code Execution] 🏗️ MULTI-TASK CODE MODE for complex request`)
       try {
         const codeResult = await buildCodeMultiTask(
-          lastUserMessage,
+          _isDZWebBuilderRequest ? `${lastUserMessage}\n\n${WEB_BUILDER_CONTEXT_FIT_LAYER}` : lastUserMessage,
           (args) => safeGenerateAI(args),
           ({ step, icon, name, status }) => console.log(`[AgentBuildEngine] ${icon} ${name}: ${status}`)
         )
@@ -23443,7 +23472,9 @@ app.post('/api/dz-agent-chat', async (req, res) => {
     // يكسر الطلب إلى خطوات متسلسلة: Blueprint → HTML → CSS → JS → Assembly
     // بدل طلب LLM واحد ضخم → جودة أعلى + أخطاء أقل
     // ══════════════════════════════════════════════════════════════════════
-    const _isComplexWebsite = isComplexBuildTask(lastUserMessage, 'website')
+    const _isWebBuilderEdit = req.body.source === 'web-builder-edit'
+    const _isDZWebBuilderRequest = req.body.source === 'web-builder' || _isWebBuilderEdit
+    const _isComplexWebsite = !_isWebBuilderEdit && isComplexBuildTask(lastUserMessage, 'website')
     if (_isComplexWebsite) {
       console.log(`[WEB_BUILDER_MODE] 🏗️ MULTI-TASK MODE activated for complex build`)
       try {
@@ -23476,7 +23507,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
     }
 
     // ── Single-shot fallback (simple sites or multi-task failure) ─────────
-    const inspirationBlock = ''
+    const inspirationBlock = WEB_BUILDER_CONTEXT_FIT_LAYER + (_isWebBuilderEdit ? WEB_BUILDER_EDIT_PROMPT : '')
     const enrichedUserMsg = [
       lastUserMessage,
       `\n[SITE TYPE: ${wbMeta.type} | STYLE: ${wbMeta.style} | TITLE: ${wbMeta.title}]`,

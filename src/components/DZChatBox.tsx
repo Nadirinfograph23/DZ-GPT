@@ -26,6 +26,7 @@ import { DZMDTable } from './tables/DZSmartTable'
 import DZDashboard from './DZDashboard'
 import DoctorResultsPanel, { type DoctorResult, type DirLink } from './DoctorResultsPanel'
 import DoctorSelectionPanel, { type DoctorSelectionData } from './DoctorSelectionPanel'
+import AndroidAppResultsPanel, { type AndroidAppResult } from './AndroidAppResultsPanel'
 import { DeveloperCard } from './DeveloperCard'
 import VoicePanel from './VoicePanel'
 import type { AgentStep } from './AgentStepsPanel'
@@ -337,6 +338,7 @@ function generateClientSuggestions(content: string, query: string, ctx?: { isSpo
 
 // ===== TYPES =====
 type RichType =
+  | 'android-apps'
   | 'text'
   | 'repos'
   | 'repos-suggest'
@@ -574,6 +576,7 @@ interface YouTubeAnalysis {
 }
 
 interface DZMessage {
+  androidApps?: AndroidAppResult[]
   id: string
   role: 'user' | 'assistant'
   content: string
@@ -8219,6 +8222,13 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           richType: 'web-reader',
           webReaderSiteInfo: data.webSiteInfo as { url: string; title: string; domain: string; description: string; headings: string[] },
         })
+      } else if (data.richType === 'android-apps' && Array.isArray(data.apps)) {
+        addAssistantMessage({
+          content: (data.content as string) || 'نتائج تطبيقات أندرويد من Orion Store',
+          richType: 'android-apps',
+          androidApps: data.apps as AndroidAppResult[],
+          model: (data.model as string) || 'orion-android-app-agent',
+        })
       } else if (data.richType === 'doctor-results' && Array.isArray(data.doctors)) {
         trackFeatureUsage('doctor-search')
         addAssistantMessage({
@@ -9080,6 +9090,9 @@ ${rows}
                       )}
                       {msg.richType === 'stats' && msg.stats && (
                         <StatsPanel stats={msg.stats} />
+                      )}
+                      {msg.richType === 'android-apps' && msg.androidApps && (
+                        <AndroidAppResultsPanel apps={msg.androidApps} />
                       )}
                       {msg.richType === 'doctor-results' && msg.doctorMeta && (
                         <>

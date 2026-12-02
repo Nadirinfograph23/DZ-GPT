@@ -1962,3 +1962,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - إضافة اختبارات انحدار لنسخ الرسائل وللتأكد من أن اقتراحات الفيديو في وضع metadata-only مفيدة ومقيدة بالمعلومات المتاحة.
 - لا تغيير على مسارات DZTube أو ترتيب مزودي AI أو الإجابات المبرمجة أو الوكلاء الآخرين.
 \n## Task 1796221614394 — 2026-12-02T14:26:54.993Z\n- **Status:** started\n- **Task:** أنشئ موقع مطعم جزائري احترافي\n- **Rule:** This task was persisted automatically by DZ Agent.\n
+
+## 2026-12-02 — Orion Android App Finder (feature branch)
+
+- Added a dedicated DZ Agent skill for searching Orion-Data's live Android catalog by app name or natural-language description in Arabic, Algerian Darija, French and English.
+- Added an independent Android app agent early route in the main chat. It returns structured app cards rather than a generic LLM answer.
+- Added a server-side Orion catalog/release resolver for direct Orion URLs and public GitHub, GitLab and Codeberg release assets. No APK URL is invented; unavailable assets are shown as unavailable.
+- Added an allowlisted download proxy and a chat result panel with app icons, version/category/publisher metadata, source link and real streamed download progress when Content-Length is provided. If the upstream omits size, the UI shows an indeterminate animated bar instead of a false percentage.
+- Downloads are user-triggered; the agent never installs an app automatically. The card warns users to inspect source and permissions.
+- Validation: added tests for Arabic normalization, search-intent routing and semantic matching. Build and deployment are pending; this feature branch is not production.

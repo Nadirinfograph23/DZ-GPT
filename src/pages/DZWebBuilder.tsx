@@ -210,7 +210,7 @@ export default function DZWebBuilder() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [currentProjectId, siteType, stylePreset])
 
   const toggleFeature = (id: string) => {
     setTechFeatures(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id])
@@ -299,7 +299,7 @@ ${prompt ? `- متطلبات المستخدم: ${prompt}` : ''}
     } finally {
       setLoading(false)
     }
-  }, [buildSitePrompt])
+  }, [buildSitePrompt, currentProjectId, siteType, stylePreset])
 
   const applyEdit = useCallback(async () => {
     const instruction = editInstruction.trim()
@@ -334,11 +334,11 @@ ${result.htmlCode.slice(0, 70000)}`
       const data = await res.json()
       let htmlCode = data.htmlCode || ''
       if (!htmlCode && data.content) {
-        const match = data.content.match(/```(?:html)?\\s*([\\s\\S]*?)```/i)
+        const match = data.content.match(/```(?:html)?\s*([\s\S]*?)```/i)
         if (match) htmlCode = match[1].trim()
         else if (/<html|<!DOCTYPE/i.test(data.content)) htmlCode = data.content
       }
-      if (!htmlCode || !/<html/i.test(htmlCode) || !/<\\/html>/i.test(htmlCode)) {
+      if (!htmlCode || !/<html/i.test(htmlCode) || !/<\/html>/i.test(htmlCode)) {
         throw new Error(data.content || 'لم يُرجع محرك البناء ملف HTML كاملاً؛ احتفظنا بالنسخة الحالية.')
       }
       const nextResult = { htmlCode, message: data.content || 'تم تطبيق التعديل بنجاح', meta: data.webBuilderMeta || result.meta }

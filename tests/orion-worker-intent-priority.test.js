@@ -67,6 +67,10 @@ for (const query of streamingQueries) {
     assert.ok(expanded.includes(term), `Expected translated term "${term}" for query: ${query}`)
   }
 }
+const categoryOnlyMatch = rankOrionApps('تطبيق لمشاهدة الأفلام والمسلسلات', [
+  { id: 'entertainment-app', name: 'Media Hub', description: 'A general-purpose mobile app', category: 'Entertainment' },
+], 8)
+assert.equal(categoryOnlyMatch[0]?.id, 'entertainment-app', 'Entertainment category alone should be sufficient semantic evidence')
 const streamingCatalog = [
   { id: 'netmirror', name: 'NetMirror', description: 'Watch movies and TV series online with streaming entertainment', category: 'Entertainment' },
   { id: 'music-player', name: 'Simple Music Player', description: 'Play local audio files', category: 'Music' },

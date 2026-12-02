@@ -102,6 +102,10 @@ const STYLE_LABELS: Record<string, string> = {
   gradient: '🌈 تدرجات',
   corporate: '💼 كوربوريت',
   luxury: '🌟 فاخر',
+  editorial: '📰 تحريري',
+  soft: '☁️ ناعم وعصري',
+  brutalist: '🟨 جريء',
+  nature: '🌿 طبيعي',
 }
 
 function formatDate(iso: string): string {

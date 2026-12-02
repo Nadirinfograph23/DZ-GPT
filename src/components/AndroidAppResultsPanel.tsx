@@ -113,7 +113,7 @@ export default function AndroidAppResultsPanel({ apps }: { apps: AndroidAppResul
       )}
       <footer className="dz-app-results__footer">
         <ShieldCheck size={14} />
-        <span>التحميل من المصادر التي يسجلها Orion فقط. لا يتم تثبيت التطبيقات تلقائياً؛ راجع المصدر والأذونات قبل التثبيت.</span>
+        <span>التحميل من المصادر التي يسجلها DZ AGENT فقط. لا يتم تثبيت التطبيقات تلقائياً؛ راجع المصدر والأذونات قبل التثبيت.</span>
       </footer>
     </section>
   )

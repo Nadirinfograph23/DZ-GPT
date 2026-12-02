@@ -790,7 +790,7 @@ body.dz-mini-active .dzwb-scroll-body { padding-bottom: 96px; }
   .dzwb-config-card:last-child { border-bottom: none; }
 
   /* أنواع المواقع: 5 في صف — تصغير */
-  .dzwb-type-grid { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .dzwb-type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .dzwb-type-btn { padding: 7px 2px 5px; }
   .dzwb-type-icon { font-size: 16px; }
   .dzwb-type-label { font-size: 7.5px; }

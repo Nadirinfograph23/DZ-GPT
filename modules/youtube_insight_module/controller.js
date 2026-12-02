@@ -599,7 +599,13 @@ function buildFallbackSuggestions(video) {
     return [`هل النصائح المذكورة علمياً صحيحة؟`, `ما خطة التطبيق العملي؟`, `ما المخاطر المحتملة غير المذكورة؟`]
   if (/اقتصاد|تداول|استثمار|trading|crypto|bitcoin/i.test(ctx))
     return [`ما الاستراتيجية الرئيسية في الفيديو؟`, `ما المخاطر التي لم يذكرها الفيديو؟`, `هل هذا مناسب للمبتدئين في الاستثمار؟`]
-  return [`لخّص هذا الفيديو في 3 نقاط`, `ما أبرز المعلومات في هذا الفيديو؟`, `هل يمكنك التوسع في الموضوع الرئيسي؟`]
+  const topic = String(video.title || '').trim().slice(0, 72)
+  return [
+    topic ? 'ما الفكرة الأساسية حول: ' + topic + '؟' : 'ما الفكرة الأساسية لموضوع الفيديو؟',
+    'ما أهم المفاهيم التي ينبغي فهمها في هذا الموضوع؟',
+    'ما التطبيقات العملية لهذا الموضوع؟',
+    'ما أبرز الأسئلة أو الجوانب التي تستحق التعمق؟',
+  ]
 }
 
 // ── Build AI-powered contextual suggestions from video title + description ──
@@ -958,6 +964,8 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     `- إذا سأل المستخدم عن مشهد أو توقيت أو تصريح لا يظهر في النص المستخرج، وضّح أن البيانات لا تكفي لتأكيده ولا تخمّن`,
     `- ميّز دائماً بين ما هو من الفيديو مباشرة وما هو استنتاج`,
     `- أجب بالعربية الجزائرية أو الفصحى المبسطة حسب أسلوب المستخدم`,
+    `- في أسئلة الموضوع العام، قدّم شرحاً وافياً ومنظماً وأمثلة أو تطبيقات عملية عندما تسمح البيانات بذلك؛ لا تكتفِ بتنبيه عدم توفر الترجمة.`,
+    `- لا تستخدم غياب الترجمة ذريعة لرفض مناقشة موضوع العنوان والوصف؛ أجب عن الجانب المعرفي العام مع توضيح حدود ما يمكن نسبته للفيديو نفسه.`,
     `- كن مفيداً وملموساً — لا تكتفِ بالقول "لا أعرف"`,
     `- إذا طُلب استخراج أكواد، اعرضها في code blocks بلغتها الصحيحة`,
     `- إذا طُلبت خطوات تنفيذ، اعرضها كقائمة مرقمة واضحة`,
@@ -973,7 +981,7 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
 
   let reply = ''
   try {
-    const result = await aiGenerate({ messages: apiMessages, query: question, max_tokens: 900 })
+    const result = await aiGenerate({ messages: apiMessages, query: question, max_tokens: 1400 })
     reply = isAiRouterLastResort(result) || !result?.content ? buildFallbackVideoDiscussion(video, question, captionText) : result.content
   } catch (err) {
     console.error('[YouTube Discussion] AI error:', err.message)

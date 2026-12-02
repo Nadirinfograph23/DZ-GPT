@@ -4391,8 +4391,6 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
   const [socialDlBar, setSocialDlBar] = useState<null | unknown>(null)
   void socialDlBar // used via setSocialDlBar(null) in sendMessage
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const [lpCopiedId, setLpCopiedId] = useState<string | null>(null)
-  const lpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [typingId, setTypingId] = useState<string | null>(null)
   const [ttsState, setTtsState] = useState<{ id: string; status: 'loading' | 'playing' } | null>(null)
   const ttsAudioRef = useRef<HTMLAudioElement | null>(null)
@@ -4711,11 +4709,55 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     try { window.dispatchEvent(new Event('dz-agent-gh-token-change')) } catch {}
   }, [])
 
-  const copyMessage = useCallback((id: string, content: string) => {
-    navigator.clipboard.writeText(content)
+  const copyMessage = useCallback(async (id: string, content: string) => {
+    const text = String(content || '').trim()
+    if (!text) return
+
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable')
+      await navigator.clipboard.writeText(text)
+    } catch (clipboardError) {
+      console.warn('[message-copy] Clipboard API unavailable; trying fallback:', clipboardError)
+      let temporaryInput: HTMLTextAreaElement | null = null
+      try {
+        temporaryInput = document.createElement('textarea')
+        temporaryInput.value = text
+        temporaryInput.setAttribute('readonly', '')
+        temporaryInput.setAttribute('aria-hidden', 'true')
+        temporaryInput.style.position = 'fixed'
+        temporaryInput.style.top = '0'
+        temporaryInput.style.left = '-9999px'
+        temporaryInput.style.width = '1px'
+        temporaryInput.style.height = '1px'
+        temporaryInput.style.opacity = '0'
+        document.body.appendChild(temporaryInput)
+        temporaryInput.focus()
+        temporaryInput.select()
+        temporaryInput.setSelectionRange(0, temporaryInput.value.length)
+        if (!document.execCommand('copy')) throw new Error('Legacy clipboard copy was rejected')
+      } catch (fallbackError) {
+        console.error('[message-copy] Clipboard copy failed:', fallbackError)
+        addToast({
+          type: 'error',
+          title: 'تعذّر النسخ',
+          desc: 'لم يتمكن المتصفح من نسخ الرسالة. حاول مرة أخرى.',
+          duration: 2500,
+        })
+        return
+      } finally {
+        temporaryInput?.remove()
+      }
+    }
+
     setCopiedId(id)
-    setTimeout(() => setCopiedId(null), 2000)
-  }, [])
+    addToast({
+      type: 'success',
+      title: 'تم النسخ',
+      desc: 'تم نسخ نص الرسالة إلى الحافظة.',
+      duration: 1800,
+    })
+    window.setTimeout(() => setCopiedId(current => current === id ? null : current), 2000)
+  }, [addToast])
 
   const TTS_VOICE_BY_LANG: Record<string, string> = {
     ar: 'ar-DZ-IsmaelNeural',
@@ -8840,7 +8882,16 @@ ${rows}
               <div className="dz-message-sender">
                 {msg.role === 'user' ? 'You' : 'DZ Agent'}
               </div>
-              <div className={`dz-message-text ${msg.isError ? 'dz-message-text--error' : ''}`} dir="rtl">
+              <div
+                className={`dz-message-text ${msg.isError ? 'dz-message-text--error' : ''}${msg.content && !msg.isStreaming ? ' dz-message-text--copyable' : ''}`}
+                dir="rtl"
+                onClick={msg.content && !msg.isStreaming ? (event) => {
+                  const target = event.target as HTMLElement
+                  if (target.closest('a,button,input,textarea,select,[role="button"],.dz-code-block,.dz-pres,.dzc-quick-suggestions,.dzc-sources-wrap')) return
+                  void copyMessage(msg.id, msg.content)
+                } : undefined}
+                title={msg.content && !msg.isStreaming ? 'انقر لنسخ الرسالة' : undefined}
+              >
                 {msg.role === 'assistant' && msg.thinkingTrace && msg.thinkingTrace.length > 0 && (
                   <ThinkingTracePanel roles={msg.thinkingTrace} />
                 )}
@@ -10210,33 +10261,8 @@ ${rows}
                     </>
                   )
                 ) : (
-                  <span
-                    style={{ cursor: 'text', userSelect: 'text' }}
-                    onTouchStart={() => {
-                      lpTimerRef.current = setTimeout(() => {
-                        navigator.clipboard.writeText(msg.content).catch(() => {})
-                        setLpCopiedId(msg.id)
-                        setTimeout(() => setLpCopiedId(null), 2000)
-                      }, 600)
-                    }}
-                    onTouchEnd={() => { if (lpTimerRef.current) clearTimeout(lpTimerRef.current) }}
-                    onTouchMove={() => { if (lpTimerRef.current) clearTimeout(lpTimerRef.current) }}
-                    onContextMenu={(e) => {
-                      if (!navigator.clipboard) return // السماح للقائمة الافتراضية إذا لم تتوفر الـ API
-                      e.preventDefault()
-                      navigator.clipboard.writeText(msg.content)
-                        .then(() => {
-                          setLpCopiedId(msg.id)
-                          setTimeout(() => setLpCopiedId(null), 2000)
-                        })
-                        .catch(() => {/* فشل النسخ — لا نكسر التجربة */})
-                    }}
-                    title="اضغط مطولاً لنسخ السؤال"
-                  >
+                  <span style={{ cursor: 'inherit', userSelect: 'text' }}>
                     {msg.content}
-                    {lpCopiedId === msg.id && (
-                      <span style={{ marginRight: 8, fontSize: '0.7rem', color: '#34d399', fontWeight: 600 }}>✓ تم النسخ</span>
-                    )}
                   </span>
                 )}
               </div>

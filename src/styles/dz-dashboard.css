@@ -1244,3 +1244,16 @@
   }
 }
 
+
+
+/* Club identity: badge/logo beside each team in match and standings rows. */
+.dzd-match-team-identity {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.dzd-match-team-identity img {
+  display: block;
+}

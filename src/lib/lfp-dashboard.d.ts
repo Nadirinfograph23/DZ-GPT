@@ -2,6 +2,8 @@ export interface LfpDashboardMatch {
   round?: string
   home: string
   away: string
+  homeLogo?: string
+  awayLogo?: string
   homeScore?: string | number | null
   awayScore?: string | number | null
   played?: boolean

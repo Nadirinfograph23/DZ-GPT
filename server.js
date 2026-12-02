@@ -6299,6 +6299,10 @@ function extractWebBuilderMeta(msg) {
   else if (/soft|ناعم|pastel/i.test(msg)) style = 'soft'
   else if (/brutalist|brutalism|جريء/i.test(msg)) style = 'brutalist'
   else if (/organic|nature|طبيعي/i.test(msg)) style = 'nature'
+  else if (/glassmorphism|زجاجي/i.test(msg)) style = 'glassmorphism'
+  else if (/corporate|كوربوريت/i.test(msg)) style = 'corporate'
+  else if (/neon|نيون/i.test(msg)) style = 'neon'
+  else if (/gradient|تدرجات/i.test(msg)) style = 'gradient'
 
   const TYPE_META = {
     store:     { icon: '🛒', nameAr: 'متجر إلكتروني',  desc: 'موقع متجر إلكتروني مع عرض المنتجات وسلة التسوق' },

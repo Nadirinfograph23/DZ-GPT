@@ -328,15 +328,13 @@ ${prompt ? `- متطلبات المستخدم: ${prompt}` : ''}
 - أعد ملف HTML كاملاً صالحاً للمعاينة، وليس مقتطفاً أو شرحاً.
 
 نوع المشروع: ${siteType}
-النمط: ${stylePreset}
-الكود الحالي:
-${result.htmlCode.slice(0, 70000)}`
+النمط: ${stylePreset}`
 
     try {
       const res = await fetch('/api/dz-agent-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [{ role: 'user', content: editPrompt }], lang: 'ar', source: 'web-builder-edit' }),
+        body: JSON.stringify({ messages: [{ role: 'user', content: editPrompt }], lang: 'ar', source: 'web-builder-edit', webBuilderCurrentHtml: result.htmlCode.slice(0, 70000) }),
       })
       if (!res.ok) throw new Error(`Server error ${res.status}`)
       const data = await res.json()

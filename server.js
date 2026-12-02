@@ -283,6 +283,8 @@ import { createGitHubRouter } from './routes/github.js'
 import { router as voiceRouter } from './routes/voice.js'
 import { createFlightsRouter } from './routes/flights.js'
 import downloaderRouter from './routes/downloader.js'
+import { createAndroidAppsRouter } from './routes/android-apps.js'
+import { isAndroidAppSearchIntent, searchOrionApps } from './lib/skills/orion-android-app-skill.js'
 import { getCapabilityResponse, matchCapabilityQuery } from './lib/dz-agent-identity.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -1950,6 +1952,7 @@ app.use('/api', createHealthRouter({
 }))
 app.use('/api', createOwnerRouter({ getRSSFeeds: () => RSS_FEEDS }))
 app.use('/api', createGitHubRouter({ githubLimiter }))
+app.use('/api/android-apps', createAndroidAppsRouter())
 app.use('/api/download', downloaderRouter)
 
 // ── /api/version — معلومات الإصدار الحالي والـ deploy ──────────────────────
@@ -19496,6 +19499,39 @@ app.post('/api/dz-agent-chat', async (req, res) => {
       } catch (_ntErr2) {
         console.error('[NationalTeam:EarlyRoute] error:', _ntErr2.message)
         // fallback → يكمل المعالجة العادية
+      }
+    }
+  }
+
+  // ── Orion Android App Finder — البحث الدلالي عن تطبيقات أندرويد ─────────
+  // Handles app-name requests and natural-language descriptions in Arabic/Darija/French/English.
+  {
+    if (isAndroidAppSearchIntent(_rawLastMsg)) {
+      try {
+        const _orionResult = await searchOrionApps(_rawLastMsg, 8)
+        const _orionApps = _orionResult.apps || []
+        const _orionContent = _orionApps.length
+          ? 'وجدت ' + _orionApps.length + ' تطبيقات مطابقة في كتالوج Orion Store. راجع الوصف والمصدر، ثم اضغط «تحميل التطبيق» لبدء التنزيل.'
+          : 'لم أجد تطبيقاً مطابقاً بدرجة كافية في كتالوج Orion Store. صف لي الوظيفة المطلوبة بتفصيل أكثر، أو اذكر اسماً قريباً للتطبيق.'
+        return res.status(200).json({
+          content: _orionContent,
+          model: 'orion-android-app-agent',
+          richType: 'android-apps',
+          apps: _orionApps,
+          query: _rawLastMsg,
+          _androidAppAgent: true,
+          _bypassLLM: true,
+        })
+      } catch (_orionErr) {
+        console.error('[OrionAndroidAppAgent] search failed:', _orionErr.message)
+        return res.status(200).json({
+          content: 'تعذر الاتصال بكتالوج Orion Store حالياً. حاول بعد قليل.',
+          model: 'orion-android-app-agent',
+          richType: 'android-apps',
+          apps: [],
+          _androidAppAgent: true,
+          _bypassLLM: true,
+        })
       }
     }
   }

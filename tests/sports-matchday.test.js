@@ -64,3 +64,16 @@ const genericResearchRoute = workerSource.indexOf('LIVE RESEARCH BRAIN')
 assert.ok(workerFootballRoute >= 0 && workerFootballRoute < genericResearchRoute,
   'Worker must route matchday queries through football data before generic live research')
 console.log('✅ Cloudflare Worker matchday routing test passed')
+
+
+// Club logos are optional source data: render them where supplied and retain a neutral fallback.
+const dashboardSource = await readFile(new URL('../src/components/DZDashboard.tsx', import.meta.url), 'utf8')
+const matchCardSource = await readFile(new URL('../src/components/WC2026MatchCard.tsx', import.meta.url), 'utf8')
+const sportsRouterSource = await readFile(new URL('../lib/sports-data-router.js', import.meta.url), 'utf8')
+assert.match(dashboardSource, /teamLogo\?: string/, 'standings rows must accept club logo URLs')
+assert.match(dashboardSource, /TeamLogo name=\{row\.team\} src=\{row\.teamLogo\}/, 'standings table must render the club logo')
+assert.match(dashboardSource, /TeamLogo name=\{match\.home\} src=\{match\.homeLogo\}/, 'Algerian league results must render home team logos')
+assert.match(dashboardSource, /TeamLogo name=\{match\.homeTeam\} src=\{match\.homeLogo\}/, 'global league results must render home team logos')
+assert.match(matchCardSource, /MiniFlag name=\{match\.homeTeam\} logo=\{match\.homeLogo\}/, 'football results card must render provider team logos')
+assert.match(sportsRouterSource, /images\.fotmob\.com\/image_resources\/logo\/teamlogo/, 'FotMob team logo URLs must remain part of match data')
+console.log('✅ club logos are wired to standings, Algerian/global match rows, and sports result cards')

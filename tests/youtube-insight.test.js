@@ -83,9 +83,12 @@ async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
   }
 
   let discussionPrompt = ''
+  let suggestionPrompt = ''
   const aiGenerate = async ({ messages }) => {
     const systemMessage = messages.find(message => message.role === 'system')
+    const userMessage = messages.find(message => message.role === 'user')
     if (systemMessage) discussionPrompt = systemMessage.content
+    if (userMessage?.content?.includes('اقترح بالضبط 4 أسئلة متابعة')) suggestionPrompt = userMessage.content
     return { content: 'إجابة مبنية على عنوان الفيديو ووصفه.' }
   }
 
@@ -106,6 +109,11 @@ async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
   assert.match(discussionPrompt, /لم نعثر على ترجمة أو تفريغ مجاني/)
   assert.match(result.reply, /عنوان الفيديو ووصفه/)
   assert.match(result.captionNote, /لم نعثر على ترجمة أو تفريغ مجاني/)
+  assert.match(result.captionNote, /أسئلة المتابعة أدناه/)
+  assert.match(suggestionPrompt, /لم تتوفر ترجمة أو تفريغ/)
+  assert.match(suggestionPrompt, /العنوان والوصف والكلمات المفتاحية/)
+  assert.match(suggestionPrompt, /لا تسأل عن مشاهد أو تصريحات/)
+  assert.ok(result.quickSuggestions.length >= 2, 'metadata-only discussions must still provide usable follow-up questions')
 }
 
 function testOrdinalSuggestionsUseTheSelectedVideoAction() {

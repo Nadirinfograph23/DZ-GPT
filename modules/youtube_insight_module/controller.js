@@ -599,11 +599,17 @@ function buildFallbackSuggestions(video) {
     return [`هل النصائح المذكورة علمياً صحيحة؟`, `ما خطة التطبيق العملي؟`, `ما المخاطر المحتملة غير المذكورة؟`]
   if (/اقتصاد|تداول|استثمار|trading|crypto|bitcoin/i.test(ctx))
     return [`ما الاستراتيجية الرئيسية في الفيديو؟`, `ما المخاطر التي لم يذكرها الفيديو؟`, `هل هذا مناسب للمبتدئين في الاستثمار؟`]
-  return [`لخّص هذا الفيديو في 3 نقاط`, `ما أبرز المعلومات في هذا الفيديو؟`, `هل يمكنك التوسع في الموضوع الرئيسي؟`]
+  const topic = String(video.title || '').trim().slice(0, 72)
+  return [
+    topic ? 'ما الفكرة الأساسية حول: ' + topic + '؟' : 'ما الفكرة الأساسية لموضوع الفيديو؟',
+    'ما أهم المفاهيم التي ينبغي فهمها في هذا الموضوع؟',
+    'ما التطبيقات العملية لهذا الموضوع؟',
+    'ما أبرز الأسئلة أو الجوانب التي تستحق التعمق؟',
+  ]
 }
 
 // ── Build AI-powered contextual suggestions from video title + description ──
-async function buildAISuggestions(video, aiGenerate) {
+async function buildAISuggestions(video, aiGenerate, metadataOnly = false) {
   const title = (video.title || '').trim()
   const desc  = (video.description || '').slice(0, 600).trim()
   const kw    = (video.keywords || []).slice(0, 6).join(', ')
@@ -611,7 +617,10 @@ async function buildAISuggestions(video, aiGenerate) {
   if (!aiGenerate || !title) return buildFallbackSuggestions(video)
 
   const prompt = [
-    `أنت مساعد يولّد أسئلة متابعة ذكية ومحددة بناءً على محتوى فيديو YouTube.`,
+    `أنت مساعد يولّد أسئلة متابعة ذكية ومحددة حول موضوع فيديو YouTube.`,
+    metadataOnly
+      ? `تنبيه مهم: لم تتوفر ترجمة أو تفريغ للفيديو. اعتمد حصراً على العنوان والوصف والكلمات المفتاحية أدناه، ولا توحِ بأنك تعرف تفاصيل المشاهد أو الحوار.`
+      : `يمكنك الاستفادة من بيانات الفيديو ونصه المتاح، مع عدم اختراع تفاصيل غير موجودة في الأدلة.`,
     ``,
     `## بيانات الفيديو`,
     `- العنوان: ${title}`,
@@ -619,8 +628,11 @@ async function buildAISuggestions(video, aiGenerate) {
     desc ? `- الوصف: ${desc}` : null,
     ``,
     `## مهمتك`,
-    `اقترح بالضبط 4 أسئلة قصيرة ومحددة يمكن للمستخدم أن يسألها عن **موضوع هذا الفيديو تحديداً**.`,
-    `- الأسئلة يجب أن تكون مباشرة ومرتبطة فعلياً بمحتوى الفيديو (الأشخاص، الأحداث، المفاهيم، التواريخ، التقنيات المذكورة).`,
+    `اقترح بالضبط 4 أسئلة متابعة قصيرة ومفيدة تفتح نقاشاً حقيقياً حول موضوع هذا الفيديو تحديداً.`,
+    metadataOnly
+      ? `اجعل الأسئلة قابلة للإجابة انطلاقاً من الموضوع العام والعنوان والوصف والمعرفة العامة الموثوقة؛ لا تسأل عن مشاهد أو تصريحات أو خطوات قيلت داخل الفيديو لأن التفريغ غير متاح.`
+      : `اجعل الأسئلة مرتبطة بالنقاط التي يدعمها النص أو الوصف، ولا تنسب للفيديو معلومة غير مثبتة.`,
+    `- الأسئلة مباشرة ومحددة، وتستهدف الفهم والتفسير والأسباب والتطبيقات والمقارنة عند ملاءمتها للموضوع.`,
     `- لا تذكر عبارات عامة مثل "هل الفيديو مناسب للمبتدئين" أو "ما الجمهور المستهدف" أو "قارن مع محتوى مشابه".`,
     `- اكتب كل سؤال في سطر منفصل يبدأ بـ "-".`,
     `- الأسئلة بالعربية، قصيرة (لا تتجاوز 10 كلمات).`,
@@ -952,6 +964,8 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     `- إذا سأل المستخدم عن مشهد أو توقيت أو تصريح لا يظهر في النص المستخرج، وضّح أن البيانات لا تكفي لتأكيده ولا تخمّن`,
     `- ميّز دائماً بين ما هو من الفيديو مباشرة وما هو استنتاج`,
     `- أجب بالعربية الجزائرية أو الفصحى المبسطة حسب أسلوب المستخدم`,
+    `- في أسئلة الموضوع العام، قدّم شرحاً وافياً ومنظماً وأمثلة أو تطبيقات عملية عندما تسمح البيانات بذلك؛ لا تكتفِ بتنبيه عدم توفر الترجمة.`,
+    `- لا تستخدم غياب الترجمة ذريعة لرفض مناقشة موضوع العنوان والوصف؛ أجب عن الجانب المعرفي العام مع توضيح حدود ما يمكن نسبته للفيديو نفسه.`,
     `- كن مفيداً وملموساً — لا تكتفِ بالقول "لا أعرف"`,
     `- إذا طُلب استخراج أكواد، اعرضها في code blocks بلغتها الصحيحة`,
     `- إذا طُلبت خطوات تنفيذ، اعرضها كقائمة مرقمة واضحة`,
@@ -967,16 +981,18 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
 
   let reply = ''
   try {
-    const result = await aiGenerate({ messages: apiMessages, query: question, max_tokens: 900 })
+    const result = await aiGenerate({ messages: apiMessages, query: question, max_tokens: 1400 })
     reply = isAiRouterLastResort(result) || !result?.content ? buildFallbackVideoDiscussion(video, question, captionText) : result.content
   } catch (err) {
     console.error('[YouTube Discussion] AI error:', err.message)
     reply = buildFallbackVideoDiscussion(video, question, captionText)
   }
 
+  const metadataOnly = !captionText
   const quickSuggestions = await buildAISuggestions(
     { title: video.title, description: video.description || '', keywords: [] },
     aiGenerate,
+    metadataOnly,
   )
 
   return {
@@ -997,6 +1013,6 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     captionSource: captionData?.source || null,
     captionNote: captionText
       ? (translatedCaptions.translated ? 'تم استخراج الترجمة المجانية وتحويلها إلى العربية لمناقشة محتوى الفيديو.' : 'تم استخراج نص الترجمة المجانية واستخدامه مرجعاً للمناقشة.')
-      : 'لم نعثر على ترجمة أو تفريغ مجاني لهذا الفيديو؛ الإجابة محدودة بالعنوان والوصف ولا تمثل معرفة الكلام أو المشاهد.',
+      : 'لم نعثر على ترجمة أو تفريغ مجاني لهذا الفيديو؛ يمكنك مناقشة موضوعه عبر أسئلة المتابعة أدناه، والإجابات ستعتمد على العنوان والوصف والمعرفة العامة لا على كلام أو مشاهد غير متاحة.',
   }
 }

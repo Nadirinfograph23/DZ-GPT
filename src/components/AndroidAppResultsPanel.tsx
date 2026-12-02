@@ -114,6 +114,7 @@ export default function AndroidAppResultsPanel({ apps }: { apps: AndroidAppResul
                     <span>الإصدار: {app.version}</span>
                     {app.size && <span>الحجم: {app.size}</span>}
                     {app.author && <span>المطور: {app.author}</span>}
+                    {app.sourceType && <span>مصدر الملف: {app.sourceType}</span>}
                   </div>
                   {app.packageName && <code>{app.packageName}</code>}
                   {state.status === 'downloading' && (

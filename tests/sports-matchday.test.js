@@ -12,7 +12,7 @@ assert.equal(isFootballQuery('واش كاين ماتشات اليوم؟'), true)
 const english = detectFootballQueryType("today's football matches")
 assert.equal(english.isTodayMatches, true)
 
-const french = detectFootballQueryType("les matchs d aujourd hui")
+const french = detectFootballQueryType("les matchs d'aujourd'hui")
 assert.equal(french.isTodayMatches, true)
 
 const live = detectFootballQueryType('المباريات المباشرة الآن')

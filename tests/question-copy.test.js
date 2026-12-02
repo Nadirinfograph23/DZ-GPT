@@ -14,3 +14,13 @@ assert.match(source, /questionCopyToastMessage/)
 assert.match(source, /message\.role === 'user' \? 'button' : undefined/)
 
 console.log('✅ Sent user questions copy on click, retry via fallback on Clipboard API rejection, and announce success/failure')
+
+const dzAgentChat = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
+assert.match(dzAgentChat, /copyUserQuestion = useCallback\(async \(question: string\)/)
+assert.match(dzAgentChat, /onClick=\{msg\.role === 'user' \? \(\) => \{ void copyUserQuestion\(msg\.content\) \} : undefined\}/, 'actual DZ Agent user bubble must trigger copy on one tap')
+assert.match(dzAgentChat, /navigator\.clipboard\?\.writeText/)
+assert.match(dzAgentChat, /document\.execCommand\('copy'\)/)
+assert.match(dzAgentChat, /addToast\(\{ type: 'success', title: 'تم نسخ السؤال'/)
+assert.match(dzAgentChat, /addToast\(\{ type: 'error', title: 'تعذّر النسخ، حاول مجدداً'/)
+assert.match(dzAgentChat, /msg\.role === 'user' \? 'button' : undefined/)
+console.log('✅ Actual DZ Agent chat user bubbles copy on tap and show truthful success/failure toasts')

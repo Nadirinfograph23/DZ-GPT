@@ -20479,11 +20479,13 @@ app.post('/api/dz-agent-chat', async (req, res) => {
   // Must be defined before isAlgerianCitizenQuery / detectAmbiguity checks.
   const _ytUrlInMsg_pre = _isWebBuilderEditRequest ? null : _detectedUrls.find(u => isValidYouTubeUrl(u))
   const _ytKwRe_pre = /(?:فيديو|فيديوهات|فيديوها|يوتيوب|يوتيب|يوتيوبي|بالفيديو|شرحلي.*فيديو|جيبلي.*فيديو|شوفلي.*فيديو|ا?بحث.*فيديو|ا?بحث.*يوتيوب|عطيني.*فيديو|ا?بحث.*اغنية|جيبلي.*اغنية|شوفلي.*اغنية|tutorial|documentaire|review\s+(?:de|of|فيديو)|cours?\s+(?:sur|عن|about)|شرح.*بالفيديو|درس.*بالفيديو|فيديو.*يشرح|أفضل.*فيديو|best.*video|اغنية|أغنية|أغاني|اغاني|موسيقى|كليب|كليبات|video\s*clip|music\s*video|نشيد|أنشودة|مقطع.*فيديو|فيديو.*مقطع|شاهد.*فيديو|watch.*video)/i
-  const _isYouTubeQuery_pre = !_isWebBuilderEditRequest && (!!_ytUrlInMsg_pre
+  const _isYouTubeQuery_pre = !_isWebBuilderEditRequest && (
+    !!_ytUrlInMsg_pre
     || (_ytKwRe_pre.test(lastUserMessage)
         && !detectWebsiteBuilderQuery(lastUserMessage)
         && !detectCodeExecutionQuery(lastUserMessage)
         && !isMapQuery(lastUserMessage))
+  )
 
   // ══════════════════════════════════════════════════════════════════════
   // DZ LANGUAGE LAYER V2 — Algerian Darja Understanding System

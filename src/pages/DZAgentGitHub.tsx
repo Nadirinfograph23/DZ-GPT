@@ -56,6 +56,7 @@ const makeSteps = (defs: Omit<PipelineStep, 'details'>[] = INITIAL_STEPS): Pipel
 export default function DZAgentGitHub() {
   const [task, setTask]           = useState('')
   const [repoName, setRepoName]   = useState('')
+  const [repoUrl, setRepoUrl]     = useState('')
   const [steps, setSteps]         = useState<PipelineStep[]>(makeSteps())
   const [isRunning, setIsRunning] = useState(false)
   const [result, setResult]       = useState<TaskResult | null>(null)
@@ -120,6 +121,7 @@ export default function DZAgentGitHub() {
     setShowDetails({})
     setPreviewHtml(null)
     setEditMode(false)
+    setCurrentRepo(null)
     setEditRequest('')
     setEditSteps(makeSteps(EDIT_STEPS))
     setEditError(null)
@@ -213,6 +215,15 @@ export default function DZAgentGitHub() {
     }
   }, [task, repoName, isRunning, updateStep, addDetail, persistTask])
 
+  const handleLoadRepository = useCallback(() => {
+    const raw = repoUrl.trim()
+    const match = raw.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/([^/\s?#]+)\/([^/\s?#]+)/i) || raw.match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)$/)
+    if (!match) { setError('أدخل رابط GitHub صحيحاً أو بصيغة owner/repository.'); return }
+    const owner = match[1], repo = match[2].replace(/\.git$/i, '').replace(/[?#].*$/, '')
+    setCurrentRepo({ owner, repo })
+    setResult({ repoUrl: 'https://github.com/' + owner + '/' + repo })
+    setError(null); setEditError(null); setPreviewHtml(null); setEditMode(true); setEditRequest('')
+  }, [repoUrl])
   const handleEdit = useCallback(async () => {
     if (!editRequest.trim() || isEditing || !currentRepo) return
     setIsEditing(true)
@@ -229,6 +240,7 @@ export default function DZAgentGitHub() {
           repo: currentRepo.repo,
           editRequest: editRequest.trim(),
           currentHtml: previewHtml || undefined,
+          editScope: 'project',
         }),
         signal: editAbortRef.current.signal,
       })
@@ -402,6 +414,14 @@ export default function DZAgentGitHub() {
                   </button>
                 </div>
                 <div className="dzgh-hint">Ctrl+Enter للتنفيذ السريع</div>
+                <div className="dzgh-existing-repo">
+                  <div className="dzgh-input-label">أو افتح مستودعاً موجوداً لتعديله مباشرةً</div>
+                  <div className="dzgh-existing-repo-row">
+                    <input className="dzgh-input-repo" value={repoUrl} onChange={e => setRepoUrl(e.target.value)} placeholder="https://github.com/username/repository" aria-label="رابط مستودع GitHub" disabled={isRunning || isEditing} />
+                    <button type="button" className="dzgh-load-repo-btn" onClick={handleLoadRepository} disabled={!repoUrl.trim() || isRunning || isEditing}><Github size={14} /> فتح للتعديل</button>
+                  </div>
+                  <div className="dzgh-hint">يفهم أوامرك بالعربية والدارجة والفرنسية والإنجليزية، ويعدّل ملفات المشروع الفعلية.</div>
+                </div>
               </div>
 
               {/* PIPELINE */}
@@ -459,7 +479,7 @@ export default function DZAgentGitHub() {
                 <div className="dzgh-result">
                   <div className="dzgh-result-title">
                     <CheckCircle2 size={16} />
-                    <span>اكتملت المهمة بنجاح</span>
+                    <span>{result.commitSha ? 'اكتملت المهمة بنجاح' : 'المستودع جاهز للتعديل'}</span>
                   </div>
                   <div className="dzgh-result-links">
                     {result.repoUrl && (
@@ -478,6 +498,11 @@ export default function DZAgentGitHub() {
                       </a>
                     )}
                   </div>
+                  {result.files && result.files.length > 0 && (
+                    <div className="dzgh-result-commit">
+                      <strong>الملفات المعدّلة:</strong> {result.files.join('، ')}
+                    </div>
+                  )}
                   {result.commitSha && (
                     <div className="dzgh-result-commit">
                       <code>commit: {result.commitSha.slice(0, 12)}</code>
@@ -498,13 +523,13 @@ export default function DZAgentGitHub() {
                       <div className="dzgh-edit-form">
                         <div className="dzgh-edit-label">
                           <RefreshCw size={12} />
-                          <span>ما التعديل المطلوب؟</span>
+                          <span>اكتب ما تريد تغييره في المشروع</span>
                         </div>
                         <textarea
                           className="dzgh-edit-textarea"
                           value={editRequest}
                           onChange={e => setEditRequest(e.target.value)}
-                          placeholder={'مثال: غيّر لون الـ hero إلى بنفسجي\nمثال: أضف قسم آراء العملاء\nمثال: ترجم المحتوى للفرنسية'}
+                          placeholder={'مثال: في صفحة الحساب أضف زر تعديل الملف الشخصي\nمثال: أصلح خطأ TypeScript مع الحفاظ على بقية الوظائف\nمثال: زيد قسماً جديداً ونحّي الزر القديم'}
                           disabled={isEditing}
                           rows={3}
                           onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) handleEdit() }}

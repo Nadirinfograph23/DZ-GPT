@@ -2320,3 +2320,36 @@ body:has(.dza-page) {
 @media (prefers-reduced-motion: reduce) {
   .pwa-banner { animation: none; }
 }
+
+
+/* Copy feedback for sent user questions */
+.user-question-copyable {
+  cursor: copy;
+}
+
+.question-copy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 15px;
+  border: 1px solid rgba(200, 255, 0, 0.24);
+  border-radius: 999px;
+  background: rgba(24, 27, 20, 0.96);
+  color: #eaffb0;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+  font-size: 13px;
+  font-weight: 600;
+  direction: rtl;
+  pointer-events: none;
+  animation: question-copy-toast-in 0.18s ease-out;
+}
+
+@keyframes question-copy-toast-in {
+  from { opacity: 0; transform: translate(-50%, 7px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}

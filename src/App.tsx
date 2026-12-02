@@ -280,6 +280,8 @@ function App() {
   const [isLoading, setIsLoading] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [questionCopyToast, setQuestionCopyToast] = useState(false)
+  const questionCopyToastTimer = useRef<number | null>(null)
   const [showModelDropdown, setShowModelDropdown] = useState(false)
   const [showMobileModelMenu, setShowMobileModelMenu] = useState(false)
   const [navDropdownOpen, setNavDropdownOpen] = useState(false)
@@ -875,6 +877,42 @@ function App() {
 
   const currentModel = AI_MODELS.find(m => m.id === selectedModel)!
 
+  const copySentQuestion = async (question: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(question)
+      } else {
+        const temporaryInput = document.createElement('textarea')
+        temporaryInput.value = question
+        temporaryInput.setAttribute('readonly', '')
+        temporaryInput.style.position = 'fixed'
+        temporaryInput.style.opacity = '0'
+        document.body.appendChild(temporaryInput)
+        temporaryInput.select()
+        const copied = document.execCommand('copy')
+        temporaryInput.remove()
+        if (!copied) throw new Error('Clipboard copy was unavailable')
+      }
+
+      setQuestionCopyToast(true)
+      if (questionCopyToastTimer.current !== null) {
+        window.clearTimeout(questionCopyToastTimer.current)
+      }
+      questionCopyToastTimer.current = window.setTimeout(() => {
+        setQuestionCopyToast(false)
+        questionCopyToastTimer.current = null
+      }, 1800)
+    } catch (error) {
+      console.warn('[question-copy] Clipboard copy failed:', error)
+    }
+  }
+
+  useEffect(() => () => {
+    if (questionCopyToastTimer.current !== null) {
+      window.clearTimeout(questionCopyToastTimer.current)
+    }
+  }, [])
+
   return (
     <div className="app">
       {/* ===== SIDEBAR ===== */}
@@ -1428,8 +1466,10 @@ function App() {
                       </span>
                     </div>
                     <div
-                      className="message-text"
+                      className={`message-text ${message.role === 'user' ? 'user-question-copyable' : ''}`}
                       dir="auto"
+                      onClick={message.role === 'user' ? () => { void copySentQuestion(message.content) } : undefined}
+                      title={message.role === 'user' ? 'انقر لنسخ السؤال' : undefined}
                     >
                       {message.role === 'assistant' ? (
                         <ReactMarkdown
@@ -1645,6 +1685,13 @@ function App() {
 
       {/* Breaking News Banner — source-tagged only */}
       <BreakingNewsBanner />
+
+      {questionCopyToast && (
+        <div className="question-copy-toast" role="status" aria-live="polite">
+          <CheckCircle size={16} />
+          <span>تم نسخ السؤال</span>
+        </div>
+      )}
 
     </div>
   )

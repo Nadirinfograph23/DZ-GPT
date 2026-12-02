@@ -735,6 +735,7 @@ interface DZMessage {
   }
   _sportsAgent?: boolean
   _nationalTeam?: boolean
+  sportsTitle?: string
   matches?: Array<Record<string, unknown>>
   currencyData?: CurrencyWidgetData
   weatherCardData?: WeatherCardData
@@ -8339,6 +8340,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           wc2026: data.wc2026 as DZMessage['wc2026'] | undefined,
           _sportsAgent: !!(data._sportsAgent),
           _nationalTeam: !!(data._nationalTeam),
+          sportsTitle: typeof data.sportsTitle === 'string' ? data.sportsTitle : undefined,
           matches: Array.isArray(data.matches) ? data.matches as Array<Record<string, unknown>> : undefined,
           currencyData: data.currencyData as CurrencyWidgetData | undefined,
         })
@@ -8887,8 +8889,8 @@ ${rows}
                         return (
                           <WC2026MatchCard
                             matches={_deduped}
-                            title="⚽ كأس العالم FIFA 2026"
-                            autoRefresh={_deduped.some((m: any) => m.statusType === 'live' || m.statusType === 'upcoming')}
+                            title={(msg as any).sportsTitle || '⚽ كأس العالم FIFA 2026'}
+                            autoRefresh={(!(msg as any).sportsTitle || /كأس العالم/i.test(String((msg as any).sportsTitle))) && _deduped.some((m: any) => m.statusType === 'live' || m.statusType === 'upcoming')}
                             allFixtures={_deduped}
                           />
                         )

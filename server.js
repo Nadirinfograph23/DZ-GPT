@@ -22371,7 +22371,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
       console.log(`[Code Execution] 🏗️ MULTI-TASK CODE MODE for complex request`)
       try {
         const codeResult = await buildCodeMultiTask(
-          _isDZWebBuilderRequest ? `${lastUserMessage}\n\n${WEB_BUILDER_CONTEXT_FIT_LAYER}` : lastUserMessage,
+          lastUserMessage,
           (args) => safeGenerateAI(args),
           ({ step, icon, name, status }) => console.log(`[AgentBuildEngine] ${icon} ${name}: ${status}`)
         )
@@ -23479,7 +23479,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
       console.log(`[WEB_BUILDER_MODE] 🏗️ MULTI-TASK MODE activated for complex build`)
       try {
         const multiResult = await buildWebsiteMultiTask(
-          lastUserMessage,
+          _isDZWebBuilderRequest ? `${lastUserMessage}\n\n${WEB_BUILDER_CONTEXT_FIT_LAYER}` : lastUserMessage,
           (args) => safeGenerateAI(args),
           ({ step, icon, name, status }) => {
             console.log(`[AgentBuildEngine] ${icon} ${name}: ${status}`)

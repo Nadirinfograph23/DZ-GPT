@@ -6589,7 +6589,7 @@ ABSOLUTE OUTPUT RULE:
 Output ONLY raw HTML — NOTHING ELSE.
 No markdown fences. No explanations. No comments outside code.
 Response = ONE complete file: <!DOCTYPE html> … </html>
-All CSS inside <style> block. All JS inside <script> block. ZERO external files.
+All custom CSS inside <style> and project JS inside <script>. Use only the CDN libraries actually needed; do not create separate local files in this single-file mode.
 ════════════════════════════════════════════
 
 AVAILABLE CDNs (include only what the chosen design and working features actually need):
@@ -6622,7 +6622,7 @@ REFERENCE HTML STRUCTURE — ADAPT TO THE PRODUCT TYPE:
    - AOS CDN
    - <style> block with ALL custom CSS (extending Tailwind)
 
-2. <body> sections (ALL required):
+2. <body> sections — choose the sections required by the product; do NOT force every item below into every site:
    a. Sticky navbar — logo (gradient text) + nav links + CTA pill button + hamburger mobile
    b. Hero — full-viewport, animated gradient/mesh bg, large headline (gradient text), subtext, 2 CTA buttons, animated decorative shape/blob
    c. Features/Services — Modern Bento Grid (3–6 cards, mixed sizes, glassmorphism)

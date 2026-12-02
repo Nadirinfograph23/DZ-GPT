@@ -2635,3 +2635,8 @@ body.has-downloads .agent-input-area {
 .dza-response-loader__activity i { background: #d4d4d4; }
 .dza-response-loader__progress { background: rgba(255, 255, 255, 0.09); }
 .dza-response-loader__progress i { background: linear-gradient(90deg, transparent, #737373, #f5f5f5, #737373, transparent); }
+
+/* Tap-to-copy affordance for completed assistant answer bubbles */
+.dz-message-text--answer-copyable {
+  cursor: copy;
+}

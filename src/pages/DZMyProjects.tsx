@@ -85,6 +85,14 @@ const SITE_TYPE_LABELS: Record<string, string> = {
   agency: '🏢 وكالة',
   ai: '🤖 AI',
   education: '🎓 تعليم',
+  healthcare: '🏥 عيادة وصحة',
+  realestate: '🏠 عقارات',
+  travel: '✈️ سياحة وسفر',
+  finance: '💳 مالية وفنتك',
+  fitness: '💪 رياضة ولياقة',
+  event: '🎟️ فعاليات',
+  logistics: '🚚 لوجستيك',
+  community: '🤝 مجتمع',
 }
 
 const STYLE_LABELS: Record<string, string> = {
@@ -133,6 +141,26 @@ export default function DZMyProjects() {
   const handleRestore = useCallback((project: SavedProject) => {
     navigate('/web-builder', { state: { restoreProject: project } })
   }, [navigate])
+
+  const handleRestorePrevious = useCallback((project: SavedProject) => {
+    const previous = project.history?.[project.history.length - 1]
+    if (!previous) return
+    try {
+      const restored = saveProject({
+        projectId: project.id,
+        title: project.title,
+        htmlCode: previous.htmlCode,
+        siteType: project.siteType,
+        stylePreset: project.stylePreset,
+        prompt: previous.prompt || project.prompt,
+      })
+      setProjects(loadProjects())
+      if (preview?.id === project.id) setPreview(restored)
+      showToast('↶ تمت استعادة النسخة السابقة وحُفظت كإصدار جديد')
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'تعذّرت استعادة النسخة')
+    }
+  }, [preview])
 
   const handleDownload = useCallback((project: SavedProject) => {
     const blob = new Blob([project.htmlCode], { type: 'text/html;charset=utf-8' })
@@ -261,6 +289,15 @@ export default function DZMyProjects() {
                 >
                   🔍 معاينة
                 </button>
+                {(project.history?.length || 0) > 0 && (
+                  <button
+                    className="dzmp-action dzmp-action--restore"
+                    onClick={() => handleRestorePrevious(project)}
+                    title="استعادة آخر نسخة محفوظة قبل التعديل"
+                  >
+                    ↶ نسخة سابقة
+                  </button>
+                )}
                 <button
                   className="dzmp-action dzmp-action--download"
                   onClick={() => handleDownload(project)}

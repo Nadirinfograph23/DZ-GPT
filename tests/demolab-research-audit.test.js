@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { buildResearchAudit } from '../lib/demolab-research-audit.js'
 
 const multiSource = buildResearchAudit({
@@ -33,5 +34,14 @@ assert.ok(weakEvidence.warnings.includes('limited_subquery_coverage'))
 const noEvidence = buildResearchAudit({ plan: {}, stepResults: [], citations: [] })
 assert.equal(noEvidence.evidenceLevel, 'none')
 assert.ok(noEvidence.warnings.includes('no_cited_sources'))
+
+
+const liveSearchSource = readFileSync(new URL('../lib/worker-live-search.js', import.meta.url), 'utf8')
+const workerSource = readFileSync(new URL('../workers/entry.js', import.meta.url), 'utf8')
+assert.match(liveSearchSource, /buildResearchAudit/)
+assert.match(liveSearchSource, /researchAudit/)
+assert.match(workerSource, /researchAudit: research\.researchAudit/)
+assert.match(workerSource, /قارن بين المصادر المستقلة/)
+assert.match(workerSource, /لا تغيّر أسلوب DZ Agent أو الإجابات الثابتة/)
 
 console.log('demolab research audit tests passed')

@@ -28,7 +28,7 @@ const TOOL_LABELS = {
   planner:     { ar: 'مخطط المشاريع', dz: 'مخطط المشاريع', fr: 'le planificateur de projets', en: 'project planner' },
   docs:        { ar: 'أداة الوثائق التجارية', dz: 'أداة الوثائق التجارية', fr: 'l’outil de documents professionnels', en: 'business documents tool' },
   jobs:        { ar: 'أداة البحث عن عمل', dz: 'أداة البحث على الخدمة', fr: 'l’outil de recherche d’emploi', en: 'job search tool' },
-  health:      { ar: 'أداة الصحة والأطباء', dz: 'أداة الصحة والطب', fr: 'l’outil santé', en: 'health tool' },
+  health:      { ar: 'أداة الصحة', dz: 'أداة الصحة', fr: 'l’outil de santé', en: 'health tool' },
   ocr:         { ar: 'قارئ الوثائق OCR', dz: 'قارئ الوثائق OCR', fr: 'le lecteur de documents OCR', en: 'OCR document reader' },
   bizplan:     { ar: 'مولّد خطة العمل', dz: 'مولّد خطة المشروع', fr: 'le générateur de business plan', en: 'business plan generator' },
   invoice:     { ar: 'أداة إنشاء الفواتير', dz: 'أداة الفواتير', fr: 'l’outil de création de factures', en: 'invoice generator' },

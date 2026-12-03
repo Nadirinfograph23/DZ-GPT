@@ -960,7 +960,10 @@ async function fetchChatDirect(request, env = {}, ctx = null) {
     const faqCache = globalThis.caches?.default || null
     let faqCacheKey = null
     try {
-      if (faqCache && isCacheableFaqRequest(messages)) {
+      if (faqCache && isCacheableFaqRequest(messages, {
+        taskHint: payload?.taskHint,
+        maxTokens: payload?.max_tokens,
+      })) {
         faqCacheKey = await createFaqCacheKey(lastUser, requestUrl.origin, WORKER_BUILD_INFO?.commit || 'faq-v1')
         const cachedFaqResponse = await readFaqCache(faqCache, faqCacheKey)
         if (cachedFaqResponse) return cachedFaqResponse

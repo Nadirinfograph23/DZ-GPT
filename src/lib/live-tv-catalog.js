@@ -57,8 +57,8 @@ const normalize = (value) => String(value || '')
   .trim()
 
 const WATCH_ACTION = /(?:مشاهد(?:ة|ه)|شاهد|شوف|شغل|شغّل|اعرض|عرض|قائمة|بث\s*مباشر|مباشر|افتح|أريد|اريد|نحب|حاب|بغيت|تحب|نشوف|نتفرج|فرجني|\b(?:watch|stream|play|live|show|list)\b|\b(?:regarder|voir|lancer|direct|liste)\b)/iu
-const TV_CONTEXT = /(?:قنوات?|تلفزيون|تلفزة|البث|مباشر|tv\b|television|channel|chaine|chaîne|\blive\b|\bstream\b)/iu
-const CATALOG_REQUEST = /(?:قنوات?|تلفزيون|تلفزة|القنوات|tv\b|television|channel|chaine|chaîne|\blive tv\b)/iu
+const TV_CONTEXT = /(?:قنوات?|قناة|تلفزيون|تلفزة|البث|مباشر|tv\b|television|channel|chaine|chaîne|\blive\b|\bstream\b)/iu
+const CATALOG_REQUEST = /(?:قنوات?|قناة|تلفزيون|تلفزة|القنوات|tv\b|television|channel|chaine|chaîne|\blive tv\b)/iu
 const INFORMATION_REQUEST = /(?:ما\s+(?:هي|هو)|ماهي|ماهو|من\s+هي|معلومات|اشرح|شرح|تعريف|ما\s+تردد|\b(?:what is|who is|information about|tell me about)\b)/iu
 
 export function getLiveTvIntent(input) {
@@ -76,7 +76,7 @@ export function getLiveTvIntent(input) {
     return { mode: 'channel', channelId: channel.item.id }
   }
 
-  if (WATCH_ACTION.test(text) && CATALOG_REQUEST.test(text)) {
+  if (CATALOG_REQUEST.test(text) && TV_CONTEXT.test(text)) {
     const category = /(?:جزائر|الجزائر|algeria|algerian)/iu.test(text) ? 'algeria'
       : /(?:تونس|تونسي|tunisia|tunisian)/iu.test(text) ? 'tunisia'
       : /(?:رياض|sport|sports|كرة|football)/iu.test(text) ? 'sports'

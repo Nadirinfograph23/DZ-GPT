@@ -31,6 +31,9 @@ assert.ok(bundle.citations.length >= 2)
 
 // The frontend-design guidance is scoped to the dedicated Web Builder prompt.
 const builderSource = readFileSync(new URL('../src/pages/DZWebBuilder.tsx', import.meta.url), 'utf8')
+const reasonerSource = readFileSync(new URL('../lib/reasoner.js', import.meta.url), 'utf8')
+assert.match(reasonerSource, /bypassCache: true, bypassMemory: true/)
+assert.match(reasonerSource, /r\.wikiSources/)
 assert.match(builderSource, /Gemini Frontend Design/)
 assert.match(builderSource, /WCAG AA/)
 assert.match(builderSource, /prefers-reduced-motion/)

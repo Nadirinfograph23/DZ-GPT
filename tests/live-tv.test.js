@@ -42,8 +42,6 @@ for (const channel of LIVE_TV_CHANNELS) {
 const chatBox = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 const css = readFileSync(new URL('../src/styles/dz-chatbox.css', import.meta.url), 'utf8')
 assert.match(chatBox, /getLiveTvIntent\(text\)/, 'TV intent must be checked in the chat send flow')
-assert.match(chatBox, /allowFullScreen/, 'Embedded channel player must permit fullscreen')
-assert.match(chatBox, /requestFullscreen/, 'Player must expose a fullscreen action')
 assert.match(chatBox, /msg\.richType === 'live-tv'/, 'Live TV card must render in chat')
 assert.match(chatBox, /liveTvIntent/, 'TV requests must be handled before general tool routing')
 

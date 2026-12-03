@@ -2128,3 +2128,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أُدرج الاختبار في بداية سلسلة `npm run build`؛ لا يغيّر كود Worker أو مسارات الإجابة، لكنه يجعل فحص الحزمة جزءاً من CI والبناء مستقبلاً.
 - لا يتم تفعيل أي Skill داخل محادثات المستخدم في هذا التغيير؛ مسار البحث الحي الحالي يظل كما هو، ويجب أن يكون أي تعديل Runtime لاحقاً تغييراً مستقلاً مع اختبارات أولوية المسارات.
 - حالة التحقق: تم إنشاء الاختبار وإدراجه في build على فرع `feat/curated-skills-safe-pack`. يجب انتظار GitHub Actions للتحقق من نجاحه؛ لم يتم الدمج أو النشر.
+
+
+### 2026-12-03 — CI مستقل لحزمة Skills.sh دون نشر
+- أضيف Workflow `.github/workflows/validate-agent-skills.yml` يعمل على Pull Request إلى فرع العمل وعلى تحديثات فرع الحزمة فقط، مع فلترة الملفات المرتبطة بالمهارات والاختبار.
+- يشغّل Node.js 20 واختبار `tests/agent-skills-format.test.js` فقط؛ لا يثبت dependencies، ولا يستدعي Wrangler، ولا يملك خطوة Deploy أو أسرار Cloudflare.
+- سبب الفصل: Workflow النشر الحالي يعمل عند الدفع إلى فرع الإنتاج/العمل أو عند التشغيل اليدوي؛ لا ينبغي استخدامه للتحقق من فرع المهارات لأنه قد ينشر Worker. الـWorkflow الجديد مخصص للتحقق الآمن ولا ينشر شيئاً.
+- الحالة: أضيف Workflow على فرع `feat/curated-skills-safe-pack`. يجب تأكيد تشغيله ونتيجته من GitHub Actions بعد تحديث الفرع؛ لا دمج ولا نشر.

@@ -11,3 +11,10 @@
 /* Compact doctor results table: show the real address and keep all columns inside mobile width. */
 .dr-table-address{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;text-align:right}.dr-table-address-text{min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.5;color:#d7d7df}.dr-table-map-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;border-radius:7px;background:rgba(167,243,208,.10);color:#a7f3d0;text-decoration:none}.dr-table-map-link:hover{color:#c8ff00}
 @media(max-width:640px){.dr-th,.dr-td{padding:8px 5px;font-size:10px}.dr-th--name,.dr-td--name{width:34%}.dr-th--address,.dr-td--address{width:38%}.dr-th--phone,.dr-td--phone{width:28%}.dr-phone-cell{gap:3px}.dr-phone-link{gap:3px;font-size:10px}.dr-phone-actions{gap:2px}.dr-copy-btn,.dr-wa-btn{width:21px;height:21px}}
+
+/* 2026-12-03: compact stacked doctor results; keep address text visible beside Maps action */
+.dr-card-address-row{align-items:flex-start;min-width:0;gap:7px}
+.dr-card-address-row .dr-card-row-text{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.7}
+.dr-card-map-link{display:inline-flex;align-items:center;justify-content:center;flex:none;width:27px;height:27px;border:1px solid rgba(167,243,208,.22);border-radius:8px;background:rgba(167,243,208,.06);color:#a7f3d0;text-decoration:none}
+.dr-card-map-link:hover{color:#c8ff00;border-color:rgba(200,255,0,.35)}
+@media(max-width:380px){.dr-cards-grid{grid-template-columns:minmax(0,1fr);padding:9px;gap:8px}.dr-card{padding:10px}.dr-card-name{overflow-wrap:anywhere}.dr-card-address-row .dr-card-row-text{font-size:11px}}

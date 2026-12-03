@@ -1,0 +1,43 @@
+name: DZ Agent Live TV CI
+
+on:
+  push:
+    branches:
+      - feat/dz-agent-live-tv-elahmad-20261203
+  pull_request:
+    branches:
+      - devin/1774405518-init-dz-gpt
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test and build without deployment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Use public npm tarballs in CI
+        run: sed -i 's#http://package-firewall\.replit\.local/npm/#https://registry.npmjs.org/#g' package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm install --global npm@10.9.3
+          npm ci --ignore-scripts --no-audit --no-fund --prefer-online
+
+      - name: Apply repository compatibility patches
+        run: npm run postinstall
+
+      - name: Run complete regression suite and production build
+        run: npm run build
+
+      - name: Validate Cloudflare Worker bundle (dry run only)
+        run: npx --yes wrangler@latest deploy --dry-run --config wrangler.toml

@@ -2645,3 +2645,94 @@ body.has-downloads .agent-input-area {
 .dza-response-loader__activity i { background: #d4d4d4; }
 .dza-response-loader__progress { background: rgba(255, 255, 255, 0.09); }
 .dza-response-loader__progress i { background: linear-gradient(90deg, transparent, #737373, #f5f5f5, #737373, transparent); }
+
+/* DZ Agent in-chat live TV catalog and provider player */
+.dz-live-tv-card {
+  width: min(100%, 760px);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(25,28,35,.98), rgba(12,14,19,.98));
+  color: #f5f6f8;
+  box-shadow: 0 12px 34px rgba(0,0,0,.22);
+}
+.dz-live-tv-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 15px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.dz-live-tv-card__head strong { font-size: 15px; font-weight: 800; }
+.dz-live-tv-card__head p { margin: 4px 0 0; color: #a0a7b4; font-size: 11px; }
+.dz-live-tv-card__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  color: #ff7777;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+.dz-live-tv-card__live i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #ff5555; box-shadow: 0 0 10px rgba(255,70,70,.75);
+}
+.dz-live-tv-card__player-wrap { padding: 12px 12px 0; }
+.dz-live-tv-card__player-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 8px; font-size: 13px;
+}
+.dz-live-tv-card__player-title button {
+  border: 1px solid rgba(255,255,255,.15); border-radius: 8px;
+  padding: 6px 9px; background: rgba(255,255,255,.07); color: #f5f6f8;
+  font: inherit; font-size: 11px; cursor: pointer;
+}
+.dz-live-tv-card__player {
+  position: relative; width: 100%; height: clamp(340px, 56.25vw, 480px); min-height: 340px;
+  overflow: hidden; border-radius: 11px; background: #000;
+}
+.dz-live-tv-card__player:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }
+.dz-live-tv-card__player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.dz-live-tv-card__source {
+  display: block; width: fit-content; max-width: 100%; margin: 8px auto 0;
+  color: #ffb0b0; font-size: 11px; text-decoration: underline; text-underline-offset: 3px;
+}
+.dz-live-tv-card__categories {
+  display: flex; gap: 7px; overflow-x: auto; padding: 12px;
+  scrollbar-width: thin; border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.dz-live-tv-card__categories button {
+  flex: 0 0 auto; border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
+  padding: 8px 11px; background: rgba(255,255,255,.045); color: #c5cad3;
+  font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.dz-live-tv-card__categories button.active {
+  border-color: rgba(255,105,105,.6); background: rgba(255,75,75,.14); color: #fff;
+}
+.dz-live-tv-card__channels {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; padding: 12px;
+}
+.dz-live-tv-card__channels button {
+  display: flex; align-items: center; gap: 8px; min-width: 0; text-align: right;
+  border: 1px solid rgba(255,255,255,.08); border-radius: 10px;
+  padding: 10px; background: rgba(255,255,255,.045); color: #e8eaf0;
+  font: inherit; cursor: pointer;
+}
+.dz-live-tv-card__channels button > span { color: #ff7777; font-size: 10px; }
+.dz-live-tv-card__channels button strong { flex: 1; min-width: 0; font-size: 11px; font-weight: 700; }
+.dz-live-tv-card__channels button small { color: #ff9999; font-size: 9px; white-space: nowrap; }
+.dz-live-tv-card__channels button.active { border-color: rgba(255,105,105,.55); background: rgba(255,75,75,.12); }
+.dz-live-tv-card__note { margin: 0; padding: 0 12px 12px; color: #858d9a; font-size: 10px; line-height: 1.6; }
+@media (max-width: 480px) {
+  .dz-live-tv-card__channels { grid-template-columns: 1fr; }
+  .dz-live-tv-card__player { min-height: 170px; }
+}
+
+
+/* Live TV: top-level provider playback is primary because some pages challenge iframe visitors */
+.dz-live-tv-card__open-source { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; box-sizing:border-box; margin:10px 0 6px; padding:12px 16px; border:1px solid rgba(255,105,105,.55); border-radius:11px; background:linear-gradient(135deg,#d92d3a,#a91428); color:#fff; font-size:14px; font-weight:800; text-align:center; text-decoration:none; }
+.dz-live-tv-card__source-hint { margin:5px 0 10px; color:#a0a7b4; font-size:11px; line-height:1.6; text-align:center; }
+.dz-live-tv-card__embed-toggle { display:block; margin:0 auto 10px; padding:7px 11px; border:1px solid rgba(255,255,255,.16); border-radius:8px; background:rgba(255,255,255,.06); color:#d7dbe3; font:inherit; font-size:11px; cursor:pointer; }

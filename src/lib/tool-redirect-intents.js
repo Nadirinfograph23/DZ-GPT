@@ -28,7 +28,7 @@ const TOOL_LABELS = {
   planner:     { ar: 'مخطط المشاريع', dz: 'مخطط المشاريع', fr: 'le planificateur de projets', en: 'project planner' },
   docs:        { ar: 'أداة الوثائق التجارية', dz: 'أداة الوثائق التجارية', fr: 'l’outil de documents professionnels', en: 'business documents tool' },
   jobs:        { ar: 'أداة البحث عن عمل', dz: 'أداة البحث على الخدمة', fr: 'l’outil de recherche d’emploi', en: 'job search tool' },
-  health:      { ar: 'أداة الصحة والأطباء', dz: 'أداة الصحة والطب', fr: 'l’outil santé', en: 'health tool' },
+  health:      { ar: 'أداة الصحة', dz: 'أداة الصحة', fr: 'l’outil de santé', en: 'health tool' },
   ocr:         { ar: 'قارئ الوثائق OCR', dz: 'قارئ الوثائق OCR', fr: 'le lecteur de documents OCR', en: 'OCR document reader' },
   bizplan:     { ar: 'مولّد خطة العمل', dz: 'مولّد خطة المشروع', fr: 'le générateur de business plan', en: 'business plan generator' },
   invoice:     { ar: 'أداة إنشاء الفواتير', dz: 'أداة الفواتير', fr: 'l’outil de création de factures', en: 'invoice generator' },
@@ -46,6 +46,10 @@ const TOOL_LABELS = {
   convert:     { ar: 'محوّل الصيغ', dz: 'محوّل الصيغ', fr: 'le convertisseur de fichiers', en: 'file converter' },
   flights:     { ar: 'أداة البحث عن الرحلات', dz: 'أداة البحث على الرحلات', fr: 'l’outil de recherche de vols', en: 'flight search tool' },
 }
+
+// Explicit doctor lookup belongs to the structured doctor-search flow,
+// not the combined health-tool redirect card.
+const DOCTOR_LOOKUP_REQUEST_RE = /(?:ابحث|بحث|دور|دوّر|تحوس|نحوس|حوس|قلب|لقالي|اعثر|أريد|اريد|نحتاج|نحب|\bnheb\b|\bbghit\b|\bhab\b|وين\s*(?:نلقى|نلقا|نجد)|أين\s*(?:أجد|ألقى|نلقى))\s*(?:لي\s*)?(?:(?:عن|على)\s*)?(?:طبيب|دكتور|طبيبة|دكتورة|أخصائي|مختص|dentiste|médecin|docteur|doctor|physician)|(?:طبيب|دكتور|طبيبة|دكتورة|أخصائي|مختص)(?:\s+(?:أسنان|اسنان|قلب|عظام|أطفال|اطفال|عيون|جلدية|نساء|توليد|أعصاب|اعصاب|مسالك|هضمي|رئة|كلى|غدد|عام))?\s+(?:في|ب|قريب|بالقرب من|ولاية)\s+|(?:\b(?:find|search for|look for|locate)\s+(?:me\s+)?(?:a\s+)?(?:doctor|physician|dentist|cardiologist|pediatrician|clinic)|\b(?:doctor|physician|dentist|cardiologist|pediatrician)\s+(?:near|in)\b|\b(?:cherche|trouve|recherche|trouver)\s+(?:un\s+|une\s+)?(?:médecin|docteur|dentiste|cardiologue)|\b(?:(?:médecin\s+)?(?:docteur|dentiste|cardiologue|pédiatre|ophtalmologue|dermatologue)|médecin)\s+(?:à|a|près de|dans)\b)/iu
 
 const DARIJA_RE = /(?:كيفاش|واش|وقتاش|نحب|بغيت|حاب|ندير|ديرلي|صايب|وجدلي|تاع|على الخدمة|\b(?:nheb|bghit|hab|ndir|dir|dirli|sawb(?:li)?|wajedli|7seb|7eseb|ta3i?)\b)/i
 const FRENCH_RE = /\b(?:je|j['’]ai|vous|mon|ma|mes|le|la|les|un|une|des|avec|pour|crée|créer|génère|générer|cherche|chercher|calcule|calculer|ouvre|ouvrir|outil|facture|emploi|données|vols|horaire|horaires|extraire|extrait|rédige|rédiger|planifie|faire|fais|convertir|convertis|partage|partager|fichier|devis)\b/i
@@ -67,7 +71,7 @@ const TOOL_SPECS = [
   { id: 'planner', toolName: 'مخطط المشاريع', toolIcon: '📋', toolDesc: 'حوّل فكرتك إلى خطة عمل تفصيلية مع مهام وجدول زمني', target: /(?:project\s+(?:plan|planner)|project\s+planning|plan\s+(?:a\s+)?project|plan\s+(?:de|du)\s+projet|planification\s+(?:d['’]un?\s+)?projet|planifi(?:er|e|ez)\s+(?:un\s+)?projet|خطة\s+(?:مشروع|المشروع)|مخطط\s*(?:المشروع|المشاريع)|\bkhouta\s+projet\b)/i, actions: ['create', 'want', 'plan'] },
   { id: 'docs', toolName: 'وثائق تجارية', toolIcon: '📑', toolDesc: 'عقود عمل • مراسلات • عروض أسعار • محاضر اجتماعات', target: /(?:\b(?:contract|contrat|quotation|quote|devis|business\s+document|business\s+letter|3aqd)\b|عقد(?:\s+(?:عمل|تجاري|إيجار))?|عرض\s+سعر|مراسلة\s+تجارية|وثائق?\s+تجارية)/i, actions: ['create', 'want'] },
   { id: 'jobs', toolName: 'بحث وظيفي', toolIcon: '💼', toolDesc: 'ابحث عن وظيفة في الجزائر واحصل على مساعدة في رسالة التقدم', target: /(?:\b(?:jobs?|employment|job\s+search|work\s+opportunities|emplois?|offre\s+d['’]emploi|recherche\s+d['’]emploi|postes?|work|job|khedma|5edma)\b|وظيف(?:ة|ات)|بحث\s+عن\s+عمل|خدمة|عمل)/i, actions: ['search', 'want', 'open'] },
-  { id: 'health', toolName: 'وكيل الصحة', toolIcon: '🏥', toolDesc: 'تحليل الأعراض • البحث عن طبيب • نصائح صحية للجزائر', target: /(?:\b(?:health\s+(?:tool|agent|assistant)|doctor(?:s)?|physician|clinic|medical\s+search|healthcare)\b|\boutil\s+(?:de|du)\s+sant[eé]|\b(?:m[eé]decin|docteur|h[oô]pital|sant[eé])\b|assistant\s+(?:de\s+)?sant[eé]|أداة\s+الصحة|وكيل\s+الصحة|مساعد\s+الصحة|طبيب|أطباء|طبيب(?:ة)?|مستشفى|عيادة|الصحة)/i, actions: ['open', 'search', 'analyze', 'want'] },
+  { id: 'health', toolName: 'وكيل الصحة', toolIcon: '🏥', toolDesc: 'تحليل الأعراض • استفسارات صحية عامة', target: /(?:\b(?:health\s+(?:tool|agent|assistant)|doctor(?:s)?|physician|clinic|medical\s+search|healthcare)\b|\boutil\s+(?:de|du)\s+sant[eé]|\b(?:m[eé]decin|docteur|h[oô]pital|sant[eé])\b|assistant\s+(?:de\s+)?sant[eé]|أداة\s+الصحة|وكيل\s+الصحة|مساعد\s+الصحة|طبيب|أطباء|طبيب(?:ة)?|مستشفى|عيادة|الصحة)/i, actions: ['open', 'search', 'analyze', 'want'] },
   { id: 'ocr', toolName: 'قارئ الوثائق OCR', toolIcon: '📷', toolDesc: 'ارفع صورة واستخرج النص تلقائياً بـ Tesseract', target: /(?:\b(?:ocr(?:\s+(?:tool|reader))?|text\s+recognition|document\s+scanner)\b|\blecteur\s+ocr\b|\b(?:extraire|extraction)\s+(?:le\s+)?texte\b|أداة\s*ocr|قارئ\s+الوثائق|استخراج\s+النص|استخرج\s+النص|قراءة\s+النص\s+من)/i, actions: ['open', 'extract', 'analyze', 'want'] },
   { id: 'bizplan', toolName: 'خطة العمل Business Plan', toolIcon: '📊', toolDesc: 'خطة عمل كاملة لمشروعك في الجزائر مع أرقام حقيقية', target: /(?:\b(?:business\s+plan|plan\s+d['’]affaires|plan\s+d['’]entreprise)\b|\b[ée]tude\s+de\s+(?:faisabilit[eé]|march[eé])\b|خطة\s+عمل|دراسة\s+جدوى)/i, actions: ['create', 'want'] },
   { id: 'invoice', toolName: 'مولّد الفواتير', toolIcon: '🧾', toolDesc: 'فواتير جزائرية احترافية — TVA • HT • TTC — تحميل PDF', target: /(?:\binvoices?\b|\bfactures?\b|فاتور(?:ة|ات))/i, actions: ['create', 'want'] },
@@ -98,6 +102,8 @@ export function getToolRedirectIntent(text, options = {}) {
     return toRedirect(flights, detectLanguage(value))
   }
   if (WANT_INFO_RE.test(value) || FACT_QUESTION_RE.test(value)) return null
+  // Doctor discovery is handled by the dedicated structured doctor-search path.
+  if (DOCTOR_LOOKUP_REQUEST_RE.test(value)) return null
 
   const qr = TOOL_SPECS.find(spec => spec.id === 'qrcode')
   const qrRequested = qr && (qr.actions.some(action => ACTIONS[action].test(value)) && qr.target.test(value) || qr.implicit.test(value))

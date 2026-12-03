@@ -2736,3 +2736,89 @@ body.has-downloads .agent-input-area {
 .dz-live-tv-card__open-source { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; box-sizing:border-box; margin:10px 0 6px; padding:12px 16px; border:1px solid rgba(255,105,105,.55); border-radius:11px; background:linear-gradient(135deg,#d92d3a,#a91428); color:#fff; font-size:14px; font-weight:800; text-align:center; text-decoration:none; }
 .dz-live-tv-card__source-hint { margin:5px 0 10px; color:#a0a7b4; font-size:11px; line-height:1.6; text-align:center; }
 .dz-live-tv-card__embed-toggle { display:block; margin:0 auto 10px; padding:7px 11px; border:1px solid rgba(255,255,255,.16); border-radius:8px; background:rgba(255,255,255,.06); color:#d7dbe3; font:inherit; font-size:11px; cursor:pointer; }
+
+
+/* DZ Agent Live TV floating player — isolated modal layer */
+.dz-live-tv-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, .82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: dz-live-tv-modal-in .18s ease-out;
+}
+.dz-live-tv-modal__dialog {
+  position: relative;
+  width: min(960px, 100%);
+  max-height: 90dvh;
+  padding: 42px 10px 10px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 16px;
+  background: #090b10;
+  box-shadow: 0 24px 80px rgba(0,0,0,.58);
+}
+.dz-live-tv-modal__close {
+  position: absolute;
+  top: 7px;
+  inset-inline-end: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  font: inherit;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dz-live-tv-modal__player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(90dvh - 100px);
+  overflow: hidden;
+  border-radius: 9px;
+  background: #000;
+}
+.dz-live-tv-modal__player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+.dz-live-tv-modal__source {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 9px auto 0;
+  color: #c8cbd3;
+  font-size: 11px;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@keyframes dz-live-tv-modal-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (max-width: 600px) {
+  .dz-live-tv-modal { padding-inline: 8px; }
+  .dz-live-tv-modal__dialog { width: 100%; padding: 42px 7px 9px; border-radius: 13px; }
+  .dz-live-tv-modal__player { aspect-ratio: 16 / 9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dz-live-tv-modal { animation: none; }
+}

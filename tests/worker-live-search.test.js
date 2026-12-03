@@ -310,6 +310,19 @@ assert.equal(rankedGenericResults[0], relevantResult,
 assert.equal(rankedGenericResults.length, 2,
   'relevance ranking must preserve all retrieved results before the existing result limit');
 
+const weakPartialMatch = {
+  title: 'gamma',
+  snippet: '',
+  url: 'https://example.com/gamma',
+};
+const strongerMultiTermMatch = {
+  title: 'alpha beta',
+  snippet: '',
+  url: 'https://example.com/alpha-beta',
+};
+assert.equal(rankResearchResults('alpha beta gamma', [weakPartialMatch, strongerMultiTermMatch], relevanceNow)[0], strongerMultiTermMatch,
+  'ranking must tokenize multi-word queries and count distinct matching terms');
+
 const staleRelevant = {
   title: 'DZ Agent update and new features',
   snippet: 'Product update',

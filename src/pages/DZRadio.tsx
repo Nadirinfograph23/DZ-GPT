@@ -61,6 +61,7 @@ function StationCard({ station }: { station: RadioStation }) {
   const isLoading = isActive && loading
   const isError   = isActive && !!error
   const [bars, setBars] = useState<number[]>([])
+  const [logoFailed, setLogoFailed] = useState(false)
 
   useEffect(() => {
     if (!isPlaying) { setBars([]); return }
@@ -78,7 +79,7 @@ function StationCard({ station }: { station: RadioStation }) {
       onClick={() => playStation(station)}
       title={station.name}
     >
-      <div className="dzr-card-emoji">{emoji}</div>
+      <div className="dzr-card-emoji">{station.favicon && !logoFailed ? <img src={station.favicon} alt="" loading="lazy" onError={() => setLogoFailed(true)} /> : emoji}</div>
       <div className="dzr-card-body">
         <span className="dzr-card-name">{station.name}</span>
         <span className="dzr-card-meta">
@@ -264,7 +265,7 @@ export default function DZRadio() {
       {currentStation && (
         <div className="dzr-now-playing" style={{ '--station-color': getStationColor(currentStation) } as React.CSSProperties}>
           <div className="dzr-np-left">
-            <span className="dzr-np-emoji">{getStationEmoji(currentStation)}</span>
+            <span className="dzr-np-emoji">{currentStation.favicon ? <img src={currentStation.favicon} alt="" onError={e => { e.currentTarget.style.display = 'none' }} /> : getStationEmoji(currentStation)}</span>
             <div className="dzr-np-info">
               <span className="dzr-np-name">{currentStation.name}</span>
               <span className="dzr-np-status">

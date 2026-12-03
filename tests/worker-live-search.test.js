@@ -16,6 +16,7 @@ import {
   inferOfficeholderFromOfficialPages,
   parseGoogleNewsRss,
   parseBingNewsRss,
+  rankResearchResults,
 } from '../lib/worker-live-search.js'
 
 const currentQuestions = [
@@ -285,4 +286,45 @@ const officialOnlyEvidence = evaluateOfficeholderEvidence([{
 }], officialOnlyCandidate, officialOnlyCandidate.role, ['carthage.tn'], new Date('2026-12-01T00:00:00Z'));
 assert.equal(officialOnlyEvidence.verified, true, 'official-source-derived candidate must still require dated official evidence');
 
-console.log('✓ Officeholder RAG verifies Tunisia from dated official Carthage bulletins and preserves static-answer priority')
+
+const relevanceNow = new Date('2026-12-03T12:00:00Z');
+const irrelevantResult = {
+  title: 'تاريخ النادي الإسباني وأبرز إنجازاته',
+  snippet: 'مقال تاريخي عن البطولات القديمة.',
+  url: 'https://example.com/history',
+  published: '2026-12-02T10:00:00Z',
+};
+const relevantResult = {
+  title: 'نتائج مباريات الدوري الإسباني اليوم',
+  snippet: 'جدول نتائج الجولة الحالية في الليغا.',
+  url: 'https://example.com/la-liga-today',
+  published: '2026-11-30T10:00:00Z',
+};
+const rankedGenericResults = rankResearchResults(
+  'نتائج مباريات الدوري الإسباني اليوم',
+  [irrelevantResult, relevantResult],
+  relevanceNow,
+);
+assert.equal(rankedGenericResults[0], relevantResult,
+  'generic live research must rank a result matching the query above a fresher but weakly related article');
+assert.equal(rankedGenericResults.length, 2,
+  'relevance ranking must preserve all retrieved results before the existing result limit');
+
+const staleRelevant = {
+  title: 'DZ Agent update and new features',
+  snippet: 'Product update',
+  url: 'https://example.com/old',
+  published: '2026-01-01T10:00:00Z',
+};
+const freshRelevant = {
+  ...staleRelevant,
+  url: 'https://example.com/new',
+  published: '2026-12-02T10:00:00Z',
+};
+assert.equal(rankResearchResults('DZ Agent update', [staleRelevant, freshRelevant], relevanceNow)[0], freshRelevant,
+  'freshness should break ties between equally relevant live-search results');
+assert.deepEqual(rankResearchResults('!!!', [irrelevantResult, relevantResult], relevanceNow),
+  [irrelevantResult, relevantResult],
+  'queries without searchable terms must preserve provider order');
+
+console.log('✓ live research ranks relevant results, freshness, and preserves static-answer priority')

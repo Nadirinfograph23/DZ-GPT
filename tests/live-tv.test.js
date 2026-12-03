@@ -52,4 +52,6 @@ assert.match(chatBox, /تشغيل القناة الآن/, 'The primary action mu
 assert.match(chatBox, /target=.*_blank/, 'The original player must open as a top-level page')
 assert.match(chatBox, /embedEnabled/, 'Iframe playback must be an optional fallback, not the default')
 
-assert.match(chatBox, /window\.open\(channel\.url/, 'Selecting a channel must open its original player in a top-level tab')
+assert.match(chatBox, /setSelected\(channel\); setEmbedEnabled\(true\)/, 'Selecting a channel must show its embedded player in chat')
+assert.match(chatBox, /useState\(Boolean\(initialChannel\)\)/, 'A directly requested channel must render its embedded player immediately')
+assert.match(css, /height: clamp\(340px, 56\.25vw, 480px\); min-height: 340px/, 'Embedded player must have enough height for provider controls on mobile')

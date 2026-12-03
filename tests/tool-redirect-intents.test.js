@@ -358,6 +358,8 @@ assert.equal(getToolRedirectIntent('كيفاش ندير CV؟')?.toolUrl, '/tools
 assert.equal(getToolRedirectIntent('How do I make an invoice?')?.toolUrl, '/tools?tool=invoice')
 assert.equal(getToolRedirectIntent('extract text from this photo using OCR')?.toolUrl, '/tools?tool=ocr')
 assert.equal(getToolRedirectIntent('open the image generator tool')?.toolUrl, '/tools?tool=image')
+assert.equal(getToolRedirectIntent('افتح أداة الصحة')?.toolName, 'أداة الصحة')
+assert.equal(getToolRedirectIntent('افتح أداة الصحة')?.toolUrl, '/tools?tool=health')
 assert.equal(getToolRedirectIntent('Comment convertir un PDF ?')?.toolUrl, '/tools?tool=convert')
 
 console.log(`Tool redirect intent tests passed (${positiveCases.length} legacy positives, ${multilingualCount} multilingual routes across ${TOOL_REDIRECT_TOOL_IDS.length} tools, ${negativeCases.length} negative, ${implicitArabicCases.length} Arabic natural, ${implicitLocalizedCases.length} French/English natural, ${implicitDarijaCases.length} Darija, plus safeguards).`)

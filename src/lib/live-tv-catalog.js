@@ -59,7 +59,7 @@ const normalize = (value) => String(value || '')
 const WATCH_ACTION = /(?:مشاهد(?:ة|ه)|شاهد|شوف|شغل|شغّل|اعرض|عرض|قائمة|بث\s*مباشر|مباشر|افتح|أريد|اريد|نحب|حاب|بغيت|تحب|نشوف|نتفرج|فرجني|\b(?:watch|stream|play|live|show|list)\b|\b(?:regarder|voir|lancer|direct|liste)\b)/iu
 const TV_CONTEXT = /(?:قنوات?|قناة|تلفزيون|تلفزة|البث|مباشر|tv\b|television|channel|chaine|chaîne|\blive\b|\bstream\b)/iu
 const CATALOG_REQUEST = /(?:قنوات?|قناة|تلفزيون|تلفزة|القنوات|tv\b|television|channel|chaine|chaîne|\blive tv\b)/iu
-const INFORMATION_REQUEST = /(?:ما\s+(?:هي|هو)|ماهي|ماهو|من\s+هي|معلومات|اشرح|شرح|تعريف|ما\s+تردد|\b(?:what is|who is|who owns|who founded|who runs|information about|tell me about)\b)/iu
+const INFORMATION_REQUEST = /(?:ما\s+(?:هي|هو)|ماهي|ماهو|من\s+(?:هي|هو|يملك|يمتلك|اسس|أسس|يدير)|معلومات|اشرح|شرح|تعريف|ما\s+تردد|\b(?:what is|who is|who owns|who founded|who runs|information about|tell me about)\b)/iu
 
 export function getLiveTvIntent(input) {
   const text = String(input || '').trim()

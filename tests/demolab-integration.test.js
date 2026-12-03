@@ -4,7 +4,7 @@ import { planQuery } from '../lib/planner.js'
 import { renderAnswer, buildResponseBundle } from '../lib/responder.js'
 
 // Deep research: general, non-news questions should use independent research tracks.
-const researchPlan = planQuery('اشرح تأثير الذكاء الاصطناعي على التعليم وقارن بين فوائده ومخاطره')
+const researchPlan = planQuery('اشرح كيف تؤثر القراءة اليومية على تركيز الطلاب وقدرتهم على التعلم')
 assert.ok(researchPlan.steps.length > 0)
 assert.ok(researchPlan.steps.every(step => step.kind === 'research'))
 

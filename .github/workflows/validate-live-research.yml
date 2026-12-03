@@ -1,0 +1,34 @@
+name: Validate Live Research Ranking
+
+on:
+  pull_request:
+    branches:
+      - devin/1774405518-init-dz-gpt
+    paths:
+      - 'lib/worker-live-search.js'
+      - 'tests/worker-live-search.test.js'
+      - '.github/workflows/validate-live-research.yml'
+  push:
+    branches:
+      - feat/live-research-evidence-ranking
+    paths:
+      - 'lib/worker-live-search.js'
+      - 'tests/worker-live-search.test.js'
+      - '.github/workflows/validate-live-research.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-live-research:
+    name: Test live research ranking and officeholder safeguards
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run live research regression tests
+        run: node tests/worker-live-search.test.js

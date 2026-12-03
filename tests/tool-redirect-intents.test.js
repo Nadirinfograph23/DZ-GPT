@@ -225,13 +225,13 @@ for (const text of ["اشرح جدول رحلات الخطوط الجوية ال
 }
 
 // Natural noun-phrase requests should route to each matching catalog tool.
-const implicitArabicCases = [["image","بحث عن صور كلاب"],["cv","سيرة ذاتية احترافية"],["planner","خطة مشروع لمقهى"],["docs","عقد عمل"],["jobs","وظائف في الجزائر"],["health","طبيب أسنان في عنابة"],["ocr","استخراج النص من صورة"],["bizplan","خطة عمل لمقهى"],["invoice","فاتورة للمحل"],["tax","ضريبة الدخل على راتبي"],["zakat","زكاة مالي"],["hashtag","هاشتاغات لمطعمي"],["excel","جدول Excel للمصاريف"],["pension","معاش التقاعد"],["qrcode","QR لرقم هاتفي"],["bizcard","بطاقة عمل للمحل"],["dataanalysis","تحليل ملف CSV"],["tts","قراءة النص بصوت"],["screenshot","لقطة شاشة لموقعي"],["fileupload","مشاركة ملف PDF"],["convert","تحويل الملف إلى PDF"],["flights","مواعيد رحلات الخطوط الجوية الجزائرية"]]
+const implicitArabicCases = [["image","بحث عن صور كلاب"],["cv","سيرة ذاتية احترافية"],["planner","خطة مشروع لمقهى"],["docs","عقد عمل"],["jobs","وظائف في الجزائر"],["health","افتح أداة الصحة"],["ocr","استخراج النص من صورة"],["bizplan","خطة عمل لمقهى"],["invoice","فاتورة للمحل"],["tax","ضريبة الدخل على راتبي"],["zakat","زكاة مالي"],["hashtag","هاشتاغات لمطعمي"],["excel","جدول Excel للمصاريف"],["pension","معاش التقاعد"],["qrcode","QR لرقم هاتفي"],["bizcard","بطاقة عمل للمحل"],["dataanalysis","تحليل ملف CSV"],["tts","قراءة النص بصوت"],["screenshot","لقطة شاشة لموقعي"],["fileupload","مشاركة ملف PDF"],["convert","تحويل الملف إلى PDF"],["flights","مواعيد رحلات الخطوط الجوية الجزائرية"]]
 for (const [expectedId, text] of implicitArabicCases) {
   const result = getToolRedirectIntent(text)
   assert.equal(result?.id, expectedId, `Wrong implicit route for ${text}`)
   assert.equal(result?.toolUrl, `/tools?tool=${expectedId}`)
 }
-const implicitLocalizedCases = [["image","Recherche d’images de chiens","Ouvrir"],["cv","CV professionnel","Ouvrir"],["planner","Plan de projet pour mon café","Ouvrir"],["docs","Contrat de travail","Ouvrir"],["jobs","Offre d’emploi à Alger","Ouvrir"],["health","Médecin dentiste à Annaba","Ouvrir"],["bizplan","Business plan pour un café","Ouvrir"],["invoice","Facture pour mon magasin","Ouvrir"],["tax","Impôts sur mon salaire","Ouvrir"],["zakat","Zakat de mon épargne","Ouvrir"],["hashtag","Hashtags pour mon restaurant","Ouvrir"],["excel","Tableau Excel pour mes dépenses","Ouvrir"],["pension","Retraite","Ouvrir"],["bizcard","Carte de visite pour mon magasin","Ouvrir"],["tts","Lecture à voix haute","Ouvrir"],["screenshot","Capture d’écran de mon site","Ouvrir"],["image","image search for dogs","Open"],["cv","professional resume","Open"],["planner","project plan for my cafe","Open"],["docs","employment contract","Open"],["jobs","jobs in Algeria","Open"],["health","dentist in Annaba","Open"],["bizplan","business plan for a cafe","Open"],["invoice","invoice for my shop","Open"],["tax","income tax on my salary","Open"],["zakat","zakat on savings","Open"],["hashtag","hashtags for my restaurant","Open"],["excel","spreadsheet for expenses","Open"],["pension","retirement pension","Open"],["bizcard","business card for my store","Open"],["tts","text to speech","Open"],["screenshot","screenshot of my website","Open"]]
+const implicitLocalizedCases = [["image","Recherche d’images de chiens","Ouvrir"],["cv","CV professionnel","Ouvrir"],["planner","Plan de projet pour mon café","Ouvrir"],["docs","Contrat de travail","Ouvrir"],["jobs","Offre d’emploi à Alger","Ouvrir"],["health","Ouvre l’outil de santé","Ouvrir"],["bizplan","Business plan pour un café","Ouvrir"],["invoice","Facture pour mon magasin","Ouvrir"],["tax","Impôts sur mon salaire","Ouvrir"],["zakat","Zakat de mon épargne","Ouvrir"],["hashtag","Hashtags pour mon restaurant","Ouvrir"],["excel","Tableau Excel pour mes dépenses","Ouvrir"],["pension","Retraite","Ouvrir"],["bizcard","Carte de visite pour mon magasin","Ouvrir"],["tts","Lecture à voix haute","Ouvrir"],["screenshot","Capture d’écran de mon site","Ouvrir"],["image","image search for dogs","Open"],["cv","professional resume","Open"],["planner","project plan for my cafe","Open"],["docs","employment contract","Open"],["jobs","jobs in Algeria","Open"],["health","open the health tool","Open"],["bizplan","business plan for a cafe","Open"],["invoice","invoice for my shop","Open"],["tax","income tax on my salary","Open"],["zakat","zakat on savings","Open"],["hashtag","hashtags for my restaurant","Open"],["excel","spreadsheet for expenses","Open"],["pension","retirement pension","Open"],["bizcard","business card for my store","Open"],["tts","text to speech","Open"],["screenshot","screenshot of my website","Open"]]
 for (const [expectedId, text, buttonPrefix] of implicitLocalizedCases) {
   const result = getToolRedirectIntent(text)
   assert.equal(result?.id, expectedId, `Wrong localized implicit route for ${text}`)
@@ -252,7 +252,7 @@ const multilingualCases = [
   ['planner', ['أنشئ خطة مشروع لمتجري', 'Planifie un projet pour mon café', 'Create a project plan', 'wajedli khouta projet']],
   ['docs', ['اكتب عقد عمل', 'Rédige un contrat de travail', 'Draft a business contract', 'sawbli 3aqd 5edma']],
   ['jobs', ['ابحث عن وظيفة في الجزائر', 'Cherche un emploi à Alger', 'Find a job in Algiers', 'nheb nkhdem, cherche job']],
-  ['health', ['ابحث عن طبيب أسنان في عنابة', 'Cherche un médecin à Annaba', 'Find a doctor in Annaba', 'nheb médecin f Annaba']],
+  ['health', ['افتح أداة الصحة', 'Ouvre l’outil de santé', 'Open the health tool', 'نحب نفتح أداة الصحة']],
   ['ocr', ['استخرج النص من الصورة باستعمال OCR', 'Extraire le texte de cette image avec OCR', 'Extract text from this photo using OCR', 'nheb extract text avec OCR']],
   ['bizplan', ['أنشئ خطة عمل لمقهى', 'Crée un business plan pour un café', 'Create a business plan for a café', 'sawbli business plan ta3 café']],
   ['invoice', ['أنشئ لي فاتورة', 'Crée une facture pour mon magasin', 'Create an invoice for my shop', 'nheb ndir facture l magasin']],
@@ -306,6 +306,14 @@ for (const [expectedId, requests] of multilingualCases) {
 }
 
 const negativeCases = [
+  "ابحث عن طبيب أسنان في عنابة",
+  "طبيب قلب في عنابة",
+  "ابحث عن طبيب قلب في عنابة",
+  "Cherche un médecin à Annaba",
+  "Médecin dentiste à Annaba",
+  "Find a doctor in Annaba",
+  "dentist in Annaba",
+  "nheb médecin f Annaba",
   "What is QR code?",
   "ما هو رمز QR؟",
   "ما معنى إنشأ كود QR؟",

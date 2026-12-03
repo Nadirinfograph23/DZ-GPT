@@ -797,7 +797,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
   const initialChannel = LIVE_TV_CHANNELS.find((item) => item.id === data.channelId) || null
   const [category, setCategory] = useState(data.category || initialChannel?.category || 'algeria')
   const [selected, setSelected] = useState(initialChannel)
-  const [embedEnabled, setEmbedEnabled] = useState(false)
+  const [embedEnabled, setEmbedEnabled] = useState(Boolean(initialChannel))
   const playerRef = useRef<HTMLDivElement>(null)
   const channels = LIVE_TV_CHANNELS.filter((item) => item.category === category)
 
@@ -873,7 +873,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
             key={channel.id}
             type="button"
             className={selected?.id === channel.id ? 'active' : ''}
-            onClick={() => { setSelected(channel); setEmbedEnabled(false); window.open(channel.url, '_blank', 'noopener,noreferrer') }}
+            onClick={() => { setSelected(channel); setEmbedEnabled(true) }}
           >
             <span>▶</span>
             <strong>{channel.name}</strong>

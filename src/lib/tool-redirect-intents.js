@@ -2,6 +2,7 @@ const CREATE_OR_DESIGN_RE = /(?:\b(?:create|generate|make|build|design|write|dra
 const WANT_RE = /(?:\b(?:i\s+want|i\s+need|want\s+me|je\s+veux|je\s+voudrais|j['’]ai\s+besoin|je\s+souhaite|j['’]aimerais|nheb|bghit|hab)\b|أريد|اريد|بغيت|نحب|حاب|نحتاج)/i
 const OPEN_TOOL_RE = /(?:\b(?:open|use|launch|go\s+to|take\s+me\s+to|navigate\s+to|ouvrir|ouvre|ouvrez|utiliser|utilise|utilisez|lancer|lance|lancez|accéder|acceder|accédez|accedez|aller\s+(?:à|a|sur)|emmène-moi|emmene-moi|amène-moi|amene-moi)\b|افتح|فتح|استعمل|استخدم|روح\s*(?:إلى|ل)?|اذهب\s*(?:إلى|ل)?|ودّيني|وديني|وجهني|وجّهني)/i
 const CALCULATE_RE = /(?:\b(?:calculate|compute|estimate|calculer|calcule|calculez|estimer|estime|estimez|7seb|7eseb)\b|احسب|أحسب|حساب|احسبلي|احسب\s+لي)/i
+const WATCH_TV_RE = /(?:\\b(?:watch|watching|stream|streaming|view|see|regarder|regardez|voir|visionner|t[eé]l[eé]visionner)\\b|مشاهدة|شاهد|شوف|نتفرج|اتفرج|تفرج|بث\\s+مباشر|القنوات|قنوات|قناة)/iu
 const SEARCH_RE = /(?:\b(?:search|find|look\s+for|chercher|cherche|cherchez|rechercher|recherche|recherchez|trouver|trouve|trouvez)\b|ابحث|بحث|دور|دوّر|لقالي|اعثر\s+على)/i
 const ANALYZE_RE = /(?:\b(?:analyze|analyse|review|inspect|analyser|examiner|étudier|etudier|étudie|etudie)\b|حلل|حلّل|تحليل|افحص)/i
 const CONVERT_RE = /(?:\b(?:convert|converti|convertir|convertis|convertissez|transform|transformer|transforme|transformez|changer|changez|turn|7awel)\b|حوّل|حول|تحويل)/i
@@ -20,9 +21,10 @@ const READ_ALOUD_RE = /(?:\b(?:read\s+(?:this\s+)?aloud|speak|voice|lire\s+(?:(?
 const FLIGHT_SCHEDULE_RE = /(?:\b(?:flight\s+(?:times?|schedules?|timetables?)|flights?\s+(?:times?|schedules?|timetables?)|departure\s+times?|arrival\s+times?|schedules?|timetables?|horaire|horaires)\b|(?:موعد|مواعيد|جدول|توقيت|أوقات|اوقات)\s+(?:ال)?(?:رحلات|رحلة|طيران)|وقتاش\s+(?:(?:كاين|تكون)\s+)?(?:ال)?(?:رحلات|رحلة|طيران))/iu
 const FLIGHT_SCHEDULE_EXPLANATION_RE = /^\s*(?:اشرح|شرح|عرّف|عرف|تعريف|ما\s+معنى|ماذا\s+يعني|explain\b|define\b|what\s+does\b|qu['’]?est-ce\b|comment\s+(?:fonctionne|marche)\b)/i
 
-const ACTIONS = { create: CREATE_OR_DESIGN_RE, want: WANT_RE, open: OPEN_TOOL_RE, calculate: CALCULATE_RE, search: SEARCH_RE, analyze: ANALYZE_RE, convert: CONVERT_RE, uploadShare: UPLOAD_SHARE_RE, capture: CAPTURE_RE, extract: EXTRACT_RE, edit: EDIT_RE, qr: QR_CREATE_RE, plan: PLAN_ACTION_RE, readAloud: READ_ALOUD_RE, flightSchedule: FLIGHT_SCHEDULE_RE }
+const ACTIONS = { watch: WATCH_TV_RE, create: CREATE_OR_DESIGN_RE, want: WANT_RE, open: OPEN_TOOL_RE, calculate: CALCULATE_RE, search: SEARCH_RE, analyze: ANALYZE_RE, convert: CONVERT_RE, uploadShare: UPLOAD_SHARE_RE, capture: CAPTURE_RE, extract: EXTRACT_RE, edit: EDIT_RE, qr: QR_CREATE_RE, plan: PLAN_ACTION_RE, readAloud: READ_ALOUD_RE, flightSchedule: FLIGHT_SCHEDULE_RE }
 
 const TOOL_LABELS = {
+  tv:          { ar: 'مشاهدة القنوات التلفزيونية', dz: 'مشاهدة القنوات', fr: 'la télévision en direct', en: 'live TV channels' },
   image:       { ar: 'أداة الصور الذكية', dz: 'أداة الصور', fr: 'l’outil d’images IA', en: 'AI image tool' },
   cv:          { ar: 'أداة إنشاء السيرة الذاتية', dz: 'أداة السيرة الذاتية', fr: 'l’outil de création de CV', en: 'CV creator' },
   planner:     { ar: 'مخطط المشاريع', dz: 'مخطط المشاريع', fr: 'le planificateur de projets', en: 'project planner' },
@@ -66,6 +68,7 @@ function isToolAction(actionList, text) {
 }
 
 const TOOL_SPECS = [
+  { id: 'tv', toolName: 'القنوات التلفزيونية المباشرة', toolIcon: '📺', toolDesc: 'قنوات جزائرية وتونسية وإخبارية ورياضية — تشغيل بث الموقع داخل المشغّل مع ملء الشاشة', target: /(?:\\b(?:tv|television|live\\s*tv|tv\\s*channels?|channels?|streaming|broadcast)\\b|تلفزيون|تلفاز|قنوات?|القنوات|بث\\s*مباشر)/iu, actions: ['watch', 'search', 'want', 'open'], toolUrl: '/live-tv' },
   { id: 'image', toolName: 'Visual AI — صور', toolIcon: '🖼️', toolDesc: 'بحث عن صور • بحث عكسي • تحليل AI • OCR من الصور', target: /(?:\b(?:visual\s+ai|images?\s+tool|picture\s+tool|photo\s+tool|image\s+generator|image\s+search|photo\s+editor|outil\s+(?:d['’]images?|photo)|recherche\s+d['’]images|générateur\s+d['’]images)\b|أداة\s*(?:الصور|الذكاء\s+البصري)|الذكاء\s+البصري|استوديو\s+الصور)/i, actions: ['open', 'search', 'analyze', 'edit', 'want'] },
   { id: 'cv', toolName: 'مولّد السيرة الذاتية', toolIcon: '📄', toolDesc: 'أنشئ سيرة ذاتية احترافية بالعربية أو الفرنسية في ثوانٍ', target: /(?:\bcv\b|\bresume\b|\brésumé(?=$|[^\p{L}\p{N}_])|\bcurriculum\s+vitae\b|السيرة\s+الذاتية|سيرة\s+ذاتية|سي\s*في)/iu, actions: ['create', 'want', 'open'] },
   { id: 'planner', toolName: 'مخطط المشاريع', toolIcon: '📋', toolDesc: 'حوّل فكرتك إلى خطة عمل تفصيلية مع مهام وجدول زمني', target: /(?:project\s+(?:plan|planner)|project\s+planning|plan\s+(?:a\s+)?project|plan\s+(?:de|du)\s+projet|planification\s+(?:d['’]un?\s+)?projet|planifi(?:er|e|ez)\s+(?:un\s+)?projet|خطة\s+(?:مشروع|المشروع)|مخطط\s*(?:المشروع|المشاريع)|\bkhouta\s+projet\b)/i, actions: ['create', 'want', 'plan'] },
@@ -158,7 +161,7 @@ function toRedirect(spec, language = 'ar') {
   return {
     id: spec.id,
     toolName: spec.id === 'qrcode' && (language === 'ar' || language === 'dz') ? spec.toolName : localizedName,
-    toolUrl: '/tools?tool=' + encodeURIComponent(spec.id),
+    toolUrl: spec.toolUrl || ('/tools?tool=' + encodeURIComponent(spec.id)),
     toolIcon: spec.toolIcon,
     toolDesc: language === 'ar' || language === 'dz'
       ? spec.toolDesc

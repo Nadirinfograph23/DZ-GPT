@@ -792,104 +792,66 @@ interface WeatherCardData {
   error?: string
 }
 
-// ── DZ Agent live TV — embeds the provider's own channel page ──────────────
+// ── DZ Agent live TV — external provider pages ───────────────────────────
 function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId?: string; category?: string } }) {
   const initialChannel = LIVE_TV_CHANNELS.find((item) => item.id === data.channelId) || null
   const [category, setCategory] = useState(data.category || initialChannel?.category || 'algeria')
-  const [selected, setSelected] = useState(initialChannel)
-  const [playerOpen, setPlayerOpen] = useState(Boolean(initialChannel))
-  const playerRef = useRef<HTMLDivElement>(null)
   const channels = LIVE_TV_CHANNELS.filter((item) => item.category === category)
 
-  useEffect(() => {
-    if (!playerOpen) return
-    const previousOverflow = document.body.style.overflow
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPlayerOpen(false)
-    }
-    document.addEventListener('keydown', closeOnEscape)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape)
-      document.body.style.overflow = previousOverflow
-    }
-  }, [playerOpen])
-
-  const openFullscreen = () => {
-    const element = playerRef.current
-    if (element?.requestFullscreen) void element.requestFullscreen().catch(() => {})
-  }
-
   return (
-    <>
-      <section className="dz-live-tv-card" dir="rtl" aria-label="مشاهدة القنوات التلفزيونية">
-        <div className="dz-live-tv-card__head">
-          <div>
-            <strong>📺 مشاهدة مباشرة</strong>
-            <p>قنوات من دليل Elahmad · اختر قناة لبدء البث</p>
-          </div>
-          <span className="dz-live-tv-card__live"><i /> LIVE</span>
+    <section className="dz-live-tv-card" dir="rtl" aria-label="مشاهدة القنوات التلفزيونية">
+      <div className="dz-live-tv-card__head">
+        <div>
+          <strong>📺 مشاهدة مباشرة</strong>
+          <p>اختر قناة لفتح المشغّل الأصلي مباشرة خارج DZ Agent</p>
         </div>
+        <span className="dz-live-tv-card__live"><i /> LIVE</span>
+      </div>
 
-        <div className="dz-live-tv-card__categories" role="tablist" aria-label="تصنيفات القنوات">
-          {LIVE_TV_CATEGORIES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={category === item.id}
-              className={category === item.id ? 'active' : ''}
-              onClick={() => setCategory(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="dz-live-tv-card__channels">
-          {channels.map((channel) => (
-            <button
-              key={channel.id}
-              type="button"
-              className={selected?.id === channel.id ? 'active' : ''}
-              onClick={() => { setSelected(channel); setPlayerOpen(true) }}
-            >
-              <span>▶</span>
-              <strong>{channel.name}</strong>
-              {selected?.id === channel.id && <small>يُعرض الآن</small>}
-            </button>
-          ))}
-        </div>
-        <p className="dz-live-tv-card__note">اضغط على أي قناة لفتح المشغّل العائم. إذا منع المصدر التضمين، استخدم رابط فتح المصدر من داخل المشغّل.</p>
-      </section>
-
-      {playerOpen && selected && createPortal(
-        <div
-          className="dz-live-tv-modal"
-          role="presentation"
-          onMouseDown={(event) => { if (event.target === event.currentTarget) setPlayerOpen(false) }}
+      {initialChannel && (
+        <a
+          className="dz-live-tv-card__open-source"
+          href={initialChannel.url}
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          <section className="dz-live-tv-modal__dialog" role="dialog" aria-modal="true" aria-label={`مشغّل البث: ${selected.name}`} dir="rtl">
-            <button className="dz-live-tv-modal__close" type="button" onClick={() => setPlayerOpen(false)} aria-label="إغلاق المشغّل">×</button>
-            <div className="dz-live-tv-modal__player" ref={playerRef}>
-              <iframe
-                key={selected.id}
-                src={selected.url}
-                title={selected.name}
-                loading="eager"
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            </div>
-            <a className="dz-live-tv-modal__source" href={selected.url} target="_blank" rel="noopener noreferrer">
-              تعذّر التشغيل؟ افتح صفحة القناة الأصلية
-            </a>
-          </section>
-        </div>,
-        document.body
+          ▶ افتح مشغّل {initialChannel.name} الخارجي
+        </a>
       )}
-    </>
+
+      <div className="dz-live-tv-card__categories" role="tablist" aria-label="تصنيفات القنوات">
+        {LIVE_TV_CATEGORIES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={category === item.id}
+            className={category === item.id ? 'active' : ''}
+            onClick={() => setCategory(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="dz-live-tv-card__channels">
+        {channels.map((channel) => (
+          <a
+            key={channel.id}
+            className="dz-live-tv-card__channel-link"
+            href={channel.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`فتح مشغّل ${channel.name} في صفحة خارجية`}
+          >
+            <span>▶</span>
+            <strong>{channel.name}</strong>
+            <small>فتح المشغّل ↗</small>
+          </a>
+        ))}
+      </div>
+      <p className="dz-live-tv-card__note">تُفتح القناة في صفحة خارجية تابعة للمصدر، حتى تعمل آليات التحقق والتشغيل الأصلية دون نافذة مدمجة داخل DZ Agent.</p>
+    </section>
   )
 }
 

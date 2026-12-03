@@ -57,7 +57,7 @@ export default function RadioMiniPlayer() {
   return (
     <div className={`rmp-bar${error ? ' rmp-bar--error' : ''}`}>
       <div className="rmp-left">
-        <span className="rmp-emoji">{emoji}</span>
+        <span className="rmp-emoji">{currentStation.favicon ? <img src={currentStation.favicon} alt="" onError={e => { e.currentTarget.style.display = 'none' }} /> : emoji}</span>
         <div className="rmp-info">
           <span className="rmp-name">{currentStation.name}</span>
           <span className="rmp-status">

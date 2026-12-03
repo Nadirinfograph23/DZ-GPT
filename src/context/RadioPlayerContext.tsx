@@ -358,15 +358,15 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
         const franceRecords = franceData.map(station => ({ ...station, countrycode: station.countrycode || 'FR' }))
         const usaRecords = usaData.map(station => ({ ...station, countrycode: station.countrycode || 'US' }))
         const valid = normalizeRadioStations([...algeriaRecords, ...franceRecords, ...englishData, ...usaRecords, ...globalData])
-        if (!valid.length) return
-        setApiStations(valid)
-        setStations(mergeRadioStations(valid, BUILTIN_STATIONS))
         fetchCatalog('podcasts').then(podcastRecords => {
           if (cancelled || !podcastRecords.length) return
           const episodes = normalizeRadioStations(podcastRecords).map(station => ({ ...station, category: 'podcast' as const }))
           setApiStations(previous => normalizeRadioStations([...previous, ...episodes]))
           setStations(previous => mergeRadioStations([...previous, ...episodes], BUILTIN_STATIONS))
         }).catch(() => {})
+        if (!valid.length) return
+        setApiStations(valid)
+        setStations(mergeRadioStations(valid, BUILTIN_STATIONS))
         setCurrentStation(previous => {
           if (!previous) return previous
           const refreshed = valid.find(station => station.stationuuid === previous.stationuuid)

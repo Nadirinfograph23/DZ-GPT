@@ -1906,13 +1906,13 @@ async function fetchWorkerRadioPodcasts() {
       const response = await fetch(feed.url, { headers: { accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8', 'user-agent': 'DZ-GPT-Radio/2.0' }, redirect: 'follow', signal: controller.signal })
       if (!response.ok) return []
       const xml = await response.text()
-      const image = xml.match(/<itunes:image[^>]*href=["']([^"']+)["']/i)?.[1] || xml.match(/<image>[\\s\\S]*?<url>([^<]+)<\\/url>/i)?.[1] || ''
-      const items = [...xml.matchAll(/<item\\b[\\s\\S]*?<\\/item>/gi)].slice(0, 5)
+      const image = xml.match(/<itunes:image[^>]*href=["']([^"']+)["']/i)?.[1] || xml.match(/<image>[\s\S]*?<url>([^<]+)<\/url>/i)?.[1] || ''
+      const items = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].slice(0, 5)
       return items.flatMap((match, index) => {
         const item = match[0]
         const enclosure = item.match(/<enclosure[^>]*url=["']([^"']+)["']/i)?.[1]
         const title = radioXmlTag(item, 'title')
-        if (!enclosure || !/^https:\\/\\//i.test(enclosure) || !title) return []
+        if (!enclosure || !/^https:\/\//i.test(enclosure) || !title) return []
         return [{
           stationuuid: 'podcast-' + feed.id + '-' + index,
           name: feed.title + ' · ' + title,

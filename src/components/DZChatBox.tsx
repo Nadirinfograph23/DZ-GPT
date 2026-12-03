@@ -797,9 +797,23 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
   const initialChannel = LIVE_TV_CHANNELS.find((item) => item.id === data.channelId) || null
   const [category, setCategory] = useState(data.category || initialChannel?.category || 'algeria')
   const [selected, setSelected] = useState(initialChannel)
-  const [embedEnabled, setEmbedEnabled] = useState(Boolean(initialChannel))
+  const [playerOpen, setPlayerOpen] = useState(Boolean(initialChannel))
   const playerRef = useRef<HTMLDivElement>(null)
   const channels = LIVE_TV_CHANNELS.filter((item) => item.category === category)
+
+  useEffect(() => {
+    if (!playerOpen) return
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPlayerOpen(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [playerOpen])
 
   const openFullscreen = () => {
     const element = playerRef.current
@@ -807,82 +821,75 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
   }
 
   return (
-    <section className="dz-live-tv-card" dir="rtl" aria-label="مشاهدة القنوات التلفزيونية">
-      <div className="dz-live-tv-card__head">
-        <div>
-          <strong>📺 مشاهدة مباشرة</strong>
-          <p>قنوات من دليل Elahmad · اختر قناة لبدء البث</p>
-        </div>
-        <span className="dz-live-tv-card__live"><i /> LIVE</span>
-      </div>
-
-      {selected && (
-        <div className="dz-live-tv-card__player-wrap">
-          <div className="dz-live-tv-card__player-title">
-            <strong>{selected.name}</strong>
-            {embedEnabled && <button type="button" onClick={openFullscreen} aria-label="ملء الشاشة">⛶ ملء الشاشة</button>}
+    <>
+      <section className="dz-live-tv-card" dir="rtl" aria-label="مشاهدة القنوات التلفزيونية">
+        <div className="dz-live-tv-card__head">
+          <div>
+            <strong>📺 مشاهدة مباشرة</strong>
+            <p>قنوات من دليل Elahmad · اختر قناة لبدء البث</p>
           </div>
-          <a className="dz-live-tv-card__open-source" href={selected.url} target="_blank" rel="noopener noreferrer">
-            ▶ تشغيل القناة الآن — فتح المشغّل الأصلي
-          </a>
-          <p className="dz-live-tv-card__source-hint">
-            يفتح المشغّل في صفحة المصدر حتى يعمل تحقق Cloudflare وزر التشغيل بشكل طبيعي.
-          </p>
-          <button
-            className="dz-live-tv-card__embed-toggle"
-            type="button"
-            aria-expanded={embedEnabled}
-            onClick={() => setEmbedEnabled((value) => !value)}
-          >
-            {embedEnabled ? 'إخفاء العرض داخل المحادثة' : 'محاولة العرض داخل المحادثة'}
-          </button>
-          {embedEnabled && (
-            <div className="dz-live-tv-card__player" ref={playerRef}>
+          <span className="dz-live-tv-card__live"><i /> LIVE</span>
+        </div>
+
+        <div className="dz-live-tv-card__categories" role="tablist" aria-label="تصنيفات القنوات">
+          {LIVE_TV_CATEGORIES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={category === item.id}
+              className={category === item.id ? 'active' : ''}
+              onClick={() => setCategory(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="dz-live-tv-card__channels">
+          {channels.map((channel) => (
+            <button
+              key={channel.id}
+              type="button"
+              className={selected?.id === channel.id ? 'active' : ''}
+              onClick={() => { setSelected(channel); setPlayerOpen(true) }}
+            >
+              <span>▶</span>
+              <strong>{channel.name}</strong>
+              {selected?.id === channel.id && <small>يُعرض الآن</small>}
+            </button>
+          ))}
+        </div>
+        <p className="dz-live-tv-card__note">اضغط على أي قناة لفتح المشغّل العائم. إذا منع المصدر التضمين، استخدم رابط فتح المصدر من داخل المشغّل.</p>
+      </section>
+
+      {playerOpen && selected && createPortal(
+        <div
+          className="dz-live-tv-modal"
+          role="presentation"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setPlayerOpen(false) }}
+        >
+          <section className="dz-live-tv-modal__dialog" role="dialog" aria-modal="true" aria-label={`مشغّل البث: ${selected.name}`} dir="rtl">
+            <button className="dz-live-tv-modal__close" type="button" onClick={() => setPlayerOpen(false)} aria-label="إغلاق المشغّل">×</button>
+            <div className="dz-live-tv-modal__player" ref={playerRef}>
               <iframe
                 key={selected.id}
                 src={selected.url}
                 title={selected.name}
-                loading="lazy"
+                loading="eager"
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
               />
             </div>
-          )}
-        </div>
+            <a className="dz-live-tv-modal__source" href={selected.url} target="_blank" rel="noopener noreferrer">
+              تعذّر التشغيل؟ افتح صفحة القناة الأصلية
+            </a>
+          </section>
+        </div>,
+        document.body
       )}
-
-      <div className="dz-live-tv-card__categories" role="tablist" aria-label="تصنيفات القنوات">
-        {LIVE_TV_CATEGORIES.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={category === item.id}
-            className={category === item.id ? 'active' : ''}
-            onClick={() => { setCategory(item.id); setSelected(null); setEmbedEnabled(false) }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="dz-live-tv-card__channels">
-        {channels.map((channel) => (
-          <button
-            key={channel.id}
-            type="button"
-            className={selected?.id === channel.id ? 'active' : ''}
-            onClick={() => { setSelected(channel); setEmbedEnabled(true) }}
-          >
-            <span>▶</span>
-            <strong>{channel.name}</strong>
-            {selected?.id === channel.id && <small>يُعرض الآن</small>}
-          </button>
-        ))}
-      </div>
-      <p className="dz-live-tv-card__note">البث مستضاف لدى المصدر الخارجي. قد تتطلب بعض القنوات فتح صفحة المصدر إذا كانت تمنع التضمين.</p>
-    </section>
+    </>
   )
 }
 

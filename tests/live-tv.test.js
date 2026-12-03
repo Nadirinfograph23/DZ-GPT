@@ -49,10 +49,12 @@ assert.match(chatBox, /liveTvIntent/, 'TV requests must be handled before genera
 
 console.log(`Live TV intent tests passed (${positive.length} positive, ${negative.length} negative, ${LIVE_TV_CHANNELS.length} channels).`)
 
-assert.match(chatBox, /تشغيل القناة الآن/, 'The primary action must open the original provider player')
-assert.match(chatBox, /target=.*_blank/, 'The original player must open as a top-level page')
-assert.match(chatBox, /embedEnabled/, 'Iframe playback must be an optional fallback, not the default')
-
-assert.match(chatBox, /setSelected\(channel\); setEmbedEnabled\(true\)/, 'Selecting a channel must show its embedded player in chat')
-assert.match(chatBox, /useState\(Boolean\(initialChannel\)\)/, 'A directly requested channel must render its embedded player immediately')
-assert.match(css, /height: clamp\(340px, 56\.25vw, 480px\); min-height: 340px/, 'Embedded player must have enough height for provider controls on mobile')
+assert.match(chatBox, /createPortal\(/, 'The player must render in a top-level floating modal')
+assert.match(chatBox, /dz-live-tv-modal__close/, 'The floating player must have a close button')
+assert.match(chatBox, /setPlayerOpen\(true\)/, 'Selecting a channel must open the floating player')
+assert.match(chatBox, /useState\(Boolean\(initialChannel\)\)/, 'A directly requested channel must open the floating player immediately')
+assert.match(chatBox, /event\.key === 'Escape'/, 'The floating player must close with Escape')
+assert.match(chatBox, /target="_blank"/, 'The source fallback must open the original provider page')
+assert.match(css, /\.dz-live-tv-modal\s*\{[\s\S]*position: fixed/, 'The player must use a fixed overlay')
+assert.match(css, /aspect-ratio: 16 \/ 9/, 'The player must preserve a suitable video aspect ratio')
+assert.match(css, /max-width: 960px/, 'The player must have a desktop width limit')

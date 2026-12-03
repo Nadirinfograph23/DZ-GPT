@@ -797,6 +797,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
   const initialChannel = LIVE_TV_CHANNELS.find((item) => item.id === data.channelId) || null
   const [category, setCategory] = useState(data.category || initialChannel?.category || 'algeria')
   const [selected, setSelected] = useState(initialChannel)
+  const [embedEnabled, setEmbedEnabled] = useState(false)
   const playerRef = useRef<HTMLDivElement>(null)
   const channels = LIVE_TV_CHANNELS.filter((item) => item.category === category)
 
@@ -819,22 +820,35 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
         <div className="dz-live-tv-card__player-wrap">
           <div className="dz-live-tv-card__player-title">
             <strong>{selected.name}</strong>
-            <button type="button" onClick={openFullscreen} aria-label="ملء الشاشة">⛶ ملء الشاشة</button>
+            {embedEnabled && <button type="button" onClick={openFullscreen} aria-label="ملء الشاشة">⛶ ملء الشاشة</button>}
           </div>
-          <div className="dz-live-tv-card__player" ref={playerRef}>
-            <iframe
-              key={selected.id}
-              src={selected.url}
-              title={selected.name}
-              loading="lazy"
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          </div>
-          <a className="dz-live-tv-card__source" href={selected.url} target="_blank" rel="noopener noreferrer">
-            إذا لم يعمل البث هنا، افتحه مباشرة من المصدر ↗
+          <a className="dz-live-tv-card__open-source" href={selected.url} target="_blank" rel="noopener noreferrer">
+            ▶ تشغيل القناة الآن — فتح المشغّل الأصلي
           </a>
+          <p className="dz-live-tv-card__source-hint">
+            يفتح المشغّل في صفحة المصدر حتى يعمل تحقق Cloudflare وزر التشغيل بشكل طبيعي.
+          </p>
+          <button
+            className="dz-live-tv-card__embed-toggle"
+            type="button"
+            aria-expanded={embedEnabled}
+            onClick={() => setEmbedEnabled((value) => !value)}
+          >
+            {embedEnabled ? 'إخفاء العرض داخل المحادثة' : 'محاولة العرض داخل المحادثة'}
+          </button>
+          {embedEnabled && (
+            <div className="dz-live-tv-card__player" ref={playerRef}>
+              <iframe
+                key={selected.id}
+                src={selected.url}
+                title={selected.name}
+                loading="lazy"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -846,7 +860,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
             role="tab"
             aria-selected={category === item.id}
             className={category === item.id ? 'active' : ''}
-            onClick={() => { setCategory(item.id); setSelected(null) }}
+            onClick={() => { setCategory(item.id); setSelected(null); setEmbedEnabled(false) }}
           >
             {item.label}
           </button>
@@ -859,7 +873,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
             key={channel.id}
             type="button"
             className={selected?.id === channel.id ? 'active' : ''}
-            onClick={() => setSelected(channel)}
+            onClick={() => { setSelected(channel); setEmbedEnabled(false) }}
           >
             <span>▶</span>
             <strong>{channel.name}</strong>

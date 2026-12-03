@@ -2151,3 +2151,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - النطاق مقتصر على ملفات الراديو وWorker radio route والاختبارات وهذا السجل؛ لا تغيير على DZTube أو Orion Store أو الصحة أو الأطباء أو بقية الوكلاء أو DNS/Vercel.
 - التراجع: استعادة الملفات المعدلة من commit الأساس bbb50c25b6afb012e9ffae0013af5242b7d85684 يعيد سلوك الراديو السابق. لا تغيير في secrets أو bindings.
 - الحالة: فرع مراجعة مستقل؛ لم يتم الدمج أو النشر الإنتاجي.
+
+
+## DemoLab skill adaptation — 2026-12-03
+- Branch: `feat/demolab-research-design-guidance-20261203`, based on `098964587f4f318e000db28097f1b10910f5ad93`.
+- Source: `google-gemini/demolab` skills `deep-research` and `gemini-frontend-design` (Apache-2.0). Only selected principles were adapted; no third-party runtime package or wholesale prompt copy was added.
+- Deep research: general queries in the existing `/api/agent/deep` pipeline now use up to three focused, parallel research tracks through the existing search router; existing news/GitHub/builder routes remain distinct. Results are ranked/deduplicated, rendered with source links/citations, and a non-blocking critique flags weak source diversity.
+- Web Builder: added tailored visual direction, purpose-first opening screens, typography, WCAG AA contrast, responsive/mobile-first layout, purposeful reduced-motion-aware animation, functional-interaction checks, and a final quality checklist. Scope is only `src/pages/DZWebBuilder.tsx`.
+- Safety boundaries: no edits to normal chat, fixed developer/static answers, existing AI provider configuration, doctor/health/sports/DZTube/Orion/Radio routes, or Cloudflare bindings. No deployment performed.
+- Regression test: `tests/demolab-integration.test.js` added to `npm run build`; covers general-research planning, preserved news/builder planning, citation rendering, and Web Builder guidance markers.
+- Validation status: code changes staged on the feature branch; CI/build must pass before merge. Rollback: close PR or revert the feature branch commits; no migration required.

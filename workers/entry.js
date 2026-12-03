@@ -12,6 +12,7 @@
 
 import { Readable } from 'node:stream'
 import { lookupStaticFact } from '../lib/static-facts.js'
+import { isCacheableFaqRequest, createFaqCacheKey, readFaqCache, writeFaqCache } from '../lib/faq-response-cache.js'
 import { getOrionAppForDownload, isAllowedDownloadHost, isAllowedDownloadUrl, isAndroidAppSearchIntent, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
 import workerBuildInfoText from '../data/build-info.json'
 import { buildNewsAnswer } from '../lib/news-answer.js'
@@ -367,7 +368,7 @@ async function handleWorkerGitHubOAuth(request,env) {
   return null
 }
 // ===== CHAT DIRECT (Worker-native, no server.js) =====
-async function fetchChatDirect(request, env = {}) {
+async function fetchChatDirect(request, env = {}, ctx = null) {
   const requestUrl = new URL(request.url)
   const oauthResponse = await handleWorkerGitHubOAuth(request, env)
   if (oauthResponse) return oauthResponse
@@ -952,6 +953,22 @@ async function fetchChatDirect(request, env = {}) {
       } catch {}
     }
 
+    // ── Conservative FAQ response memory ─────────────────────────────────
+    // Runs only after every deterministic and live/specialist route above.
+    // Exact standalone FAQs can reuse a recent completed answer; dynamic,
+    // sensitive, search, and conversation-dependent requests are excluded.
+    const faqCache = globalThis.caches?.default || null
+    let faqCacheKey = null
+    try {
+      if (faqCache && isCacheableFaqRequest(messages)) {
+        faqCacheKey = await createFaqCacheKey(lastUser, requestUrl.origin)
+        const cachedFaqResponse = await readFaqCache(faqCache, faqCacheKey)
+        if (cachedFaqResponse) return cachedFaqResponse
+      }
+    } catch (error) {
+      console.warn('[Worker:FAQCache] lookup skipped:', error?.message || error)
+    }
+
     // ── SHARED AI ROUTER — single source of truth for provider fallback ──
     // The direct Worker route used to bypass lib/ai-router and only try
     // Pollinations. That caused ordinary questions to fail whenever
@@ -971,13 +988,15 @@ async function fetchChatDirect(request, env = {}) {
         }
       )
       if (routerResult?.content && routerResult.model !== 'last-resort') {
-        return new Response(JSON.stringify({
+        const responsePayload = {
           content: routerResult.content.trim(),
           model: routerResult.model,
           provider: routerResult.model?.split(':')[0] || 'ai-router',
           requestId: routerResult.requestId,
           taskHint: routerResult.taskHint,
-        }), { headers: corsHeaders })
+        }
+        if (faqCacheKey) await writeFaqCache(faqCache, faqCacheKey, responsePayload, ctx)
+        return new Response(JSON.stringify(responsePayload), { headers: corsHeaders })
       }
     } catch (e) {
       console.warn('[Worker:Chat] Shared AI router failed; continuing to keyless fallbacks:', e?.message)
@@ -2292,7 +2311,7 @@ export default {
         let botText = ''
         try {
           const aiRequest = new Request(new URL('/api/dz-agent-chat', request.url), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: query }] }) })
-          const aiPayload = await (await fetchChatDirect(aiRequest, env)).json()
+          const aiPayload = await (await fetchChatDirect(aiRequest, env, ctx)).json()
           botText = String(aiPayload.content || aiPayload.message || '').trim()
         } catch (error) { console.warn('[Worker:DZChat] AI reply failed:', error?.message || error) }
         if (!botText) botText = 'وصلت رسالتك إلى الدردشة، لكن تعذر الحصول على رد الوكيل الذكي حالياً. حاول مرة أخرى بعد قليل.'
@@ -2361,7 +2380,7 @@ export default {
       // GitHub OAuth must be handled by the Worker-native implementation before the Express bridge.
       // This keeps /api/auth/github and its callback on the same Cloudflare runtime that owns the encrypted OAuth cookie.
       if (url.pathname === '/api/auth/github' || url.pathname === '/api/auth/github/callback' || url.pathname === '/api/auth/github/logout') {
-        return fetchChatDirect(request, env)
+        return fetchChatDirect(request, env, ctx)
       }
 
       // Canonical deployment/version endpoint for Cloudflare production.

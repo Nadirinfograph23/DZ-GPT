@@ -181,7 +181,7 @@ function AddressCell({ name, address, city, lat, lng }: { name: string; address:
   )
 }
 
-function TableView({ doctors, cityLabel, showScore }: {
+function TableView({ doctors, cityLabel }: {
   doctors: DoctorResult[]
   cityLabel: string
   showScore: boolean

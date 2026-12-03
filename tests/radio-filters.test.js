@@ -22,7 +22,15 @@ assert.deepEqual(filterRadioStations(stations, { country: 'algeria', category: '
 assert.equal(isAlgerianRadioStation({ country: 'Algéria' }), true)
 assert.equal(matchesRadioCategory(stations[0], 'religious'), true)
 assert.equal(matchesRadioCategory(stations[1], 'religious'), false)
-assert.equal(RADIO_CATEGORY_FILTERS.length, 12)
+assert.equal(RADIO_CATEGORY_FILTERS.length, 14)
+const curated = [
+  { stationuuid: 'aljazeera', name: 'الجزيرة — بث صوتي مباشر', tags: 'news,arabic,aljazeera', language: 'Arabic' },
+  { stationuuid: 'defcon', name: 'DEF CON Radio', tags: 'technology,tech,hacker', language: 'English' },
+  { stationuuid: 'podcast', name: 'تِكّاست — حلقة جديدة', tags: 'podcast,technology,ai', language: 'Arabic' },
+]
+assert.deepEqual(filterRadioStations(curated, { category: 'news' }).map(s => s.stationuuid), ['aljazeera'])
+assert.deepEqual(filterRadioStations(curated, { category: 'technology' }).map(s => s.stationuuid), ['defcon', 'podcast'])
+assert.deepEqual(filterRadioStations(curated, { category: 'podcast' }).map(s => s.stationuuid), ['podcast'])
 
 const radioPage = readFileSync(new URL('../src/pages/DZRadio.tsx', import.meta.url), 'utf8')
 const radioCss = readFileSync(new URL('../src/styles/dz-radio.css', import.meta.url), 'utf8')
@@ -37,4 +45,12 @@ assert.match(radioContext, /RADIO_UNAVAILABLE_KEY/)
 assert.match(radioContext, /RADIO_SOURCE_TIMEOUT_MS/)
 assert.match(radioContext, /setUnavailableStationIds\(previous =>/)
 assert.match(radioContext, /searchResults: searchResults\.filter/)
+assert.match(radioContext, /ar-aljazeera/)
+assert.match(radioContext, /ar-alarabiya/)
+assert.match(radioContext, /ar-france24/)
+assert.match(radioContext, /tech-defcon/)
+assert.match(radioContext, /hls\.js/)
+const worker = readFileSync(new URL('../workers/entry.js', import.meta.url), 'utf8')
+assert.match(worker, /api\/radio\/browser\/podcasts/)
+assert.match(worker, /RADIO_PODCAST_FEEDS/)
 console.log('Radio country, language, category, player and unavailable-station tests passed (20 assertions).')

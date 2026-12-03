@@ -5,6 +5,8 @@ description: Design and run focused regression tests for DZ-GPT changes, especia
 
 # DZ-GPT Regression Testing
 
+This skill is development-time guidance only; it describes checks for coding agents and is not a runtime feature.
+
 ## Test strategy
 
 - Test the new positive intent and nearby negative intents that must not match.

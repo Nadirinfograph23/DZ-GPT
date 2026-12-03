@@ -162,7 +162,8 @@ function PhoneCell({ phone }: { phone: string }) {
 }
 
 function AddressCell({ name, address, city, lat, lng }: { name: string; address: string; city: string; lat?: number; lng?: number }) {
-  const loc = address || city || ''
+  const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng)
+  const loc = address || city || (hasCoordinates ? 'موقع الطبيب' : '')
   if (!loc) return <span className="dr-cell-muted">—</span>
   const locationLabel = [address, city].filter(Boolean).join('، ') || loc
   return (
@@ -173,7 +174,7 @@ function AddressCell({ name, address, city, lat, lng }: { name: string; address:
       rel="noopener noreferrer"
       title={`فتح موقع ${name} في Google Maps${locationLabel ? `: ${locationLabel}` : ''}`}
       aria-label={`فتح موقع ${name} في Google Maps: ${locationLabel}`}
-      style={{ width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 8, background: 'rgba(167,243,208,.08)' }}
+      style={{ display: 'inline-flex', width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 9, background: 'rgba(167,243,208,.10)', cursor: 'pointer' }}
     >
       <MapPin size={16} aria-hidden="true" />
     </a>
@@ -197,61 +198,36 @@ function TableView({ doctors, cityLabel, showScore }: {
       <table className="dr-table" dir="rtl">
         <thead>
           <tr>
-            <th className="dr-th dr-th--num">#</th>
-            <th className="dr-th dr-th--name">الطبيب</th>
-            <th className="dr-th dr-th--specialty">التخصص</th>
-            <th className="dr-th dr-th--address">العنوان</th>
-            <th className="dr-th dr-th--phone">الهاتف</th>
+            <th className="dr-th dr-th--name">اسم الطبيب</th>
+            <th className="dr-th dr-th--address">العنوان / Maps</th>
+            <th className="dr-th dr-th--phone">رقم الهاتف</th>
           </tr>
         </thead>
         <tbody>
           {visibleDoctors.map((doc, localIndex) => {
             const i = start + localIndex
             const displayName = cleanName(doc.name)
-            const gender = guessGender(doc.name)
             const cityAr = doc.cityAr || cityLabel || ''
             const addrAr = doc.addressAr || doc.address || ''
-            const locationLabel = [addrAr, cityAr].filter(Boolean).join('، ')
-            const speciality = doc.specialityAr || doc.speciality || ''
-            const score = doc.nameScore ?? 0
-            const match = showScore && score > 0 ? matchLabel(score) : null
+            const hasLocation = !!(addrAr || cityAr || (Number.isFinite(doc.lat) && Number.isFinite(doc.lng)))
 
             return (
               <tr key={doc.profileUrl || displayName + '-' + i} className="dr-tr">
-                <td className="dr-td dr-td--num">{i + 1}</td>
                 <td className="dr-td dr-td--name">
-                  <div className="dr-name-cell">
-                    <span className="dr-name-avatar">{gender === 'f' ? '👩‍⚕️' : '👨‍⚕️'}</span>
-                    <div className="dr-name-info">
-                      <span className="dr-name-text">{displayName}</span>
-                      {match && (
-                        <span className={'dr-match-badge ' + match.cls}>{match.label}</span>
-                      )}
-                      {doc.profileUrl && !doc.directoryLink && (
-                        <a
-                          className="dr-profile-btn"
-                          href={doc.profileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="صفحة الطبيب"
-                        >
-                          <Globe size={11} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
+                  <span className="dr-name-text">{displayName}</span>
                 </td>
-                <td className="dr-td dr-td--specialty">{speciality || <span className="dr-cell-muted">—</span>}</td>
                 <td className="dr-td dr-td--address">
-                  <div className="dr-address-cell">
-                    <span className="dr-address-text">{locationLabel || <span className="dr-cell-muted">—</span>}</span>
-                    {locationLabel && (
-                      <AddressCell name={displayName} address={addrAr} city={cityAr} lat={doc.lat} lng={doc.lng} />
-                    )}
-                    {typeof doc.distanceKm === 'number' && (
-                      <span className="dr-distance-badge">~{doc.distanceKm} كم</span>
-                    )}
-                  </div>
+                  {hasLocation ? (
+                    <AddressCell
+                      name={displayName}
+                      address={addrAr}
+                      city={cityAr}
+                      lat={doc.lat}
+                      lng={doc.lng}
+                    />
+                  ) : (
+                    <span className="dr-cell-muted">—</span>
+                  )}
                 </td>
                 <td className="dr-td dr-td--phone">
                   {doc.phone ? <PhoneCell phone={doc.phone} /> : <span className="dr-cell-muted">—</span>}

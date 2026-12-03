@@ -306,6 +306,8 @@ for (const [expectedId, requests] of multilingualCases) {
 }
 
 const negativeCases = [
+  "تحوس على طبيب",
+  "تحوس على طبيب أسنان في عنابة",
   "نحوس على طبيب",
   "نحوس على طبيب أسنان في عنابة",
   "ابحث عن طبيب أسنان في عنابة",

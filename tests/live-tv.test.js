@@ -11,6 +11,7 @@ const positive = [
   ['أريد مشاهدة قناة SSC الرياضية', { mode: 'channel', channelId: 'ssc' }],
   ['أريد مشاهدة قنوات تلفزيونية', { mode: 'catalog' }],
   ['اعرض القنوات الجزائرية', { mode: 'catalog', category: 'algeria' }],
+  ['القنوات التونسية', { mode: 'catalog', category: 'tunisia' }],
   ['نحب نشوف قنوات تونسية', { mode: 'catalog', category: 'tunisia' }],
   ['أريد مشاهدة قنوات إخبارية', { mode: 'catalog', category: 'news' }],
   ['شغل القنوات الرياضية', { mode: 'catalog', category: 'sports' }],

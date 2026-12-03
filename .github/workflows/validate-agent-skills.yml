@@ -1,0 +1,38 @@
+name: Validate Agent Skills Pack
+
+on:
+  pull_request:
+    branches:
+      - devin/1774405518-init-dz-gpt
+    paths:
+      - 'skills/**'
+      - 'skills.sh.json'
+      - 'tests/agent-skills-format.test.js'
+      - 'package.json'
+      - '.github/workflows/validate-agent-skills.yml'
+  push:
+    branches:
+      - feat/curated-skills-safe-pack
+    paths:
+      - 'skills/**'
+      - 'skills.sh.json'
+      - 'tests/agent-skills-format.test.js'
+      - 'package.json'
+      - '.github/workflows/validate-agent-skills.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate curated skills metadata and safety
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate skill metadata, registry, and runtime safety
+        run: node tests/agent-skills-format.test.js

@@ -36,7 +36,7 @@ export const LIVE_TV_CHANNELS = [
   { id: 'dw-arabic', name: 'DW عربية', category: 'news', aliases: ['dw arabic', 'dw عربية', 'دويتشه فيله'], url: page('arabic-tv-online.php?id=dwtvarabia') },
   { id: 'trt-arabic', name: 'TRT عربي', category: 'news', aliases: ['trt arabic', 'trt عربي'], url: page('trtarabic.php') },
   { id: 'euronews', name: 'يورونيوز', category: 'news', aliases: ['euronews', 'يورونيوز'], url: page('euronews.php') },
-  { id: 'al-magharibia', name: 'المغاربية', category: 'news', aliases: ['المغاربية', 'al magharibia'], url: page('arabic-tv-online.php?id=almagharibia') },
+  { id: 'al-magharibia', name: 'المغاربية', category: 'news', aliases: ['المغاربية', 'al magharibia'], url: page('youtube.php?id=almagharibia') },
 
   { id: 'ssc', name: 'SSC الرياضية', category: 'sports', aliases: ['ssc', 'ssc sport', 'اس اس سي', 'ssc الرياضية'], url: page('ssc-sport-live.php') },
   { id: 'saudi-sport', name: 'السعودية الرياضية', category: 'sports', aliases: ['السعودية الرياضية', 'ksa sports', 'saudi sports'], url: page('watchtv.php?id=saudi_sport') },

@@ -5,6 +5,8 @@ description: Review DZ-GPT React interfaces for responsive layout, accessibility
 
 # Frontend Quality Review
 
+This skill is development-time guidance only; it does not alter the live interface or execute inside the Worker.
+
 This skill adapts the review workflow of Vercel's `web-design-guidelines` skill to this project's mobile-first interface:
 https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines
 

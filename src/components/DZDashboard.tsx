@@ -4,7 +4,7 @@ import {
   Newspaper, Trophy, Wind, Droplets, ExternalLink, RefreshCw,
   MapPin, Thermometer, Cpu, TrendingUp, Navigation, Eye,
   BookOpen, Moon, Sunrise, Sun, CloudSun, Sunset, CloudMoon,
-  Cloud, Globe, DollarSign, ArrowLeftRight, BarChart2,
+  Cloud, Globe, ArrowLeftRight, BarChart2,
   CalendarDays, CheckCircle2, Radio, Layers, Clock,
 } from 'lucide-react'
 import '../styles/dz-dashboard.css'
@@ -1058,7 +1058,6 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
     { key: 'prayer'   as const, label: 'الصلاة',         icon: <Moon        size={12} /> },
     { key: 'weather'  as const, label: 'الطقس',          icon: <Cloud       size={12} /> },
     { key: 'news'     as const, label: 'الأخبار',        icon: <Newspaper   size={12} /> },
-    { key: 'dollar'   as const, label: 'سوق الصرف',     icon: <DollarSign  size={12} /> },
     { key: 'standings'as const, label: 'الترتيب',        icon: <BarChart2   size={12} /> },
     { key: 'global'   as const, label: 'عالمي',          icon: <Globe       size={12} /> },
     { key: 'tech'     as const, label: 'تقنية',          icon: <Cpu         size={12} /> },
@@ -1562,79 +1561,6 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                 ))}
               </div>
             )}
-          </div>
-        )}
-
-        {/* ===== DOLLAR BLACK MARKET ===== */}
-        {activeSection === 'dollar' && (
-          <div className="dzd-dollar-panel">
-            <div className="dzd-dollar-header">
-              <span className="dzd-dollar-title"><DollarSign size={15} /> أسعار مرجعية مقابل الدينار الجزائري</span>
-              <button className="dzd-retry-btn" style={{ fontSize: 10, display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={() => loadDollar({ force: true })} disabled={dollarLoading}>
-                <RefreshCw size={10} className={dollarLoading ? 'dzd-spin' : ''} />
-                {dollarLoading ? 'جاري...' : 'تحديث'}
-              </button>
-            </div>
-
-            {dollarLoading ? (
-              <div className="dzd-dollar-grid">
-                {[...Array(3)].map((_, i) => <div key={i} className="dzd-skeleton dzd-skeleton--currency" />)}
-              </div>
-            ) : dollarData ? (
-              <>
-                <div className="dzd-dollar-grid">
-                  {[
-                    { code: 'USD', label: 'دولار أمريكي', icon: '🇺🇸', rate: dollarData.usd },
-                    { code: 'EUR', label: 'يورو', icon: '🇪🇺', rate: dollarData.eur },
-                    { code: 'GBP', label: 'جنيه إسترليني', icon: '🇬🇧', rate: dollarData.gbp },
-                  ].map(c => (
-                    <div key={c.code} className="dzd-dollar-card" onClick={() => onSend(`سعر ${c.code} مقابل الدينار في السوق الموازية`)}>
-                      <div className="dzd-dollar-card-flag">{c.icon}</div>
-                      <div className="dzd-dollar-card-code">{c.code}</div>
-                      <div className="dzd-dollar-card-name">{c.label}</div>
-                      <div className="dzd-dollar-card-rate">{c.rate ? `${c.rate} دج` : '—'}</div>
-                      <div className="dzd-dollar-card-sub">1 {c.code}</div>
-                    </div>
-                  ))}
-                </div>
-                <div className="dzd-dollar-trend">
-                  <span>{dollarData.trend || '📊 البيانات محدّثة'}</span>
-                </div>
-                <div className="dzd-dollar-updated">
-                  المصدر: {dollarData.source || 'حساب تقديري'} — {dollarData.updatedAt ? new Date(dollarData.updatedAt).toLocaleTimeString('ar-DZ') : ''}
-                </div>
-              </>
-            ) : (
-              <div className="dzd-dollar-fallback">
-                <div className="dzd-dollar-disclaimer">
-                  📊 لا تتوفر حالياً أسعار مرجعية موثوقة. لن نعرض أرقاماً تقديرية أو أسعاراً مخمّنة.
-                </div>
-                <div className="dzd-dollar-questions">
-                  {['كم سعر الدولار اليوم بالدينار؟', 'ما سعر صرف اليورو في السوق الموازية؟', 'تحليل تطور سعر الدولار هذا الشهر'].map(q => (
-                    <button key={q} className="dzd-retry-btn" style={{ fontSize: 11, margin: '3px', padding: '5px 10px' }} onClick={() => onSend(q)}>
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="dzd-dollar-info">
-              <div className="dzd-dollar-info-title"><TrendingUp size={13} /> أسئلة شائعة</div>
-              <div className="dzd-dollar-qa-list">
-                {[
-                  'كم سعر الدولار الأسود اليوم؟',
-                  'مقارنة سعر الصرف الرسمي والموازي',
-                  'هل سيرتفع سعر الدولار قريباً؟',
-                  'أفضل طريقة لتحويل الأموال للجزائر',
-                  'سعر درهم الإمارات مقابل الدينار',
-                ].map(q => (
-                  <button key={q} className="dzd-dollar-qa-btn" onClick={() => onSend(q)}>
-                    <TrendingUp size={11} /> {q}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         )}
 

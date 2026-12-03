@@ -165,19 +165,21 @@ function AddressCell({ name, address, city, lat, lng }: { name: string; address:
   const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng)
   const loc = address || city || (hasCoordinates ? 'موقع الطبيب' : '')
   if (!loc) return <span className="dr-cell-muted">—</span>
-  const locationLabel = [address, city].filter(Boolean).join('، ') || loc
+  const locationLabel = [address, city].filter(Boolean).join('، ') || (hasCoordinates ? 'الموقع على الخريطة' : '')
   return (
-    <a
-      className="dr-addr-link"
-      href={mapsUrl(name, address, city, lat, lng)}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={`فتح موقع ${name} في Google Maps${locationLabel ? `: ${locationLabel}` : ''}`}
-      aria-label={`فتح موقع ${name} في Google Maps: ${locationLabel}`}
-      style={{ display: 'inline-flex', width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 9, background: 'rgba(167,243,208,.10)', cursor: 'pointer' }}
-    >
-      <MapPin size={16} aria-hidden="true" />
-    </a>
+    <div className="dr-table-address">
+      <span className="dr-table-address-text">{locationLabel || '—'}</span>
+      <a
+        className="dr-addr-link dr-table-map-link"
+        href={mapsUrl(name, address, city, lat, lng)}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={`فتح موقع ${name} في Google Maps${locationLabel ? `: ${locationLabel}` : ''}`}
+        aria-label={`فتح موقع ${name} في Google Maps: ${locationLabel}`}
+      >
+        <MapPin size={15} aria-hidden="true" />
+      </a>
+    </div>
   )
 }
 
@@ -199,7 +201,7 @@ function TableView({ doctors, cityLabel }: {
         <thead>
           <tr>
             <th className="dr-th dr-th--name">اسم الطبيب</th>
-            <th className="dr-th dr-th--address">العنوان / Maps</th>
+            <th className="dr-th dr-th--address">العنوان</th>
             <th className="dr-th dr-th--phone">رقم الهاتف</th>
           </tr>
         </thead>

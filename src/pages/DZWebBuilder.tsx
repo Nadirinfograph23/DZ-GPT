@@ -3,6 +3,18 @@ import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
 import '../styles/dz-web-builder.css'
 import { saveProject } from './DZMyProjects'
 
+ // Adapted, lightweight design-quality rules inspired by google-gemini/demolab.
+ // Applied only to explicit Web Builder requests; no global chat prompt changes.
+const DEMOLAB_DESIGN_QUALITY = [
+  'اعتمد هوية بصرية واضحة ومقصودة تناسب مجال المشروع، وتجنب القوالب العامة والتصميم المتكرر.',
+  'أنشئ تسلسلاً بصرياً واضحاً بين العنوان والمحتوى والإجراءات، مع مساحات بيضاء وتباين لوني مقروء.',
+  'اجعل التخطيط mobile-first ومتجاوباً فعلياً، واختبر العرض الضيق واللوحي وسطح المكتب دون تمرير أفقي غير مقصود.',
+  'استخدم HTML دلالياً، وتسميات واضحة للنماذج، وحالات focus مرئية، وتبايناً مناسباً وإمكانية استخدام لوحة المفاتيح.',
+  'اجعل كل زر ورابط وعنصر تفاعلي يؤدي وظيفة حقيقية؛ أضف حالات loading وempty وerror عند الحاجة ولا تترك عناصر وهمية.',
+  'استخدم الحركة باعتدال، واحترم prefers-reduced-motion، وتجنب المؤثرات التي تضر الأداء أو سهولة القراءة.',
+  'قبل التسليم راجع الاتساق البصري، الروابط، التفاعلات، الأخطاء في JavaScript، الاستجابة للهاتف، وعدم وجود عناصر مقطوعة.'
+].map((rule, index) => `${index + 1}. ${rule}`).join('\\n')
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface BuildResult {
   htmlCode: string
@@ -166,7 +178,7 @@ export default function DZWebBuilder() {
     const stInt = setInterval(() => { if (si < steps.length) setStatusText(steps[si++]) }, 1800)
 
     try {
-      const cloneMsg = `ابني نسخة احترافية ومتجاوبة من هذا الموقع باستخدام HTML + CSS + JS مع تصميم حديث وجذاب مستوحى من نفس الأسلوب: ${url}`
+      const cloneMsg = `ابني نسخة احترافية ومتجاوبة من هذا الموقع باستخدام HTML + CSS + JS مع تصميم حديث وجذاب مستوحى من نفس الأسلوب: ${url}\n\nمعايير الجودة والتصميم:\n${DEMOLAB_DESIGN_QUALITY}`
       const res = await fetch('/api/dz-agent-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -216,7 +228,7 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
 4. حقوق النشر: © ${year} — استخدم السنة الصحيحة دائماً
 5. الموقع متجاوب 100% (mobile-first)
 6. أضف animations ناعمة على العناصر (fade-in, slide-up)
-7. الجودة يجب أن تكون على مستوى Vercel/Linear/Stripe
+7. الجودة يجب أن تكون على مستوى Vercel/Linear/Stripe\n\nمعايير التصميم والتنفيذ الإضافية (مطلوبة):\n${DEMOLAB_DESIGN_QUALITY}
 
 ابدأ الكود مباشرة بـ <!DOCTYPE html>`
   }, [prompt, siteType, stylePreset, techFeatures])

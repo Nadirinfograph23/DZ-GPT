@@ -31,7 +31,7 @@ export const LIVE_TV_CHANNELS = [
   { id: 'tunisna', name: 'تونسنا TV', category: 'tunisia', aliases: ['تونسنا', 'tunisna'], url: page('mobiletv/glarb.php?id=tunisna') },
 
   { id: 'bbc-arabic', name: 'BBC News عربي', category: 'news', aliases: ['bbc arabic', 'بي بي سي عربي', 'bbc news عربي'], url: page('arabic-tv-online.php?id=bbcarabic') },
-  { id: 'france24-arabic', name: 'France 24 عربي', category: 'news', aliases: ['فرانس 24', 'فرانس 24 عربي', 'france24', 'france 24 arabic'], url: page('arabic-tv-online.php?id=france24arabic') },
+  { id: 'france24-arabic', name: 'France 24 عربي', category: 'news', aliases: ['فرانس 24', 'فرانس 24 عربي', 'france24', 'france 24', 'france 24 arabic'], url: page('arabic-tv-online.php?id=france24arabic') },
   { id: 'sky-news', name: 'سكاي نيوز عربية', category: 'news', aliases: ['سكاي نيوز', 'sky news', 'skynews arabia'], url: page('youtube.php?id=skynews') },
   { id: 'dw-arabic', name: 'DW عربية', category: 'news', aliases: ['dw arabic', 'dw عربية', 'دويتشه فيله'], url: page('arabic-tv-online.php?id=dwtvarabia') },
   { id: 'trt-arabic', name: 'TRT عربي', category: 'news', aliases: ['trt arabic', 'trt عربي'], url: page('trtarabic.php') },

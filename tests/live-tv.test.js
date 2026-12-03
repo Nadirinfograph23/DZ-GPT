@@ -47,3 +47,7 @@ assert.match(chatBox, /msg\.richType === 'live-tv'/, 'Live TV card must render i
 assert.match(chatBox, /liveTvIntent/, 'TV requests must be handled before general tool routing')
 
 console.log(`Live TV intent tests passed (${positive.length} positive, ${negative.length} negative, ${LIVE_TV_CHANNELS.length} channels).`)
+
+assert.match(chatBox, /تشغيل القناة الآن/, 'The primary action must open the original provider player')
+assert.match(chatBox, /target=.*_blank/, 'The original player must open as a top-level page')
+assert.match(chatBox, /embedEnabled/, 'Iframe playback must be an optional fallback, not the default')

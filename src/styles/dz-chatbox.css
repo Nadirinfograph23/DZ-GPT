@@ -2691,7 +2691,7 @@ body.has-downloads .agent-input-area {
   font: inherit; font-size: 11px; cursor: pointer;
 }
 .dz-live-tv-card__player {
-  position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 190px;
+  position: relative; width: 100%; height: clamp(340px, 56.25vw, 480px); min-height: 340px;
   overflow: hidden; border-radius: 11px; background: #000;
 }
 .dz-live-tv-card__player:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }

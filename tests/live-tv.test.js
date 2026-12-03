@@ -47,10 +47,10 @@ assert.match(chatBox, /liveTvIntent/, 'TV requests must be handled before genera
 
 console.log(`Live TV intent tests passed (${positive.length} positive, ${negative.length} negative, ${LIVE_TV_CHANNELS.length} channels).`)
 
-assert.doesNotMatch(chatBox, /createPortal\\(/, 'Live TV must not render an in-app player modal')
+assert.doesNotMatch(chatBox, /createPortal\(/, 'Live TV must not render an in-app player modal')
 assert.doesNotMatch(chatBox, /dz-live-tv-modal/, 'Live TV modal UI must be removed')
-assert.match(chatBox, /href={channel\\.url}/, 'Every channel must link directly to its external provider page')
+assert.match(chatBox, /href={channel\.url}/, 'Every channel must link directly to its external provider page')
 assert.match(chatBox, /target="_blank"/, 'External player pages must open in a new browser tab')
 assert.match(chatBox, /rel="noopener noreferrer"/, 'External links must use safe target isolation')
-assert.match(chatBox, /href={initialChannel\\.url}/, 'A direct channel request must expose its external player link')
-assert.match(css, /\\.dz-live-tv-card__channel-link/, 'External channel links must retain the channel-card styling')
+assert.match(chatBox, /href={initialChannel\.url}/, 'A direct channel request must expose its external player link')
+assert.match(css, /\.dz-live-tv-card__channel-link/, 'External channel links must retain the channel-card styling')

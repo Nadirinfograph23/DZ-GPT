@@ -884,6 +884,7 @@ async function fetchChatDirect(request, env = {}) {
           liveResearch: true,
           verifiedAt: research.verifiedAt,
           sources: research.sources,
+          researchAudit: research.researchAudit || null,
         }), { headers: corsHeaders })
       }
       if (research?.context && (!requiresCurrentOfficeholderVerification || research.hasAuthoritativeEvidence)) {
@@ -892,6 +893,9 @@ async function fetchChatDirect(request, env = {}) {
           'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_WEB_RESEARCH] فقط.',
           'لا تكتب روابط أو قائمة مراجع داخل نص الإجابة؛ أرسل المصادر في حقل sources لتظهر كأيقونات قابلة للمعاينة أسفل الإجابة.',
           'إذا كانت المصادر متعارضة، وضّح التعارض والتاريخ بدلاً من التخمين.',
+          'قارن بين المصادر المستقلة عند توفرها، ولا تعتبر نسخ الخبر نفسه من مواقع متعددة تأييداً مستقلاً.',
+          'افصل بين الحقائق المدعومة بالمصادر والاستنتاجات، واذكر حدود الأدلة عندما تكون التغطية ضعيفة.',
+          'لا تبالغ في درجة اليقين؛ إذا لم تكفِ الأدلة فصرّح بذلك بدلاً من ملء الفراغ بالتخمين.',
           'لا تغيّر أسلوب DZ Agent أو الإجابات الثابتة؛ هذا المسار مخصص فقط للأسئلة التي تحتاج بحثاً حياً.',
         ]
         if (requiresCurrentOfficeholderVerification) {
@@ -917,6 +921,7 @@ async function fetchChatDirect(request, env = {}) {
             taskHint: 'retrieval',
             liveResearch: true,
             sources: research.sources,
+            researchAudit: research.researchAudit || null,
           }), { headers: corsHeaders })
         }
       }
@@ -930,6 +935,7 @@ async function fetchChatDirect(request, env = {}) {
           liveResearch: false,
           sources: research?.sources || [],
           diagnostics: research?.diagnostics || null,
+          researchAudit: research?.researchAudit || null,
         }), { headers: corsHeaders })
       }
     } catch (e) {

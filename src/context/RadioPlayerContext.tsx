@@ -268,7 +268,7 @@ function loadPersisted(): RadioStation | null {
 
 export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const hlsRef = useRef<Hls | null>(null)
+  const hlsRef = useRef<InstanceType<typeof Hls> | null>(null)
   const [stations, setStations] = useState<RadioStation[]>(BUILTIN_STATIONS)
   const [apiStations, setApiStations] = useState<RadioStation[]>([])
   const [loadingStations, setLoadingStations] = useState(true)
@@ -551,7 +551,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
           if (generation === playbackGenerationRef.current) audio.play().catch(() => failSource(index))
         })
-        hls.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) failSource(index) })
+        hls.on(Hls.Events.ERROR, (_event: string, data: { fatal: boolean }) => { if (data.fatal) failSource(index) })
       } else {
         if (/\.m3u8(?:$|\?)/i.test(sources[index]) && !audio.canPlayType('application/vnd.apple.mpegurl')) {
           failSource(index); return

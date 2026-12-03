@@ -292,12 +292,8 @@ function CardView({ doctors, specLabel, cityLabel, showScore }: {
     <div className="dr-cards-grid">
       {doctors.map((doc, i) => {
         const displayName = cleanName(doc.name)
-        const gender = guessGender(doc.name)
-        const specAr = doc.specialityAr || specLabel || ''
         const cityAr = doc.cityAr || cityLabel || ''
         const addrAr = doc.addressAr || doc.address || ''
-        const score = doc.nameScore ?? 0
-        const match = showScore && score > 0 ? matchLabel(score) : null
         const locationLabel = addrAr
           ? `${addrAr}، ${cityAr}`.replace(/^،\s*/, '').replace(/،\s*$/, '')
           : cityAr || 'الجزائر'
@@ -306,17 +302,8 @@ function CardView({ doctors, specLabel, cityLabel, showScore }: {
           <div key={i} className="dr-card">
             <div className="dr-card-header">
               <span className="dr-card-num">{i + 1}</span>
-              <span className="dr-card-avatar">{gender === 'f' ? '👩‍⚕️' : '👨‍⚕️'}</span>
               <div className="dr-card-name-block">
-                <div className="dr-card-name-row">
-                  <span className="dr-card-name">{displayName}</span>
-                  {match && <span className={`dr-match-badge ${match.cls}`}>{match.label}</span>}
-                </div>
-                {specAr && (
-                  <span className="dr-card-spec-badge">
-                    {getSpecEmoji(specAr)} {specAr}
-                  </span>
-                )}
+                <span className="dr-card-name">{displayName}</span>
               </div>
             </div>
 
@@ -367,22 +354,10 @@ function CardView({ doctors, specLabel, cityLabel, showScore }: {
                 </div>
               )}
 
-              {doc.profileUrl && !doc.directoryLink && (
-                <a className="dr-card-row dr-card-row--link" href={doc.profileUrl} target="_blank" rel="noopener noreferrer">
-                  <Globe size={13} className="dr-card-row-icon" />
-                  <span className="dr-card-row-text">صفحة الطبيب</span>
-                  <ExternalLink size={10} className="dr-card-row-ext" />
-                </a>
-              )}
+
             </div>
 
-            {doc.sources && doc.sources.length > 0 && (
-              <div className="dr-card-sources">
-                {doc.sources.map(s => (
-                  <span key={s} className="dr-source-badge">{SOURCE_LABELS[s] || s}</span>
-                ))}
-              </div>
-            )}
+
           </div>
         )
       })}

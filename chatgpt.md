@@ -2121,3 +2121,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الاختبار:** أضيف `tests/faq-response-cache.test.js` ويُشغّل ضمن `npm run build`. يجب تسجيل نتيجة الاختبار ونتيجة البناء وCI بعد تشغيلهما؛ لا يوجد نشر إنتاجي ضمن هذه المهمة.
 - **ملاحظة تقنية:** `lib/context-budget.js` موجود لكنه غير مستورد في مسار Worker المباشر وفق بحث الاستدعاءات؛ لم يتم توصيله قسراً إلى المسار الحي لأن تقليص سجل المحادثة دون معرفة عقود السياق قد يغيّر الإجابات. يلزم قياس مستقل قبل تفعيله.
 - **النشر:** غير منشور. لا تدمج PR ولا تنشر قبل موافقة المستخدم الصريحة بعد عرض الاختبارات.
+
+
+### نتائج التحقق المرحلية — 2026-12-03
+
+- **التصحيح أثناء CI:** كشف الاختبار الأول أن تصفية الكلمات الحساسة بعد تطبيع الهمزات قد لا تطابق بعض الصيغ العربية (مثل «الرئيس»). عُدّل الفحص ليطبق قائمة الاستثناءات على النص الأصلي والنص المطبّع معاً، ثم أُعيد تشغيل الاختبارات.
+- **نجح البناء والاختبارات الكاملة وWrangler dry-run:** [Validate dashboard data fix run 47000344621](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/47000344621) — success.
+- **نجح بناء التطبيق واختبار Worker وWrangler dry-run:** [Current Officeholder Verification run 47000344608](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/47000344608) — success.
+- **نجح فحص DZTube fallback والبناء:** [DZ Tube Free Download Verification run 47000345282](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/47000345282) — success.
+- **قيد التنفيذ عند آخر فحص:** [Validate Football Matchday run 47000344732](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/47000344732) — اختبارات البناء نجحت، ومرحلة Wrangler dry-run كانت لا تزال قيد التنفيذ.
+- **الإنتاج:** لم يتم الدمج أو النشر، ولم تتغير نسخة الموقع الحية.

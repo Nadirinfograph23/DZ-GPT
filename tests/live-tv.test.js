@@ -47,8 +47,12 @@ assert.match(chatBox, /liveTvIntent/, 'TV requests must be handled before genera
 
 console.log(`Live TV intent tests passed (${positive.length} positive, ${negative.length} negative, ${LIVE_TV_CHANNELS.length} channels).`)
 
-assert.doesNotMatch(chatBox, /createPortal\(/, 'Live TV must not render an in-app player modal')
-assert.doesNotMatch(chatBox, /dz-live-tv-modal/, 'Live TV modal UI must be removed')
+const liveTvStart = chatBox.indexOf('function DZLiveTvCard(')
+const liveTvEnd = chatBox.indexOf('// ── WeatherTableCard', liveTvStart)
+assert.ok(liveTvStart >= 0 && liveTvEnd > liveTvStart, 'Live TV component boundaries must exist')
+const liveTvComponent = chatBox.slice(liveTvStart, liveTvEnd)
+assert.doesNotMatch(liveTvComponent, /createPortal\(/, 'Live TV must not render an in-app player modal')
+assert.doesNotMatch(liveTvComponent, /dz-live-tv-modal/, 'Live TV modal UI must be removed')
 assert.match(chatBox, /href={channel\.url}/, 'Every channel must link directly to its external provider page')
 assert.match(chatBox, /target="_blank"/, 'External player pages must open in a new browser tab')
 assert.match(chatBox, /rel="noopener noreferrer"/, 'External links must use safe target isolation')

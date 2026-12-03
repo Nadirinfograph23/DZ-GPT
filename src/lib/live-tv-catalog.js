@@ -62,7 +62,8 @@ const CATALOG_REQUEST = /(?:قنوات?|تلفزيون|تلفزة|القنوات
 
 export function getLiveTvIntent(input) {
   const text = String(input || '').trim()
-  if (!text || !WATCH_ACTION.test(text) && !TV_CONTEXT.test(text)) return null
+  if (!text || INFORMATION_REQUEST.test(text)) return null
+  if (!WATCH_ACTION.test(text) && !TV_CONTEXT.test(text)) return null
 
   const normalized = normalize(text)
   const channel = LIVE_TV_CHANNELS

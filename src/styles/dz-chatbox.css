@@ -2755,7 +2755,8 @@ body.has-downloads .agent-input-area {
 }
 .dz-live-tv-modal__dialog {
   position: relative;
-  width: min(960px, 100%);
+  width: 100%;
+  max-width: 960px;
   max-height: 90dvh;
   padding: 42px 10px 10px;
   box-sizing: border-box;

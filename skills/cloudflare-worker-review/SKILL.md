@@ -5,6 +5,8 @@ description: Review or change Cloudflare Worker code in DZ-GPT with streaming, r
 
 # Cloudflare Worker Review
 
+This skill is development-time guidance only; it is not a Worker runtime module, executable tool, or user-facing prompt.
+
 A project-specific review checklist informed by Cloudflare's official `workers-best-practices` skill:
 https://github.com/cloudflare/skills/tree/main/skills/workers-best-practices
 

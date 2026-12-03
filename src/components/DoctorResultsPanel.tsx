@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Phone, MapPin, ExternalLink, Globe, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Copy, Check, LayoutGrid, Table2 } from 'lucide-react'
+import { Phone, MapPin, ExternalLink, Globe, ChevronDown, ChevronUp, Copy, Check } from 'lucide-react'
 
 export interface DoctorResult {
   name: string
@@ -57,13 +57,6 @@ function getSpecEmoji(spec: string) {
   return '🩺'
 }
 
-function guessGender(name: string) {
-  if (/(?:سمية|فاطمة|نور|مريم|أمينة|سارة|إيمان|خديجة|هدى|نادية|ليلى|سناء|أسماء|زينب|حنان|رشيدة|بشرى|لطيفة|جميلة|حورية|نجوى)/i.test(name)) return 'f'
-  if (/(?:Sonia|Samia|Fatima|Sara|Nora|Maria|Leila|Nadia|Amina|Rania|Meriem|Asma|Khadija|Houda|Dalila|Nassima|Djamila|Hanane|Nawel|Souad|Farida|Malika)\b/i.test(name)) return 'f'
-  if (/a$/i.test((name.trim().split(' ').pop() || ''))) return 'f'
-  return 'm'
-}
-
 function formatPhone(phone: string) {
   const d = phone.replace(/\D/g, '')
   if (d.length === 10) return d.replace(/(\d{4})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4')
@@ -101,13 +94,6 @@ function whatsappUrl(phone: string) {
 function cleanName(name: string) {
   if (/^(dr\.?\s|docteur\s|د\.?\s|الدكتور\s|الدكتوره\s|دكتور\s|دكتوره\s)/i.test(name.trim())) return name.trim()
   return `د. ${name.trim()}`
-}
-
-function matchLabel(score: number): { label: string; cls: string } | null {
-  if (score >= 0.9) return { label: '✓ تطابق تام', cls: 'dr-match-badge--exact' }
-  if (score >= 0.65) return { label: '✓ تطابق عالٍ', cls: 'dr-match-badge--high' }
-  if (score >= 0.45) return { label: '~ قريب', cls: 'dr-match-badge--mid' }
-  return { label: '? محتمل', cls: 'dr-match-badge--low' }
 }
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -183,110 +169,9 @@ function AddressCell({ name, address, city, lat, lng }: { name: string; address:
   )
 }
 
-function TableView({ doctors, cityLabel }: {
+function CardView({ doctors, cityLabel }: {
   doctors: DoctorResult[]
   cityLabel: string
-  showScore: boolean
-}) {
-  const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(20)
-  const totalPages = Math.max(1, Math.ceil(doctors.length / pageSize))
-  const safePage = Math.min(page, totalPages - 1)
-  const start = safePage * pageSize
-  const visibleDoctors = doctors.slice(start, start + pageSize)
-
-  return (
-    <div className="dr-table-wrap">
-      <table className="dr-table" dir="rtl">
-        <thead>
-          <tr>
-            <th className="dr-th dr-th--name">اسم الطبيب</th>
-            <th className="dr-th dr-th--address">العنوان</th>
-            <th className="dr-th dr-th--phone">رقم الهاتف</th>
-          </tr>
-        </thead>
-        <tbody>
-          {visibleDoctors.map((doc, localIndex) => {
-            const i = start + localIndex
-            const displayName = cleanName(doc.name)
-            const cityAr = doc.cityAr || cityLabel || ''
-            const addrAr = doc.addressAr || doc.address || ''
-            const hasLocation = !!(addrAr || cityAr || (Number.isFinite(doc.lat) && Number.isFinite(doc.lng)))
-
-            return (
-              <tr key={doc.profileUrl || displayName + '-' + i} className="dr-tr">
-                <td className="dr-td dr-td--name">
-                  <span className="dr-name-text">{displayName}</span>
-                </td>
-                <td className="dr-td dr-td--address">
-                  {hasLocation ? (
-                    <AddressCell
-                      name={displayName}
-                      address={addrAr}
-                      city={cityAr}
-                      lat={doc.lat}
-                      lng={doc.lng}
-                    />
-                  ) : (
-                    <span className="dr-cell-muted">—</span>
-                  )}
-                </td>
-                <td className="dr-td dr-td--phone">
-                  {doc.phone ? <PhoneCell phone={doc.phone} /> : <span className="dr-cell-muted">—</span>}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      {doctors.length > 0 && (
-        <div className="dr-table-pagination" dir="rtl">
-          <div className="dr-page-summary">
-            عرض <strong>{start + 1}</strong>–<strong>{Math.min(start + pageSize, doctors.length)}</strong> من <strong>{doctors.length}</strong> نتيجة
-          </div>
-          <div className="dr-page-controls">
-            <label className="dr-page-size">
-              <span>لكل صفحة</span>
-              <select
-                value={pageSize}
-                onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0) }}
-              >
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
-            </label>
-            <button
-              type="button"
-              className="dr-page-btn"
-              disabled={safePage === 0}
-              onClick={() => setPage(Math.max(0, safePage - 1))}
-              aria-label="الصفحة السابقة"
-            >
-              <ChevronRight size={14} />
-            </button>
-            <span className="dr-page-number">صفحة {safePage + 1} / {totalPages}</span>
-            <button
-              type="button"
-              className="dr-page-btn"
-              disabled={safePage >= totalPages - 1}
-              onClick={() => setPage(Math.min(totalPages - 1, safePage + 1))}
-              aria-label="الصفحة التالية"
-            >
-              <ChevronLeft size={14} />
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function CardView({ doctors, specLabel, cityLabel, showScore }: {
-  doctors: DoctorResult[]
-  specLabel: string
-  cityLabel: string
-  showScore: boolean
 }) {
   return (
     <div className="dr-cards-grid">
@@ -444,9 +329,7 @@ export default function DoctorResultsPanel({ doctors, dirs = [], meta }: Props) 
           </div>
           <CardView
             doctors={doctors}
-            specLabel={meta.speciality.ar}
             cityLabel={meta.city.ar}
-            showScore={isNameSearch}
           />
         </>
       )}

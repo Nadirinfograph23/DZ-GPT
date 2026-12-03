@@ -1885,6 +1885,48 @@ function workerRadioJson(payload, status = 200) {
   })
 }
 
+const RADIO_PODCAST_FEEDS = [
+  { id: 'techcast-ar', title: 'تِكّاست — أخبار التقنية والذكاء الاصطناعي', url: 'https://media.rss.com/techcast-ar/feed.xml', tags: 'technology,tech,ai,news', language: 'Arabic' },
+  { id: 'brainup-ar', title: '#BrainUP — كبر دماغك', url: 'https://anchor.fm/s/fd7c6c8c/podcast/rss', tags: 'technology,tech,news', language: 'Arabic' },
+  { id: 'captain-overfit-ar', title: 'Captain Overfit بالعربية', url: 'https://rss.buzzsprout.com/2546252.rss', tags: 'technology,tech,education', language: 'Arabic' },
+  { id: 'aivfx-ar', title: 'AI VFX — أخبار الذكاء الاصطناعي', url: 'https://audio.aivfxnews.com/feeds/podcast_ar.xml', tags: 'technology,ai,news', language: 'Arabic' },
+]
+function decodeRadioXml(value) {
+  return String(value || '').replace(/^<!\[CDATA\[|\]\]>$/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim()
+}
+function radioXmlTag(item, tag) {
+  const match = item.match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + tag + '>', 'i'))
+  return match ? decodeRadioXml(match[1].replace(/<[^>]+>/g, ' ')) : ''
+}
+async function fetchWorkerRadioPodcasts() {
+  const feeds = await Promise.all(RADIO_PODCAST_FEEDS.map(async feed => {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 5500)
+    try {
+      const response = await fetch(feed.url, { headers: { accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8', 'user-agent': 'DZ-GPT-Radio/2.0' }, redirect: 'follow', signal: controller.signal })
+      if (!response.ok) return []
+      const xml = await response.text()
+      const image = xml.match(/<itunes:image[^>]*href=["']([^"']+)["']/i)?.[1] || xml.match(/<image>[\s\S]*?<url>([^<]+)<\/url>/i)?.[1] || ''
+      const items = [...xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)].slice(0, 5)
+      return items.flatMap((match, index) => {
+        const item = match[0]
+        const enclosure = item.match(/<enclosure[^>]*url=["']([^"']+)["']/i)?.[1]
+        const title = radioXmlTag(item, 'title')
+        if (!enclosure || !/^https:\/\//i.test(enclosure) || !title) return []
+        return [{
+          stationuuid: 'podcast-' + feed.id + '-' + index,
+          name: feed.title + ' · ' + title,
+          url: enclosure, url_resolved: enclosure, favicon: image,
+          tags: 'podcast,' + feed.tags, country: 'International',
+          language: feed.language, votes: 0, codec: 'MP3', bitrate: 0, category: 'podcast',
+        }]
+      })
+    } catch { return [] }
+    finally { clearTimeout(timeout) }
+  }))
+  return feeds.flat()
+}
+
 async function fetchWorkerRadioBrowser(path) {
   for (const host of WORKER_RADIO_BROWSER_HOSTS) {
     const controller = new AbortController()
@@ -2448,6 +2490,10 @@ export default {
         } catch (error) {
           return workerRadioJson({ error: 'Radio Browser unavailable', message: error?.message || 'Radio Browser mirrors unavailable' }, 503)
         }
+      }
+      if (url.pathname === '/api/radio/browser/podcasts' && request.method === 'GET') {
+        try { return workerRadioJson(await fetchWorkerRadioPodcasts()) }
+        catch (error) { return workerRadioJson({ error: 'Podcast feeds unavailable', message: error?.message || 'Podcast feeds unavailable' }, 503) }
       }
       if (url.pathname === '/api/radio/browser/search' && request.method === 'GET') {
         const name = (url.searchParams.get('name') || '').trim()

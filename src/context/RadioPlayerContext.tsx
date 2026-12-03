@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useRef, useEffect, useCallback, useMemo, ReactNode } from 'react'
 import { isAlgerianRadioStation } from '../lib/radio-filters.js'
+import Hls from 'hls.js'
 
 export interface RadioStation {
   stationuuid: string
@@ -14,7 +15,7 @@ export interface RadioStation {
   votes: number
   codec: string
   bitrate: number
-  category?: 'algeria' | 'arabic' | 'international'
+  category?: 'algeria' | 'arabic' | 'international' | 'podcast'
 }
 
 interface RadioPlayerCtx {
@@ -71,8 +72,8 @@ const RADIO_STREAM_PROXY_KEYS: Record<string, string> = {
 
 const RADIO_STREAM_PROXY_ROUTE_KEYS = new Set<string>(["adrar","aindefla","aintemouchent","alger","alger_chaines","annaba","bahdja","batna","bechar","bejaia","biskra","blida","bordjbouarreridj","bouira","boumerdes","chaine1","chaine2","chaine3","chlef","constantine","coran","culture","djelfa","elbayadh","eloued","eltarf","ghardaia","guelma","illizi","internationale","jijel","jil","jilfm","khenchela","laghouat","mascara","medea","mila","mostaganem","msila","naama","oran","ouargla","oumelbouaghi","rai","relizane","saida","setif","sidibelabbes","skikda","soukahras","tamanrasset","tebessa","tiaret","tindouf","tipaza","tissemsilt","tiziouzou","tlemcen"])
 
-function mk(id: string, name: string, url: string, tags: string, country: string, lang: string, bitrate: number, cat: RadioStation['category']): RadioStation {
-  return { stationuuid: id, name, url, url_resolved: url, favicon: '', tags, country, language: lang, votes: 0, codec: 'MP3', bitrate, category: cat }
+function mk(id: string, name: string, url: string, tags: string, country: string, lang: string, bitrate: number, cat: RadioStation['category'], favicon = ''): RadioStation {
+  return { stationuuid: id, name, url, url_resolved: url, favicon, tags, country, language: lang, votes: 0, codec: 'MP3', bitrate, category: cat }
 }
 
 function radioStationNameKey(name: string): string {
@@ -243,6 +244,10 @@ const BUILTIN_STATIONS: RadioStation[] = [
   mk('ar-bbc',        'BBC Arabic Radio',        'https://stream.live.vc.bbcmedia.co.uk/bbc_arabic_radio',       'news,arabic,bbc',           'United Kingdom', 'arabic',    96,  'arabic'),
   mk('ar-mcd',        'Monte Carlo Doualiya',    'https://stream.rfi.fr/rfi-arabe-128',                          'news,arabic,international', 'France',         'arabic',    128, 'arabic'),
   mk('ar-rfi',        'RFI Arabe',               'https://stream.rfi.fr/rfi-arabe-56',                           'news,arabic,france',        'France',         'arabic',    56,  'arabic'),
+  mk('ar-aljazeera',  'الجزيرة — بث صوتي مباشر', 'https://live-hls-audio-web-aja.getaj.net/VOICE-AJA/index.m3u8', 'news,arabic,aljazeera', 'Qatar', 'arabic', 96, 'arabic', 'https://www.aljazeera.net/favicon.ico'),
+  mk('ar-alarabiya',  'العربية FM',              'https://fm.alarabiya.net/fm/myStream/playlist.m3u8', 'news,talk,arabic,alarabiya', 'Saudi Arabia', 'arabic', 128, 'arabic', 'https://www.alarabiya.net/favicon.ico'),
+  mk('ar-france24',   'France 24 العربية',       'https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_500.m3u8', 'news,arabic,france24', 'France', 'arabic,french', 0, 'arabic', 'https://www.france24.com/favicon.ico'),
+  mk('tech-defcon',   'DEF CON Radio',            'https://ice2.somafm.com/defcon-128-mp3', 'technology,tech,hacker,cyber,radio', 'United States', 'english', 128, 'international', 'https://somafm.com/img3/somafm-logo.png'),
   mk('ar-maher',      'إذاعة ماهر المعيقلي',    'https://backup.qurango.net/radio/maher',                       'quran,maher,islamic',       'Saudi Arabia',   'arabic',    128, 'arabic'),
   mk('ar-qurango',    'قرآنجو — تلاوات',         'https://qurango.net/radio/salma',                              'quran,recitation,islamic',  'International',  'arabic',    128, 'arabic'),
   mk('ar-classicfm',  'Classic FM UK',           'https://media-ssl.musicradio.com/ClassicFM',                   'classical,music,uk',        'United Kingdom', 'english',   128, 'arabic'),
@@ -263,6 +268,7 @@ function loadPersisted(): RadioStation | null {
 
 export function RadioPlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const hlsRef = useRef<InstanceType<typeof Hls> | null>(null)
   const [stations, setStations] = useState<RadioStation[]>(BUILTIN_STATIONS)
   const [apiStations, setApiStations] = useState<RadioStation[]>([])
   const [loadingStations, setLoadingStations] = useState(true)
@@ -308,6 +314,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
 
     return () => {
       clearSourceTimeout()
+      hlsRef.current?.destroy(); hlsRef.current = null
       audio.pause(); audio.src = ''
       audio.removeEventListener('playing', onPlaying)
       audio.removeEventListener('waiting', onWaiting)
@@ -351,6 +358,12 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
         const franceRecords = franceData.map(station => ({ ...station, countrycode: station.countrycode || 'FR' }))
         const usaRecords = usaData.map(station => ({ ...station, countrycode: station.countrycode || 'US' }))
         const valid = normalizeRadioStations([...algeriaRecords, ...franceRecords, ...englishData, ...usaRecords, ...globalData])
+        fetchCatalog('podcasts').then(podcastRecords => {
+          if (cancelled || !podcastRecords.length) return
+          const episodes = normalizeRadioStations(podcastRecords).map(station => ({ ...station, category: 'podcast' as const }))
+          setApiStations(previous => normalizeRadioStations([...previous, ...episodes]))
+          setStations(previous => mergeRadioStations([...previous, ...episodes], BUILTIN_STATIONS))
+        }).catch(() => {})
         if (!valid.length) return
         setApiStations(valid)
         setStations(mergeRadioStations(valid, BUILTIN_STATIONS))
@@ -522,12 +535,30 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
         return
       }
       if (sourceTimeoutRef.current) clearTimeout(sourceTimeoutRef.current)
+      hlsRef.current?.destroy(); hlsRef.current = null
       playbackIndexRef.current = index
       failCurrentPlaybackRef.current = () => failSource(index)
       setLoading(true); setError(null)
-      audio.src = sources[index]; audio.volume = muted ? 0 : volume; audio.load()
+      audio.volume = muted ? 0 : volume
       sourceTimeoutRef.current = setTimeout(() => failSource(index), RADIO_SOURCE_TIMEOUT_MS)
-      audio.play().catch(() => failSource(index))
+      if (/\.m3u8(?:$|\?)/i.test(sources[index]) && Hls.isSupported()) {
+        const hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 })
+        hlsRef.current = hls
+        hls.attachMedia(audio)
+        hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+          if (generation === playbackGenerationRef.current) hls.loadSource(sources[index])
+        })
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (generation === playbackGenerationRef.current) audio.play().catch(() => failSource(index))
+        })
+        hls.on(Hls.Events.ERROR, (_event: string, data: { fatal: boolean }) => { if (data.fatal) failSource(index) })
+      } else {
+        if (/\.m3u8(?:$|\?)/i.test(sources[index]) && !audio.canPlayType('application/vnd.apple.mpegurl')) {
+          failSource(index); return
+        }
+        audio.src = sources[index]; audio.load()
+        audio.play().catch(() => failSource(index))
+      }
     }
     startSource(0)
   }, [currentStation, playing, loading, volume, muted])
@@ -539,6 +570,7 @@ export function RadioPlayerProvider({ children }: { children: ReactNode }) {
     if (sourceTimeoutRef.current) clearTimeout(sourceTimeoutRef.current)
     sourceTimeoutRef.current = null
     failCurrentPlaybackRef.current = () => {}
+    hlsRef.current?.destroy(); hlsRef.current = null
     audio.pause(); audio.src = ''
     setPlaying(false); setLoading(false); setCurrentStation(null)
     try { localStorage.removeItem(RADIO_STORAGE_KEY) } catch {}

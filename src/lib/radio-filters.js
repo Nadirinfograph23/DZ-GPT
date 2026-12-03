@@ -21,7 +21,9 @@ const isUsRadioStation = station =>
 
 export const RADIO_CATEGORY_FILTERS = [
   { id: 'religious', label: 'القرآن والدين', keywords: ['quran', 'islamic', 'religious', 'religion', 'recitation', 'قرآن', 'إسلام', 'ديني', 'دينية'] },
-  { id: 'news', label: 'الأخبار', keywords: ['news', 'info', 'actualite', 'current affairs', 'أخبار', 'اخبار', 'إخبار'] },
+  { id: 'news', label: 'الأخبار', keywords: ['news', 'info', 'actualite', 'current affairs', 'al jazeera', 'aljazeera', 'alarabiya', 'france 24', 'france24', 'أخبار', 'اخبار', 'إخبار'] },
+  { id: 'technology', label: 'التكنولوجيا', keywords: ['technology', 'tech', 'hacker', 'software', 'computer', 'artificial intelligence', 'ai news', 'cyber', 'تكنولوجيا', 'تقنية', 'ذكاء اصطناعي', 'برمجة'] },
+  { id: 'podcast', label: 'البودكاست', keywords: ['podcast', 'podcasts', 'بودكاست', 'بودكاستات'] },
   { id: 'music', label: 'الموسيقى', keywords: ['music', 'موسيقى', 'أغاني'] },
   { id: 'pop', label: 'بوب', keywords: ['pop', 'hits', 'hit', 'top 40'] },
   { id: 'rock', label: 'روك', keywords: ['rock', 'metal', 'alternative'] },

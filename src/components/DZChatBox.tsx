@@ -873,7 +873,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
             key={channel.id}
             type="button"
             className={selected?.id === channel.id ? 'active' : ''}
-            onClick={() => { setSelected(channel); setEmbedEnabled(false) }}
+            onClick={() => { setSelected(channel); setEmbedEnabled(false); window.open(channel.url, '_blank', 'noopener,noreferrer') }}
           >
             <span>▶</span>
             <strong>{channel.name}</strong>

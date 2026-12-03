@@ -51,3 +51,5 @@ console.log(`Live TV intent tests passed (${positive.length} positive, ${negativ
 assert.match(chatBox, /تشغيل القناة الآن/, 'The primary action must open the original provider player')
 assert.match(chatBox, /target=.*_blank/, 'The original player must open as a top-level page')
 assert.match(chatBox, /embedEnabled/, 'Iframe playback must be an optional fallback, not the default')
+
+assert.match(chatBox, /window\.open\(channel\.url/, 'Selecting a channel must open its original player in a top-level tab')

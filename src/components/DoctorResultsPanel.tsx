@@ -321,23 +321,27 @@ function CardView({ doctors, specLabel, cityLabel, showScore }: {
             </div>
 
             <div className="dr-card-rows">
-              {(addrAr || cityAr) && (
-                <a
-                  className="dr-card-row dr-card-row--link"
-                  href={mapsUrl(displayName, addrAr, cityAr, doc.lat, doc.lng)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MapPin size={13} className="dr-card-row-icon" />
-                  <span className="dr-card-row-text">
-                    {locationLabel}
-                    {typeof doc.distanceKm === 'number' && (
-                      <em className="dr-card-distance"> (~{doc.distanceKm} كم)</em>
-                    )}
-                  </span>
-                  <ExternalLink size={10} className="dr-card-row-ext" />
-                </a>
-              )}
+              <div className="dr-card-row dr-card-address-row">
+                <MapPin size={13} className="dr-card-row-icon" />
+                <span className="dr-card-row-text">
+                  {(addrAr || cityAr) ? locationLabel : 'العنوان غير متوفر'}
+                  {typeof doc.distanceKm === 'number' && (
+                    <em className="dr-card-distance"> (~{doc.distanceKm} كم)</em>
+                  )}
+                </span>
+                {(addrAr || cityAr || (Number.isFinite(doc.lat) && Number.isFinite(doc.lng))) && (
+                  <a
+                    className="dr-card-map-link"
+                    href={mapsUrl(displayName, addrAr, cityAr, doc.lat, doc.lng)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="فتح العنوان في Google Maps"
+                    aria-label={`فتح عنوان ${displayName} في Google Maps`}
+                  >
+                    <MapPin size={14} />
+                  </a>
+                )}
+              </div>
 
               {doc.phone ? (
                 <div className="dr-card-phone-group">
@@ -463,8 +467,9 @@ export default function DoctorResultsPanel({ doctors, dirs = [], meta }: Props) 
               <strong>ملاحظة:</strong> اضغط على <span className="dr-tip-highlight"><MapPin size={12} className="dr-tip-inline-icon" /> الموقع</span> لفتح عنوان الطبيب في Google Maps
             </span>
           </div>
-          <TableView
+          <CardView
             doctors={doctors}
+            specLabel={meta.speciality.ar}
             cityLabel={meta.city.ar}
             showScore={isNameSearch}
           />

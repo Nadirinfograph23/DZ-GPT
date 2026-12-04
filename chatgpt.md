@@ -2357,3 +2357,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Removed deprecated Llama 3.2 3B from the default Cloudflare pool after Cloudflare's November 20, 2026 deprecation notice. The current pool is GLM-4.7 Flash and Gemma 4 26B A4B; both are available on Workers Free and support zero data retention. Both run with thinking disabled for ordinary chat.
 - Enabled Cloudflare's `rejectIfBusy:true` option. When the model is temporarily at capacity, the provider returns promptly and the existing fallback chain can answer instead of waiting in a capacity queue.
 - Synthetic inference tests passed for both GLM-4.7 Flash and Gemma 4 26B A4B using the connected Cloudflare account.
+
+
+## 2026-12-04 — Free-plan limits documented
+
+- Cloudflare Workers Free: 100,000 Worker requests/day. Workers AI Free: 10,000 neurons/day shared across all account models; usage above the free allocation fails with a daily-allocation error. The router catches this and falls back.
+- OpenRouter Free: 20 requests/minute and 50 requests/day for free model variants on an unfunded account. Failed attempts count toward the daily cap. OpenRouter routes now limit each provider attempt to one model request and rotate on subsequent requests.
+- Gemini Free tier provides free tokens for eligible models but has project/model quota and may be restricted by account/region. Google states free-tier content may be used to improve products.
+- Existing Worker settings already contain the native `AI` binding and `CF_AI_GATEWAY_ID=dzagent-ai`; no new Cloudflare API token is required for the binding path.

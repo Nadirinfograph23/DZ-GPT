@@ -821,7 +821,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
       <div className="dz-live-tv-card__head">
         <div>
           <strong>📺 مشاهدة مباشرة</strong>
-          <p>الجزيرة والجزيرة مباشر وMBC Server 1 تعمل داخل المحادثة؛ بقية القنوات تفتح من المصدر</p>
+          <p>الجزيرة والجزيرة مباشر وقنوات MBC تعمل داخل المحادثة؛ بقية القنوات تفتح من المصدر</p>
         </div>
         <span className="dz-live-tv-card__live"><i /> LIVE</span>
       </div>
@@ -906,7 +906,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
           </a>
         ))}
       </div>
-      <p className="dz-live-tv-card__note">المشغلات المدمجة تقتصر على قناتي الجزيرة والجزيرة مباشر وصفحة MBC Server 1 فقط. قد يقيّد المصدر التضمين أو البث حسب البلد أو الجهاز؛ عندها استخدم رابط المصدر.</p>
+      <p className="dz-live-tv-card__note">المشغلات المدمجة تشمل قناتي الجزيرة والجزيرة مباشر وقنوات MBC المدرجة من Server 1 فقط. قد يقيّد المصدر التضمين أو البث حسب البلد أو الجهاز؛ عندها استخدم رابط المصدر.</p>
     </section>
   )
 }

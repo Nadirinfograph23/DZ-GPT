@@ -5,7 +5,7 @@ process.env.NVIDIA_MODELS = 'nvidia/test-a,nvidia/test-b'
 const requested = []
 globalThis.fetch = async (_url, options = {}) => {
   const body = JSON.parse(options.body || '{}')
-  requested.push(body.model)
+  requested.push(body)
   return new Response(JSON.stringify({ choices: [{ message: { content: 'NVIDIA test response from ' + body.model + '.' } }] }), { status: 200, headers: { 'content-type': 'application/json' } })
 }
 
@@ -15,12 +15,15 @@ const first = await testSingleProvider('nvidia')
 const second = await testSingleProvider('nvidia')
 assert.equal(first.model, 'nvidia:nvidia/test-a')
 assert.equal(second.model, 'nvidia:nvidia/test-b')
-assert.deepEqual(requested, ['nvidia/test-a', 'nvidia/test-b'])
+assert.deepEqual(requested.map(item => item.model), ['nvidia/test-a', 'nvidia/test-b'])
+assert.deepEqual(requested[0].chat_template_kwargs, { enable_thinking: false })
+assert.equal(requested[1].reasoning_effort, 'none')
 
 process.env.NVIDIA_MODELS = 'nvidia/broken,nvidia/working'
 let attempted = []
 globalThis.fetch = async (_url, options = {}) => {
-  const model = JSON.parse(options.body || '{}').model
+  const body = JSON.parse(options.body || '{}')
+  const model = body.model
   attempted.push(model)
   if (model === 'nvidia/broken') return new Response('temporarily unavailable', { status: 503 })
   return new Response(JSON.stringify({ choices: [{ message: { content: 'NVIDIA failover response.' } }] }), { status: 200, headers: { 'content-type': 'application/json' } })

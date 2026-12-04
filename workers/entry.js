@@ -656,7 +656,7 @@ async function fetchChatDirect(request, env = {}) {
     // Explicit YouTube download requests are handled only after deterministic guards and Orion app search.
     // A bare YouTube URL continues through the existing YouTube Insight flow unchanged.
     try {
-      const { extractYouTubeUrl, isYouTubeDownloadIntent, isValidYouTubeUrl } = await import('../lib/media/youtube-download.js')
+      const { extractYouTubeUrl, isYouTubeDownloadIntent, isValidYouTubeUrl, isPassiveYouTubeLinkMessage } = await import('../lib/media/youtube-download.js')
       if (isYouTubeDownloadIntent(lastUser)) {
         const { lookupStaticFact } = await import('../lib/static-facts.js')
         const staticAnswer = lookupStaticFact(lastUser)
@@ -687,6 +687,19 @@ async function fetchChatDirect(request, env = {}) {
       }
     } catch (error) {
       console.warn('[Worker:YouTubeDownload] intent routing failed:', error?.message || error)
+    }
+
+    // A pasted YouTube link alone must never start Insight analysis.
+    // Download requests were handled above; require an explicit user action here.
+    try {
+      const { isPassiveYouTubeLinkMessage } = await import('../lib/media/youtube-download.js')
+      if (isPassiveYouTubeLinkMessage(lastUser)) return new Response(JSON.stringify({
+        content: 'وصلني رابط YouTube 🎬\n\nواش تحب ندير به؟ اطلب مني صراحةً **تحليل الفيديو أو تلخيصه أو مناقشة محتواه**، أو قل **حمّله MP4 / استخرج الصوت MP3**.',
+        model: 'youtube-intent-clarification',
+        richType: 'text',
+      }), { headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' }})
+    } catch (error) {
+      console.warn('[Worker:YouTubeIntent] passive-link guard failed:', error?.message || error)
     }
 
     // ── YouTube selected-video discussion path ─────────────────────────────

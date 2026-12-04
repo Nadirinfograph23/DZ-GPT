@@ -107,6 +107,18 @@ function decodeYouTubeText(value) {
     .trim()
 }
 
+function extractHtmlMetaContent(html, key) {
+  const escaped = String(key || '').replace(/[.*+?^${}()|[\]\\]/g, '\\function extractYouTubePlayerResponse(html) {')
+  const tags = String(html || '').match(/<meta\\b[^>]*>/gi) || []
+  for (const tag of tags) {
+    const keyMatch = tag.match(/(?:property|name)\\s*=\\s*["']([^"']+)["']/i)
+    if (!keyMatch || keyMatch[1].toLowerCase() !== String(key).toLowerCase()) continue
+    const contentMatch = tag.match(/content\\s*=\\s*["']([^"']*)["']/i)
+    if (contentMatch) return decodeYouTubeText(contentMatch[1])
+  }
+  return ''
+}
+
 function extractYouTubePlayerResponse(html) {
   return parseEmbeddedJsonAfterKey(html, 'ytInitialPlayerResponse', '{')
     || parseEmbeddedJsonAfterKey(html, 'playerResponse', '{')
@@ -180,7 +192,7 @@ async function scrapeYouTubePage(videoId) {
     // ── Full description and captions from the structured player response ──
     const playerResponse = extractYouTubePlayerResponse(html)
     const playerDetails = playerResponse?.videoDetails || {}
-    const description = decodeYouTubeText(playerDetails.shortDescription || ogDesc).slice(0, 2000)
+    const title = decodeYouTubeText(playerDetails.title || ogTitle).trim()\n    const description = decodeYouTubeText(playerDetails.shortDescription || ogDesc).slice(0, 2000)
     const captionTracks = mapYouTubeCaptionTracks(html, playerResponse)
 
     // ── Thumbnail ──────────────────────────────────────────────────────
@@ -190,7 +202,7 @@ async function scrapeYouTubePage(videoId) {
 
     return {
       id: videoId,
-      title: ogTitle,
+      title,
       description,
       author: channel,
       duration,
@@ -923,7 +935,7 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     ...source,
     id: videoId,
     url: source.url || metadata?.url || `https://www.youtube.com/watch?v=${videoId}`,
-    title: source.title || metadata?.title || 'فيديو YouTube',
+    title: String(source.title || metadata?.title || '').trim() || 'عنوان الفيديو غير متاح',
     channel: source.channel || source.author || metadata?.author || '',
     author: source.author || source.channel || metadata?.author || '',
     description: [source.description, metadata?.description]

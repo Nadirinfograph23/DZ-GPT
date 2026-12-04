@@ -1,0 +1,48 @@
+name: DZ Agent Production Health Monitor
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dzagent-production-health
+  cancel-in-progress: true
+
+jobs:
+  health:
+    name: Check live service and AI provider readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check production endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 2 --retry-delay 4 --max-time 20 'https://dzagent.app/' -o /tmp/dzagent-home.html
+          curl -fsS --retry 2 --retry-delay 4 --max-time 20 'https://dzagent.app/api/system-health' -o /tmp/dzagent-system.json
+          curl -fsS --retry 2 --retry-delay 4 --max-time 20 'https://dzagent.app/api/ai-router/health' -o /tmp/dzagent-ai.json
+          node <<'NODE'
+          const fs = require('node:fs');
+          const system = JSON.parse(fs.readFileSync('/tmp/dzagent-system.json', 'utf8'));
+          const ai = JSON.parse(fs.readFileSync('/tmp/dzagent-ai.json', 'utf8'));
+          if (ai.ok !== true) throw new Error('AI router health endpoint did not report ok=true');
+          const providers = Array.isArray(ai.providers) ? ai.providers : [];
+          const available = providers.filter(provider => provider.available === true);
+          const cloudflare = providers.find(provider => provider.name === 'cloudflare-workers-ai');
+          if (!cloudflare?.available) throw new Error('Native Cloudflare Workers AI binding is not available');
+          if (available.length < 2) throw new Error('Fewer than two AI providers are available');
+          const semaphore = Array.isArray(system.semaphores) ? system.semaphores.find(item => item.name === 'ai') : null;
+          console.log(JSON.stringify({
+            status: 'healthy',
+            availableProviderCount: available.length,
+            availableProviders: available.map(provider => provider.name),
+            aiSemaphore: semaphore ? { active: semaphore.active, pending: semaphore.pending, limit: semaphore.limit } : null,
+            uptimeSeconds: system.uptime || null,
+            checkedAt: new Date().toISOString()
+          }, null, 2));
+          if (semaphore && Number(semaphore.active) > Number(semaphore.limit)) throw new Error('AI concurrency limit exceeded');
+          NODE

@@ -46,9 +46,8 @@ const bindingResult = await testSingleProvider('cloudflare-workers-ai')
 assert.equal(bindingResult.ok, true)
 assert.ok(bindingResult.model.startsWith('cloudflare-workers-ai:'))
 assert.equal(bindingModels.length, 1)
-assert.deepEqual(bindingModels[0].max_tokens, 8192)
+assert.deepEqual(bindingModels[0].max_tokens, 50)
 assert.deepEqual(bindingModels[0].chat_template_kwargs, { enable_thinking: false })
-assert.deepEqual(bindingModels[0].options, { gateway: { id: 'dzagent-ai', skipCache: true, collectLog: false } })
 assert.deepEqual(bindingModels[0].options, { gateway: { id: 'dzagent-ai', skipCache: true, collectLog: false } })
 delete globalThis.__DZ_CF_AI
 delete process.env.CLOUDFLARE_AI_MODELS

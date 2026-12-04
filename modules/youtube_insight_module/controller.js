@@ -834,6 +834,13 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
       video.description = preloadedMeta.description
     }
 
+    // Apply oEmbed after all fallback objects have been created as well.
+    // This is what prevents the generic placeholder from reaching the preview.
+    if (oEmbedMeta && video) {
+      if (!isUsableYouTubeTitle(video.title)) video.title = oEmbedMeta.title
+      if (!video.author) video.author = oEmbedMeta.author
+    }
+
     // A pasted URL alone shows a preview; defer captions and AI until the user chooses.
     if (metadataOnly) {
       const message = [

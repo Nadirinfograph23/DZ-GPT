@@ -8,6 +8,7 @@ const requestedModels = []
 globalThis.fetch = async (url, options = {}) => {
   const payload = JSON.parse(options.body || '{}')
   requestedModels.push(payload.model)
+  globalThis.__lastCloudflareBody = options.body
   return new Response(JSON.stringify({
     choices: [{ message: { content: 'Cloudflare provider test response.' } }],
   }), { status: 200, headers: { 'content-type': 'application/json' } })
@@ -27,6 +28,7 @@ const second = await callAIRouter([{ role: 'user', content: 'Say hello again' }]
 assert.equal(first.model, 'cloudflare-workers-ai:@cf/test/model-a')
 assert.equal(second.model, 'cloudflare-workers-ai:@cf/test/model-b')
 assert.deepEqual(requestedModels, ['@cf/test/model-a', '@cf/test/model-b'], 'the starting model rotates between requests')
+assert.equal(JSON.parse(globalThis.__lastCloudflareBody || '{}').options?.rejectIfBusy, true)
 assert.ok(!JSON.stringify(status).includes('test-cloudflare-token'), 'provider diagnostics never expose credentials')
 
 console.log('Cloudflare Workers AI provider rotation tests passed')
@@ -37,6 +39,7 @@ delete process.env.CF_ACCOUNT_ID
 delete process.env.CF_API_TOKEN
 delete process.env.CF_AI_MODELS
 process.env.CLOUDFLARE_AI_MODELS = '@cf/zai-org/glm-4.7-flash,@cf/google/gemma-4-26b-a4b-it'
+process.env.CF_AI_GATEWAY_ID = 'dzagent-ai'
 const bindingModels = []
 globalThis.__DZ_CF_AI = { async run(model, input, options) { bindingModels.push({ model, max_tokens: input.max_tokens, chat_template_kwargs: input.chat_template_kwargs, options }); return { response: 'Native Cloudflare AI binding test response.' } } }
 const bindingStatus = getProviderStatus().find(provider => provider.name === 'cloudflare-workers-ai')

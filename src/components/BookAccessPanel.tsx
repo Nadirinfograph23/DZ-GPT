@@ -176,7 +176,14 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
       {downloadDone && !downloading && <small className="dz-book-access__success">الملف جاهز على جهازك</small>}
       {open && createPortal(
         <div className="dz-pdf-viewer__backdrop" role="dialog" aria-modal="true" aria-label={'معاينة ' + title} onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false) }}>
-          <section className="dz-pdf-viewer" ref={viewerRef} dir="rtl">
+          <section
+            className="dz-pdf-viewer"
+            ref={viewerRef}
+            dir="rtl"
+            onClick={event => event.stopPropagation()}
+            onTouchStart={event => event.stopPropagation()}
+            onTouchEnd={event => event.stopPropagation()}
+          >
             <header className="dz-pdf-viewer__header"><div className="dz-pdf-viewer__heading"><FileText size={19} /><div><strong>{title}</strong><small>قارئ PDF داخل DZ Agent</small></div></div><button type="button" className="dz-pdf-viewer__close" onClick={() => setOpen(false)} aria-label="إغلاق"><X size={20} /></button></header>
             <nav className="dz-pdf-viewer__toolbar" aria-label="أدوات قارئ PDF">
               <div className="dz-pdf-viewer__page-tools">
@@ -189,14 +196,6 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
             </nav>
             <main
               className="dz-pdf-viewer__body"
-              <div className={'dz-pdf-viewer__touch-hints' + (touchHintsVisible ? ' is-visible' : '')} aria-hidden={!touchHintsVisible}>
-                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--right" onClick={() => goToPage(page - 1)} disabled={!pdf || page <= 1} aria-label="الصفحة السابقة، جهة اليمين">
-                  <ChevronRight size={28} /><span>السابق</span>
-                </button>
-                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--left" onClick={() => goToPage(page + 1)} disabled={!pdf || page >= pageCount} aria-label="الصفحة التالية، جهة اليسار">
-                  <ChevronLeft size={28} /><span>التالي</span>
-                </button>
-              </div>
               onTouchStart={event => {
                 const touch = event.changedTouches[0]
                 if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY }
@@ -214,7 +213,14 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
                 else goToPage(page - 1)
               }}
             >
-              {(pdfLoading || rendering) && <div className="dz-pdf-viewer__loading"><Loader2 className="dz-book-access__spin" size={24} /> {pdfLoading ? 'جارٍ تحميل الكتاب' + (pdfProgress !== null ? ' ' + pdfProgress + '%' : '…') : 'جارٍ عرض الصفحة…'}</div>}
+              <div className={'dz-pdf-viewer__touch-hints' + (touchHintsVisible ? ' is-visible' : '')} aria-hidden={!touchHintsVisible}>
+                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--right" onClick={event => { event.stopPropagation(); goToPage(page - 1) }} disabled={!pdf || page <= 1} aria-label="الصفحة السابقة، جهة اليمين">
+                  <ChevronRight size={28} /><span>السابق</span>
+                </button>
+                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--left" onClick={event => { event.stopPropagation(); goToPage(page + 1) }} disabled={!pdf || page >= pageCount} aria-label="الصفحة التالية، جهة اليسار">
+                  <ChevronLeft size={28} /><span>التالي</span>
+                </button>
+              </div>              {(pdfLoading || rendering) && <div className="dz-pdf-viewer__loading"><Loader2 className="dz-book-access__spin" size={24} /> {pdfLoading ? 'جارٍ تحميل الكتاب' + (pdfProgress !== null ? ' ' + pdfProgress + '%' : '…') : 'جارٍ عرض الصفحة…'}</div>}
               {pdfError && <div className="dz-pdf-viewer__error"><AlertCircle size={20} />{pdfError}<small>قد يمنع المصدر المعاينة المباشرة؛ افتح صفحة المصدر إذا كانت متاحة.</small></div>}
               <canvas ref={canvasRef} className="dz-pdf-viewer__canvas" />
             </main>

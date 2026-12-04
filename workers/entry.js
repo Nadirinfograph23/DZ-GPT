@@ -2328,6 +2328,19 @@ async function handleWorkerOrionDownload(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    // Keyless multi-source book search; preserve the existing client-side book UI.
+    if (url.pathname === '/api/tools/books' && request.method === 'GET') {
+      const query = String(url.searchParams.get('q') || '').trim().slice(0, 180)
+      if (!query) return Response.json({ books: [], total: 0, error: 'q is required' }, { status: 400 })
+      try {
+        const { searchBooks } = await import('../lib/skills/book-search-skill.js')
+        const result = await searchBooks(query, Math.min(12, Number(url.searchParams.get('limit')) || 8))
+        return Response.json({ books: result.books, total: result.books.length, sources: result.sources, unavailableSources: result.unavailableSources }, { headers: { 'cache-control': 'public, max-age=120, stale-while-revalidate=300' } })
+      } catch (error) {
+        console.warn('[Worker:Books] search failed:', error?.message || error)
+        return Response.json({ books: [], total: 0, error: 'تعذّر الوصول إلى مصادر الكتب حالياً.' }, { status: 502 })
+      }
+    }
     // Stream Orion APKs directly, bypassing the buffering Express bridge.
     if (url.pathname.startsWith('/api/android-apps/download/')) return handleWorkerOrionDownload(request, url)
     if (url.pathname === '/api/tts/edge') return handleWorkerAlgerianTTS(request, env)

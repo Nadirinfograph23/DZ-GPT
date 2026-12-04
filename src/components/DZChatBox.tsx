@@ -1,4 +1,5 @@
 import { getLoadingPhases, IMAGE_REQUEST_RE } from '../lib/image-loading-phase.js'
+import { isBookSearchIntent } from '../../lib/skills/book-search-skill.js'
 import { normalizeImageResults } from '../lib/image-results.js'
 import { getToolRedirectIntent } from '../lib/tool-redirect-intents.js'
 import { getLiveTvIntent, LIVE_TV_CATEGORIES, LIVE_TV_CHANNELS } from '../lib/live-tv-catalog.js'
@@ -7698,8 +7699,8 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
 
       // ── Open Library Book Search (free — openlibrary.org) ─────────────────────
       // Fix: require "كتب" to appear as standalone word (not inside "اكتب" etc.)
-      const BOOK_RE = /(?:ابحث|أعطني|اعطني|جيبلي|هات|اقترح|اقتراح|بحث|تحميل|حمّل|نزل|اريد|أريد)\s*(?:لي\s*)?(?:عن\s*)?(?:كتب|كتاب|روايات|رواية|مؤلفات|قاموس|معجم|تفسير)|(?<![ا-ي])(?:كتب|كتاب|روايات|قاموس|معجم|تفسير)\s*(?:عن|ب|في|الحيوان|ابن|عربي|انجليزي|إنجليزي)|(?:book|books|novel|novels|dictionary|lexicon)\s*(?:about|by|on)?|(?:find|search|show|download)\s*(?:me\s*)?(?:books?|dictionaries)/i
-      if (BOOK_RE.test(text) && !isCodeRequest) {
+
+      if (isBookSearchIntent(text) && !isCodeRequest) {
         const loadingId = generateId()
         setMessages(prev => [...prev, {
           id: loadingId, role: 'assistant' as const, content: '📚 جاري البحث في عدة مكتبات مجانية...', richType: 'text' as const, isStreaming: true,
@@ -9997,11 +9998,8 @@ ${rows}
                           </div>
                           <div className="dz-books-card__grid">
                             {msg.books.map((book, i) => (
-                              <a
+                              <div
                                 key={book.key || i}
-                                href={book.url || '#'}
-                                target="_blank"
-                                rel="noopener noreferrer"
                                 className="dz-book-item"
                               >
                                 <div className="dz-book-item__cover">
@@ -10022,6 +10020,7 @@ ${rows}
                                     {book.format && <span>{book.format}</span>}
                                   </div>
                                   {book.access && <small>{book.access}</small>}
+                                  {book.url && <a href={book.url} target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a>}
                                   {book.downloadAvailable && book.downloadUrl && (
                                     <a href={book.downloadUrl} download target="_blank" rel="noopener noreferrer"
                                       className="dz-book-download" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 10, background: "var(--accent, #0d9488)", color: "#fff", fontWeight: 700, textDecoration: "none", marginTop: 8 }} onClick={event => event.stopPropagation()}>
@@ -10029,7 +10028,7 @@ ${rows}
                                     </a>
                                   )}
                                 </div>
-                              </a>
+                              </div>
                             ))}
                           </div>
                         </div>

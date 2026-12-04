@@ -687,7 +687,8 @@ interface DZMessage {
   books?: Array<{
     key: string; title: string; authors: string[];
     year: number | null; cover: string | null;
-    pages: number | null; subjects: string[]; url: string | null;\n    downloadUrl?: string; downloadAvailable?: boolean; format?: string; source?: string; access?: string;
+    pages: number | null; subjects: string[]; url: string | null;
+    downloadUrl?: string; downloadAvailable?: boolean; format?: string; source?: string; access?: string;
   }>
   booksQuery?: string
   booksTotal?: number
@@ -2122,17 +2123,17 @@ const out = document.getElementById('out');
 const logs = [];
 async function main() {
   try {
-    out.textContent = '⏳ جاري تحميل Python...\\n';
+    out.textContent = '⏳ جاري تحميل Python...\n';
     const pyodide = await loadPyodide();
-    out.textContent = '▶ جاري التنفيذ...\\n\\n';
-    pyodide.setStdout({ batched: (text) => { logs.push(text); out.textContent += text + '\\n'; } });
-    pyodide.setStderr({ batched: (text) => { logs.push('⚠️ ' + text); out.textContent += '⚠️ ' + text + '\\n'; } });
+    out.textContent = '▶ جاري التنفيذ...\n\n';
+    pyodide.setStdout({ batched: (text) => { logs.push(text); out.textContent += text + '\n'; } });
+    pyodide.setStderr({ batched: (text) => { logs.push('⚠️ ' + text); out.textContent += '⚠️ ' + text + '\n'; } });
     await pyodide.runPythonAsync(${JSON.stringify(code)});
-    if (logs.length === 0) out.textContent += '\\n✅ تم التنفيذ بنجاح (بدون مخرجات)';
-    else out.textContent += '\\n✅ انتهى التنفيذ';
+    if (logs.length === 0) out.textContent += '\n✅ تم التنفيذ بنجاح (بدون مخرجات)';
+    else out.textContent += '\n✅ انتهى التنفيذ';
     window.parent.postMessage({ type: 'exec-done', logs }, '*');
   } catch (e) {
-    out.textContent += '\\n❌ خطأ: ' + e.message;
+    out.textContent += '\n❌ خطأ: ' + e.message;
     window.parent.postMessage({ type: 'exec-error', error: e.message }, '*');
   }
 }
@@ -2150,22 +2151,22 @@ main();
 <script>
 const out = document.getElementById('out');
 const logs = [];
-console.log  = (...args) => { const t = args.map(a => typeof a === 'object' ? JSON.stringify(a,null,2) : String(a)).join(' '); logs.push(t); out.textContent += t + '\\n'; };
-console.error = (...args) => { const t = '❌ ' + args.join(' '); logs.push(t); out.textContent += t + '\\n'; };
-console.warn  = (...args) => { const t = '⚠️ ' + args.join(' '); logs.push(t); out.textContent += t + '\\n'; };
+console.log  = (...args) => { const t = args.map(a => typeof a === 'object' ? JSON.stringify(a,null,2) : String(a)).join(' '); logs.push(t); out.textContent += t + '\n'; };
+console.error = (...args) => { const t = '❌ ' + args.join(' '); logs.push(t); out.textContent += t + '\n'; };
+console.warn  = (...args) => { const t = '⚠️ ' + args.join(' '); logs.push(t); out.textContent += t + '\n'; };
 try {
-  out.textContent = '⏳ جاري ترجمة TypeScript...\\n';
+  out.textContent = '⏳ جاري ترجمة TypeScript...\n';
   const compiled = Babel.transform(${JSON.stringify(code)}, {
     presets: [['typescript', { allExtensions: true }]],
     filename: 'code.ts'
   }).code;
-  out.textContent = '▶ جاري التنفيذ...\\n\\n';
+  out.textContent = '▶ جاري التنفيذ...\n\n';
   eval(compiled);
-  if (logs.length === 0) out.textContent += '\\n✅ تم التنفيذ بنجاح (بدون مخرجات)';
-  else out.textContent += '\\n✅ انتهى التنفيذ';
+  if (logs.length === 0) out.textContent += '\n✅ تم التنفيذ بنجاح (بدون مخرجات)';
+  else out.textContent += '\n✅ انتهى التنفيذ';
   window.parent.postMessage({ type: 'exec-done', logs }, '*');
 } catch (e) {
-  out.textContent += '\\n❌ خطأ: ' + e.message;
+  out.textContent += '\n❌ خطأ: ' + e.message;
   window.parent.postMessage({ type: 'exec-error', error: e.message }, '*');
 }
 <\/script></body></html>`
@@ -2182,17 +2183,17 @@ const logs = [];
 const origLog = console.log;
 const origErr = console.error;
 const origWarn = console.warn;
-console.log = (...args) => { const t = args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' '); logs.push(t); out.textContent += t + '\\n'; };
-console.error = (...args) => { const t = '❌ ' + args.join(' '); logs.push(t); out.textContent += t + '\\n'; };
-console.warn = (...args) => { const t = '⚠️ ' + args.join(' '); logs.push(t); out.textContent += t + '\\n'; };
+console.log = (...args) => { const t = args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' '); logs.push(t); out.textContent += t + '\n'; };
+console.error = (...args) => { const t = '❌ ' + args.join(' '); logs.push(t); out.textContent += t + '\n'; };
+console.warn = (...args) => { const t = '⚠️ ' + args.join(' '); logs.push(t); out.textContent += t + '\n'; };
 try {
-  out.textContent = '▶ جاري التنفيذ...\\n\\n';
+  out.textContent = '▶ جاري التنفيذ...\n\n';
   ${code}
-  if (logs.length === 0) out.textContent += '\\n✅ تم التنفيذ بنجاح (بدون مخرجات)';
-  else out.textContent += '\\n✅ انتهى التنفيذ';
+  if (logs.length === 0) out.textContent += '\n✅ تم التنفيذ بنجاح (بدون مخرجات)';
+  else out.textContent += '\n✅ انتهى التنفيذ';
   window.parent.postMessage({ type: 'exec-done', logs }, '*');
 } catch (e) {
-  out.textContent += '\\n❌ خطأ: ' + e.message;
+  out.textContent += '\n❌ خطأ: ' + e.message;
   window.parent.postMessage({ type: 'exec-error', error: e.message }, '*');
 }
 <\/script></body></html>`
@@ -7697,7 +7698,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
 
       // ── Open Library Book Search (free — openlibrary.org) ─────────────────────
       // Fix: require "كتب" to appear as standalone word (not inside "اكتب" etc.)
-      const BOOK_RE = /(?:ابحث|أعطني|اعطني|جيبلي|هات|اقترح|اقتراح|بحث|تحميل|حمّل|نزل|اريد|أريد)\\s*(?:لي\\s*)?(?:عن\\s*)?(?:كتب|كتاب|روايات|رواية|مؤلفات|قاموس|معجم|تفسير)|(?<![ا-ي])(?:كتب|كتاب|روايات|قاموس|معجم|تفسير)\\s*(?:عن|ب|في|الحيوان|ابن|عربي|انجليزي|إنجليزي)|(?:book|books|novel|novels|dictionary|lexicon)\\s*(?:about|by|on)?|(?:find|search|show|download)\\s*(?:me\\s*)?(?:books?|dictionaries)/i
+      const BOOK_RE = /(?:ابحث|أعطني|اعطني|جيبلي|هات|اقترح|اقتراح|بحث|تحميل|حمّل|نزل|اريد|أريد)\s*(?:لي\s*)?(?:عن\s*)?(?:كتب|كتاب|روايات|رواية|مؤلفات|قاموس|معجم|تفسير)|(?<![ا-ي])(?:كتب|كتاب|روايات|قاموس|معجم|تفسير)\s*(?:عن|ب|في|الحيوان|ابن|عربي|انجليزي|إنجليزي)|(?:book|books|novel|novels|dictionary|lexicon)\s*(?:about|by|on)?|(?:find|search|show|download)\s*(?:me\s*)?(?:books?|dictionaries)/i
       if (BOOK_RE.test(text) && !isCodeRequest) {
         const loadingId = generateId()
         setMessages(prev => [...prev, {
@@ -8019,7 +8020,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     // The stream endpoint returns plain text only, which can consume the request before
     // the full /api/dz-agent-chat response reaches the richType=doctor-results renderer.
     // Without this guard users see only the query/date text and never the doctor table.
-    const shouldBypassStructuredStream = /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
+    const shouldBypassStructuredStream = /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
 
     // ── Streaming fast-path (Vercel AI SDK) ──────────────────────────────
       // يُجرّب endpoint البث أولاً — المستخدم يرى أول كلمة خلال ~300ms.

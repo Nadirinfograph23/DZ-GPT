@@ -2744,3 +2744,12 @@ body.has-downloads .agent-input-area {
   outline: 2px solid #ff7777;
   outline-offset: 2px;
 }
+
+
+/* In-chat players are intentionally limited to the two Al Jazeera channels and MBC Server 1. */
+.dz-live-tv-card__player-wrap { padding: 12px 12px 0; }
+.dz-live-tv-card__player-title { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:13px; }
+.dz-live-tv-card__player-title button { border:1px solid rgba(255,255,255,.15); border-radius:8px; padding:6px 9px; background:rgba(255,255,255,.07); color:#f5f6f8; font:inherit; font-size:11px; cursor:pointer; }
+.dz-live-tv-card__player { position:relative; width:100%; height:auto; aspect-ratio:16/9; min-height:190px; overflow:hidden; border-radius:11px; background:#000; }
+.dz-live-tv-card__player iframe, .dz-live-tv-card__player video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; object-fit:contain; }
+.dz-live-tv-card__player-wrap .dz-live-tv-card__source { display:block; width:fit-content; max-width:100%; margin:8px auto 0; color:#ffb0b0; font-size:11px; text-decoration:underline; text-underline-offset:3px; }

@@ -1,4 +1,5 @@
 import { getLoadingPhases, IMAGE_REQUEST_RE } from '../lib/image-loading-phase.js'
+import { isBookSearchIntent } from '../../lib/skills/book-search-skill.js'
 import { normalizeImageResults } from '../lib/image-results.js'
 import { getToolRedirectIntent } from '../lib/tool-redirect-intents.js'
 import { getLiveTvIntent, LIVE_TV_CATEGORIES, LIVE_TV_CHANNELS } from '../lib/live-tv-catalog.js'
@@ -688,6 +689,7 @@ interface DZMessage {
     key: string; title: string; authors: string[];
     year: number | null; cover: string | null;
     pages: number | null; subjects: string[]; url: string | null;
+    downloadUrl?: string; downloadAvailable?: boolean; format?: string; source?: string; access?: string; description?: string;
   }>
   booksQuery?: string
   booksTotal?: number
@@ -7697,11 +7699,11 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
 
       // ── Open Library Book Search (free — openlibrary.org) ─────────────────────
       // Fix: require "كتب" to appear as standalone word (not inside "اكتب" etc.)
-      const BOOK_RE = /(?:ابحث|أعطني|اعطني|جيبلي|هات|اقترح|اقتراح|بحث)\s*(?:عن\s*)?(?:كتب|كتاب|روايات|رواية|مؤلفات)|(?<![ا-ي])(?:كتب|كتاب|روايات)\s*(?:عن|ب|في)|(?:book|books|novel|novels)\s*(?:about|by|on)|(?:find|search|show)\s*books/i
-      if (BOOK_RE.test(text) && !isCodeRequest) {
+
+      if (isBookSearchIntent(text) && !isCodeRequest) {
         const loadingId = generateId()
         setMessages(prev => [...prev, {
-          id: loadingId, role: 'assistant' as const, content: '📖 جاري البحث في مكتبة Open Library...', richType: 'text' as const, isStreaming: true,
+          id: loadingId, role: 'assistant' as const, content: '📚 جاري البحث في عدة مكتبات مجانية...', richType: 'text' as const, isStreaming: true,
         }])
         try {
           const booksRes = await fetch(`/api/tools/books?q=${encodeURIComponent(text)}&limit=8`, { signal: abortRef.current!.signal })
@@ -9996,11 +9998,8 @@ ${rows}
                           </div>
                           <div className="dz-books-card__grid">
                             {msg.books.map((book, i) => (
-                              <a
+                              <div
                                 key={book.key || i}
-                                href={book.url || '#'}
-                                target="_blank"
-                                rel="noopener noreferrer"
                                 className="dz-book-item"
                               >
                                 <div className="dz-book-item__cover">
@@ -10017,9 +10016,20 @@ ${rows}
                                   <div className="dz-book-item__meta">
                                     {book.year && <span>📅 {book.year}</span>}
                                     {book.pages && <span>📄 {book.pages} ص</span>}
+                                    {book.source && <span>المصدر: {book.source}</span>}
+                                    {book.format && <span>{book.format}</span>}
                                   </div>
+                                  {book.description && <p className="dz-book-item__description" style={{ margin: '8px 0', lineHeight: 1.65, opacity: 0.88 }}>{book.description}</p>}
+                                  {book.access && <small>{book.access}</small>}
+                                  {book.url && <a href={book.url} target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a>}
+                                  {book.downloadAvailable && book.downloadUrl && (
+                                    <a href={book.downloadUrl} download target="_blank" rel="noopener noreferrer"
+                                      className="dz-book-download" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 10, background: "var(--accent, #0d9488)", color: "#fff", fontWeight: 700, textDecoration: "none", marginTop: 8 }} onClick={event => event.stopPropagation()}>
+                                      ⬇ تحميل الكتاب
+                                    </a>
+                                  )}
                                 </div>
-                              </a>
+                              </div>
                             ))}
                           </div>
                         </div>

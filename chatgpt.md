@@ -2315,3 +2315,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added `lib/trusted-client-ip.js`, which prefers Cloudflare's `CF-Connecting-IP` header, validates the value, and falls back safely when missing. The Worker now uses that value for `socket.remoteAddress`, `connection.remoteAddress`, and normalized forwarded headers.
 - Added `tests/trusted-client-ip.test.js` to cover Cloudflare header precedence, IPv4, IPv6, spoofed/invalid values, and missing headers.
 - This is isolated to the Worker-to-Express request bridge. It does not change agent intent, prompts, provider order, programmed answers, or non-API features.
+
+
+## 2026-12-04 — NVIDIA NIM model rotation
+
+- Expanded the existing NVIDIA provider from a single legacy Llama endpoint to a rotating pool of NVIDIA free API endpoints: Nemotron 3.5 Lightning 30B A3B, Nemotron 3 Ultra 550B A55B, and Nemotron 3 Nano Omni 30B A3B Reasoning.
+- Added optional `NVIDIA_MODELS` override, per-request model cursor rotation, retry across configured models on failure/empty content, and accurate actual model reporting.
+- Added `tests/nvidia-model-rotation.test.js` for rotation and failure fallback. Reuses the already-configured `NVIDIA_API_KEY`; no new key or account is required.
+- Free endpoint quotas, model availability and NVIDIA trial terms remain provider-controlled; this is a fallback pool, not guaranteed unlimited capacity.

@@ -117,7 +117,7 @@ export function createAdminRouter(deps = {}) {
         groqKeys: { count: keys.length, configured: keys.length > 0 },
         environmentKeys: {
           GITHUB_TOKEN: !!process.env.GITHUB_TOKEN,
-          CLOUDFLARE_WORKERS_AI: !!((process.env.CF_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID) && (process.env.CF_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN)),
+          CLOUDFLARE_WORKERS_AI: !!(globalThis.__DZ_CF_AI?.run || ((process.env.CF_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID) && (process.env.CF_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN))),
           AZURE_AI_FOUNDRY: !!((process.env.AZURE_AI_ENDPOINT || process.env.AZURE_AI_BASE_URL) && (process.env.AZURE_AI_API_KEY || process.env.AZURE_INFERENCE_CREDENTIAL) && (process.env.AZURE_AI_MODELS || process.env.AZURE_FOUNDRY_MODELS)),
           VERCEL_TOKEN: !!process.env.VERCEL_TOKEN,
           GROQ_API_KEY: keys.length > 0,

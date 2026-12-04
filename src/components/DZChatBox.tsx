@@ -10024,7 +10024,7 @@ ${rows}
                                   {book.access && <small>{book.access}</small>}
                                   {book.downloadAvailable && book.downloadUrl && (
                                     <a href={book.downloadUrl} download target="_blank" rel="noopener noreferrer"
-                                      className="dz-book-download" onClick={event => event.stopPropagation()}>
+                                      className="dz-book-download" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 10, background: "var(--accent, #0d9488)", color: "#fff", fontWeight: 700, textDecoration: "none", marginTop: 8 }} onClick={event => event.stopPropagation()}>
                                       ⬇ تحميل الكتاب
                                     </a>
                                   )}

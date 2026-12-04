@@ -220,7 +220,8 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
                 <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--left" onClick={event => { event.stopPropagation(); goToPage(page + 1) }} disabled={!pdf || page >= pageCount} aria-label="الصفحة التالية، جهة اليسار">
                   <ChevronLeft size={28} /><span>التالي</span>
                 </button>
-              </div>              {(pdfLoading || rendering) && <div className="dz-pdf-viewer__loading"><Loader2 className="dz-book-access__spin" size={24} /> {pdfLoading ? 'جارٍ تحميل الكتاب' + (pdfProgress !== null ? ' ' + pdfProgress + '%' : '…') : 'جارٍ عرض الصفحة…'}</div>}
+              </div>
+              {(pdfLoading || rendering) && <div className="dz-pdf-viewer__loading"><Loader2 className="dz-book-access__spin" size={24} /> {pdfLoading ? 'جارٍ تحميل الكتاب' + (pdfProgress !== null ? ' ' + pdfProgress + '%' : '…') : 'جارٍ عرض الصفحة…'}</div>}
               {pdfError && <div className="dz-pdf-viewer__error"><AlertCircle size={20} />{pdfError}<small>قد يمنع المصدر المعاينة المباشرة؛ افتح صفحة المصدر إذا كانت متاحة.</small></div>}
               <canvas ref={canvasRef} className="dz-pdf-viewer__canvas" />
             </main>

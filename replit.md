@@ -229,3 +229,11 @@ DZ-GPT/
 
 
 - Cloudflare Workers AI requests use `rejectIfBusy: true`, so temporary capacity queues return quickly and the router can move to Gemini/NVIDIA/OpenRouter/keyless fallbacks instead of holding a user request in a long queue.
+
+
+### Free-plan hard limits and operational expectations
+
+- Cloudflare Workers Free permits 100,000 Worker requests per day; Workers AI includes 10,000 neurons per day, shared by all Workers AI models in the account. Requests after the daily neuron allowance is exhausted fail, and the router falls back to other providers.
+- OpenRouter Free model variants are limited to 20 requests/minute and 50 requests/day on an unfunded free account. Failed attempts count toward the daily cap. The router now makes one request per OpenRouter provider attempt and rotates models across later requests.
+- Gemini Free model quotas are project/model-specific and may be restricted by account/region. Google states Free-tier content may be used to improve products; use an appropriate paid/private tier for confidential data.
+- These are upstream/platform limits, not token counts that can be increased by adding API keys. No code can guarantee unlimited free inference.

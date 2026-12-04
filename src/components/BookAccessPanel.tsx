@@ -116,14 +116,14 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
     if (!open) return
     const hintKey = 'dz-pdf-reader-touch-hint-seen'
     try {
-      if (window.localStorage.getItem(hintKey) === '1') return
+      if (window.localStorage.getItem(hintKey) === '1') { setTouchHintsVisible(false); return }
       setTouchHintsVisible(true)
       window.localStorage.setItem(hintKey, '1')
     } catch {
       setTouchHintsVisible(true)
     }
     const timeout = window.setTimeout(() => setTouchHintsVisible(false), 3200)
-    return () => window.clearTimeout(timeout)
+    return () => { window.clearTimeout(timeout); setTouchHintsVisible(false) }
   }, [open])
 
   const goToPage = useCallback((value: number) => {
@@ -189,6 +189,14 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
             </nav>
             <main
               className="dz-pdf-viewer__body"
+              <div className={'dz-pdf-viewer__touch-hints' + (touchHintsVisible ? ' is-visible' : '')} aria-hidden={!touchHintsVisible}>
+                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--right" onClick={() => goToPage(page - 1)} disabled={!pdf || page <= 1} aria-label="الصفحة السابقة، جهة اليمين">
+                  <ChevronRight size={28} /><span>السابق</span>
+                </button>
+                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--left" onClick={() => goToPage(page + 1)} disabled={!pdf || page >= pageCount} aria-label="الصفحة التالية، جهة اليسار">
+                  <ChevronLeft size={28} /><span>التالي</span>
+                </button>
+              </div>
               onTouchStart={event => {
                 const touch = event.changedTouches[0]
                 if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY }
@@ -209,14 +217,6 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
               {(pdfLoading || rendering) && <div className="dz-pdf-viewer__loading"><Loader2 className="dz-book-access__spin" size={24} /> {pdfLoading ? 'جارٍ تحميل الكتاب' + (pdfProgress !== null ? ' ' + pdfProgress + '%' : '…') : 'جارٍ عرض الصفحة…'}</div>}
               {pdfError && <div className="dz-pdf-viewer__error"><AlertCircle size={20} />{pdfError}<small>قد يمنع المصدر المعاينة المباشرة؛ افتح صفحة المصدر إذا كانت متاحة.</small></div>}
               <canvas ref={canvasRef} className="dz-pdf-viewer__canvas" />
-              <div className={'dz-pdf-viewer__touch-hints' + (touchHintsVisible ? ' is-visible' : '')} aria-hidden={!touchHintsVisible}>
-                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--right" onClick={() => goToPage(page - 1)} disabled={!pdf || page <= 1} aria-label="الصفحة السابقة، جهة اليمين">
-                  <ChevronRight size={28} /><span>السابق</span>
-                </button>
-                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--left" onClick={() => goToPage(page + 1)} disabled={!pdf || page >= pageCount} aria-label="الصفحة التالية، جهة اليسار">
-                  <ChevronLeft size={28} /><span>التالي</span>
-                </button>
-              </div>
             </main>
             <footer className="dz-pdf-viewer__footer"><span>{pdf ? 'صفحة ' + page + ' من ' + pageCount : 'معاينة مرخّصة من المصدر'}</span><button type="button" onClick={() => setOpen(false)}>إغلاق القارئ</button></footer>
           </section>

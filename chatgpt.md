@@ -2433,3 +2433,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - اختبارات جديدة: تحقق نطاقات وروابط YouTube، اكتشاف نية التنزيل، ورفض SSRF/الروابط غير الآمنة، مع اختبار مزود وهمي. أُضيف أيضاً حد أقصى لحجم جسم طلب Worker (4KB) وطول رابط المصدر (2KB)، مع مهلة قصيرة لكل مزود بديل. طلبات «تحميل تطبيق يوتيوب» تبقى خارج نية تنزيل الفيديو.
 - التراجع: إزالة lib/media/youtube-download.js وsrc/components/YouTubeDownloadCard.tsx وtests/youtube-download.test.js، وإرجاع تغييرات Worker وVercel وDZChatBox وCSS وpackage.json وchatgpt.md إلى commit السابق.
 - لم يتم تفعيل النشر المباشر من هذا التعديل؛ يلزم اجتياز CI ثم دمج PR والتحقق من Cloudflare Worker deployment.
+
+
+## 2026-12-04 — فصل رابط YouTube المجرد عن التحليل والتنزيل
+
+- **السبب:** شرط YouTube Insight في Cloudflare Worker والخادم الاحتياطي كان يفعّل مسار تحليل/تلخيص الفيديو بمجرد وجود رابط YouTube أو كلمة «يوتيوب»، دون طلب صريح.
+- **التغيير المقترح في هذا الفرع:** إضافة `isPassiveYouTubeLinkMessage` كحارس مشترك؛ الرابط المجرد أو المرفق بوصف فقط يعيد سؤال توضيح ولا يبدأ التحليل. عبارات التحليل/التلخيص/المناقشة الصريحة تواصل مسار YouTube Insight، وعبارات التنزيل تبقى في مسار Cobalt المنفصل، وطلبات البحث الصريحة لا تتأثر.
+- **النطاق:** `lib/media/youtube-download.js`, `workers/entry.js`, `server.js`, `tests/youtube-download.test.js`, `tests/youtube-intent-separation.test.js`, `package.json`.
+- **الاختبارات:** أضيفت حالات للرابط المجرد، والرابط مع وصف، والتحليل، والتلخيص، والمناقشة، والتنزيل، والبحث، والرابط غير التابع ليوتيوب. لم يُشغّل البناء أو CI بعد.
+- **النشر:** هذا التغيير على فرع إصلاح مستقل؛ لا تدمجه أو تنشره للإنتاج قبل موافقة المستخدم الصريحة. بعد الموافقة، شغّل اختبارات البناء كاملة، راقب Cloudflare Worker workflow، ثم اختبر الحالات من واجهة dzagent.app.

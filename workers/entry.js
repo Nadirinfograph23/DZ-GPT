@@ -11,6 +11,7 @@
  */
 
 import { Readable } from 'node:stream'
+import { getTrustedClientIp } from '../lib/trusted-client-ip.js'
 import { lookupStaticFact } from '../lib/static-facts.js'
 import { getOrionAppForDownload, isAllowedDownloadHost, isAllowedDownloadUrl, isAndroidAppSearchIntent, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
 import workerBuildInfoText from '../data/build-info.json'
@@ -1660,6 +1661,11 @@ async function handleWithExpress(app, cfRequest) {
   // Flatten headers into plain object
   const reqHeaders = {}
   cfRequest.headers.forEach((v, k) => { reqHeaders[k.toLowerCase()] = v })
+  // Cloudflare supplies the authoritative client IP. The Express bridge must not
+  // make every visitor appear as 127.0.0.1, or per-IP limits become global.
+  const clientIp = getTrustedClientIp(cfRequest.headers)
+  reqHeaders['x-forwarded-for'] = clientIp
+  reqHeaders['cf-connecting-ip'] = clientIp
   // Disable compression: CF Workers handles its own gzip/brotli.
   // Without this, Node's `compression` middleware would pipe through a
   // zlib Transform stream that our fake res can't handle correctly.
@@ -1696,8 +1702,8 @@ async function handleWithExpress(app, cfRequest) {
     httpVersionMinor:  1,
     complete:          true,
     readable:          true,
-    socket:    { remoteAddress: '127.0.0.1', encrypted: url.protocol === 'https:', destroy() {} },
-    connection:{ remoteAddress: '127.0.0.1', encrypted: url.protocol === 'https:' },
+    socket:    { remoteAddress: clientIp, encrypted: url.protocol === 'https:', destroy() {} },
+    connection:{ remoteAddress: clientIp, encrypted: url.protocol === 'https:' },
     _body:     bodyBuf,
     body:              parsedBody,
   })

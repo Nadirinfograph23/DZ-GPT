@@ -197,7 +197,7 @@ DZ-GPT/
 
 ### NVIDIA NIM free endpoint model rotation
 
-- The existing `NVIDIA_API_KEY` now rotates across NVIDIA's currently listed free API endpoints: `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3-ultra-550b-a55b`, and `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`.
+- The existing `NVIDIA_API_KEY` now rotates across NVIDIA's currently listed free API endpoints: `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3-ultra-550b-a55b`, and `nvidia/nemotron-3.5-bolt-e4b`.
 - Set `NVIDIA_MODELS` to override the comma-separated model list. If a model returns an error or empty output, the router tries the next configured model; the next request starts from the next model.
 - This reuses the existing NVIDIA key; no new account or secret is required. NVIDIA's free endpoint quotas and terms still apply.
 
@@ -214,3 +214,6 @@ DZ-GPT/
 - `.github/workflows/dzagent-production-health-monitor.yml` checks the live homepage, system-health endpoint, and AI-router health endpoint every 15 minutes, with manual dispatch available.
 - The check requires the native Cloudflare Workers AI provider and at least two configured providers to be available. It reports only provider names and non-secret health metrics; it does not send prompts, consume inference quota, or deploy code.
 - GitHub Actions failure notifications can alert repository watchers when the site or provider readiness degrades.
+
+
+- NVIDIA reasoning is disabled on the Lightning and Bolt models and set to `none` on Ultra, so the free endpoint does not spend the answer budget on hidden reasoning before returning visible text.

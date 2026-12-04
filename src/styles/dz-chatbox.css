@@ -2783,3 +2783,10 @@ body.has-downloads .agent-input-area {
 .dz-youtube-download__spin { animation: dz-yt-download-spin 1s linear infinite; }
 @keyframes dz-yt-download-spin { to { transform:rotate(360deg); } }
 @media (max-width:480px) { .dz-youtube-download__actions { flex-wrap:wrap; } .dz-youtube-download__actions button { flex:1; } }
+
+/* Explicit YouTube link actions */
+.dzc-yt-link-actions { display: grid; gap: 10px; margin: 12px 0; }
+.dzc-yt-link-actions__discussion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dzc-yt-link-actions__discussion button { min-height: 42px; border: 1px solid var(--dzc-border, rgba(128,128,128,.28)); border-radius: 12px; padding: 9px 10px; background: var(--dzc-card, rgba(128,128,128,.08)); color: var(--dzc-text, inherit); font: inherit; font-weight: 650; cursor: pointer; }
+.dzc-yt-link-actions__discussion button:active { transform: scale(.985); }
+@media (max-width: 420px) { .dzc-yt-link-actions__discussion { grid-template-columns: 1fr; } }

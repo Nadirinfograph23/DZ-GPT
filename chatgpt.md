@@ -2319,7 +2319,7 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 ## 2026-12-04 — NVIDIA NIM model rotation
 
-- Expanded the existing NVIDIA provider from a single legacy Llama endpoint to a rotating pool of NVIDIA free API endpoints: Nemotron 3.5 Lightning 30B A3B, Nemotron 3 Ultra 550B A55B, and Nemotron 3 Nano Omni 30B A3B Reasoning.
+- Expanded the existing NVIDIA provider from a single legacy Llama endpoint to a rotating pool of NVIDIA free API endpoints: Nemotron 3.5 Lightning 30B A3B, Nemotron 3 Ultra 550B A55B, and Nemotron 3.5 Bolt E4B.
 - Added optional `NVIDIA_MODELS` override, per-request model cursor rotation, retry across configured models on failure/empty content, and accurate actual model reporting.
 - Added `tests/nvidia-model-rotation.test.js` for rotation and failure fallback. Reuses the already-configured `NVIDIA_API_KEY`; no new key or account is required.
 - Free endpoint quotas, model availability and NVIDIA trial terms remain provider-controlled; this is a fallback pool, not guaranteed unlimited capacity.
@@ -2338,3 +2338,6 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added `.github/workflows/dzagent-production-health-monitor.yml` with a 15-minute schedule and manual dispatch.
 - It checks the live homepage, `/api/system-health`, and `/api/ai-router/health`, requires the native Cloudflare AI binding and at least two available providers, and logs only non-secret health metrics.
 - It makes no inference requests and performs no deployments. It will begin running automatically after the workflow is merged into the default branch (`devin/1774405518-init-dz-gpt`).
+
+
+- Updated NVIDIA request parameters: thinking disabled for Nemotron 3.5 Lightning and Bolt; Ultra uses `reasoning_effort: none`. This prevents hidden reasoning from consuming the free endpoint output budget for ordinary chat.

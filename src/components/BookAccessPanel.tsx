@@ -27,6 +27,7 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
   const [pageCount, setPageCount] = useState(0)
   const [zoom, setZoom] = useState(1)
   const [pdfLoading, setPdfLoading] = useState(false)
+  const [pdfProgress, setPdfProgress] = useState<number | null>(null)
   const [pdfError, setPdfError] = useState('')
   const [rendering, setRendering] = useState(false)
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null)
@@ -43,15 +44,42 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
   useEffect(() => {
     if (!open || !canPreview) return
     let cancelled = false
-    const task = pdfjsLib.getDocument({ url: previewProxy, withCredentials: false, disableRange: false })
-    setPdfLoading(true); setPdfError(''); setPdf(null); setPage(1); setPageInput('1')
+    let timedOut = false
+    let settled = false
+    // Archive/Gutenberg range responses can stall on some mobile networks and
+    // leave PDF.js waiting forever. Stream one normal response progressively instead.
+    const task = pdfjsLib.getDocument({
+      url: previewProxy,
+      withCredentials: false,
+      disableRange: true,
+      disableStream: false,
+      rangeChunkSize: 64 * 1024,
+      useSystemFonts: true,
+    })
+    setPdfLoading(true); setPdfProgress(0); setPdfError(''); setPdf(null); setPage(1); setPageInput('1')
+    task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
+      if (!cancelled && total > 0) setPdfProgress(Math.min(99, Math.round((loaded / total) * 100)))
+    }
+    const timeoutId = window.setTimeout(() => {
+      if (cancelled || settled) return
+      timedOut = true
+      setPdfLoading(false)
+      setPdfError('استغرق تحميل الكتاب وقتاً طويلاً. تحقق من اتصال الإنترنت ثم أعد فتح المعاينة.')
+      void task.destroy().catch(() => {})
+    }, 60000)
     task.promise.then((document: PdfDocument) => {
+      settled = true
+      window.clearTimeout(timeoutId)
       if (cancelled) { void document.destroy(); return }
-      setPdf(document); setPageCount(document.numPages)
+      setPdf(document); setPageCount(document.numPages); setPdfProgress(100)
     }).catch((error: Error) => {
-      if (!cancelled) setPdfError(error.message || 'تعذرت قراءة ملف PDF من المصدر.')
-    }).finally(() => { if (!cancelled) setPdfLoading(false) })
-    return () => { cancelled = true; void task.destroy().catch(() => {}) }
+      settled = true
+      window.clearTimeout(timeoutId)
+      if (!cancelled && !timedOut) setPdfError(error.message || 'تعذرت قراءة ملف PDF من المصدر.')
+    }).finally(() => {
+      if (!cancelled && !timedOut) setPdfLoading(false)
+    })
+    return () => { cancelled = true; window.clearTimeout(timeoutId); void task.destroy().catch(() => {}) }
   }, [open, canPreview, previewProxy])
 
   useEffect(() => {
@@ -143,7 +171,7 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
               <div className="dz-pdf-viewer__zoom-tools"><button type="button" onClick={() => setZoom(value => Math.max(.6, Math.round((value - .15) * 100) / 100))} disabled={!pdf} aria-label="تصغير"><ZoomOut size={18} /></button><span>{Math.round(zoom * 100)}%</span><button type="button" onClick={() => setZoom(value => Math.min(2.5, Math.round((value + .15) * 100) / 100))} disabled={!pdf} aria-label="تكبير"><ZoomIn size={18} /></button><button type="button" onClick={() => viewerRef.current?.requestFullscreen?.()} aria-label="ملء الشاشة"><Maximize2 size={17} /></button></div>
             </nav>
             <main className="dz-pdf-viewer__body">
-              {(pdfLoading || rendering) && <div className="dz-pdf-viewer__loading"><Loader2 className="dz-book-access__spin" size={24} /> {pdfLoading ? 'جارٍ فتح الكتاب…' : 'جارٍ عرض الصفحة…'}</div>}
+              {(pdfLoading || rendering) && <div className="dz-pdf-viewer__loading"><Loader2 className="dz-book-access__spin" size={24} /> {pdfLoading ? 'جارٍ تحميل الكتاب' + (pdfProgress !== null ? ' ' + pdfProgress + '%' : '…') : 'جارٍ عرض الصفحة…'}</div>}
               {pdfError && <div className="dz-pdf-viewer__error"><AlertCircle size={20} />{pdfError}<small>قد يمنع المصدر المعاينة المباشرة؛ افتح صفحة المصدر إذا كانت متاحة.</small></div>}
               <canvas ref={canvasRef} className="dz-pdf-viewer__canvas" />
             </main>

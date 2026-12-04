@@ -110,7 +110,7 @@ function decodeYouTubeText(value) {
 function isUsableYouTubeTitle(value) {
   const title = String(value || '').trim()
   if (!title) return false
-  return !/^(?:youtube(?:\\s+shorts?)?|فيديو\\s+youtube|فيديو\\s+يوتيوب|عنوان\\s+الفيديو\\s+غير\\s+متاح)$/i.test(title)
+  return !/^(?:youtube(?:\s+shorts?)?|فيديو\s+youtube|فيديو\s+يوتيوب|عنوان\s+الفيديو\s+غير\s+متاح)$/i.test(title)
 }
 
 async function fetchYouTubeOEmbed(videoId) {
@@ -280,7 +280,7 @@ async function fetchCaptionsFromTracks(tracks = []) {
           .filter(event => Array.isArray(event.segs))
           .map(event => event.segs.map(segment => segment.utf8 || '').join(''))
           .join(' ')
-          .replace(/\\s+/g, ' ')
+          .replace(/\s+/g, ' ')
           .trim()
         if (text.length <= 100) throw new Error('Caption track is empty')
         return {

@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { buildDynamicIntentContext, auditResearchEvidence, buildEvidencePolicy } from '../lib/dynamic-answer-guard.js'
 
-const classified = buildDynamicIntentContext('مباريات اليوم في الدوري الإسباني')
+const classified = await buildDynamicIntentContext('مباريات اليوم في الدوري الإسباني')
 assert.ok(classified.classification, 'dynamic query should be classified')
 assert.ok(classified.prompt.length > 0, 'classified dynamic query should produce intent guidance')
 
-const greeting = buildDynamicIntentContext('سلام')
+const greeting = await buildDynamicIntentContext('سلام')
 assert.equal(greeting.prompt, '', 'greetings should not receive a specialist intent block')
-const unknown = buildDynamicIntentContext('...')
+const unknown = await buildDynamicIntentContext('...')
 assert.equal(unknown.prompt, '', 'unknown queries should not be forced into a guessed agent')
 
 const multi = auditResearchEvidence({

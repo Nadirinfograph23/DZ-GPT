@@ -9566,10 +9566,11 @@ ${rows}
                           captionText={msg.captionText}
                           onAsk={(q) => sendMessage(q)}
                           onDiscuss={(ytResult) => {
-                            const videoData: YouTubeVideoData = { id: ytResult.id, url: ytResult.url, title: ytResult.title, channel: ytResult.channel, duration: ytResult.duration, views: ytResult.views, thumbnail: ytResult.thumbnail, description: ytResult.description || '' }
+                            const selectedTitle = String(ytResult.title || activeYouTubeVideoRef.current?.title || '').trim() || 'عنوان الفيديو غير متاح'
+                            const videoData: YouTubeVideoData = { id: ytResult.id, url: ytResult.url, title: selectedTitle, channel: ytResult.channel, duration: ytResult.duration, views: ytResult.views, thumbnail: ytResult.thumbnail, description: ytResult.description || '' }
                             activeYouTubeVideoRef.current = videoData
                             setActiveYouTubeVideo(videoData)
-                            sendMessage(`ناقش وحلل معي موضوع هذا الفيديو بعمق: "${ytResult.title}"`)
+                            sendMessage(`ناقش وحلل موضوع عنوان هذا الفيديو نفسه، ولا تحوّل النقاش إلى شرح منصة YouTube: "${selectedTitle}". إذا لم تتوفر الترجمة أو الوصف، ناقش دلالة هذا العنوان ومضمونه المحتمل بوضوح واذكر أن الاستنتاج مبني على العنوان فقط.`)
                           }}
 />
                       )}
@@ -10711,7 +10712,7 @@ ${rows}
           <div className="dzc-yt-ctx-bar">
             <span className="dzc-yt-ctx-icon">🎬</span>
             <span className="dzc-yt-ctx-label">
-              نقاش حول: <strong>{activeYouTubeVideo.title.slice(0, 50)}{activeYouTubeVideo.title.length > 50 ? '…' : ''}</strong>
+              نقاش حول: <strong>{(activeYouTubeVideo.title || 'عنوان الفيديو غير متاح').slice(0, 50)}{(activeYouTubeVideo.title || '').length > 50 ? '…' : ''}</strong>
             </span>
             <button
               className="dzc-yt-ctx-close"

@@ -2368,7 +2368,8 @@ export default {
         }
         const ext = target.pathname.split('/').pop()?.split('.').pop()?.toLowerCase() || ''
         headers.set('content-type', ext === 'pdf' ? 'application/pdf' : (upstream.headers.get('content-type') || 'application/octet-stream'))
-        headers.set('content-disposition', (url.searchParams.get('download') === '1' ? 'attachment' : 'inline') + '; filename="' + (target.pathname.split('/').pop() || 'book-file').replace(/["\\\\\r\n]/g, '_') + '"')
+        const fileName = (target.pathname.split('/').pop() || 'book-file').replaceAll('"', '_').replaceAll(String.fromCharCode(92), '_').replaceAll(String.fromCharCode(13), '_').replaceAll(String.fromCharCode(10), '_')
+        headers.set('content-disposition', (url.searchParams.get('download') === '1' ? 'attachment' : 'inline') + '; filename="' + fileName + '"')
         headers.set('cache-control', url.searchParams.get('download') === '1' ? 'private, no-store' : 'public, max-age=300')
         headers.set('x-content-type-options', 'nosniff')
         headers.set('access-control-allow-origin', '*')

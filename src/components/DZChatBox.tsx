@@ -9569,7 +9569,7 @@ ${rows}
                             const videoData: YouTubeVideoData = { id: ytResult.id, url: ytResult.url, title: ytResult.title, channel: ytResult.channel, duration: ytResult.duration, views: ytResult.views, thumbnail: ytResult.thumbnail, description: ytResult.description || '' }
                             activeYouTubeVideoRef.current = videoData
                             setActiveYouTubeVideo(videoData)
-                            sendMessage(`ناقش معي موضوع هذا الفيديو: "${ytResult.title}"`)
+                            sendMessage(`ناقش وحلل معي موضوع هذا الفيديو بعمق: "${ytResult.title}"`)
                           }}
 />
                       )}

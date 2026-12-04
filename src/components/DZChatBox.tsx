@@ -7701,7 +7701,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       if (BOOK_RE.test(text) && !isCodeRequest) {
         const loadingId = generateId()
         setMessages(prev => [...prev, {
-          id: loadingId, role: 'assistant' as const, content: '📖 جاري البحث في مكتبة Open Library...', richType: 'text' as const, isStreaming: true,
+          id: loadingId, role: 'assistant' as const, content: '📚 جاري البحث في عدة مكتبات مجانية...', richType: 'text' as const, isStreaming: true,
         }])
         try {
           const booksRes = await fetch(`/api/tools/books?q=${encodeURIComponent(text)}&limit=8`, { signal: abortRef.current!.signal })
@@ -10017,7 +10017,16 @@ ${rows}
                                   <div className="dz-book-item__meta">
                                     {book.year && <span>📅 {book.year}</span>}
                                     {book.pages && <span>📄 {book.pages} ص</span>}
+                                    {book.source && <span>المصدر: {book.source}</span>}
+                                    {book.format && <span>{book.format}</span>}
                                   </div>
+                                  {book.access && <small>{book.access}</small>}
+                                  {book.downloadAvailable && book.downloadUrl && (
+                                    <a href={book.downloadUrl} download target="_blank" rel="noopener noreferrer"
+                                      className="dz-book-download" onClick={event => event.stopPropagation()}>
+                                      ⬇ تحميل الكتاب
+                                    </a>
+                                  )}
                                 </div>
                               </a>
                             ))}

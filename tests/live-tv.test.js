@@ -40,11 +40,13 @@ const negative = [
 ]
 for (const input of negative) assert.equal(getLiveTvIntent(input), null, input)
 
-assert.deepEqual(LIVE_TV_CATEGORIES.map((item) => item.id), ['algeria', 'tunisia', 'mbc', 'news', 'sports'])
+assert.deepEqual(LIVE_TV_CATEGORIES.slice(0, 5).map((item) => item.id), ['algeria', 'tunisia', 'mbc', 'news', 'sports'])
+assert.ok(LIVE_TV_CATEGORIES.length >= 30, 'All remaining Elahmad country and specialty categories should follow sports')
 assert.ok(LIVE_TV_CHANNELS.length >= 45, 'Expected a useful curated channel catalog')
 assert.equal(new Set(LIVE_TV_CHANNELS.map((item) => item.id)).size, LIVE_TV_CHANNELS.length, 'Channel IDs must be unique')
 for (const channel of LIVE_TV_CHANNELS) {
   assert.ok(channel.url.startsWith('https://'), channel.id)
+  if (channel.kind === 'directory') assert.ok(channel.url.includes('elahmad.ru/tv/'), `${channel.id} must open its source directory`)
   if (channel.embedType) assert.ok(channel.embedUrl?.startsWith('https://'), `${channel.id} embed URL must be HTTPS`)
   assert.ok(LIVE_TV_CATEGORIES.some((category) => category.id === channel.category), channel.id)
 }

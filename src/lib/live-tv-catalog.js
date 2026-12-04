@@ -142,6 +142,7 @@ export function getLiveTvIntent(input) {
 
   const normalized = normalize(text)
   const channel = LIVE_TV_CHANNELS
+    .filter((item) => item.kind !== 'directory')
     .map((item) => ({ item, aliases: [item.name, ...item.aliases].map(normalize).filter(Boolean) }))
     .sort((a, b) => Math.max(...b.aliases.map((alias) => alias.length)) - Math.max(...a.aliases.map((alias) => alias.length)))
     .find(({ aliases }) => aliases.some((alias) => normalized.includes(alias)))

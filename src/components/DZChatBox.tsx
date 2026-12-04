@@ -31,6 +31,7 @@ import DZDashboard from './DZDashboard'
 import DoctorResultsPanel, { type DoctorResult, type DirLink } from './DoctorResultsPanel'
 import DoctorSelectionPanel, { type DoctorSelectionData } from './DoctorSelectionPanel'
 import AndroidAppResultsPanel, { type AndroidAppResult } from './AndroidAppResultsPanel'
+import YouTubeDownloadCard from './YouTubeDownloadCard'
 import { DeveloperCard } from './DeveloperCard'
 import VoicePanel from './VoicePanel'
 import type { AgentStep } from './AgentStepsPanel'
@@ -614,6 +615,7 @@ interface DZMessage {
   executionCode?: string
   webReaderIntent?: 'build' | 'reader' | 'update' | 'extract'
   zipDownloadUrl?: string
+  mediaDownload?: { url: string; title?: string }
   youtubeVideo?: YouTubeVideoData
   youtubeResults?: YouTubeResult[]
   youtubeFlow?: 'url' | 'search'
@@ -8382,6 +8384,12 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           executionLang: (data.executionLang as string) || 'javascript',
           executionCode: data.executionCode as string,
         })
+      } else if (data.richType === 'media-download' && data.mediaDownload && typeof data.mediaDownload === 'object') {
+        addAssistantMessage({
+          content: (data.content as string) || 'اختر صيغة التنزيل.',
+          richType: 'media-download',
+          mediaDownload: data.mediaDownload as { url: string; title?: string },
+        })
       } else if (isYouTubeResponse(data)) {
         trackFeatureUsage('youtube-insight')
         addAssistantMessage({
@@ -9537,6 +9545,9 @@ ${rows}
                           onOpenInBuilder={() => { window.location.href = `/web-builder?clone=${encodeURIComponent(msg.webReaderSiteInfo!.url)}` }}
                           isAdvancedLoading={isAdvancedCloneLoading}
                         />
+                      )}
+                      {msg.richType === 'media-download' && msg.mediaDownload && (
+                        <YouTubeDownloadCard url={msg.mediaDownload.url} title={msg.mediaDownload.title} />
                       )}
                       {msg.richType === 'youtube' && (msg.youtubeVideo || msg.youtubeResults) && (
                         <YouTubePanel

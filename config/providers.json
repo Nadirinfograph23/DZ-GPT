@@ -1,5 +1,5 @@
 {
-  "total_providers": 15,
+  "total_providers": 14,
   "primary_provider": "groq",
   "providers": [
     {
@@ -319,35 +319,6 @@
       "rotation": true,
       "binding_env": "AI",
       "requires_deployment_binding": true
-    },
-    {
-      "id": "azure-ai-foundry",
-      "name": "Azure AI Foundry",
-      "enabled": true,
-      "priority": 14,
-      "type": "cloud-inference",
-      "models": [],
-      "context_window": 128000,
-      "cost_level": "usage-based",
-      "rate_limits": "حسب النشر وحصة Azure",
-      "reliability_score": 8,
-      "capabilities": {
-        "vision": false,
-        "reasoning": true,
-        "tool_calling": false,
-        "long_context": true,
-        "image_generation": false
-      },
-      "strengths": [
-        "كتالوج نماذج متعدد المزودين",
-        "واجهة OpenAI متوافقة",
-        "تدوير بين deployments"
-      ],
-      "env_key": "AZURE_AI_API_KEY",
-      "endpoint_env": "AZURE_AI_ENDPOINT",
-      "models_env": "AZURE_AI_MODELS",
-      "rotation": true,
-      "requires_deployment": true
     },
     {
       "id": "llm7",

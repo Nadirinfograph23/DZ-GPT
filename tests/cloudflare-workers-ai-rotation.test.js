@@ -38,7 +38,7 @@ delete process.env.CF_API_TOKEN
 delete process.env.CF_AI_MODELS
 process.env.CLOUDFLARE_AI_MODELS = '@cf/test/binding-a,@cf/test/binding-b'
 const bindingModels = []
-globalThis.__DZ_CF_AI = { async run(model, input) { bindingModels.push({ model, max_tokens: input.max_tokens }); return { response: 'Native Cloudflare AI binding test response.' } } }
+globalThis.__DZ_CF_AI = { async run(model, input, options) { bindingModels.push({ model, max_tokens: input.max_tokens, options }); return { response: 'Native Cloudflare AI binding test response.' } } }
 const bindingStatus = getProviderStatus().find(provider => provider.name === 'cloudflare-workers-ai')
 assert.equal(bindingStatus?.available, true, 'native binding activates provider without secrets')
 const { testSingleProvider } = await import('../lib/ai-router/index.js')
@@ -46,5 +46,6 @@ const bindingResult = await testSingleProvider('cloudflare-workers-ai')
 assert.equal(bindingResult.ok, true)
 assert.ok(bindingResult.model.startsWith('cloudflare-workers-ai:'))
 assert.equal(bindingModels.length, 1)
+assert.deepEqual(bindingModels[0].options, { gateway: { id: 'dzagent-ai', skipCache: true, collectLog: false } })
 delete globalThis.__DZ_CF_AI
 delete process.env.CLOUDFLARE_AI_MODELS

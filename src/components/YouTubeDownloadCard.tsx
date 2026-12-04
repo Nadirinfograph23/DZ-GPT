@@ -1,0 +1,59 @@
+import { useState } from 'react'
+import { Download, Film, Music, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react'
+
+type DownloadMode = 'video' | 'audio'
+type Props = { url: string; title?: string }
+
+export default function YouTubeDownloadCard({ url, title }: Props) {
+  const [loading, setLoading] = useState<DownloadMode | null>(null)
+  const [links, setLinks] = useState<Partial<Record<DownloadMode, string>>>({})
+  const [error, setError] = useState('')
+
+  const prepareDownload = async (mode: DownloadMode) => {
+    setLoading(mode)
+    setError('')
+    try {
+      const response = await fetch('/api/youtube-download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        cache: 'no-store',
+        body: JSON.stringify({ url, mode }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || !data?.ok || typeof data.downloadUrl !== 'string') {
+        throw new Error(data?.error || 'تعذر تجهيز رابط التنزيل.')
+      }
+      setLinks(previous => ({ ...previous, [mode]: data.downloadUrl }))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'تعذر الاتصال بخدمة التنزيل.')
+    } finally {
+      setLoading(null)
+    }
+  }
+
+  return (
+    <section className="dz-youtube-download" dir="rtl">
+      <div className="dz-youtube-download__heading">
+        <span className="dz-youtube-download__icon"><Download size={18} /></span>
+        <div className="dz-youtube-download__title-wrap">
+          <strong>تنزيل من YouTube</strong>
+          <span>{title || 'اختر الصيغة المناسبة للفيديو'}</span>
+        </div>
+      </div>
+      <div className="dz-youtube-download__actions">
+        <button type="button" onClick={() => prepareDownload('video')} disabled={!!loading}>
+          {loading === 'video' ? <Loader2 size={15} className="dz-youtube-download__spin" /> : <Film size={15} />}
+          فيديو
+        </button>
+        <button type="button" onClick={() => prepareDownload('audio')} disabled={!!loading}>
+          {loading === 'audio' ? <Loader2 size={15} className="dz-youtube-download__spin" /> : <Music size={15} />}
+          صوت MP3
+        </button>
+      </div>
+      {links.video && <a className="dz-youtube-download__ready" href={links.video} target="_blank" rel="noopener noreferrer"><CheckCircle2 size={15} /> تنزيل الفيديو جاهز</a>}
+      {links.audio && <a className="dz-youtube-download__ready" href={links.audio} target="_blank" rel="noopener noreferrer"><CheckCircle2 size={15} /> تنزيل الصوت جاهز</a>}
+      {error && <p className="dz-youtube-download__error"><AlertCircle size={14} /> {error}</p>}
+      <small>استخدم التنزيل للمحتوى الذي تملكه أو لديك إذن بتنزيله.</small>
+    </section>
+  )
+}

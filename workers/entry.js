@@ -653,6 +653,42 @@ async function fetchChatDirect(request, env = {}) {
       }
     }
 
+    // Explicit YouTube download requests are handled only after deterministic guards and Orion app search.
+    // A bare YouTube URL continues through the existing YouTube Insight flow unchanged.
+    try {
+      const { extractYouTubeUrl, isYouTubeDownloadIntent, isValidYouTubeUrl } = await import('../lib/media/youtube-download.js')
+      if (isYouTubeDownloadIntent(lastUser)) {
+        const { lookupStaticFact } = await import('../lib/static-facts.js')
+        const staticAnswer = lookupStaticFact(lastUser)
+        if (staticAnswer) return new Response(JSON.stringify({ content: staticAnswer, model: 'static-fact', _static: true }), { headers: {
+          'content-type': 'application/json', 'Access-Control-Allow-Origin': '*',
+        }})
+        const selectedUrl = extractYouTubeUrl(lastUser) || payload?.youtubeContext?.url || ''
+        if (!selectedUrl) return new Response(JSON.stringify({
+          content: 'أرسل رابط فيديو YouTube الذي تريد تنزيله، وسأعرض لك خياري الفيديو أو الصوت MP3.',
+          model: 'youtube-download',
+          richType: 'text',
+        }), { headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' }})
+        if (!isValidYouTubeUrl(selectedUrl)) return new Response(JSON.stringify({
+          content: 'الرابط غير صالح. أرسل رابطاً مباشراً من youtube.com أو youtu.be.',
+          model: 'youtube-download',
+          richType: 'text',
+        }), { headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' }})
+        const context = payload?.youtubeContext || {}
+        return new Response(JSON.stringify({
+          content: 'اختر تنزيل الفيديو أو استخراج الصوت بصيغة MP3.',
+          model: 'youtube-download',
+          richType: 'media-download',
+          mediaDownload: {
+            url: selectedUrl,
+            title: extractYouTubeUrl(lastUser) ? '' : String(context.title || '').slice(0, 180),
+          },
+        }), { headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' }})
+      }
+    } catch (error) {
+      console.warn('[Worker:YouTubeDownload] intent routing failed:', error?.message || error)
+    }
+
     // ── YouTube selected-video discussion path ─────────────────────────────
     // Keep the user's selected video as the source of truth, hydrate its
     // metadata/captions, and route follow-up questions back to that context.
@@ -2018,6 +2054,28 @@ const WORKER_COBALT_HOSTS = new Set([
   'cobalt.drgns.space',
 ])
 
+async function handleYoutubeDownloadApi(request) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'Content-Type' } })
+  if (request.method !== 'POST') return cobaltProxyJson({ ok: false, error: 'Method not allowed' }, 405)
+  let rawBody = ''
+  try { rawBody = await request.text() } catch { return cobaltProxyJson({ ok: false, error: 'Invalid request body' }, 400) }
+  if (rawBody.length > 4096) return cobaltProxyJson({ ok: false, error: 'Request too large' }, 413)
+  let body
+  try { body = JSON.parse(rawBody) } catch { return cobaltProxyJson({ ok: false, error: 'Invalid JSON body' }, 400) }
+  const { isValidYouTubeUrl, requestCobaltDownload } = await import('../lib/media/youtube-download.js')
+  const sourceUrl = String(body?.url || '').trim()
+  const mode = body?.mode === 'audio' ? 'audio' : body?.mode === 'video' ? 'video' : ''
+  if (!isValidYouTubeUrl(sourceUrl)) return cobaltProxyJson({ ok: false, error: 'رابط YouTube غير صالح.' }, 400)
+  if (!mode) return cobaltProxyJson({ ok: false, error: 'صيغة التنزيل غير صالحة.' }, 400)
+  try {
+    const result = await requestCobaltDownload(sourceUrl, mode)
+    const downloadUrl = '/api/dz-tube/cobalt-proxy?url=' + encodeURIComponent(result.url)
+    return cobaltProxyJson({ ok: true, downloadUrl, filename: result.filename, mode })
+  } catch (error) {
+    return cobaltProxyJson({ ok: false, error: error?.message || 'خدمة التنزيل غير متاحة حالياً.' }, 502)
+  }
+}
+
 function cobaltProxyJson(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -2082,7 +2140,7 @@ function isAllowedCobaltMediaUrl(value) {
     const target = new URL(value)
     if (target.protocol !== 'https:' || target.username || target.password || target.port) return false
     const host = target.hostname.toLowerCase()
-    return WORKER_COBALT_HOSTS.has(host) ||
+    return WORKER_COBALT_HOSTS.has(host) || host === 'cobalt.tools' || host.endsWith('.cobalt.tools') ||
       host === 'googlevideo.com' ||
       host.endsWith('.googlevideo.com')
   } catch {
@@ -2430,6 +2488,7 @@ export default {
       }
       return stub.fetch(request)
     }
+    if (url.pathname === '/api/youtube-download') return handleYoutubeDownloadApi(request)
     if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)
     if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url)
     const isApiOrWebSocketPath =

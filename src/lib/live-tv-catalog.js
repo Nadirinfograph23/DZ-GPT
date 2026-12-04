@@ -1,8 +1,11 @@
 // Curated channel pages from Elahmad's public mobile-live-stream directory.
-// Embed only the provider's own channel pages; never extract or proxy stream URLs.
+// The two featured Al Jazeera channels use dedicated in-chat players; all other
+// channels continue to open the provider's original page without proxying streams.
 export const LIVE_TV_CATEGORIES = [
+  { id: 'featured', label: '⭐ القنوات الافتراضية' },
   { id: 'algeria', label: '🇩🇿 قنوات جزائرية' },
   { id: 'tunisia', label: '🇹🇳 قنوات تونسية' },
+  { id: 'mbc', label: '🎬 MBC Group' },
   { id: 'news', label: '📰 قنوات إخبارية' },
   { id: 'sports', label: '⚽ قنوات رياضية' },
 ]
@@ -10,6 +13,10 @@ export const LIVE_TV_CATEGORIES = [
 const page = (path) => `https://www.elahmad.ru/tv/${path}`
 
 export const LIVE_TV_CHANNELS = [
+  // Featured channels: the only channels rendered in the in-chat player.
+  { id: 'aljazeera', name: 'قناة الجزيرة', category: 'featured', aliases: ['الجزيرة', 'قناة الجزيرة', 'al jazeera', 'aljazeera'], url: 'https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8', player: 'hls' },
+  { id: 'aljazeera-mubasher', name: 'قناة الجزيرة مباشر', category: 'featured', aliases: ['الجزيرة مباشر', 'مباشر الجزيرة', 'قناة الجزيرة مباشر', 'al jazeera mubasher', 'aljazeera mubasher'], url: page('mobiletv/glarb.php?id=aljazeer_ar2'), player: 'iframe' },
+
   { id: 'entv', name: 'التلفزيون الجزائري ENTV', category: 'algeria', aliases: ['entv', 'التلفزيون الجزائري', 'الجزائرية الأرضية', 'الجزائرية الاولى'], url: page('algeria_live.php?id=entv_algerie') },
   { id: 'canal-algerie', name: 'Canal Algérie', category: 'algeria', aliases: ['canal algerie', 'canal algérie', 'كنال الجيري'], url: page('algeria_live.php?id=algerie') },
   { id: 'tamazight', name: 'Tamazight TV', category: 'algeria', aliases: ['tamazight', 'الامازيغية', 'الأمازيغية'], url: page('algeria4.php') },
@@ -29,6 +36,23 @@ export const LIVE_TV_CHANNELS = [
   { id: 'zitouna', name: 'الزيتونة TV', category: 'tunisia', aliases: ['الزيتونة', 'zitouna'], url: page('mobiletv/glarb.php?id=zitounatv') },
   { id: 'attessia', name: 'التاسعة التونسية', category: 'tunisia', aliases: ['التاسعة', 'attessia', 'attessia tv'], url: page('mobiletv/glarb.php?id=attessia_tv') },
   { id: 'tunisna', name: 'تونسنا TV', category: 'tunisia', aliases: ['تونسنا', 'tunisna'], url: page('mobiletv/glarb.php?id=tunisna') },
+
+  // MBC Group links are the individual mobile player pages listed by Elahmad.
+  { id: 'mbc-1', name: 'MBC 1', category: 'mbc', aliases: ['mbc 1', 'mbc1', 'ام بي سي 1', 'إم بي سي 1'], url: page('mobiletv/glarb.php?id=mbc1_tv_1') },
+  { id: 'mbc-2', name: 'MBC 2', category: 'mbc', aliases: ['mbc 2', 'mbc2', 'ام بي سي 2', 'إم بي سي 2'], url: page('mobiletv/glarb.php?id=mbc2_tv_1') },
+  { id: 'mbc-3', name: 'MBC 3', category: 'mbc', aliases: ['mbc 3', 'mbc3', 'ام بي سي 3', 'إم بي سي 3'], url: page('mobiletv/glarb.php?id=mbc3_tv_1') },
+  { id: 'mbc-4', name: 'MBC 4', category: 'mbc', aliases: ['mbc 4', 'mbc4', 'ام بي سي 4', 'إم بي سي 4'], url: page('mobiletv/glarb.php?id=mbc4_tv_1') },
+  { id: 'mbc-5', name: 'MBC 5', category: 'mbc', aliases: ['mbc 5', 'mbc5', 'ام بي سي 5', 'إم بي سي 5'], url: page('mobiletv/glarb.php?id=mbc5_tv_1') },
+  { id: 'mbc-drama', name: 'MBC Drama', category: 'mbc', aliases: ['mbc drama', 'ام بي سي دراما', 'إم بي سي دراما'], url: page('mobiletv/glarb.php?id=mbcdrama_tv_1') },
+  { id: 'mbc-drama-plus', name: 'MBC Drama Plus', category: 'mbc', aliases: ['mbc drama plus', 'دراما بلس'], url: page('mobiletv/glarb.php?id=mbc_drama_plus') },
+  { id: 'mbc-action', name: 'MBC Action', category: 'mbc', aliases: ['mbc action', 'ام بي سي اكشن', 'إم بي سي أكشن'], url: page('mobiletv/glarb.php?id=mbcaction_tv_1') },
+  { id: 'mbc-max', name: 'MBC Max', category: 'mbc', aliases: ['mbc max', 'ام بي سي ماكس'], url: page('mobiletv/glarb.php?id=mbcmax_tv_1') },
+  { id: 'mbc-masr', name: 'MBC مصر', category: 'mbc', aliases: ['mbc masr', 'mbc masr 1', 'ام بي سي مصر', 'إم بي سي مصر'], url: page('mobiletv/glarb.php?id=mbcmasr_tv_1') },
+  { id: 'mbc-masr-2', name: 'MBC مصر 2', category: 'mbc', aliases: ['mbc masr 2', 'mbc masr plus 2', 'ام بي سي مصر 2'], url: page('mobiletv/glarb.php?id=mbcmasr2_tv_1') },
+  { id: 'mbc-masr-drama', name: 'MBC مصر دراما', category: 'mbc', aliases: ['mbc masr drama', 'ام بي سي مصر دراما'], url: page('mobiletv/glarb.php?id=mbc_masr_drama') },
+  { id: 'mbc-iraq', name: 'MBC العراق', category: 'mbc', aliases: ['mbc iraq', 'mbc iraq tv', 'ام بي سي العراق'], url: page('mobiletv/glarb.php?id=mbciraq_tv_1') },
+  { id: 'mbc-variety', name: 'MBC Variety', category: 'mbc', aliases: ['mbc variety'], url: page('mobiletv/glarb.php?id=mbc_variety') },
+  { id: 'mbc-persia', name: 'MBC Persia', category: 'mbc', aliases: ['mbc persia', 'ام بي سي بيرشيا'], url: page('mobiletv/glarb.php?id=mbc_persia') },
 
   { id: 'bbc-arabic', name: 'BBC News عربي', category: 'news', aliases: ['bbc arabic', 'بي بي سي عربي', 'bbc news عربي'], url: page('arabic-tv-online.php?id=bbcarabic') },
   { id: 'france24-arabic', name: 'France 24 عربي', category: 'news', aliases: ['فرانس 24', 'فرانس 24 عربي', 'france24', 'france 24', 'france 24 arabic'], url: page('arabic-tv-online.php?id=france24arabic') },
@@ -57,7 +81,7 @@ const normalize = (value) => String(value || '')
   .trim()
 
 const WATCH_ACTION = /(?:مشاهد(?:ة|ه)|شاهد|شوف|شغل|شغّل|اعرض|عرض|قائمة|بث\s*مباشر|مباشر|افتح|أريد|اريد|نحب|حاب|بغيت|تحب|نشوف|نتفرج|فرجني|\b(?:watch|stream|play|live|show|list)\b|\b(?:regarder|voir|lancer|direct|liste)\b)/iu
-const TV_CONTEXT = /(?:قنوات?|قناة|تلفزيون|تلفزة|البث|مباشر|tv\b|television|channel|chaine|chaîne|\blive\b|\bstream\b)/iu
+const TV_CONTEXT = /(?:قنوات?|قناة|تلفزيون|تلفزة|البث|مباشر|tv\b|television|channel|chaine|chaîne|\blive\b|\bstream\b|mbc|ام\s*بي\s*سي)/iu
 const CATALOG_REQUEST = /(?:قنوات?|قناة|تلفزيون|تلفزة|القنوات|tv\b|television|channel|chaine|chaîne|\blive tv\b)/iu
 const INFORMATION_REQUEST = /(?:ما\s+(?:هي|هو)|ماهي|ماهو|من\s+(?:هي|هو|يملك|يمتلك|اسس|أسس|يدير)|معلومات|اشرح|شرح|تعريف|ما\s+تردد|\b(?:what is|who is|who owns|who founded|who runs|information about|tell me about)\b)/iu
 
@@ -79,6 +103,7 @@ export function getLiveTvIntent(input) {
   if (CATALOG_REQUEST.test(text) && TV_CONTEXT.test(text)) {
     const category = /(?:جزائر|الجزائر|algeria|algerian)/iu.test(text) ? 'algeria'
       : /(?:تونس|تونسي|tunisia|tunisian)/iu.test(text) ? 'tunisia'
+      : /(?:mbc|ام\s*بي\s*سي|إم\s*بي\s*سي)/iu.test(text) ? 'mbc'
       : /(?:رياض|sport|sports|كرة|football)/iu.test(text) ? 'sports'
       : /(?:اخبار|أخبار|news|إخبارية)/iu.test(text) ? 'news'
       : undefined

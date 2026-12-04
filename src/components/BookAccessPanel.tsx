@@ -34,6 +34,8 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
   const [downloading, setDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState('')
   const [downloadDone, setDownloadDone] = useState(false)
+  const [touchHintsVisible, setTouchHintsVisible] = useState(false)
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewerRef = useRef<HTMLDivElement>(null)
   const previewProxy = previewUrl ? getBookFileProxyUrl(previewUrl) : ''
@@ -109,6 +111,21 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
+  // Show the directional controls only on the reader's first visit on this device.
+  useEffect(() => {
+    if (!open) return
+    const hintKey = 'dz-pdf-reader-touch-hint-seen'
+    try {
+      if (window.localStorage.getItem(hintKey) === '1') { setTouchHintsVisible(false); return }
+      setTouchHintsVisible(true)
+      window.localStorage.setItem(hintKey, '1')
+    } catch {
+      setTouchHintsVisible(true)
+    }
+    const timeout = window.setTimeout(() => setTouchHintsVisible(false), 3200)
+    return () => { window.clearTimeout(timeout); setTouchHintsVisible(false) }
+  }, [open])
+
   const goToPage = useCallback((value: number) => {
     const next = Math.max(1, Math.min(pageCount || 1, Math.trunc(value) || 1))
     setPage(next); setPageInput(String(next))
@@ -170,7 +187,33 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
               </div>
               <div className="dz-pdf-viewer__zoom-tools"><button type="button" onClick={() => setZoom(value => Math.max(.6, Math.round((value - .15) * 100) / 100))} disabled={!pdf} aria-label="تصغير"><ZoomOut size={18} /></button><span>{Math.round(zoom * 100)}%</span><button type="button" onClick={() => setZoom(value => Math.min(2.5, Math.round((value + .15) * 100) / 100))} disabled={!pdf} aria-label="تكبير"><ZoomIn size={18} /></button><button type="button" onClick={() => viewerRef.current?.requestFullscreen?.()} aria-label="ملء الشاشة"><Maximize2 size={17} /></button></div>
             </nav>
-            <main className="dz-pdf-viewer__body">
+            <main
+              className="dz-pdf-viewer__body"
+              <div className={'dz-pdf-viewer__touch-hints' + (touchHintsVisible ? ' is-visible' : '')} aria-hidden={!touchHintsVisible}>
+                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--right" onClick={() => goToPage(page - 1)} disabled={!pdf || page <= 1} aria-label="الصفحة السابقة، جهة اليمين">
+                  <ChevronRight size={28} /><span>السابق</span>
+                </button>
+                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--left" onClick={() => goToPage(page + 1)} disabled={!pdf || page >= pageCount} aria-label="الصفحة التالية، جهة اليسار">
+                  <ChevronLeft size={28} /><span>التالي</span>
+                </button>
+              </div>
+              onTouchStart={event => {
+                const touch = event.changedTouches[0]
+                if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+              }}
+              onTouchEnd={event => {
+                const start = touchStartRef.current
+                const touch = event.changedTouches[0]
+                touchStartRef.current = null
+                if (!start || !touch || !pdf || pdfLoading || rendering) return
+                const dx = touch.clientX - start.x
+                const dy = touch.clientY - start.y
+                if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return
+                // In the Arabic reader, swipe left advances and swipe right goes back.
+                if (dx < 0) goToPage(page + 1)
+                else goToPage(page - 1)
+              }}
+            >
               {(pdfLoading || rendering) && <div className="dz-pdf-viewer__loading"><Loader2 className="dz-book-access__spin" size={24} /> {pdfLoading ? 'جارٍ تحميل الكتاب' + (pdfProgress !== null ? ' ' + pdfProgress + '%' : '…') : 'جارٍ عرض الصفحة…'}</div>}
               {pdfError && <div className="dz-pdf-viewer__error"><AlertCircle size={20} />{pdfError}<small>قد يمنع المصدر المعاينة المباشرة؛ افتح صفحة المصدر إذا كانت متاحة.</small></div>}
               <canvas ref={canvasRef} className="dz-pdf-viewer__canvas" />

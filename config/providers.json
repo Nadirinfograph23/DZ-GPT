@@ -472,4 +472,4 @@
     "memory_budget_tokens": 2000,
     "compression_strategy": "sliding-window + summarization عند تجاوز 80% من الحد"
   }
-}\n
+}

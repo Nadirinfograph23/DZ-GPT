@@ -72,6 +72,17 @@ curl "https://api.vercel.com/v1/integrations/deploy/prj_HxCYjJS18MnAX0M9Qp57OhY0
 
 ---
 
+### Cloudflare Workers AI — DZ Agent
+
+- The chat router can optionally use Cloudflare Workers AI through the OpenAI-compatible endpoint.
+- In Cloudflare Dashboard → Workers & Pages → dzagent → Settings → Variables and Secrets, configure:
+  - `CF_ACCOUNT_ID` — ordinary text variable containing the Cloudflare account ID.
+  - `CF_API_TOKEN` — secret containing a Cloudflare API token with **Account → Workers AI → Read** permission.
+  - `CF_AI_MODELS` — optional comma-separated model IDs; defaults are `@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/qwen/qwen3.8-27b,@cf/openai/gpt-oss-120b`.
+- The API token must remain a Worker secret. Never put it in client-side variables, source files, GitHub commits, or chat messages.
+- Billing and inference quotas are controlled by the Cloudflare account; do not describe these models as unlimited or necessarily free.
+- If the variables are absent, the router skips Cloudflare and preserves the existing provider chain.
+
 ## ⚠️ مشاكل قيد الحل
 
 | الأولوية | المشكلة | الحل |
@@ -143,3 +154,74 @@ DZ-GPT/
 - `npm run dev` ← يشغّل `node server.js`
 - إشعار التحديث على الموقع المباشر إلزامي بعد كل مهمة — يظهر تلقائياً عبر `/api/version` (polling كل 45 ثانية) بمجرد اكتمال deploy Vercel؛ المصدر الأول على Vercel: `VERCEL_GIT_COMMIT_SHA` (يتغير بكل deploy تلقائياً)
 - أسماء الأسرار في Replit: `GITHUB_TOKEN` و`VERCEL_TOKEN` (ويقبل `scripts/deploy.py` أيضًا الأسماء القديمة للتوافق)
+
+
+### Gemini model lifecycle and native Cloudflare AI binding
+
+- Gemini defaults now use `gemini-3.8-flash` and `gemini-3.1-flash-lite`, with optional `GEMINI_MODELS` comma-separated overrides. The router rotates the starting model between requests, retries other configured models on errors or empty responses, and reports the model that actually answered.
+- Cloudflare Workers AI uses the native `env.AI` binding first. Wrangler configures it as `[ai] binding = "AI"`; the Worker passes the binding only into the server-side router. No separate Cloudflare API token is required for this path. The REST token path remains as a compatibility fallback.
+- Workers AI defaults use the current zero-data-retention GLM-4.7 Flash and Gemma 4 26B A4B models to conserve the free daily neuron allowance. The quota is limited and shared across the account; this is a backup, not unlimited inference.
+
+
+### Gemini model lifecycle and native Cloudflare AI binding
+
+- Gemini now rotates between `gemini-3.8-flash` and `gemini-3.1-flash-lite`; set `GEMINI_MODELS` to override with comma-separated model IDs. The router tries other configured models after errors or empty responses and reports the model that actually answered.
+- Cloudflare Workers AI prefers the native `env.AI` binding, configured in `wrangler.toml` as `[ai] binding = "AI"`. This path requires no Cloudflare API token in the Worker. The REST-token path remains only as a compatibility fallback for non-Worker hosts.
+- The Worker passes the binding to the server-side router only. Default Workers AI models favor smaller models first to conserve the daily free neuron allowance; this quota is limited and shared across the account.
+
+
+### Cloudflare AI Gateway protection
+
+- The production Cloudflare account now has a free AI Gateway named `dzagent-ai`, configured with a sliding limit of 120 inference requests per 60 seconds, response caching disabled, and prompt/response log collection disabled.
+- Native Workers AI requests are routed through this gateway using `skipCache: true` and `collectLog: false`. This protects the Workers AI fallback from bursts without caching private chat context or retaining prompts/responses. Requests rejected by the gateway continue through the router's existing provider fallback chain.
+
+
+### Cloudflare client IP and per-user throttling
+
+- `workers/entry.js` now resolves the visitor address from Cloudflare's trusted `CF-Connecting-IP` header and uses it for the bridged Express socket and forwarded IP header.
+- This prevents all visitors from appearing as `127.0.0.1` to Express rate limiters. Existing per-user AI limits now apply to the actual visitor IP rather than a shared internal address.
+- The resolver validates header characters and falls back safely to `127.0.0.1` when no usable address is available.
+
+
+### NVIDIA NIM free endpoint model rotation
+
+- The existing `NVIDIA_API_KEY` now rotates across NVIDIA's currently listed free API endpoints: `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3-ultra-550b-a55b`, and `nvidia/nemotron-3.5-bolt-e4b`.
+- Set `NVIDIA_MODELS` to override the comma-separated model list. If a model returns an error or empty output, the router tries the next configured model; the next request starts from the next model.
+- This reuses the existing NVIDIA key; no new account or secret is required. NVIDIA's free endpoint quotas and terms still apply.
+
+
+### Cloudflare GLM-4.7 Flash fallback tuning
+
+- The native Workers AI model pool starts with `@cf/zai-org/glm-4.7-flash`, followed by smaller Llama fallbacks.
+- GLM-4.7 Flash has multilingual support, a 131K context window, function calling, reasoning, and zero data retention. The router disables its default reasoning mode for ordinary chat to prevent spending the small free daily neuron allowance on hidden reasoning tokens before producing visible text.
+- The GLM model is listed as available on the Workers Free plan. Daily Workers AI allowance is 10,000 neurons shared across the account; once exhausted, the router falls back to the other providers.
+
+
+### Scheduled production health monitoring
+
+- `.github/workflows/dzagent-production-health-monitor.yml` checks the live homepage, system-health endpoint, and AI-router health endpoint every 15 minutes, with manual dispatch available.
+- The check requires the native Cloudflare Workers AI provider and at least two configured providers to be available. It reports only provider names and non-secret health metrics; it does not send prompts, consume inference quota, or deploy code.
+- GitHub Actions failure notifications can alert repository watchers when the site or provider readiness degrades.
+
+
+- NVIDIA reasoning is disabled on the Lightning and Bolt models and set to `none` on Ultra, so the free endpoint does not spend the answer budget on hidden reasoning before returning visible text.
+
+
+### OpenRouter free-tier quota and privacy controls
+
+- The existing OpenRouter key now uses the current free-model catalog and rotates one explicit free model per request. The auto-free route also makes only one request. This avoids exhausting the shared 50/day free-model quota by trying a long list after one failure.
+- The Free plan does not include data-policy-based routing, so the integration does not send that unsupported parameter. Treat OpenRouter free models as non-confidential and keep sensitive conversations on providers with suitable data terms.
+
+
+- Note: Gemini's free tier is limited by project/model quotas and Google states that free-tier content may be used to improve its products. Do not route confidential or sensitive user content through a free-tier Gemini project; the router still falls back to other providers when its quota or access is unavailable.
+
+
+- Cloudflare Workers AI requests use `rejectIfBusy: true`, so temporary capacity queues return quickly and the router can move to Gemini/NVIDIA/OpenRouter/keyless fallbacks instead of holding a user request in a long queue.
+
+
+### Free-plan hard limits and operational expectations
+
+- Cloudflare Workers Free permits 100,000 Worker requests per day; Workers AI includes 10,000 neurons per day, shared by all Workers AI models in the account. Requests after the daily neuron allowance is exhausted fail, and the router falls back to other providers.
+- OpenRouter Free model variants are limited to 20 requests/minute and 50 requests/day on an unfunded free account. Failed attempts count toward the daily cap. The router now makes one request per OpenRouter provider attempt and rotates models across later requests.
+- Gemini Free model quotas are project/model-specific and may be restricted by account/region. Google states Free-tier content may be used to improve products; use an appropriate paid/private tier for confidential data.
+- These are upstream/platform limits, not token counts that can be increased by adding API keys. No code can guarantee unlimited free inference.

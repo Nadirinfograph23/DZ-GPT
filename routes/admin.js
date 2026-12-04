@@ -56,7 +56,6 @@ export function createAdminRouter(deps = {}) {
   })
 
   router.post('/admin/reset-provider/:provider', requireAdmin, (req, res) => {
-    const ALLOWED = ['openai', 'gemini', 'mistral', 'nvidia', 'cohere', 'openrouter', 'groq', 'deepseek', 'ollama']
     const { provider } = req.params
     if (!ALLOWED.includes(provider)) {
       return res.status(400).json({ ok: false, error: `Unknown provider: ${provider}` })
@@ -72,7 +71,6 @@ export function createAdminRouter(deps = {}) {
     if (!provider || typeof provider !== 'string') {
       return res.status(400).json({ ok: false, error: 'provider name required' })
     }
-    const allowed = ['openai', 'gemini', 'mistral', 'nvidia', 'cohere', 'openrouter', 'groq']
     if (!allowed.includes(provider)) {
       return res.status(400).json({ ok: false, error: `Unknown provider: ${provider}` })
     }
@@ -117,6 +115,7 @@ export function createAdminRouter(deps = {}) {
         groqKeys: { count: keys.length, configured: keys.length > 0 },
         environmentKeys: {
           GITHUB_TOKEN: !!process.env.GITHUB_TOKEN,
+          CLOUDFLARE_WORKERS_AI: !!(globalThis.__DZ_CF_AI?.run || ((process.env.CF_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID) && (process.env.CF_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN))),
           VERCEL_TOKEN: !!process.env.VERCEL_TOKEN,
           GROQ_API_KEY: keys.length > 0,
           GEMINI_API_KEY: !!(process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY),

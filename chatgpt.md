@@ -2250,3 +2250,114 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - النطاق محصور في كتالوج Live TV ومكوّن بطاقة المحادثة واختباراته وتعليقات CSS وسجل التغيير؛ لا تغيير على DZTube أو الراديو أو Orion Store أو الصحة أو الأطباء أو الإجابات المبرمجة.
 - التراجع: Revert لهذا الالتزام يعيد خصائص التضمين السابقة لقنوات MBC دون الحاجة إلى التراجع عن بقية ميزات Live TV.
 - الحالة: فرع مستقل للمراجعة؛ لم يتم الدمج أو نشر Worker الإنتاجي.
+
+
+---
+
+## 2026-12-04 — إضافة Cloudflare Workers AI إلى تدوير نماذج DZ Agent
+
+- **النطاق:** `Nadirinfograph23/DZ-GPT`، الفرع `feat/cloudflare-workers-ai-rotation-20261204`، الأساس `e6b5151a39348f11973a09d0e34b0e87a1cba7a2`.
+- **التصميم:** أضيف مزود اختياري `cloudflare-workers-ai` إلى `lib/ai-router/index.js` عبر واجهة Cloudflare Workers AI المتوافقة مع OpenAI. يعتمد على `CF_ACCOUNT_ID` و`CF_API_TOKEN` (مع aliases `CLOUDFLARE_ACCOUNT_ID` و`CLOUDFLARE_API_TOKEN`) ويُتخطى تلقائياً عند غياب بيانات الاعتماد.
+- **التدوير:** يبدأ كل طلب من نموذج مختلف بالتناوب، ويحاول بقية النماذج عند فشل النموذج الحالي. أضيف المزود كخيار احتياطي قبل مزودات keyless في ترتيب المهام؛ لم يُحذف أو يُستبدل أي مزود سابق ولم تتغير مفاتيح/ترتيبات التدوير الحالية.
+- **النماذج الافتراضية:** `@cf/meta/llama-3.3-70b-instruct-fp8-fast`، `@cf/qwen/qwen3.8-27b`، `@cf/openai/gpt-oss-120b`. يمكن تخصيصها بمتغير `CF_AI_MODELS` (أو `CLOUDFLARE_AI_MODELS`) كقائمة مفصولة بفواصل.
+- **الأمان:** لا تُعرض قيمة التوكن في التشخيصات. أضيف مؤشر توفر غير حساس في `routes/admin.js`. يجب ضبط `CF_API_TOKEN` كـ Worker Secret و`CF_ACCOUNT_ID` كمتغير في Cloudflare Dashboard؛ صلاحية التوكن المطلوبة لواجهة Workers AI هي Account → Workers AI → Read. لا تُرسل الأسرار في Git أو المحادثة.
+- **الاختبارات:** أضيف `tests/cloudflare-workers-ai-rotation.test.js` إلى `npm run build` للتحقق من توفر المزود، ترتيب النماذج، تدوير نقطة البداية بين الطلبات، وعدم كشف التوكن.
+- **حدود التنفيذ:** الكود مضاف على فرع مستقل ولم يُدمج أو يُنشر. لا توجد أسرار Cloudflare مضافة أو مؤكدة على Worker حتى الآن، لذلك لا يمكن إثبات اتصال الحساب أو نجاح inference الفعلي قبل ضبطها. فحوص CI لم تُشغّل بعد.
+- **GitHub Models:** أعلنت GitHub إيقاف GitHub Models بالكامل في 30 يوليو 2026، بما في ذلك Model Catalog وInference API وBYOK. لذلك لا يمكن إضافة تكامل فعلي مع الخدمة المتقاعدة. يلزم اختيار بديل حي مثل Azure AI Foundry قبل إضافة مزود ثانٍ؛ لا تستبدل GitHub Models تلقائياً دون تأكيد المستخدم.
+
+### المتابعة
+1. شغّل CI على PR الخاص بهذا الفرع، وأصلح أي فشل دون توسيع نطاق التعديل.
+2. بعد نجاح الاختبارات، اطلب من المستخدم إضافة `CF_ACCOUNT_ID` و`CF_API_TOKEN` و(اختياريًا) `CF_AI_MODELS` إلى Worker secrets/vars في Cloudflare.
+3. اختبر endpoint فعليًا بعد توفر الأسرار، مع مراقبة fallback وعدم تغيير الإجابات المبرمجة أو المسارات المتخصصة.
+4. اطلب موافقة منفصلة قبل دمج PR والنشر إلى الإنتاج.
+5. لا تنفذ تكامل Azure AI Foundry بدلاً من GitHub Models إلا بعد موافقة المستخدم على البديل.
+
+
+## 2026-12-04 — Native Cloudflare AI and Gemini model lifecycle
+
+- The native Workers AI binding is enabled in Wrangler as `[ai] binding = "AI"`. The Worker entry copies `env.AI` into `globalThis.__DZ_CF_AI` for server-side use only; no API token is required for the native binding. The REST token path remains for other hosting environments.
+- Default Cloudflare models now favor 8B and 3B models before 70B to reduce daily neuron consumption.
+- Gemini defaults updated from retired legacy model IDs to `gemini-3.8-flash` and `gemini-3.1-flash-lite`, which are documented as stable models and available in the free tier. Added rotation and fallback tests.
+- Added a build test for Gemini model rotation and failure fallback. No changes to deterministic agent routes, programmed answers, sports/news/maps/doctor/image/Orion/DZTube/Radio behavior.
+- No production deployment. PR #164 must pass all regression and Worker dry-run checks before separate merge/deploy approval.
+
+
+## 2026-12-04 — Native Cloudflare AI and Gemini model lifecycle
+
+- Enabled native Workers AI binding in Wrangler as `[ai] binding = "AI"`. The Worker entry exposes `env.AI` to the server-side router only; the native binding does not require a separate Cloudflare API token. The REST token path remains for non-Worker compatibility.
+- Default Cloudflare models favor smaller 8B/3B models before the 70B fallback to reduce daily neuron consumption. Workers AI Free includes 10,000 neurons/day; exceeding the daily allowance returns errors, after which the existing router falls back to other providers.
+- Gemini defaults updated from legacy model IDs to `gemini-3.8-flash` and `gemini-3.1-flash-lite`, with configurable model rotation and failover tests.
+- No production deployment. All changes remain on PR #164 until checks pass and separate merge/deploy approval is received.
+
+
+## 2026-12-04 — Cloudflare AI Gateway rate protection
+
+- Created Cloudflare AI Gateway `dzagent-ai` on the connected account. It uses a sliding limit of 120 requests per 60 seconds, cache TTL 0, and log collection disabled.
+- Native Workers AI binding calls use this gateway with `skipCache:true` and `collectLog:false`, avoiding storage of private conversation prompts/responses. Gateway rate-limit errors are caught by the provider and the existing router proceeds to other providers.
+- This gateway resource is configured but will not receive traffic until PR #164 is merged and the Worker version with the binding integration is deployed.
+
+
+## 2026-12-04 — Per-user API rate limiting correction
+
+- The Cloudflare Worker-to-Express bridge previously set every bridged socket's remote address to `127.0.0.1`. Express rate limiters therefore could count all visitors as one client.
+- Added `lib/trusted-client-ip.js`, which prefers Cloudflare's `CF-Connecting-IP` header, validates the value, and falls back safely when missing. The Worker now uses that value for `socket.remoteAddress`, `connection.remoteAddress`, and normalized forwarded headers.
+- Added `tests/trusted-client-ip.test.js` to cover Cloudflare header precedence, IPv4, IPv6, spoofed/invalid values, and missing headers.
+- This is isolated to the Worker-to-Express request bridge. It does not change agent intent, prompts, provider order, programmed answers, or non-API features.
+
+
+## 2026-12-04 — NVIDIA NIM model rotation
+
+- Expanded the existing NVIDIA provider from a single legacy Llama endpoint to a rotating pool of NVIDIA free API endpoints: Nemotron 3.5 Lightning 30B A3B, Nemotron 3 Ultra 550B A55B, and Nemotron 3.5 Bolt E4B.
+- Added optional `NVIDIA_MODELS` override, per-request model cursor rotation, retry across configured models on failure/empty content, and accurate actual model reporting.
+- Added `tests/nvidia-model-rotation.test.js` for rotation and failure fallback. Reuses the already-configured `NVIDIA_API_KEY`; no new key or account is required.
+- Free endpoint quotas, model availability and NVIDIA trial terms remain provider-controlled; this is a fallback pool, not guaranteed unlimited capacity.
+
+
+## 2026-12-04 — Cloudflare multilingual model tuning
+
+- Replaced the Cloudflare 70B default with `@cf/zai-org/glm-4.7-flash` as the first native Workers AI model, followed by Google Gemma 4 26B A4B.
+- GLM-4.7 Flash is Cloudflare-hosted, multilingual (100+ languages), has 131K context, function calling, reasoning, and zero data retention. The request disables thinking (`chat_template_kwargs.enable_thinking=false`) to avoid burning the free neuron budget on hidden reasoning when the router needs a visible chat answer.
+- Tested the GLM endpoint directly with a synthetic prompt: it returned the exact expected response when thinking was disabled. With thinking left on and a short output budget, it returned reasoning without visible content; the router now avoids that condition.
+- Workers AI free quota is 10,000 neurons/day shared across the account. The Cloudflare AI Gateway rate limit remains 120 requests/60 seconds; cache and logs are disabled.
+
+
+## 2026-12-04 — Scheduled production health monitor
+
+- Added `.github/workflows/dzagent-production-health-monitor.yml` with a 15-minute schedule and manual dispatch.
+- It checks the live homepage, `/api/system-health`, and `/api/ai-router/health`, requires the native Cloudflare AI binding and at least two available providers, and logs only non-secret health metrics.
+- It makes no inference requests and performs no deployments. It will begin running automatically after the workflow is merged into the default branch (`devin/1774405518-init-dz-gpt`).
+
+
+- Updated NVIDIA request parameters: thinking disabled for Nemotron 3.5 Lightning and Bolt; Ultra uses `reasoning_effort: none`. This prevents hidden reasoning from consuming the free endpoint output budget for ordinary chat.
+
+
+## 2026-12-04 — OpenRouter free quota conservation and data policy
+
+- Refreshed the OpenRouter free model catalog to current model IDs.
+- The automatic `openrouter/free` route makes one request; the explicit free-model route selects one model per request and rotates the starting model on subsequent requests. A failed request no longer fans out across every model, conserving the provider's limited daily quota.
+- OpenRouter's Free plan does not include data-policy-based routing. The integration therefore avoids sending an unsupported routing parameter; confidential data should not be sent through free-model endpoints unless their individual provider terms have been reviewed.
+- Added regression tests verifying auto-free routing, model rotation, data policy, and one-attempt failure behavior.
+
+
+- Corrected the Gemini fallback model ID to the official `gemini-3.1-flash-lite` (not the unsupported `gemini-3.5-flash-lite`). Google's official pricing page lists Gemini 3.8 Flash and 3.1 Flash-Lite as free-tier models, with project-specific quotas. Google also states that free-tier content may be used to improve products, so confidential data should not be sent through a free-tier Gemini project.
+
+
+- Removed deprecated Llama 3.2 3B from the default Cloudflare pool after Cloudflare's November 20, 2026 deprecation notice. The current pool is GLM-4.7 Flash and Gemma 4 26B A4B; both are available on Workers Free and support zero data retention. Both run with thinking disabled for ordinary chat.
+- Enabled Cloudflare's `rejectIfBusy:true` option. When the model is temporarily at capacity, the provider returns promptly and the existing fallback chain can answer instead of waiting in a capacity queue.
+- Synthetic inference tests passed for both GLM-4.7 Flash and Gemma 4 26B A4B using the connected Cloudflare account.
+
+
+## 2026-12-04 — Free-plan limits documented
+
+- Cloudflare Workers Free: 100,000 Worker requests/day. Workers AI Free: 10,000 neurons/day shared across all account models; usage above the free allocation fails with a daily-allocation error. The router catches this and falls back.
+- OpenRouter Free: 20 requests/minute and 50 requests/day for free model variants on an unfunded account. Failed attempts count toward the daily cap. OpenRouter routes now limit each provider attempt to one model request and rotate on subsequent requests.
+- Gemini Free tier provides free tokens for eligible models but has project/model quota and may be restricted by account/region. Google states free-tier content may be used to improve products.
+- Existing Worker settings already contain the native `AI` binding and `CF_AI_GATEWAY_ID=dzagent-ai`; no new Cloudflare API token is required for the binding path.
+
+
+## 2026-12-04 — Azure AI Foundry excluded by user decision
+
+- The user explicitly chose not to use Azure AI Foundry because it may require paid usage. Azure was removed from the active router, provider catalog, admin diagnostics, build test list, and setup instructions.
+- The Azure-only test file was deleted. No Azure credentials or deployments are required.
+- Keep the provider pool limited to existing configured services and genuinely free/keyless fallbacks. Do not add paid or trial-only services as free capacity.
+- This removal is isolated to the unmerged PR branch. No production deployment was made.

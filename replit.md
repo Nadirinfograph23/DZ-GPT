@@ -217,3 +217,9 @@ DZ-GPT/
 
 
 - NVIDIA reasoning is disabled on the Lightning and Bolt models and set to `none` on Ultra, so the free endpoint does not spend the answer budget on hidden reasoning before returning visible text.
+
+
+### OpenRouter free-tier quota and privacy controls
+
+- The existing OpenRouter key now uses the current free-model catalog and rotates one explicit free model per request. The auto-free route also makes only one request. This avoids exhausting the shared 50/day free-model quota by trying a long list after one failure.
+- Both OpenRouter routes set `provider.data_collection = "deny"`, excluding inference endpoints that may store or train on user prompts. If no eligible free endpoint is available, the router moves on to other providers.

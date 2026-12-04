@@ -1632,6 +1632,7 @@ function injectEnv(env) {
       process.env[key] = val
     }
   }
+  if (env?.AI && typeof env.AI.run === 'function') globalThis.__DZ_CF_AI = env.AI
   process.env.CF_PAGES  = '1'
   process.env.NODE_ENV  = 'production'
 }

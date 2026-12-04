@@ -193,3 +193,10 @@ DZ-GPT/
 - `workers/entry.js` now resolves the visitor address from Cloudflare's trusted `CF-Connecting-IP` header and uses it for the bridged Express socket and forwarded IP header.
 - This prevents all visitors from appearing as `127.0.0.1` to Express rate limiters. Existing per-user AI limits now apply to the actual visitor IP rather than a shared internal address.
 - The resolver validates header characters and falls back safely to `127.0.0.1` when no usable address is available.
+
+
+### NVIDIA NIM free endpoint model rotation
+
+- The existing `NVIDIA_API_KEY` now rotates across NVIDIA's currently listed free API endpoints: `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3-ultra-550b-a55b`, and `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`.
+- Set `NVIDIA_MODELS` to override the comma-separated model list. If a model returns an error or empty output, the router tries the next configured model; the next request starts from the next model.
+- This reuses the existing NVIDIA key; no new account or secret is required. NVIDIA's free endpoint quotas and terms still apply.

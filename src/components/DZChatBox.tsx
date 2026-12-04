@@ -903,13 +903,13 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
             rel="noopener noreferrer"
             aria-label={`فتح مشغّل ${channel.name} في صفحة خارجية`}
           >
-            <span>▶</span>
+            <span>{channel.badge || '▶'}</span>
             <strong>{channel.name}</strong>
-            <small>فتح المشغّل ↗</small>
+            <small>{channel.kind === 'directory' ? 'استعراض قنوات المصدر ↗' : 'فتح المشغّل ↗'}</small>
           </a>
         ))}
       </div>
-      <p className="dz-live-tv-card__note">المشغلات المدمجة تشمل قناتي الجزيرة والجزيرة مباشر وقنوات MBC المدرجة من Server 1 فقط. قد يقيّد المصدر التضمين أو البث حسب البلد أو الجهاز؛ عندها استخدم رابط المصدر.</p>
+      <p className="dz-live-tv-card__note">المشغلات المدمجة تشمل قناتي الجزيرة والجزيرة مباشر فقط؛ قنوات MBC تفتح خارجياً من Server 1. قد يقيّد المصدر التضمين أو البث حسب البلد أو الجهاز؛ عندها استخدم رابط المصدر.</p>
     </section>
   )
 }

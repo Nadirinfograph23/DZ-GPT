@@ -689,7 +689,7 @@ interface DZMessage {
     key: string; title: string; authors: string[];
     year: number | null; cover: string | null;
     pages: number | null; subjects: string[]; url: string | null;
-    downloadUrl?: string; downloadAvailable?: boolean; format?: string; source?: string; access?: string;
+    downloadUrl?: string; downloadAvailable?: boolean; format?: string; source?: string; access?: string; description?: string;
   }>
   booksQuery?: string
   booksTotal?: number
@@ -10019,6 +10019,7 @@ ${rows}
                                     {book.source && <span>المصدر: {book.source}</span>}
                                     {book.format && <span>{book.format}</span>}
                                   </div>
+                                  {book.description && <p className="dz-book-item__description" style={{ margin: '8px 0', lineHeight: 1.65, opacity: 0.88 }}>{book.description}</p>}
                                   {book.access && <small>{book.access}</small>}
                                   {book.url && <a href={book.url} target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a>}
                                   {book.downloadAvailable && book.downloadUrl && (

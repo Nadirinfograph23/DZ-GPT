@@ -2331,3 +2331,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - GLM-4.7 Flash is Cloudflare-hosted, multilingual (100+ languages), has 131K context, function calling, reasoning, and zero data retention. The request disables thinking (`chat_template_kwargs.enable_thinking=false`) to avoid burning the free neuron budget on hidden reasoning when the router needs a visible chat answer.
 - Tested the GLM endpoint directly with a synthetic prompt: it returned the exact expected response when thinking was disabled. With thinking left on and a short output budget, it returned reasoning without visible content; the router now avoids that condition.
 - Workers AI free quota is 10,000 neurons/day shared across the account. The Cloudflare AI Gateway rate limit remains 120 requests/60 seconds; cache and logs are disabled.
+
+
+## 2026-12-04 — Scheduled production health monitor
+
+- Added `.github/workflows/dzagent-production-health-monitor.yml` with a 15-minute schedule and manual dispatch.
+- It checks the live homepage, `/api/system-health`, and `/api/ai-router/health`, requires the native Cloudflare AI binding and at least two available providers, and logs only non-secret health metrics.
+- It makes no inference requests and performs no deployments. It will begin running automatically after the workflow is merged into the default branch (`devin/1774405518-init-dz-gpt`).

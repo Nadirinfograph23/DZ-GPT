@@ -146,8 +146,9 @@
       "priority": 5,
       "type": "cloud-llm",
       "models": [
-        "meta/llama-3.1-70b-instruct",
-        "nvidia/llama-3.1-nemotron-70b-instruct"
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
       ],
       "context_window": 128000,
       "cost_level": "free-tier",
@@ -164,7 +165,8 @@
         "قدرة استدلال عالية",
         "context window كبير"
       ],
-      "env_key": "NVIDIA_API_KEY"
+      "env_key": "NVIDIA_API_KEY",
+      "rotation": true
     },
     {
       "id": "cohere",

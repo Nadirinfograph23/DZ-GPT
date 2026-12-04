@@ -222,7 +222,7 @@ DZ-GPT/
 ### OpenRouter free-tier quota and privacy controls
 
 - The existing OpenRouter key now uses the current free-model catalog and rotates one explicit free model per request. The auto-free route also makes only one request. This avoids exhausting the shared 50/day free-model quota by trying a long list after one failure.
-- Both OpenRouter routes set `provider.data_collection = "deny"`, excluding inference endpoints that may store or train on user prompts. If no eligible free endpoint is available, the router moves on to other providers.
+- The Free plan does not include data-policy-based routing, so the integration does not send that unsupported parameter. Treat OpenRouter free models as non-confidential and keep sensitive conversations on providers with suitable data terms.
 
 
 - Note: Gemini's free tier is limited by project/model quotas and Google states that free-tier content may be used to improve its products. Do not route confidential or sensitive user content through a free-tier Gemini project; the router still falls back to other providers when its quota or access is unavailable.

@@ -12,6 +12,7 @@
 
 import { Readable } from 'node:stream'
 import { lookupStaticFact } from '../lib/static-facts.js'
+import { buildDynamicIntentContext, auditResearchEvidence, buildEvidencePolicy } from '../lib/dynamic-answer-guard.js'
 import { getOrionAppForDownload, isAllowedDownloadHost, isAllowedDownloadUrl, isAndroidAppSearchIntent, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
 import workerBuildInfoText from '../data/build-info.json'
 import { buildNewsAnswer } from '../lib/news-answer.js'
@@ -888,6 +889,10 @@ async function fetchChatDirect(request, env = {}) {
         }), { headers: corsHeaders })
       }
       if (research?.context && (!requiresCurrentOfficeholderVerification || research.hasAuthoritativeEvidence)) {
+        const evidenceAudit = requiresCurrentOfficeholderVerification
+          ? null
+          : auditResearchEvidence({ sources: research.sources || [], context: research.context });
+
         const policy = [
           'أنت DZ Agent. أجب عن سؤال المستخدم اعتماداً على سياق البحث الحي المرفق.',
           'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_WEB_RESEARCH] فقط.',
@@ -896,6 +901,7 @@ async function fetchChatDirect(request, env = {}) {
           'قارن بين المصادر المستقلة عند توفرها، ولا تعتبر نسخ الخبر نفسه من مواقع متعددة تأييداً مستقلاً.',
           'افصل بين الحقائق المدعومة بالمصادر والاستنتاجات، واذكر حدود الأدلة عندما تكون التغطية ضعيفة.',
           'لا تبالغ في درجة اليقين؛ إذا لم تكفِ الأدلة فصرّح بذلك بدلاً من ملء الفراغ بالتخمين.',
+          ...(evidenceAudit ? [buildEvidencePolicy(evidenceAudit)] : []),
           'لا تغيّر أسلوب DZ Agent أو الإجابات الثابتة؛ هذا المسار مخصص فقط للأسئلة التي تحتاج بحثاً حياً.',
         ]
         if (requiresCurrentOfficeholderVerification) {
@@ -922,6 +928,7 @@ async function fetchChatDirect(request, env = {}) {
             liveResearch: true,
             sources: research.sources,
             researchAudit: research.researchAudit || null,
+            evidenceAudit: evidenceAudit || undefined,
           }), { headers: corsHeaders })
         }
       }
@@ -966,9 +973,15 @@ async function fetchChatDirect(request, env = {}) {
     try {
       injectEnv(env)
       const { callAIRouter } = await import('../lib/ai-router/index.js')
+      // Reached only after all deterministic/programmed Worker answers and agents returned.
+      const dynamicIntent = buildDynamicIntentContext(lastUser, messages.slice(0, -1))
+      const dynamicSystemMessage = dynamicIntent.prompt
+        ? { role: 'system', content: dynamicIntent.prompt }
+        : null
       const routerResult = await callAIRouter(
         [
           { role: 'system', content: 'أنت DZ Agent — مساعد ذكاء اصطناعي جزائري متعدد المهام. أجب بالعربية الفصحى أو الجزائرية حسب لغة المستخدم، ويمكنك استخدام الفرنسية أو الإنجليزية عند الحاجة. كن دقيقاً ومفيداً ومباشراً.' },
+          ...(dynamicSystemMessage ? [dynamicSystemMessage] : []),
           ...messages,
         ],
         {

@@ -56,7 +56,6 @@ export function createAdminRouter(deps = {}) {
   })
 
   router.post('/admin/reset-provider/:provider', requireAdmin, (req, res) => {
-    const ALLOWED = ['openai', 'gemini', 'mistral', 'nvidia', 'cohere', 'openrouter', 'groq', 'deepseek', 'ollama', 'cloudflare-workers-ai', 'azure-ai-foundry']
     const { provider } = req.params
     if (!ALLOWED.includes(provider)) {
       return res.status(400).json({ ok: false, error: `Unknown provider: ${provider}` })
@@ -72,7 +71,6 @@ export function createAdminRouter(deps = {}) {
     if (!provider || typeof provider !== 'string') {
       return res.status(400).json({ ok: false, error: 'provider name required' })
     }
-    const allowed = ['openai', 'gemini', 'mistral', 'nvidia', 'cohere', 'openrouter', 'groq', 'cloudflare-workers-ai', 'azure-ai-foundry']
     if (!allowed.includes(provider)) {
       return res.status(400).json({ ok: false, error: `Unknown provider: ${provider}` })
     }
@@ -118,7 +116,6 @@ export function createAdminRouter(deps = {}) {
         environmentKeys: {
           GITHUB_TOKEN: !!process.env.GITHUB_TOKEN,
           CLOUDFLARE_WORKERS_AI: !!(globalThis.__DZ_CF_AI?.run || ((process.env.CF_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID) && (process.env.CF_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN))),
-          AZURE_AI_FOUNDRY: !!((process.env.AZURE_AI_ENDPOINT || process.env.AZURE_AI_BASE_URL) && (process.env.AZURE_AI_API_KEY || process.env.AZURE_INFERENCE_CREDENTIAL) && (process.env.AZURE_AI_MODELS || process.env.AZURE_FOUNDRY_MODELS)),
           VERCEL_TOKEN: !!process.env.VERCEL_TOKEN,
           GROQ_API_KEY: keys.length > 0,
           GEMINI_API_KEY: !!(process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY),

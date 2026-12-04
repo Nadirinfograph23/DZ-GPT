@@ -207,3 +207,10 @@ DZ-GPT/
 - The native Workers AI model pool starts with `@cf/zai-org/glm-4.7-flash`, followed by smaller Llama fallbacks.
 - GLM-4.7 Flash has multilingual support, a 131K context window, function calling, reasoning, and zero data retention. The router disables its default reasoning mode for ordinary chat to prevent spending the small free daily neuron allowance on hidden reasoning tokens before producing visible text.
 - The GLM model is listed as available on the Workers Free plan. Daily Workers AI allowance is 10,000 neurons shared across the account; once exhausted, the router falls back to the other providers.
+
+
+### Scheduled production health monitoring
+
+- `.github/workflows/dzagent-production-health-monitor.yml` checks the live homepage, system-health endpoint, and AI-router health endpoint every 15 minutes, with manual dispatch available.
+- The check requires the native Cloudflare Workers AI provider and at least two configured providers to be available. It reports only provider names and non-secret health metrics; it does not send prompts, consume inference quota, or deploy code.
+- GitHub Actions failure notifications can alert repository watchers when the site or provider readiness degrades.

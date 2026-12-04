@@ -109,11 +109,34 @@ async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
   assert.match(discussionPrompt, /لم نعثر على ترجمة أو تفريغ مجاني/)
   assert.match(result.reply, /عنوان الفيديو ووصفه/)
   assert.match(result.captionNote, /لم نعثر على ترجمة أو تفريغ مجاني/)
-  assert.match(result.captionNote, /أسئلة المتابعة أدناه/)
+  assert.match(result.captionNote, /العنوان والوصف والمعرفة العامة/)
   assert.match(suggestionPrompt, /لم تتوفر ترجمة أو تفريغ/)
   assert.match(suggestionPrompt, /العنوان والوصف والكلمات المفتاحية/)
   assert.match(suggestionPrompt, /لا تسأل عن مشاهد أو تصريحات/)
   assert.ok(result.quickSuggestions.length >= 2, 'metadata-only discussions must still provide usable follow-up questions')
+}
+
+async function testTitleOnlyDiscussionKeepsTheConversationUseful() {
+  const videoId = 'titleonly001'
+  let discussionPrompt = ''
+  globalThis.fetch = async () => new Response('', { status: 404 })
+  const result = await handleVideoDiscussion(
+    { id: videoId, title: 'كيف يعمل الذكاء الاصطناعي التوليدي؟', description: '', channel: '' },
+    'ناقش وحلل موضوع هذا الفيديو',
+    [],
+    async ({ messages }) => {
+      const system = messages.find(message => message.role === 'system')?.content || ''
+      discussionPrompt = system
+      throw new Error('simulated AI outage')
+    },
+  )
+  assert.match(discussionPrompt, /العنوان وحده عند غياب الاثنين/)
+  assert.match(discussionPrompt, /لا ترفض النقاش/)
+  assert.match(discussionPrompt, /نظراً لعدم توفر معطيات كافية/)
+  assert.match(result.reply, /قراءة أولية للعنوان/)
+  assert.match(result.reply, /ليست تلخيصاً لمحتوى الفيديو/)
+  assert.match(result.captionNote, /العنوان وحده/)
+  assert.equal(result.captionText, null)
 }
 
 function testOrdinalSuggestionsUseTheSelectedVideoAction() {
@@ -351,6 +374,8 @@ try {
   console.log('✅ YouTube worker search returns eight distinct thumbnail cards')
   await testSelectedVideoDiscussionUsesMetadataWithoutCaptions()
   console.log('✅ Selected-video discussion tries free captions then honestly falls back to metadata')
+  await testTitleOnlyDiscussionKeepsTheConversationUseful()
+  console.log('✅ Title-only discussion remains useful and clearly labels inference')
   await testVideoDiscussionRecoversFromRouterLastResort()
   console.log('✅ Video discussion recovers when the AI router returns last-resort')
   await testVideoAnalysisRecoversFromRouterLastResort()

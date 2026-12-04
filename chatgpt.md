@@ -2455,3 +2455,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أضيف اختبار انحدار لحالة توفر العنوان فقط وتعطل الذكاء الاصطناعي، واختبار استمرار سلوك البحث عن 8 نتائج والمعاينة دون تحليل تلقائي.
 - التراجع: إعادة الملفات `modules/youtube_insight_module/controller.js` و`src/components/DZChatBox.tsx` و`src/styles/dz-chatbox.css` و`tests/youtube-insight.test.js` و`chatgpt.md` إلى commit السابق لهذا التعديل.
 - لم يحدث نشر إنتاجي؛ يلزم نجاح CI ثم دمج PR والتحقق من نشر Cloudflare Worker وفحص `https://dzagent.app`.
+
+
+## 2026-12-05 — إصلاح عنوان Shorts وسياق المناقشة
+
+- تحسين استخراج عنوان YouTube من وسوم meta حتى لو اختلف ترتيب `content` و`property`، مع الرجوع إلى وسم `title` أو `videoDetails.title` عند الحاجة.
+- تثبيت عنوان الفيديو المختار في سياق المناقشة ورسالة البدء، ومنع ظهور شريط «نقاش حول» فارغاً؛ إذا تعذر الحصول على عنوان فعلي تظهر رسالة واضحة بدلاً من فراغ.
+- توجيه المناقشة إلى موضوع عنوان الفيديو نفسه، ومنع الانحراف إلى شرح منصة YouTube Shorts ما لم يكن ذلك هو موضوع العنوان فعلاً.
+- إضافة اختبار انحدار لرابط Shorts `Mts7_aIKa4c` يحاكي وسم `og:title` بترتيب خصائص مختلف.
+- لم يتم دمج PR أو النشر إلى الإنتاج بعد؛ يلزم انتظار CI ثم التحقق من Cloudflare Worker و`dzagent.app`.

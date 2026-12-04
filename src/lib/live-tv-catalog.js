@@ -118,7 +118,7 @@ export const LIVE_TV_CHANNELS = [
   { id: 'dir-roya', name: 'قنوات رؤيا', category: 'roya', aliases: ['قنوات رؤيا', 'roya'], url: page('roya-channels-live.php'), kind: 'directory', badge: '📡' },
   { id: 'dir-rotana', name: 'مجموعة روتانا', category: 'rotana', aliases: ['مجموعة روتانا', 'rotana'], url: page('mobile-live-stream/?id=rotana_group'), kind: 'directory', badge: '🎬' },
   { id: 'dir-art', name: 'مجموعة ART', category: 'art', aliases: ['مجموعة ART', 'art'], url: page('mobile-live-stream/?id=artonline'), kind: 'directory', badge: '🎞️' },
-  { id: 'dir-more-tv', name: 'قنوات إضافية', category: 'more-tv', aliases: ['قنوات إضافية', 'more-tv'], url: page('mobile-live-stream/?id=more'), kind: 'directory', badge: '📺' },
+  { id: 'dir-more-tv', name: 'قنوات إضافية', category: 'more-tv', aliases: ['قنوات إضافية', 'more-tv'], url: page('teledunet.php'), kind: 'directory', badge: '📺' },
 ]
 
 const normalize = (value) => String(value || '')
@@ -156,6 +156,34 @@ export function getLiveTvIntent(input) {
       : /(?:رياض|sport|sports|كرة|football)/iu.test(text) ? 'sports'
       : /(?:mbc|ام\s*بي\s*سي)/iu.test(text) ? 'mbc'
       : /(?:اخبار|أخبار|news|إخبارية)/iu.test(text) ? 'news'
+      : /(?:بحرين|bahrain)/iu.test(text) ? 'bahrain'
+      : /(?:مصر|مصري|egypt|egyptian)/iu.test(text) ? 'egypt'
+      : /(?:عراق|عراقي|iraq)/iu.test(text) ? 'iraq'
+      : /(?:اردن|أردن|jordan)/iu.test(text) ? 'jordan'
+      : /(?:كويت|kuwait)/iu.test(text) ? 'kuwait'
+      : /(?:لبنان|لبناني|lebanon)/iu.test(text) ? 'lebanon'
+      : /(?:ليبيا|ليبي|libya)/iu.test(text) ? 'libya'
+      : /(?:موريتانيا|mauritania)/iu.test(text) ? 'mauritania'
+      : /(?:مغرب|مغربي|morocco)/iu.test(text) ? 'morocco'
+      : /(?:عمان|عُمان|oman)/iu.test(text) ? 'oman'
+      : /(?:فلسطين|فلسطيني|palestine)/iu.test(text) ? 'palestine'
+      : /(?:قطر|قطري|qatar)/iu.test(text) ? 'qatar'
+      : /(?:سعودية|السعودية|saudi)/iu.test(text) ? 'saudi'
+      : /(?:سودان|سوداني|sudan)/iu.test(text) ? 'sudan'
+      : /(?:سوريا|سورية|syria)/iu.test(text) ? 'syria'
+      : /(?:امارات|الإمارات|uae|emirati)/iu.test(text) ? 'uae'
+      : /(?:يمن|يمني|yemen)/iu.test(text) ? 'yemen'
+      : /(?:عربية عالمية|arabic world|arabic international)/iu.test(text) ? 'arabic-world'
+      : /(?:صومال|صومالي|somalia)/iu.test(text) ? 'somalia'
+      : /(?:تركيا|تركية|turkish|turkey)/iu.test(text) ? 'turkish'
+      : /(?:ايران|إيران|ايرانية|iran)/iu.test(text) ? 'iran'
+      : /(?:كردية|كردستان|kurdish)/iu.test(text) ? 'kurdish'
+      : /(?:المجد|almajd)/iu.test(text) ? 'almajd'
+      : /(?:اطفال|أطفال|kids|children)/iu.test(text) ? 'kids'
+      : /(?:رؤيا|roya)/iu.test(text) ? 'roya'
+      : /(?:روتانا|rotana)/iu.test(text) ? 'rotana'
+      : /(?:art|ايه ار تي)/iu.test(text) ? 'art'
+      : /(?:قنوات اضافية|قنوات أخرى|more tv)/iu.test(text) ? 'more-tv'
       : undefined
     return { mode: 'catalog', ...(category ? { category } : {}) }
   }

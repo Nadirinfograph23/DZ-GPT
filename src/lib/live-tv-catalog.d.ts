@@ -1,4 +1,4 @@
-export type LiveTvCategoryId = 'algeria' | 'tunisia' | 'mbc' | 'news' | 'sports'
+export type LiveTvCategoryId = 'algeria' | 'tunisia' | 'mbc' | 'news' | 'sports' | 'bahrain' | 'egypt' | 'iraq' | 'jordan' | 'kuwait' | 'lebanon' | 'libya' | 'mauritania' | 'morocco' | 'oman' | 'palestine' | 'qatar' | 'saudi' | 'sudan' | 'syria' | 'uae' | 'yemen' | 'arabic-world' | 'somalia' | 'turkish' | 'iran' | 'kurdish' | 'almajd' | 'kids' | 'roya' | 'rotana' | 'art' | 'more-tv'
 
 export interface LiveTvCategory {
   id: LiveTvCategoryId
@@ -13,6 +13,8 @@ export interface LiveTvChannel {
   url: string
   embedUrl?: string
   embedType?: 'iframe' | 'hls'
+  kind?: 'directory'
+  badge?: string
 }
 
 export interface LiveTvIntent {

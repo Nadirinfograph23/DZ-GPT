@@ -2361,3 +2361,23 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - The Azure-only test file was deleted. No Azure credentials or deployments are required.
 - Keep the provider pool limited to existing configured services and genuinely free/keyless fallbacks. Do not add paid or trial-only services as free capacity.
 - This removal is isolated to the unmerged PR branch. No production deployment was made.
+
+
+## 2026-12-04 — تطوير البحث عن الكتب والتنزيل القانوني
+
+- **الفرع:** `feat/book-finder-agent-20261204`، مبني على رأس PR #164 لتجنب خلط العملين.
+- **النطاق:** تطوير مسار البحث الموجود `GET /api/tools/books` دون إنشاء وكيل موازٍ أو تعديل الإجابات المبرمجة.
+- **المصادر:** Internet Archive Advanced Search، Gutendex/Project Gutenberg، Open Library؛ كلها بلا API key. تُعرض روابط المصدر عند غياب تنزيل مباشر.
+- **التنزيل:** لا يُعرض زر مباشر من Internet Archive إلا إذا كانت بيانات العنصر تشير صراحةً إلى رخصة ملكية عامة أو Creative Commons مع وجود ملف PDF/EPUB عام. Gutendex يعرض صيغ EPUB/TXT التي يوفرها الكتالوج.
+- **واجهة المحادثة:** توسيع نية البحث لتشمل أمثلة «كتاب الحيوان»، «قاموس عربي إنجليزي»، «تفسير ابن كثير»، وإضافة مصدر الكتاب والصيغة وحالة الوصول وزر التحميل إلى بطاقة الكتب الحالية.
+- **حماية الانحدار:** اختبار نية مستقل `tests/book-search-skill.test.js` مضاف إلى `npm run build`. يجب اجتياز كامل build/TypeScript/Vite قبل الدمج.
+- **الحدود:** الخدمات العامة بلا مفاتيح لكنها ليست مضمونة التوفر أو غير محدودة. Open Library قد يعرض استعارة أو معاينة فقط. لا يوجد ضمان أن كل عنوان عربي سيملك ملف تنزيل مباشر.
+- **التراجع:** إزالة اعتراض `/api/tools/books` من `workers/entry.js` يعيد استخدام مسار Express السابق؛ إعادة `src/components/DZChatBox.tsx` إلى النسخة السابقة تلغي أزرار التنزيل وتوسعة نية الكتب. حذف `lib/skills/book-search-skill.js` وملف الاختبار بعد إزالة الاستيراد.
+- **النشر:** هذا الفرع ليس ضمن فروع نشر Cloudflare التلقائي. لم يحدث دمج أو نشر إنتاجي؛ لا تنشر قبل مراجعة نتائج CI ودمج PR #164 أولاً.
+
+
+### إضافة وصف موجز للكتاب قبل زر التنزيل (متابعة PR #165)
+- تمرير وصف الكتاب الذي يوفره المصدر (Internet Archive metadata/description أو Open Library first_sentence/description) إلى بطاقة الكتب.
+- اختصار الوصف إلى جملة واحدة وبحد أقصى 260 حرفاً، مع تنظيف HTML.
+- ترتيب البطاقة: العنوان والمؤلف والبيانات، الوصف الموجز، رابط المصدر، ثم زر التحميل المباشر عند توفره قانونياً.
+- لا يُختلق وصف عند غياب بيانات موثوقة من المصدر؛ يمكن أن يظهر الكتاب بعنوانه وبياناته مع رابط المصدر فقط.

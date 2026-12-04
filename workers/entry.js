@@ -2332,10 +2332,17 @@ export default {
     if (url.pathname === '/api/tools/books' && request.method === 'GET') {
       const query = String(url.searchParams.get('q') || '').trim().slice(0, 180)
       if (!query) return Response.json({ books: [], total: 0, error: 'q is required' }, { status: 400 })
+      const cacheKey = new Request(url.toString(), { method: 'GET' })
+      const cache = globalThis.caches?.default
+      if (cache) {
+        try { const cached = await cache.match(cacheKey); if (cached) return cached } catch {}
+      }
       try {
         const { searchBooks } = await import('../lib/skills/book-search-skill.js')
         const result = await searchBooks(query, Math.min(12, Number(url.searchParams.get('limit')) || 8))
-        return Response.json({ books: result.books.map(book => ({ key: book.id, title: book.title, authors: book.authors ? [book.authors] : [], year: Number(book.year) || null, cover: null, pages: null, subjects: [], url: book.sourceUrl, downloadUrl: book.downloadUrl || '', downloadAvailable: !!book.downloadUrl, format: book.format || '', source: book.source || '', access: book.access || '' })), total: result.books.length, sources: result.sources, unavailableSources: result.unavailableSources }, { headers: { 'cache-control': 'public, max-age=120, stale-while-revalidate=300' } })
+        const response = Response.json({ books: result.books.map(book => ({ key: book.id, title: book.title, authors: book.authors ? [book.authors] : [], year: Number(book.year) || null, cover: null, pages: null, subjects: [], url: book.sourceUrl, downloadUrl: book.downloadUrl || '', downloadAvailable: !!book.downloadUrl, format: book.format || '', source: book.source || '', access: book.access || '' })), total: result.books.length, sources: result.sources, unavailableSources: result.unavailableSources }, { headers: { 'cache-control': 'public, max-age=120, s-maxage=120, stale-while-revalidate=300' } })
+        if (cache) ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}))
+        return response
       } catch (error) {
         console.warn('[Worker:Books] search failed:', error?.message || error)
         return Response.json({ books: [], total: 0, error: 'تعذّر الوصول إلى مصادر الكتب حالياً.' }, { status: 502 })

@@ -797,11 +797,6 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
       console.log(`[YouTube Insight] Page scrape failed, trying Invidious for ${videoId}`)
       video = await fetchVideoMetaInvidious(videoId)
     }
-    if (oEmbedMeta && video) {
-      if (!isUsableYouTubeTitle(video.title)) video.title = oEmbedMeta.title
-      if (!video.author) video.author = oEmbedMeta.author
-    }
-
     // Last resort: use preloaded metadata from search results card (if available),
     // or fall back to bare minimum so we can still generate an AI summary from the title
     if (!video) {

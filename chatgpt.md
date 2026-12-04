@@ -2292,3 +2292,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Gemini defaults updated from retired legacy model IDs to `gemini-3.8-flash` and `gemini-3.5-flash-lite`, which are documented as stable models and available in the free tier. Added rotation and fallback tests.
 - Added a build test for Gemini model rotation and failure fallback. No changes to deterministic agent routes, programmed answers, sports/news/maps/doctor/image/Orion/DZTube/Radio behavior.
 - No production deployment. PR #164 must pass all regression and Worker dry-run checks before separate merge/deploy approval.
+
+
+## 2026-12-04 — Native Cloudflare AI and Gemini model lifecycle
+
+- Enabled native Workers AI binding in Wrangler as `[ai] binding = "AI"`. The Worker entry exposes `env.AI` to the server-side router only; the native binding does not require a separate Cloudflare API token. The REST token path remains for non-Worker compatibility.
+- Default Cloudflare models favor smaller 8B/3B models before the 70B fallback to reduce daily neuron consumption. Workers AI Free includes 10,000 neurons/day; exceeding the daily allowance returns errors, after which the existing router falls back to other providers.
+- Gemini defaults updated from legacy model IDs to `gemini-3.8-flash` and `gemini-3.5-flash-lite`, with configurable model rotation and failover tests.
+- No production deployment. All changes remain on PR #164 until checks pass and separate merge/deploy approval is received.

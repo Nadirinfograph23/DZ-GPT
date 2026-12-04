@@ -118,17 +118,6 @@ function extractHtmlMetaContent(html, key) {
   return ''
 }
 
-function extractYouTubePlayerResponse(html) {')
-  const tags = String(html || '').match(/<meta\\b[^>]*>/gi) || []
-  for (const tag of tags) {
-    const keyMatch = tag.match(/(?:property|name)\\s*=\\s*["']([^"']+)["']/i)
-    if (!keyMatch || keyMatch[1].toLowerCase() !== String(key).toLowerCase()) continue
-    const contentMatch = tag.match(/content\\s*=\\s*["']([^"']*)["']/i)
-    if (contentMatch) return decodeYouTubeText(contentMatch[1])
-  }
-  return ''
-}
-
 function extractYouTubePlayerResponse(html) {
   return parseEmbeddedJsonAfterKey(html, 'ytInitialPlayerResponse', '{')
     || parseEmbeddedJsonAfterKey(html, 'playerResponse', '{')

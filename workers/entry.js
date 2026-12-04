@@ -2057,10 +2057,11 @@ const WORKER_COBALT_HOSTS = new Set([
 async function handleYoutubeDownloadApi(request) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'Content-Type' } })
   if (request.method !== 'POST') return cobaltProxyJson({ ok: false, error: 'Method not allowed' }, 405)
-  const contentLength = Number(request.headers.get('content-length') || 0)
-  if (contentLength > 4096) return cobaltProxyJson({ ok: false, error: 'Request too large' }, 413)
+  let rawBody = ''
+  try { rawBody = await request.text() } catch { return cobaltProxyJson({ ok: false, error: 'Invalid request body' }, 400) }
+  if (rawBody.length > 4096) return cobaltProxyJson({ ok: false, error: 'Request too large' }, 413)
   let body
-  try { body = await request.json() } catch { return cobaltProxyJson({ ok: false, error: 'Invalid JSON body' }, 400) }
+  try { body = JSON.parse(rawBody) } catch { return cobaltProxyJson({ ok: false, error: 'Invalid JSON body' }, 400) }
   const { isValidYouTubeUrl, requestCobaltDownload } = await import('../lib/media/youtube-download.js')
   const sourceUrl = String(body?.url || '').trim()
   const mode = body?.mode === 'audio' ? 'audio' : body?.mode === 'video' ? 'video' : ''

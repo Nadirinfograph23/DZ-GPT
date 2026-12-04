@@ -1,6 +1,7 @@
 // deploy-trigger: 20260924-youtube-intent-routing-fix
 import { callAIRouter } from '../lib/ai-router/index.js'
 import { lookupStaticFact } from '../lib/static-facts.js'
+import { extractYouTubeUrl, isValidYouTubeUrl, isYouTubeDownloadIntent, requestCobaltDownload } from '../lib/media/youtube-download.js'
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts'
 
 // Vercel serverless entry point — routes DZ Agent and the dedicated YouTube Insight API.
@@ -98,6 +99,26 @@ async function handleEdgeTTS(req, res) {
   }
 }
 
+async function handleYouTubeDownload(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method === 'OPTIONS') return res.status(204).end('')
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' })
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {})
+    const url = String(body.url || '').trim()
+    const mode = body.mode === 'audio' ? 'audio' : body.mode === 'video' ? 'video' : ''
+    if (!isValidYouTubeUrl(url)) return res.status(400).json({ ok: false, error: 'رابط YouTube غير صالح.' })
+    if (!mode) return res.status(400).json({ ok: false, error: 'صيغة التنزيل غير صالحة.' })
+    const result = await requestCobaltDownload(url, mode)
+    return res.status(200).json({ ok: true, downloadUrl: result.url, filename: result.filename, mode })
+  } catch (error) {
+    return res.status(502).json({ ok: false, error: error?.message || 'خدمة التنزيل غير متاحة حالياً.' })
+  }
+}
+
 async function handleChat(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
@@ -114,6 +135,29 @@ async function handleChat(req, res) {
     if (staticAnswer) return res.status(200).json({ content: staticAnswer, model: 'static-fact', _static: true })
     if (/ما هي قدراتك|ما يمكنك|ماذا يمكنك/.test(lower)) return res.status(200).json({ content: 'أنا DZ Agent — مساعد ذكي جزائري. أستطيع:\n- 💬 المحادثة والرد على الأسئلة\n- 🌤️ الطقس لجميع ولايات الجزائر\n- 🕌 مواقيت الصلاة\n- 📰 آخر الأخبار الجزائرية\n- 📺 البحث وتحليل فيديوهات YouTube\n- 📊 تحليل البيانات والرسوم\n- 🔍 البحث على الإنترنت\n- 📄 إنشاء وتعديل الملفات\n\nاطرح أي سؤال!', model: 'static-guard' })
     if (/من أنت|من مطورك|من صانعك/.test(lower)) return res.status(200).json({ content: 'أنا DZ Agent، مساعد ذكي مصمم خصيصاً للمستخدمين الجزائريين. أعمل على توفير معلومات دقيقة وخدمات متنوعة.', model: 'static-guard' })
+
+    if (isYouTubeDownloadIntent(lastUser)) {
+      const selectedUrl = extractYouTubeUrl(lastUser) || body.youtubeContext?.url || ''
+      if (!selectedUrl) return res.status(200).json({
+        content: 'أرسل رابط فيديو YouTube الذي تريد تنزيله، وسأعرض لك خياري الفيديو أو الصوت MP3.',
+        model: 'youtube-download',
+        richType: 'text',
+      })
+      if (!isValidYouTubeUrl(selectedUrl)) return res.status(200).json({
+        content: 'الرابط غير صالح. أرسل رابطاً مباشراً من youtube.com أو youtu.be.',
+        model: 'youtube-download',
+        richType: 'text',
+      })
+      return res.status(200).json({
+        content: 'اختر تنزيل الفيديو أو استخراج الصوت بصيغة MP3.',
+        model: 'youtube-download',
+        richType: 'media-download',
+        mediaDownload: {
+          url: selectedUrl,
+          title: extractYouTubeUrl(lastUser) ? '' : String(body.youtubeContext?.title || '').slice(0, 180),
+        },
+      })
+    }
 
     // Dedicated YouTube intent routing. Static/fixed answers are checked first.
     // Tutorial requests such as "شرح أدوات الفوتوشوب" must enter this flow even
@@ -134,6 +178,7 @@ async function handleChat(req, res) {
 export default async function handler(req, res) {
   const url = new URL(req.url || `http://localhost${req.url}`)
   if (url.pathname === '/api/tts/edge') return handleEdgeTTS(req, res)
+  if (url.pathname === '/api/youtube-download') return handleYouTubeDownload(req, res)
   if (url.pathname === '/api/youtube-insight/analyze' && req.method === 'POST') return handleYouTubeAnalyze(req, res)
   if (url.pathname === '/api/youtube-insight/discuss' && req.method === 'POST') return handleYouTubeDiscuss(req, res)
   if (req.method === 'OPTIONS' && url.pathname.startsWith('/api/youtube-insight/')) { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); return res.status(200).end('') }

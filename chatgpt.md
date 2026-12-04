@@ -2430,6 +2430,6 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Worker الإنتاجي يمرر تنزيل الملفات عبر cobalt media proxy الحالي مع فحص مضاد لـ SSRF والتحقق من كل redirect hop؛ مسار Vercel يعيد رابط المزود بعد التحقق.
 - لا حاجة إلى MEDIA_DOWNLOADER_URL أو DOWNLOADER_API_KEY في هذا التنفيذ لأن الخدمة الحالية Cobalt عامة وموجودة مسبقاً؛ لا تُخزّن مفاتيح في الواجهة.
 - حدود معروفة: توافر Cobalt ومصادر YouTube متغير؛ قد يفشل التنزيل لبعض الفيديوهات أو البلدان أو المحتوى المحمي/الخاص. لا يوجد تجاوز DRM أو قيود وصول، ويجب تنزيل المحتوى المملوك للمستخدم أو المصرّح به فقط.
-- اختبارات جديدة: تحقق نطاقات وروابط YouTube، اكتشاف نية التنزيل، ورفض SSRF/الروابط غير الآمنة، مع اختبار مزود وهمي.
+- اختبارات جديدة: تحقق نطاقات وروابط YouTube، اكتشاف نية التنزيل، ورفض SSRF/الروابط غير الآمنة، مع اختبار مزود وهمي. أُضيف أيضاً حد أقصى لحجم جسم طلب Worker (4KB) وطول رابط المصدر (2KB)، مع مهلة قصيرة لكل مزود بديل. طلبات «تحميل تطبيق يوتيوب» تبقى خارج نية تنزيل الفيديو.
 - التراجع: إزالة lib/media/youtube-download.js وsrc/components/YouTubeDownloadCard.tsx وtests/youtube-download.test.js، وإرجاع تغييرات Worker وVercel وDZChatBox وCSS وpackage.json وchatgpt.md إلى commit السابق.
 - لم يتم تفعيل النشر المباشر من هذا التعديل؛ يلزم اجتياز CI ثم دمج PR والتحقق من Cloudflare Worker deployment.

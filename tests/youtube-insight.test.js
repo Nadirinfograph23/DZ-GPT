@@ -197,6 +197,37 @@ async function testNoCaptionAnalysisIsExplicitlyLimited() {
 }
 
 
+async function testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis() {
+  const videoId = 'preview00001';
+  const watchHtml = [
+    '<meta property="og:title" content="معاينة فقط">',
+    '<meta property="og:description" content="وصف تجريبي للفيديو دون تفريغ نصي.">',
+    '"ownerChannelName":"قناة المعاينة"',
+    '"lengthSeconds":"95"',
+    'x'.repeat(5500),
+  ].join('');
+  let captionFetches = 0;
+  let aiCalls = 0;
+  globalThis.fetch = async input => {
+    const url = String(input);
+    if (url.includes('youtube.com/watch?v=' + videoId)) return new Response(watchHtml, { status: 200, headers: { 'content-type': 'text/html' } });
+    if (url.includes('timedtext') || url.includes('/api/v1/captions/')) captionFetches += 1;
+    return new Response('', { status: 404 });
+  };
+  const result = await handleYouTubeInput('https://www.youtube.com/watch?v=' + videoId, {
+    metadataOnly: true,
+    aiGenerate: async () => { aiCalls += 1; return { content: 'يجب ألا يتم استدعائي' }; },
+  });
+  assert.equal(result.flow, 'url');
+  assert.equal(result.video.id, videoId);
+  assert.equal(result.video.title, 'معاينة فقط');
+  assert.equal(result.analysis, undefined, 'a bare link must not return an automatic analysis');
+  assert.equal(result.captionText, null);
+  assert.equal(result.suggestions.length, 0);
+  assert.equal(captionFetches, 0, 'captions are deferred until discussion or analysis is explicitly requested');
+  assert.equal(aiCalls, 0, 'AI must not run for a bare link preview');
+}
+
 async function testVideoDiscussionRecoversFromRouterLastResort() {
   const videoId = 'video000003'
   const description = 'يشرح الفيديو أساسيات إنشاء تطبيق ويب باستخدام JavaScript، ثم يوضح تنظيم الملفات وربط الواجهة بواجهة API مع أمثلة عملية.'
@@ -311,6 +342,8 @@ try {
   console.log('✅ Selected video fetches nested YouTube captions even when card metadata is already present')
     await testInvidiousCaptionsFallbackForDiscussion()
   console.log('✅ Free Invidious captions are translated into Arabic for discussion')
+  await testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis()
+  console.log('✅ Bare YouTube links return preview only; no automatic captions or AI analysis')
   await testNoCaptionAnalysisIsExplicitlyLimited()
   console.log('✅ No-caption analysis does not pretend the video was watched')
   console.log('✅ Worker YouTube responses enter the rich thumbnail panel')

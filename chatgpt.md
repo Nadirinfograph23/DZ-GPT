@@ -2327,7 +2327,7 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 ## 2026-12-04 — Cloudflare multilingual model tuning
 
-- Replaced the Cloudflare 70B default with `@cf/zai-org/glm-4.7-flash` as the first native Workers AI model, followed by Llama 3.1 8B and Llama 3.2 3B.
+- Replaced the Cloudflare 70B default with `@cf/zai-org/glm-4.7-flash` as the first native Workers AI model, followed by Google Gemma 4 26B A4B.
 - GLM-4.7 Flash is Cloudflare-hosted, multilingual (100+ languages), has 131K context, function calling, reasoning, and zero data retention. The request disables thinking (`chat_template_kwargs.enable_thinking=false`) to avoid burning the free neuron budget on hidden reasoning when the router needs a visible chat answer.
 - Tested the GLM endpoint directly with a synthetic prompt: it returned the exact expected response when thinking was disabled. With thinking left on and a short output budget, it returned reasoning without visible content; the router now avoids that condition.
 - Workers AI free quota is 10,000 neurons/day shared across the account. The Cloudflare AI Gateway rate limit remains 120 requests/60 seconds; cache and logs are disabled.
@@ -2352,3 +2352,8 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 
 - Corrected the Gemini fallback model ID to the official `gemini-3.1-flash-lite` (not the unsupported `gemini-3.5-flash-lite`). Google's official pricing page lists Gemini 3.8 Flash and 3.1 Flash-Lite as free-tier models, with project-specific quotas. Google also states that free-tier content may be used to improve products, so confidential data should not be sent through a free-tier Gemini project.
+
+
+- Removed deprecated Llama 3.2 3B from the default Cloudflare pool after Cloudflare's November 20, 2026 deprecation notice. The current pool is GLM-4.7 Flash and Gemma 4 26B A4B; both are available on Workers Free and support zero data retention. Both run with thinking disabled for ordinary chat.
+- Enabled Cloudflare's `rejectIfBusy:true` option. When the model is temporarily at capacity, the provider returns promptly and the existing fallback chain can answer instead of waiting in a capacity queue.
+- Synthetic inference tests passed for both GLM-4.7 Flash and Gemma 4 26B A4B using the connected Cloudflare account.

@@ -1,5 +1,5 @@
 {
-  "total_providers": 14,
+  "total_providers": 15,
   "primary_provider": "groq",
   "providers": [
     {
@@ -25,7 +25,11 @@
         "long_context": false,
         "image_generation": false
       },
-      "strengths": ["سرعة عالية جداً", "Arabic support", "مجاني"],
+      "strengths": [
+        "سرعة عالية جداً",
+        "Arabic support",
+        "مجاني"
+      ],
       "env_key": "AI_API_KEY",
       "rotation": true,
       "rotation_keys": "AI_API_KEY → AI_API_KEY_2 → ... → AI_API_KEY_10"
@@ -52,19 +56,23 @@
         "long_context": false,
         "image_generation": false
       },
-      "strengths": ["fallback ذكي", "OpenAI-compatible", "نماذج متخصصة"],
+      "strengths": [
+        "fallback ذكي",
+        "OpenAI-compatible",
+        "نماذج متخصصة"
+      ],
       "env_key": "DAHL_API_KEY",
       "base_url_env": "DAHL_BASE_URL",
       "base_url_default": "https://inference.dahl.global/v1",
       "enabled_env": "DAHL_ENABLED",
       "model_overrides": {
-        "realtime":     "DAHL_MODEL_REALTIME",
-        "general":      "DAHL_MODEL_GENERAL",
-        "reasoning":    "DAHL_MODEL_REASONING",
-        "code":         "DAHL_MODEL_CODE",
-        "vision":       "DAHL_MODEL_VISION",
+        "realtime": "DAHL_MODEL_REALTIME",
+        "general": "DAHL_MODEL_GENERAL",
+        "reasoning": "DAHL_MODEL_REASONING",
+        "code": "DAHL_MODEL_CODE",
+        "vision": "DAHL_MODEL_VISION",
         "multilingual": "DAHL_MODEL_MULTILINGUAL",
-        "longcontext":  "DAHL_MODEL_LONGCONTEXT"
+        "longcontext": "DAHL_MODEL_LONGCONTEXT"
       },
       "health_check": {
         "enabled": true,
@@ -94,7 +102,11 @@
         "long_context": true,
         "image_generation": false
       },
-      "strengths": ["context window ضخم", "multimodal", "vision"],
+      "strengths": [
+        "context window ضخم",
+        "multimodal",
+        "vision"
+      ],
       "env_key": "GEMINI_API_KEY"
     },
     {
@@ -119,7 +131,11 @@
         "long_context": false,
         "image_generation": false
       },
-      "strengths": ["French language excellence", "Arabic decent", "سريع"],
+      "strengths": [
+        "French language excellence",
+        "Arabic decent",
+        "سريع"
+      ],
       "env_key": "MISTRAL_API_KEY"
     },
     {
@@ -143,7 +159,10 @@
         "long_context": true,
         "image_generation": false
       },
-      "strengths": ["قدرة استدلال عالية", "context window كبير"],
+      "strengths": [
+        "قدرة استدلال عالية",
+        "context window كبير"
+      ],
       "env_key": "NVIDIA_API_KEY"
     },
     {
@@ -168,7 +187,10 @@
         "long_context": true,
         "image_generation": false
       },
-      "strengths": ["RAG متميز", "document analysis"],
+      "strengths": [
+        "RAG متميز",
+        "document analysis"
+      ],
       "env_key": "COHERE_API_KEY"
     },
     {
@@ -193,7 +215,10 @@
         "long_context": true,
         "image_generation": false
       },
-      "strengths": ["وصول لـ 100+ نموذج", "fallback ذكي"],
+      "strengths": [
+        "وصول لـ 100+ نموذج",
+        "fallback ذكي"
+      ],
       "env_key": "OPENROUTER_API_KEY"
     },
     {
@@ -202,7 +227,9 @@
       "enabled": true,
       "priority": 0,
       "type": "cloud-llm",
-      "models": ["gpt-oss-120b"],
+      "models": [
+        "gpt-oss-120b"
+      ],
       "context_window": 8192,
       "cost_level": "free-tier",
       "rate_limits": "معتدل",
@@ -214,7 +241,10 @@
         "long_context": false,
         "image_generation": false
       },
-      "strengths": ["ultra-fast ~600 tok/s", "best for realtime"],
+      "strengths": [
+        "ultra-fast ~600 tok/s",
+        "best for realtime"
+      ],
       "env_key": "CEREBRAS_API_KEY"
     },
     {
@@ -238,7 +268,10 @@
         "long_context": false,
         "image_generation": true
       },
-      "strengths": ["توليد صور مجاني", "نماذج مفتوحة المصدر"],
+      "strengths": [
+        "توليد صور مجاني",
+        "نماذج مفتوحة المصدر"
+      ],
       "env_key": "HF_TOKEN",
       "primary_use": "image-generation"
     },
@@ -264,11 +297,44 @@
         "long_context": false,
         "image_generation": false
       },
-      "strengths": ["تدوير بين نماذج Cloudflare", "واجهة متوافقة مع OpenAI", "يعمل من داخل Cloudflare Worker"],
+      "strengths": [
+        "تدوير بين نماذج Cloudflare",
+        "واجهة متوافقة مع OpenAI",
+        "يعمل من داخل Cloudflare Worker"
+      ],
       "env_key": "CF_API_TOKEN",
       "account_id_env": "CF_ACCOUNT_ID",
       "models_env": "CF_AI_MODELS",
       "rotation": true
+    },
+    {
+      "id": "azure-ai-foundry",
+      "name": "Azure AI Foundry",
+      "enabled": true,
+      "priority": 14,
+      "type": "cloud-inference",
+      "models": [],
+      "context_window": 128000,
+      "cost_level": "usage-based",
+      "rate_limits": "حسب النشر وحصة Azure",
+      "reliability_score": 8,
+      "capabilities": {
+        "vision": false,
+        "reasoning": true,
+        "tool_calling": false,
+        "long_context": true,
+        "image_generation": false
+      },
+      "strengths": [
+        "كتالوج نماذج متعدد المزودين",
+        "واجهة OpenAI متوافقة",
+        "تدوير بين deployments"
+      ],
+      "env_key": "AZURE_AI_API_KEY",
+      "endpoint_env": "AZURE_AI_ENDPOINT",
+      "models_env": "AZURE_AI_MODELS",
+      "rotation": true,
+      "requires_deployment": true
     },
     {
       "id": "llm7",
@@ -276,7 +342,9 @@
       "enabled": true,
       "priority": 9,
       "type": "keyless-cloud-llm",
-      "models": ["default"],
+      "models": [
+        "default"
+      ],
       "context_window": 32768,
       "cost_level": "free",
       "rate_limits": "مجهول: حد يومي وحد سرعة منخفض",
@@ -288,7 +356,11 @@
         "long_context": false,
         "image_generation": false
       },
-      "strengths": ["لا يحتاج مفتاحاً", "لا يحتاج تسجيل دخول", "اختيار نموذج مجاني تلقائياً"],
+      "strengths": [
+        "لا يحتاج مفتاحاً",
+        "لا يحتاج تسجيل دخول",
+        "اختيار نموذج مجاني تلقائياً"
+      ],
       "env_key": null,
       "requires_key": false
     },
@@ -298,7 +370,9 @@
       "enabled": true,
       "priority": 10,
       "type": "keyless-cloud-llm",
-      "models": ["openai"],
+      "models": [
+        "openai"
+      ],
       "context_window": 8192,
       "cost_level": "free",
       "rate_limits": "محدود حسب ضغط الخدمة وعنوان IP",
@@ -310,7 +384,11 @@
         "long_context": false,
         "image_generation": false
       },
-      "strengths": ["لا يحتاج مفتاحاً", "لا يحتاج تسجيل دخول", "احتياطي محادثة"],
+      "strengths": [
+        "لا يحتاج مفتاحاً",
+        "لا يحتاج تسجيل دخول",
+        "احتياطي محادثة"
+      ],
       "env_key": null,
       "requires_key": false
     },
@@ -320,7 +398,9 @@
       "enabled": true,
       "priority": 11,
       "type": "keyless-cloud-llm",
-      "models": ["openai"],
+      "models": [
+        "openai"
+      ],
       "context_window": 4096,
       "cost_level": "free",
       "rate_limits": "محدود حسب ضغط الخدمة وعنوان IP",
@@ -332,7 +412,11 @@
         "long_context": false,
         "image_generation": false
       },
-      "strengths": ["مسار GET احتياطي", "لا يحتاج مفتاحاً", "لا يحتاج تسجيل دخول"],
+      "strengths": [
+        "مسار GET احتياطي",
+        "لا يحتاج مفتاحاً",
+        "لا يحتاج تسجيل دخول"
+      ],
       "env_key": null,
       "requires_key": false
     },
@@ -342,7 +426,9 @@
       "enabled": true,
       "priority": 12,
       "type": "keyless-community-llm",
-      "models": ["KoboldCpp Hermes 3 Llama 3.1 8B"],
+      "models": [
+        "KoboldCpp Hermes 3 Llama 3.1 8B"
+      ],
       "context_window": 4096,
       "cost_level": "free",
       "rate_limits": "طابور مجتمعي — قد يتأخر عند الضغط",
@@ -354,7 +440,11 @@
         "long_context": false,
         "image_generation": false
       },
-      "strengths": ["لا يحتاج مفتاحاً", "لا يحتاج تسجيل دخول", "احتياط مجتمعي"],
+      "strengths": [
+        "لا يحتاج مفتاحاً",
+        "لا يحتاج تسجيل دخول",
+        "احتياط مجتمعي"
+      ],
       "env_key": null,
       "requires_key": false
     }
@@ -363,7 +453,16 @@
     "enabled": true,
     "failure_threshold": 4,
     "reset_timeout_ms": 45000,
-    "fallback_chain": ["cerebras", "groq", "dahl", "gemini", "mistral", "nvidia_nim", "cohere", "openrouter"]
+    "fallback_chain": [
+      "cerebras",
+      "groq",
+      "dahl",
+      "gemini",
+      "mistral",
+      "nvidia_nim",
+      "cohere",
+      "openrouter"
+    ]
   },
   "token_limits": {
     "max_input_tokens": 32768,
@@ -373,4 +472,4 @@
     "memory_budget_tokens": 2000,
     "compression_strategy": "sliding-window + summarization عند تجاوز 80% من الحد"
   }
-}
+}\n

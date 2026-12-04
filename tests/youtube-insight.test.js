@@ -18,6 +18,18 @@ function testSelectedVideoCarriesDescriptionFromSearchCard() {
   assert.match(chatBoxSource, /description:\s*ytResult\.description\s*\|\|\s*''/)
 }
 
+async function testYouTubeTitleExtractionSupportsReorderedMetaAttributes() {
+  const videoId = 'Mts7_aIKa4c'
+  const html = '<html><head><meta content="عنوان Shorts الأصلي" property="og:title"><meta content="وصف مختصر" property="og:description"></head><body>' + 'x'.repeat(5200) + '</body></html>'
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('youtube.com/watch')) return new Response(html, { status: 200, headers: { 'content-type': 'text/html' } })
+    return new Response('', { status: 404 })
+  }
+  const result = await handleYouTubeInput('https://m.youtube.com/shorts/' + videoId, { metadataOnly: true })
+  assert.equal(result.video.title, 'عنوان Shorts الأصلي')
+  assert.equal(result.video.id, videoId)
+}
+
 function testWorkerResponseRendersYouTubePanel() {
   const response = {
     model: 'youtube-insight',
@@ -358,6 +370,7 @@ try {
     await testInvidiousCaptionsFallbackForDiscussion()
   console.log('✅ Free Invidious captions are translated into Arabic for discussion')
   await testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis()
+  await testYouTubeTitleExtractionSupportsReorderedMetaAttributes()
   console.log('✅ Bare YouTube links return preview only; no automatic captions or AI analysis')
   await testNoCaptionAnalysisIsExplicitlyLimited()
   console.log('✅ No-caption analysis does not pretend the video was watched')

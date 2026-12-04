@@ -2748,6 +2748,7 @@ function YouTubePanel({
   captionText,
   onAsk,
   onDiscuss,
+  onAnalyze,
 }: {
   video?: YouTubeVideoData
   results?: YouTubeResult[]

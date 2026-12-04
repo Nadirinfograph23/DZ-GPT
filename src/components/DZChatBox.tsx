@@ -2,6 +2,7 @@ import { getLoadingPhases, IMAGE_REQUEST_RE } from '../lib/image-loading-phase.j
 import { normalizeImageResults } from '../lib/image-results.js'
 import { getToolRedirectIntent } from '../lib/tool-redirect-intents.js'
 import { getLiveTvIntent, LIVE_TV_CATEGORIES, LIVE_TV_CHANNELS } from '../lib/live-tv-catalog.js'
+import Hls from 'hls.js'
 import { useState, useRef, useEffect, useCallback, memo, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import DZToast, { type Toast } from './DZToast'
@@ -793,9 +794,62 @@ interface WeatherCardData {
 }
 
 // ── DZ Agent live TV — external provider pages ───────────────────────────
+function DZLiveTvInlinePlayer({ channel }: { channel: (typeof LIVE_TV_CHANNELS)[number] }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [playbackError, setPlaybackError] = useState('')
+
+  useEffect(() => {
+    if (channel.player !== 'hls') return
+    const video = videoRef.current
+    if (!video) return
+    let hls: Hls | null = null
+    setPlaybackError('')
+
+    if (Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 })
+      hls.loadSource(channel.url)
+      hls.attachMedia(video)
+      hls.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) setPlaybackError('تعذر تحميل البث داخل المتصفح. يمكنك فتح رابط البث في مشغّل خارجي.')
+      })
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = channel.url
+    } else {
+      setPlaybackError('هذا المتصفح لا يدعم تشغيل HLS مباشرة.')
+    }
+
+    return () => {
+      hls?.destroy()
+      video.removeAttribute('src')
+      video.load()
+    }
+  }, [channel.id, channel.player, channel.url])
+
+  return (
+    <div className="dz-live-tv-card__inline-player">
+      {channel.player === 'iframe' ? (
+        <iframe
+          title={channel.name}
+          src={channel.url}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      ) : (
+        <>
+          <video ref={videoRef} controls playsInline preload="none" />
+          {playbackError && <p className="dz-live-tv-card__playback-error">{playbackError}</p>}
+        </>
+      )}
+      <a href={channel.url} target="_blank" rel="noopener noreferrer">فتح القناة في صفحة المصدر ↗</a>
+    </div>
+  )
+}
+
 function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId?: string; category?: string } }) {
   const initialChannel = LIVE_TV_CHANNELS.find((item) => item.id === data.channelId) || null
-  const [category, setCategory] = useState(data.category || initialChannel?.category || 'algeria')
+  const [category, setCategory] = useState(data.category || initialChannel?.category || 'featured')
+  const [selectedChannel, setSelectedChannel] = useState(initialChannel?.player ? initialChannel : null)
   const channels = LIVE_TV_CHANNELS.filter((item) => item.category === category)
 
   return (
@@ -803,12 +857,22 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
       <div className="dz-live-tv-card__head">
         <div>
           <strong>📺 مشاهدة مباشرة</strong>
-          <p>اختر قناة لفتح المشغّل الأصلي مباشرة خارج DZ Agent</p>
+          <p>الجزيرة والجزيرة مباشر تعملان داخل المحادثة، وبقية القنوات تفتح من المصدر الأصلي</p>
         </div>
         <span className="dz-live-tv-card__live"><i /> LIVE</span>
       </div>
 
-      {initialChannel && (
+      {selectedChannel && (
+        <div className="dz-live-tv-card__player-wrap">
+          <div className="dz-live-tv-card__player-title">
+            <strong>▶ {selectedChannel.name}</strong>
+            <button type="button" onClick={() => setSelectedChannel(null)}>إغلاق المشغّل ✕</button>
+          </div>
+          <DZLiveTvInlinePlayer channel={selectedChannel} />
+        </div>
+      )}
+
+      {initialChannel && !initialChannel.player && (
         <a
           className="dz-live-tv-card__open-source"
           href={initialChannel.url}
@@ -835,7 +899,19 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
       </div>
 
       <div className="dz-live-tv-card__channels">
-        {channels.map((channel) => (
+        {channels.map((channel) => channel.player ? (
+          <button
+            key={channel.id}
+            type="button"
+            className={selectedChannel?.id === channel.id ? 'active' : ''}
+            onClick={() => setSelectedChannel(channel)}
+            aria-label={`تشغيل ${channel.name} داخل المحادثة`}
+          >
+            <span>▶</span>
+            <strong>{channel.name}</strong>
+            <small>تشغيل هنا</small>
+          </button>
+        ) : (
           <a
             key={channel.id}
             className="dz-live-tv-card__channel-link"
@@ -850,7 +926,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
           </a>
         ))}
       </div>
-      <p className="dz-live-tv-card__note">تُفتح القناة في صفحة خارجية تابعة للمصدر، حتى تعمل آليات التحقق والتشغيل الأصلية دون نافذة مدمجة داخل DZ Agent.</p>
+      <p className="dz-live-tv-card__note">المشغّل المدمج مخصص لقناتي الجزيرة فقط. بقية القنوات تفتح في صفحة المصدر الخارجية، ولا يتم تجاوز قيود التضمين أو الحماية.</p>
     </section>
   )
 }

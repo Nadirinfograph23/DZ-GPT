@@ -2753,3 +2753,33 @@ body.has-downloads .agent-input-area {
 .dz-live-tv-card__player { position:relative; width:100%; height:auto; aspect-ratio:16/9; min-height:190px; overflow:hidden; border-radius:11px; background:#000; }
 .dz-live-tv-card__player iframe, .dz-live-tv-card__player video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; object-fit:contain; }
 .dz-live-tv-card__player-wrap .dz-live-tv-card__source { display:block; width:fit-content; max-width:100%; margin:8px auto 0; color:#ffb0b0; font-size:11px; text-decoration:underline; text-underline-offset:3px; }
+
+
+/* ── In-chat YouTube download card ── */
+.dz-youtube-download {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid rgba(148,163,184,.22);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(30,41,59,.78), rgba(15,23,42,.72));
+  color: #e2e8f0;
+}
+.dz-youtube-download__heading { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.dz-youtube-download__icon { display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:rgba(239,68,68,.15); color:#f87171; }
+.dz-youtube-download__title-wrap { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.dz-youtube-download__title-wrap strong { font-size:13px; }
+.dz-youtube-download__title-wrap span { color:#94a3b8; font-size:11px; overflow-wrap:anywhere; }
+.dz-youtube-download__actions { display:flex; gap:8px; }
+.dz-youtube-download__actions button, .dz-youtube-download__ready {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:38px; padding:8px 12px; border-radius:9px; border:1px solid rgba(148,163,184,.25);
+  background:rgba(255,255,255,.06); color:#f8fafc; font:inherit; font-size:12px; font-weight:650;
+  text-decoration:none; cursor:pointer;
+}
+.dz-youtube-download__actions button:disabled { opacity:.55; cursor:wait; }
+.dz-youtube-download__ready { margin:10px 8px 0 0; background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.3); color:#86efac; }
+.dz-youtube-download__error { display:flex; align-items:center; gap:6px; color:#fca5a5; font-size:12px; margin:10px 0 0; }
+.dz-youtube-download small { display:block; color:#64748b; font-size:10px; margin-top:10px; }
+.dz-youtube-download__spin { animation: dz-yt-download-spin 1s linear infinite; }
+@keyframes dz-yt-download-spin { to { transform:rotate(360deg); } }
+@media (max-width:480px) { .dz-youtube-download__actions { flex-wrap:wrap; } .dz-youtube-download__actions button { flex:1; } }

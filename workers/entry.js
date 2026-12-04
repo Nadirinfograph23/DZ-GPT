@@ -856,6 +856,7 @@ async function fetchChatDirect(request, env = {}) {
     try {
       const { liveResearch, isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent, buildCurrentOfficeholderPrompt, officeholderAnswerMentionsCandidate, buildVerifiedOfficeholderFallback } = await import('../lib/worker-live-search.js')
       const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)
+      const dynamicIntent = requiresCurrentOfficeholderVerification ? null : buildDynamicIntentContext(lastUser, messages.slice(0, -1))
       const research = await liveResearch(lastUser, env, { maxResults: 8 })
       if (requiresCurrentOfficeholderVerification && research?.officeholder?.needsCountryClarification) {
         return new Response(JSON.stringify({
@@ -902,6 +903,7 @@ async function fetchChatDirect(request, env = {}) {
           'افصل بين الحقائق المدعومة بالمصادر والاستنتاجات، واذكر حدود الأدلة عندما تكون التغطية ضعيفة.',
           'لا تبالغ في درجة اليقين؛ إذا لم تكفِ الأدلة فصرّح بذلك بدلاً من ملء الفراغ بالتخمين.',
           ...(evidenceAudit ? [buildEvidencePolicy(evidenceAudit)] : []),
+          ...(dynamicIntent?.prompt ? [dynamicIntent.prompt] : []),
           'لا تغيّر أسلوب DZ Agent أو الإجابات الثابتة؛ هذا المسار مخصص فقط للأسئلة التي تحتاج بحثاً حياً.',
         ]
         if (requiresCurrentOfficeholderVerification) {

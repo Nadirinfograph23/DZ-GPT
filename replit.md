@@ -154,3 +154,15 @@ DZ-GPT/
 - `npm run dev` ← يشغّل `node server.js`
 - إشعار التحديث على الموقع المباشر إلزامي بعد كل مهمة — يظهر تلقائياً عبر `/api/version` (polling كل 45 ثانية) بمجرد اكتمال deploy Vercel؛ المصدر الأول على Vercel: `VERCEL_GIT_COMMIT_SHA` (يتغير بكل deploy تلقائياً)
 - أسماء الأسرار في Replit: `GITHUB_TOKEN` و`VERCEL_TOKEN` (ويقبل `scripts/deploy.py` أيضًا الأسماء القديمة للتوافق)
+
+
+### Azure AI Foundry — optional model provider
+
+- The router can optionally use Azure AI Foundry through its OpenAI-compatible Chat Completions endpoint.
+- Configure these values as server-side Worker/runtime variables (never in browser code):
+  - `AZURE_AI_ENDPOINT` — HTTPS resource endpoint, for example `https://YOUR-RESOURCE.openai.azure.com` or the supported Foundry resource endpoint. The router adds `/openai/v1` when it is not already present.
+  - `AZURE_AI_API_KEY` — API key for that Foundry resource (or `AZURE_INFERENCE_CREDENTIAL` as an alias).
+  - `AZURE_AI_MODELS` — comma-separated names of model deployments you have actually created in Foundry. The router rotates the starting deployment between requests and tries the others after a failure.
+- Deployments and inference are subject to the Azure subscription, region, model availability, quotas, and billing. An endpoint/key without at least one deployment name does not activate this provider.
+- The provider is optional and skipped automatically when any required setting is missing. Existing providers and programmed answers remain unchanged.
+- Never commit or share API keys in Git, frontend variables, logs, or chat messages.

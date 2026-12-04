@@ -21986,6 +21986,20 @@ app.post('/api/dz-agent-chat', async (req, res) => {
     ? req.body.youtubeContext
     : null
 
+  // A YouTube link by itself is only a reference. Do not auto-summarize it.
+  // Explicit analysis, discussion, search, and download requests keep their own routes.
+  try {
+    const { isPassiveYouTubeLinkMessage } = await import('./lib/media/youtube-download.js')
+    if (_ytUrlInMsg_pre && isPassiveYouTubeLinkMessage(lastUserMessage)) {
+      return res.status(200).json({
+        content: 'وصلني رابط YouTube 🎬\\n\\nواش تحب ندير به؟ اطلب مني صراحةً **تحليل الفيديو أو تلخيصه أو مناقشة محتواه**، أو قل **حمّله MP4 / استخرج الصوت MP3**.',
+        model: 'youtube-intent-clarification',
+      })
+    }
+  } catch (ytIntentError) {
+    console.warn('[YouTube Intent] passive-link guard failed:', ytIntentError.message)
+  }
+
   if (youtubeContext?.id && lastUserMessage) {
     console.log(`[YouTube Discussion] videoId=${youtubeContext.id} query="${lastUserMessage.slice(0, 60)}"`)
     try {

@@ -656,7 +656,7 @@ async function fetchChatDirect(request, env = {}) {
     // Explicit YouTube download requests are handled only after deterministic guards and Orion app search.
     // A bare YouTube URL continues through the existing YouTube Insight flow unchanged.
     try {
-      const { extractYouTubeUrl, isYouTubeDownloadIntent, isValidYouTubeUrl, isPassiveYouTubeLinkMessage } = await import('../lib/media/youtube-download.js')
+      const { extractYouTubeUrl, isYouTubeDownloadIntent, isValidYouTubeUrl } = await import('../lib/media/youtube-download.js')
       if (isYouTubeDownloadIntent(lastUser)) {
         const { lookupStaticFact } = await import('../lib/static-facts.js')
         const staticAnswer = lookupStaticFact(lastUser)

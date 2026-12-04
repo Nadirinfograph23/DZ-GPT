@@ -40,9 +40,11 @@ jobs:
             status: 'healthy',
             availableProviderCount: available.length,
             availableProviders: available.map(provider => provider.name),
-            aiSemaphore: semaphore ? { active: semaphore.active, pending: semaphore.pending, limit: semaphore.limit } : null,
+            aiSemaphore: semaphore ? { current: semaphore.current, max: semaphore.max, queued: semaphore.queued, peak: semaphore.peak } : null,
             uptimeSeconds: system.uptime || null,
             checkedAt: new Date().toISOString()
           }, null, 2));
-          if (semaphore && Number(semaphore.active) > Number(semaphore.limit)) throw new Error('AI concurrency limit exceeded');
+          if (semaphore && Number(semaphore.queued || 0) >= 20) {
+            throw new Error('AI request queue is under sustained pressure');
+          }
           NODE

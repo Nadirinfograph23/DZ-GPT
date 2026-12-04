@@ -12,6 +12,9 @@ tag = "v1"
 new_sqlite_classes = ["DZChatRoom"]
 
 # ── Static assets served via ASSETS binding ────────────────────────────────────
+[ai]
+binding = "AI"
+
 [assets]
 directory = "./dist"
 binding   = "ASSETS"

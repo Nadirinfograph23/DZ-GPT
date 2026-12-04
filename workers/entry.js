@@ -856,7 +856,7 @@ async function fetchChatDirect(request, env = {}) {
     try {
       const { liveResearch, isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent, buildCurrentOfficeholderPrompt, officeholderAnswerMentionsCandidate, buildVerifiedOfficeholderFallback } = await import('../lib/worker-live-search.js')
       const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)
-      const dynamicIntent = requiresCurrentOfficeholderVerification ? null : buildDynamicIntentContext(lastUser, messages.slice(0, -1))
+      const dynamicIntent = requiresCurrentOfficeholderVerification ? null : await buildDynamicIntentContext(lastUser, messages.slice(0, -1))
       const research = await liveResearch(lastUser, env, { maxResults: 8 })
       if (requiresCurrentOfficeholderVerification && research?.officeholder?.needsCountryClarification) {
         return new Response(JSON.stringify({
@@ -976,7 +976,7 @@ async function fetchChatDirect(request, env = {}) {
       injectEnv(env)
       const { callAIRouter } = await import('../lib/ai-router/index.js')
       // Reached only after all deterministic/programmed Worker answers and agents returned.
-      const dynamicIntent = buildDynamicIntentContext(lastUser, messages.slice(0, -1))
+      const dynamicIntent = await buildDynamicIntentContext(lastUser, messages.slice(0, -1))
       const dynamicSystemMessage = dynamicIntent.prompt
         ? { role: 'system', content: dynamicIntent.prompt }
         : null

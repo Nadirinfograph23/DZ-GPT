@@ -1,5 +1,6 @@
 import { getLoadingPhases, IMAGE_REQUEST_RE } from '../lib/image-loading-phase.js'
 import { isBookSearchIntent } from '../../lib/skills/book-search-skill.js'
+import BookAccessPanel from './BookAccessPanel'
 import { normalizeImageResults } from '../lib/image-results.js'
 import { getToolRedirectIntent } from '../lib/tool-redirect-intents.js'
 import { getLiveTvIntent, LIVE_TV_CATEGORIES, LIVE_TV_CHANNELS } from '../lib/live-tv-catalog.js'
@@ -689,7 +690,7 @@ interface DZMessage {
     key: string; title: string; authors: string[];
     year: number | null; cover: string | null;
     pages: number | null; subjects: string[]; url: string | null;
-    downloadUrl?: string; downloadAvailable?: boolean; format?: string; source?: string; access?: string; description?: string;
+    downloadUrl?: string; downloadAvailable?: boolean; previewUrl?: string; format?: string; source?: string; access?: string; description?: string;
   }>
   booksQuery?: string
   booksTotal?: number
@@ -10022,12 +10023,7 @@ ${rows}
                                   {book.description && <p className="dz-book-item__description" style={{ margin: '8px 0', lineHeight: 1.65, opacity: 0.88 }}>{book.description}</p>}
                                   {book.access && <small>{book.access}</small>}
                                   {book.url && <a href={book.url} target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a>}
-                                  {book.downloadAvailable && book.downloadUrl && (
-                                    <a href={book.downloadUrl} download target="_blank" rel="noopener noreferrer"
-                                      className="dz-book-download" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 10, background: "var(--accent, #0d9488)", color: "#fff", fontWeight: 700, textDecoration: "none", marginTop: 8 }} onClick={event => event.stopPropagation()}>
-                                      ⬇ تحميل الكتاب
-                                    </a>
-                                  )}
+                                  <BookAccessPanel title={book.title} previewUrl={book.previewUrl} downloadUrl={book.downloadUrl} downloadAvailable={book.downloadAvailable} />
                                 </div>
                               </div>
                             ))}

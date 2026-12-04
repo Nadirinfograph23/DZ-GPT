@@ -164,6 +164,7 @@ import {
 import { analyzeRequest as plannerAnalyze, createDeployPlan, executeWithRecovery as plannerExecute, reflectionLoop as plannerReflect } from './lib/planner/index.js'
 import { generateProjectFiles as buildProjectFiles } from './lib/github-pages/project-builder.js'
 import { handleYouTubeInput, handleVideoDiscussion } from './modules/youtube_insight_module/controller.js'
+import { isPassiveYouTubeLinkMessage } from './lib/media/youtube-download.js'
 import { extractCssFromHtml, extractJsFromHtml, buildHtmlShell } from './modules/web-generator/generator.js'
 import { searchAlgeria, isAlgerianCitizenQuery, formatAlgeriaResponse, algeriaFallbackMessage } from './modules/algeria-knowledge-system/search.js'
 import { handleMapQuery, isMapQuery, buildNearbyEmbedUrl, POI_EN_SEARCH, POI_TYPES } from './modules/dz-maps/index.js'
@@ -21988,16 +21989,11 @@ app.post('/api/dz-agent-chat', async (req, res) => {
 
   // A YouTube link by itself is only a reference. Do not auto-summarize it.
   // Explicit analysis, discussion, search, and download requests keep their own routes.
-  try {
-    const { isPassiveYouTubeLinkMessage } = await import('./lib/media/youtube-download.js')
-    if (_ytUrlInMsg_pre && isPassiveYouTubeLinkMessage(lastUserMessage)) {
-      return res.status(200).json({
-        content: 'وصلني رابط YouTube 🎬\n\nواش تحب ندير به؟ اطلب مني صراحةً **تحليل الفيديو أو تلخيصه أو مناقشة محتواه**، أو قل **حمّله MP4 / استخرج الصوت MP3**.',
-        model: 'youtube-intent-clarification',
-      })
-    }
-  } catch (ytIntentError) {
-    console.warn('[YouTube Intent] passive-link guard failed:', ytIntentError.message)
+  if (_ytUrlInMsg_pre && isPassiveYouTubeLinkMessage(lastUserMessage)) {
+    return res.status(200).json({
+      content: 'وصلني رابط YouTube 🎬\n\nواش تحب ندير به؟ اطلب مني صراحةً **تحليل الفيديو أو تلخيصه أو مناقشة محتواه**، أو قل **حمّله MP4 / استخرج الصوت MP3**.',
+      model: 'youtube-intent-clarification',
+    })
   }
 
   if (youtubeContext?.id && lastUserMessage) {

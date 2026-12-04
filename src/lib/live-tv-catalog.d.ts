@@ -1,4 +1,4 @@
-export type LiveTvCategoryId = 'algeria' | 'tunisia' | 'news' | 'sports'
+export type LiveTvCategoryId = 'featured' | 'algeria' | 'tunisia' | 'mbc' | 'news' | 'sports'
 
 export interface LiveTvCategory {
   id: LiveTvCategoryId
@@ -11,6 +11,8 @@ export interface LiveTvChannel {
   category: LiveTvCategoryId
   aliases: string[]
   url: string
+  /** Only the two featured Al Jazeera channels use an in-chat player. */
+  player?: 'hls' | 'iframe'
 }
 
 export interface LiveTvIntent {

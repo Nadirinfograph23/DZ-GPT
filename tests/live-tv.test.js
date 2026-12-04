@@ -5,7 +5,13 @@ import { LIVE_TV_CATEGORIES, LIVE_TV_CHANNELS, getLiveTvIntent } from '../src/li
 const positive = [
   ['أريد مشاهدة الجزيرة', { mode: 'channel', channelId: 'aljazeera' }],
   ['شغل الجزيرة مباشر', { mode: 'channel', channelId: 'aljazeera-mubasher' }],
-  ['أريد مشاهدة MBC', { mode: 'channel', channelId: 'mbc-server-1' }],
+  ['أريد مشاهدة MBC', { mode: 'catalog', category: 'mbc' }],
+  ['اعرض قنوات MBC', { mode: 'catalog', category: 'mbc' }],
+  ['شغل MBC 1', { mode: 'channel', channelId: 'mbc1' }],
+  ['شاهد قناة MBC 2', { mode: 'channel', channelId: 'mbc2' }],
+  ['شغل MBC 3', { mode: 'channel', channelId: 'mbc3' }],
+  ['شاهد MBC Drama', { mode: 'channel', channelId: 'mbcdrama' }],
+  ['شغل MBC Action', { mode: 'channel', channelId: 'mbcaction' }],
   ['أريد مشاهدة قناة النهار', { mode: 'channel', channelId: 'ennahar' }],
   ['شغل قناة النهار مباشرة', { mode: 'channel', channelId: 'ennahar' }],
   ['شاهد الشروق نيوز', { mode: 'channel', channelId: 'echorouk-news' }],
@@ -35,7 +41,7 @@ const negative = [
 for (const input of negative) assert.equal(getLiveTvIntent(input), null, input)
 
 assert.deepEqual(LIVE_TV_CATEGORIES.map((item) => item.id), ['algeria', 'tunisia', 'mbc', 'news', 'sports'])
-assert.ok(LIVE_TV_CHANNELS.length >= 25, 'Expected a useful curated channel catalog')
+assert.ok(LIVE_TV_CHANNELS.length >= 45, 'Expected a useful curated channel catalog')
 assert.equal(new Set(LIVE_TV_CHANNELS.map((item) => item.id)).size, LIVE_TV_CHANNELS.length, 'Channel IDs must be unique')
 for (const channel of LIVE_TV_CHANNELS) {
   assert.ok(channel.url.startsWith('https://'), channel.id)
@@ -43,11 +49,15 @@ for (const channel of LIVE_TV_CHANNELS) {
   assert.ok(LIVE_TV_CATEGORIES.some((category) => category.id === channel.category), channel.id)
 }
 
-assert.equal(LIVE_TV_CHANNELS.filter((channel) => channel.category === 'mbc').length, 1, 'Only MBC Server 1 is allowed')
-assert.deepEqual(LIVE_TV_CHANNELS.filter((channel) => channel.embedType).map((channel) => channel.id).sort(), ['aljazeera', 'aljazeera-mubasher', 'mbc-server-1'].sort(), 'Only the two requested Al Jazeera channels and MBC Server 1 may embed in chat')
+assert.equal(LIVE_TV_CHANNELS.filter((channel) => channel.category === 'mbc').length, 12, 'Only the 12 channels listed under MBC Server 1 are allowed')
+assert.deepEqual(LIVE_TV_CHANNELS.filter((channel) => channel.embedType).map((channel) => channel.id).sort(), ['aljazeera', 'aljazeera-mubasher', 'mbc1', 'mbc2', 'mbc3', 'mbc4', 'mbc5', 'mbcdrama', 'dramaplus2', 'mbcmasr', 'mbcmasr2', 'mbcmax', 'mbcaction', 'mbcvariety'].sort(), 'Only the two requested Al Jazeera channels and MBC Server 1 channel entries may embed in chat')
 assert.equal(LIVE_TV_CHANNELS.find((channel) => channel.id === 'aljazeera')?.embedUrl, 'https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8')
 assert.equal(LIVE_TV_CHANNELS.find((channel) => channel.id === 'aljazeera-mubasher')?.embedUrl, 'https://www.elahmad.ru/tv/mobiletv/glarb.php?id=aljazeer_ar2')
-assert.equal(LIVE_TV_CHANNELS.find((channel) => channel.id === 'mbc-server-1')?.embedUrl, 'https://www.elahmad.ru/tv/mbc-stream.php')
+for (const id of ['mbc1', 'mbc2', 'mbc3', 'mbc4', 'mbc5', 'mbcdrama', 'dramaplus2', 'mbcmasr', 'mbcmasr2', 'mbcmax', 'mbcaction', 'mbcvariety']) {
+  const channel = LIVE_TV_CHANNELS.find((item) => item.id === id)
+  assert.equal(channel?.embedUrl, `https://www.elahmad.ru/tv/live/shahid_shaka.php?id=${id}`, `${id} must use its individual Server 1 player URL`)
+  assert.equal(channel?.embedType, 'iframe', `${id} must play inside the conversation`)
+}
 
 const chatBox = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 const css = readFileSync(new URL('../src/styles/dz-chatbox.css', import.meta.url), 'utf8')

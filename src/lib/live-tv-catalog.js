@@ -41,7 +41,18 @@ export const LIVE_TV_CHANNELS = [
   { id: 'euronews', name: 'يورونيوز', category: 'news', aliases: ['euronews', 'يورونيوز'], url: page('euronews.php') },
   { id: 'al-magharibia', name: 'المغاربية', category: 'news', aliases: ['المغاربية', 'al magharibia'], url: page('youtube.php?id=almagharibia') },
 
-  { id: 'mbc-server-1', name: 'MBC Group — Server 1', category: 'mbc', aliases: ['mbc', 'mbc group', 'ام بي سي', 'إم بي سي', 'ام بي سي جروب', 'mbc server 1'], url: page('mbc-stream.php'), embedUrl: page('mbc-stream.php'), embedType: 'iframe' },
+  { id: 'mbc1', name: 'MBC 1', category: 'mbc', aliases: ["mbc 1","mbc1","ام بي سي 1","إم بي سي 1"], url: page('live/shahid_shaka.php?id=mbc1'), embedUrl: page('live/shahid_shaka.php?id=mbc1'), embedType: 'iframe' },
+  { id: 'mbc2', name: 'MBC 2', category: 'mbc', aliases: ["mbc 2","mbc2","ام بي سي 2","إم بي سي 2"], url: page('live/shahid_shaka.php?id=mbc2'), embedUrl: page('live/shahid_shaka.php?id=mbc2'), embedType: 'iframe' },
+  { id: 'mbc3', name: 'MBC 3', category: 'mbc', aliases: ["mbc 3","mbc3","ام بي سي 3","إم بي سي 3"], url: page('live/shahid_shaka.php?id=mbc3'), embedUrl: page('live/shahid_shaka.php?id=mbc3'), embedType: 'iframe' },
+  { id: 'mbc4', name: 'MBC 4', category: 'mbc', aliases: ["mbc 4","mbc4","ام بي سي 4","إم بي سي 4"], url: page('live/shahid_shaka.php?id=mbc4'), embedUrl: page('live/shahid_shaka.php?id=mbc4'), embedType: 'iframe' },
+  { id: 'mbc5', name: 'MBC 5', category: 'mbc', aliases: ["mbc 5","mbc5","ام بي سي 5","إم بي سي 5"], url: page('live/shahid_shaka.php?id=mbc5'), embedUrl: page('live/shahid_shaka.php?id=mbc5'), embedType: 'iframe' },
+  { id: 'mbcdrama', name: 'MBC Drama', category: 'mbc', aliases: ["mbc drama","mbcdrama","ام بي سي دراما","إم بي سي دراما"], url: page('live/shahid_shaka.php?id=mbcdrama'), embedUrl: page('live/shahid_shaka.php?id=mbcdrama'), embedType: 'iframe' },
+  { id: 'dramaplus2', name: 'Drama +2', category: 'mbc', aliases: ["drama +2","drama plus 2","dramaplus2","دراما +2","دراما بلس 2"], url: page('live/shahid_shaka.php?id=dramaplus2'), embedUrl: page('live/shahid_shaka.php?id=dramaplus2'), embedType: 'iframe' },
+  { id: 'mbcmasr', name: 'MBC Masr', category: 'mbc', aliases: ["mbc masr","mbc maser","mbcmasr","ام بي سي مصر","إم بي سي مصر"], url: page('live/shahid_shaka.php?id=mbcmasr'), embedUrl: page('live/shahid_shaka.php?id=mbcmasr'), embedType: 'iframe' },
+  { id: 'mbcmasr2', name: 'MBC Masr +2', category: 'mbc', aliases: ["mbc masr +2","mbc masr2","mbcmasr2","ام بي سي مصر 2","إم بي سي مصر 2"], url: page('live/shahid_shaka.php?id=mbcmasr2'), embedUrl: page('live/shahid_shaka.php?id=mbcmasr2'), embedType: 'iframe' },
+  { id: 'mbcmax', name: 'MBC Max', category: 'mbc', aliases: ["mbc max","mbcmax","ام بي سي ماكس","إم بي سي ماكس"], url: page('live/shahid_shaka.php?id=mbcmax'), embedUrl: page('live/shahid_shaka.php?id=mbcmax'), embedType: 'iframe' },
+  { id: 'mbcaction', name: 'MBC Action', category: 'mbc', aliases: ["mbc action","mbcaction","ام بي سي اكشن","إم بي سي أكشن"], url: page('live/shahid_shaka.php?id=mbcaction'), embedUrl: page('live/shahid_shaka.php?id=mbcaction'), embedType: 'iframe' },
+  { id: 'mbcvariety', name: 'MBC Variety', category: 'mbc', aliases: ["mbc variety","mbcvariety","ام بي سي فاريتي","إم بي سي فاريتي"], url: page('live/shahid_shaka.php?id=mbcvariety'), embedUrl: page('live/shahid_shaka.php?id=mbcvariety'), embedType: 'iframe' },
 
   { id: 'ssc', name: 'SSC الرياضية', category: 'sports', aliases: ['ssc', 'ssc sport', 'اس اس سي', 'ssc الرياضية'], url: page('ssc-sport-live.php') },
   { id: 'saudi-sport', name: 'السعودية الرياضية', category: 'sports', aliases: ['السعودية الرياضية', 'ksa sports', 'saudi sports'], url: page('watchtv.php?id=saudi_sport') },
@@ -62,8 +73,8 @@ const normalize = (value) => String(value || '')
   .trim()
 
 const WATCH_ACTION = /(?:مشاهد(?:ة|ه)|شاهد|شوف|شغل|شغّل|اعرض|عرض|قائمة|بث\s*مباشر|مباشر|افتح|أريد|اريد|نحب|حاب|بغيت|تحب|نشوف|نتفرج|فرجني|\b(?:watch|stream|play|live|show|list)\b|\b(?:regarder|voir|lancer|direct|liste)\b)/iu
-const TV_CONTEXT = /(?:قنوات?|قناة|تلفزيون|تلفزة|البث|مباشر|tv\b|television|channel|chaine|chaîne|\blive\b|\bstream\b)/iu
-const CATALOG_REQUEST = /(?:قنوات?|قناة|تلفزيون|تلفزة|القنوات|tv\b|television|channel|chaine|chaîne|\blive tv\b)/iu
+const TV_CONTEXT = /(?:قنوات?|قناة|تلفزيون|تلفزة|البث|مباشر|\bmbc\b|ام\s*بي\s*سي|tv\b|television|channel|chaine|chaîne|\blive\b|\bstream\b)/iu
+const CATALOG_REQUEST = /(?:قنوات?|قناة|تلفزيون|تلفزة|القنوات|\bmbc\b|ام\s*بي\s*سي|tv\b|television|channel|chaine|chaîne|\blive tv\b)/iu
 const INFORMATION_REQUEST = /(?:ما\s+(?:هي|هو)|ماهي|ماهو|من\s+(?:هي|هو|يملك|يمتلك|اسس|أسس|يدير)|معلومات|اشرح|شرح|تعريف|ما\s+تردد|\b(?:what is|who is|who owns|who founded|who runs|information about|tell me about)\b)/iu
 
 export function getLiveTvIntent(input) {
@@ -85,6 +96,7 @@ export function getLiveTvIntent(input) {
     const category = /(?:جزائر|الجزائر|algeria|algerian)/iu.test(text) ? 'algeria'
       : /(?:تونس|تونسي|tunisia|tunisian)/iu.test(text) ? 'tunisia'
       : /(?:رياض|sport|sports|كرة|football)/iu.test(text) ? 'sports'
+      : /(?:mbc|ام\s*بي\s*سي)/iu.test(text) ? 'mbc'
       : /(?:اخبار|أخبار|news|إخبارية)/iu.test(text) ? 'news'
       : undefined
     return { mode: 'catalog', ...(category ? { category } : {}) }

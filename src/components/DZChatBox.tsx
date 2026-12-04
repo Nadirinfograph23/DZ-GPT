@@ -687,7 +687,7 @@ interface DZMessage {
   books?: Array<{
     key: string; title: string; authors: string[];
     year: number | null; cover: string | null;
-    pages: number | null; subjects: string[]; url: string | null;
+    pages: number | null; subjects: string[]; url: string | null;\n    downloadUrl?: string; downloadAvailable?: boolean; format?: string; source?: string; access?: string;
   }>
   booksQuery?: string
   booksTotal?: number
@@ -7697,7 +7697,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
 
       // ── Open Library Book Search (free — openlibrary.org) ─────────────────────
       // Fix: require "كتب" to appear as standalone word (not inside "اكتب" etc.)
-      const BOOK_RE = /(?:ابحث|أعطني|اعطني|جيبلي|هات|اقترح|اقتراح|بحث)\s*(?:عن\s*)?(?:كتب|كتاب|روايات|رواية|مؤلفات)|(?<![ا-ي])(?:كتب|كتاب|روايات)\s*(?:عن|ب|في)|(?:book|books|novel|novels)\s*(?:about|by|on)|(?:find|search|show)\s*books/i
+      const BOOK_RE = /(?:ابحث|أعطني|اعطني|جيبلي|هات|اقترح|اقتراح|بحث|تحميل|حمّل|نزل|اريد|أريد)\\s*(?:لي\\s*)?(?:عن\\s*)?(?:كتب|كتاب|روايات|رواية|مؤلفات|قاموس|معجم|تفسير)|(?<![ا-ي])(?:كتب|كتاب|روايات|قاموس|معجم|تفسير)\\s*(?:عن|ب|في|الحيوان|ابن|عربي|انجليزي|إنجليزي)|(?:book|books|novel|novels|dictionary|lexicon)\\s*(?:about|by|on)?|(?:find|search|show|download)\\s*(?:me\\s*)?(?:books?|dictionaries)/i
       if (BOOK_RE.test(text) && !isCodeRequest) {
         const loadingId = generateId()
         setMessages(prev => [...prev, {

@@ -1,0 +1,34 @@
+/* In-chat PDF reader and book actions */
+.dz-book-access{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.dz-book-access__button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:8px 12px;color:#e5e7eb;background:rgba(16,163,127,.12);font-size:.78rem;font-weight:700;cursor:pointer}
+.dz-book-access__button--download{color:#fff;background:#0d9488;border-color:#0d9488}
+.dz-book-access__button:disabled{opacity:.65;cursor:wait}
+.dz-book-access__progress{flex-basis:100%;display:flex;align-items:center;gap:9px;color:#9ca3af;font-size:.72rem}
+.dz-book-access__progress-track{height:6px;flex:1;overflow:hidden;border-radius:99px;background:rgba(148,163,184,.18)}
+.dz-book-access__progress-track span{display:block;height:100%;border-radius:inherit;background:#34d399;transition:width .18s ease}
+.dz-book-access__progress-track span.is-indeterminate{width:35%;animation:dz-book-progress 1.1s ease-in-out infinite alternate}
+.dz-book-access__error,.dz-pdf-viewer__error{color:#fca5a5;font-size:.72rem}
+.dz-book-access__success{color:#6ee7b7;font-size:.72rem}
+.dz-book-access__spin{animation:dz-book-spin 1s linear infinite}
+@keyframes dz-book-spin{to{transform:rotate(360deg)}}
+@keyframes dz-book-progress{from{transform:translateX(120%)}to{transform:translateX(-120%)}}
+.dz-pdf-viewer__backdrop{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(2,6,23,.82);backdrop-filter:blur(7px)}
+.dz-pdf-viewer{width:min(100%,1000px);height:min(94dvh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(148,163,184,.22);border-radius:16px;background:#111827;color:#e5e7eb;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.dz-pdf-viewer__header{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid rgba(148,163,184,.16)}
+.dz-pdf-viewer__heading{display:flex;align-items:center;gap:10px;min-width:0;color:#6ee7b7}
+.dz-pdf-viewer__heading div{display:flex;flex-direction:column;min-width:0}
+.dz-pdf-viewer__heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f8fafc;font-size:.86rem}
+.dz-pdf-viewer__heading small{color:#94a3b8;font-size:.68rem}
+.dz-pdf-viewer__close,.dz-pdf-viewer__toolbar button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;border:1px solid rgba(148,163,184,.2);border-radius:8px;color:#e5e7eb;background:rgba(148,163,184,.08)}
+.dz-pdf-viewer__toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(148,163,184,.16)}
+.dz-pdf-viewer__page-tools,.dz-pdf-viewer__zoom-tools{display:flex;align-items:center;gap:7px;color:#cbd5e1;font-size:.75rem}
+.dz-pdf-viewer__page-tools input{width:48px;padding:6px 4px;border:1px solid rgba(148,163,184,.25);border-radius:7px;background:#0b1220;color:#fff;text-align:center}
+.dz-pdf-viewer__toolbar button:disabled{opacity:.35}
+.dz-pdf-viewer__body{position:relative;flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:#202938}
+.dz-pdf-viewer__canvas{display:block;max-width:100%;height:auto;margin:auto;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.dz-pdf-viewer__loading{position:sticky;top:10px;display:flex;align-items:center;gap:8px;margin:0 auto;padding:8px 12px;border-radius:9px;background:rgba(15,23,42,.92);color:#cbd5e1;font-size:.8rem;z-index:1}
+.dz-pdf-viewer__error{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:90%;margin:30px auto;text-align:center}
+.dz-pdf-viewer__error small{color:#94a3b8}
+.dz-pdf-viewer__footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-top:1px solid rgba(148,163,184,.16);color:#94a3b8;font-size:.72rem}
+.dz-pdf-viewer__footer button{border:0;border-radius:8px;padding:7px 12px;background:#0d9488;color:#fff;font-weight:700}
+@media(max-width:600px){.dz-pdf-viewer__backdrop{padding:0}.dz-pdf-viewer{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.dz-pdf-viewer__body{padding:8px}.dz-pdf-viewer__toolbar{padding:7px}.dz-pdf-viewer__page-tools,.dz-pdf-viewer__zoom-tools{gap:5px}}

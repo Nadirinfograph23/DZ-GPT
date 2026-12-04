@@ -2339,6 +2339,47 @@ async function handleWorkerOrionDownload(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    // Allowlisted same-origin file proxy with byte-range support for PDF.js.
+    if (url.pathname === '/api/tools/books/file' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const rawFileUrl = String(url.searchParams.get('url') || '')
+      const { isAllowedBookFileUrl } = await import('../lib/book-file-access.js')
+      if (!isAllowedBookFileUrl(rawFileUrl)) return new Response('Unsupported book file URL', { status: 400 })
+      let target = new URL(rawFileUrl)
+      const upstreamHeaders = new Headers()
+      const range = request.headers.get('range')
+      const ifRange = request.headers.get('if-range')
+      if (range) upstreamHeaders.set('range', range)
+      if (ifRange) upstreamHeaders.set('if-range', ifRange)
+      try {
+        let upstream = null
+        for (let redirect = 0; redirect <= 4; redirect++) {
+          upstream = await fetch(target.toString(), { method: request.method, headers: upstreamHeaders, redirect: 'manual' })
+          if (![301, 302, 303, 307, 308].includes(upstream.status)) break
+          const location = upstream.headers.get('location')
+          if (!location || redirect === 4) return new Response('Book source redirect unavailable', { status: 502 })
+          target = new URL(location, target)
+          if (!isAllowedBookFileUrl(target.toString())) return new Response('Book source redirect is not allowed', { status: 403 })
+        }
+        if (!upstream || (!upstream.ok && upstream.status !== 206)) return new Response('Book source file unavailable', { status: upstream?.status || 502 })
+        const headers = new Headers()
+        for (const name of ['content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified']) {
+          const value = upstream.headers.get(name)
+          if (value) headers.set(name, value)
+        }
+        const ext = target.pathname.split('/').pop()?.split('.').pop()?.toLowerCase() || ''
+        headers.set('content-type', ext === 'pdf' ? 'application/pdf' : (upstream.headers.get('content-type') || 'application/octet-stream'))
+        const fileName = (target.pathname.split('/').pop() || 'book-file').replaceAll('"', '_').replaceAll(String.fromCharCode(92), '_').replaceAll(String.fromCharCode(13), '_').replaceAll(String.fromCharCode(10), '_')
+        headers.set('content-disposition', (url.searchParams.get('download') === '1' ? 'attachment' : 'inline') + '; filename="' + fileName + '"')
+        headers.set('cache-control', url.searchParams.get('download') === '1' ? 'private, no-store' : 'public, max-age=300')
+        headers.set('x-content-type-options', 'nosniff')
+        headers.set('access-control-allow-origin', '*')
+        headers.set('access-control-expose-headers', 'Content-Length, Content-Range, Accept-Ranges, Content-Disposition')
+        return new Response(request.method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers })
+      } catch (error) {
+        console.warn('[Worker:BookFile] proxy failed:', error?.message || error)
+        return new Response('تعذر جلب ملف الكتاب من المصدر حالياً.', { status: 502 })
+      }
+    }
     // Keyless multi-source book search; preserve the existing client-side book UI.
     if (url.pathname === '/api/tools/books' && request.method === 'GET') {
       const query = String(url.searchParams.get('q') || '').trim().slice(0, 180)
@@ -2351,7 +2392,7 @@ export default {
       try {
         const { searchBooks } = await import('../lib/skills/book-search-skill.js')
         const result = await searchBooks(query, Math.min(12, Number(url.searchParams.get('limit')) || 8))
-        const response = Response.json({ books: result.books.map(book => ({ key: book.id, title: book.title, authors: book.authors ? [book.authors] : [], year: Number(book.year) || null, cover: null, pages: null, subjects: [], url: book.sourceUrl, downloadUrl: book.downloadUrl || '', downloadAvailable: !!book.downloadUrl, format: book.format || '', source: book.source || '', access: book.access || '', description: book.description || '' })), total: result.books.length, sources: result.sources, unavailableSources: result.unavailableSources }, { headers: { 'cache-control': 'public, max-age=120, s-maxage=120, stale-while-revalidate=300' } })
+        const response = Response.json({ books: result.books.map(book => ({ key: book.id, title: book.title, authors: book.authors ? [book.authors] : [], year: Number(book.year) || null, cover: null, pages: null, subjects: [], url: book.sourceUrl, previewUrl: book.previewUrl || '', downloadUrl: book.downloadUrl || '', downloadAvailable: !!book.downloadUrl, format: book.format || '', source: book.source || '', access: book.access || '', description: book.description || '' })), total: result.books.length, sources: result.sources, unavailableSources: result.unavailableSources }, { headers: { 'cache-control': 'public, max-age=120, s-maxage=120, stale-while-revalidate=300' } })
         if (cache) ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}))
         return response
       } catch (error) {

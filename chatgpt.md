@@ -2392,3 +2392,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - اختبار ترتيب المسارات، النوايا الديناميكية، وحدود الأدلة في `tests/dynamic-router-verification.test.js`.
 - التراجع: إزالة استيراد `dynamic-answer-guard.js` من `workers/entry.js` وحذف الاختبار من build وإزالة الملفات المضافة؛ لا حاجة للمساس بأي جواب ثابت.
 - لا نشر ضمن PR؛ يتطلب اجتياز CI ثم دمجاً ونشر Worker منفصلين.
+
+
+## 2026-12-04 — قارئ PDF وتنزيل الكتب داخل DZ Agent
+
+- إضافة `BookAccessPanel` لزر معاينة PDF وزر تنزيل منفصل داخل بطاقة الكتاب.
+- قارئ PDF عائم يستخدم `pdfjs-dist` الموجود مسبقاً: رقم الصفحة، العدد الإجمالي، التنقل، التكبير/التصغير وملء الشاشة.
+- التنزيل عبر Worker proxy محدود بنطاقات مصادر الكتب، مع دعم Range/206 وشريط تقدم.
+- لا تظهر روابط المعاينة والتنزيل المباشرة إلا لملفات Internet Archive التي تحمل بيانات ملكية عامة أو Creative Commons. لا تجاوز للاستعارة أو DRM أو قيود الوصول، وروابط المصدر تبقى كما هي.
+- التراجع: إزالة `BookAccessPanel.tsx` و`book-pdf-viewer.css` و`book-file-access.js` والاختبار، واسترجاع تعديلات `DZChatBox.tsx` و`workers/entry.js` و`book-search-skill.js` و`package.json` من commit السابق.
+- هذا الفرع غير مدمج وغير منشور؛ يلزم CI ناجح ثم موافقة المستخدم على الدمج والنشر.

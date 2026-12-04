@@ -9,6 +9,7 @@ export interface BookSearchResult {
   sourceUrl: string;
   description: string;
   downloadUrl: string;
+  previewUrl: string;
   downloadAvailable: boolean;
   access: string;
 }

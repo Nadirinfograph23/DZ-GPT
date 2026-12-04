@@ -900,9 +900,9 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
             rel="noopener noreferrer"
             aria-label={`فتح مشغّل ${channel.name} في صفحة خارجية`}
           >
-            <span>▶</span>
+            <span>{channel.badge || '▶'}</span>
             <strong>{channel.name}</strong>
-            <small>فتح المشغّل ↗</small>
+            <small>{channel.kind === 'directory' ? 'استعراض قنوات المصدر ↗' : 'فتح المشغّل ↗'}</small>
           </a>
         ))}
       </div>

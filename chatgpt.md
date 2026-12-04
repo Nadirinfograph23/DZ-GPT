@@ -2300,3 +2300,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Default Cloudflare models favor smaller 8B/3B models before the 70B fallback to reduce daily neuron consumption. Workers AI Free includes 10,000 neurons/day; exceeding the daily allowance returns errors, after which the existing router falls back to other providers.
 - Gemini defaults updated from legacy model IDs to `gemini-3.8-flash` and `gemini-3.5-flash-lite`, with configurable model rotation and failover tests.
 - No production deployment. All changes remain on PR #164 until checks pass and separate merge/deploy approval is received.
+
+
+## 2026-12-04 — Cloudflare AI Gateway rate protection
+
+- Created Cloudflare AI Gateway `dzagent-ai` on the connected account. It uses a sliding limit of 120 requests per 60 seconds, cache TTL 0, and log collection disabled.
+- Native Workers AI binding calls use this gateway with `skipCache:true` and `collectLog:false`, avoiding storage of private conversation prompts/responses. Gateway rate-limit errors are caught by the provider and the existing router proceeds to other providers.
+- This gateway resource is configured but will not receive traffic until PR #164 is merged and the Worker version with the binding integration is deployed.

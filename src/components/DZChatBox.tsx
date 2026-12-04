@@ -2758,6 +2758,7 @@ function YouTubePanel({
   captionText?: string
   onAsk?: (q: string) => void
   onDiscuss?: (video: YouTubeResult) => void
+  onAnalyze?: (video: YouTubeResult) => void
 }) {
   const [activeId, setActiveId] = useState<string | null>(
     flow === 'url' && video?.id ? video.id : null,
@@ -2790,6 +2791,15 @@ function YouTubePanel({
             {video.channel && <span>📺 {video.channel}</span>}
             {video.duration > 0 && <span>⏱ {fmtDuration(video.duration)}</span>}
             {video.views > 0 && <span>👁 {fmtViews(video.views)}</span>}
+          </div>
+        </div>
+
+        {/* Explicit actions appear below a link preview; no automatic analysis */}
+        <div className="dzc-yt-link-actions">
+          <YouTubeDownloadCard url={video.url || `https://www.youtube.com/watch?v=${video.id}`} title={video.title} />
+          <div className="dzc-yt-link-actions__discussion">
+            <button type="button" onClick={() => onDiscuss?.({ id: video.id, url: video.url, title: video.title, channel: video.channel, duration: video.duration, views: video.views, thumbnail: video.thumbnail, description: video.description || '' })}>💬 مناقشة الفيديو</button>
+            <button type="button" onClick={() => onAnalyze?.({ id: video.id, url: video.url, title: video.title, channel: video.channel, duration: video.duration, views: video.views, thumbnail: video.thumbnail, description: video.description || '' })}>🧠 تحليل الفيديو</button>
           </div>
         </div>
 
@@ -9560,23 +9570,17 @@ ${rows}
                           captionText={msg.captionText}
                           onAsk={(q) => sendMessage(q)}
                           onDiscuss={(ytResult) => {
-                            const videoData: YouTubeVideoData = {
-                              id: ytResult.id,
-                              url: ytResult.url,
-                              title: ytResult.title,
-                              channel: ytResult.channel,
-                              duration: ytResult.duration,
-                              views: ytResult.views,
-                              thumbnail: ytResult.thumbnail,
-                              description: ytResult.description || '',
-                            }
-                            // Update ref BEFORE sendMessage so the request carries youtubeContext
-                            // (setState is async — ref ensures sendMessage reads the latest value)
+                            const videoData: YouTubeVideoData = { id: ytResult.id, url: ytResult.url, title: ytResult.title, channel: ytResult.channel, duration: ytResult.duration, views: ytResult.views, thumbnail: ytResult.thumbnail, description: ytResult.description || '' }
                             activeYouTubeVideoRef.current = videoData
                             setActiveYouTubeVideo(videoData)
                             sendMessage(`ناقش معي موضوع هذا الفيديو: "${ytResult.title}"`)
                           }}
-                        />
+                          onAnalyze={(ytResult) => {
+                            const videoData: YouTubeVideoData = { id: ytResult.id, url: ytResult.url, title: ytResult.title, channel: ytResult.channel, duration: ytResult.duration, views: ytResult.views, thumbnail: ytResult.thumbnail, description: ytResult.description || '' }
+                            activeYouTubeVideoRef.current = videoData
+                            setActiveYouTubeVideo(videoData)
+                            sendMessage(`حلل هذا الفيديو بالتفصيل: "${ytResult.title}"`)
+                          }}                        />
                       )}
                       {msg.richType === 'imageGrid' && msg.imageGrid && msg.imageGrid.length > 0 && (
                         <div className="dz-image-grid">

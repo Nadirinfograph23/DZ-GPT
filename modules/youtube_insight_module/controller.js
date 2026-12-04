@@ -191,7 +191,7 @@ async function scrapeYouTubePage(videoId) {
     // ── Full description and captions from the structured player response ──
     const playerResponse = extractYouTubePlayerResponse(html)
     const playerDetails = playerResponse?.videoDetails || {}
-    const title = decodeYouTubeText(playerDetails.title || ogTitle).trim()\n    const title = decodeYouTubeText(playerDetails.title || ogTitle).trim()
+    const title = decodeYouTubeText(playerDetails.title || ogTitle).trim()
     const description = decodeYouTubeText(playerDetails.shortDescription || ogDesc).slice(0, 2000)
     const captionTracks = mapYouTubeCaptionTracks(html, playerResponse)
 

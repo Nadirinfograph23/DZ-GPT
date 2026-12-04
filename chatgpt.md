@@ -2271,3 +2271,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 3. اختبر endpoint فعليًا بعد توفر الأسرار، مع مراقبة fallback وعدم تغيير الإجابات المبرمجة أو المسارات المتخصصة.
 4. اطلب موافقة منفصلة قبل دمج PR والنشر إلى الإنتاج.
 5. لا تنفذ تكامل Azure AI Foundry بدلاً من GitHub Models إلا بعد موافقة المستخدم على البديل.
+
+
+## 2026-12-04 — Azure AI Foundry provider added to the isolated model-rotation PR
+
+- Added an optional `azure-ai-foundry` provider to the same isolated branch as Cloudflare Workers AI. It uses the current OpenAI-compatible `/openai/v1/chat/completions` route and the Foundry resource API key.
+- Configuration: `AZURE_AI_ENDPOINT`, `AZURE_AI_API_KEY` (or `AZURE_INFERENCE_CREDENTIAL`), and `AZURE_AI_MODELS` (comma-separated deployment names created by the account owner). No default deployment name is guessed.
+- The router rotates its starting deployment between requests, tries remaining configured deployments after a failure, and then continues through the existing provider fallback chain. Azure is appended after Cloudflare and before keyless providers; existing provider ordering and rotation remain intact.
+- Missing/invalid endpoint, key, or deployment configuration causes Azure to be skipped. Credentials are never included in status output or logs. The endpoint is restricted to HTTPS.
+- Added an isolated regression test and build hook for endpoint normalization, deployment rotation, fallback between deployments, skipped configuration, and secret-safe status.
+- GitHub Models is retired as of July 30, 2026; Azure AI Foundry is the supported replacement direction, but this is a separate provider and does not claim compatibility with the retired GitHub Models service.
+- No merge or production deployment is performed by this change. PR #164 remains a review/test branch until checks pass and the user separately approves merge/deploy.
+- Rollback: revert the Azure-only commit to remove its provider, catalog entry, test, build hook, and setup notes while retaining the Cloudflare Workers AI provider already present in this PR.

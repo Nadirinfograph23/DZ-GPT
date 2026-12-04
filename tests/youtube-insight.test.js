@@ -198,7 +198,7 @@ async function testNoCaptionAnalysisIsExplicitlyLimited() {
 
 
 async function testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis() {
-  const videoId = 'preview00001';
+  const videoId = 'previe00001';
   const watchHtml = [
     '<meta property="og:title" content="معاينة فقط">',
     '<meta property="og:description" content="وصف تجريبي للفيديو دون تفريغ نصي.">',

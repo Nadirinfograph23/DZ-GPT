@@ -21992,7 +21992,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
     const { isPassiveYouTubeLinkMessage } = await import('./lib/media/youtube-download.js')
     if (_ytUrlInMsg_pre && isPassiveYouTubeLinkMessage(lastUserMessage)) {
       return res.status(200).json({
-        content: 'وصلني رابط YouTube 🎬\\n\\nواش تحب ندير به؟ اطلب مني صراحةً **تحليل الفيديو أو تلخيصه أو مناقشة محتواه**، أو قل **حمّله MP4 / استخرج الصوت MP3**.',
+        content: 'وصلني رابط YouTube 🎬\n\nواش تحب ندير به؟ اطلب مني صراحةً **تحليل الفيديو أو تلخيصه أو مناقشة محتواه**، أو قل **حمّله MP4 / استخرج الصوت MP3**.',
         model: 'youtube-intent-clarification',
       })
     }

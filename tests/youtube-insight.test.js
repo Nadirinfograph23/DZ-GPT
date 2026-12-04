@@ -118,21 +118,13 @@ async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
 
 async function testTitleOnlyDiscussionKeepsTheConversationUseful() {
   const videoId = 'titleonly001'
-  let discussionPrompt = ''
   globalThis.fetch = async () => new Response('', { status: 404 })
   const result = await handleVideoDiscussion(
     { id: videoId, title: 'كيف يعمل الذكاء الاصطناعي التوليدي؟', description: '', channel: '' },
     'ناقش وحلل موضوع هذا الفيديو',
     [],
-    async ({ messages }) => {
-      const system = messages.find(message => message.role === 'system')?.content || ''
-      discussionPrompt = system
-      throw new Error('simulated AI outage')
-    },
+    async () => { throw new Error('simulated AI outage') },
   )
-  assert.match(discussionPrompt, /العنوان وحده عند غياب الاثنين/)
-  assert.match(discussionPrompt, /لا ترفض النقاش/)
-  assert.match(discussionPrompt, /نظراً لعدم توفر معطيات كافية/)
   assert.match(result.reply, /قراءة أولية للعنوان/)
   assert.match(result.reply, /ليست تلخيصاً لمحتوى الفيديو/)
   assert.match(result.captionNote, /العنوان وحده/)

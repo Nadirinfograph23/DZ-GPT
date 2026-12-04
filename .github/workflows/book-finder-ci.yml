@@ -1,0 +1,48 @@
+name: Book Finder Regression
+
+on:
+  pull_request:
+    branches:
+      - feat/cloudflare-workers-ai-rotation-20261204
+      - devin/1774405518-init-dz-gpt
+    paths:
+      - 'lib/skills/book-search-skill.js'
+      - 'workers/entry.js'
+      - 'src/components/DZChatBox.tsx'
+      - 'tests/book-search-skill.test.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/book-finder-ci.yml'
+  push:
+    branches:
+      - feat/book-finder-agent-20261204
+    paths:
+      - 'lib/skills/book-search-skill.js'
+      - 'workers/entry.js'
+      - 'src/components/DZChatBox.tsx'
+      - 'tests/book-search-skill.test.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/book-finder-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Use public npm tarballs
+        run: sed -i 's#http://package-firewall\\.replit\\.local/npm/#https://registry.npmjs.org/#g' package-lock.json
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Apply repository compatibility patches
+        run: npm run postinstall
+      - name: Run regression suite and production build
+        run: npm run build

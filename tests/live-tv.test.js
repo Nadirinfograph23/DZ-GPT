@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs'
 import { LIVE_TV_CATEGORIES, LIVE_TV_CHANNELS, getLiveTvIntent } from '../src/lib/live-tv-catalog.js'
 
 const positive = [
+  ['أريد مشاهدة الجزيرة', { mode: 'channel', channelId: 'aljazeera' }],
+  ['شغل الجزيرة مباشر', { mode: 'channel', channelId: 'aljazeera-mubasher' }],
+  ['أريد مشاهدة MBC', { mode: 'channel', channelId: 'mbc-server-1' }],
   ['أريد مشاهدة قناة النهار', { mode: 'channel', channelId: 'ennahar' }],
   ['شغل قناة النهار مباشرة', { mode: 'channel', channelId: 'ennahar' }],
   ['شاهد الشروق نيوز', { mode: 'channel', channelId: 'echorouk-news' }],
@@ -31,13 +34,20 @@ const negative = [
 ]
 for (const input of negative) assert.equal(getLiveTvIntent(input), null, input)
 
-assert.deepEqual(LIVE_TV_CATEGORIES.map((item) => item.id), ['algeria', 'tunisia', 'news', 'sports'])
+assert.deepEqual(LIVE_TV_CATEGORIES.map((item) => item.id), ['algeria', 'tunisia', 'mbc', 'news', 'sports'])
 assert.ok(LIVE_TV_CHANNELS.length >= 25, 'Expected a useful curated channel catalog')
 assert.equal(new Set(LIVE_TV_CHANNELS.map((item) => item.id)).size, LIVE_TV_CHANNELS.length, 'Channel IDs must be unique')
 for (const channel of LIVE_TV_CHANNELS) {
-  assert.ok(channel.url.startsWith('https://www.elahmad.ru/tv/'), channel.id)
+  assert.ok(channel.url.startsWith('https://'), channel.id)
+  if (channel.embedType) assert.ok(channel.embedUrl?.startsWith('https://'), `${channel.id} embed URL must be HTTPS`)
   assert.ok(LIVE_TV_CATEGORIES.some((category) => category.id === channel.category), channel.id)
 }
+
+assert.equal(LIVE_TV_CHANNELS.filter((channel) => channel.category === 'mbc').length, 1, 'Only MBC Server 1 is allowed')
+assert.deepEqual(LIVE_TV_CHANNELS.filter((channel) => channel.embedType).map((channel) => channel.id).sort(), ['aljazeera', 'aljazeera-mubasher', 'mbc-server-1'].sort(), 'Only the two requested Al Jazeera channels and MBC Server 1 may embed in chat')
+assert.equal(LIVE_TV_CHANNELS.find((channel) => channel.id === 'aljazeera')?.embedUrl, 'https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8')
+assert.equal(LIVE_TV_CHANNELS.find((channel) => channel.id === 'aljazeera-mubasher')?.embedUrl, 'https://www.elahmad.ru/tv/mobiletv/glarb.php?id=aljazeer_ar2')
+assert.equal(LIVE_TV_CHANNELS.find((channel) => channel.id === 'mbc-server-1')?.embedUrl, 'https://www.elahmad.ru/tv/mbc-stream.php')
 
 const chatBox = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 const css = readFileSync(new URL('../src/styles/dz-chatbox.css', import.meta.url), 'utf8')
@@ -53,7 +63,10 @@ assert.ok(liveTvStart >= 0 && liveTvEnd > liveTvStart, 'Live TV component bounda
 const liveTvComponent = chatBox.slice(liveTvStart, liveTvEnd)
 assert.doesNotMatch(liveTvComponent, /createPortal\(/, 'Live TV must not render an in-app player modal')
 assert.doesNotMatch(liveTvComponent, /dz-live-tv-modal/, 'Live TV modal UI must be removed')
-assert.match(chatBox, /href={channel\.url}/, 'Every channel must link directly to its external provider page')
+assert.match(chatBox, /href={channel\.url}/, 'Non-embedded channels must link directly to their external provider page')
+assert.match(chatBox, /<iframe/, 'Configured iframe channels must render inside the conversation')
+assert.match(chatBox, /<video/, 'The Al Jazeera HLS channel must render an in-chat video player')
+assert.match(chatBox, /Hls\.isSupported\(\)/, 'HLS must use hls.js where native HLS is unavailable')
 assert.match(chatBox, /target="_blank"/, 'External player pages must open in a new browser tab')
 assert.match(chatBox, /rel="noopener noreferrer"/, 'External links must use safe target isolation')
 assert.match(chatBox, /href={initialChannel\.url}/, 'A direct channel request must expose its external player link')

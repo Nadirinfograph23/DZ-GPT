@@ -1,4 +1,4 @@
-export type LiveTvCategoryId = 'algeria' | 'tunisia' | 'news' | 'sports'
+export type LiveTvCategoryId = 'algeria' | 'tunisia' | 'mbc' | 'news' | 'sports'
 
 export interface LiveTvCategory {
   id: LiveTvCategoryId
@@ -11,6 +11,8 @@ export interface LiveTvChannel {
   category: LiveTvCategoryId
   aliases: string[]
   url: string
+  embedUrl?: string
+  embedType?: 'iframe' | 'hls'
 }
 
 export interface LiveTvIntent {

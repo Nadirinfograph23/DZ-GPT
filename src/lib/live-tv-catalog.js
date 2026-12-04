@@ -3,6 +3,7 @@
 export const LIVE_TV_CATEGORIES = [
   { id: 'algeria', label: '🇩🇿 قنوات جزائرية' },
   { id: 'tunisia', label: '🇹🇳 قنوات تونسية' },
+  { id: 'mbc', label: '📺 MBC Group' },
   { id: 'news', label: '📰 قنوات إخبارية' },
   { id: 'sports', label: '⚽ قنوات رياضية' },
 ]
@@ -30,6 +31,8 @@ export const LIVE_TV_CHANNELS = [
   { id: 'attessia', name: 'التاسعة التونسية', category: 'tunisia', aliases: ['التاسعة', 'attessia', 'attessia tv'], url: page('mobiletv/glarb.php?id=attessia_tv') },
   { id: 'tunisna', name: 'تونسنا TV', category: 'tunisia', aliases: ['تونسنا', 'tunisna'], url: page('mobiletv/glarb.php?id=tunisna') },
 
+  { id: 'aljazeera', name: 'قناة الجزيرة', category: 'news', aliases: ['الجزيرة', 'al jazeera', 'aljazeera', 'الجزيره'], url: 'https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8', embedUrl: 'https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8', embedType: 'hls' },
+  { id: 'aljazeera-mubasher', name: 'الجزيرة مباشر', category: 'news', aliases: ['الجزيرة مباشر', 'aljazeera mubasher', 'al jazeera mubasher', 'aljazeera live'], url: page('mobiletv/glarb.php?id=aljazeer_ar2'), embedUrl: page('mobiletv/glarb.php?id=aljazeer_ar2'), embedType: 'iframe' },
   { id: 'bbc-arabic', name: 'BBC News عربي', category: 'news', aliases: ['bbc arabic', 'بي بي سي عربي', 'bbc news عربي'], url: page('arabic-tv-online.php?id=bbcarabic') },
   { id: 'france24-arabic', name: 'France 24 عربي', category: 'news', aliases: ['فرانس 24', 'فرانس 24 عربي', 'france24', 'france 24', 'france 24 arabic'], url: page('arabic-tv-online.php?id=france24arabic') },
   { id: 'sky-news', name: 'سكاي نيوز عربية', category: 'news', aliases: ['سكاي نيوز', 'sky news', 'skynews arabia'], url: page('youtube.php?id=skynews') },
@@ -37,6 +40,8 @@ export const LIVE_TV_CHANNELS = [
   { id: 'trt-arabic', name: 'TRT عربي', category: 'news', aliases: ['trt arabic', 'trt عربي'], url: page('trtarabic.php') },
   { id: 'euronews', name: 'يورونيوز', category: 'news', aliases: ['euronews', 'يورونيوز'], url: page('euronews.php') },
   { id: 'al-magharibia', name: 'المغاربية', category: 'news', aliases: ['المغاربية', 'al magharibia'], url: page('youtube.php?id=almagharibia') },
+
+  { id: 'mbc-server-1', name: 'MBC Group — Server 1', category: 'mbc', aliases: ['mbc', 'mbc group', 'ام بي سي', 'إم بي سي', 'ام بي سي جروب', 'mbc server 1'], url: page('mbc-stream.php'), embedUrl: page('mbc-stream.php'), embedType: 'iframe' },
 
   { id: 'ssc', name: 'SSC الرياضية', category: 'sports', aliases: ['ssc', 'ssc sport', 'اس اس سي', 'ssc الرياضية'], url: page('ssc-sport-live.php') },
   { id: 'saudi-sport', name: 'السعودية الرياضية', category: 'sports', aliases: ['السعودية الرياضية', 'ksa sports', 'saudi sports'], url: page('watchtv.php?id=saudi_sport') },

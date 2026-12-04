@@ -3,6 +3,7 @@ import { normalizeImageResults } from '../lib/image-results.js'
 import { getToolRedirectIntent } from '../lib/tool-redirect-intents.js'
 import { getLiveTvIntent, LIVE_TV_CATEGORIES, LIVE_TV_CHANNELS } from '../lib/live-tv-catalog.js'
 import { useState, useRef, useEffect, useCallback, memo, useMemo } from 'react'
+import Hls from 'hls.js'
 import { createPortal } from 'react-dom'
 import DZToast, { type Toast } from './DZToast'
 import DZAnimatedLogo from './DZAnimatedLogo'
@@ -796,27 +797,70 @@ interface WeatherCardData {
 function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId?: string; category?: string } }) {
   const initialChannel = LIVE_TV_CHANNELS.find((item) => item.id === data.channelId) || null
   const [category, setCategory] = useState(data.category || initialChannel?.category || 'algeria')
+  const [activeEmbedId, setActiveEmbedId] = useState(initialChannel?.embedType ? initialChannel.id : null)
   const channels = LIVE_TV_CHANNELS.filter((item) => item.category === category)
+  const activeEmbedChannel = LIVE_TV_CHANNELS.find((item) => item.id === activeEmbedId && item.embedType) || null
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    if (activeEmbedChannel?.embedType !== 'hls' || !activeEmbedChannel.embedUrl) return
+    const video = videoRef.current
+    if (!video) return
+    const streamUrl = activeEmbedChannel.embedUrl
+    if (Hls.isSupported()) {
+      const hls = new Hls({ enableWorker: true, lowLatencyMode: true })
+      hls.loadSource(streamUrl)
+      hls.attachMedia(video)
+      return () => hls.destroy()
+    }
+    if (video.canPlayType('application/vnd.apple.mpegurl')) video.src = streamUrl
+  }, [activeEmbedChannel?.id, activeEmbedChannel?.embedType, activeEmbedChannel?.embedUrl])
 
   return (
     <section className="dz-live-tv-card" dir="rtl" aria-label="مشاهدة القنوات التلفزيونية">
       <div className="dz-live-tv-card__head">
         <div>
           <strong>📺 مشاهدة مباشرة</strong>
-          <p>اختر قناة لفتح المشغّل الأصلي مباشرة خارج DZ Agent</p>
+          <p>الجزيرة والجزيرة مباشر وMBC Server 1 تعمل داخل المحادثة؛ بقية القنوات تفتح من المصدر</p>
         </div>
         <span className="dz-live-tv-card__live"><i /> LIVE</span>
       </div>
 
       {initialChannel && (
-        <a
-          className="dz-live-tv-card__open-source"
-          href={initialChannel.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ▶ افتح مشغّل {initialChannel.name} الخارجي
-        </a>
+        initialChannel.embedType ? (
+          <button type="button" className="dz-live-tv-card__open-source" onClick={() => setActiveEmbedId(initialChannel.id)}>
+            ▶ شغّل {initialChannel.name} داخل المحادثة
+          </button>
+        ) : (
+          <a className="dz-live-tv-card__open-source" href={initialChannel.url} target="_blank" rel="noopener noreferrer">
+            ▶ افتح مشغّل {initialChannel.name} الخارجي
+          </a>
+        )
+      )}
+
+      {activeEmbedChannel && (
+        <div className="dz-live-tv-card__player-wrap">
+          <div className="dz-live-tv-card__player-title">
+            <strong>{activeEmbedChannel.name}</strong>
+            <button type="button" onClick={() => setActiveEmbedId(null)} aria-label="إغلاق المشغل">✕ إغلاق</button>
+          </div>
+          <div className="dz-live-tv-card__player">
+            {activeEmbedChannel.embedType === 'hls' ? (
+              <video ref={videoRef} controls autoPlay playsInline preload="metadata" aria-label={`مشغل ${activeEmbedChannel.name}`} />
+            ) : (
+              <iframe
+                src={activeEmbedChannel.embedUrl}
+                title={`مشغل ${activeEmbedChannel.name}`}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            )}
+          </div>
+          <a className="dz-live-tv-card__source" href={activeEmbedChannel.url} target="_blank" rel="noopener noreferrer">
+            إذا لم يعمل المشغل، افتح صفحة المصدر ↗
+          </a>
+        </div>
       )}
 
       <div className="dz-live-tv-card__categories" role="tablist" aria-label="تصنيفات القنوات">
@@ -835,7 +879,19 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
       </div>
 
       <div className="dz-live-tv-card__channels">
-        {channels.map((channel) => (
+        {channels.map((channel) => channel.embedType ? (
+          <button
+            key={channel.id}
+            type="button"
+            className={activeEmbedId === channel.id ? 'active' : ''}
+            aria-label={`تشغيل ${channel.name} داخل المحادثة`}
+            onClick={() => setActiveEmbedId(channel.id)}
+          >
+            <span>▶</span>
+            <strong>{channel.name}</strong>
+            <small>تشغيل داخل المحادثة</small>
+          </button>
+        ) : (
           <a
             key={channel.id}
             className="dz-live-tv-card__channel-link"
@@ -850,7 +906,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
           </a>
         ))}
       </div>
-      <p className="dz-live-tv-card__note">تُفتح القناة في صفحة خارجية تابعة للمصدر، حتى تعمل آليات التحقق والتشغيل الأصلية دون نافذة مدمجة داخل DZ Agent.</p>
+      <p className="dz-live-tv-card__note">المشغلات المدمجة تقتصر على قناتي الجزيرة والجزيرة مباشر وصفحة MBC Server 1 فقط. قد يقيّد المصدر التضمين أو البث حسب البلد أو الجهاز؛ عندها استخدم رابط المصدر.</p>
     </section>
   )
 }

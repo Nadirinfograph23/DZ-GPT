@@ -107,6 +107,35 @@ function decodeYouTubeText(value) {
     .trim()
 }
 
+function isUsableYouTubeTitle(value) {
+  const title = String(value || '').trim()
+  if (!title) return false
+  return !/^(?:youtube(?:\\s+shorts?)?|فيديو\\s+youtube|فيديو\\s+يوتيوب|عنوان\\s+الفيديو\\s+غير\\s+متاح)$/i.test(title)
+}
+
+async function fetchYouTubeOEmbed(videoId) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 4500)
+  try {
+    const videoUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(videoId)
+    const endpoint = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(videoUrl)
+    const response = await fetch(endpoint, {
+      headers: { 'User-Agent': YT_HEADERS['User-Agent'], Accept: 'application/json' },
+      signal: controller.signal,
+    })
+    if (!response.ok) return null
+    const data = await response.json()
+    const title = decodeYouTubeText(data?.title || '').trim()
+    if (!isUsableYouTubeTitle(title)) return null
+    return { title, author: decodeYouTubeText(data?.author_name || '').trim() }
+  } catch (error) {
+    console.warn('[YouTube:oEmbed] Metadata fallback failed:', error?.message || error)
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 function extractHtmlMetaContent(html, key) {
   const tags = String(html || '').match(/<meta\b[^>]*>/gi) || []
   for (const tag of tags) {
@@ -758,9 +787,19 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
 
     // ── 1. Get metadata: scrape YouTube page (primary) → Invidious (fallback) ──
     let video = await scrapeYouTubePage(videoId)
+    // YouTube's public oEmbed endpoint is a separate title/author source. It
+    // repairs missing/generic titles even when the watch-page scrape is partial.
+    let oEmbedMeta = null
+    if (!video || !isUsableYouTubeTitle(video.title)) {
+      oEmbedMeta = await fetchYouTubeOEmbed(videoId)
+    }
     if (!video) {
       console.log(`[YouTube Insight] Page scrape failed, trying Invidious for ${videoId}`)
       video = await fetchVideoMetaInvidious(videoId)
+    }
+    if (oEmbedMeta && video) {
+      if (!isUsableYouTubeTitle(video.title)) video.title = oEmbedMeta.title
+      if (!video.author) video.author = oEmbedMeta.author
     }
 
     // Last resort: use preloaded metadata from search results card (if available),

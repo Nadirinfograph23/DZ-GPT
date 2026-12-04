@@ -769,7 +769,11 @@ async function fetchChatDirect(request, env = {}) {
             taskHint: 'retrieval',
           });
         };
-        const yt = await handleYouTubeInput(lastUser, { aiGenerate: youtubeAiGenerate });
+        const { extractYouTubeUrl } = await import('../lib/media/youtube-download.js');
+        const pastedYouTubeUrl = extractYouTubeUrl(lastUser);
+        const remainingPrompt = pastedYouTubeUrl ? lastUser.replace(pastedYouTubeUrl, '').replace(/[\\s.,،؛!?؟()[\\]{}"'<>]/g, '') : lastUser;
+        const linkOnlyRequest = !!pastedYouTubeUrl && remainingPrompt.length === 0;
+        const yt = await handleYouTubeInput(lastUser, { aiGenerate: youtubeAiGenerate, metadataOnly: linkOnlyRequest });
         return new Response(JSON.stringify({
           content: yt?.message || '',
           model: 'youtube-insight',

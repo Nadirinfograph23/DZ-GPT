@@ -180,3 +180,9 @@ DZ-GPT/
 - Gemini now rotates between `gemini-3.8-flash` and `gemini-3.5-flash-lite`; set `GEMINI_MODELS` to override with comma-separated model IDs. The router tries other configured models after errors or empty responses and reports the model that actually answered.
 - Cloudflare Workers AI prefers the native `env.AI` binding, configured in `wrangler.toml` as `[ai] binding = "AI"`. This path requires no Cloudflare API token in the Worker. The REST-token path remains only as a compatibility fallback for non-Worker hosts.
 - The Worker passes the binding to the server-side router only. Default Workers AI models favor smaller models first to conserve the daily free neuron allowance; this quota is limited and shared across the account.
+
+
+### Cloudflare AI Gateway protection
+
+- The production Cloudflare account now has a free AI Gateway named `dzagent-ai`, configured with a sliding limit of 120 inference requests per 60 seconds, response caching disabled, and prompt/response log collection disabled.
+- Native Workers AI requests are routed through this gateway using `skipCache: true` and `collectLog: false`. This protects the Workers AI fallback from bursts without caching private chat context or retaining prompts/responses. Requests rejected by the gateway continue through the router's existing provider fallback chain.

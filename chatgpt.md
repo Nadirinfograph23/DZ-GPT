@@ -2283,3 +2283,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - GitHub Models is retired as of July 30, 2026; Azure AI Foundry is the supported replacement direction, but this is a separate provider and does not claim compatibility with the retired GitHub Models service.
 - No merge or production deployment is performed by this change. PR #164 remains a review/test branch until checks pass and the user separately approves merge/deploy.
 - Rollback: revert the Azure-only commit to remove its provider, catalog entry, test, build hook, and setup notes while retaining the Cloudflare Workers AI provider already present in this PR.
+
+
+## 2026-12-04 — Native Cloudflare AI and Gemini model lifecycle
+
+- The native Workers AI binding is enabled in Wrangler as `[ai] binding = "AI"`. The Worker entry copies `env.AI` into `globalThis.__DZ_CF_AI` for server-side use only; no API token is required for the native binding. The REST token path remains for other hosting environments.
+- Default Cloudflare models now favor 8B and 3B models before 70B to reduce daily neuron consumption.
+- Gemini defaults updated from retired legacy model IDs to `gemini-3.8-flash` and `gemini-3.5-flash-lite`, which are documented as stable models and available in the free tier. Added rotation and fallback tests.
+- Added a build test for Gemini model rotation and failure fallback. No changes to deterministic agent routes, programmed answers, sports/news/maps/doctor/image/Orion/DZTube/Radio behavior.
+- No production deployment. PR #164 must pass all regression and Worker dry-run checks before separate merge/deploy approval.

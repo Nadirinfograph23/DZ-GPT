@@ -108,7 +108,17 @@ function decodeYouTubeText(value) {
 }
 
 function extractHtmlMetaContent(html, key) {
-  const escaped = String(key || '').replace(/[.*+?^${}()|[\]\\]/g, '\\function extractYouTubePlayerResponse(html) {')
+  const tags = String(html || '').match(/<meta\b[^>]*>/gi) || []
+  for (const tag of tags) {
+    const keyMatch = tag.match(/(?:property|name)\s*=\s*["']([^"']+)["']/i)
+    if (!keyMatch || keyMatch[1].toLowerCase() !== String(key).toLowerCase()) continue
+    const contentMatch = tag.match(/content\s*=\s*["']([^"']*)["']/i)
+    if (contentMatch) return decodeYouTubeText(contentMatch[1])
+  }
+  return ''
+}
+
+function extractYouTubePlayerResponse(html) {')
   const tags = String(html || '').match(/<meta\\b[^>]*>/gi) || []
   for (const tag of tags) {
     const keyMatch = tag.match(/(?:property|name)\\s*=\\s*["']([^"']+)["']/i)
@@ -161,10 +171,10 @@ async function scrapeYouTubePage(videoId) {
     if (!html || html.length < 5000) return null
 
     // ── og: meta tags (always present) ─────────────────────────────────
-    const ogTitle   = html.match(/<meta property="og:title"\s+content="([^"]+)"/)?.[1] || ''
-    const ogDesc    = html.match(/<meta property="og:description"\s+content="([^"]+)"/)?.[1] || ''
+    const ogTitle = extractHtmlMetaContent(html, 'og:title')
+      || decodeYouTubeText(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '')
+    const ogDesc = extractHtmlMetaContent(html, 'og:description')
 
-    // ── Channel name ───────────────────────────────────────────────────
     const channel   = html.match(/"ownerChannelName":"([^"]+)"/)?.[1]
       || html.match(/"author":"([^"]+)"/)?.[1]
       || html.match(/<link itemprop="name" content="([^"]+)">/)?.[1]
@@ -192,7 +202,8 @@ async function scrapeYouTubePage(videoId) {
     // ── Full description and captions from the structured player response ──
     const playerResponse = extractYouTubePlayerResponse(html)
     const playerDetails = playerResponse?.videoDetails || {}
-    const title = decodeYouTubeText(playerDetails.title || ogTitle).trim()\n    const description = decodeYouTubeText(playerDetails.shortDescription || ogDesc).slice(0, 2000)
+    const title = decodeYouTubeText(playerDetails.title || ogTitle).trim()\n    const title = decodeYouTubeText(playerDetails.title || ogTitle).trim()
+    const description = decodeYouTubeText(playerDetails.shortDescription || ogDesc).slice(0, 2000)
     const captionTracks = mapYouTubeCaptionTracks(html, playerResponse)
 
     // ── Thumbnail ──────────────────────────────────────────────────────

@@ -2340,7 +2340,7 @@ export default {
       try {
         const { searchBooks } = await import('../lib/skills/book-search-skill.js')
         const result = await searchBooks(query, Math.min(12, Number(url.searchParams.get('limit')) || 8))
-        const response = Response.json({ books: result.books.map(book => ({ key: book.id, title: book.title, authors: book.authors ? [book.authors] : [], year: Number(book.year) || null, cover: null, pages: null, subjects: [], url: book.sourceUrl, downloadUrl: book.downloadUrl || '', downloadAvailable: !!book.downloadUrl, format: book.format || '', source: book.source || '', access: book.access || '' })), total: result.books.length, sources: result.sources, unavailableSources: result.unavailableSources }, { headers: { 'cache-control': 'public, max-age=120, s-maxage=120, stale-while-revalidate=300' } })
+        const response = Response.json({ books: result.books.map(book => ({ key: book.id, title: book.title, authors: book.authors ? [book.authors] : [], year: Number(book.year) || null, cover: null, pages: null, subjects: [], url: book.sourceUrl, downloadUrl: book.downloadUrl || '', downloadAvailable: !!book.downloadUrl, format: book.format || '', source: book.source || '', access: book.access || '', description: book.description || '' })), total: result.books.length, sources: result.sources, unavailableSources: result.unavailableSources }, { headers: { 'cache-control': 'public, max-age=120, s-maxage=120, stale-while-revalidate=300' } })
         if (cache) ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}))
         return response
       } catch (error) {

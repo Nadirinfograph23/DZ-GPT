@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 process.env.GEMINI_API_KEY = 'test-gemini-key'
-process.env.GEMINI_MODELS = 'gemini-test-a,gemini-test-b'
+delete process.env.GEMINI_MODELS
 
 const requested = []
 globalThis.fetch = async (url) => {
@@ -14,6 +14,8 @@ globalThis.fetch = async (url) => {
 }
 
 const { testSingleProvider, getModelRotationSnapshot } = await import('../lib/ai-router/index.js')
+assert.deepEqual(getModelRotationSnapshot().modelsByProvider.gemini, ['gemini-3.8-flash', 'gemini-3.1-flash-lite'])
+process.env.GEMINI_MODELS = 'gemini-test-a,gemini-test-b'
 assert.deepEqual(getModelRotationSnapshot().modelsByProvider.gemini, ['gemini-test-a', 'gemini-test-b'])
 const first = await testSingleProvider('gemini')
 const second = await testSingleProvider('gemini')

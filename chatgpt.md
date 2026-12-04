@@ -2273,18 +2273,6 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 5. لا تنفذ تكامل Azure AI Foundry بدلاً من GitHub Models إلا بعد موافقة المستخدم على البديل.
 
 
-## 2026-12-04 — Azure AI Foundry provider added to the isolated model-rotation PR
-
-- Added an optional `azure-ai-foundry` provider to the same isolated branch as Cloudflare Workers AI. It uses the current OpenAI-compatible `/openai/v1/chat/completions` route and the Foundry resource API key.
-- Configuration: `AZURE_AI_ENDPOINT`, `AZURE_AI_API_KEY` (or `AZURE_INFERENCE_CREDENTIAL`), and `AZURE_AI_MODELS` (comma-separated deployment names created by the account owner). No default deployment name is guessed.
-- The router rotates its starting deployment between requests, tries remaining configured deployments after a failure, and then continues through the existing provider fallback chain. Azure is appended after Cloudflare and before keyless providers; existing provider ordering and rotation remain intact.
-- Missing/invalid endpoint, key, or deployment configuration causes Azure to be skipped. Credentials are never included in status output or logs. The endpoint is restricted to HTTPS.
-- Added an isolated regression test and build hook for endpoint normalization, deployment rotation, fallback between deployments, skipped configuration, and secret-safe status.
-- GitHub Models is retired as of July 30, 2026; Azure AI Foundry is the supported replacement direction, but this is a separate provider and does not claim compatibility with the retired GitHub Models service.
-- No merge or production deployment is performed by this change. PR #164 remains a review/test branch until checks pass and the user separately approves merge/deploy.
-- Rollback: revert the Azure-only commit to remove its provider, catalog entry, test, build hook, and setup notes while retaining the Cloudflare Workers AI provider already present in this PR.
-
-
 ## 2026-12-04 — Native Cloudflare AI and Gemini model lifecycle
 
 - The native Workers AI binding is enabled in Wrangler as `[ai] binding = "AI"`. The Worker entry copies `env.AI` into `globalThis.__DZ_CF_AI` for server-side use only; no API token is required for the native binding. The REST token path remains for other hosting environments.
@@ -2365,3 +2353,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - OpenRouter Free: 20 requests/minute and 50 requests/day for free model variants on an unfunded account. Failed attempts count toward the daily cap. OpenRouter routes now limit each provider attempt to one model request and rotate on subsequent requests.
 - Gemini Free tier provides free tokens for eligible models but has project/model quota and may be restricted by account/region. Google states free-tier content may be used to improve products.
 - Existing Worker settings already contain the native `AI` binding and `CF_AI_GATEWAY_ID=dzagent-ai`; no new Cloudflare API token is required for the binding path.
+
+
+## 2026-12-04 — Azure AI Foundry excluded by user decision
+
+- The user explicitly chose not to use Azure AI Foundry because it may require paid usage. Azure was removed from the active router, provider catalog, admin diagnostics, build test list, and setup instructions.
+- The Azure-only test file was deleted. No Azure credentials or deployments are required.
+- Keep the provider pool limited to existing configured services and genuinely free/keyless fallbacks. Do not add paid or trial-only services as free capacity.
+- This removal is isolated to the unmerged PR branch. No production deployment was made.

@@ -2786,7 +2786,5 @@ body.has-downloads .agent-input-area {
 
 /* Explicit YouTube link actions */
 .dzc-yt-link-actions { display: grid; gap: 10px; margin: 12px 0; }
-.dzc-yt-link-actions__discussion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.dzc-yt-link-actions__discussion button { min-height: 42px; border: 1px solid var(--dzc-border, rgba(128,128,128,.28)); border-radius: 12px; padding: 9px 10px; background: var(--dzc-card, rgba(128,128,128,.08)); color: var(--dzc-text, inherit); font: inherit; font-weight: 650; cursor: pointer; }
-.dzc-yt-link-actions__discussion button:active { transform: scale(.985); }
-@media (max-width: 420px) { .dzc-yt-link-actions__discussion { grid-template-columns: 1fr; } }
+.dzc-yt-discuss-analyze { min-height: 44px; border: 1px solid var(--dzc-border, rgba(128,128,128,.28)); border-radius: 12px; padding: 10px 14px; background: var(--dzc-card, rgba(128,128,128,.08)); color: var(--dzc-text, inherit); font: inherit; font-weight: 700; cursor: pointer; width: 100%; }
+.dzc-yt-discuss-analyze:active { transform: scale(.985); }

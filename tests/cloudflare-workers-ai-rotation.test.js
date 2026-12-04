@@ -36,9 +36,9 @@ console.log('Cloudflare Workers AI provider rotation tests passed')
 delete process.env.CF_ACCOUNT_ID
 delete process.env.CF_API_TOKEN
 delete process.env.CF_AI_MODELS
-process.env.CLOUDFLARE_AI_MODELS = '@cf/test/binding-a,@cf/test/binding-b'
+process.env.CLOUDFLARE_AI_MODELS = '@cf/zai-org/glm-4.7-flash,@cf/test/binding-b'
 const bindingModels = []
-globalThis.__DZ_CF_AI = { async run(model, input, options) { bindingModels.push({ model, max_tokens: input.max_tokens, options }); return { response: 'Native Cloudflare AI binding test response.' } } }
+globalThis.__DZ_CF_AI = { async run(model, input, options) { bindingModels.push({ model, max_tokens: input.max_tokens, chat_template_kwargs: input.chat_template_kwargs, options }); return { response: 'Native Cloudflare AI binding test response.' } } }
 const bindingStatus = getProviderStatus().find(provider => provider.name === 'cloudflare-workers-ai')
 assert.equal(bindingStatus?.available, true, 'native binding activates provider without secrets')
 const { testSingleProvider } = await import('../lib/ai-router/index.js')
@@ -46,6 +46,9 @@ const bindingResult = await testSingleProvider('cloudflare-workers-ai')
 assert.equal(bindingResult.ok, true)
 assert.ok(bindingResult.model.startsWith('cloudflare-workers-ai:'))
 assert.equal(bindingModels.length, 1)
+assert.deepEqual(bindingModels[0].max_tokens, 8192)
+assert.deepEqual(bindingModels[0].chat_template_kwargs, { enable_thinking: false })
+assert.deepEqual(bindingModels[0].options, { gateway: { id: 'dzagent-ai', skipCache: true, collectLog: false } })
 assert.deepEqual(bindingModels[0].options, { gateway: { id: 'dzagent-ai', skipCache: true, collectLog: false } })
 delete globalThis.__DZ_CF_AI
 delete process.env.CLOUDFLARE_AI_MODELS

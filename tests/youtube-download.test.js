@@ -4,6 +4,7 @@ import {
   isAllowedCobaltMediaUrl,
   isValidYouTubeUrl,
   isYouTubeDownloadIntent,
+  isPassiveYouTubeLinkMessage,
   requestCobaltDownload,
 } from '../lib/media/youtube-download.js';
 
@@ -16,6 +17,13 @@ assert.equal(isValidYouTubeUrl('https://youtube.com.evil.test/watch?v=dQw4w9WgXc
 assert.equal(isValidYouTubeUrl('https://youtube.com/watch?v=short'), false);
 assert.equal(extractYouTubeUrl('حمّل هذا https://youtu.be/dQw4w9WgXcQ.'), 'https://youtu.be/dQw4w9WgXcQ');
 assert.equal(isYouTubeDownloadIntent('حمّل فيديو يوتيوب'), true);
+assert.equal(isPassiveYouTubeLinkMessage('https://youtu.be/dQw4w9WgXcQ'), true);
+assert.equal(isPassiveYouTubeLinkMessage('هذا الفيديو https://youtu.be/dQw4w9WgXcQ'), true);
+assert.equal(isPassiveYouTubeLinkMessage('حلّل هذا الفيديو https://youtu.be/dQw4w9WgXcQ'), false);
+assert.equal(isPassiveYouTubeLinkMessage('لخّص الفيديو https://youtu.be/dQw4w9WgXcQ'), false);
+assert.equal(isPassiveYouTubeLinkMessage('ناقش معي هذا الفيديو https://youtu.be/dQw4w9WgXcQ'), false);
+assert.equal(isPassiveYouTubeLinkMessage('حمّل هذا الفيديو https://youtu.be/dQw4w9WgXcQ'), false);
+assert.equal(isPassiveYouTubeLinkMessage('ابحث عن فيديو عن الذكاء الاصطناعي https://youtu.be/dQw4w9WgXcQ'), false);
 assert.equal(isYouTubeDownloadIntent('ابحث عن فيديو يوتيوب'), false);
 assert.equal(isYouTubeDownloadIntent('حمّل تطبيق يوتيوب'), false);
 assert.equal(isAllowedCobaltMediaUrl('https://r1---sn.googlevideo.com/videoplayback'), true);

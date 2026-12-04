@@ -13,6 +13,7 @@
 import { Readable } from 'node:stream'
 import { getTrustedClientIp } from '../lib/trusted-client-ip.js'
 import { lookupStaticFact } from '../lib/static-facts.js'
+import { isPassiveYouTubeLinkMessage } from '../lib/media/youtube-download.js'
 import { buildDynamicIntentContext, auditResearchEvidence, buildEvidencePolicy } from '../lib/dynamic-answer-guard.js'
 import { getOrionAppForDownload, isAllowedDownloadHost, isAllowedDownloadUrl, isAndroidAppSearchIntent, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
 import workerBuildInfoText from '../data/build-info.json'
@@ -688,6 +689,13 @@ async function fetchChatDirect(request, env = {}) {
     } catch (error) {
       console.warn('[Worker:YouTubeDownload] intent routing failed:', error?.message || error)
     }
+
+    // A pasted YouTube link alone is a reference, never an implicit analysis request.
+    if (isPassiveYouTubeLinkMessage(lastUser)) return new Response(JSON.stringify({
+      content: 'وصلني رابط YouTube 🎬\n\nواش تحب ندير به؟ اطلب مني صراحةً **تحليل الفيديو أو تلخيصه أو مناقشة محتواه**، أو قل **حمّله MP4 / استخرج الصوت MP3**.',
+      model: 'youtube-intent-clarification',
+      richType: 'text',
+    }), { headers: { 'content-type': 'application/json', 'Access-Control-Allow-Origin': '*' }})
 
     // ── YouTube selected-video discussion path ─────────────────────────────
     // Keep the user's selected video as the source of truth, hydrate its

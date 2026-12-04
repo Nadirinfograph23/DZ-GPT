@@ -200,3 +200,10 @@ DZ-GPT/
 - The existing `NVIDIA_API_KEY` now rotates across NVIDIA's currently listed free API endpoints: `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3-ultra-550b-a55b`, and `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`.
 - Set `NVIDIA_MODELS` to override the comma-separated model list. If a model returns an error or empty output, the router tries the next configured model; the next request starts from the next model.
 - This reuses the existing NVIDIA key; no new account or secret is required. NVIDIA's free endpoint quotas and terms still apply.
+
+
+### Cloudflare GLM-4.7 Flash fallback tuning
+
+- The native Workers AI model pool starts with `@cf/zai-org/glm-4.7-flash`, followed by smaller Llama fallbacks.
+- GLM-4.7 Flash has multilingual support, a 131K context window, function calling, reasoning, and zero data retention. The router disables its default reasoning mode for ordinary chat to prevent spending the small free daily neuron allowance on hidden reasoning tokens before producing visible text.
+- The GLM model is listed as available on the Workers Free plan. Daily Workers AI allowance is 10,000 neurons shared across the account; once exhausted, the router falls back to the other providers.

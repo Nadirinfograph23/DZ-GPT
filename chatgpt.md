@@ -2250,3 +2250,24 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - النطاق محصور في كتالوج Live TV ومكوّن بطاقة المحادثة واختباراته وتعليقات CSS وسجل التغيير؛ لا تغيير على DZTube أو الراديو أو Orion Store أو الصحة أو الأطباء أو الإجابات المبرمجة.
 - التراجع: Revert لهذا الالتزام يعيد خصائص التضمين السابقة لقنوات MBC دون الحاجة إلى التراجع عن بقية ميزات Live TV.
 - الحالة: فرع مستقل للمراجعة؛ لم يتم الدمج أو نشر Worker الإنتاجي.
+
+
+---
+
+## 2026-12-04 — إضافة Cloudflare Workers AI إلى تدوير نماذج DZ Agent
+
+- **النطاق:** `Nadirinfograph23/DZ-GPT`، الفرع `feat/cloudflare-workers-ai-rotation-20261204`، الأساس `e6b5151a39348f11973a09d0e34b0e87a1cba7a2`.
+- **التصميم:** أضيف مزود اختياري `cloudflare-workers-ai` إلى `lib/ai-router/index.js` عبر واجهة Cloudflare Workers AI المتوافقة مع OpenAI. يعتمد على `CF_ACCOUNT_ID` و`CF_API_TOKEN` (مع aliases `CLOUDFLARE_ACCOUNT_ID` و`CLOUDFLARE_API_TOKEN`) ويُتخطى تلقائياً عند غياب بيانات الاعتماد.
+- **التدوير:** يبدأ كل طلب من نموذج مختلف بالتناوب، ويحاول بقية النماذج عند فشل النموذج الحالي. أضيف المزود كخيار احتياطي قبل مزودات keyless في ترتيب المهام؛ لم يُحذف أو يُستبدل أي مزود سابق ولم تتغير مفاتيح/ترتيبات التدوير الحالية.
+- **النماذج الافتراضية:** `@cf/meta/llama-3.3-70b-instruct-fp8-fast`، `@cf/qwen/qwen3.8-27b`، `@cf/openai/gpt-oss-120b`. يمكن تخصيصها بمتغير `CF_AI_MODELS` (أو `CLOUDFLARE_AI_MODELS`) كقائمة مفصولة بفواصل.
+- **الأمان:** لا تُعرض قيمة التوكن في التشخيصات. أضيف مؤشر توفر غير حساس في `routes/admin.js`. يجب ضبط `CF_API_TOKEN` كـ Worker Secret و`CF_ACCOUNT_ID` كمتغير في Cloudflare Dashboard؛ صلاحية التوكن المطلوبة لواجهة Workers AI هي Account → Workers AI → Read. لا تُرسل الأسرار في Git أو المحادثة.
+- **الاختبارات:** أضيف `tests/cloudflare-workers-ai-rotation.test.js` إلى `npm run build` للتحقق من توفر المزود، ترتيب النماذج، تدوير نقطة البداية بين الطلبات، وعدم كشف التوكن.
+- **حدود التنفيذ:** الكود مضاف على فرع مستقل ولم يُدمج أو يُنشر. لا توجد أسرار Cloudflare مضافة أو مؤكدة على Worker حتى الآن، لذلك لا يمكن إثبات اتصال الحساب أو نجاح inference الفعلي قبل ضبطها. فحوص CI لم تُشغّل بعد.
+- **GitHub Models:** أعلنت GitHub إيقاف GitHub Models بالكامل في 30 يوليو 2026، بما في ذلك Model Catalog وInference API وBYOK. لذلك لا يمكن إضافة تكامل فعلي مع الخدمة المتقاعدة. يلزم اختيار بديل حي مثل Azure AI Foundry قبل إضافة مزود ثانٍ؛ لا تستبدل GitHub Models تلقائياً دون تأكيد المستخدم.
+
+### المتابعة
+1. شغّل CI على PR الخاص بهذا الفرع، وأصلح أي فشل دون توسيع نطاق التعديل.
+2. بعد نجاح الاختبارات، اطلب من المستخدم إضافة `CF_ACCOUNT_ID` و`CF_API_TOKEN` و(اختياريًا) `CF_AI_MODELS` إلى Worker secrets/vars في Cloudflare.
+3. اختبر endpoint فعليًا بعد توفر الأسرار، مع مراقبة fallback وعدم تغيير الإجابات المبرمجة أو المسارات المتخصصة.
+4. اطلب موافقة منفصلة قبل دمج PR والنشر إلى الإنتاج.
+5. لا تنفذ تكامل Azure AI Foundry بدلاً من GitHub Models إلا بعد موافقة المستخدم على البديل.

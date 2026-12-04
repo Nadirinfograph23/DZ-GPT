@@ -2341,3 +2341,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 
 - Updated NVIDIA request parameters: thinking disabled for Nemotron 3.5 Lightning and Bolt; Ultra uses `reasoning_effort: none`. This prevents hidden reasoning from consuming the free endpoint output budget for ordinary chat.
+
+
+## 2026-12-04 — OpenRouter free quota conservation and data policy
+
+- Refreshed the OpenRouter free model catalog to current model IDs.
+- The automatic `openrouter/free` route makes one request; the explicit free-model route selects one model per request and rotates the starting model on subsequent requests. A failed request no longer fans out across every model, conserving the provider's limited daily quota.
+- Both routes send `provider: { data_collection: 'deny' }`, preventing OpenRouter from selecting providers that may store/train on user prompts. If no eligible free endpoint is available, the router falls through to other providers.
+- Added regression tests verifying auto-free routing, model rotation, data policy, and one-attempt failure behavior.

@@ -15,7 +15,7 @@ const first = await testSingleProvider('nvidia')
 const second = await testSingleProvider('nvidia')
 assert.equal(first.model, 'nvidia:nvidia/nemotron-3.5-lightning-30b-a3b')
 assert.equal(second.model, 'nvidia:nvidia/nemotron-3-ultra-550b-a55b')
-assert.deepEqual(requested.map(item => item.model), ['nvidia/test-a', 'nvidia/test-b'])
+assert.deepEqual(requested.map(item => item.model), ['nvidia/nemotron-3.5-lightning-30b-a3b', 'nvidia/nemotron-3-ultra-550b-a55b'])
 assert.deepEqual(requested[0].chat_template_kwargs, { enable_thinking: false })
 assert.equal(requested[1].reasoning_effort, 'none')
 

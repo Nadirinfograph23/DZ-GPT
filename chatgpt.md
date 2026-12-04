@@ -2347,7 +2347,7 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 - Refreshed the OpenRouter free model catalog to current model IDs.
 - The automatic `openrouter/free` route makes one request; the explicit free-model route selects one model per request and rotates the starting model on subsequent requests. A failed request no longer fans out across every model, conserving the provider's limited daily quota.
-- Both routes send `provider: { data_collection: 'deny' }`, preventing OpenRouter from selecting providers that may store/train on user prompts. If no eligible free endpoint is available, the router falls through to other providers.
+- OpenRouter's Free plan does not include data-policy-based routing. The integration therefore avoids sending an unsupported routing parameter; confidential data should not be sent through free-model endpoints unless their individual provider terms have been reviewed.
 - Added regression tests verifying auto-free routing, model rotation, data policy, and one-attempt failure behavior.
 
 

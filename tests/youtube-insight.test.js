@@ -18,6 +18,29 @@ function testSelectedVideoCarriesDescriptionFromSearchCard() {
   assert.match(chatBoxSource, /description:\s*ytResult\.description\s*\|\|\s*''/)
 }
 
+async function testYouTubeTitleFallsBackToOEmbedWhenWatchPageIsUnavailable() {
+  const videoId = 'embed000001'
+  let oembedRequests = 0
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) return new Response('', { status: 503 })
+    if (url.includes('youtube.com/oembed?')) {
+      oembedRequests += 1
+      return new Response(JSON.stringify({
+        title: 'العنوان الحقيقي لفيديو Shorts',
+        author_name: 'قناة صاحب الفيديو',
+      }), { status: 200, headers: { 'content-type': 'application/json' } })
+    }
+    return new Response('', { status: 404 })
+  }
+
+  const result = await handleYouTubeInput('https://m.youtube.com/shorts/' + videoId, { metadataOnly: true })
+  assert.equal(oembedRequests, 1, 'oEmbed should be queried when the watch-page metadata is unavailable')
+  assert.equal(result.video.title, 'العنوان الحقيقي لفيديو Shorts')
+  assert.equal(result.video.author, 'قناة صاحب الفيديو')
+  assert.match(result.message, /العنوان الحقيقي لفيديو Shorts/)
+}
+
 async function testYouTubeTitleExtractionSupportsReorderedMetaAttributes() {
   const videoId = 'Mts7_aIKa4c'
   const html = '<html><head><meta content="عنوان Shorts الأصلي" property="og:title"><meta content="وصف مختصر" property="og:description"></head><body>' + 'x'.repeat(5200) + '</body></html>'
@@ -370,7 +393,7 @@ try {
     await testInvidiousCaptionsFallbackForDiscussion()
   console.log('✅ Free Invidious captions are translated into Arabic for discussion')
   await testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis()
-  await testYouTubeTitleExtractionSupportsReorderedMetaAttributes()
+  await testYouTubeTitleFallsBackToOEmbedWhenWatchPageIsUnavailable()\n  console.log('✅ Shorts title and channel fall back to YouTube oEmbed when page scraping fails')\n  await testYouTubeTitleExtractionSupportsReorderedMetaAttributes()
   console.log('✅ Bare YouTube links return preview only; no automatic captions or AI analysis')
   await testNoCaptionAnalysisIsExplicitlyLimited()
   console.log('✅ No-caption analysis does not pretend the video was watched')

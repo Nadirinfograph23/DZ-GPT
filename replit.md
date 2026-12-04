@@ -226,3 +226,6 @@ DZ-GPT/
 
 
 - Note: Gemini's free tier is limited by project/model quotas and Google states that free-tier content may be used to improve its products. Do not route confidential or sensitive user content through a free-tier Gemini project; the router still falls back to other providers when its quota or access is unavailable.
+
+
+- Cloudflare Workers AI requests use `rejectIfBusy: true`, so temporary capacity queues return quickly and the router can move to Gemini/NVIDIA/OpenRouter/keyless fallbacks instead of holding a user request in a long queue.

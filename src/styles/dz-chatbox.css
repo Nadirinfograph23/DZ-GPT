@@ -2744,3 +2744,41 @@ body.has-downloads .agent-input-area {
   outline: 2px solid #ff7777;
   outline-offset: 2px;
 }
+
+
+/* In-chat players are intentionally limited to the two featured Al Jazeera channels. */
+.dz-live-tv-card__player-wrap { padding: 12px 12px 0; }
+.dz-live-tv-card__player-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 8px; color: #f5f6f8; font-size: 13px;
+}
+.dz-live-tv-card__player-title button {
+  border: 1px solid rgba(255,255,255,.16); border-radius: 8px;
+  padding: 6px 9px; background: rgba(255,255,255,.07); color: #f5f6f8;
+  font: inherit; font-size: 11px; cursor: pointer;
+}
+.dz-live-tv-card__inline-player {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 430px;
+  overflow: hidden; border-radius: 11px; background: #000;
+}
+.dz-live-tv-card__inline-player video,
+.dz-live-tv-card__inline-player iframe {
+  display: block; width: 100%; height: 100%; border: 0; background: #000;
+}
+.dz-live-tv-card__inline-player video { object-fit: contain; }
+.dz-live-tv-card__inline-player > a {
+  position: absolute; left: 8px; bottom: 8px; z-index: 2;
+  padding: 5px 8px; border-radius: 7px; background: rgba(0,0,0,.72);
+  color: #fff; font-size: 10px; text-decoration: none;
+}
+.dz-live-tv-card__playback-error {
+  position: absolute; inset-inline: 8px; bottom: 34px; margin: 0;
+  padding: 7px; border-radius: 7px; background: rgba(0,0,0,.8);
+  color: #fecaca; font-size: 11px; text-align: center;
+}
+.dz-live-tv-card__channels button.active {
+  border-color: rgba(255,105,105,.65); background: rgba(255,75,75,.16);
+}
+@media (max-width: 480px) {
+  .dz-live-tv-card__inline-player { min-height: 0; max-height: none; }
+}

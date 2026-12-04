@@ -2307,3 +2307,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Created Cloudflare AI Gateway `dzagent-ai` on the connected account. It uses a sliding limit of 120 requests per 60 seconds, cache TTL 0, and log collection disabled.
 - Native Workers AI binding calls use this gateway with `skipCache:true` and `collectLog:false`, avoiding storage of private conversation prompts/responses. Gateway rate-limit errors are caught by the provider and the existing router proceeds to other providers.
 - This gateway resource is configured but will not receive traffic until PR #164 is merged and the Worker version with the binding integration is deployed.
+
+
+## 2026-12-04 — Per-user API rate limiting correction
+
+- The Cloudflare Worker-to-Express bridge previously set every bridged socket's remote address to `127.0.0.1`. Express rate limiters therefore could count all visitors as one client.
+- Added `lib/trusted-client-ip.js`, which prefers Cloudflare's `CF-Connecting-IP` header, validates the value, and falls back safely when missing. The Worker now uses that value for `socket.remoteAddress`, `connection.remoteAddress`, and normalized forwarded headers.
+- Added `tests/trusted-client-ip.test.js` to cover Cloudflare header precedence, IPv4, IPv6, spoofed/invalid values, and missing headers.
+- This is isolated to the Worker-to-Express request bridge. It does not change agent intent, prompts, provider order, programmed answers, or non-API features.

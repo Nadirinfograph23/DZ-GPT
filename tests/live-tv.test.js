@@ -50,13 +50,14 @@ for (const channel of LIVE_TV_CHANNELS) {
 }
 
 assert.equal(LIVE_TV_CHANNELS.filter((channel) => channel.category === 'mbc').length, 12, 'Only the 12 channels listed under MBC Server 1 are allowed')
-assert.deepEqual(LIVE_TV_CHANNELS.filter((channel) => channel.embedType).map((channel) => channel.id).sort(), ['aljazeera', 'aljazeera-mubasher', 'mbc1', 'mbc2', 'mbc3', 'mbc4', 'mbc5', 'mbcdrama', 'dramaplus2', 'mbcmasr', 'mbcmasr2', 'mbcmax', 'mbcaction', 'mbcvariety'].sort(), 'Only the two requested Al Jazeera channels and MBC Server 1 channel entries may embed in chat')
+assert.deepEqual(LIVE_TV_CHANNELS.filter((channel) => channel.embedType).map((channel) => channel.id).sort(), ['aljazeera', 'aljazeera-mubasher'].sort(), 'Only the two requested Al Jazeera channels may embed in chat')
 assert.equal(LIVE_TV_CHANNELS.find((channel) => channel.id === 'aljazeera')?.embedUrl, 'https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8')
 assert.equal(LIVE_TV_CHANNELS.find((channel) => channel.id === 'aljazeera-mubasher')?.embedUrl, 'https://www.elahmad.ru/tv/mobiletv/glarb.php?id=aljazeer_ar2')
 for (const id of ['mbc1', 'mbc2', 'mbc3', 'mbc4', 'mbc5', 'mbcdrama', 'dramaplus2', 'mbcmasr', 'mbcmasr2', 'mbcmax', 'mbcaction', 'mbcvariety']) {
   const channel = LIVE_TV_CHANNELS.find((item) => item.id === id)
-  assert.equal(channel?.embedUrl, `https://www.elahmad.ru/tv/live/shahid_shaka.php?id=${id}`, `${id} must use its individual Server 1 player URL`)
-  assert.equal(channel?.embedType, 'iframe', `${id} must play inside the conversation`)
+  assert.equal(channel?.url, `https://www.elahmad.ru/tv/live/shahid_shaka.php?id=${id}`, `${id} must keep its individual Server 1 external URL`)
+  assert.equal(channel?.embedUrl, undefined, `${id} must not have an in-chat player URL`)
+  assert.equal(channel?.embedType, undefined, `${id} must open outside the conversation`)
 }
 
 const chatBox = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
@@ -73,8 +74,9 @@ assert.ok(liveTvStart >= 0 && liveTvEnd > liveTvStart, 'Live TV component bounda
 const liveTvComponent = chatBox.slice(liveTvStart, liveTvEnd)
 assert.doesNotMatch(liveTvComponent, /createPortal\(/, 'Live TV must not render an in-app player modal')
 assert.doesNotMatch(liveTvComponent, /dz-live-tv-modal/, 'Live TV modal UI must be removed')
-assert.match(chatBox, /href={channel\.url}/, 'Non-embedded channels must link directly to their external provider page')
-assert.match(chatBox, /<iframe/, 'Configured iframe channels must render inside the conversation')
+assert.match(chatBox, /href={channel\.url}/, 'External channels including MBC must link directly to their provider page')
+assert.match(chatBox, /channel\.embedType && channel\.category !== 'mbc'/, 'MBC channels must always use external links even if embedding is added accidentally')
+assert.match(chatBox, /<iframe/, 'The Al Jazeera Mubasher page may render inside the conversation')
 assert.match(chatBox, /<video/, 'The Al Jazeera HLS channel must render an in-chat video player')
 assert.match(chatBox, /Hls\.isSupported\(\)/, 'HLS must use hls.js where native HLS is unavailable')
 assert.match(chatBox, /target="_blank"/, 'External player pages must open in a new browser tab')

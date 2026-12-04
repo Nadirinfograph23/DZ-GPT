@@ -2746,7 +2746,7 @@ body.has-downloads .agent-input-area {
 }
 
 
-/* In-chat players are intentionally limited to the two Al Jazeera channels and MBC Server 1. */
+/* In-chat players are intentionally limited to the two requested Al Jazeera channels. */
 .dz-live-tv-card__player-wrap { padding: 12px 12px 0; }
 .dz-live-tv-card__player-title { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:13px; }
 .dz-live-tv-card__player-title button { border:1px solid rgba(255,255,255,.15); border-radius:8px; padding:6px 9px; background:rgba(255,255,255,.07); color:#f5f6f8; font:inherit; font-size:11px; cursor:pointer; }

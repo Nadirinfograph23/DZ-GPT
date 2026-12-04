@@ -797,9 +797,9 @@ interface WeatherCardData {
 function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId?: string; category?: string } }) {
   const initialChannel = LIVE_TV_CHANNELS.find((item) => item.id === data.channelId) || null
   const [category, setCategory] = useState(data.category || initialChannel?.category || 'algeria')
-  const [activeEmbedId, setActiveEmbedId] = useState(initialChannel?.embedType ? initialChannel.id : null)
+  const [activeEmbedId, setActiveEmbedId] = useState(initialChannel?.embedType && initialChannel.category !== 'mbc' ? initialChannel.id : null)
   const channels = LIVE_TV_CHANNELS.filter((item) => item.category === category)
-  const activeEmbedChannel = LIVE_TV_CHANNELS.find((item) => item.id === activeEmbedId && item.embedType) || null
+  const activeEmbedChannel = LIVE_TV_CHANNELS.find((item) => item.id === activeEmbedId && item.embedType && item.category !== 'mbc') || null
   const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
@@ -821,7 +821,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
       <div className="dz-live-tv-card__head">
         <div>
           <strong>📺 مشاهدة مباشرة</strong>
-          <p>الجزيرة والجزيرة مباشر وقنوات MBC تعمل داخل المحادثة؛ بقية القنوات تفتح من المصدر</p>
+          <p>الجزيرة والجزيرة مباشر تعملان داخل المحادثة؛ بقية القنوات تفتح من المصدر</p>
         </div>
         <span className="dz-live-tv-card__live"><i /> LIVE</span>
       </div>
@@ -879,7 +879,7 @@ function DZLiveTvCard({ data }: { data: { mode: 'catalog' | 'channel'; channelId
       </div>
 
       <div className="dz-live-tv-card__channels">
-        {channels.map((channel) => channel.embedType ? (
+        {channels.map((channel) => channel.embedType && channel.category !== 'mbc' ? (
           <button
             key={channel.id}
             type="button"

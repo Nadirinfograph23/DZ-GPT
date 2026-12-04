@@ -166,3 +166,10 @@ DZ-GPT/
 - Deployments and inference are subject to the Azure subscription, region, model availability, quotas, and billing. An endpoint/key without at least one deployment name does not activate this provider.
 - The provider is optional and skipped automatically when any required setting is missing. Existing providers and programmed answers remain unchanged.
 - Never commit or share API keys in Git, frontend variables, logs, or chat messages.
+
+
+### Gemini model lifecycle and native Cloudflare AI binding
+
+- Gemini defaults now use `gemini-3.8-flash` and `gemini-3.5-flash-lite`, with optional `GEMINI_MODELS` comma-separated overrides. The router rotates the starting model between requests, retries other configured models on errors or empty responses, and reports the model that actually answered.
+- Cloudflare Workers AI uses the native `env.AI` binding first. Wrangler configures it as `[ai] binding = "AI"`; the Worker passes the binding only into the server-side router. No separate Cloudflare API token is required for this path. The REST token path remains as a compatibility fallback.
+- Workers AI defaults prefer smaller models first to conserve the free daily neuron allowance. The quota is limited and shared across the account; this is a backup, not unlimited inference.

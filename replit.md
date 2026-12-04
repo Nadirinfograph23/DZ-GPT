@@ -72,6 +72,17 @@ curl "https://api.vercel.com/v1/integrations/deploy/prj_HxCYjJS18MnAX0M9Qp57OhY0
 
 ---
 
+### Cloudflare Workers AI — DZ Agent
+
+- The chat router can optionally use Cloudflare Workers AI through the OpenAI-compatible endpoint.
+- In Cloudflare Dashboard → Workers & Pages → dzagent → Settings → Variables and Secrets, configure:
+  - `CF_ACCOUNT_ID` — ordinary text variable containing the Cloudflare account ID.
+  - `CF_API_TOKEN` — secret containing a Cloudflare API token with **Account → Workers AI → Read** permission.
+  - `CF_AI_MODELS` — optional comma-separated model IDs; defaults are `@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/qwen/qwen3.8-27b,@cf/openai/gpt-oss-120b`.
+- The API token must remain a Worker secret. Never put it in client-side variables, source files, GitHub commits, or chat messages.
+- Billing and inference quotas are controlled by the Cloudflare account; do not describe these models as unlimited or necessarily free.
+- If the variables are absent, the router skips Cloudflare and preserves the existing provider chain.
+
 ## ⚠️ مشاكل قيد الحل
 
 | الأولوية | المشكلة | الحل |

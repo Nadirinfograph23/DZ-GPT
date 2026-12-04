@@ -38,6 +38,7 @@ fallthrough = true
 
 [vars]
 NODE_ENV = "production"
+CF_AI_GATEWAY_ID = "dzagent-ai"
 CF_PAGES = "1"
 # Live free-model pool. IDs are public model names; no credentials are stored here.
 # The router merges this list with its built-in defaults and rotates across models.

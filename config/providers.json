@@ -1,5 +1,5 @@
 {
-  "total_providers": 13,
+  "total_providers": 14,
   "primary_provider": "groq",
   "providers": [
     {
@@ -241,6 +241,34 @@
       "strengths": ["توليد صور مجاني", "نماذج مفتوحة المصدر"],
       "env_key": "HF_TOKEN",
       "primary_use": "image-generation"
+    },
+    {
+      "id": "cloudflare-workers-ai",
+      "name": "Cloudflare Workers AI",
+      "enabled": true,
+      "priority": 13,
+      "type": "cloud-inference",
+      "models": [
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "@cf/qwen/qwen3.8-27b",
+        "@cf/openai/gpt-oss-120b"
+      ],
+      "context_window": 24000,
+      "cost_level": "usage-based",
+      "rate_limits": "حسب خطة وحصة Cloudflare Workers AI",
+      "reliability_score": 8,
+      "capabilities": {
+        "vision": false,
+        "reasoning": true,
+        "tool_calling": true,
+        "long_context": false,
+        "image_generation": false
+      },
+      "strengths": ["تدوير بين نماذج Cloudflare", "واجهة متوافقة مع OpenAI", "يعمل من داخل Cloudflare Worker"],
+      "env_key": "CF_API_TOKEN",
+      "account_id_env": "CF_ACCOUNT_ID",
+      "models_env": "CF_AI_MODELS",
+      "rotation": true
     },
     {
       "id": "llm7",

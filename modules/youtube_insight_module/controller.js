@@ -730,7 +730,7 @@ function buildAnalysisPrompt(video, captionData) {
 // handleYouTubeInput — Entry point: URL analysis OR keyword search
 // ═══════════════════════════════════════════════════════════════════════════
 export async function handleYouTubeInput(urlOrQuery, opts = {}) {
-  const { aiGenerate, preloadedMeta, noSuggestions } = opts
+  const { aiGenerate, preloadedMeta, noSuggestions, metadataOnly = false } = opts
 
   // ── URL Mode ─────────────────────────────────────────────────────────────
   if (isYtUrl(urlOrQuery)) {
@@ -778,6 +778,17 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
     } else if (preloadedMeta?.description && (!video.description || video.description.length < preloadedMeta.description.length)) {
       // Enrich scraped data with preloaded description if it's longer
       video.description = preloadedMeta.description
+    }
+
+    // A pasted URL alone shows a preview; defer captions and AI until the user chooses.
+    if (metadataOnly) {
+      const message = [
+        `🎬 **${video.title}**`,
+        video.author ? `📺 ${video.author}` : null,
+        video.duration > 0 ? `⏱️ ${fmtDuration(video.duration)}` : null,
+        'اختر الإجراء الذي تريده أسفل معاينة الفيديو.',
+      ].filter(Boolean).join('\\n');
+      return { flow: 'url', message, video: { ...video, captionTracks: undefined }, suggestions: [], captionText: null, captionNote: null };
     }
 
     // ── 2. Get captions from extracted tracks ────────────────────────────

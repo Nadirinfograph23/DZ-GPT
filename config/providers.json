@@ -303,10 +303,12 @@
         "واجهة متوافقة مع OpenAI",
         "يعمل من داخل Cloudflare Worker"
       ],
-      "env_key": "CF_API_TOKEN",
+      "env_key": "Native Worker AI binding (AI); optional CF_API_TOKEN for REST fallback",
       "account_id_env": "CF_ACCOUNT_ID",
       "models_env": "CF_AI_MODELS",
-      "rotation": true
+      "rotation": true,
+      "binding_env": "AI",
+      "requires_deployment_binding": true
     },
     {
       "id": "azure-ai-foundry",

@@ -170,14 +170,14 @@ DZ-GPT/
 
 ### Gemini model lifecycle and native Cloudflare AI binding
 
-- Gemini defaults now use `gemini-3.8-flash` and `gemini-3.5-flash-lite`, with optional `GEMINI_MODELS` comma-separated overrides. The router rotates the starting model between requests, retries other configured models on errors or empty responses, and reports the model that actually answered.
+- Gemini defaults now use `gemini-3.8-flash` and `gemini-3.1-flash-lite`, with optional `GEMINI_MODELS` comma-separated overrides. The router rotates the starting model between requests, retries other configured models on errors or empty responses, and reports the model that actually answered.
 - Cloudflare Workers AI uses the native `env.AI` binding first. Wrangler configures it as `[ai] binding = "AI"`; the Worker passes the binding only into the server-side router. No separate Cloudflare API token is required for this path. The REST token path remains as a compatibility fallback.
 - Workers AI defaults prefer smaller models first to conserve the free daily neuron allowance. The quota is limited and shared across the account; this is a backup, not unlimited inference.
 
 
 ### Gemini model lifecycle and native Cloudflare AI binding
 
-- Gemini now rotates between `gemini-3.8-flash` and `gemini-3.5-flash-lite`; set `GEMINI_MODELS` to override with comma-separated model IDs. The router tries other configured models after errors or empty responses and reports the model that actually answered.
+- Gemini now rotates between `gemini-3.8-flash` and `gemini-3.1-flash-lite`; set `GEMINI_MODELS` to override with comma-separated model IDs. The router tries other configured models after errors or empty responses and reports the model that actually answered.
 - Cloudflare Workers AI prefers the native `env.AI` binding, configured in `wrangler.toml` as `[ai] binding = "AI"`. This path requires no Cloudflare API token in the Worker. The REST-token path remains only as a compatibility fallback for non-Worker hosts.
 - The Worker passes the binding to the server-side router only. Default Workers AI models favor smaller models first to conserve the daily free neuron allowance; this quota is limited and shared across the account.
 
@@ -223,3 +223,6 @@ DZ-GPT/
 
 - The existing OpenRouter key now uses the current free-model catalog and rotates one explicit free model per request. The auto-free route also makes only one request. This avoids exhausting the shared 50/day free-model quota by trying a long list after one failure.
 - Both OpenRouter routes set `provider.data_collection = "deny"`, excluding inference endpoints that may store or train on user prompts. If no eligible free endpoint is available, the router moves on to other providers.
+
+
+- Note: Gemini's free tier is limited by project/model quotas and Google states that free-tier content may be used to improve its products. Do not route confidential or sensitive user content through a free-tier Gemini project; the router still falls back to other providers when its quota or access is unavailable.

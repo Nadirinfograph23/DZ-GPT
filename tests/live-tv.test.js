@@ -63,7 +63,7 @@ assert.ok(liveTvStart >= 0 && liveTvEnd > liveTvStart, 'Live TV player component
 const liveTvComponent = chatBox.slice(liveTvStart, liveTvEnd)
 assert.match(chatBox, /import Hls from 'hls\.js'/, 'HLS.js must be used for the Al Jazeera HLS stream')
 assert.match(liveTvComponent, /channel\.player === 'iframe'/, 'Al Jazeera Mubasher must use the supplied provider iframe page')
-assert.match(liveTvComponent, /channel\.player === 'hls'/, 'Only the HLS Al Jazeera channel should use the HLS video player')
+assert.match(liveTvComponent, /channel\\.player !== 'hls'/, 'The HLS player setup must be isolated to the HLS Al Jazeera channel')
 assert.match(liveTvComponent, /<video ref={videoRef} controls playsInline/, 'HLS player must expose native controls')
 assert.match(liveTvComponent, /<iframe[\s\S]*src={channel\.url}/, 'Iframe must use the exact supplied Mubasher URL')
 assert.match(liveTvComponent, /selectedChannel/, 'The selected featured channel must render inside the conversation')

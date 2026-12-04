@@ -96,7 +96,7 @@ export function getLiveTvIntent(input) {
     const category = /(?:جزائر|الجزائر|algeria|algerian)/iu.test(text) ? 'algeria'
       : /(?:تونس|تونسي|tunisia|tunisian)/iu.test(text) ? 'tunisia'
       : /(?:رياض|sport|sports|كرة|football)/iu.test(text) ? 'sports'
-      : /(?:mbc|ام\\s*بي\\s*سي)/iu.test(text) ? 'mbc'
+      : /(?:mbc|ام\s*بي\s*سي)/iu.test(text) ? 'mbc'
       : /(?:اخبار|أخبار|news|إخبارية)/iu.test(text) ? 'news'
       : undefined
     return { mode: 'catalog', ...(category ? { category } : {}) }

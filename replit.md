@@ -186,3 +186,10 @@ DZ-GPT/
 
 - The production Cloudflare account now has a free AI Gateway named `dzagent-ai`, configured with a sliding limit of 120 inference requests per 60 seconds, response caching disabled, and prompt/response log collection disabled.
 - Native Workers AI requests are routed through this gateway using `skipCache: true` and `collectLog: false`. This protects the Workers AI fallback from bursts without caching private chat context or retaining prompts/responses. Requests rejected by the gateway continue through the router's existing provider fallback chain.
+
+
+### Cloudflare client IP and per-user throttling
+
+- `workers/entry.js` now resolves the visitor address from Cloudflare's trusted `CF-Connecting-IP` header and uses it for the bridged Express socket and forwarded IP header.
+- This prevents all visitors from appearing as `127.0.0.1` to Express rate limiters. Existing per-user AI limits now apply to the actual visitor IP rather than a shared internal address.
+- The resolver validates header characters and falls back safely to `127.0.0.1` when no usable address is available.

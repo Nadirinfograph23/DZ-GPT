@@ -2323,3 +2323,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added optional `NVIDIA_MODELS` override, per-request model cursor rotation, retry across configured models on failure/empty content, and accurate actual model reporting.
 - Added `tests/nvidia-model-rotation.test.js` for rotation and failure fallback. Reuses the already-configured `NVIDIA_API_KEY`; no new key or account is required.
 - Free endpoint quotas, model availability and NVIDIA trial terms remain provider-controlled; this is a fallback pool, not guaranteed unlimited capacity.
+
+
+## 2026-12-04 — Cloudflare multilingual model tuning
+
+- Replaced the Cloudflare 70B default with `@cf/zai-org/glm-4.7-flash` as the first native Workers AI model, followed by Llama 3.1 8B and Llama 3.2 3B.
+- GLM-4.7 Flash is Cloudflare-hosted, multilingual (100+ languages), has 131K context, function calling, reasoning, and zero data retention. The request disables thinking (`chat_template_kwargs.enable_thinking=false`) to avoid burning the free neuron budget on hidden reasoning when the router needs a visible chat answer.
+- Tested the GLM endpoint directly with a synthetic prompt: it returned the exact expected response when thinking was disabled. With thinking left on and a short output budget, it returned reasoning without visible content; the router now avoids that condition.
+- Workers AI free quota is 10,000 neurons/day shared across the account. The Cloudflare AI Gateway rate limit remains 120 requests/60 seconds; cache and logs are disabled.

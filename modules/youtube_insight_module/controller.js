@@ -110,7 +110,7 @@ function decodeYouTubeText(value) {
 function isUsableYouTubeTitle(value) {
   const title = String(value || '').trim()
   if (!title) return false
-  return !/^(?:youtube(?:\s+shorts?)?|فيديو\s+youtube|فيديو\s+يوتيوب|عنوان\s+الفيديو\s+غير\s+متاح)$/i.test(title)
+  return !/^(?:youtube(?:\s+shorts?)?|youtube\s+player|video(?:\s+unavailable)?|فيديو(?:\s+youtube)?|فيديو\s+يوتيوب|عنوان\s+الفيديو\s+غير\s+متاح)$/i.test(title)
 }
 
 async function fetchYouTubeOEmbed(videoId) {
@@ -977,8 +977,7 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
   const resolvedTitle = (isUsableYouTubeTitle(source.title) ? source.title : '')
     || (isUsableYouTubeTitle(metadata?.title) ? metadata.title : '')
     || oEmbedMeta?.title
-    || source.title
-    || metadata?.title
+    || (isUsableYouTubeTitle(metadata?.title) ? metadata.title : '')
     || 'عنوان الفيديو غير متاح'
 
   const video = {
@@ -1018,7 +1017,9 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
   const systemMsg = [
     `أنت DZ AGENT 🤖🇩🇿 — محلّل فيديوهات ذكي ومتخصص. مهمتك مناقشة هذا الفيديو وتحليله بعمق حقيقي.`,
     `## الفيديو قيد النقاش`,
+    `- **العنوان الحقيقي للفيديو:** ${isUsableYouTubeTitle(video.title) ? video.title : 'غير متاح'}`,
     video.channel ? `- **القناة:** ${video.channel}` : null,
+    `- لا تعتبر اسم المنصة أو كلمة YouTube عنواناً للفيديو. إذا كان العنوان غير متاح، قل ذلك ولا تستبدله باسم المنصة.`,
     `## الأدلة المتاحة — التزم بهذا الترتيب`,
     captionText
       ? `### 1) نص CC / التفريغ والترجمة ${captionLang === 'ar' ? '(بالعربية)' : '(باللغة الأصلية)'}\n> هذا نص مستخرج من مسار الترجمة المتاح، وليس تحليلاً بصرياً للمشاهد. اجعله المرجع الأول للمناقشة.\n${captionText.slice(0, 12000)}`

@@ -2506,3 +2506,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - The Render media API has passed its separate authenticated MP4 download smoke test, but it is not yet connected to this Worker. Current `/api/youtube-download` still uses the Cobalt provider/proxy path.
 - Before any Render integration, add the existing Render secret value to Cloudflare Worker secrets under `MEDIA_API_SECRET`; never place it in source code, client bundles, logs, or GitHub commits.
 - Preserve static response precedence, existing search/image/TTS/Orion/DZTube routes, and YouTube Insight behavior. Do not add yt-dlp or FFmpeg to the Worker/Vercel runtime.
+
+
+## Render Media API integration (isolated branch)
+- Branch: `integration/render-media-api-safe`, based on the exact PR #176 head commit `bf90b629b60bfd63c4015c3f2f29b622a3297e05`.
+- Adds a Worker-side MP4 route using Render `POST /youtube/video`; the API secret is read only from Worker environment binding `MEDIA_API_SECRET` and is never returned to the browser.
+- Audio downloads remain on the existing Cobalt path. If Render is absent or fails, MP4 downloads fall back to the existing Cobalt provider/proxy.
+- Required Cloudflare Worker configuration before enabling: non-secret variable `MEDIA_API_BASE_URL=https://api-for-media-downloading-crbc.onrender.com` and secret `MEDIA_API_SECRET` with the same value as Render `API_SECRET`. Never put the secret in source control, client code, or chat.
+- No production deployment, Cloudflare secret write, PR merge, or DZ Agent production change has been performed by this branch work.
+- Validation includes `tests/render-media-api.test.js` in the normal build. A successful build validates code paths only; the live Worker integration still requires configuring the Cloudflare variables and a controlled post-deploy download test.

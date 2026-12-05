@@ -418,7 +418,7 @@ async function testGenericPlatformNameIsNeverUsedAsVideoTitle() {
     },
   )
   assert.equal(result.video.title, 'Photoshop Color Grading Tutorial')
-  assert.match(discussionPrompt, /العنوان الحقيقي للفيديو: Photoshop Color Grading Tutorial/)
+  assert.ok(discussionPrompt.includes('العنوان الحقيقي للفيديو:** Photoshop Color Grading Tutorial'), 'the prompt must show the resolved title after the bold Markdown label')
   assert.doesNotMatch(discussionPrompt, /العنوان الحقيقي للفيديو: YouTube/)
 }
 

@@ -9570,7 +9570,7 @@ ${rows}
                             const videoData: YouTubeVideoData = { id: ytResult.id, url: ytResult.url, title: selectedTitle, channel: ytResult.channel, duration: ytResult.duration, views: ytResult.views, thumbnail: ytResult.thumbnail, description: ytResult.description || '' }
                             activeYouTubeVideoRef.current = videoData
                             setActiveYouTubeVideo(videoData)
-                            sendMessage(`ناقش وحلل موضوع عنوان هذا الفيديو نفسه، ولا تحوّل النقاش إلى شرح منصة YouTube: "${selectedTitle}". إذا لم تتوفر الترجمة أو الوصف، ناقش دلالة هذا العنوان ومضمونه المحتمل بوضوح واذكر أن الاستنتاج مبني على العنوان فقط.`)
+                            sendMessage(`ناقش هذا الفيديو اعتماداً على المعلومات المتاحة عنه. ابدأ بنص CC أو التفريغ والترجمة إن توفرت، ثم استخدم وصف الفيديو، ولا تعتمد على العنوان وحده إلا إذا غاب التفريغ والوصف. لا تنسب للفيديو مشاهد أو تصريحات غير موجودة في المصادر.`)
                           }}
 />
                       )}

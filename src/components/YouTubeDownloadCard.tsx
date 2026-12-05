@@ -8,13 +8,33 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
   const [loading, setLoading] = useState<DownloadMode | null>(null)
   const [links, setLinks] = useState<Partial<Record<DownloadMode, string>>>({})
   const [error, setError] = useState('')
+  const [progress, setProgress] = useState('')
+
+  const waitForRenderJob = async (jobId: string, statusUrl?: string) => {
+    const endpoint = statusUrl || ('/api/dz-tube/render-job?job=' + encodeURIComponent(jobId))
+    const deadline = Date.now() + 20 * 60 * 1000
+    while (Date.now() < deadline) {
+      const response = await fetch(endpoint, { cache: 'no-store', headers: { 'Cache-Control': 'no-store' } })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || !data?.ok) {
+        throw new Error(data?.error || 'تعذر متابعة تجهيز الملف.')
+      }
+      if (data.status === 'ready' && typeof data.downloadUrl === 'string') return data.downloadUrl
+      if (data.status === 'failed') {
+        throw new Error(data.error || 'تعذر تجهيز الملف من YouTube. حاول مرة أخرى.')
+      }
+      setProgress(data.status === 'queued'
+        ? 'تم استلام الطلب، جارٍ وضعه في قائمة التجهيز…'
+        : 'جارٍ تجهيز الملف على الخادم، يمكنك إبقاء هذه الصفحة مفتوحة…')
+      await new Promise(resolve => window.setTimeout(resolve, 3000))
+    }
+    throw new Error('استغرق تجهيز الملف وقتاً أطول من المتوقع. يمكنك إعادة المحاولة.')
+  }
 
   const prepareDownload = async (mode: DownloadMode) => {
-    // Open the destination synchronously during the tap. Mobile browsers often
-    // block a new download tab opened only after the asynchronous prepare call.
-    const downloadWindow = window.open('about:blank', '_blank')
     setLoading(mode)
     setError('')
+    setProgress('جارٍ إرسال طلب التنزيل…')
     try {
       const response = await fetch('/api/youtube-download', {
         method: 'POST',
@@ -23,27 +43,22 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
         body: JSON.stringify({ url, mode }),
       })
       const data = await response.json().catch(() => ({}))
-      if (!response.ok || !data?.ok || typeof data.downloadUrl !== 'string') {
-        downloadWindow?.close()
-        throw new Error(data?.error || 'تعذر تجهيز رابط التنزيل.')
+      if (!response.ok || !data?.ok) {
+        throw new Error(data?.error || 'تعذر بدء مهمة التنزيل.')
       }
-      setLinks(previous => ({ ...previous, [mode]: data.downloadUrl }))
 
-      if (downloadWindow && !downloadWindow.closed) {
-        downloadWindow.location.replace(new URL(data.downloadUrl, window.location.origin).toString())
-      } else {
-        // Keep a visible same-origin link as a reliable manual retry when the
-        // browser blocks the synchronously opened destination tab.
-        const downloadLink = document.createElement('a')
-        downloadLink.href = data.downloadUrl
-        downloadLink.download = ''
-        downloadLink.rel = 'noopener'
-        document.body.appendChild(downloadLink)
-        downloadLink.click()
-        downloadLink.remove()
+      let downloadUrl = data.downloadUrl
+      if (data.provider === 'render' && typeof data.jobId === 'string') {
+        setProgress('تم إنشاء مهمة التنزيل بنجاح. جارٍ تجهيز الملف…')
+        downloadUrl = await waitForRenderJob(data.jobId, data.statusUrl)
       }
+      if (typeof downloadUrl !== 'string' || !downloadUrl) {
+        throw new Error('لم يصل رابط تنزيل صالح من الخدمة.')
+      }
+      setLinks(previous => ({ ...previous, [mode]: downloadUrl }))
+      setProgress('اكتمل تجهيز الملف. اضغط على رابط التنزيل الظاهر أدناه لبدء التحميل.')
     } catch (cause) {
-      downloadWindow?.close()
+      setProgress('')
       setError(cause instanceof Error ? cause.message : 'تعذر الاتصال بخدمة التنزيل.')
     } finally {
       setLoading(null)
@@ -69,6 +84,7 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
           صوت MP3
         </button>
       </div>
+      {progress && <small className="dz-youtube-download__status" role="status" aria-live="polite">{progress}</small>}
       {links.video && <a className="dz-youtube-download__ready" href={links.video} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الفيديو</a>}
       {links.audio && <a className="dz-youtube-download__ready" href={links.audio} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الصوت</a>}
       {error && <p className="dz-youtube-download__error"><AlertCircle size={14} /> {error}</p>}

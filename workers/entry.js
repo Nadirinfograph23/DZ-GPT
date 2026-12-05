@@ -726,7 +726,7 @@ async function fetchChatDirect(request, env = {}) {
           youtubeVideo: {
             id: video.id || ctx.id,
             url: video.url || ctx.url || `https://www.youtube.com/watch?v=${ctx.id}`,
-            title: video.title || ctx.title || 'فيديو YouTube',
+            title: /^(?:youtube(?:\.com)?|youtu\.be|يوتيوب|فيديو(?:\s+يوتيوب)?)$/i.test(String(video.title || ctx.title || '').trim()) ? 'عنوان الفيديو غير متاح' : (video.title || ctx.title || 'عنوان الفيديو غير متاح'),
             channel: video.channel || video.author || ctx.channel || '',
             duration: Number(video.duration || ctx.duration) || 0,
             views: Number(video.views || ctx.views) || 0,
@@ -760,7 +760,7 @@ async function fetchChatDirect(request, env = {}) {
           youtubeVideo: {
             id: ctx.id,
             url: ctx.url || `https://www.youtube.com/watch?v=${ctx.id}`,
-            title: ctx.title || 'عنوان الفيديو غير متاح',
+            title: /^(?:youtube(?:\.com)?|youtu\.be|يوتيوب|فيديو(?:\s+يوتيوب)?)$/i.test(String(ctx.title || '').trim()) ? 'عنوان الفيديو غير متاح' : (ctx.title || 'عنوان الفيديو غير متاح'),
             channel: ctx.channel || '',
             duration: Number(ctx.duration) || 0,
             views: Number(ctx.views) || 0,

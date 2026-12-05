@@ -1,9 +1,7 @@
 name: SaveDock public MCP isolated probe
 
 on:
-  push:
-    branches:
-      - "test/newisty-public-api-smoke-2026-12-05"
+  pull_request:
     paths:
       - ".github/workflows/savedock-mcp-probe.yml"
       - ".github/scripts/savedock_mcp_probe.py"

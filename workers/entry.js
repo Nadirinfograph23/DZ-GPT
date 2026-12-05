@@ -2102,6 +2102,7 @@ async function handleRenderMediaProxy(request, url, env = {}) {
   if (env.MEDIA_API_BASE_URL && env.MEDIA_API_SECRET) {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 300000)
+    let streamOwnsTimeout = false
     try {
       const spec = createRenderMediaRequest(sourceUrl, env)
       if (spec) {
@@ -2116,6 +2117,7 @@ async function handleRenderMediaProxy(request, url, env = {}) {
             if (part.value?.byteLength) { firstChunk = part.value; break }
           }
           if (firstChunk) {
+            streamOwnsTimeout = true
             const mediaBody = new ReadableStream({
               start(stream) {
                 stream.enqueue(firstChunk)
@@ -2151,9 +2153,7 @@ async function handleRenderMediaProxy(request, url, env = {}) {
     } catch (error) {
       console.warn('[RenderMedia] provider unavailable; using Cobalt fallback:', error?.name || 'request_error')
     } finally {
-      // The stream owns this timeout after a successful response; clearing it
-      // here is harmless only for failed requests, so successful responses
-      // clear it from their stream lifecycle.
+      if (!streamOwnsTimeout) clearTimeout(timeout)
     }
     // Do not let a failed Render attempt keep the fallback waiting.
     // AbortController is scoped to the Render request only.

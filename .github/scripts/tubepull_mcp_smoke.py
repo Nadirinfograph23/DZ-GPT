@@ -64,8 +64,10 @@ def structured(result, label):
 
 def verify_download(url, fmt):
     parsed = urlparse(url)
-    if parsed.scheme != "https" or parsed.hostname != "tubepull.com":
-        raise RuntimeError(f"Unexpected signed download host: {parsed.hostname}")
+    if (parsed.scheme != "https" or not parsed.hostname
+            or not parsed.hostname.endswith(".r2.cloudflarestorage.com")
+            or not parsed.path.startswith("/tubepull-delivery/dl/")):
+        raise RuntimeError(f"Unexpected signed download destination: {parsed.hostname}{parsed.path}")
     req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
     with urllib.request.urlopen(req, timeout=60) as response:
         mime = response.headers.get("Content-Type", "")
@@ -122,7 +124,7 @@ def main():
         data = structured(result, fmt)
         if result.get("isError") or data.get("failure_reason") or data.get("_message"):
             raise RuntimeError(f"{fmt} tool failed: {json.dumps(data)[:1200]}")
-        download_url = data.get("downloadUrl")
+        download_url = data.get("download_url") or data.get("downloadUrl")
         if not download_url:
             raise RuntimeError(f"{fmt} result missing downloadUrl: {json.dumps(data)[:1200]}")
         verify_download(download_url, fmt)

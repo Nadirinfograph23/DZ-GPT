@@ -2114,15 +2114,12 @@ async function handleYoutubeDownloadApi(request, env = {}) {
 
   // TubePull is the selected provider. The browser receives only a same-origin
   // DZ Agent URL; the signed R2 delivery URL stays server-side in this Worker.
-  const safeClientId = String(body?.clientId || '').trim()
-  const clientId = /^[A-Za-z0-9_-]{16,80}$/.test(safeClientId) ? safeClientId : ''
   let filename = sanitizeMediaFilename(body?.filename || 'youtube-' + mode, mode)
   if (mode === 'audio') filename = filename.replace(/\.mp3$/i, '.m4a')
   const downloadUrl = new URL('/api/dz-tube/tubepull-proxy', request.url)
   downloadUrl.searchParams.set('source', sourceUrl)
   downloadUrl.searchParams.set('mode', mode)
   downloadUrl.searchParams.set('filename', filename)
-  if (clientId) downloadUrl.searchParams.set('clientId', clientId)
   return cobaltProxyJson({
     ok: true,
     downloadUrl: downloadUrl.pathname + downloadUrl.search,
@@ -2150,13 +2147,12 @@ async function handleTubePullMediaProxy(request, url) {
   const extension = mode === 'audio' ? 'm4a' : 'mp4'
   const baseName = requestedName.replace(/\.(mp3|m4a|mp4)$/i, '') || 'youtube-' + mode
   const filename = baseName + '.' + extension
-  const clientId = String(url.searchParams.get('clientId') || '').trim()
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 300000)
   let streamOwnsTimeout = false
 
   try {
-    const prepared = await requestTubePullDownload({ url: sourceUrl, mode, clientId })
+    const prepared = await requestTubePullDownload({ url: sourceUrl, mode })
     if (!isAllowedTubePullDownloadUrl(prepared.url)) {
       return cobaltProxyJson({ error: 'رابط التسليم من المزود غير آمن.' }, 502)
     }

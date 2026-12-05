@@ -9565,7 +9565,8 @@ ${rows}
                           captionText={msg.captionText}
                           onAsk={(q) => sendMessage(q)}
                           onDiscuss={(ytResult) => {
-                            const selectedTitle = String(ytResult.title || activeYouTubeVideoRef.current?.title || '').trim() || 'عنوان الفيديو غير متاح'
+                            const candidateTitle = String(ytResult.title || activeYouTubeVideoRef.current?.title || '').trim()
+                            const selectedTitle = candidateTitle && !/^(?:youtube(?:\.com)?|youtu\.be|يوتيوب|فيديو(?:\s+يوتيوب)?)$/i.test(candidateTitle) ? candidateTitle : 'عنوان الفيديو غير متاح'
                             const videoData: YouTubeVideoData = { id: ytResult.id, url: ytResult.url, title: selectedTitle, channel: ytResult.channel, duration: ytResult.duration, views: ytResult.views, thumbnail: ytResult.thumbnail, description: ytResult.description || '' }
                             activeYouTubeVideoRef.current = videoData
                             setActiveYouTubeVideo(videoData)

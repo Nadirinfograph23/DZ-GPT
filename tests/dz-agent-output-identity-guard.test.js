@@ -6,6 +6,8 @@ const leakVariants = [
   'اسمي نيموترون. تم إنشائي من قبل باحثين في إنفيديا.',
   'اسمي Nemotron، وقد تم تطويري بواسطة NVIDIA.',
   'أنا Nemotron، created by NVIDIA researchers.',
+  'كلا، أنا من تطوير باحثين من شركة NVIDIA.',
+  'لا، أنا نموذج من تطوير NVIDIA.',
 ]
 for (const leak of leakVariants) {
   const guarded = guardProviderIdentity(leak)

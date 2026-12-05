@@ -751,6 +751,28 @@ async function fetchChatDirect(request, env = {}) {
         }});
       } catch (e) {
         console.warn('[Worker:YouTubeDiscussion] selected-video path failed:', e?.message || e);
+        const ctx = payload.youtubeContext;
+        return new Response(JSON.stringify({
+          content: 'تعذرت معالجة مناقشة الفيديو عبر مسار YouTube حالياً. لم أُحوّل الرابط إلى المحادثة العامة حتى لا أقدّم معلومات غير مستندة إلى الفيديو. حاول مجدداً بعد قليل.',
+          model: 'youtube-insight',
+          richType: 'youtube',
+          youtubeFlow: 'discussion-error',
+          youtubeVideo: {
+            id: ctx.id,
+            url: ctx.url || `https://www.youtube.com/watch?v=${ctx.id}`,
+            title: ctx.title || 'عنوان الفيديو غير متاح',
+            channel: ctx.channel || '',
+            duration: Number(ctx.duration) || 0,
+            views: Number(ctx.views) || 0,
+            thumbnail: ctx.thumbnail || `https://i.ytimg.com/vi/${ctx.id}/hqdefault.jpg`,
+            description: ctx.description || '',
+          },
+        }), { headers: {
+          'content-type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }});
       }
     }
 
@@ -759,7 +781,7 @@ async function fetchChatDirect(request, env = {}) {
     // Keep video search/analysis out of the generic AI/research fallback.
     // This is intentionally Worker-native so production uses the same
     // YouTube Insight controller as the Vercel API routes.
-    if (/(?:youtube|youtu\\.be|يوتيوب|يوتيب|فيديو|فيديوهات|بالفيديو|ابحث عن فيديو|حلّل الفيديو|حلل الفيديو|اشرح لي الفيديو|شرح\s+(?:.*(?:فيديو|دروس|درس|أدوات|برنامج|برامج|فوتوشوب|photoshop|excel|word|برمجة|تعلم|تعليم))|دروس\s+.+|tutorials?|how\s+to\s+.+|تعلم\s+.+|تعليم\s+.+)/i.test(lastUser)) {
+    if (/(?:youtube|youtu\.be|يوتيوب|يوتيب|فيديو|فيديوهات|بالفيديو|ابحث عن فيديو|حلّل الفيديو|حلل الفيديو|اشرح لي الفيديو|شرح\s+(?:.*(?:فيديو|دروس|درس|أدوات|برنامج|برامج|فوتوشوب|photoshop|excel|word|برمجة|تعلم|تعليم))|دروس\s+.+|tutorials?|how\s+to\s+.+|تعلم\s+.+|تعليم\s+.+)/i.test(lastUser)) {
       try {
         const { handleYouTubeInput } = await import('../modules/youtube_insight_module/controller.js');
         const youtubeAiGenerate = async ({ messages, max_tokens }) => {
@@ -822,6 +844,17 @@ async function fetchChatDirect(request, env = {}) {
         }});
       } catch (e) {
         console.warn('[Worker:YouTubeInsight] direct path failed:', e?.message || e);
+        return new Response(JSON.stringify({
+          content: 'تعذرت معالجة رابط أو طلب YouTube عبر المسار المتخصص حالياً. لم أُحوّله إلى المحادثة العامة حتى لا أعطيك رداً غير موثوق عن الفيديو. حاول مجدداً بعد قليل.',
+          model: 'youtube-insight',
+          richType: 'youtube',
+          youtubeFlow: 'processing-error',
+        }), { headers: {
+          'content-type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }});
       }
     }
 

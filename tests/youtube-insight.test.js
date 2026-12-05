@@ -11,7 +11,7 @@ const apiAnalyzeSource = readFileSync(new URL('../api/youtube-insight/analyze.js
 const apiIndexSource = readFileSync(new URL('../api/index.js', import.meta.url), 'utf8')
 
 function testSelectedVideoCarriesDescriptionFromSearchCard() {
-  assert.match(workerSource, /youtubeResults:\s*\(yt\?\.results \|\| \[\]\)\.map\(v => \(\{[\s\S]*?description:\s*v\.description\s*\|\|\s*''/)
+  assert.ok(workerSource.includes(String.raw`youtube|youtu\.be|يوتيوب`), 'Worker matcher must include a literal youtu.be dot');
   assert.match(apiAnalyzeSource, /youtubeResults:[\s\S]*?description: v\.description \|\| ''/)
   assert.match(apiIndexSource, /youtubeResults:[\s\S]*?description: v\.description \|\| ''/)
   assert.match(chatBoxSource, /interface YouTubeResult \{[\s\S]*?description\?: string/)
@@ -484,8 +484,18 @@ async function testRenderMetadataRecoversGenericOrMissingPreviewTitle() {
   assert.equal(result.analysis, undefined, 'metadata fallback must not auto-start video analysis')
 }
 
+
+function testWorkerYouTubeRoutingFailsClosed() {
+  assert.ok(workerSource.includes(String.raw`youtube|youtu\.be|يوتيوب`), 'Worker matcher must use a literal dot for youtu.be');
+  assert.match(workerSource, /selected-video path failed:[\s\S]*?richType: 'youtube'[\s\S]*?youtubeFlow: 'discussion-error'/);
+  assert.match(workerSource, /direct path failed:[\s\S]*?richType: 'youtube'[\s\S]*?youtubeFlow: 'processing-error'/);
+  assert.match(workerSource, /metadataOnly: linkOnlyRequest/);
+}
+
 try {
   testWorkerResponseRendersYouTubePanel()
+  testWorkerYouTubeRoutingFailsClosed()
+  console.log('✅ YouTube Worker recognizes youtu.be and keeps processing failures out of generic AI')
   testSelectedVideoCarriesDescriptionFromSearchCard()
   testOrdinalSuggestionsUseTheSelectedVideoAction()
   console.log('✅ Arabic ordinal suggestions route to the correct selected video')

@@ -15,12 +15,19 @@ request_and_download() {
   local output="$TMP_DIR/${label}.${expected}"
 
   echo "Requesting Cobalt ${label}..."
-  curl --silent --show-error --fail \
+  local http_code
+  http_code="$(curl --silent --show-error \
     --retry 2 --retry-delay 2 --max-time 90 \
+    --output "$response" --write-out '%{http_code}' \
     -H 'accept: application/json' \
     -H 'content-type: application/json' \
     --data "$payload" \
-    "$API_URL" > "$response"
+    "$API_URL")"
+  if [[ "$http_code" -lt 200 || "$http_code" -ge 300 ]]; then
+    echo "Cobalt API returned HTTP $http_code for ${label}:"
+    cat "$response"
+    return 1
+  fi
 
   local status
   status="$(jq -r '.status // empty' "$response")"

@@ -140,6 +140,11 @@ async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
   assert.equal(result.video.description, description)
   assert.ok(captionFetches > 0, 'discussion should try free subtitle sources before falling back to metadata')
   assert.match(discussionPrompt, /إنشاء تطبيق ويب باستخدام JavaScript/)
+  assert.ok(
+    discussionPrompt.indexOf('هذا تفريغ عربي تجريبي') < discussionPrompt.indexOf('وصف الفيديو')
+      && discussionPrompt.indexOf('وصف الفيديو') < discussionPrompt.indexOf('العنوان — الملاذ الأخير فقط'),
+    'the shared discussion prompt must prioritize translated CC, then description, then title',
+  )
   assert.match(discussionPrompt, /ربط الواجهة بواجهة API/)
   assert.match(discussionPrompt, /لم نعثر على ترجمة أو تفريغ مجاني/)
   assert.match(result.reply, /عنوان الفيديو ووصفه/)
@@ -378,6 +383,11 @@ async function testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadat
   assert.equal(watchPageFetches, 1, 'selected-video discussion must scrape the page for captions even when card metadata exists')
   assert.ok(captionFetches >= 1, 'nested player response caption tracks should be fetched')
   assert.match(prompt, /هذا تفريغ عربي تجريبي/)
+  assert.ok(
+    prompt.indexOf('هذا تفريغ عربي تجريبي') < prompt.indexOf('وصف الفيديو')
+      && prompt.indexOf('وصف الفيديو') < prompt.indexOf('العنوان — الملاذ الأخير فقط'),
+    'selected search results must use the same CC → description → title evidence order',
+  )
   assert.match(result.captionText, /طريقة تطبيق التأثيرات/)
   assert.equal(result.captionLang, 'ar')
   assert.equal(result.captionSource, 'youtube-captions')
@@ -393,7 +403,8 @@ try {
     await testInvidiousCaptionsFallbackForDiscussion()
   console.log('✅ Free Invidious captions are translated into Arabic for discussion')
   await testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis()
-  await testYouTubeTitleFallsBackToOEmbedWhenWatchPageIsUnavailable()\n  console.log('✅ Shorts title and channel fall back to YouTube oEmbed when page scraping fails')\n  await testYouTubeTitleExtractionSupportsReorderedMetaAttributes()
+  await testYouTubeTitleFallsBackToOEmbedWhenWatchPageIsUnavailable()
+  console.log('✅ Shorts title and channel fall back to YouTube oEmbed when page scraping fails')\n  await testYouTubeTitleExtractionSupportsReorderedMetaAttributes()
   console.log('✅ Bare YouTube links return preview only; no automatic captions or AI analysis')
   await testNoCaptionAnalysisIsExplicitlyLimited()
   console.log('✅ No-caption analysis does not pretend the video was watched')

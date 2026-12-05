@@ -2604,3 +2604,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **اختبارات الانحدار:** إضافة النص الحرفي الذي أبلغ عنه المستخدم وصيغة قريبة، وتصحيح اختبار مطابقة youtu.be ليطابق نقطة حرفية واحدة في تعبير Worker.
 - **النطاق:** حارس الهوية واختباراته، اختبار YouTube الحالي، وسجل التسليم فقط. لا تغيير في إعدادات Cloudflare أو Render أو الأسرار أو منطق تنزيل الوسائط.
 - **الحالة:** ما زال ضمن PR #186 للمراجعة. لم يتم الدمج أو النشر؛ يجب انتظار نجاح جميع فحوص CI أولاً.
+
+
+## 2026-12-05 — تكامل TubePull داخل Cloudflare Worker (مراجعة معزولة)
+- **سبب الاختيار:** اختبار MCP أثبت أن TubePull جهّز ملف MP4 فعلياً (video/mp4, 7,152,302 bytes)، وأن طلب الصوت أعاد حاوية M4A صحيحة (audio/x-m4a، وتوقيع ISO-BMFF يبدأ بـ ftypM4A). فشل smoke السابق كان بسبب افتراض MP3 فقط، وليس لأن الصوت فارغ.
+- **قرار الصيغة:** اعتماد الصوت بصيغة M4A، مع إظهار الاسم والامتداد الصحيحين في الواجهة وعدم تسميته MP3.
+- **التكامل المعزول:** إضافة lib/media/tubepull-mcp.js للتواصل مع MCP دون API key أو cookies، والتحقق من أن رابط التسليم HTTPS ومن نطاق ومسار Cloudflare R2 الخاصين بـ TubePull. يطلب Worker الملف ثم يمرّر البث إلى المتصفح من مسار داخلي على dzagent.app؛ لا يُرسل رابط R2 الموقّع إلى الواجهة.
+- **المسارات:** POST /api/youtube-download يجهّز رابط DZ Agent داخلياً، وGET /api/dz-tube/tubepull-proxy يجلب الملف ويبثه. بقيت مسارات Render/Cobalt القديمة منفصلة وغير مستخدمة في المسار الجديد.
+- **واجهة المستخدم:** توليد معرف عميل ثابت عشوائي محلياً لكل متصفح لاستخدام حصة TubePull، وتغيير تسمية زر الصوت إلى M4A.
+- **الحماية:** تقييد روابط التسليم إلى *.r2.cloudflarestorage.com/tubepull-delivery/dl/، التحقق من نوع الملف، رفض الاستجابات الفارغة، حد أقصى 500MB، دعم Range، وعدم تمرير Content-Length غير موثوق.
+- **القيود المعروفة:** الحصة المجانية المعلنة هي 3 تنزيلات لكل عميل خلال 24 ساعة؛ قد يتغير ذلك وفق سياسة TubePull. لا توجد بعد نتيجة اختبار حي للمسار الكامل عبر Cloudflare Worker والهاتف.
+- **الملفات:** workers/entry.js, lib/media/tubepull-mcp.js, src/components/YouTubeDownloadCard.tsx, tests/tubepull-mcp.test.js, package.json.
+- **الفرع:** feature/tubepull-worker-download-2026-12-05. لا دمج ولا نشر إلى Cloudflare. يجب نجاح build وCI ومراجعة تدفق MP4/M4A قبل طلب موافقة الدمج.

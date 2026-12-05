@@ -1,0 +1,29 @@
+name: TubePull public MCP isolated smoke test
+
+on:
+  push:
+    branches:
+      - "test/tubepull-mcp-smoke-2026-12-05"
+    paths:
+      - ".github/workflows/tubepull-mcp-smoke.yml"
+      - ".github/scripts/tubepull_mcp_smoke.py"
+  pull_request:
+    paths:
+      - ".github/workflows/tubepull-mcp-smoke.yml"
+      - ".github/scripts/tubepull_mcp_smoke.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe TubePull MCP and verify MP4 plus MP3 file bytes
+        run: python .github/scripts/tubepull_mcp_smoke.py

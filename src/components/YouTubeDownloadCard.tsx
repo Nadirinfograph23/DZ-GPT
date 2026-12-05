@@ -4,6 +4,23 @@ import { Download, Film, Music, Loader2, AlertCircle, CheckCircle2 } from 'lucid
 type DownloadMode = 'video' | 'audio'
 type Props = { url: string; title?: string }
 
+const TUBEPULL_CLIENT_KEY = 'dzagent.tubepull.client.v1'
+
+function getTubePullClientId() {
+  try {
+    let id = window.localStorage.getItem(TUBEPULL_CLIENT_KEY) || ''
+    if (!/^[A-Za-z0-9_-]{16,80}$/.test(id)) {
+      id = window.crypto?.randomUUID?.() || (
+        'dz-' + Math.random().toString(36).slice(2) + Date.now().toString(36)
+      )
+      window.localStorage.setItem(TUBEPULL_CLIENT_KEY, id)
+    }
+    return id
+  } catch {
+    return ''
+  }
+}
+
 export default function YouTubeDownloadCard({ url, title }: Props) {
   const [loading, setLoading] = useState<DownloadMode | null>(null)
   const [links, setLinks] = useState<Partial<Record<DownloadMode, string>>>({})
@@ -20,7 +37,7 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
         cache: 'no-store',
-        body: JSON.stringify({ url, mode }),
+        body: JSON.stringify({ url, mode, filename: title || 'youtube-' + mode, clientId: getTubePullClientId() }),
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok || !data?.ok || typeof data.downloadUrl !== 'string') {
@@ -66,7 +83,7 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
         </button>
         <button type="button" onClick={() => prepareDownload('audio')} disabled={!!loading}>
           {loading === 'audio' ? <Loader2 size={15} className="dz-youtube-download__spin" /> : <Music size={15} />}
-          صوت MP3
+          صوت M4A
         </button>
       </div>
       {links.video && <a className="dz-youtube-download__ready" href={links.video} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الفيديو</a>}

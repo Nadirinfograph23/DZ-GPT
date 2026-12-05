@@ -2612,7 +2612,7 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **التكامل المعزول:** إضافة lib/media/tubepull-mcp.js للتواصل مع MCP دون API key أو cookies، والتحقق من أن رابط التسليم HTTPS ومن نطاق ومسار Cloudflare R2 الخاصين بـ TubePull. يطلب Worker الملف ثم يمرّر البث إلى المتصفح من مسار داخلي على dzagent.app؛ لا يُرسل رابط R2 الموقّع إلى الواجهة.
 - **المسارات:** POST /api/youtube-download يجهّز رابط DZ Agent داخلياً، وGET /api/dz-tube/tubepull-proxy يجلب الملف ويبثه. بقيت مسارات Render/Cobalt القديمة منفصلة وغير مستخدمة في المسار الجديد.
 - **واجهة المستخدم:** توليد معرف عميل ثابت عشوائي محلياً لكل متصفح لاستخدام حصة TubePull، وتغيير تسمية زر الصوت إلى M4A.
-- **الحماية:** تقييد روابط التسليم إلى *.r2.cloudflarestorage.com/tubepull-delivery/dl/، التحقق من نوع الملف، رفض الاستجابات الفارغة، حد أقصى 500MB، دعم Range، وعدم تمرير Content-Length غير موثوق.
+- **الحماية:** تقييد روابط التسليم إلى *.r2.cloudflarestorage.com/tubepull-delivery/dl/، التحقق من نوع الملف، رفض الاستجابات الفارغة، حد أقصى 500MB، وعدم تمرير Content-Length غير موثوق. لا يدعم استكمال Range حالياً حتى لا يؤدي كل طلب استكمال إلى إنشاء مهمة جديدة واستهلاك حصة إضافية.
 - **القيود المعروفة:** الحصة المجانية المعلنة هي 3 تنزيلات لكل عميل خلال 24 ساعة؛ قد يتغير ذلك وفق سياسة TubePull. لا توجد بعد نتيجة اختبار حي للمسار الكامل عبر Cloudflare Worker والهاتف.
 - **الملفات:** workers/entry.js, lib/media/tubepull-mcp.js, src/components/YouTubeDownloadCard.tsx, tests/tubepull-mcp.test.js, package.json.
 - **الفرع:** feature/tubepull-worker-download-2026-12-05. لا دمج ولا نشر إلى Cloudflare. يجب نجاح build وCI ومراجعة تدفق MP4/M4A قبل طلب موافقة الدمج.

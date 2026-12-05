@@ -110,7 +110,7 @@ function decodeYouTubeText(value) {
 function isUsableYouTubeTitle(value) {
   const title = String(value || '').trim()
   if (!title) return false
-  return !/^(?:youtube(?:\s+shorts?)?|youtube\s+player|video(?:\s+unavailable)?|فيديو(?:\s+youtube)?|فيديو\s+يوتيوب|عنوان\s+الفيديو\s+غير\s+متاح)$/i.test(title)
+  return !/^(?:youtube(?:\s+shorts?)?|youtube\s+player|يوتيوب(?:\s+شورتس?)?|فيديو(?:\s+youtube)?|فيديو\s+يوتيوب|عنوان\s+الفيديو\s+غير\s+متاح)$/i.test(title)
 }
 
 async function fetchYouTubeOEmbed(videoId) {
@@ -793,9 +793,18 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
     if (!video || !isUsableYouTubeTitle(video.title)) {
       oEmbedMeta = await fetchYouTubeOEmbed(videoId)
     }
-    if (!video) {
-      console.log(`[YouTube Insight] Page scrape failed, trying Invidious for ${videoId}`)
-      video = await fetchVideoMetaInvidious(videoId)
+    if (!video || !isUsableYouTubeTitle(video.title)) {
+      console.log(`[YouTube Insight] Page metadata missing/generic, trying Invidious for ${videoId}`)
+      const invidiousMeta = await fetchVideoMetaInvidious(videoId)
+      if (invidiousMeta && isUsableYouTubeTitle(invidiousMeta.title)) {
+        video = video
+          ? { ...invidiousMeta, ...video, title: invidiousMeta.title, author: video.author || invidiousMeta.author,
+              description: video.description || invidiousMeta.description,
+              duration: video.duration || invidiousMeta.duration,
+              views: video.views || invidiousMeta.views,
+              captionTracks: video.captionTracks?.length ? video.captionTracks : invidiousMeta.captionTracks }
+          : invidiousMeta
+      }
     }
     // Last resort: use preloaded metadata from search results card (if available),
     // or fall back to bare minimum so we can still generate an AI summary from the title
@@ -824,9 +833,14 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
           captionTracks: [],
         }
       }
-    } else if (preloadedMeta?.description && (!video.description || video.description.length < preloadedMeta.description.length)) {
-      // Enrich scraped data with preloaded description if it's longer
-      video.description = preloadedMeta.description
+    } else {
+      if (!isUsableYouTubeTitle(video.title) && isUsableYouTubeTitle(preloadedMeta?.title)) {
+        video.title = preloadedMeta.title
+      }
+      if (preloadedMeta?.description && (!video.description || video.description.length < preloadedMeta.description.length)) {
+        // Enrich scraped data with preloaded description if it's longer
+        video.description = preloadedMeta.description
+      }
     }
 
     // Apply oEmbed after all fallback objects have been created as well.

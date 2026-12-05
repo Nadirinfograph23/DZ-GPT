@@ -408,7 +408,7 @@ async function testGenericPlatformNameIsNeverUsedAsVideoTitle() {
     return new Response('', { status: 404 })
   }
   const result = await handleVideoDiscussion(
-    { id: videoId, title: 'YouTube', channel: 'Design Channel' },
+    { id: videoId, title: 'يوتيوب', channel: 'Design Channel' },
     'ناقش الفيديو',
     [],
     async ({ messages }) => {

@@ -21,7 +21,10 @@ def parse_response(raw):
                 return json.loads(chunk)
             except json.JSONDecodeError:
                 continue
-    return json.loads(text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"Non-JSON MCP response: {text[:1500]!r}") from exc
 
 def post(payload, session=None):
     headers = dict(HEADERS)
@@ -48,6 +51,7 @@ def main():
         }
     }
     status, headers, raw = post(initialize)
+    print("INITIALIZE_HTTP", status, "CONTENT_TYPE", headers.get("Content-Type"), "SESSION", bool(headers.get("Mcp-Session-Id")), "BODY", raw[:1500].decode("utf-8", errors="replace"), flush=True)
     if status != 200:
         raise RuntimeError(f"initialize returned HTTP {status}")
     session = headers.get("Mcp-Session-Id")

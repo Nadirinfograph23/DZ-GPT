@@ -2073,11 +2073,11 @@ async function handleYoutubeDownloadApi(request, env = {}) {
   if (!isValidYouTubeUrl(sourceUrl)) return cobaltProxyJson({ ok: false, error: 'رابط YouTube غير صالح.' }, 400)
   if (!mode) return cobaltProxyJson({ ok: false, error: 'صيغة التنزيل غير صالحة.' }, 400)
   try {
-    // Render serves MP4 video only. Audio remains on the existing Cobalt path.
-    // The Render secret is read only from Worker env and is never sent to the browser.
-    if (mode === 'video' && env.MEDIA_API_BASE_URL && env.MEDIA_API_SECRET) {
-      const filename = sanitizeMediaFilename(body?.filename || 'youtube-video', 'video')
-      const downloadUrl = '/api/dz-tube/render-proxy?source=' + encodeURIComponent(sourceUrl) + '&filename=' + encodeURIComponent(filename)
+    // Use the authenticated Render downloader for both MP4 and MP3.
+    // The Render secret remains server-side and is never sent to the browser.
+    if (env.MEDIA_API_BASE_URL && env.MEDIA_API_SECRET) {
+      const filename = sanitizeMediaFilename(body?.filename || 'youtube-' + mode, mode)
+      const downloadUrl = '/api/dz-tube/render-proxy?source=' + encodeURIComponent(sourceUrl) + '&mode=' + mode + '&filename=' + encodeURIComponent(filename)
       return cobaltProxyJson({ ok: true, downloadUrl, filename, mode, provider: 'render' })
     }
     const result = await requestCobaltDownload(sourceUrl, mode)
@@ -2095,7 +2095,8 @@ async function handleRenderMediaProxy(request, url, env = {}) {
   const { isValidYouTubeUrl, requestCobaltDownload } = await import('../lib/media/youtube-download.js')
   const { createRenderMediaRequest, sanitizeMediaFilename } = await import('../lib/media/render-media-api.js')
   if (!isValidYouTubeUrl(sourceUrl)) return cobaltProxyJson({ error: 'رابط YouTube غير صالح.' }, 400)
-  const filename = sanitizeMediaFilename(url.searchParams.get('filename') || 'youtube-video', 'video')
+  const mode = url.searchParams.get('mode') === 'audio' ? 'audio' : 'video'
+  const filename = sanitizeMediaFilename(url.searchParams.get('filename') || 'youtube-' + mode, mode)
 
   // Try Render first. If it is unconfigured, cold-starts unsuccessfully, rejects
   // the video, or returns a non-media response, retain the existing Cobalt fallback.
@@ -2104,11 +2105,12 @@ async function handleRenderMediaProxy(request, url, env = {}) {
     const timeout = setTimeout(() => controller.abort(), 300000)
     let streamOwnsTimeout = false
     try {
-      const spec = createRenderMediaRequest(sourceUrl, env)
+      const spec = createRenderMediaRequest(sourceUrl, env, mode)
       if (spec) {
         const upstream = await fetch(spec.url, { ...spec.init, signal: controller.signal })
         const contentType = String(upstream.headers.get('content-type') || '').toLowerCase()
-        if (upstream.ok && upstream.body && (contentType.startsWith('video/') || contentType.startsWith('application/octet-stream'))) {
+        const expectedMediaType = mode === 'audio' ? contentType.startsWith('audio/') : contentType.startsWith('video/')
+        if (upstream.ok && upstream.body && (expectedMediaType || contentType.startsWith('application/octet-stream'))) {
           const reader = upstream.body.getReader()
           let firstChunk = null
           while (true) {
@@ -2138,7 +2140,7 @@ async function handleRenderMediaProxy(request, url, env = {}) {
               cancel(reason) { clearTimeout(timeout); return reader.cancel(reason) },
             })
             const headers = new Headers({
-              'content-type': contentType.startsWith('video/') ? contentType : 'video/mp4',
+              'content-type': expectedMediaType ? contentType : (mode === 'audio' ? 'audio/mpeg' : 'video/mp4'),
               'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`,
               'cache-control': 'no-store',
               'x-content-type-options': 'nosniff',
@@ -2160,13 +2162,13 @@ async function handleRenderMediaProxy(request, url, env = {}) {
   }
 
   try {
-    const fallback = await requestCobaltDownload(sourceUrl, 'video')
+    const fallback = await requestCobaltDownload(sourceUrl, mode)
     const fallbackUrl = new URL('/api/dz-tube/cobalt-proxy', request.url)
     fallbackUrl.searchParams.set('url', fallback.url)
     fallbackUrl.searchParams.set('filename', filename)
     return handleCobaltMediaProxy(new Request(fallbackUrl.toString(), { method: 'GET', headers: request.headers }), fallbackUrl)
   } catch {
-    return cobaltProxyJson({ error: 'تعذر تنزيل الفيديو من Render أو Cobalt حالياً. حاول مجدداً لاحقاً.' }, 502)
+    return cobaltProxyJson({ error: 'تعذر تنزيل الوسائط من Render أو Cobalt حالياً. حاول مجدداً لاحقاً.' }, 502)
   }
 }
 

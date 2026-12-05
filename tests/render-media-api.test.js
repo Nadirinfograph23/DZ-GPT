@@ -9,6 +9,12 @@ const request = createRenderMediaRequest(videoUrl, {
   MEDIA_API_SECRET: 'test-secret-never-log',
 });
 assert.equal(request.url, 'https://api-for-media-downloading-crbc.onrender.com/youtube/video');
+const audioRequest = createRenderMediaRequest(videoUrl, {
+  MEDIA_API_BASE_URL: 'https://api-for-media-downloading-crbc.onrender.com/',
+  MEDIA_API_SECRET: 'test-secret-never-log',
+}, 'audio');
+assert.equal(audioRequest.url, 'https://api-for-media-downloading-crbc.onrender.com/youtube/audio');
+assert.equal(audioRequest.init.headers.accept, 'audio/mpeg, application/octet-stream');
 assert.equal(request.init.method, 'POST');
 assert.equal(request.init.headers['x-api-secret'], 'test-secret-never-log');
 assert.deepEqual(JSON.parse(request.init.body), { url: videoUrl });

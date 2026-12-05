@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/render-media-api-safe
+      - integration/render-media-api-after-176
   workflow_dispatch:
 
 permissions:

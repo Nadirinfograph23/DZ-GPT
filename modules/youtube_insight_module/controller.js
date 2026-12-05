@@ -1013,9 +1013,13 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     }
   }
 
+  const oEmbedMeta = (!source.title || !isUsableYouTubeTitle(source.title))
+    ? await fetchYouTubeOEmbed(videoId)
+    : null
+
   // Use the same authenticated Render yt-dlp metadata fallback as the preview
   // when both the selected card and public metadata sources lack a real title.
-  if (!isUsableYouTubeTitle(source.title) && !isUsableYouTubeTitle(metadata?.title)
+  if (!isUsableYouTubeTitle(source.title) && !isUsableYouTubeTitle(metadata?.title) && !isUsableYouTubeTitle(oEmbedMeta?.title)
       && typeof options.renderMetadata === 'function') {
     try {
       const renderMeta = await options.renderMetadata(`https://www.youtube.com/watch?v=${videoId}`)

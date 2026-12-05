@@ -41,15 +41,14 @@ try {
   const result = await requestTubePullDownload({
     url: 'https://www.youtube.com/watch?v=1DKm96Ftfko',
     mode: 'audio',
-    clientId: '01234567-89ab-cdef-0123-456789abcdef',
   });
   assert.equal(result.url, signedUrl);
   assert.equal(result.format, 'm4a');
   assert.equal(result.title, 'Sample title');
   assert.equal(calls.length, 3);
-  assert.equal(calls[0].headers.get('x-mcp-client-id'), 'dzagent-01234567-89ab-cdef-0123-456789abcdef');
-  assert.equal(calls[1].headers.get('x-mcp-client-id'), 'dzagent-01234567-89ab-cdef-0123-456789abcdef');
-  assert.equal(calls[2].headers.get('x-mcp-client-id'), 'dzagent-01234567-89ab-cdef-0123-456789abcdef');
+  assert.equal(calls[0].headers.get('x-mcp-client-id'), 'dzagent-cloudflare-worker');
+  assert.equal(calls[1].headers.get('x-mcp-client-id'), 'dzagent-cloudflare-worker');
+  assert.equal(calls[2].headers.get('x-mcp-client-id'), 'dzagent-cloudflare-worker');
   const toolCall = JSON.parse(calls[2].body);
   assert.equal(toolCall.params.arguments.format, 'm4a');
 } finally {

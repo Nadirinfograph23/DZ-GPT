@@ -393,6 +393,34 @@ async function testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadat
   assert.equal(result.captionSource, 'youtube-captions')
 }
 
+
+async function testGenericPlatformNameIsNeverUsedAsVideoTitle() {
+  const videoId = 'titlefix0001'
+  let discussionPrompt = ''
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) return new Response('', { status: 404 })
+    if (url.includes('youtube.com/oembed?')) {
+      return new Response(JSON.stringify({ title: 'Photoshop Color Grading Tutorial', author_name: 'Design Channel' }), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      })
+    }
+    return new Response('', { status: 404 })
+  }
+  const result = await handleVideoDiscussion(
+    { id: videoId, title: 'YouTube', channel: 'Design Channel' },
+    'ناقش الفيديو',
+    [],
+    async ({ messages }) => {
+      discussionPrompt = messages.find(message => message.role === 'system')?.content || ''
+      return { content: 'نناقش موضوع الفيديو بعد تثبيت عنوانه الصحيح.' }
+    },
+  )
+  assert.equal(result.video.title, 'Photoshop Color Grading Tutorial')
+  assert.match(discussionPrompt, /العنوان الحقيقي للفيديو: Photoshop Color Grading Tutorial/)
+  assert.doesNotMatch(discussionPrompt, /العنوان الحقيقي للفيديو: YouTube/)
+}
+
 try {
   testWorkerResponseRendersYouTubePanel()
   testSelectedVideoCarriesDescriptionFromSearchCard()
@@ -400,6 +428,8 @@ try {
   console.log('✅ Arabic ordinal suggestions route to the correct selected video')
   await testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadata()
   console.log('✅ Selected video fetches nested YouTube captions even when card metadata is already present')
+  await testGenericPlatformNameIsNeverUsedAsVideoTitle()
+  console.log('✅ Generic YouTube platform label is replaced by the real oEmbed video title')
     await testInvidiousCaptionsFallbackForDiscussion()
   console.log('✅ Free Invidious captions are translated into Arabic for discussion')
   await testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis()

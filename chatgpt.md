@@ -2523,3 +2523,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - The visible manual download link remains available as a fallback if a mobile browser blocks the automatic click; its wording now clearly explains that it is a second-tap fallback.
 - This change does not alter API routing, Render credentials, Cobalt provider selection, video search, YouTube analysis, or the player.
 - Not merged or deployed. Verify both MP4 and MP3 downloads on Android after review; automatic downloads can be restricted by browser settings, in which case use the visible fallback link.
+
+
+## YouTube metadata and Render MP3/MP4 follow-up (2026-12-05)
+- Treat the Arabic generic platform title `يوتيوب` as unusable metadata, just like `YouTube`, so oEmbed fallback is attempted.
+- If the watch-page title remains missing/generic, try Invidious metadata and preserve any usable scraped description, duration, view count, and caption tracks.
+- Use a valid preloaded search-card title as a final title enrichment source; never replace a real title with a platform label.
+- Route both MP4 and MP3 downloads through the authenticated Render service when `MEDIA_API_BASE_URL` and `MEDIA_API_SECRET` are configured. Render exposes `/youtube/video` and `/youtube/audio`; the Worker proxy validates the expected media content type and keeps the secret server-side.
+- Retain the existing Cobalt fallback for either mode. No UI, search, unrelated media providers, or Vercel configuration is changed.

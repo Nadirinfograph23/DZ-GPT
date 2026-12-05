@@ -484,8 +484,18 @@ async function testRenderMetadataRecoversGenericOrMissingPreviewTitle() {
   assert.equal(result.analysis, undefined, 'metadata fallback must not auto-start video analysis')
 }
 
+
+function testWorkerYouTubeRoutingFailsClosed() {
+  assert.match(workerSource, /youtube\|youtu\\\\\.be\|يوتيوب/);
+  assert.match(workerSource, /selected-video path failed:[\s\S]*?youtubeFlow: 'discussion-error'[\s\S]*?richType: 'youtube'/);
+  assert.match(workerSource, /direct path failed:[\s\S]*?youtubeFlow: 'processing-error'[\s\S]*?richType: 'youtube'/);
+  assert.match(workerSource, /metadataOnly: linkOnlyRequest/);
+}
+
 try {
   testWorkerResponseRendersYouTubePanel()
+  testWorkerYouTubeRoutingFailsClosed()
+  console.log('✅ YouTube Worker recognizes youtu.be and keeps processing failures out of generic AI')
   testSelectedVideoCarriesDescriptionFromSearchCard()
   testOrdinalSuggestionsUseTheSelectedVideoAction()
   console.log('✅ Arabic ordinal suggestions route to the correct selected video')

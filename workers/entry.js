@@ -2134,7 +2134,7 @@ async function handleYoutubeDownloadApi(request, env = {}) {
 }
 
 async function handleTubePullMediaProxy(request, url) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
+  if (request.method !== 'GET') {
     return cobaltProxyJson({ error: 'Method not allowed' }, 405)
   }
   const sourceUrl = String(url.searchParams.get('source') || '').trim()
@@ -2162,8 +2162,6 @@ async function handleTubePullMediaProxy(request, url) {
     }
 
     const requestHeaders = { accept: '*/*' }
-    const range = request.headers.get('range')
-    if (range) requestHeaders.range = range
     let upstream = await fetch(prepared.url, {
       method: request.method,
       headers: requestHeaders,
@@ -2193,7 +2191,7 @@ async function handleTubePullMediaProxy(request, url) {
       })
     }
 
-    if (!upstream.ok || (request.method !== 'HEAD' && !upstream.body)) {
+    if (!upstream.ok || !upstream.body) {
       const status = upstream.status || 502
       try { await upstream.body?.cancel() } catch {}
       return cobaltProxyJson({ error: 'تعذر جلب الملف من مزود التنزيل.', upstreamStatus: status }, 502)
@@ -2214,7 +2212,7 @@ async function handleTubePullMediaProxy(request, url) {
     }
 
     let mediaBody = null
-    if (request.method !== 'HEAD') {
+    {
       const reader = upstream.body.getReader()
       let firstChunk = null
       try {
@@ -2263,7 +2261,7 @@ async function handleTubePullMediaProxy(request, url) {
     }
 
     const headers = new Headers()
-    for (const name of ['content-range', 'accept-ranges', 'etag', 'last-modified']) {
+    for (const name of ['etag', 'last-modified']) {
       const value = upstream.headers.get(name)
       if (value) headers.set(name, value)
     }
@@ -2272,7 +2270,7 @@ async function handleTubePullMediaProxy(request, url) {
     headers.set('cache-control', 'no-store')
     headers.set('x-content-type-options', 'nosniff')
     headers.set('access-control-allow-origin', '*')
-    headers.set('access-control-allow-methods', 'GET, HEAD, OPTIONS')
+    headers.set('access-control-allow-methods', 'GET, OPTIONS')
     if (!streamOwnsTimeout) clearTimeout(timeout)
     return new Response(mediaBody, { status: upstream.status, headers })
   } catch (error) {

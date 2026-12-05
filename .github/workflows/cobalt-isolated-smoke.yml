@@ -1,0 +1,60 @@
+name: Cobalt isolated YouTube smoke test
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/cobalt-isolated-smoke.yml"
+      - "scripts/cobalt-isolated-smoke.sh"
+      - "chatgpt.md"
+  push:
+    branches:
+      - "test/cobalt-isolated-youtube-smoke"
+    paths:
+      - ".github/workflows/cobalt-isolated-smoke.yml"
+      - "scripts/cobalt-isolated-smoke.sh"
+      - "chatgpt.md"
+
+permissions:
+  contents: read
+
+jobs:
+  cobalt-smoke:
+    name: Test isolated Cobalt API (MP4 + MP3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Start temporary Cobalt API container
+        run: |
+          docker pull ghcr.io/imputnet/cobalt:latest
+          docker run -d --name cobalt-smoke \
+            -p 9000:9000 \
+            -e API_URL=http://127.0.0.1:9000/ \
+            -e API_PORT=9000 \
+            -e CORS_WILDCARD=1 \
+            ghcr.io/imputnet/cobalt:latest
+
+      - name: Wait for Cobalt API
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --silent --show-error --fail http://127.0.0.1:9000/ >/tmp/cobalt-health.txt; then
+              cat /tmp/cobalt-health.txt
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs cobalt-smoke
+          exit 1
+
+      - name: Download and validate a Creative Commons test video and audio
+        run: bash scripts/cobalt-isolated-smoke.sh
+
+      - name: Show Cobalt logs on failure
+        if: failure()
+        run: docker logs cobalt-smoke
+
+      - name: Stop temporary Cobalt container
+        if: always()
+        run: docker rm -f cobalt-smoke || true

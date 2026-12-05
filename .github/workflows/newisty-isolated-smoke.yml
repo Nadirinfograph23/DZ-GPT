@@ -1,0 +1,25 @@
+name: Newisty isolated downloader API smoke test
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/newisty-isolated-smoke.yml"
+      - ".github/scripts/newisty_api_smoke.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test documented public API with a Creative Commons sample
+        run: python .github/scripts/newisty_api_smoke.py

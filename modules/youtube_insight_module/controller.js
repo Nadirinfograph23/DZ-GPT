@@ -1049,7 +1049,7 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     `- قدّم شرحاً وافياً ومنظماً وأمثلة عملية عندما تسمح الأدلة بذلك؛ لا تكتفِ بتنبيه عدم توفر الترجمة.`,
     `- لا تستخدم غياب الترجمة ذريعة لرفض مناقشة موضوع الفيديو.`,
     `❌ لا تخترع معلومات غير موجودة في المصادر ولا تدّعِ مشاهدة المشاهد بصرياً.`,
-  ].filter(Boolean).join('\\n')
+  ].filter(Boolean).join('\n')
 
   const apiMessages = [
     { role: 'system', content: systemMsg },

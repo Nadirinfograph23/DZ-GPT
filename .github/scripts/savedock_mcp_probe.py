@@ -14,7 +14,7 @@ HEADERS = {
 
 def parse_response(raw):
     text = raw.decode("utf-8", errors="replace").strip()
-    if text.startswith("data:"):
+    if "data:" in text:
         chunks = [line[5:].strip() for line in text.splitlines() if line.startswith("data:")]
         for chunk in chunks:
             try:

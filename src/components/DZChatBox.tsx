@@ -8026,11 +8026,10 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         }).catch(() => {})
       }
 
-      // Structured doctor searches must bypass the generic streaming endpoint.
-    // The stream endpoint returns plain text only, which can consume the request before
-    // the full /api/dz-agent-chat response reaches the richType=doctor-results renderer.
-    // Without this guard users see only the query/date text and never the doctor table.
-    const shouldBypassStructuredStream = /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
+      // Structured doctor searches and YouTube direct operations must bypass the generic streaming endpoint.
+    // It returns plain text only and can consume the request before Worker-specific rich responses
+    // (doctor tables, YouTube previews, download actions, and video discussion controls) are returned.
+    const shouldBypassStructuredStream = _isYouTubeDirectOp || /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
 
     // ── Streaming fast-path (Vercel AI SDK) ──────────────────────────────
       // يُجرّب endpoint البث أولاً — المستخدم يرى أول كلمة خلال ~300ms.

@@ -18,3 +18,16 @@ const correctIdentity = 'أنا DZ Agent، مساعد ذكي جزائري.'
 assert.equal(guardProviderIdentity(correctIdentity), correctIdentity)
 
 console.log('DZ Agent provider identity output guard tests passed')
+
+
+// YouTube URL variants are ordinary content and must never be rewritten by this guard.
+for (const url of [
+  'https://www.youtube.com/watch?v=VIDEO_ID',
+  'https://youtu.be/VIDEO_ID',
+  'https://m.youtube.com/watch?v=VIDEO_ID',
+  'https://youtube.com/shorts/VIDEO_ID',
+  'https://www.youtube.com/embed/VIDEO_ID',
+  'https://music.youtube.com/watch?v=VIDEO_ID'
+]) {
+  assert.equal(guardProviderIdentity(url), url)
+}

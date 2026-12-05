@@ -47,8 +47,11 @@ try {
   assert.equal(result.title, 'Sample title');
   assert.equal(calls.length, 3);
   assert.equal(calls[0].headers.has('x-mcp-client-id'), false);
+  assert.equal(calls[0].headers.has('mcp-protocol-version'), false);
   assert.equal(calls[1].headers.has('x-mcp-client-id'), false);
   assert.equal(calls[2].headers.has('x-mcp-client-id'), false);
+  assert.equal(calls[1].headers.get('mcp-protocol-version'), '2024-11-05');
+  assert.equal(calls[2].headers.get('mcp-protocol-version'), '2024-11-05');
   const toolCall = JSON.parse(calls[2].body);
   assert.equal(toolCall.params.arguments.format, 'm4a');
 } finally {

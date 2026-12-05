@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createRenderMediaRequest, sanitizeMediaFilename } from '../lib/media/render-media-api.js';
+import { createRenderMediaRequest, createRenderMetadataRequest, sanitizeMediaFilename } from '../lib/media/render-media-api.js';
 
 const videoUrl = 'https://m.youtube.com/shorts/Mts7_aIKa4c';
 assert.equal(createRenderMediaRequest(videoUrl, {}), null, 'missing configuration must not activate Render');
@@ -15,6 +15,17 @@ const audioRequest = createRenderMediaRequest(videoUrl, {
 }, 'audio');
 assert.equal(audioRequest.url, 'https://api-for-media-downloading-crbc.onrender.com/youtube/audio');
 assert.equal(audioRequest.init.headers.accept, 'audio/mpeg, application/octet-stream');
+const metadataRequest = createRenderMetadataRequest(videoUrl, {
+  MEDIA_API_BASE_URL: 'https://api-for-media-downloading-crbc.onrender.com/',
+  MEDIA_API_SECRET: 'test-secret-never-log',
+});
+assert.equal(metadataRequest.url, 'https://api-for-media-downloading-crbc.onrender.com/youtube/info');
+assert.equal(metadataRequest.init.method, 'POST');
+assert.equal(metadataRequest.init.headers.accept, 'application/json');
+assert.equal(metadataRequest.init.headers['x-api-secret'], 'test-secret-never-log');
+assert.deepEqual(JSON.parse(metadataRequest.init.body), { url: videoUrl });
+assert.equal(createRenderMetadataRequest(videoUrl, {}), null);
+
 assert.equal(request.init.method, 'POST');
 assert.equal(request.init.headers['x-api-secret'], 'test-secret-never-log');
 assert.deepEqual(JSON.parse(request.init.body), { url: videoUrl });

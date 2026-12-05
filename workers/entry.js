@@ -2082,9 +2082,33 @@ async function handleYoutubeDownloadApi(request, env = {}) {
     // Use the authenticated Render downloader for both MP4 and MP3.
     // The Render secret remains server-side and is never sent to the browser.
     if (env.MEDIA_API_BASE_URL && env.MEDIA_API_SECRET) {
-      const filename = sanitizeMediaFilename(body?.filename || 'youtube-' + mode, mode)
-      const downloadUrl = '/api/dz-tube/render-proxy?source=' + encodeURIComponent(sourceUrl) + '&mode=' + mode + '&filename=' + encodeURIComponent(filename)
-      return cobaltProxyJson({ ok: true, downloadUrl, filename, mode, provider: 'render' })
+      try {
+        const { createRenderDownloadJobRequest } = await import('../lib/media/render-media-api.js')
+        const spec = createRenderDownloadJobRequest(sourceUrl, env, mode, body?.quality || '720p')
+        if (spec) {
+          // Render may need to wake from an idle state, but this request returns
+          // as soon as the job is queued instead of waiting for yt-dlp/FFmpeg.
+          const controller = new AbortController()
+          const timeout = setTimeout(() => controller.abort(), 120000)
+          try {
+            const upstream = await fetch(spec.url, { ...spec.init, signal: controller.signal })
+            const job = await upstream.json().catch(() => null)
+            if (upstream.ok && job?.success && /^[0-9a-f]{32}$/.test(String(job.job_id || ''))) {
+              const filename = sanitizeMediaFilename(body?.filename || 'youtube-' + mode, mode)
+              return cobaltProxyJson({
+                ok: true, provider: 'render', jobId: job.job_id, status: job.status || 'queued',
+                statusUrl: '/api/dz-tube/render-job?job=' + encodeURIComponent(job.job_id),
+                filename, mode,
+              }, 202)
+            }
+            console.warn('[RenderMedia] job creation rejected:', upstream.status, job?.error || 'invalid job response')
+          } finally {
+            clearTimeout(timeout)
+          }
+        }
+      } catch (error) {
+        console.warn('[RenderMedia] async job creation failed; trying existing fallback:', error?.name || 'request_error')
+      }
     }
     const result = await requestCobaltDownload(sourceUrl, mode)
     const filename = sanitizeMediaFilename(result.filename || 'youtube-' + mode, mode)
@@ -2095,7 +2119,104 @@ async function handleYoutubeDownloadApi(request, env = {}) {
   }
 }
 
+async function handleRenderJobStatus(request, url, env = {}) {
+  if (request.method !== 'GET') return cobaltProxyJson({ error: 'Method not allowed' }, 405)
+  const jobId = String(url.searchParams.get('job') || '')
+  if (!/^[0-9a-f]{32}$/.test(jobId)) return cobaltProxyJson({ error: 'معرّف مهمة التنزيل غير صالح.' }, 400)
+  const { createRenderDownloadJobStatusRequest } = await import('../lib/media/render-media-api.js')
+  const spec = createRenderDownloadJobStatusRequest(jobId, env)
+  if (!spec) return cobaltProxyJson({ error: 'خدمة Render غير مهيأة.' }, 503)
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 15000)
+  try {
+    const upstream = await fetch(spec.url, { ...spec.init, signal: controller.signal })
+    const job = await upstream.json().catch(() => null)
+    if (!upstream.ok || !job?.success) {
+      return cobaltProxyJson({ error: job?.error || 'تعذر قراءة حالة مهمة التنزيل.' }, upstream.status || 502)
+    }
+    const mode = job.mode === 'audio' ? 'audio' : 'video'
+    const filename = String(job.file_name || ('youtube-' + mode + (mode === 'audio' ? '.mp3' : '.mp4'))).slice(0, 180)
+    const downloadUrl = job.status === 'ready'
+      ? '/api/dz-tube/render-proxy?job=' + encodeURIComponent(jobId) + '&mode=' + mode + '&filename=' + encodeURIComponent(filename)
+      : null
+    return cobaltProxyJson({
+      ok: true, jobId, status: job.status, mode, filename,
+      size: Number(job.size) || null, error: job.error || null, downloadUrl,
+    })
+  } catch (error) {
+    return cobaltProxyJson({ error: 'تعذر الاتصال بخدمة تجهيز التنزيل.', detail: error?.name || 'request_error' }, 502)
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
+async function handleRenderJobFile(request, url, env = {}) {
+  if (request.method !== 'GET') return cobaltProxyJson({ error: 'Method not allowed' }, 405)
+  const jobId = String(url.searchParams.get('job') || '')
+  if (!/^[0-9a-f]{32}$/.test(jobId)) return cobaltProxyJson({ error: 'معرّف مهمة التنزيل غير صالح.' }, 400)
+  const mode = url.searchParams.get('mode') === 'audio' ? 'audio' : 'video'
+  const { createRenderDownloadJobFileRequest, sanitizeMediaFilename } = await import('../lib/media/render-media-api.js')
+  const spec = createRenderDownloadJobFileRequest(jobId, env)
+  if (!spec) return cobaltProxyJson({ error: 'خدمة Render غير مهيأة.' }, 503)
+  const filename = sanitizeMediaFilename(url.searchParams.get('filename') || 'youtube-' + mode, mode)
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 300000)
+  let streamOwnsTimeout = false
+  try {
+    const upstream = await fetch(spec.url, { ...spec.init, signal: controller.signal })
+    const contentType = String(upstream.headers.get('content-type') || '').toLowerCase()
+    const expected = mode === 'audio' ? contentType.startsWith('audio/') : contentType.startsWith('video/')
+    if (!upstream.ok || !upstream.body || !(expected || contentType.startsWith('application/octet-stream'))) {
+      const detail = await upstream.text().catch(() => '')
+      return cobaltProxyJson({ error: 'الملف الجاهز غير متاح من Render.', detail: detail.slice(0, 240) }, upstream.status || 502)
+    }
+    const reader = upstream.body.getReader()
+    let firstChunk = null
+    while (true) {
+      const part = await reader.read()
+      if (part.done) break
+      if (part.value?.byteLength) { firstChunk = part.value; break }
+    }
+    if (!firstChunk) {
+      try { await reader.cancel() } catch {}
+      return cobaltProxyJson({ error: 'وصل ملف فارغ من خدمة Render.' }, 502)
+    }
+    streamOwnsTimeout = true
+    const mediaBody = new ReadableStream({
+      start(stream) {
+        stream.enqueue(firstChunk)
+        const pump = async () => {
+          try {
+            while (true) {
+              const part = await reader.read()
+              if (part.done) { stream.close(); clearTimeout(timeout); break }
+              if (part.value?.byteLength) stream.enqueue(part.value)
+            }
+          } catch (error) {
+            try { stream.error(error) } catch {}
+            clearTimeout(timeout)
+          }
+        }
+        void pump()
+      },
+      cancel(reason) { clearTimeout(timeout); return reader.cancel(reason) },
+    })
+    return new Response(mediaBody, { status: 200, headers: {
+      'content-type': expected ? contentType : (mode === 'audio' ? 'audio/mpeg' : 'video/mp4'),
+      'content-disposition': "attachment; filename*=UTF-8''" + encodeURIComponent(filename),
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      'access-control-allow-origin': '*',
+    } })
+  } catch (error) {
+    return cobaltProxyJson({ error: 'انقطع الاتصال أثناء نقل الملف الجاهز.', detail: error?.name || 'request_error' }, 502)
+  } finally {
+    if (!streamOwnsTimeout) clearTimeout(timeout)
+  }
+}
+
 async function handleRenderMediaProxy(request, url, env = {}) {
+  if (url.searchParams.has('job')) return handleRenderJobFile(request, url, env)
   if (request.method !== 'GET') return cobaltProxyJson({ error: 'Method not allowed' }, 405)
   const sourceUrl = String(url.searchParams.get('source') || '').trim()
   const { isValidYouTubeUrl, requestCobaltDownload } = await import('../lib/media/youtube-download.js')
@@ -2618,6 +2739,7 @@ export default {
       return stub.fetch(request)
     }
     if (url.pathname === '/api/youtube-download') return handleYoutubeDownloadApi(request, env)
+    if (url.pathname === '/api/dz-tube/render-job') return handleRenderJobStatus(request, url, env)
     if (url.pathname === '/api/dz-tube/render-proxy') return handleRenderMediaProxy(request, url, env)
     if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)
     if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url)

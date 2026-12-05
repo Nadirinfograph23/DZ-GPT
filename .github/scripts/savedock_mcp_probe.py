@@ -127,7 +127,7 @@ def main():
         raise RuntimeError("Missing expected tools: " + ", ".join(sorted(required - names)))
     print("TOOLS_LIST_OK", ",".join(sorted(names)), flush=True)
     print("FREE_TIER_NOTE: server advertises only a few free downloads per day; this test uses two sample downloads.", flush=True)
-    sample = "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+    sample = "https://www.youtube.com/watch?v=jNQXAC9IVRw"
     run_download(session, sample, False, "MP4", 3)
     run_download(session, sample, True, "MP3", 4)
     print("SAVEDOCK_MCP_DOWNLOAD_SMOKE=PASS", flush=True)

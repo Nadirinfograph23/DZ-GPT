@@ -1,12 +1,6 @@
 name: Newisty isolated downloader API smoke test
 
 on:
-  push:
-    branches:
-      - "test/newisty-public-api-smoke-2026-12-05"
-    paths:
-      - ".github/workflows/newisty-isolated-smoke.yml"
-      - ".github/scripts/newisty_api_smoke.py"
   pull_request:
     paths:
       - ".github/workflows/newisty-isolated-smoke.yml"

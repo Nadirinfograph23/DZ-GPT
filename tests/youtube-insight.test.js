@@ -485,6 +485,32 @@ async function testRenderMetadataRecoversGenericOrMissingPreviewTitle() {
 }
 
 
+
+async function testGenericPlatformTitleDoesNotLeakIntoPreviewOrDiscussion() {
+  const videoId = 'generic00001'
+  const watchHtml = '<meta property="og:title" content="YouTube"><meta property="og:description" content="وصف الفيديو المتاح.">' + 'x'.repeat(5500)
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) return new Response(watchHtml, { status: 200, headers: { 'content-type': 'text/html' } })
+    if (url.includes('youtube.com/oembed?')) return new Response('', { status: 404 })
+    return new Response('', { status: 404 })
+  }
+
+  const preview = await handleYouTubeInput('https://www.youtube.com/watch?v=' + videoId, { metadataOnly: true })
+  assert.equal(preview.video.title, 'عنوان الفيديو غير متاح', 'a generic page title must not become the video title')
+  assert.doesNotMatch(preview.message, /YouTube/, 'preview text must not display the platform name as the title')
+
+  const discussion = await handleVideoDiscussion(
+    { id: videoId, title: 'YouTube', channel: 'قناة الاختبار', description: 'وصف الفيديو المتاح.' },
+    'ناقش هذا الفيديو',
+    [],
+    async () => ({ content: 'مناقشة مبنية على الوصف المتاح.' }),
+  )
+  assert.equal(discussion.video.title, 'عنوان الفيديو غير متاح', 'discussion metadata must reject generic platform labels')
+  assert.match(chatBoxSource, /candidateTitle[\s\S]*?عنوان الفيديو غير متاح/, 'the selected-video context bar must sanitize generic labels')
+  assert.match(workerSource, /title: \/\^\(\?:youtube/, 'Worker discussion responses must sanitize generic labels')
+}
+
 function testWorkerYouTubeRoutingFailsClosed() {
   assert.ok(workerSource.includes(String.raw`youtube|youtu\.be|يوتيوب`), 'Worker matcher must use a literal dot for youtu.be');
   assert.match(workerSource, /selected-video path failed:[\s\S]*?richType: 'youtube'[\s\S]*?youtubeFlow: 'discussion-error'/);
@@ -507,6 +533,8 @@ try {
   console.log('✅ Render yt-dlp metadata restores generic titles during selected-video discussion')
   await testGenericPlatformNameIsNeverUsedAsVideoTitle()
   console.log('✅ Generic YouTube platform label is replaced by the real oEmbed video title')
+  await testGenericPlatformTitleDoesNotLeakIntoPreviewOrDiscussion()
+  console.log('✅ Generic platform labels are blocked in preview and discussion')
     await testInvidiousCaptionsFallbackForDiscussion()
   console.log('✅ Free Invidious captions are translated into Arabic for discussion')
   await testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis()

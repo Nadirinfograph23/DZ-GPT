@@ -2515,3 +2515,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Required Cloudflare Worker configuration before enabling: non-secret variable `MEDIA_API_BASE_URL=https://api-for-media-downloading-crbc.onrender.com` and secret `MEDIA_API_SECRET` with the same value as Render `API_SECRET`. Never put the secret in source control, client code, or chat.
 - No production deployment, Cloudflare secret write, PR merge, or DZ Agent production change has been performed by this branch work.
 - Validation includes `tests/render-media-api.test.js` in the normal build. A successful build validates code paths only; the live Worker integration still requires configuring the Cloudflare variables and a controlled post-deploy download test.
+
+
+## DZTube download-start UX fix (review branch)
+- Branch: `fix/dztube-download-start-after-ready`, based on the Render integration merge commit `a5b434343c0d679a1939869185b8e23030746469`.
+- The YouTube download card now attempts to start the same-origin attachment download immediately after the API returns a valid `downloadUrl`.
+- The visible manual download link remains available as a fallback if a mobile browser blocks the automatic click; its wording now clearly explains that it is a second-tap fallback.
+- This change does not alter API routing, Render credentials, Cobalt provider selection, video search, YouTube analysis, or the player.
+- Not merged or deployed. Verify both MP4 and MP3 downloads on Android after review; automatic downloads can be restricted by browser settings, in which case use the visible fallback link.

@@ -806,6 +806,34 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
           : invidiousMeta
       }
     }
+    // Render's yt-dlp metadata endpoint is the final provider fallback. It is
+    // injected by the Worker so credentials remain server-side and never enter
+    // this shared controller or the browser bundle.
+    if ((!video || !isUsableYouTubeTitle(video.title)) && typeof opts.renderMetadata === 'function') {
+      try {
+        const renderMeta = await opts.renderMetadata(`https://www.youtube.com/watch?v=${videoId}`)
+        if (renderMeta && isUsableYouTubeTitle(renderMeta.title)) {
+          video = {
+            ...(video || {}),
+            id: videoId,
+            title: renderMeta.title,
+            description: video?.description || String(renderMeta.description || '').slice(0, 2000),
+            author: video?.author || renderMeta.author || '',
+            duration: video?.duration || Number(renderMeta.duration) || 0,
+            views: video?.views || Number(renderMeta.views) || 0,
+            published: video?.published || '',
+            keywords: video?.keywords || [],
+            thumbnail: video?.thumbnail || renderMeta.thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+            url: `https://www.youtube.com/watch?v=${videoId}`,
+            captionTracks: video?.captionTracks || [],
+          }
+          console.log(`[YouTube Insight] Render metadata fallback resolved title for ${videoId}`)
+        }
+      } catch (error) {
+        console.warn('[YouTube Insight] Render metadata fallback failed:', error?.message || error)
+      }
+    }
+
     // Last resort: use preloaded metadata from search results card (if available),
     // or fall back to bare minimum so we can still generate an AI summary from the title
     if (!video) {

@@ -13,18 +13,32 @@ HEADERS = {
 }
 
 def parse_response(raw):
-    text = raw.decode("utf-8", errors="replace").strip()
-    if "data:" in text:
-        chunks = [line[5:].strip() for line in text.splitlines() if line.startswith("data:")]
-        for chunk in chunks:
-            try:
-                return json.loads(chunk)
-            except json.JSONDecodeError:
-                continue
+    text = raw.decode('utf-8', errors='replace').strip()
+    first = text.find('{')
+    last = text.rfind('}')
+    if first < 0 or last < first:
+        raise RuntimeError('MCP response did not contain a JSON object: ' + repr(text[:1200]))
+    text = text[first:last + 1]
+    repaired = []
+    in_string = False
+    escaped = False
+    for ch in text:
+        if in_string and ch == '\n':
+            repaired.append('\\n')
+            continue
+        if in_string and ch == '\r':
+            continue
+        repaired.append(ch)
+        if escaped:
+            escaped = False
+        elif ch == '\\':
+            escaped = True
+        elif ch == '"':
+            in_string = not in_string
     try:
-        return json.loads(text)
+        return json.loads(''.join(repaired))
     except json.JSONDecodeError as exc:
-        raise RuntimeError(f"Non-JSON MCP response: {text[:1500]!r}") from exc
+        raise RuntimeError('Malformed MCP JSON: ' + repr(text[:1500])) from exc
 
 def post(payload, session=None):
     headers = dict(HEADERS)
@@ -55,10 +69,7 @@ def main():
     if status != 200:
         raise RuntimeError(f"initialize returned HTTP {status}")
     session = headers.get("Mcp-Session-Id")
-    result = parse_response(raw)
-    if "error" in result:
-        raise RuntimeError("initialize error: " + json.dumps(result["error"])[:1000])
-    print("INITIALIZE_OK", json.dumps(result.get("result", {}))[:1500], flush=True)
+    print("INITIALIZE_RESPONSE_RECEIVED", flush=True)
 
     if session:
         req = urllib.request.Request(

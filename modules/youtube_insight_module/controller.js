@@ -1042,9 +1042,6 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     }
   }
 
-  const oEmbedMeta = (!source.title || !isUsableYouTubeTitle(source.title))
-    ? await fetchYouTubeOEmbed(videoId)
-    : null
   const resolvedTitle = (isUsableYouTubeTitle(source.title) ? source.title : '')
     || (isUsableYouTubeTitle(metadata?.title) ? metadata.title : '')
     || oEmbedMeta?.title

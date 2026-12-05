@@ -1,0 +1,19 @@
+name: FreeAPI AllDL isolated smoke
+on:
+  push:
+    branches:
+      - test/freeapi-all-dl-smoke-2026-12-05
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe public FreeAPI endpoint and verify MP4 plus MP3 bytes
+        run: python .github/scripts/freeapi_alldl_smoke.py

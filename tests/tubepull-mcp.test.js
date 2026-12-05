@@ -46,9 +46,9 @@ try {
   assert.equal(result.format, 'm4a');
   assert.equal(result.title, 'Sample title');
   assert.equal(calls.length, 3);
-  assert.equal(calls[0].headers.get('x-mcp-client-id'), 'dzagent-cloudflare-worker');
-  assert.equal(calls[1].headers.get('x-mcp-client-id'), 'dzagent-cloudflare-worker');
-  assert.equal(calls[2].headers.get('x-mcp-client-id'), 'dzagent-cloudflare-worker');
+  assert.equal(calls[0].headers.has('x-mcp-client-id'), false);
+  assert.equal(calls[1].headers.has('x-mcp-client-id'), false);
+  assert.equal(calls[2].headers.has('x-mcp-client-id'), false);
   const toolCall = JSON.parse(calls[2].body);
   assert.equal(toolCall.params.arguments.format, 'm4a');
 } finally {

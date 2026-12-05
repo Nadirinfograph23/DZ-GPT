@@ -142,7 +142,7 @@ async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
   assert.match(discussionPrompt, /إنشاء تطبيق ويب باستخدام JavaScript/)
   assert.ok(
     discussionPrompt.indexOf('هذا تفريغ عربي تجريبي') < discussionPrompt.indexOf('وصف الفيديو')
-      && discussionPrompt.indexOf('وصف الفيديو') < discussionPrompt.indexOf('العنوان — الملاذ الأخير فقط'),
+      && discussionPrompt.indexOf('وصف الفيديو') < discussionPrompt.indexOf('عنوان الفيديو — الملاذ الأخير فقط'),
     'the shared discussion prompt must prioritize translated CC, then description, then title',
   )
   assert.match(discussionPrompt, /ربط الواجهة بواجهة API/)

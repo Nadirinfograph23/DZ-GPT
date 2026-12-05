@@ -2114,8 +2114,8 @@ async function handleYoutubeDownloadApi(request, env = {}) {
 
   // TubePull is the selected provider. The browser receives only a same-origin
   // DZ Agent URL; the signed R2 delivery URL stays server-side in this Worker.
-  let filename = sanitizeMediaFilename(body?.filename || 'youtube-' + mode, mode)
-  if (mode === 'audio') filename = filename.replace(/\.mp3$/i, '.m4a')
+  const initialFilename = sanitizeMediaFilename(body?.filename || 'youtube-' + mode, mode)
+  const filename = initialFilename.replace(/\.[a-z0-9]{2,5}$/i, '') + (mode === 'audio' ? '.m4a' : '.mp4')
   const downloadUrl = new URL('/api/dz-tube/tubepull-proxy', request.url)
   downloadUrl.searchParams.set('source', sourceUrl)
   downloadUrl.searchParams.set('mode', mode)
@@ -2145,7 +2145,7 @@ async function handleTubePullMediaProxy(request, url) {
     .trim()
     .slice(0, 140)
   const extension = mode === 'audio' ? 'm4a' : 'mp4'
-  const baseName = requestedName.replace(/\.(mp3|m4a|mp4)$/i, '') || 'youtube-' + mode
+  const baseName = requestedName.replace(/\.[a-z0-9]{2,5}$/i, '') || 'youtube-' + mode
   const filename = baseName + '.' + extension
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 300000)

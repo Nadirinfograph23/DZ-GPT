@@ -385,7 +385,7 @@ async function testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadat
   assert.match(prompt, /هذا تفريغ عربي تجريبي/)
   assert.ok(
     prompt.indexOf('هذا تفريغ عربي تجريبي') < prompt.indexOf('وصف الفيديو')
-      && prompt.indexOf('وصف الفيديو') < prompt.indexOf('العنوان — الملاذ الأخير فقط'),
+      && prompt.indexOf('وصف الفيديو') < prompt.indexOf('عنوان الفيديو — الملاذ الأخير فقط'),
     'selected search results must use the same CC → description → title evidence order',
   )
   assert.match(result.captionText, /طريقة تطبيق التأثيرات/)

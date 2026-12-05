@@ -19,8 +19,12 @@ def request(path, method="GET", payload=None):
     if data is not None:
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
-        return response.status, response.headers, response.read()
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
+            return response.status, response.headers, response.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(1000).decode(errors="replace")
+        raise RuntimeError(f"{method} {BASE + path} returned HTTP {exc.code}: {detail}") from exc
 
 def start_job(fmt):
     status, _, raw = request("/info", "POST", {"url": SAMPLE})

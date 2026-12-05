@@ -843,7 +843,7 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
         video.author ? `📺 ${video.author}` : null,
         video.duration > 0 ? `⏱️ ${fmtDuration(video.duration)}` : null,
         'اختر الإجراء الذي تريده أسفل معاينة الفيديو.',
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       return { flow: 'url', message, video: { ...video, captionTracks: undefined }, suggestions: [], captionText: null, captionNote: null };
     }
 

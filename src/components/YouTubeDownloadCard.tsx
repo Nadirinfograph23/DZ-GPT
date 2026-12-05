@@ -24,6 +24,16 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
         throw new Error(data?.error || 'تعذر تجهيز رابط التنزيل.')
       }
       setLinks(previous => ({ ...previous, [mode]: data.downloadUrl }))
+
+      // Start the same-origin attachment route immediately after it is prepared.
+      // Keep the visible link below as a manual retry if the mobile browser blocks it.
+      const downloadLink = document.createElement('a')
+      downloadLink.href = data.downloadUrl
+      downloadLink.download = ''
+      downloadLink.rel = 'noopener'
+      document.body.appendChild(downloadLink)
+      downloadLink.click()
+      downloadLink.remove()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'تعذر الاتصال بخدمة التنزيل.')
     } finally {
@@ -50,8 +60,8 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
           صوت MP3
         </button>
       </div>
-      {links.video && <a className="dz-youtube-download__ready" href={links.video} download><CheckCircle2 size={15} /> تنزيل الفيديو جاهز</a>}
-      {links.audio && <a className="dz-youtube-download__ready" href={links.audio} download><CheckCircle2 size={15} /> تنزيل الصوت جاهز</a>}
+      {links.video && <a className="dz-youtube-download__ready" href={links.video} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الفيديو</a>}
+      {links.audio && <a className="dz-youtube-download__ready" href={links.audio} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الصوت</a>}
       {error && <p className="dz-youtube-download__error"><AlertCircle size={14} /> {error}</p>}
       <small>استخدم التنزيل للمحتوى الذي تملكه أو لديك إذن بتنزيله.</small>
     </section>

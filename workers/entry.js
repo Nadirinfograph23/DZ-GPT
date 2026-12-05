@@ -773,7 +773,29 @@ async function fetchChatDirect(request, env = {}) {
         const pastedYouTubeUrl = extractYouTubeUrl(lastUser);
         const remainingPrompt = pastedYouTubeUrl ? lastUser.replace(pastedYouTubeUrl, '').replace(/[\\s.,،؛!?؟()[\\]{}"'<>]/g, '') : lastUser;
         const linkOnlyRequest = !!pastedYouTubeUrl && remainingPrompt.length === 0;
-        const yt = await handleYouTubeInput(linkOnlyRequest ? pastedYouTubeUrl : lastUser, { aiGenerate: youtubeAiGenerate, metadataOnly: linkOnlyRequest });
+        const renderMetadata = async videoUrl => {
+          const { createRenderMetadataRequest } = await import('../lib/media/render-media-api.js');
+          const spec = createRenderMetadataRequest(videoUrl, env);
+          if (!spec) return null;
+          const metadataController = new AbortController();
+          const metadataTimeout = setTimeout(() => metadataController.abort(), 12000);
+          try {
+            const response = await fetch(spec.url, { ...spec.init, signal: metadataController.signal });
+            if (!response.ok) return null;
+            const metadata = await response.json().catch(() => null);
+            return metadata?.success && metadata?.title ? metadata : null;
+          } catch (error) {
+            console.warn('[Worker:YouTubeInsight] Render metadata request failed:', error?.name || 'request_error');
+            return null;
+          } finally {
+            clearTimeout(metadataTimeout);
+          }
+        };
+        const yt = await handleYouTubeInput(linkOnlyRequest ? pastedYouTubeUrl : lastUser, {
+          aiGenerate: youtubeAiGenerate,
+          metadataOnly: linkOnlyRequest,
+          renderMetadata,
+        });
         return new Response(JSON.stringify({
           content: yt?.message || '',
           model: 'youtube-insight',

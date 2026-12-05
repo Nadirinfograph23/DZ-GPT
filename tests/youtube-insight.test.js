@@ -422,6 +422,37 @@ async function testGenericPlatformNameIsNeverUsedAsVideoTitle() {
   assert.doesNotMatch(discussionPrompt, /العنوان الحقيقي للفيديو: YouTube/)
 }
 
+async function testRenderMetadataRecoversGenericOrMissingPreviewTitle() {
+  const videoId = 'renderinfo001'
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) return new Response('', { status: 404 })
+    if (url.includes('youtube.com/oembed?')) return new Response('', { status: 404 })
+    return new Response('', { status: 404 })
+  }
+  let requestedUrl = ''
+  const result = await handleYouTubeInput('https://m.youtube.com/shorts/' + videoId, {
+    metadataOnly: true,
+    renderMetadata: async url => {
+      requestedUrl = url
+      return {
+        success: true,
+        title: 'عنوان الفيديو الحقيقي من Render',
+        author: 'قناة الاختبار',
+        description: 'وصف موثوق من yt-dlp',
+        duration: 123,
+        thumbnail: 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg',
+      }
+    },
+  })
+  assert.equal(requestedUrl, 'https://www.youtube.com/watch?v=' + videoId)
+  assert.equal(result.video.title, 'عنوان الفيديو الحقيقي من Render')
+  assert.equal(result.video.author, 'قناة الاختبار')
+  assert.equal(result.video.duration, 123)
+  assert.match(result.message, /عنوان الفيديو الحقيقي من Render/)
+  assert.equal(result.analysis, undefined, 'metadata fallback must not auto-start video analysis')
+}
+
 try {
   testWorkerResponseRendersYouTubePanel()
   testSelectedVideoCarriesDescriptionFromSearchCard()
@@ -429,6 +460,8 @@ try {
   console.log('✅ Arabic ordinal suggestions route to the correct selected video')
   await testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadata()
   console.log('✅ Selected video fetches nested YouTube captions even when card metadata is already present')
+  await testRenderMetadataRecoversGenericOrMissingPreviewTitle()
+  console.log('✅ Render yt-dlp metadata restores the real title for a Shorts preview')
   await testGenericPlatformNameIsNeverUsedAsVideoTitle()
   console.log('✅ Generic YouTube platform label is replaced by the real oEmbed video title')
     await testInvidiousCaptionsFallbackForDiscussion()

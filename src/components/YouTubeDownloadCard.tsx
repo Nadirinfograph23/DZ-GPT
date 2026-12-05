@@ -10,6 +10,9 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
   const [error, setError] = useState('')
 
   const prepareDownload = async (mode: DownloadMode) => {
+    // Open the destination synchronously during the tap. Mobile browsers often
+    // block a new download tab opened only after the asynchronous prepare call.
+    const downloadWindow = window.open('about:blank', '_blank')
     setLoading(mode)
     setError('')
     try {
@@ -21,20 +24,26 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok || !data?.ok || typeof data.downloadUrl !== 'string') {
+        downloadWindow?.close()
         throw new Error(data?.error || 'تعذر تجهيز رابط التنزيل.')
       }
       setLinks(previous => ({ ...previous, [mode]: data.downloadUrl }))
 
-      // Start the same-origin attachment route immediately after it is prepared.
-      // Keep the visible link below as a manual retry if the mobile browser blocks it.
-      const downloadLink = document.createElement('a')
-      downloadLink.href = data.downloadUrl
-      downloadLink.download = ''
-      downloadLink.rel = 'noopener'
-      document.body.appendChild(downloadLink)
-      downloadLink.click()
-      downloadLink.remove()
+      if (downloadWindow && !downloadWindow.closed) {
+        downloadWindow.location.replace(new URL(data.downloadUrl, window.location.origin).toString())
+      } else {
+        // Keep a visible same-origin link as a reliable manual retry when the
+        // browser blocks the synchronously opened destination tab.
+        const downloadLink = document.createElement('a')
+        downloadLink.href = data.downloadUrl
+        downloadLink.download = ''
+        downloadLink.rel = 'noopener'
+        document.body.appendChild(downloadLink)
+        downloadLink.click()
+        downloadLink.remove()
+      }
     } catch (cause) {
+      downloadWindow?.close()
       setError(cause instanceof Error ? cause.message : 'تعذر الاتصال بخدمة التنزيل.')
     } finally {
       setLoading(null)

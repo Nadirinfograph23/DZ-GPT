@@ -2531,3 +2531,24 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Use a valid preloaded search-card title as a final title enrichment source; never replace a real title with a platform label.
 - Route both MP4 and MP3 downloads through the authenticated Render service when `MEDIA_API_BASE_URL` and `MEDIA_API_SECRET` are configured. Render exposes `/youtube/video` and `/youtube/audio`; the Worker proxy validates the expected media content type and keeps the secret server-side.
 - Retain the existing Cobalt fallback for either mode. No UI, search, unrelated media providers, or Vercel configuration is changed.
+
+
+## 2026-12-05 — YouTube Render metadata fallback and mobile download activation
+
+- **Scope:** `Nadirinfograph23/DZ-GPT`, working branch `fix/youtube-render-metadata-and-mobile-download`, based on production HEAD `1bedd274c09ca82285ee5e048c8af42b4fda60e8`.
+- **Reported regression:** after PR #180 reached Cloudflare, the user observed no MP4/MP3 download and YouTube preview/discussion title reverted to the generic `YouTube` label.
+- **Diagnosis from source review:** the Worker YouTube preview path used page scraping, oEmbed, and Invidious only; the Render service already exposes authenticated `POST /youtube/info` backed by yt-dlp, but the Worker did not call it. The download card opened its attachment only after awaiting an asynchronous prepare request; mobile browsers can block that delayed popup/navigation because the original tap activation has expired.
+- **Changes on this branch (not merged or deployed):**
+  1. Added `createRenderMetadataRequest()` to `lib/media/render-media-api.js`, keeping `MEDIA_API_SECRET` server-side and targeting the existing `/youtube/info` endpoint.
+  2. Injected a bounded (12-second) Render metadata callback from `workers/entry.js` into the YouTube controller. It is used only as a final fallback when scraped/oEmbed/Invidious metadata is missing or has a generic title. It preserves the explicit-link preview-only behavior and does not start captions or AI analysis.
+  3. Changed `YouTubeDownloadCard.tsx` to synchronously open its destination tab during the user's tap, then navigate that tab to the same-origin attachment route after the prepare response. The visible retry link remains when popups are blocked.
+  4. Added focused tests for authenticated Render metadata request construction and recovery of a real Shorts title from Render metadata.
+- **Files changed:** `lib/media/render-media-api.js`, `modules/youtube_insight_module/controller.js`, `workers/entry.js`, `src/components/YouTubeDownloadCard.tsx`, `tests/render-media-api.test.js`, `tests/youtube-insight.test.js`, and this log.
+- **Important limits:** source-level reasoning does not prove that the Render service currently succeeds for the user's particular YouTube URL, nor does it prove an MP4/MP3 file downloads on Android. PR checks and a real device test are still required.
+- **Deployment safety:** this branch is not one of the production deployment workflow's push branches (`devin/1774405518-init-dz-gpt` or `main`). Do not merge or dispatch a production deployment without the user's explicit release approval. Vercel is not part of this project's production deployment path.
+
+### Next verification
+1. Run the PR checks, especially `npm run build`, which includes `tests/render-media-api.test.js` and `tests/youtube-insight.test.js`.
+2. Review the complete diff for unintended changes and confirm the PR targets `devin/1774405518-init-dz-gpt`.
+3. If checks pass, leave the PR open for the user to review/approve before merge and production deployment.
+4. After a separately approved release, test a pasted Shorts URL preview, then MP4 and MP3 download on Android Chrome. Record the exact observed result; do not infer success from the PR or deploy status.

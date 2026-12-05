@@ -995,7 +995,7 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
 // ═══════════════════════════════════════════════════════════════════════════
 // handleVideoDiscussion — Answer questions about an active video
 // ═══════════════════════════════════════════════════════════════════════════
-export async function handleVideoDiscussion(youtubeContext, question, history = [], aiGenerate) {
+export async function handleVideoDiscussion(youtubeContext, question, history = [], aiGenerate, options = {}) {
   const source = youtubeContext || {}
   const videoId = source.id || extractVideoId(source.url || '')
 
@@ -1016,6 +1016,32 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
   const oEmbedMeta = (!source.title || !isUsableYouTubeTitle(source.title))
     ? await fetchYouTubeOEmbed(videoId)
     : null
+
+  // Use the same authenticated Render yt-dlp metadata fallback as the preview
+  // when both the selected card and public metadata sources lack a real title.
+  if (!isUsableYouTubeTitle(source.title) && !isUsableYouTubeTitle(metadata?.title) && !isUsableYouTubeTitle(oEmbedMeta?.title)
+      && typeof options.renderMetadata === 'function') {
+    try {
+      const renderMeta = await options.renderMetadata(`https://www.youtube.com/watch?v=${videoId}`)
+      if (renderMeta && isUsableYouTubeTitle(renderMeta.title)) {
+        metadata = {
+          ...(metadata || {}),
+          id: videoId,
+          title: renderMeta.title,
+          author: metadata?.author || renderMeta.author || '',
+          description: metadata?.description || String(renderMeta.description || '').slice(0, 2000),
+          duration: metadata?.duration || Number(renderMeta.duration) || 0,
+          views: metadata?.views || Number(renderMeta.views) || 0,
+          thumbnail: metadata?.thumbnail || renderMeta.thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+          url: `https://www.youtube.com/watch?v=${videoId}`,
+          captionTracks: metadata?.captionTracks || [],
+        }
+      }
+    } catch (error) {
+      console.warn('[YouTube Discussion] Render metadata fallback failed:', error?.message || error)
+    }
+  }
+
   const resolvedTitle = (isUsableYouTubeTitle(source.title) ? source.title : '')
     || (isUsableYouTubeTitle(metadata?.title) ? metadata.title : '')
     || oEmbedMeta?.title

@@ -713,6 +713,7 @@ async function fetchChatDirect(request, env = {}) {
           lastUser,
           messages.slice(0, -1),
           youtubeAiGenerate,
+          { renderMetadata: videoUrl => fetchRenderYouTubeMetadata(videoUrl, env) },
         );
         const ctx = payload.youtubeContext;
         const video = discussion?.video || ctx;
@@ -773,24 +774,7 @@ async function fetchChatDirect(request, env = {}) {
         const pastedYouTubeUrl = extractYouTubeUrl(lastUser);
         const remainingPrompt = pastedYouTubeUrl ? lastUser.replace(pastedYouTubeUrl, '').replace(/[\\s.,،؛!?؟()[\\]{}"'<>]/g, '') : lastUser;
         const linkOnlyRequest = !!pastedYouTubeUrl && remainingPrompt.length === 0;
-        const renderMetadata = async videoUrl => {
-          const { createRenderMetadataRequest } = await import('../lib/media/render-media-api.js');
-          const spec = createRenderMetadataRequest(videoUrl, env);
-          if (!spec) return null;
-          const metadataController = new AbortController();
-          const metadataTimeout = setTimeout(() => metadataController.abort(), 12000);
-          try {
-            const response = await fetch(spec.url, { ...spec.init, signal: metadataController.signal });
-            if (!response.ok) return null;
-            const metadata = await response.json().catch(() => null);
-            return metadata?.success && metadata?.title ? metadata : null;
-          } catch (error) {
-            console.warn('[Worker:YouTubeInsight] Render metadata request failed:', error?.name || 'request_error');
-            return null;
-          } finally {
-            clearTimeout(metadataTimeout);
-          }
-        };
+        const renderMetadata = videoUrl => fetchRenderYouTubeMetadata(videoUrl, env);
         const yt = await handleYouTubeInput(linkOnlyRequest ? pastedYouTubeUrl : lastUser, {
           aiGenerate: youtubeAiGenerate,
           metadataOnly: linkOnlyRequest,
@@ -2191,6 +2175,25 @@ async function handleRenderMediaProxy(request, url, env = {}) {
     return handleCobaltMediaProxy(new Request(fallbackUrl.toString(), { method: 'GET', headers: request.headers }), fallbackUrl)
   } catch {
     return cobaltProxyJson({ error: 'تعذر تنزيل الوسائط من Render أو Cobalt حالياً. حاول مجدداً لاحقاً.' }, 502)
+  }
+}
+
+async function fetchRenderYouTubeMetadata(videoUrl, env = {}) {
+  const { createRenderMetadataRequest } = await import('../lib/media/render-media-api.js')
+  const spec = createRenderMetadataRequest(videoUrl, env)
+  if (!spec) return null
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 12000)
+  try {
+    const response = await fetch(spec.url, { ...spec.init, signal: controller.signal })
+    if (!response.ok) return null
+    const metadata = await response.json().catch(() => null)
+    return metadata?.success && metadata?.title ? metadata : null
+  } catch (error) {
+    console.warn('[Worker:YouTubeInsight] Render metadata request failed:', error?.name || 'request_error')
+    return null
+  } finally {
+    clearTimeout(timeout)
   }
 }
 

@@ -394,6 +394,34 @@ async function testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadat
 }
 
 
+
+async function testRenderMetadataRecoversGenericDiscussionTitle() {
+  const videoId = 'renderdiscuss01'
+  globalThis.fetch = async () => new Response('', { status: 404 })
+  let requestedUrl = ''
+  const result = await handleVideoDiscussion(
+    { id: videoId, title: 'يوتيوب', channel: 'قناة الاختبار' },
+    'ناقش هذا الفيديو',
+    [],
+    async () => ({ content: 'مناقشة تجريبية لموضوع الفيديو.' }),
+    {
+      renderMetadata: async url => {
+        requestedUrl = url
+        return {
+          success: true,
+          title: 'العنوان الحقيقي للمقطع من Render',
+          author: 'قناة الاختبار',
+          duration: 95,
+          thumbnail: 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg',
+        }
+      },
+    },
+  )
+  assert.equal(requestedUrl, 'https://www.youtube.com/watch?v=' + videoId)
+  assert.equal(result.video.title, 'العنوان الحقيقي للمقطع من Render')
+  assert.match(result.reply, /مناقشة تجريبية/)
+}
+
 async function testGenericPlatformNameIsNeverUsedAsVideoTitle() {
   const videoId = 'titlefix0001'
   let discussionPrompt = ''
@@ -462,6 +490,8 @@ try {
   console.log('✅ Selected video fetches nested YouTube captions even when card metadata is already present')
   await testRenderMetadataRecoversGenericOrMissingPreviewTitle()
   console.log('✅ Render yt-dlp metadata restores the real title for a Shorts preview')
+  await testRenderMetadataRecoversGenericDiscussionTitle()
+  console.log('✅ Render yt-dlp metadata restores generic titles during selected-video discussion')
   await testGenericPlatformNameIsNeverUsedAsVideoTitle()
   console.log('✅ Generic YouTube platform label is replaced by the real oEmbed video title')
     await testInvidiousCaptionsFallbackForDiscussion()

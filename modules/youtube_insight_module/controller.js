@@ -108,9 +108,10 @@ function decodeYouTubeText(value) {
 }
 
 function isUsableYouTubeTitle(value) {
-  const title = String(value || '').trim()
+  const title = decodeYouTubeText(String(value || '')).replace(/\s+/g, ' ').trim()
   if (!title) return false
-  return !/^(?:youtube(?:\s+shorts?)?|youtube\s+player|يوتيوب(?:\s+شورتس?)?|فيديو(?:\s+youtube)?|فيديو\s+يوتيوب|عنوان\s+الفيديو\s+غير\s+متاح)$/i.test(title)
+  // Reject platform chrome returned by partial/blocked watch pages.
+  return !/^(?:youtube(?:\.com)?|youtu\.be)(?:\s*[-–—|:]\s*(?:home|watch|shorts?|video|player))?$|^(?:watch\s+on\s+youtube|youtube\s+(?:shorts?|player)|يوتيوب(?:\s+شورتس?)?|فيديو(?:\s+youtube)?|فيديو\s+يوتيوب|عنوان\s+الفيديو\s+غير\s+متاح)$/i.test(title)
 }
 
 async function fetchYouTubeOEmbed(videoId) {
@@ -391,7 +392,7 @@ async function fetchVideoMetaInvidious(videoId) {
       const ct = r.headers.get('content-type') || ''
       if (!ct.includes('json')) continue
       const d = await r.json()
-      if (!d?.title) continue
+      if (!isUsableYouTubeTitle(d?.title)) continue
       return {
         id: videoId,
         title: d.title || '',
@@ -837,7 +838,7 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
     // Last resort: use preloaded metadata from search results card (if available),
     // or fall back to bare minimum so we can still generate an AI summary from the title
     if (!video) {
-      if (preloadedMeta?.title) {
+      if (isUsableYouTubeTitle(preloadedMeta?.title)) {
         console.log(`[YouTube Insight] Using preloaded meta for ${videoId}: "${preloadedMeta.title}"`)
         video = {
           id: videoId,
@@ -877,6 +878,8 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
       if (!isUsableYouTubeTitle(video.title)) video.title = oEmbedMeta.title
       if (!video.author) video.author = oEmbedMeta.author
     }
+    // Never expose YouTube's generic page chrome as if it were the video's title.
+    if (!isUsableYouTubeTitle(video.title)) video.title = 'عنوان الفيديو غير متاح'
 
     // A pasted URL alone shows a preview; defer captions and AI until the user chooses.
     if (metadataOnly) {

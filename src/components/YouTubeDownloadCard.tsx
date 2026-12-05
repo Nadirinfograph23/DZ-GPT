@@ -20,7 +20,7 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
         cache: 'no-store',
-        body: JSON.stringify({ url, mode }),
+        body: JSON.stringify({ url, mode, filename: title || 'youtube-' + mode }),
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok || !data?.ok || typeof data.downloadUrl !== 'string') {
@@ -66,7 +66,7 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
         </button>
         <button type="button" onClick={() => prepareDownload('audio')} disabled={!!loading}>
           {loading === 'audio' ? <Loader2 size={15} className="dz-youtube-download__spin" /> : <Music size={15} />}
-          صوت MP3
+          صوت M4A
         </button>
       </div>
       {links.video && <a className="dz-youtube-download__ready" href={links.video} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الفيديو</a>}

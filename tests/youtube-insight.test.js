@@ -412,7 +412,8 @@ async function testGenericPlatformNameIsNeverUsedAsVideoTitle() {
     'ناقش الفيديو',
     [],
     async ({ messages }) => {
-      discussionPrompt = messages.find(message => message.role === 'system')?.content || ''
+      const systemMessage = messages.find(message => message.role === 'system')?.content || ''
+      if (systemMessage.includes('محلّل فيديوهات ذكي')) discussionPrompt = systemMessage
       return { content: 'نناقش موضوع الفيديو بعد تثبيت عنوانه الصحيح.' }
     },
   )

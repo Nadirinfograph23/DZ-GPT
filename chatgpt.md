@@ -2552,3 +2552,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 2. Review the complete diff for unintended changes and confirm the PR targets `devin/1774405518-init-dz-gpt`.
 3. If checks pass, leave the PR open for the user to review/approve before merge and production deployment.
 4. After a separately approved release, test a pasted Shorts URL preview, then MP4 and MP3 download on Android Chrome. Record the exact observed result; do not infer success from the PR or deploy status.
+
+
+## 2026-12-05 — إصلاح تهيئة Render ومصدر عنوان مناقشة الفيديو
+
+- **التشخيص الإنتاجي:** فحص إعدادات Worker `dzagent` عبر Cloudflare أظهر أن `MEDIA_API_BASE_URL` و`MEDIA_API_SECRET` غير موجودين ضمن bindings الحالية. لذلك كان شرط Render في `handleYoutubeDownloadApi` و`handleRenderMediaProxy` غير متحقق، وكان مسار التنزيل يرجع إلى Cobalt. فحوص نشر SHA وحدها لم تكن تختبر اختيار مزود التنزيل.
+- **السبب المرجح للمتغير النصي:** `wrangler.toml` هو ملف إعداد النشر الفعلي، لكنه لم يكن يعرّف `MEDIA_API_BASE_URL` ضمن `[vars]`. أضيف عنوان الخدمة إلى الملف حتى يبقى ضمن إعدادات النشر المصدريّة.
+- **السر:** لا يُخزّن `MEDIA_API_SECRET` في المستودع أو ملف Wrangler. يجب إضافته كـ Worker Secret في إعدادات Worker `dzagent` بعد نشر هذا التغيير، ثم التحقق من ظهوره كـ `secret_text` دون قراءة قيمته أو مشاركتها.
+- **مناقشة الفيديو:** أضيف تمرير callback metadata الآمن من Worker إلى `handleVideoDiscussion`، بحيث يستخدم yt-dlp من Render إذا كان عنوان بطاقة الفيديو عاماً أو مفقوداً وتعذّر عنوان YouTube وInvidious. لا يبدأ لصق الرابط وحده أي تحليل، وتبقى أولوية CC/التفريغ ثم الوصف ثم العنوان كما هي.
+- **الاختبارات:** أضيف اختبار لاستعادة عنوان الفيديو الحقيقي أثناء المناقشة عندما تكون بيانات المصدر عامة. يجب تشغيل `npm run build` واختبارات YouTube قبل الدمج.
+- **حدود التحقق:** لا يدّعي هذا التغيير نجاح تنزيل MP4/MP3 فعلياً أو نجاح المناقشة على الهاتف حتى ينجح اختيار Render في الإنتاج وتُختبر الوظائف على الموقع.
+- **النطاق:** لا تعديل على DZTube العام أو Orion Store أو بحث الفيديوهات ذي النتائج الثماني أو أي إجابات مبرمجة أخرى.
+- **الفرع:** `fix/render-worker-bindings-and-youtube-discussion-metadata`. لم يتم الدمج أو النشر في هذه المرحلة.

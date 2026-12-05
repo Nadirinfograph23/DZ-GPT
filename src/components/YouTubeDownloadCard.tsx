@@ -85,8 +85,8 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
         </button>
       </div>
       {progress && <small className="dz-youtube-download__status" role="status" aria-live="polite">{progress}</small>}
-      {links.video && <a className="dz-youtube-download__ready" href={links.video} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الفيديو</a>}
-      {links.audio && <a className="dz-youtube-download__ready" href={links.audio} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الصوت</a>}
+      {links.video && <a className="dz-youtube-download__ready" href={links.video} download><CheckCircle2 size={15} /> اضغط هنا لبدء تنزيل الفيديو</a>}
+      {links.audio && <a className="dz-youtube-download__ready" href={links.audio} download><CheckCircle2 size={15} /> اضغط هنا لبدء تنزيل الصوت MP3</a>}
       {error && <p className="dz-youtube-download__error"><AlertCircle size={14} /> {error}</p>}
       <small>استخدم التنزيل للمحتوى الذي تملكه أو لديك إذن بتنزيله.</small>
     </section>

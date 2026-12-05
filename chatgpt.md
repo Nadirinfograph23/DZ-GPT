@@ -2433,3 +2433,76 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - اختبارات جديدة: تحقق نطاقات وروابط YouTube، اكتشاف نية التنزيل، ورفض SSRF/الروابط غير الآمنة، مع اختبار مزود وهمي. أُضيف أيضاً حد أقصى لحجم جسم طلب Worker (4KB) وطول رابط المصدر (2KB)، مع مهلة قصيرة لكل مزود بديل. طلبات «تحميل تطبيق يوتيوب» تبقى خارج نية تنزيل الفيديو.
 - التراجع: إزالة lib/media/youtube-download.js وsrc/components/YouTubeDownloadCard.tsx وtests/youtube-download.test.js، وإرجاع تغييرات Worker وVercel وDZChatBox وCSS وpackage.json وchatgpt.md إلى commit السابق.
 - لم يتم تفعيل النشر المباشر من هذا التعديل؛ يلزم اجتياز CI ثم دمج PR والتحقق من Cloudflare Worker deployment.
+
+## 2026-12-04 — فصل معاينة رابط YouTube عن المناقشة والتحليل
+
+- إرسال رابط YouTube وحده يعرض معاينة الفيديو وبياناته فقط؛ لا ينشئ ملخصاً ولا يشغّل التحليل تلقائياً.
+- أسفل المعاينة تظهر خيارات تنزيل الفيديو والصوت MP3، وزرا «مناقشة الفيديو» و«تحليل الفيديو».
+- استخراج الترجمة النصية والمناقشة مؤجلان حتى اختيار المستخدم؛ مسار المناقشة يعيد استخدام `handleVideoDiscussion` ويعتمد على العنوان والوصف والترجمة المتاحة، مع التصريح بحدود البيانات عند غيابها.
+- طلب البحث مثل «فوتوشوب بالفيديو» يبقى في YouTube Insight ويعرض حتى 8 نتائج.
+- التغيير محدود إلى Worker/controller/بطاقة المحادثة، دون تغيير Orion Store أو DZTube أو الإجابات الثابتة.
+- التراجع: استرجاع الملفات الثلاثة من commit السابق وإزالة هذا القسم من `chatgpt.md`.
+- لا تعتبر الميزة منشورة قبل نجاح CI ونشر Cloudflare Worker والتحقق من نسخة الإنتاج.
+
+
+## 2026-12-05 — توحيد مناقشة وتحليل فيديو YouTube وتحسين نقص البيانات
+
+- دمج الإجراءين في زر واحد: «مناقشة وتحليل الفيديو»؛ يبدأ عند ضغط المستخدم فقط، ولا يتغير سلوك المعاينة التلقائية للرابط.
+- تسلسل مصادر المعرفة: ترجمة/CC المتاحة من YouTube (بما فيها الترجمة التلقائية)، ثم التفريغ العام عبر Invidious، ثم وصف الفيديو، ثم العنوان وحده كآخر حل.
+- عند غياب الترجمة والوصف، يواصل DZ Agent مناقشة موضوع العنوان بالمعرفة العامة بصياغة صريحة مثل «نظراً لعدم توفر معطيات كافية، لكن حسب عنوان الفيديو…» مع الفصل بين استنتاج موضوع العنوان والمحتوى الفعلي غير المعروف.
+- يمنع الادعاء بمشاهدة الفيديو أو نسبة مشاهد/تصريحات/خطوات إليه دون نص يدعمها. يمكن للمستخدم تزويد الوصف أو CC/التفريغ لتحسين الدقة.
+- الإضافة محصورة في واجهة YouTube ومسار المناقشة؛ لا تغيير في بحث الفيديوهات ذي النتائج الثماني، التنزيل، Orion Store، DZTube أو الإجابات المبرمجة.
+- أضيف اختبار انحدار لحالة توفر العنوان فقط وتعطل الذكاء الاصطناعي، واختبار استمرار سلوك البحث عن 8 نتائج والمعاينة دون تحليل تلقائي.
+- التراجع: إعادة الملفات `modules/youtube_insight_module/controller.js` و`src/components/DZChatBox.tsx` و`src/styles/dz-chatbox.css` و`tests/youtube-insight.test.js` و`chatgpt.md` إلى commit السابق لهذا التعديل.
+- لم يحدث نشر إنتاجي؛ يلزم نجاح CI ثم دمج PR والتحقق من نشر Cloudflare Worker وفحص `https://dzagent.app`.
+
+
+## 2026-12-05 — إصلاح عنوان Shorts وسياق المناقشة
+
+- تحسين استخراج عنوان YouTube من وسوم meta حتى لو اختلف ترتيب `content` و`property`، مع الرجوع إلى وسم `title` أو `videoDetails.title` عند الحاجة.
+- تثبيت عنوان الفيديو المختار في سياق المناقشة ورسالة البدء، ومنع ظهور شريط «نقاش حول» فارغاً؛ إذا تعذر الحصول على عنوان فعلي تظهر رسالة واضحة بدلاً من فراغ.
+- توجيه المناقشة إلى موضوع عنوان الفيديو نفسه، ومنع الانحراف إلى شرح منصة YouTube Shorts ما لم يكن ذلك هو موضوع العنوان فعلاً.
+- إضافة اختبار انحدار لرابط Shorts `Mts7_aIKa4c` يحاكي وسم `og:title` بترتيب خصائص مختلف.
+- لم يتم دمج PR أو النشر إلى الإنتاج بعد؛ يلزم انتظار CI ثم التحقق من Cloudflare Worker و`dzagent.app`.
+
+## 2026-12-05 — استكمال استخراج عنوان Shorts عبر YouTube oEmbed
+
+- سبب استمرار المشكلة: عند فشل استخراج عنوان صفحة المشاهدة وتعذّر Invidious، كان المسار الاحتياطي يضع عنواناً عاماً «فيديو YouTube»، ثم يمرر هذا النص إلى شريط المناقشة ورسالة البدء.
+- إضافة مصدر بيانات مستقل وخفيف عبر YouTube oEmbed لاستخراج العنوان واسم القناة عندما يكون عنوان الصفحة مفقوداً أو عاماً؛ تُدمج النتيجة مع البيانات الموجودة ولا تستبدل الوصف أو بقية البيانات المستخرجة.
+- إذا تعذّر oEmbed أيضاً، يبقى النظام صريحاً بأن العنوان غير متاح ولا يخترع عنواناً، ولا يبدأ نقاشاً يدّعي معرفة موضوع الفيديو.
+- إضافة اختبار يحاكي تعذّر صفحة المشاهدة ونجاح oEmbed، ويتحقق من ظهور العنوان واسم القناة في بيانات المعاينة.
+- التغيير محصور في مصدر بيانات YouTube واختباراته؛ لا تغيير في بحث الفيديوهات ذي النتائج الثماني أو التنزيل أو Orion Store أو DZTube أو الإجابات المبرمجة.
+- لم يتم دمج PR أو نشره إلى الإنتاج؛ يلزم اجتياز CI ثم التحقق من Worker وhttps://dzagent.app.
+
+## 2026-12-05 — توحيد مناقشة رابط YouTube ونتائج البحث الثماني
+
+- رابط YouTube المباشر والفيديو المختار من نتائج البحث الثماني يمران عبر معالج المناقشة نفسه (handleVideoDiscussion).
+- ترتيب مصادر النقاش موحّد: CC/التفريغ المتاح وترجمته أولاً، ثم وصف الفيديو، ثم عنوانه وحده كحل أخير عند غياب التفريغ والوصف.
+- عند اختيار فيديو من نتائج البحث، يستكمل المعالج بيانات الفيديو ومسارات CC من YouTube ثم Invidious عند الحاجة، ويترجم التفريغ إلى العربية قبل تمريره إلى نموذج المناقشة.
+- تعديل نص زر المناقشة ليطلب تحليل الفيديو اعتماداً على الأدلة المتاحة وفق ترتيب الأولوية، بدلاً من توجيه النموذج إلى العنوان مباشرة.
+- أضيفت اختبارات تثبت ترتيب الأدلة في مناقشة الفيديو المختار من نتائج البحث، مع الحفاظ على اختبار الرجوع إلى العنوان فقط عند غياب المصادر الأخرى.
+- لا تغيير على عدد نتائج البحث (8) أو أزرار MP4/MP3 أو وظائف DZTube/Orion Store أو الإجابات المبرمجة.
+
+
+---
+
+## 2026-12-05 — متابعة إصلاح مناقشة YouTube والتنزيل داخل المحادثة
+
+- **الفرع:** `fix/youtube-link-preview-explicit-discussion`، PR #176 إلى `devin/1774405518-init-dz-gpt`.
+- **آخر commit كود/اختبارات معروف عند كتابة هذا السجل:** `72a91e035b4b98f5f453361e11b8237207e7cecb`.
+- **الحالة:** PR مفتوح وغير مدمج. لا يوجد نشر إنتاجي لهذا التغيير، ولا يجوز وصفه بأنه وصل إلى `dzagent.app`.
+- **تشخيص الاختبارات السابقة:** فشلت سلسلة البناء لأن اختبار ترتيب الأدلة كان يبحث عن عنوان heading غير مطابق للنص الفعلي. تم تصحيح موضعي assertion. أضيف اختبار عنوان عام `YouTube` للتأكد من استبداله بعنوان oEmbed الحقيقي قبل إرسال سياق النقاش.
+- **تصحيح عنوان الفيديو:** `handleVideoDiscussion` لم يعد يعيد استخدام `source.title` إذا كان اسماً عاماً للمنصة؛ يعتمد عنواناً صالحاً من بطاقة الفيديو أو صفحة YouTube أو oEmbed، وإلا يصرّح بأن العنوان غير متاح. أضيف العنوان الحقيقي صراحةً إلى قسم سياق الفيديو في system prompt مع منع اعتبار اسم المنصة عنواناً.
+- **تصحيح تسليم الملف:** بطاقة التنزيل تستخدم رابطاً من نفس النطاق مع خاصية `download`. Worker يرفق اسماً آمناً وامتداداً مناسباً، ويفرض `Content-Disposition: attachment` بدلاً من فتح ملف الفيديو/الصوت كمشغل inline.
+- **قيد مزود التنزيل الذي لم يُحل بعد:** التنفيذ الحالي يعتمد على قائمة Cobalt العامة القديمة. وثائق Cobalt الحالية تقول إنه لا توجد واجهة API عامة مستضافة مسبقاً، وأن الواجهات المستضافة تخضع لحماية/مصادقة؛ ودليل cobalt.directory يعرض مثيلات مجتمع كثيرة تتطلب Turnstile. لذلك لا يمكن ضمان تنزيل MP4/MP3 مجهول ومستقر من Worker دون مزود يصرّح بالاستخدام أو مثيل Cobalt خاص بالمشروع ومفتاحه. لا تضف مثيلات مجتمع عشوائية أو تتجاوز Turnstile.
+- **التحقق:** آخر CI مكتمل على commit `1a15479f461c2a30479a686249625f61ad4e797a` فشل عند اختبار جديد بسبب أن test callback استبدل system prompt برسالة اقتراحات لاحقة؛ عُدّل callback في commit `72a91e0...`، لكن لم يظهر بعد تشغيل Actions مرتبط بهذا SHA وقت تحديث السجل. يلزم إعادة تشغيل/تشغيل CI على HEAD الحالي قبل أي دمج.
+- **الخطوة التالية الدقيقة:** تحقق من Actions على HEAD `72a91e0...`؛ أصلح أي فشل جديد، ثم احسم مزود تنزيل مصرحاً به قبل اعتبار MP4/MP3 مكتملين. لا تدمج ولا تنشر قبل نجاح الاختبارات وموافقة المستخدم الصريحة.
+
+## YouTube preview PR validation follow-up — 2026-12-05
+- Kept all work isolated on `fix/youtube-link-preview-explicit-discussion`; no merge or production deployment was performed.
+- Corrected the regression assertion for the resolved YouTube title: the prompt formats the title label in Markdown bold, so the prior assertion incorrectly expected plain text.
+- Added `.github/workflows/youtube-preview-pr-validation.yml`, a manual validation workflow that runs the complete `npm run build` regression/type-check/production build sequence and a Wrangler Worker dry-run only. It does not deploy.
+- PR #175 and PR #176 overlap in YouTube intent/preview handling. Do not merge both without reconciling their diffs.
+- The Render media API has passed its separate authenticated MP4 download smoke test, but it is not yet connected to this Worker. Current `/api/youtube-download` still uses the Cobalt provider/proxy path.
+- Before any Render integration, add the existing Render secret value to Cloudflare Worker secrets under `MEDIA_API_SECRET`; never place it in source code, client bundles, logs, or GitHub commits.
+- Preserve static response precedence, existing search/image/TTS/Orion/DZTube routes, and YouTube Insight behavior. Do not add yt-dlp or FFmpeg to the Worker/Vercel runtime.

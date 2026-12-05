@@ -18,6 +18,41 @@ function testSelectedVideoCarriesDescriptionFromSearchCard() {
   assert.match(chatBoxSource, /description:\s*ytResult\.description\s*\|\|\s*''/)
 }
 
+async function testYouTubeTitleFallsBackToOEmbedWhenWatchPageIsUnavailable() {
+  const videoId = 'embed000001'
+  let oembedRequests = 0
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) return new Response('', { status: 503 })
+    if (url.includes('youtube.com/oembed?')) {
+      oembedRequests += 1
+      return new Response(JSON.stringify({
+        title: 'العنوان الحقيقي لفيديو Shorts',
+        author_name: 'قناة صاحب الفيديو',
+      }), { status: 200, headers: { 'content-type': 'application/json' } })
+    }
+    return new Response('', { status: 404 })
+  }
+
+  const result = await handleYouTubeInput('https://m.youtube.com/shorts/' + videoId, { metadataOnly: true })
+  assert.equal(oembedRequests, 1, 'oEmbed should be queried when the watch-page metadata is unavailable')
+  assert.equal(result.video.title, 'العنوان الحقيقي لفيديو Shorts')
+  assert.equal(result.video.author, 'قناة صاحب الفيديو')
+  assert.match(result.message, /العنوان الحقيقي لفيديو Shorts/)
+}
+
+async function testYouTubeTitleExtractionSupportsReorderedMetaAttributes() {
+  const videoId = 'Mts7_aIKa4c'
+  const html = '<html><head><meta content="عنوان Shorts الأصلي" property="og:title"><meta content="وصف مختصر" property="og:description"></head><body>' + 'x'.repeat(5200) + '</body></html>'
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('youtube.com/watch')) return new Response(html, { status: 200, headers: { 'content-type': 'text/html' } })
+    return new Response('', { status: 404 })
+  }
+  const result = await handleYouTubeInput('https://m.youtube.com/shorts/' + videoId, { metadataOnly: true })
+  assert.equal(result.video.title, 'عنوان Shorts الأصلي')
+  assert.equal(result.video.id, videoId)
+}
+
 function testWorkerResponseRendersYouTubePanel() {
   const response = {
     model: 'youtube-insight',
@@ -105,15 +140,35 @@ async function testSelectedVideoDiscussionUsesMetadataWithoutCaptions() {
   assert.equal(result.video.description, description)
   assert.ok(captionFetches > 0, 'discussion should try free subtitle sources before falling back to metadata')
   assert.match(discussionPrompt, /إنشاء تطبيق ويب باستخدام JavaScript/)
+  assert.ok(
+    discussionPrompt.indexOf('هذا تفريغ عربي تجريبي') < discussionPrompt.indexOf('وصف الفيديو')
+      && discussionPrompt.indexOf('وصف الفيديو') < discussionPrompt.indexOf('عنوان الفيديو — الملاذ الأخير فقط'),
+    'the shared discussion prompt must prioritize translated CC, then description, then title',
+  )
   assert.match(discussionPrompt, /ربط الواجهة بواجهة API/)
   assert.match(discussionPrompt, /لم نعثر على ترجمة أو تفريغ مجاني/)
   assert.match(result.reply, /عنوان الفيديو ووصفه/)
   assert.match(result.captionNote, /لم نعثر على ترجمة أو تفريغ مجاني/)
-  assert.match(result.captionNote, /أسئلة المتابعة أدناه/)
+  assert.match(result.captionNote, /العنوان والوصف والمعرفة العامة/)
   assert.match(suggestionPrompt, /لم تتوفر ترجمة أو تفريغ/)
   assert.match(suggestionPrompt, /العنوان والوصف والكلمات المفتاحية/)
   assert.match(suggestionPrompt, /لا تسأل عن مشاهد أو تصريحات/)
   assert.ok(result.quickSuggestions.length >= 2, 'metadata-only discussions must still provide usable follow-up questions')
+}
+
+async function testTitleOnlyDiscussionKeepsTheConversationUseful() {
+  const videoId = 'titleonly001'
+  globalThis.fetch = async () => new Response('', { status: 404 })
+  const result = await handleVideoDiscussion(
+    { id: videoId, title: 'كيف يعمل الذكاء الاصطناعي التوليدي؟', description: '', channel: '' },
+    'ناقش وحلل موضوع هذا الفيديو',
+    [],
+    async () => { throw new Error('simulated AI outage') },
+  )
+  assert.match(result.reply, /قراءة أولية للعنوان/)
+  assert.match(result.reply, /ليست تلخيصاً لمحتوى الفيديو/)
+  assert.match(result.captionNote, /العنوان وحده/)
+  assert.equal(result.captionText, null)
 }
 
 function testOrdinalSuggestionsUseTheSelectedVideoAction() {
@@ -196,6 +251,37 @@ async function testNoCaptionAnalysisIsExplicitlyLimited() {
   assert.match(result.captionNote, /محدود بالعنوان والوصف/)
 }
 
+
+async function testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis() {
+  const videoId = 'previe00001';
+  const watchHtml = [
+    '<meta property="og:title" content="معاينة فقط">',
+    '<meta property="og:description" content="وصف تجريبي للفيديو دون تفريغ نصي.">',
+    '"ownerChannelName":"قناة المعاينة"',
+    '"lengthSeconds":"95"',
+    'x'.repeat(5500),
+  ].join('');
+  let captionFetches = 0;
+  let aiCalls = 0;
+  globalThis.fetch = async input => {
+    const url = String(input);
+    if (url.includes('youtube.com/watch?v=' + videoId)) return new Response(watchHtml, { status: 200, headers: { 'content-type': 'text/html' } });
+    if (url.includes('timedtext') || url.includes('/api/v1/captions/')) captionFetches += 1;
+    return new Response('', { status: 404 });
+  };
+  const result = await handleYouTubeInput('https://www.youtube.com/watch?v=' + videoId, {
+    metadataOnly: true,
+    aiGenerate: async () => { aiCalls += 1; return { content: 'يجب ألا يتم استدعائي' }; },
+  });
+  assert.equal(result.flow, 'url');
+  assert.equal(result.video.id, videoId);
+  assert.equal(result.video.title, 'معاينة فقط');
+  assert.equal(result.analysis, undefined, 'a bare link must not return an automatic analysis');
+  assert.equal(result.captionText, null);
+  assert.equal(result.suggestions.length, 0);
+  assert.equal(captionFetches, 0, 'captions are deferred until discussion or analysis is explicitly requested');
+  assert.equal(aiCalls, 0, 'AI must not run for a bare link preview');
+}
 
 async function testVideoDiscussionRecoversFromRouterLastResort() {
   const videoId = 'video000003'
@@ -297,9 +383,43 @@ async function testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadat
   assert.equal(watchPageFetches, 1, 'selected-video discussion must scrape the page for captions even when card metadata exists')
   assert.ok(captionFetches >= 1, 'nested player response caption tracks should be fetched')
   assert.match(prompt, /هذا تفريغ عربي تجريبي/)
+  assert.ok(
+    prompt.indexOf('هذا تفريغ عربي تجريبي') < prompt.indexOf('وصف الفيديو')
+      && prompt.indexOf('وصف الفيديو') < prompt.indexOf('عنوان الفيديو — الملاذ الأخير فقط'),
+    'selected search results must use the same CC → description → title evidence order',
+  )
   assert.match(result.captionText, /طريقة تطبيق التأثيرات/)
   assert.equal(result.captionLang, 'ar')
   assert.equal(result.captionSource, 'youtube-captions')
+}
+
+
+async function testGenericPlatformNameIsNeverUsedAsVideoTitle() {
+  const videoId = 'titlefix0001'
+  let discussionPrompt = ''
+  globalThis.fetch = async input => {
+    const url = String(input)
+    if (url.includes('youtube.com/watch?v=' + videoId)) return new Response('', { status: 404 })
+    if (url.includes('youtube.com/oembed?')) {
+      return new Response(JSON.stringify({ title: 'Photoshop Color Grading Tutorial', author_name: 'Design Channel' }), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      })
+    }
+    return new Response('', { status: 404 })
+  }
+  const result = await handleVideoDiscussion(
+    { id: videoId, title: 'YouTube', channel: 'Design Channel' },
+    'ناقش الفيديو',
+    [],
+    async ({ messages }) => {
+      const systemMessage = messages.find(message => message.role === 'system')?.content || ''
+      if (systemMessage.includes('محلّل فيديوهات ذكي')) discussionPrompt = systemMessage
+      return { content: 'نناقش موضوع الفيديو بعد تثبيت عنوانه الصحيح.' }
+    },
+  )
+  assert.equal(result.video.title, 'Photoshop Color Grading Tutorial')
+  assert.ok(discussionPrompt.includes('العنوان الحقيقي للفيديو:** Photoshop Color Grading Tutorial'), 'the prompt must show the resolved title after the bold Markdown label')
+  assert.doesNotMatch(discussionPrompt, /العنوان الحقيقي للفيديو: YouTube/)
 }
 
 try {
@@ -309,8 +429,15 @@ try {
   console.log('✅ Arabic ordinal suggestions route to the correct selected video')
   await testSelectedVideoFetchesNestedYouTubeCaptionTracksEvenWithMetadata()
   console.log('✅ Selected video fetches nested YouTube captions even when card metadata is already present')
+  await testGenericPlatformNameIsNeverUsedAsVideoTitle()
+  console.log('✅ Generic YouTube platform label is replaced by the real oEmbed video title')
     await testInvidiousCaptionsFallbackForDiscussion()
   console.log('✅ Free Invidious captions are translated into Arabic for discussion')
+  await testBareYouTubeUrlReturnsPreviewWithoutAutoAnalysis()
+  await testYouTubeTitleFallsBackToOEmbedWhenWatchPageIsUnavailable()
+  console.log('✅ Shorts title and channel fall back to YouTube oEmbed when page scraping fails')
+  await testYouTubeTitleExtractionSupportsReorderedMetaAttributes()
+  console.log('✅ Bare YouTube links return preview only; no automatic captions or AI analysis')
   await testNoCaptionAnalysisIsExplicitlyLimited()
   console.log('✅ No-caption analysis does not pretend the video was watched')
   console.log('✅ Worker YouTube responses enter the rich thumbnail panel')
@@ -318,6 +445,8 @@ try {
   console.log('✅ YouTube worker search returns eight distinct thumbnail cards')
   await testSelectedVideoDiscussionUsesMetadataWithoutCaptions()
   console.log('✅ Selected-video discussion tries free captions then honestly falls back to metadata')
+  await testTitleOnlyDiscussionKeepsTheConversationUseful()
+  console.log('✅ Title-only discussion remains useful and clearly labels inference')
   await testVideoDiscussionRecoversFromRouterLastResort()
   console.log('✅ Video discussion recovers when the AI router returns last-resort')
   await testVideoAnalysisRecoversFromRouterLastResort()

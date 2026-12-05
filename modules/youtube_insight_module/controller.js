@@ -107,6 +107,46 @@ function decodeYouTubeText(value) {
     .trim()
 }
 
+function isUsableYouTubeTitle(value) {
+  const title = String(value || '').trim()
+  if (!title) return false
+  return !/^(?:youtube(?:\s+shorts?)?|youtube\s+player|video(?:\s+unavailable)?|فيديو(?:\s+youtube)?|فيديو\s+يوتيوب|عنوان\s+الفيديو\s+غير\s+متاح)$/i.test(title)
+}
+
+async function fetchYouTubeOEmbed(videoId) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 4500)
+  try {
+    const videoUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(videoId)
+    const endpoint = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(videoUrl)
+    const response = await fetch(endpoint, {
+      headers: { 'User-Agent': YT_HEADERS['User-Agent'], Accept: 'application/json' },
+      signal: controller.signal,
+    })
+    if (!response.ok) return null
+    const data = await response.json()
+    const title = decodeYouTubeText(data?.title || '').trim()
+    if (!isUsableYouTubeTitle(title)) return null
+    return { title, author: decodeYouTubeText(data?.author_name || '').trim() }
+  } catch (error) {
+    console.warn('[YouTube:oEmbed] Metadata fallback failed:', error?.message || error)
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function extractHtmlMetaContent(html, key) {
+  const tags = String(html || '').match(/<meta\b[^>]*>/gi) || []
+  for (const tag of tags) {
+    const keyMatch = tag.match(/(?:property|name)\s*=\s*["']([^"']+)["']/i)
+    if (!keyMatch || keyMatch[1].toLowerCase() !== String(key).toLowerCase()) continue
+    const contentMatch = tag.match(/content\s*=\s*["']([^"']*)["']/i)
+    if (contentMatch) return decodeYouTubeText(contentMatch[1])
+  }
+  return ''
+}
+
 function extractYouTubePlayerResponse(html) {
   return parseEmbeddedJsonAfterKey(html, 'ytInitialPlayerResponse', '{')
     || parseEmbeddedJsonAfterKey(html, 'playerResponse', '{')
@@ -149,10 +189,10 @@ async function scrapeYouTubePage(videoId) {
     if (!html || html.length < 5000) return null
 
     // ── og: meta tags (always present) ─────────────────────────────────
-    const ogTitle   = html.match(/<meta property="og:title"\s+content="([^"]+)"/)?.[1] || ''
-    const ogDesc    = html.match(/<meta property="og:description"\s+content="([^"]+)"/)?.[1] || ''
+    const ogTitle = extractHtmlMetaContent(html, 'og:title')
+      || decodeYouTubeText(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '')
+    const ogDesc = extractHtmlMetaContent(html, 'og:description')
 
-    // ── Channel name ───────────────────────────────────────────────────
     const channel   = html.match(/"ownerChannelName":"([^"]+)"/)?.[1]
       || html.match(/"author":"([^"]+)"/)?.[1]
       || html.match(/<link itemprop="name" content="([^"]+)">/)?.[1]
@@ -180,6 +220,7 @@ async function scrapeYouTubePage(videoId) {
     // ── Full description and captions from the structured player response ──
     const playerResponse = extractYouTubePlayerResponse(html)
     const playerDetails = playerResponse?.videoDetails || {}
+    const title = decodeYouTubeText(playerDetails.title || ogTitle).trim()
     const description = decodeYouTubeText(playerDetails.shortDescription || ogDesc).slice(0, 2000)
     const captionTracks = mapYouTubeCaptionTracks(html, playerResponse)
 
@@ -190,7 +231,7 @@ async function scrapeYouTubePage(videoId) {
 
     return {
       id: videoId,
-      title: ogTitle,
+      title,
       description,
       author: channel,
       duration,
@@ -239,7 +280,7 @@ async function fetchCaptionsFromTracks(tracks = []) {
           .filter(event => Array.isArray(event.segs))
           .map(event => event.segs.map(segment => segment.utf8 || '').join(''))
           .join(' ')
-          .replace(/\\s+/g, ' ')
+          .replace(/\s+/g, ' ')
           .trim()
         if (text.length <= 100) throw new Error('Caption track is empty')
         return {
@@ -576,13 +617,16 @@ function buildFallbackVideoDiscussion(video, question, captionText = '') {
         : 'لم يظهر في النص المتاح مقطع يجيب مباشرة عن السؤال. وهذه أبرز النقاط المستخرجة من الترجمة:'
       : description
         ? 'الوصف يوضح موضوع الفيديو، لكنه لا يكشف كل ما قيل أو عُرض داخله.'
-        : 'لا يتوفر وصف أو تفريغ كافٍ لتأكيد تفاصيل محتوى الفيديو.',
+        : 'لا يتوفر وصف أو تفريغ؛ سأناقش دلالة العنوان وموضوعه العام بالاستناد إلى المعرفة العامة، دون افتراض تفاصيل داخل الفيديو.',
     ...selected.map(sentence => '- ' + sentence),
     !transcript && description ? '**ما يمكن استنتاجه من الوصف:** ' + description.slice(0, 900) : null,
+    !transcript && !description ? '**قراءة أولية للعنوان:** يمكن توضيح خلفية الموضوع ومفاهيمه وأسئلته المحتملة، لكن لا يمكن تأكيد ما عرضه صاحب الفيديو فعلياً.' : null,
     transcript
       ? 'يمكن الاستناد إلى هذه المقاطع لمناقشة الأفكار الواردة فيها؛ أما نقطة محددة لا تظهر في النص فلا أنسبها إلى الفيديو.'
-      : 'بالنسبة إلى سؤالك، لا تتضمن البيانات المتاحة دليلاً كافياً على التفاصيل المطلوبة. أستطيع شرح موضوع الفيديو العام، لكن لا أنسب إليه مشاهد أو تصريحات غير موجودة في العنوان والوصف.',
-    '> هذه إجابة احتياطية مبنية على بيانات الفيديو المتاحة، وليست ادعاءً بمشاهدة المشاهد الفعلية.',
+      : !description
+        ? 'هذه مناقشة لموضوع العنوان وليست تلخيصاً لمحتوى الفيديو. إذا أرسل المستخدم الوصف أو نص الكلام/الترجمة، يمكن الانتقال إلى تحليل أدق.'
+        : 'أستطيع شرح موضوع الفيديو العام، لكن لا أنسب إليه مشاهد أو تصريحات غير موجودة في العنوان والوصف.',
+    '> مستوى الثقة مرتبط بالمصدر: الترجمة أولاً، ثم الوصف، ثم استنتاج موضوعي محدود من العنوان وحده. لا أدّعي مشاهدة المشاهد الفعلية.',
   ].filter(Boolean).join('\n\n')
 }
 
@@ -730,7 +774,7 @@ function buildAnalysisPrompt(video, captionData) {
 // handleYouTubeInput — Entry point: URL analysis OR keyword search
 // ═══════════════════════════════════════════════════════════════════════════
 export async function handleYouTubeInput(urlOrQuery, opts = {}) {
-  const { aiGenerate, preloadedMeta, noSuggestions } = opts
+  const { aiGenerate, preloadedMeta, noSuggestions, metadataOnly = false } = opts
 
   // ── URL Mode ─────────────────────────────────────────────────────────────
   if (isYtUrl(urlOrQuery)) {
@@ -743,11 +787,16 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
 
     // ── 1. Get metadata: scrape YouTube page (primary) → Invidious (fallback) ──
     let video = await scrapeYouTubePage(videoId)
+    // YouTube's public oEmbed endpoint is a separate title/author source. It
+    // repairs missing/generic titles even when the watch-page scrape is partial.
+    let oEmbedMeta = null
+    if (!video || !isUsableYouTubeTitle(video.title)) {
+      oEmbedMeta = await fetchYouTubeOEmbed(videoId)
+    }
     if (!video) {
       console.log(`[YouTube Insight] Page scrape failed, trying Invidious for ${videoId}`)
       video = await fetchVideoMetaInvidious(videoId)
     }
-
     // Last resort: use preloaded metadata from search results card (if available),
     // or fall back to bare minimum so we can still generate an AI summary from the title
     if (!video) {
@@ -778,6 +827,24 @@ export async function handleYouTubeInput(urlOrQuery, opts = {}) {
     } else if (preloadedMeta?.description && (!video.description || video.description.length < preloadedMeta.description.length)) {
       // Enrich scraped data with preloaded description if it's longer
       video.description = preloadedMeta.description
+    }
+
+    // Apply oEmbed after all fallback objects have been created as well.
+    // This is what prevents the generic placeholder from reaching the preview.
+    if (oEmbedMeta && video) {
+      if (!isUsableYouTubeTitle(video.title)) video.title = oEmbedMeta.title
+      if (!video.author) video.author = oEmbedMeta.author
+    }
+
+    // A pasted URL alone shows a preview; defer captions and AI until the user chooses.
+    if (metadataOnly) {
+      const message = [
+        `🎬 **${video.title}**`,
+        video.author ? `📺 ${video.author}` : null,
+        video.duration > 0 ? `⏱️ ${fmtDuration(video.duration)}` : null,
+        'اختر الإجراء الذي تريده أسفل معاينة الفيديو.',
+      ].filter(Boolean).join('\n');
+      return { flow: 'url', message, video: { ...video, captionTracks: undefined }, suggestions: [], captionText: null, captionNote: null };
     }
 
     // ── 2. Get captions from extracted tracks ────────────────────────────
@@ -904,13 +971,22 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     }
   }
 
+  const oEmbedMeta = (!source.title || !isUsableYouTubeTitle(source.title))
+    ? await fetchYouTubeOEmbed(videoId)
+    : null
+  const resolvedTitle = (isUsableYouTubeTitle(source.title) ? source.title : '')
+    || (isUsableYouTubeTitle(metadata?.title) ? metadata.title : '')
+    || oEmbedMeta?.title
+    || (isUsableYouTubeTitle(metadata?.title) ? metadata.title : '')
+    || 'عنوان الفيديو غير متاح'
+
   const video = {
     ...metadata,
     ...source,
     id: videoId,
     url: source.url || metadata?.url || `https://www.youtube.com/watch?v=${videoId}`,
-    title: source.title || metadata?.title || 'فيديو YouTube',
-    channel: source.channel || source.author || metadata?.author || '',
+    title: String(resolvedTitle).trim(),
+    channel: source.channel || source.author || metadata?.author || oEmbedMeta?.author || '',
     author: source.author || source.channel || metadata?.author || '',
     description: [source.description, metadata?.description]
       .filter(value => typeof value === 'string' && value.trim())
@@ -940,37 +1016,40 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
 
   const systemMsg = [
     `أنت DZ AGENT 🤖🇩🇿 — محلّل فيديوهات ذكي ومتخصص. مهمتك مناقشة هذا الفيديو وتحليله بعمق حقيقي.`,
-    ``,
     `## الفيديو قيد النقاش`,
-    `- **العنوان:** ${video.title}`,
+    `- **العنوان الحقيقي للفيديو:** ${isUsableYouTubeTitle(video.title) ? video.title : 'غير متاح'}`,
     video.channel ? `- **القناة:** ${video.channel}` : null,
-    video.description ? `- **الوصف:**\n${video.description.slice(0, 1000)}` : null,
+    `- لا تعتبر اسم المنصة أو كلمة YouTube عنواناً للفيديو. إذا كان العنوان غير متاح، قل ذلك ولا تستبدله باسم المنصة.`,
+    `## الأدلة المتاحة — التزم بهذا الترتيب`,
     captionText
-      ? `\n## نص الفيديو المستخرج ${captionLang === 'ar' ? 'بالعربية' : 'بلغته الأصلية'}\n> هذا تفريغ من مسار الترجمة المتاح، وليس تحليلاً بصرياً للمشاهد. اعتمد عليه مرجعاً أساسياً.\n${captionText.slice(0, 12000)}`
-      : `\n> ℹ️ لم نعثر على ترجمة أو تفريغ مجاني قابل للاستخدام. المتاح حالياً هو العنوان والوصف فقط؛ لا تخمّن الكلام أو المشاهد.`,
-    ``,
+      ? `### 1) نص CC / التفريغ والترجمة ${captionLang === 'ar' ? '(بالعربية)' : '(باللغة الأصلية)'}\n> هذا نص مستخرج من مسار الترجمة المتاح، وليس تحليلاً بصرياً للمشاهد. اجعله المرجع الأول للمناقشة.\n${captionText.slice(0, 12000)}`
+      : `### 1) CC / التفريغ\nلم نعثر على ترجمة أو تفريغ مجاني قابل للاستخدام.`,
+    video.description
+      ? `### 2) وصف الفيديو\n${video.description.slice(0, 2000)}\nاستخدم الوصف مصدراً ثانياً مكملاً، ولا تتجاهله إذا لم تتوفر الترجمة.`
+      : `### 2) وصف الفيديو\nلا يوجد وصف متاح.`,
+    `### 3) عنوان الفيديو — الملاذ الأخير فقط\n${video.title}\nلا تجعل العنوان المصدر الأساسي إذا توفر نص CC أو وصف. لا تعتمد عليه وحده إلا عند غياب الاثنين.`,
+    captionText
+      ? `\n> الترجمة/التفريغ متاح: اعتمد عليه أولاً، ثم الوصف لتوضيح السياق.`
+      : video.description
+        ? `\n> لا يوجد تفريغ؛ اعتمد على الوصف أولاً، والعنوان للسياق فقط. لا تنسب كلاماً أو مشاهد غير موثقة للفيديو.`
+        : `\n> لا يوجد تفريغ أو وصف؛ ناقش موضوع العنوان بالمعرفة العامة فقط، وصرّح أن الاستنتاج مبني على العنوان وحده وليس وصفاً مؤكداً لمحتوى الفيديو.`,
     `## قدراتك في هذه الجلسة`,
-    `- الإجابة على أسئلة حول أي جزء من الفيديو`,
-    `- شرح لحظات محددة (مثال: "ماذا يقصد في الدقيقة 05:20؟")`,
-    `- استخراج الأوامر البرمجية والأكواد المذكورة`,
-    `- تحويل شرح الفيديو إلى خطوات تنفيذ عملية`,
-    `- تصحيح أخطاء صاحب الفيديو وتقديم بدائل أحدث`,
+    `- الإجابة على أسئلة حول أي جزء من الفيديو عندما يدعمه التفريغ`,
+    `- شرح لحظات محددة، مع عدم تخمين ما لا يظهر في النص`,
+    `- استخراج الأوامر البرمجية والأكواد المذكورة في التفريغ`,
+    `- تحويل الشرح المتاح إلى خطوات تنفيذ عملية`,
     `- مقارنة التقنيات المذكورة مع أفضل الممارسات الحالية`,
-    `- اكتشاف الأدوات والمواقع والتقنيات المذكورة`,
-    ``,
     `## قواعد الإجابة`,
-    `- إذا توفر تفريغ/ترجمة، فهو المرجع الأساسي للمناقشة بعد عرضه بالعربية؛ ميّز بين النص المستخرج والاستنتاج`,
-    `- إذا لم يتوفر التفريغ، اقتصر على العنوان والوصف وصرّح بأن الكلام الفعلي لم يُستخرج`,
-    `- إذا سأل المستخدم عن مشهد أو توقيت أو تصريح لا يظهر في النص المستخرج، وضّح أن البيانات لا تكفي لتأكيده ولا تخمّن`,
-    `- ميّز دائماً بين ما هو من الفيديو مباشرة وما هو استنتاج`,
-    `- أجب بالعربية الجزائرية أو الفصحى المبسطة حسب أسلوب المستخدم`,
-    `- في أسئلة الموضوع العام، قدّم شرحاً وافياً ومنظماً وأمثلة أو تطبيقات عملية عندما تسمح البيانات بذلك؛ لا تكتفِ بتنبيه عدم توفر الترجمة.`,
-    `- لا تستخدم غياب الترجمة ذريعة لرفض مناقشة موضوع العنوان والوصف؛ أجب عن الجانب المعرفي العام مع توضيح حدود ما يمكن نسبته للفيديو نفسه.`,
-    `- كن مفيداً وملموساً — لا تكتفِ بالقول "لا أعرف"`,
-    `- إذا طُلب استخراج أكواد، اعرضها في code blocks بلغتها الصحيحة`,
-    `- إذا طُلبت خطوات تنفيذ، اعرضها كقائمة مرقمة واضحة`,
-    `❌ لا تخترع معلومات غير موجودة في الفيديو`,
-    `❌ لا تنسخ الفيديو حرفياً — ركّز على الفهم والاستخراج`,
+    `- ترتيب الأدلة الإلزامي: CC/التفريغ والترجمة أولاً، ثم وصف الفيديو، ثم العنوان وحده عند غياب المصدرين.`,
+    `- إذا توفر التفريغ، ناقش محتواه الفعلي ولا تستبدله بتخمينات عن العنوان.`,
+    `- إذا غاب التفريغ وبقي الوصف، ناقش موضوع الفيديو انطلاقاً من الوصف، ولا تختلق تصريحات أو مشاهد.`,
+    `- إذا غاب التفريغ والوصف، ناقش موضوع العنوان وخلفيته بالمعرفة العامة وابدأ بتوضيح أن ذلك استنتاج من العنوان فقط، وليس تلخيصاً مؤكداً للفيديو.`,
+    `- إذا سأل المستخدم عن مشهد أو توقيت أو تصريح لا يظهر في النص المستخرج، وضّح أن البيانات لا تكفي لتأكيده ولا تخمّن.`,
+    `- ميّز دائماً بين ما ورد في المصادر وما هو استنتاج.`,
+    `- أجب بالعربية الجزائرية أو الفصحى المبسطة حسب أسلوب المستخدم.`,
+    `- قدّم شرحاً وافياً ومنظماً وأمثلة عملية عندما تسمح الأدلة بذلك؛ لا تكتفِ بتنبيه عدم توفر الترجمة.`,
+    `- لا تستخدم غياب الترجمة ذريعة لرفض مناقشة موضوع الفيديو.`,
+    `❌ لا تخترع معلومات غير موجودة في المصادر ولا تدّعِ مشاهدة المشاهد بصرياً.`,
   ].filter(Boolean).join('\n')
 
   const apiMessages = [
@@ -1013,6 +1092,8 @@ export async function handleVideoDiscussion(youtubeContext, question, history = 
     captionSource: captionData?.source || null,
     captionNote: captionText
       ? (translatedCaptions.translated ? 'تم استخراج الترجمة المجانية وتحويلها إلى العربية لمناقشة محتوى الفيديو.' : 'تم استخراج نص الترجمة المجانية واستخدامه مرجعاً للمناقشة.')
-      : 'لم نعثر على ترجمة أو تفريغ مجاني لهذا الفيديو؛ يمكنك مناقشة موضوعه عبر أسئلة المتابعة أدناه، والإجابات ستعتمد على العنوان والوصف والمعرفة العامة لا على كلام أو مشاهد غير متاحة.',
+      : video.description
+        ? 'لم نعثر على ترجمة أو تفريغ مجاني؛ يمكن مناقشة الموضوع اعتماداً على العنوان والوصف والمعرفة العامة، دون ادعاء معرفة الكلام أو المشاهد.'
+        : 'لم نعثر على وصف أو ترجمة؛ يمكن مناقشة موضوع العنوان بالمعرفة العامة مع التنبيه أن الاستنتاج مبني على العنوان وحده، وليس على مشاهدة محتوى الفيديو.',
   }
 }

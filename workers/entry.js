@@ -2098,33 +2098,191 @@ const WORKER_COBALT_HOSTS = new Set([
 ])
 
 async function handleYoutubeDownloadApi(request, env = {}) {
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'Content-Type' } })
+  if (request.method === 'OPTIONS') return cobaltProxyJson({ ok: true }, 204)
   if (request.method !== 'POST') return cobaltProxyJson({ ok: false, error: 'Method not allowed' }, 405)
   let rawBody = ''
   try { rawBody = await request.text() } catch { return cobaltProxyJson({ ok: false, error: 'Invalid request body' }, 400) }
   if (rawBody.length > 4096) return cobaltProxyJson({ ok: false, error: 'Request too large' }, 413)
   let body
   try { body = JSON.parse(rawBody) } catch { return cobaltProxyJson({ ok: false, error: 'Invalid JSON body' }, 400) }
-  const { isValidYouTubeUrl, requestCobaltDownload } = await import('../lib/media/youtube-download.js')
+  const { isValidYouTubeUrl } = await import('../lib/media/youtube-download.js')
   const { sanitizeMediaFilename } = await import('../lib/media/render-media-api.js')
   const sourceUrl = String(body?.url || '').trim()
   const mode = body?.mode === 'audio' ? 'audio' : body?.mode === 'video' ? 'video' : ''
   if (!isValidYouTubeUrl(sourceUrl)) return cobaltProxyJson({ ok: false, error: 'رابط YouTube غير صالح.' }, 400)
   if (!mode) return cobaltProxyJson({ ok: false, error: 'صيغة التنزيل غير صالحة.' }, 400)
+
+  // TubePull is the selected provider. The browser receives only a same-origin
+  // DZ Agent URL; the signed R2 delivery URL stays server-side in this Worker.
+  const safeClientId = String(body?.clientId || '').trim()
+  const clientId = /^[A-Za-z0-9_-]{16,80}$/.test(safeClientId) ? safeClientId : ''
+  let filename = sanitizeMediaFilename(body?.filename || 'youtube-' + mode, mode)
+  if (mode === 'audio') filename = filename.replace(/\.mp3$/i, '.m4a')
+  const downloadUrl = new URL('/api/dz-tube/tubepull-proxy', request.url)
+  downloadUrl.searchParams.set('source', sourceUrl)
+  downloadUrl.searchParams.set('mode', mode)
+  downloadUrl.searchParams.set('filename', filename)
+  if (clientId) downloadUrl.searchParams.set('clientId', clientId)
+  return cobaltProxyJson({
+    ok: true,
+    downloadUrl: downloadUrl.pathname + downloadUrl.search,
+    filename,
+    mode,
+    format: mode === 'audio' ? 'm4a' : 'mp4',
+    provider: 'tubepull',
+  })
+}
+
+async function handleTubePullMediaProxy(request, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return cobaltProxyJson({ error: 'Method not allowed' }, 405)
+  }
+  const sourceUrl = String(url.searchParams.get('source') || '').trim()
+  const mode = url.searchParams.get('mode') === 'audio' ? 'audio' : url.searchParams.get('mode') === 'video' ? 'video' : ''
+  const { isValidYouTubeUrl } = await import('../lib/media/youtube-download.js')
+  const { requestTubePullDownload, isAllowedTubePullDownloadUrl } = await import('../lib/media/tubepull-mcp.js')
+  if (!isValidYouTubeUrl(sourceUrl) || !mode) return cobaltProxyJson({ error: 'رابط YouTube أو نوع التنزيل غير صالح.' }, 400)
+
+  const requestedName = String(url.searchParams.get('filename') || 'youtube-' + mode)
+    .replace(/[\\/\0-\x1f"]/g, '')
+    .trim()
+    .slice(0, 140)
+  const extension = mode === 'audio' ? 'm4a' : 'mp4'
+  const baseName = requestedName.replace(/\.(mp3|m4a|mp4)$/i, '') || 'youtube-' + mode
+  const filename = baseName + '.' + extension
+  const clientId = String(url.searchParams.get('clientId') || '').trim()
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 300000)
+  let streamOwnsTimeout = false
+
   try {
-    // Use the authenticated Render downloader for both MP4 and MP3.
-    // The Render secret remains server-side and is never sent to the browser.
-    if (env.MEDIA_API_BASE_URL && env.MEDIA_API_SECRET) {
-      const filename = sanitizeMediaFilename(body?.filename || 'youtube-' + mode, mode)
-      const downloadUrl = '/api/dz-tube/render-proxy?source=' + encodeURIComponent(sourceUrl) + '&mode=' + mode + '&filename=' + encodeURIComponent(filename)
-      return cobaltProxyJson({ ok: true, downloadUrl, filename, mode, provider: 'render' })
+    const prepared = await requestTubePullDownload({ url: sourceUrl, mode, clientId })
+    if (!isAllowedTubePullDownloadUrl(prepared.url)) {
+      return cobaltProxyJson({ error: 'رابط التسليم من المزود غير آمن.' }, 502)
     }
-    const result = await requestCobaltDownload(sourceUrl, mode)
-    const filename = sanitizeMediaFilename(result.filename || 'youtube-' + mode, mode)
-    const downloadUrl = '/api/dz-tube/cobalt-proxy?url=' + encodeURIComponent(result.url) + '&filename=' + encodeURIComponent(filename)
-    return cobaltProxyJson({ ok: true, downloadUrl, filename, mode, provider: 'cobalt' })
+
+    const requestHeaders = { accept: '*/*' }
+    const range = request.headers.get('range')
+    if (range) requestHeaders.range = range
+    let upstream = await fetch(prepared.url, {
+      method: request.method,
+      headers: requestHeaders,
+      redirect: 'manual',
+      signal: controller.signal,
+    })
+
+    // Follow only signed delivery redirects that remain inside TubePull's R2 path.
+    let currentUrl = prepared.url
+    for (let hop = 0; upstream.status >= 300 && upstream.status < 400 && hop < 3; hop += 1) {
+      const location = upstream.headers.get('location')
+      try { await upstream.body?.cancel() } catch {}
+      if (!location) return cobaltProxyJson({ error: 'رابط التسليم أعاد تحويلاً غير صالح.' }, 502)
+      let nextUrl
+      try { nextUrl = new URL(location, currentUrl).toString() } catch {
+        return cobaltProxyJson({ error: 'وجهة التحويل غير صالحة.' }, 502)
+      }
+      if (!isAllowedTubePullDownloadUrl(nextUrl)) {
+        return cobaltProxyJson({ error: 'وجهة التحويل خارج نطاق التسليم المسموح.' }, 403)
+      }
+      currentUrl = nextUrl
+      upstream = await fetch(currentUrl, {
+        method: request.method,
+        headers: requestHeaders,
+        redirect: 'manual',
+        signal: controller.signal,
+      })
+    }
+
+    if (!upstream.ok || (request.method !== 'HEAD' && !upstream.body)) {
+      const status = upstream.status || 502
+      try { await upstream.body?.cancel() } catch {}
+      return cobaltProxyJson({ error: 'تعذر جلب الملف من مزود التنزيل.', upstreamStatus: status }, 502)
+    }
+
+    const upstreamType = String(upstream.headers.get('content-type') || '').toLowerCase()
+    const expectedType = mode === 'audio'
+      ? upstreamType.startsWith('audio/')
+      : upstreamType.startsWith('video/')
+    if (!expectedType && !upstreamType.startsWith('application/octet-stream')) {
+      try { await upstream.body?.cancel() } catch {}
+      return cobaltProxyJson({ error: 'المزود أعاد نوع ملف غير متوقع.' }, 502)
+    }
+    const declaredLength = Number(upstream.headers.get('content-length') || 0)
+    if (declaredLength > 500 * 1024 * 1024) {
+      try { await upstream.body?.cancel() } catch {}
+      return cobaltProxyJson({ error: 'حجم الملف يتجاوز الحد المسموح.' }, 413)
+    }
+
+    let mediaBody = null
+    if (request.method !== 'HEAD') {
+      const reader = upstream.body.getReader()
+      let firstChunk = null
+      try {
+        while (true) {
+          const part = await reader.read()
+          if (part.done) break
+          if (part.value?.byteLength) { firstChunk = part.value; break }
+        }
+      } catch (error) {
+        try { await reader.cancel(error) } catch {}
+        return cobaltProxyJson({ error: 'تعذر بدء تدفق الملف.' }, 502)
+      }
+      if (!firstChunk) {
+        try { await reader.cancel() } catch {}
+        return cobaltProxyJson({ error: 'وصل ملف فارغ من مزود التنزيل.' }, 502)
+      }
+      streamOwnsTimeout = true
+      mediaBody = new ReadableStream({
+        start(stream) {
+          let bytes = firstChunk.byteLength
+          stream.enqueue(firstChunk)
+          const pump = async () => {
+            try {
+              while (true) {
+                const part = await reader.read()
+                if (part.done) { stream.close(); clearTimeout(timeout); break }
+                if (!part.value?.byteLength) continue
+                bytes += part.value.byteLength
+                if (bytes > 500 * 1024 * 1024) {
+                  await reader.cancel()
+                  stream.error(new Error('Media file exceeded the 500 MB limit.'))
+                  clearTimeout(timeout)
+                  break
+                }
+                stream.enqueue(part.value)
+              }
+            } catch (error) {
+              try { stream.error(error) } catch {}
+              clearTimeout(timeout)
+            }
+          }
+          void pump()
+        },
+        cancel(reason) { clearTimeout(timeout); return reader.cancel(reason) },
+      })
+    }
+
+    const headers = new Headers()
+    for (const name of ['content-range', 'accept-ranges', 'etag', 'last-modified']) {
+      const value = upstream.headers.get(name)
+      if (value) headers.set(name, value)
+    }
+    headers.set('content-type', expectedType ? upstreamType : (mode === 'audio' ? 'audio/mp4' : 'video/mp4'))
+    headers.set('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`)
+    headers.set('cache-control', 'no-store')
+    headers.set('x-content-type-options', 'nosniff')
+    headers.set('access-control-allow-origin', '*')
+    headers.set('access-control-allow-methods', 'GET, HEAD, OPTIONS')
+    if (!streamOwnsTimeout) clearTimeout(timeout)
+    return new Response(mediaBody, { status: upstream.status, headers })
   } catch (error) {
-    return cobaltProxyJson({ ok: false, error: error?.message || 'خدمة التنزيل غير متاحة حالياً.' }, 502)
+    return cobaltProxyJson({
+      error: error?.name === 'TimeoutError' || error?.name === 'AbortError'
+        ? 'انتهت مهلة تجهيز التنزيل. حاول مرة أخرى.'
+        : (error?.message || 'خدمة التنزيل غير متاحة حالياً.'),
+    }, 502)
+  } finally {
+    if (!streamOwnsTimeout) clearTimeout(timeout)
   }
 }
 
@@ -2651,6 +2809,7 @@ export default {
       return stub.fetch(request)
     }
     if (url.pathname === '/api/youtube-download') return handleYoutubeDownloadApi(request, env)
+    if (url.pathname === '/api/dz-tube/tubepull-proxy') return handleTubePullMediaProxy(request, url)
     if (url.pathname === '/api/dz-tube/render-proxy') return handleRenderMediaProxy(request, url, env)
     if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)
     if (url.pathname === '/api/dz-tube/cobalt-proxy') return handleCobaltMediaProxy(request, url)

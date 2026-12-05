@@ -2262,6 +2262,11 @@ async function handleTubePullMediaProxy(request, url) {
       if (value) headers.set(name, value)
     }
     headers.set('content-type', expectedType ? upstreamType : (mode === 'audio' ? 'audio/mp4' : 'video/mp4'))
+    // Forward a validated size so the in-page client can show real percentage progress.
+    const responseLength = Number(upstream.headers.get('content-length') || 0)
+    if (Number.isSafeInteger(responseLength) && responseLength > 0 && responseLength <= 500 * 1024 * 1024) {
+      headers.set('content-length', String(responseLength))
+    }
     headers.set('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`)
     headers.set('cache-control', 'no-store')
     headers.set('x-content-type-options', 'nosniff')

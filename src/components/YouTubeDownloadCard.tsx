@@ -2,53 +2,109 @@ import { useState } from 'react'
 import { Download, Film, Music, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 type DownloadMode = 'video' | 'audio'
+type DownloadProgress = {
+  mode: DownloadMode
+  phase: 'preparing' | 'downloading' | 'complete'
+  loaded: number
+  total: number | null
+}
 type Props = { url: string; title?: string }
+
+function formatBytes(bytes: number) {
+  if (!Number.isFinite(bytes) || bytes < 0) return '0 B'
+  if (bytes < 1024) return bytes + ' B'
+  const units = ['KB', 'MB', 'GB']
+  let value = bytes / 1024
+  let unit = units[0]
+  for (let i = 1; value >= 1024 && i < units.length; i += 1) {
+    value /= 1024
+    unit = units[i]
+  }
+  return value.toFixed(value >= 100 ? 0 : 1) + ' ' + unit
+}
 
 export default function YouTubeDownloadCard({ url, title }: Props) {
   const [loading, setLoading] = useState<DownloadMode | null>(null)
-  const [links, setLinks] = useState<Partial<Record<DownloadMode, string>>>({})
+  const [progress, setProgress] = useState<DownloadProgress | null>(null)
   const [error, setError] = useState('')
 
   const prepareDownload = async (mode: DownloadMode) => {
-    // Open the destination synchronously during the tap. Mobile browsers often
-    // block a new download tab opened only after the asynchronous prepare call.
-    const downloadWindow = window.open('about:blank', '_blank')
     setLoading(mode)
     setError('')
+    setProgress({ mode, phase: 'preparing', loaded: 0, total: null })
     try {
-      const response = await fetch('/api/youtube-download', {
+      const preparedResponse = await fetch('/api/youtube-download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
         cache: 'no-store',
         body: JSON.stringify({ url, mode, filename: title || 'youtube-' + mode }),
       })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok || !data?.ok || typeof data.downloadUrl !== 'string') {
-        downloadWindow?.close()
-        throw new Error(data?.error || 'تعذر تجهيز رابط التنزيل.')
+      const prepared = await preparedResponse.json().catch(() => ({}))
+      if (!preparedResponse.ok || !prepared?.ok || typeof prepared.downloadUrl !== 'string') {
+        throw new Error(prepared?.error || 'تعذر تجهيز رابط التنزيل.')
       }
-      setLinks(previous => ({ ...previous, [mode]: data.downloadUrl }))
 
-      if (downloadWindow && !downloadWindow.closed) {
-        downloadWindow.location.replace(new URL(data.downloadUrl, window.location.origin).toString())
-      } else {
-        // Keep a visible same-origin link as a reliable manual retry when the
-        // browser blocks the synchronously opened destination tab.
-        const downloadLink = document.createElement('a')
-        downloadLink.href = data.downloadUrl
-        downloadLink.download = ''
-        downloadLink.rel = 'noopener'
-        document.body.appendChild(downloadLink)
-        downloadLink.click()
-        downloadLink.remove()
+      // Fetch the same-origin Worker stream in this page so the UI can measure
+      // bytes received and never opens a new tab/window.
+      const mediaResponse = await fetch(prepared.downloadUrl, {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'same-origin',
+      })
+      if (!mediaResponse.ok || !mediaResponse.body) {
+        const failure = await mediaResponse.json().catch(() => ({}))
+        throw new Error(failure?.error || 'تعذر بدء تنزيل الملف.')
       }
+
+      const declaredSize = Number(mediaResponse.headers.get('content-length') || 0)
+      const total = Number.isFinite(declaredSize) && declaredSize > 0 ? declaredSize : null
+      setProgress({ mode, phase: 'downloading', loaded: 0, total })
+
+      const reader = mediaResponse.body.getReader()
+      const chunks: BlobPart[] = []
+      let loaded = 0
+      while (true) {
+        const part = await reader.read()
+        if (part.done) break
+        if (!part.value?.byteLength) continue
+        loaded += part.value.byteLength
+        if (loaded > 500 * 1024 * 1024) {
+          await reader.cancel()
+          throw new Error('حجم الملف تجاوز الحد الأقصى المسموح (500 MB).')
+        }
+        chunks.push(part.value)
+        setProgress({ mode, phase: 'downloading', loaded, total })
+      }
+
+      if (!loaded) throw new Error('وصل ملف فارغ من مزود التنزيل.')
+      const contentType = mediaResponse.headers.get('content-type') || (mode === 'audio' ? 'audio/mp4' : 'video/mp4')
+      const blob = new Blob(chunks, { type: contentType })
+      const objectUrl = URL.createObjectURL(blob)
+      const extension = mode === 'audio' ? 'm4a' : 'mp4'
+      const safeName = String(prepared.filename || title || 'youtube-' + mode)
+        .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-')
+        .replace(/\.[a-z0-9]{2,5}$/i, '')
+        .slice(0, 100) || 'youtube-' + mode
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = safeName + '.' + extension
+      link.style.display = 'none'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000)
+      setProgress({ mode, phase: 'complete', loaded, total: total || loaded })
     } catch (cause) {
-      downloadWindow?.close()
       setError(cause instanceof Error ? cause.message : 'تعذر الاتصال بخدمة التنزيل.')
+      setProgress(null)
     } finally {
       setLoading(null)
     }
   }
+
+  const percent = progress?.total
+    ? Math.min(100, Math.round((progress.loaded / progress.total) * 100))
+    : null
 
   return (
     <section className="dz-youtube-download" dir="rtl">
@@ -69,8 +125,29 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
           صوت M4A
         </button>
       </div>
-      {links.video && <a className="dz-youtube-download__ready" href={links.video} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الفيديو</a>}
-      {links.audio && <a className="dz-youtube-download__ready" href={links.audio} download><CheckCircle2 size={15} /> إذا لم يبدأ التنزيل تلقائياً، اضغط هنا لتنزيل الصوت</a>}
+      {progress && (
+        <div className="dz-youtube-download__progress" aria-live="polite">
+          <div className="dz-youtube-download__progress-label">
+            <span>
+              {progress.phase === 'preparing' && 'جارٍ تجهيز الملف…'}
+              {progress.phase === 'downloading' && (percent === null ? 'جارٍ تنزيل الملف…' : 'جارٍ التنزيل: ' + percent + '%')}
+              {progress.phase === 'complete' && 'اكتمل التنزيل بنجاح'}
+            </span>
+            {progress.phase !== 'preparing' && <span>{formatBytes(progress.loaded)}{progress.total ? ' / ' + formatBytes(progress.total) : ''}</span>}
+          </div>
+          <div
+            className={'dz-youtube-download__progress-track' + (progress.phase === 'preparing' || (progress.phase === 'downloading' && percent === null) ? ' is-indeterminate' : '')}
+            role="progressbar"
+            aria-label="تقدم تنزيل الملف"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress.phase === 'complete' ? 100 : percent ?? undefined}
+          >
+            <span style={{ width: progress.phase === 'complete' ? '100%' : percent === null ? '35%' : percent + '%' }} />
+          </div>
+        </div>
+      )}
+      {progress?.phase === 'complete' && <p className="dz-youtube-download__success"><CheckCircle2 size={14} /> تم إرسال الملف إلى تنزيلات جهازك</p>}
       {error && <p className="dz-youtube-download__error"><AlertCircle size={14} /> {error}</p>}
       <small>استخدم التنزيل للمحتوى الذي تملكه أو لديك إذن بتنزيله.</small>
     </section>

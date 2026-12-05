@@ -2778,6 +2778,13 @@ body.has-downloads .agent-input-area {
 }
 .dz-youtube-download__actions button:disabled { opacity:.55; cursor:wait; }
 .dz-youtube-download__ready { margin:10px 8px 0 0; background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.3); color:#86efac; }
+.dz-youtube-download__progress { margin-top:12px; padding:10px; border:1px solid rgba(56,189,248,.2); border-radius:10px; background:rgba(15,23,42,.48); }
+.dz-youtube-download__progress-label { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; color:#cbd5e1; font-size:11px; }
+.dz-youtube-download__progress-track { height:8px; overflow:hidden; border-radius:999px; background:rgba(148,163,184,.2); direction:ltr; }
+.dz-youtube-download__progress-track > span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#0ea5e9,#22c55e); transition:width .16s ease; }
+.dz-youtube-download__progress-track.is-indeterminate > span { animation:dz-yt-progress-indeterminate 1.35s ease-in-out infinite; }
+.dz-youtube-download__success { display:flex; align-items:center; gap:6px; color:#86efac; font-size:12px; margin:9px 0 0; }
+@keyframes dz-yt-progress-indeterminate { 0% { transform:translateX(280%); } 100% { transform:translateX(-280%); } }
 .dz-youtube-download__error { display:flex; align-items:center; gap:6px; color:#fca5a5; font-size:12px; margin:10px 0 0; }
 .dz-youtube-download small { display:block; color:#64748b; font-size:10px; margin-top:10px; }
 .dz-youtube-download__spin { animation: dz-yt-download-spin 1s linear infinite; }

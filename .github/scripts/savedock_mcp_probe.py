@@ -85,7 +85,7 @@ def fetch_download(url, label):
         if b"ftyp" not in body[:64] and "video/mp4" not in mime:
             raise RuntimeError(f"MP4 signature/MIME mismatch: {mime}; {body[:32]!r}")
     else:
-        if not (body.startswith(b"ID3") or (len(body) > 2 and body[0] == 0xFF and (body[1] & 0xE0) == 0xE0):
+        if not (body.startswith(b"ID3") or (len(body) > 2 and body[0] == 0xFF and (body[1] & 0xE0) == 0xE0)):
             raise RuntimeError(f"MP3 signature mismatch: {mime}; {body[:32]!r}")
     print(f"{label}_DOWNLOAD_OK bytes={len(body)} mime={mime}", flush=True)
 

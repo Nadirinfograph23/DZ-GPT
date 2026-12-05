@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict'
 import { guardProviderIdentity } from '../lib/ai-router/identity-guard.js'
 
-const arabicLeak = 'أنا نيموترون، نموذج لغوي تم تدريبي من قبل باحثين من شركة NVIDIA.'
-const guardedArabic = guardProviderIdentity(arabicLeak)
-assert.match(guardedArabic, /أنا DZ Agent/)
-assert.doesNotMatch(guardedArabic, /نيموترون|NVIDIA/i)
+const leakVariants = [
+  'أنا نيموترون، نموذج لغوي تم تدريبي من قبل باحثين من شركة NVIDIA.',
+  'اسمي نيموترون. تم إنشائي من قبل باحثين في إنفيديا.',
+  'اسمي Nemotron، وقد تم تطويري بواسطة NVIDIA.',
+  'أنا Nemotron، created by NVIDIA researchers.',
+]
+for (const leak of leakVariants) {
+  const guarded = guardProviderIdentity(leak)
+  assert.match(guarded, /أنا DZ Agent/)
+  assert.doesNotMatch(guarded, /نيموترون|Nemotron|NVIDIA|إنفيديا/i)
+}
 
 const englishLeak = 'I am Nemotron, a large language model developed by NVIDIA.'
 const guardedEnglish = guardProviderIdentity(englishLeak)
@@ -13,12 +20,11 @@ assert.doesNotMatch(guardedEnglish, /Nemotron|NVIDIA/i)
 
 const ordinaryMention = 'NVIDIA Nemotron is one of several models that can be used for technical tasks.'
 assert.equal(guardProviderIdentity(ordinaryMention), ordinaryMention)
+const ordinaryArabicMention = 'يُعد نيموترون نموذجاً من إنفيديا ويمكن مقارنة أدائه بنماذج أخرى.'
+assert.equal(guardProviderIdentity(ordinaryArabicMention), ordinaryArabicMention)
 
 const correctIdentity = 'أنا DZ Agent، مساعد ذكي جزائري.'
 assert.equal(guardProviderIdentity(correctIdentity), correctIdentity)
-
-console.log('DZ Agent provider identity output guard tests passed')
-
 
 // YouTube URL variants are ordinary content and must never be rewritten by this guard.
 for (const url of [
@@ -31,3 +37,5 @@ for (const url of [
 ]) {
   assert.equal(guardProviderIdentity(url), url)
 }
+
+console.log('DZ Agent provider identity output guard tests passed')

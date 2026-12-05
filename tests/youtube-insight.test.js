@@ -63,9 +63,9 @@ function testWorkerResponseRendersYouTubePanel() {
   assert.equal(isYouTubeResponse(response), true, 'Worker richType responses should enter the YouTube panel')
   assert.equal(isYouTubeResponse({ isYouTube: true }), true, 'legacy YouTube flags should remain supported')
   assert.equal(isYouTubeResponse({ model: 'static-fact', richType: 'text' }), false)
-  assert.match(chatBoxSource, /const shouldBypassStructuredStream = _isYouTubeDirectOp \\|\\|/)
-  assert.match(chatBoxSource, /const _streamResult = shouldBypassStructuredStream \\? null/)
-  assert.match(chatBoxSource, /shouldBypassStructuredStream = _isYouTubeDirectOp \\|\\|[\\s\\S]*?طبيب/)
+  assert.match(chatBoxSource, /const shouldBypassStructuredStream = _isYouTubeDirectOp \|\|/)
+  assert.match(chatBoxSource, /const _streamResult = shouldBypassStructuredStream \? null/)
+  assert.match(chatBoxSource, /shouldBypassStructuredStream = _isYouTubeDirectOp \|\|[\s\S]*?طبيب/)
 }
 
 async function testWorkerSearchFillsEightDistinctCards() {

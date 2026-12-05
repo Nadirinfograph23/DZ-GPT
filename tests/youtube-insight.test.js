@@ -487,8 +487,8 @@ async function testRenderMetadataRecoversGenericOrMissingPreviewTitle() {
 
 function testWorkerYouTubeRoutingFailsClosed() {
   assert.ok(workerSource.includes(String.raw`youtube|youtu\.be|يوتيوب`), 'Worker matcher must use a literal dot for youtu.be');
-  assert.match(workerSource, /selected-video path failed:[\s\S]*?youtubeFlow: 'discussion-error'[\s\S]*?richType: 'youtube'/);
-  assert.match(workerSource, /direct path failed:[\s\S]*?youtubeFlow: 'processing-error'[\s\S]*?richType: 'youtube'/);
+  assert.match(workerSource, /selected-video path failed:[\s\S]*?richType: 'youtube'[\s\S]*?youtubeFlow: 'discussion-error'/);
+  assert.match(workerSource, /direct path failed:[\s\S]*?richType: 'youtube'[\s\S]*?youtubeFlow: 'processing-error'/);
   assert.match(workerSource, /metadataOnly: linkOnlyRequest/);
 }
 

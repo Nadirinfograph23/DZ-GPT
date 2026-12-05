@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Isolated TubePull MCP smoke test: downloads only a CC BY sample, verifies MP4 and MP3."""
+"""Isolated TubePull MCP smoke test: metadata first, then actual MP4/MP3 bytes."""
 import json
 import sys
 import urllib.request
 import urllib.error
+from urllib.parse import urlparse
 
 ENDPOINT = "https://tubepull.com/mcp"
 SAMPLE_URL = "https://www.youtube.com/watch?v=YMBRkTTMWtw"
@@ -46,23 +47,23 @@ def rpc(method, params, session, request_id):
         raise RuntimeError(f"{method} RPC error: {json.dumps(payload['error'])[:1000]}")
     return payload.get("result") or {}
 
-def structured(result):
+def structured(result, label):
     value = result.get("structuredContent")
     if isinstance(value, dict):
         return value
     for item in result.get("content", []):
         if item.get("type") == "text":
-            text = item.get("text", "")
+            raw_text = item.get("text", "")
             try:
-                value = json.loads(text)
+                value = json.loads(raw_text)
                 if isinstance(value, dict):
                     return value
             except json.JSONDecodeError:
-                pass
-    raise RuntimeError("No structured JSON in tool result: " + json.dumps(result)[:1200])
+                return {"_message": raw_text}
+    raise RuntimeError(label + " returned no structured data: " + json.dumps(result)[:1200])
 
 def verify_download(url, fmt):
-    parsed = urllib.request.urlparse(url)
+    parsed = urlparse(url)
     if parsed.scheme != "https" or parsed.hostname != "tubepull.com":
         raise RuntimeError(f"Unexpected signed download host: {parsed.hostname}")
     req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
@@ -101,17 +102,25 @@ def main():
         print("INITIALIZED_HTTP", response.status, flush=True)
     listed = rpc("tools/list", {}, session, 2)
     names = {tool.get("name") for tool in listed.get("tools", [])}
-    if "download_video" not in names:
-        raise RuntimeError("TubePull did not advertise download_video")
+    if not {"download_video", "get_video_info"}.issubset(names):
+        raise RuntimeError("TubePull missing expected tools: " + ",".join(sorted(names)))
     print("TUBEPULL_TOOLS_OK", ",".join(sorted(names)), flush=True)
 
-    for request_id, fmt in ((3, "mp4"), (4, "mp3")):
+    info_result = rpc("tools/call", {
+        "name": "get_video_info", "arguments": {"url": SAMPLE_URL}
+    }, session, 3)
+    info = structured(info_result, "get_video_info")
+    if info_result.get("isError") or info.get("_message"):
+        raise RuntimeError("METADATA_ONLY_FAILED: " + json.dumps(info)[:1200])
+    print("VIDEO_INFO_OK title=" + str(info.get("title", ""))[:120], flush=True)
+
+    for request_id, fmt in ((4, "mp4"), (5, "mp3")):
         result = rpc("tools/call", {
             "name": "download_video",
             "arguments": {"url": SAMPLE_URL, "format": fmt, "quality": "720p"}
         }, session, request_id)
-        data = structured(result)
-        if result.get("isError") or data.get("failure_reason"):
+        data = structured(result, fmt)
+        if result.get("isError") or data.get("failure_reason") or data.get("_message"):
             raise RuntimeError(f"{fmt} tool failed: {json.dumps(data)[:1200]}")
         download_url = data.get("downloadUrl")
         if not download_url:

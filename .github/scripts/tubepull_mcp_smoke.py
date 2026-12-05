@@ -7,7 +7,7 @@ import urllib.error
 from urllib.parse import urlparse
 
 ENDPOINT = "https://tubepull.com/mcp"
-SAMPLE_URL = "https://www.youtube.com/watch?v=YMBRkTTMWtw"
+SAMPLE_URL = "https://www.youtube.com/watch?v=1DKm96Ftfko"
 CLIENT_ID = "dzagent-github-actions-probe-2026-12-05"
 HEADERS = {
     "Content-Type": "application/json",

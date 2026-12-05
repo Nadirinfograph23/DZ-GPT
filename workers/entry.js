@@ -2073,8 +2073,12 @@ async function handleYoutubeDownloadApi(request) {
   if (!mode) return cobaltProxyJson({ ok: false, error: 'صيغة التنزيل غير صالحة.' }, 400)
   try {
     const result = await requestCobaltDownload(sourceUrl, mode)
-    const downloadUrl = '/api/dz-tube/cobalt-proxy?url=' + encodeURIComponent(result.url)
-    return cobaltProxyJson({ ok: true, downloadUrl, filename: result.filename, mode })
+    let filename = String(result.filename || '').replace(/[\\/\0-\x1f"]/g, '').trim().slice(0, 160)
+    const extension = mode === 'audio' ? '.mp3' : '.mp4'
+    if (!filename) filename = 'youtube-' + mode + extension
+    else if (!/\.[a-z0-9]{2,5}$/i.test(filename)) filename += extension
+    const downloadUrl = '/api/dz-tube/cobalt-proxy?url=' + encodeURIComponent(result.url) + '&filename=' + encodeURIComponent(filename)
+    return cobaltProxyJson({ ok: true, downloadUrl, filename, mode })
   } catch (error) {
     return cobaltProxyJson({ ok: false, error: error?.message || 'خدمة التنزيل غير متاحة حالياً.' }, 502)
   }
@@ -2266,10 +2270,18 @@ async function handleCobaltMediaProxy(request, url) {
     }
 
     const responseHeaders = new Headers()
-    for (const name of ['content-type', 'content-disposition', 'content-range', 'accept-ranges', 'etag', 'last-modified']) {
+    for (const name of ['content-type', 'content-range', 'accept-ranges', 'etag', 'last-modified']) {
       const value = upstream.headers.get(name)
       if (value) responseHeaders.set(name, value)
     }
+    // This in-chat action is a download, not an inline player. Some Cobalt
+    // instances omit Content-Disposition or mark media as inline; force a
+    // safe attachment filename so mobile browsers save the file.
+    const requestedFilename = String(url.searchParams.get('filename') || 'youtube-media')
+      .replace(/[\\/\0-\x1f"]/g, '')
+      .trim()
+      .slice(0, 160) || 'youtube-media'
+    responseHeaders.set('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(requestedFilename)}`)
     // Do not forward upstream Content-Length: Workers may transparently decode or reframe
     // the streamed body, making the origin length stale and causing truncated/empty saves.
     if (!responseHeaders.has('content-type')) responseHeaders.set('content-type', 'application/octet-stream')

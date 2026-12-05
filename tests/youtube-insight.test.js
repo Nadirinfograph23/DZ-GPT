@@ -11,7 +11,7 @@ const apiAnalyzeSource = readFileSync(new URL('../api/youtube-insight/analyze.js
 const apiIndexSource = readFileSync(new URL('../api/index.js', import.meta.url), 'utf8')
 
 function testSelectedVideoCarriesDescriptionFromSearchCard() {
-  assert.ok(workerSource.includes('youtube|youtu\\\\.be|يوتيوب'), 'Worker matcher must include a literal youtu.be dot');
+  assert.ok(workerSource.includes(String.raw`youtube|youtu\.be|يوتيوب`), 'Worker matcher must include a literal youtu.be dot');
   assert.match(apiAnalyzeSource, /youtubeResults:[\s\S]*?description: v\.description \|\| ''/)
   assert.match(apiIndexSource, /youtubeResults:[\s\S]*?description: v\.description \|\| ''/)
   assert.match(chatBoxSource, /interface YouTubeResult \{[\s\S]*?description\?: string/)

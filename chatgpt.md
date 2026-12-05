@@ -2497,3 +2497,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **قيد مزود التنزيل الذي لم يُحل بعد:** التنفيذ الحالي يعتمد على قائمة Cobalt العامة القديمة. وثائق Cobalt الحالية تقول إنه لا توجد واجهة API عامة مستضافة مسبقاً، وأن الواجهات المستضافة تخضع لحماية/مصادقة؛ ودليل cobalt.directory يعرض مثيلات مجتمع كثيرة تتطلب Turnstile. لذلك لا يمكن ضمان تنزيل MP4/MP3 مجهول ومستقر من Worker دون مزود يصرّح بالاستخدام أو مثيل Cobalt خاص بالمشروع ومفتاحه. لا تضف مثيلات مجتمع عشوائية أو تتجاوز Turnstile.
 - **التحقق:** آخر CI مكتمل على commit `1a15479f461c2a30479a686249625f61ad4e797a` فشل عند اختبار جديد بسبب أن test callback استبدل system prompt برسالة اقتراحات لاحقة؛ عُدّل callback في commit `72a91e0...`، لكن لم يظهر بعد تشغيل Actions مرتبط بهذا SHA وقت تحديث السجل. يلزم إعادة تشغيل/تشغيل CI على HEAD الحالي قبل أي دمج.
 - **الخطوة التالية الدقيقة:** تحقق من Actions على HEAD `72a91e0...`؛ أصلح أي فشل جديد، ثم احسم مزود تنزيل مصرحاً به قبل اعتبار MP4/MP3 مكتملين. لا تدمج ولا تنشر قبل نجاح الاختبارات وموافقة المستخدم الصريحة.
+
+## YouTube preview PR validation follow-up — 2026-12-05
+- Kept all work isolated on `fix/youtube-link-preview-explicit-discussion`; no merge or production deployment was performed.
+- Corrected the regression assertion for the resolved YouTube title: the prompt formats the title label in Markdown bold, so the prior assertion incorrectly expected plain text.
+- Added `.github/workflows/youtube-preview-pr-validation.yml`, a manual validation workflow that runs the complete `npm run build` regression/type-check/production build sequence and a Wrangler Worker dry-run only. It does not deploy.
+- PR #175 and PR #176 overlap in YouTube intent/preview handling. Do not merge both without reconciling their diffs.
+- The Render media API has passed its separate authenticated MP4 download smoke test, but it is not yet connected to this Worker. Current `/api/youtube-download` still uses the Cobalt provider/proxy path.
+- Before any Render integration, add the existing Render secret value to Cloudflare Worker secrets under `MEDIA_API_SECRET`; never place it in source code, client bundles, logs, or GitHub commits.
+- Preserve static response precedence, existing search/image/TTS/Orion/DZTube routes, and YouTube Insight behavior. Do not add yt-dlp or FFmpeg to the Worker/Vercel runtime.

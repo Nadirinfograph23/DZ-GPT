@@ -94,8 +94,10 @@ def run_download(session, url, audio_only, label, request_id):
     data = unpack_tool_result(result)
     for attempt in range(8):
         state = str(data.get("status", "")).lower()
-        if state == "done" and data.get("download_url"):
-            fetch_download(data["download_url"], label)
+        result_data = data.get("result") if isinstance(data.get("result"), dict) else {}
+        download_url = data.get("download_url") or result_data.get("download_url")
+        if state == "done" and download_url:
+            fetch_download(download_url, label)
             return
         if state in ("failed", "error"):
             raise RuntimeError(label + " download failed: " + json.dumps(data)[:1200])

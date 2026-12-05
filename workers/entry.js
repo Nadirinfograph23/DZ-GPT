@@ -2098,7 +2098,7 @@ const WORKER_COBALT_HOSTS = new Set([
 ])
 
 async function handleYoutubeDownloadApi(request, env = {}) {
-  if (request.method === 'OPTIONS') return cobaltProxyJson({ ok: true }, 204)
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'Content-Type' } })
   if (request.method !== 'POST') return cobaltProxyJson({ ok: false, error: 'Method not allowed' }, 405)
   let rawBody = ''
   try { rawBody = await request.text() } catch { return cobaltProxyJson({ ok: false, error: 'Invalid request body' }, 400) }

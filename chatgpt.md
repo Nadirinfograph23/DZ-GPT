@@ -747,3 +747,17 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - Latest known successful full CI before the latest path-matcher correction: run 47631819628. Newer CI runs were triggered for the follow-up commits; verify the latest head's run before merge.
 - Rollback: revert only the commits touching `lib/media/universal-downloader.js`, `workers/entry.js`, and `tests/universal-downloader.test.js` on this feature branch. Do not roll back or edit production Worker 882 as part of this feature.
 - Still required before merge: real Instagram and Pinterest extraction plus completed file downloads validated by file bytes/signature. GitHub CI success is not proof of platform extraction. YouTube remains excluded and deferred.
+
+
+## 2026-12-06 — Media-link route hardening (PR #194, branch only)
+
+- Added strict same-origin checks to the Worker media-link routes:
+  - Reject mismatched Origin headers.
+  - Reject `Sec-Fetch-Site: cross-site`.
+  - Require Origin on state-changing POST requests.
+  - Disabled permissive wildcard CORS/preflight for these endpoints.
+- Added small JSON request-body limits (8 KiB).
+- Added isolate-local burst controls: preview 5 requests/minute/IP; download queue 4 requests/10 minutes/IP.
+- Added `tests/media-link-worker.test.js` for cross-origin rejection, missing Origin, cross-site metadata, preflight rejection, and preview throttling.
+- Important limitation: the in-memory throttle is isolate-local and is only a soft abuse guard, not a globally consistent quota or authentication system. A Cloudflare edge rate-limiting rule or Durable Object-backed limiter is still needed for hard global enforcement before public production rollout.
+- No changes to `main`, production Worker, YouTube path, or the existing media-download engine. Instagram/Pinterest actual extraction and file-signature tests remain pending.

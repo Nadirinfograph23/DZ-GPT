@@ -2670,3 +2670,9 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الالتزام:** `c3d5380939f28e2ce224f533605cc6eb8b25a7be` على فرع `feature/chat-media-link-actions` فقط.
 - **التحقق:** ينتظر إعادة تشغيل CI على الالتزام الجديد؛ لا ندّعي نجاح TypeScript أو Vite حتى تظهر النتيجة الخضراء.
 - **النشر:** لا دمج ولا نشر للإنتاج.
+
+
+## 2026-12-06 — نتيجة CI وإعداد FFmpeg لخدمة الاختبار
+- **CI:** بعد إصلاح فحص `duration`، نجحت سبعة workflows على التزام إصلاح الكود `c3d5380939f28e2ce224f533605cc6eb8b25a7be`، بما فيها مرحلة regression suite وTypeScript وVite production build. التزام التوثيق اللاحق لا يغير كود التطبيق.
+- **FFmpeg:** أضيف متغير Railpack `RAILPACK_DEPLOY_APT_PACKAGES=... ffmpeg` إلى خدمة Railway الاختبارية فقط `uvd-dzagent-test`. بدأت عملية إعادة البناء، وسجلاتها أظهرت خطوة تثبيت حزمة ffmpeg؛ لا نعتبرها جاهزة حتى ينجح النشر وفحص التشغيل.
+- **حدود الاختبار:** لم يتم بعد اختبار استخراج/تنزيل فعلي من Facebook أو TikTok عبر Worker، ولم يتم إعداد مفتاح Worker الإنتاجي. لا دمج ولا نشر لـ DZ Agent.

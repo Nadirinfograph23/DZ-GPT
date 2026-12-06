@@ -2194,7 +2194,7 @@ async function handleUniversalMediaLinkApi(request, url, env = {}) {
     let body
     try { body = JSON.parse(raw) } catch { return new Response(JSON.stringify({ error: 'JSON غير صالح.' }), { status: 400, headers: jsonHeaders }) }
     const sourceUrl = String(body.url || '').trim()
-    if (!detectMediaPlatform(sourceUrl)) return new Response(JSON.stringify({ error: 'رابط منصة غير مدعوم.' }), { status: 400, headers: jsonHeaders })
+    if (!detectMediaPlatform(sourceUrl, { includeYouTube: true })) return new Response(JSON.stringify({ error: 'رابط منصة غير مدعوم.' }), { status: 400, headers: jsonHeaders })
     try {
       const upstream = await universalDownloaderRequest('/api/dzagent/download', {
         method: 'POST',

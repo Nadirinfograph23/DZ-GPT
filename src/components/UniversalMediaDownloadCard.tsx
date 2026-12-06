@@ -7,6 +7,8 @@ type Props = {
   title?: string
   thumbnail?: string
   duration?: number
+  downloadAvailable?: boolean
+  previewError?: string
 }
 
 const PLATFORM_NAMES: Record<string, string> = {
@@ -28,7 +30,7 @@ function formatDuration(value?: number) {
     .join(':')
 }
 
-export default function UniversalMediaDownloadCard({ url, platform, title, thumbnail, duration }: Props) {
+export default function UniversalMediaDownloadCard({ url, platform, title, thumbnail, duration, downloadAvailable = true, previewError }: Props) {
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(0)
   const [status, setStatus] = useState('')
@@ -110,10 +112,11 @@ export default function UniversalMediaDownloadCard({ url, platform, title, thumb
       )}
       <div className="dz-universal-media-card__body">
         <strong>{title || 'فيديو من ' + platformName}</strong>
-        <button type="button" onClick={download} disabled={busy}>
+        <button type="button" onClick={download} disabled={busy || !downloadAvailable}>
           {busy ? <Loader2 size={16} className="dz-universal-media-card__spin" /> : <Download size={16} />}
-          {busy ? 'جارٍ التحميل…' : 'تحميل الفيديو'}
+          {!downloadAvailable ? 'التنزيل غير مهيأ' : busy ? 'جارٍ التحميل…' : 'تحميل الفيديو'}
         </button>
+        {previewError && <div className="dz-universal-media-card__preview-note">{previewError}</div>}
         {(busy || status) && <div className="dz-universal-media-card__status" aria-live="polite">{status}</div>}
         {busy && <div className="dz-universal-media-card__track"><span style={{ width: progress + '%' }} /></div>}
         {progress === 100 && !busy && <p className="dz-universal-media-card__success"><CheckCircle2 size={14} /> اكتمل التنزيل</p>}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import '../styles/dzc-youtube.css'
 import { Download, Loader2, AlertCircle, CheckCircle2, ExternalLink, Film } from 'lucide-react'
 
 type Props = {

@@ -2201,7 +2201,7 @@ async function handleUniversalMediaLinkApi(request, url, env = {}) {
         body: JSON.stringify({
           url: sourceUrl,
           title: String(body.title || '').slice(0, 500),
-          thumbnail: /^https:\/\/i.test(String(body.thumbnail || '')) ? String(body.thumbnail).slice(0, 2048) : undefined,
+          thumbnail: /^https:\/\/\//i.test(String(body.thumbnail || '')) ? String(body.thumbnail).slice(0, 2048) : undefined,
         }),
       }, env)
       const data = await upstream.json().catch(() => ({}))

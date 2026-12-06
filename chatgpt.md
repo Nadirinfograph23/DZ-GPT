@@ -804,3 +804,14 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - Scope: isolated branch `feature/dzagent-media-link-mainline` only. No merge or production deployment.
 - Validation pending: fresh GitHub Actions and Cloudflare branch build must confirm the Durable Object export is accepted; do not treat this source restoration as deployment success.
 - Rollback: revert the two commits that restore `workers/dz-chat-room.js` and the `DZChatRoom` import/export in `workers/entry.js` on this feature branch only. Keep the existing production Durable Object class intact.
+
+
+## 2026-12-06 — Cloudflare branch auto-deploy isolation and production recovery
+
+- The Cloudflare Workers Builds trigger named `Deploy non-production branches` was configured with `npx wrangler deploy` and wildcard branch inclusion. Despite the feature branch name, the resulting deployment created a 100% traffic deployment on the production Worker `dzagent`.
+- Build `72e80008-d88b-4673-950b-87d15c0c2694` for PR #194 head `ea1cc7d1a48b3f717ad169dab76540fbbc32317b` completed successfully, but its automatic deploy unexpectedly published version `3627deb2-4e00-4e25-87d0-82f9d396df74`.
+- Immediately restored the previously active verified production Worker version 887: `1790febb-50b1-4f17-91de-62d7652069a6`, using deployment `9cacee68-3cff-4d4d-b810-0cc7feda7696` at 100%. Cloudflare deployment history confirmed the restored version is active.
+- Updated the Cloudflare build trigger `2ca4712e-7e6a-4c9f-813c-5361d25cfc74` to exclude `feature/dzagent-media-link-mainline`, preventing future pushes to PR #194 from auto-deploying to the production Worker.
+- GitHub Actions run `47671282651` passed on the same PR head. Cloudflare build and GitHub CI success validate build/test pipeline only; they do not prove actual media extraction or completed file downloads.
+- PR #194 remains open, draft, and unmerged. Instagram/Pinterest authenticated extraction and file-integrity smoke tests remain pending. YouTube remains excluded.
+- Rollback of the production recovery is not intended; keep Worker version 887 active. If changing the build trigger later, preserve the exclusion for this feature branch until a separate preview deployment target is configured.

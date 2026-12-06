@@ -2657,3 +2657,8 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 - Follow-up validation: `node tests/universal-media-link.test.js` passed in an isolated Node 22 test harness; the complete project build/TypeScript check and end-to-end service tests have not yet run.
 - Draft PR: [#193](https://github.com/Nadirinfograph23/DZ-GPT/pull/193). PR remains open and unmerged; use the PR page for its current head commit.
+
+
+- CI follow-up on 2026-12-06: the first PR workflow completed all regression scripts but TypeScript failed at `UniversalMediaDownloadCard.tsx` because optional `duration` was compared without a defined check. Fixed the JSX guard to require a numeric duration before rendering it.
+- Code review also found the Worker thumbnail URL allow-check accidentally required `https:///` (three slashes), rejecting ordinary HTTPS thumbnail URLs. Corrected it to accept standard `https://` URLs; the allowlist and 2048-character limit remain.
+- These are isolated fixes on `feature/chat-media-link-actions` only. Re-run the complete CI/build on the updated head before treating the branch as ready. No merge, deployment, or production secret change.

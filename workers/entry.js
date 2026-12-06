@@ -12,6 +12,8 @@
 
 import { Readable } from 'node:stream'
 import { lookupStaticFact } from '../lib/static-facts.js'
+import { DZChatRoom } from './dz-chat-room.js'
+export { DZChatRoom }
 
 let expressApp = null
 

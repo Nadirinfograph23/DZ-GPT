@@ -709,3 +709,13 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - Commit: `e10bcb5bf31d20051b1621155a76ba88a3579cea`.
 
 - CI check: GitHub Actions run `47628981860` completed successfully for PR #194 at commit `de4c782e64313630335614bcc656e99fca43390b`; both `npm run build` and `wrangler deploy --dry-run --config wrangler.toml` completed successfully. The later streamed-file timeout-only hardening commit `e10bcb5bf31d20051b1621155a76ba88a3579cea` was added after that run, so a fresh CI pass on the latest head is still required.
+
+
+## 2026-12-06 — Additional integration hardening and unit tests
+
+- Commit `ae46b83fd096dc2efca8130236dbb7bdd2ee6ce7`: removed the second metadata extraction when a user clicks download; the preview is already produced by the chat card, so the download queue now avoids repeating yt-dlp extraction.
+- Commit `ce9e74d5a0a2b184cad19bfbe7e2cf6891f68d66`: keep the upstream abort timer active until the streamed file body finishes or is cancelled.
+- Commit `46c08f3bee95e957c217608287aeb3d33b6df343`: added Node unit tests for supported hosts, lookalike/credential/port rejection, link parsing, Railway HTTPS host restriction, server-only API key forwarding, and allowed API paths.
+- Commit `18e9267235dd5afd4434651459632aa953264393`: added `npm test` script.
+- Commit `3889abe264ef92f1305628741e7f812501246d1a`: PR validation now runs unit tests before the production build and Worker dry-run.
+- These tests are local logic tests only; they do not call Railway or download a real media file.

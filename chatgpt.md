@@ -784,3 +784,13 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - Commits: `28372e70cda3a39cd58ff285a2297cebde8b7a61`, `f7973fe1da964dcb890037c5fb482dd7a8acf334`, `91e52a03d71d0587dc9d472592cdf7de20b28c1b`.
 - Fresh CI for head `91e52a03d71d0587dc9d472592cdf7de20b28c1b` was not yet visible when recorded. Do not treat earlier successful CI on a prior head as validation of this follow-up.
 - This remains an isolate-local soft guard, not global rate limiting or authentication. Production remains untouched; PR #194 remains draft and unmerged pending CI and real platform download verification.
+
+
+## 2026-12-06 — Fresh CI verification on latest media-link code
+
+- Rechecked PR #194 head: `024e09d41fdb42f6f199127c29475a8ad11c31aa` (branch `feature/dzagent-media-link-mainline`, base `main`); PR remains open, draft, and unmerged.
+- GitHub Actions run `47654659621` completed with conclusion `success` for that exact head.
+- Job `Build and validate PR` passed all steps, including dependency installation, `npm test`, application asset build, and Worker bundle validation.
+- This confirms code/test/build validation only. It does not validate authenticated Railway requests or real Instagram/Pinterest downloads.
+- Railway authenticated POST/file smoke tests remain unavailable through the current viewer-only connection. Do not claim Instagram/Pinterest extraction or file delivery is verified.
+- No merge, production deployment, or changes to the live Worker/site were made. YouTube remains excluded.

@@ -35,6 +35,7 @@ import GitHubLoadingIndicator from './GitHubLoadingIndicator'
 import TaskPlanPanel from './TaskPlanPanel'
 import type { TaskPlan } from './TaskPlanPanel'
 import VisitorAnalyticsCard from './VisitorAnalyticsCard'
+import UniversalMediaDownloadCard from './UniversalMediaDownloadCard'
 import { trackFeatureUsage, withRetry } from '../utils/dzMemory'
 import AgentModeBar, { type AgentModeState } from './AgentModeBar'
 import { CurrencyWidget, type CurrencyWidgetData } from './CurrencyWidget'
@@ -641,6 +642,7 @@ interface DZMessage {
   doctorSelection?: DoctorSelectionData
   dua?: string
   visitorAnalyticsData?: { period: string }
+  mediaDownload?: { url: string; platform: string; title?: string; thumbnail?: string; duration?: number; previewError?: string }
   thinkingTrace?: ThinkingTraceRole[]
   reactSteps?: import('./GitHubReActPanel').ReActStep[]
   // GitHub Agent
@@ -7975,6 +7977,17 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         return
       }
 
+      // ── Social media link download card ─────────────────────────────────
+      if (data.richType === 'media-download' && data.mediaDownload && typeof data.mediaDownload === 'object') {
+        addAssistantMessage({
+          content: '',
+          richType: 'media-download',
+          mediaDownload: data.mediaDownload as DZMessage['mediaDownload'],
+          model: data.model as string | undefined,
+        })
+        return
+      }
+
       // ── DZ Health Analysis — بطاقة التحليل الطبي ────────────────────────
       if (data.richType === 'health-analysis' && data.healthData) {
         addAssistantMessage({
@@ -9033,6 +9046,16 @@ ${rows}
                         </>
                       )}
 
+                      {msg.richType === 'media-download' && msg.mediaDownload && (
+                        <UniversalMediaDownloadCard
+                          url={msg.mediaDownload.url}
+                          platform={msg.mediaDownload.platform}
+                          title={msg.mediaDownload.title}
+                          thumbnail={msg.mediaDownload.thumbnail}
+                          duration={msg.mediaDownload.duration}
+                          previewError={msg.mediaDownload.previewError}
+                        />
+                      )}
                       {msg.richType === 'doctor-selection' && msg.doctorSelection && (
                         <>
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>

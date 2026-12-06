@@ -105,7 +105,7 @@ export default function UniversalMediaDownloadCard({ url, platform, title, thumb
       {thumbnail ? (
         <a className="dz-universal-media-card__thumb" href={url} target="_blank" rel="noopener noreferrer">
           <img src={thumbnail} alt={title || 'معاينة الفيديو'} loading="lazy" referrerPolicy="no-referrer" />
-          {duration > 0 && <span>{formatDuration(duration)}</span>}
+          {typeof duration === 'number' && duration > 0 && <span>{formatDuration(duration)}</span>}
         </a>
       ) : (
         <div className="dz-universal-media-card__placeholder"><Film size={30} /><span>معاينة {platformName}</span></div>

@@ -2201,7 +2201,7 @@ async function handleUniversalMediaLinkApi(request, url, env = {}) {
         body: JSON.stringify({
           url: sourceUrl,
           title: String(body.title || '').slice(0, 500),
-          thumbnail: /^https:\\/\\//i.test(String(body.thumbnail || '')) ? String(body.thumbnail).slice(0, 2048) : undefined,
+          thumbnail: /^https:\/\/i.test(String(body.thumbnail || '')) ? String(body.thumbnail).slice(0, 2048) : undefined,
         }),
       }, env)
       const data = await upstream.json().catch(() => ({}))
@@ -2211,7 +2211,7 @@ async function handleUniversalMediaLinkApi(request, url, env = {}) {
     }
   }
 
-  const match = url.pathname.match(/^\\/api\\/media-link\\/downloads\\/([0-9a-f-]{36})(\\/file)?$/i)
+  const match = url.pathname.match(/^\/api\/media-link\/downloads\/([0-9a-f-]{36})(\/file)?$/i)
   if (!match) return new Response(JSON.stringify({ error: 'المسار غير موجود.' }), { status: 404, headers: jsonHeaders })
   if (!apiKeyReady) return new Response(JSON.stringify({ error: 'خدمة تنزيل الوسائط غير مهيأة بعد.' }), { status: 503, headers: jsonHeaders })
   const jobId = match[1]

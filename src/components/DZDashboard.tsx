@@ -85,7 +85,7 @@ async function fetchDzAgentNews(force = false): Promise<NewsItem[]> {
     const response = await fetch(force ? '/api/dz-agent/news?limit=8&refresh=1' : '/api/dz-agent/news?limit=8', {
       headers: { Accept: 'application/json' },
       cache: force ? 'no-store' : 'default',
-      signal: AbortSignal.timeout(7000),
+      signal: AbortSignal.timeout(15000),
     })
     if (!response.ok) return []
 

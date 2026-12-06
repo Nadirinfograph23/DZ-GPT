@@ -15,6 +15,11 @@ const cases = [
 ]
 for (const [url, platform] of cases) assert.equal(detectMediaPlatform(url), platform, url)
 
+assert.equal(detectMediaPlatform('https://www.youtube.com/shorts/2dgaB3ErmjQ'), null)
+assert.equal(detectMediaPlatform('https://youtu.be/2dgaB3ErmjQ'), null)
+assert.equal(detectMediaPlatform('https://www.youtube.com/shorts/2dgaB3ErmjQ', { includeYouTube: true }), 'youtube')
+assert.equal(detectMediaPlatform('https://youtu.be/2dgaB3ErmjQ', { includeYouTube: true }), 'youtube')
+assert.equal(detectMediaPlatform('https://youtube.com.evil.example/watch?v=abcdefghijk', { includeYouTube: true }), null)
 assert.equal(detectMediaPlatform('http://www.facebook.com/reel/123'), null)
 assert.equal(detectMediaPlatform('https://facebook.com.evil.example/reel/123'), null)
 assert.equal(detectMediaPlatform('https://user:pass@facebook.com/reel/123'), null)

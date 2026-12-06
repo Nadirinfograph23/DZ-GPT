@@ -653,3 +653,219 @@ SearXNG يوثق `/search` و`format=json`، ويمكن للـ instance تشغي
 - PR branch: `fix/youtube-search-analysis`.
 
 - Extended the same dedicated YouTube routing to the Vercel/serverless fallback handlers (`api/chat.js` and `api/index.js`) so a platform fallback cannot silently lose video search/analysis.
+
+
+## 2026-12-06 — Isolated universal media-link groundwork
+
+- Created branch `feature/dzagent-media-link-mainline` from main commit `8df78a1672320020aadcb15221e7758235d1737f`.
+- Added `lib/media/universal-downloader.js` for URL detection and server-side authenticated requests to the isolated Railway UVD service.
+- Supported URL families in this helper: Facebook, TikTok, Instagram, Pinterest. The dedicated YouTube Insight flow remains separate.
+- Upstream requests are restricted to the configured HTTPS Railway host and known UVD API paths; API key stays in Worker environment only.
+- Commit: `fb465e1030655a6f0b4f38729ae787ae95787696`.
+- Production Worker and live website were not changed.
+
+### Pending before integration
+- Add Worker proxy endpoints for extract, queue, status and file streaming.
+- Wire the link detection into the current `/api/dz-agent-chat` response without bypassing existing YouTube/Facebook/TikTok behavior.
+- Render the media card in the current `DZChatBox` renderer.
+- Add tests and verify actual video file bytes; Instagram/Pinterest remain unverified until tested.
+- Do not merge/deploy until these checks pass.
+
+### Rollback
+Revert commit `fb465e1030655a6f0b4f38729ae787ae95787696` on the isolated feature branch. No production rollback is needed because production was untouched.
+
+
+## 2026-12-06 — Social link card and Worker proxy added on isolated branch
+
+### Added
+- `lib/media/media-link-worker.js`: Worker-side proxy for preview, queue, status and streamed file responses. The upstream API key remains on the server.
+- `workers/entry.js`: routes `/api/media-link/*` to the proxy and detects Facebook/TikTok/Instagram/Pinterest links in chat. YouTube continues through its existing dedicated YouTube Insight route.
+- `src/components/UniversalMediaDownloadCard.tsx`: chat download card with progress/status and file handoff.
+- `src/components/DZChatBox.tsx`: maps `richType: media-download` to the new card and renderer.
+- `src/styles/dzc-youtube.css`: styling for the social media card.
+- Corrected the Worker preflight response to be a bodyless 204.
+
+### Commits
+- `e3266624b43af10a2b25ebd52c04f2655f6ce217` — Worker proxy module.
+- `cad4b6bc4eb8789b7d04f212f07ea0e426a9892b` — Worker chat detection and API routing.
+- `59460a1023967996207518a7ec90b443c10b2b55` — card component.
+- `a55088b1103f5a0f87db7e04c1e839f7b491e136` — DZChatBox renderer and response mapping.
+- `6bf61113b2f064691c95118b85063052e0356f4c` — card CSS.
+- `ca33bc10f7d3559c91a9e3c5c0ae9b9a70fbed18` — preflight correction.
+
+### Verification status
+- Code is isolated on `feature/dzagent-media-link-mainline`; production Worker/site untouched.
+- The UVD API contract was inspected: `POST /api/dzagent/extract`, `POST /api/dzagent/download`, authenticated job status and file endpoints.
+- No live request/download has yet been executed from this branch. No build result is claimed.
+- Facebook/TikTok were previously successful in the separate integration test environment; this new chat-card path still needs end-to-end verification.
+- Instagram and Pinterest are not yet verified.
+- The current download request selects yt-dlp's `best` format; actual audio/video muxing and file integrity must be confirmed with a real download.
+
+### Rollback
+Revert the commits listed above on `feature/dzagent-media-link-mainline` (or discard the isolated branch). Production does not need rollback because no production deployment or merge occurred.
+
+
+- Follow-up hardening: increased the upstream timeout to five minutes only for streamed file responses; metadata, queue and status requests retain the 30-second timeout.
+- Commit: `e10bcb5bf31d20051b1621155a76ba88a3579cea`.
+
+- CI check: GitHub Actions run `47628981860` completed successfully for PR #194 at commit `de4c782e64313630335614bcc656e99fca43390b`; both `npm run build` and `wrangler deploy --dry-run --config wrangler.toml` completed successfully. The later streamed-file timeout-only hardening commit `e10bcb5bf31d20051b1621155a76ba88a3579cea` was added after that run, so a fresh CI pass on the latest head is still required.
+
+
+## 2026-12-06 — Additional integration hardening and unit tests
+
+- Commit `ae46b83fd096dc2efca8130236dbb7bdd2ee6ce7`: removed the second metadata extraction when a user clicks download; the preview is already produced by the chat card, so the download queue now avoids repeating yt-dlp extraction.
+- Commit `ce9e74d5a0a2b184cad19bfbe7e2cf6891f68d66`: keep the upstream abort timer active until the streamed file body finishes or is cancelled.
+- Commit `46c08f3bee95e957c217608287aeb3d33b6df343`: added Node unit tests for supported hosts, lookalike/credential/port rejection, link parsing, Railway HTTPS host restriction, server-only API key forwarding, and allowed API paths.
+- Commit `18e9267235dd5afd4434651459632aa953264393`: added `npm test` script.
+- Commit `3889abe264ef92f1305628741e7f812501246d1a`: PR validation now runs unit tests before the production build and Worker dry-run.
+- These tests are local logic tests only; they do not call Railway or download a real media file.
+
+- Latest full PR validation run `47630366781` passed on the current branch head `52329bb54fe6a1b9fcfe21e480cb25fc35ba3319`, including `npm test`, `npm run build`, and Worker dry-run.
+- Live UVD smoke testing remains blocked in this session because the connected Railway integration reports only the `viewer` role for this project; no authenticated POST or service log access is available through that connection. No live extraction/download is claimed.
+
+
+## 2026-12-06 — Social-link routing isolation guard
+
+- Tightened automatic social-media download routing: a bare supported social-video URL still triggers the download card, and messages with an explicit download request still trigger it.
+- A social URL embedded in an unrelated question or normal message no longer hijacks the chat response path.
+- Added unit tests for bare Instagram URLs, explicit Facebook/TikTok download requests, unrelated developer/account questions, and unsupported YouTube links.
+- Commits: `a8259f6` (intent guard), `7e61e3f` (Worker routing), `d2054ad` (tests).
+- Follow-up: the Worker now selects the first supported social URL even when unrelated URLs appear earlier in the same message; covered by test commit `83ff9d4`. Worker update commit: `f93425b`.
+- This is isolated to the feature branch; production remains unchanged. Instagram/Pinterest extraction and actual file delivery still require platform-level smoke tests before merge.
+
+
+## 2026-12-06 — Social media link intent and video-path isolation
+
+- Kept this work on `feature/dzagent-media-link-mainline` / PR #194; no merge or production Worker deployment.
+- Chat routing now offers the download card only for a bare supported social-video URL or a message with an explicit download request. A social URL included in an unrelated question no longer intercepts the normal answer path.
+- Platform detection now checks video/post paths rather than treating profile URLs as downloadable videos:
+  - Facebook: watch, reel, video(s), share/r, share/v, permalink, or watch query.
+  - TikTok: short links and /@user/video/<id> links.
+  - Instagram: reel, reels, p, tv, stories paths.
+  - Pinterest: pin.it short links and /pin or /videos paths.
+- Added unit coverage for video URL selection, unrelated messages, and profile URL rejection.
+- Latest known successful full CI before the latest path-matcher correction: run 47631819628. Newer CI runs were triggered for the follow-up commits; verify the latest head's run before merge.
+- Rollback: revert only the commits touching `lib/media/universal-downloader.js`, `workers/entry.js`, and `tests/universal-downloader.test.js` on this feature branch. Do not roll back or edit production Worker 882 as part of this feature.
+- Still required before merge: real Instagram and Pinterest extraction plus completed file downloads validated by file bytes/signature. GitHub CI success is not proof of platform extraction. YouTube remains excluded and deferred.
+
+
+## 2026-12-06 — Media-link route hardening (PR #194, branch only)
+
+- Added strict same-origin checks to the Worker media-link routes:
+  - Reject mismatched Origin headers.
+  - Reject `Sec-Fetch-Site: cross-site`.
+  - Require Origin on state-changing POST requests.
+  - Disabled permissive wildcard CORS/preflight for these endpoints.
+- Added small JSON request-body limits (8 KiB).
+- Added isolate-local burst controls: preview 5 requests/minute/IP; download queue 4 requests/10 minutes/IP.
+- Added `tests/media-link-worker.test.js` for cross-origin rejection, missing Origin, cross-site metadata, preflight rejection, and preview throttling.
+- Important limitation: the in-memory throttle is isolate-local and is only a soft abuse guard, not a globally consistent quota or authentication system. A Cloudflare edge rate-limiting rule or Durable Object-backed limiter is still needed for hard global enforcement before public production rollout.
+- No changes to `main`, production Worker, YouTube path, or the existing media-download engine. Instagram/Pinterest actual extraction and file-signature tests remain pending.
+
+
+## 2026-12-06 — Latest CI and production-isolation verification
+
+- Latest inspected PR head before this documentation-only commit: `488e2c0d440d69b55873ceb8aebfab0f9beaa140`.
+- GitHub Actions run `47644352476` completed successfully on that exact head. The job confirms all of: `npm test`, `npm run build`, and Worker bundle validation / dry-run passed.
+- Cloudflare's GitHub integration posted a failed build/deployment notice for commit `488e2c0` at 11:37 UTC (build ID `0e596aff-2011-40d5-9b36-7c74f59046cd`). This is a failed PR-linked build, not evidence of a production rollout.
+- Read-only Cloudflare deployment-history inspection at 2026-12-06 13:45 +01:00 showed the latest successful production deployment still assigning 100% traffic to Worker version 887 (`1790febb-50b1-4f17-91de-62d7652069a6`), deployment `5e0a09bc-0da8-47bf-a8a6-e8e4296b4a66`, created 08:24:30 UTC. No PR #194 deployment is present in the latest production deployment history.
+- Railway service configuration access was rechecked and still returns the `viewer` role restriction. Therefore this session cannot perform the authenticated POST extraction/download smoke tests against the UVD test service.
+- Instagram and Pinterest extraction plus non-empty file bytes/signature validation remain unverified. Prior Facebook/TikTok successful downloads were from the earlier isolated environment; the new in-chat card flow still needs end-to-end verification.
+- PR #194 remains open, draft, unmerged. Do not merge or deploy until the real-platform checks pass. YouTube remains excluded.
+- Security note: same-origin checks and the isolate-local burst limiter are preliminary controls only. The latter is not global; add Cloudflare edge rate limiting or a Durable Object-backed limiter before a public production rollout.
+- Rollback: no production rollback is required for this documentation update. Feature rollback remains limited to the isolated PR branch.
+
+
+## 2026-12-06 — Shared chat preview throttling follow-up
+
+- Code review found that the chat message handler performed media preview extraction directly, bypassing the preview endpoint's isolate-local request bucket.
+- Exported `allowMediaPreviewRate(request)` from `lib/media/media-link-worker.js` and applied it before upstream extraction in `workers/entry.js`. The direct preview endpoint and chat-link route now share the same per-isolate preview bucket.
+- Added a unit test asserting the chat preview guard uses the same five-per-minute bucket.
+- Commits: `28372e70cda3a39cd58ff285a2297cebde8b7a61`, `f7973fe1da964dcb890037c5fb482dd7a8acf334`, `91e52a03d71d0587dc9d472592cdf7de20b28c1b`.
+- Fresh CI for head `91e52a03d71d0587dc9d472592cdf7de20b28c1b` was not yet visible when recorded. Do not treat earlier successful CI on a prior head as validation of this follow-up.
+- This remains an isolate-local soft guard, not global rate limiting or authentication. Production remains untouched; PR #194 remains draft and unmerged pending CI and real platform download verification.
+
+
+## 2026-12-06 — Fresh CI verification on latest media-link code
+
+- Rechecked PR #194 head: `024e09d41fdb42f6f199127c29475a8ad11c31aa` (branch `feature/dzagent-media-link-mainline`, base `main`); PR remains open, draft, and unmerged.
+- GitHub Actions run `47654659621` completed with conclusion `success` for that exact head.
+- Job `Build and validate PR` passed all steps, including dependency installation, `npm test`, application asset build, and Worker bundle validation.
+- This confirms code/test/build validation only. It does not validate authenticated Railway requests or real Instagram/Pinterest downloads.
+- Railway authenticated POST/file smoke tests remain unavailable through the current viewer-only connection. Do not claim Instagram/Pinterest extraction or file delivery is verified.
+- No merge, production deployment, or changes to the live Worker/site were made. YouTube remains excluded.
+
+
+## 2026-12-06 — Restore existing Durable Object export on media-link branch
+
+- Cloudflare build log for build `2549cecc-245b-4746-8b9f-c5777d3036f4` confirmed the application asset build completed, then Wrangler rejected the deployment because the branch's Worker entry did not export the existing `DZChatRoom` Durable Object class.
+- Restored `workers/dz-chat-room.js` from the repository's previously deployed source snapshot (`d79da8ac0cc6ba805234365f8e715ba0db2308c2`) without changing the class implementation.
+- Restored the named import and export in `workers/entry.js` so the existing Cloudflare Durable Object binding remains available. No rename/delete migration was introduced.
+- Scope: isolated branch `feature/dzagent-media-link-mainline` only. No merge or production deployment.
+- Validation pending: fresh GitHub Actions and Cloudflare branch build must confirm the Durable Object export is accepted; do not treat this source restoration as deployment success.
+- Rollback: revert the two commits that restore `workers/dz-chat-room.js` and the `DZChatRoom` import/export in `workers/entry.js` on this feature branch only. Keep the existing production Durable Object class intact.
+
+
+## 2026-12-06 — Cloudflare branch auto-deploy isolation and production recovery
+
+- The Cloudflare Workers Builds trigger named `Deploy non-production branches` was configured with `npx wrangler deploy` and wildcard branch inclusion. Despite the feature branch name, the resulting deployment created a 100% traffic deployment on the production Worker `dzagent`.
+- Build `72e80008-d88b-4673-950b-87d15c0c2694` for PR #194 head `ea1cc7d1a48b3f717ad169dab76540fbbc32317b` completed successfully, but its automatic deploy unexpectedly published version `3627deb2-4e00-4e25-87d0-82f9d396df74`.
+- Immediately restored the previously active verified production Worker version 887: `1790febb-50b1-4f17-91de-62d7652069a6`, using deployment `9cacee68-3cff-4d4d-b810-0cc7feda7696` at 100%. Cloudflare deployment history confirmed the restored version is active.
+- Updated the Cloudflare build trigger `2ca4712e-7e6a-4c9f-813c-5361d25cfc74` to exclude `feature/dzagent-media-link-mainline`, preventing future pushes to PR #194 from auto-deploying to the production Worker.
+- GitHub Actions run `47671282651` passed on the same PR head. Cloudflare build and GitHub CI success validate build/test pipeline only; they do not prove actual media extraction or completed file downloads.
+- PR #194 remains open, draft, and unmerged. Instagram/Pinterest authenticated extraction and file-integrity smoke tests remain pending. YouTube remains excluded.
+- Rollback of the production recovery is not intended; keep Worker version 887 active. If changing the build trigger later, preserve the exclusion for this feature branch until a separate preview deployment target is configured.
+
+
+## سجل مهمة 2026-12-06 — تسريع تكامل تنزيل الوسائط وتوسيع المنصات
+
+### القرار الهندسي
+- اعتماد مستودع `Nadirinfograph23/universal-video-downloader` كخدمة خلفية أساسية لدمج DZ Agent، لأنه يحتوي على FastAPI وyt-dlp وقائمة انتظار ومتابعة حالة المهمة وتقديم الملف.
+- عدم توصيل مستودع `Nadirinfograph23/NadirDownloder` مباشرة بالإنتاج: تطبيق Replit الحالي يعتمد CORS عامّاً وواجهات تنزيل/Proxy غير محمية بمفتاح API، ويحتوي على scraping لمواقع وسيطة وواجهات داخلية. يمكن الاستفادة منه كمرجع، لكن لا نعرض خدمته مباشرة للعموم.
+- لا تغيير في مسار YouTube الحالي أو وظائف Facebook/TikTok الموجودة.
+
+### إصلاح فعلي في خدمة Universal Video Downloader
+- اكتُشف أن ملف `backend/app/api/routes/dzagent.py` موجود في فرع `dzagent-integration-test` ويحتوي على API مصادق عليه عبر `X-DZAgent-Key`، لكن Router لم يكن مضمّناً في `backend/app/api/routes/__init__.py`. نتيجة ذلك كانت مسارات التكامل غير مركبة على FastAPI.
+- تم تسجيل `dzagent_router` داخل `api_router` في:
+  - Commit: `92258218218309dc5b8a2d5425c0ceddcb42f41b`
+- أضيف اختبار يثبت أن `POST /api/dzagent/extract` يصل إلى طبقة المصادقة ويرجع 503 عند غياب إعداد المفتاح بدلاً من 404:
+  - Commit: `c3212ec1eceb31cbffcbac80216e681b0fc70956`
+- التعديل في فرع الاختبار فقط؛ لم يتم تعديل فرع الإنتاج أو نشره يدوياً.
+
+### توسيع المنصات في DZ Agent
+- أضيف اكتشاف روابط الفيديو من: X/Twitter، Vimeo، Dailymotion، Reddit، Twitch، Threads، Snapchat Spotlight، Streamable، Rumble، VK وOK.ru، بالإضافة إلى Facebook وTikTok وInstagram وPinterest.
+- بقي YouTube مستبعداً من هذا المسار ليظل على محركه الحالي.
+- أضيفت أسماء المنصات إلى بطاقة التنزيل واختبارات permalink/short-link والتحقق من رفض الروابط المزيفة.
+- Commits:
+  - `6f3a334a9d309c0b345faaba331754755849d0f4` — توسيع كاشف المنصات.
+  - `2fac2c02fe10e89ded7ddf4c6f7eb9ddd21fc40c` — إضافة أسماء المنصات في بطاقة التنزيل.
+  - `237b8dff46353a73ecf43e626b56e1a457b9c293` — توسيع اختبارات كاشف الروابط.
+
+### التحقق والحالة
+- GitHub Actions على PR #194 بدأ تشغيل تحقق جديد على commit `237b8dff46353a73ecf43e626b56e1a457b9c293`، وحالته عند التسجيل: in_progress.
+- تعذر الوصول إلى Railway runtime من اتصال هذه الجلسة بسبب صلاحية Viewer، لذلك لم يتم تأكيد أن نشر فرع الاختبار اكتمل أو تنفيذ تنزيل حقيقي من الخدمة.
+- PR #194 يبقى Draft وغير مدمج، وفرع الإنتاج لم يتغير.
+- معايير الإنهاء لا تزال: نجاح المعاينة والتنزيل الفعلي والتحقق من الملف لكل منصة قبل إعلان دعمها.
+
+### ملاحظة تشغيلية
+- دعم yt-dlp لموقع ما يعني أن المحرك يعرف مستخرجه، ولا يضمن أن كل رابط أو محتوى خاص/محمي سينجح.
+- لا تُستخدم مفاتيح أو cookies شخصية داخل Git، ولا يتم تجاوز CAPTCHA أو قيود الوصول.
+
+
+### إصلاح CI بعد توسيع المنصات — 2026-12-06
+- أظهر GitHub Actions على commit `59de2511ea65fb772513a00e269bbe90c163288f` فشل اختبار واحد من 13 في `tests/universal-downloader.test.js`.
+- السبب: عند إعادة تنظيم كاشف المنصات سقطت حالة النطاق المختصر `fb.watch` من فرع Facebook.
+- تم إصلاح شرط المطابقة مع الحفاظ على التحقق من شكل رابط الفيديو:
+  - Commit: `4ad0009a11da9fa11a96abfb8873af68a8e6fce2`
+- يجب اعتماد نتيجة CI الجديدة على هذا الرأس قبل اعتبار الاختبارات ناجحة.
+
+
+- متابعة إصلاح Facebook short links: أظهر فحص منطق الشرط أن `fb.watch` يحتاج حالة مستقلة لأن مساره لا يحتوي على كلمة `watch`. تم استعادة المعالجة المستقلة:
+  - Commit: `f3e57a3d97ec22ccad97f6c126ebcbf055cbf7e8`
+
+
+### تحقق إضافي بعد إصلاح fb.watch — 2026-12-06
+- تم تشغيل فحص JavaScript محلي مستقل لقواعد اكتشاف الروابط بعد الإصلاح.
+- النتيجة: 18/18 حالة مطابقة للمنصات الأساسية والإضافية، بما فيها `fb.watch` وروابط TikTok القصيرة وVimeo وDailymotion وReddit وTwitch وThreads وSnapchat وStreamable وRumble وVK وOK.ru.
+- تنبيه: هذا فحص لقواعد الكشف فقط، وليس اختبار تنزيل فعلياً أو بديلاً عن GitHub CI.
+- لم يظهر GitHub Actions run جديد للرأس الذي أنشأته أداة GitHub بعد تشغيل الفشل السابق؛ لذلك لا أسجل نجاح CI على الرأس الجديد.

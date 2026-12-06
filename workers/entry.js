@@ -12,6 +12,8 @@
 
 import { Readable } from 'node:stream'
 import { lookupStaticFact } from '../lib/static-facts.js'
+import { DZChatRoom } from './dz-chat-room.js'
+export { DZChatRoom }
 
 let expressApp = null
 
@@ -459,6 +461,45 @@ async function fetchChatDirect(request, env = {}) {
         console.warn('[Worker:YouTube] Insight engine failed:', e?.message || e)
         // Fall through to the normal AI router only when the dedicated
         // engine itself cannot run; never return a fake video result.
+      }
+    }
+
+    // ── Universal social-media links (YouTube remains on its dedicated engine) ──
+    const { detectMediaPlatform, extractUniversalMedia, extractMediaLink, shouldOfferMediaDownload } = await import('../lib/media/universal-downloader.js')
+    const { allowMediaPreviewRate } = await import('../lib/media/media-link-worker.js')
+    const mediaLinkMatch = extractMediaLink(lastUser)
+    if (mediaLinkMatch && shouldOfferMediaDownload(lastUser)) {
+      try {
+        const sourceUrl = mediaLinkMatch.url
+        const platform = detectMediaPlatform(sourceUrl)
+        if (platform) {
+          let preview = { platform, title: '', thumbnail: '', duration: 0 }
+          let previewError = ''
+          if (!allowMediaPreviewRate(request)) {
+            previewError = 'تجاوزت عدد طلبات المعاينة. حاول بعد قليل.'
+          } else {
+            try {
+              preview = await extractUniversalMedia(sourceUrl, env)
+            } catch (error) {
+              previewError = String(error?.message || 'تعذر استخراج معاينة الفيديو.').slice(0, 200)
+            }
+          }
+          return new Response(JSON.stringify({
+            content: '',
+            model: 'universal-media-link',
+            richType: 'media-download',
+            mediaDownload: { url: sourceUrl, ...preview, platform, previewError },
+          }), {
+            headers: {
+              'content-type': 'application/json; charset=utf-8',
+              'Access-Control-Allow-Origin': '*',
+              'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+              'Access-Control-Allow-Headers': 'Content-Type',
+            },
+          })
+        }
+      } catch (error) {
+        console.warn('[Worker:MediaLink] routing failed:', error?.message || error)
       }
     }
 
@@ -1447,6 +1488,11 @@ export default {
       }
       if (url.pathname === '/api/dz-agent-chat' && request.method === 'POST') {
         return fetchChatDirect(request, env)
+      }
+      if (url.pathname.startsWith('/api/media-link/')) {
+        const { handleMediaLinkRequest } = await import('../lib/media/media-link-worker.js')
+        const mediaResponse = await handleMediaLinkRequest(request, env)
+        if (mediaResponse) return mediaResponse
       }
       if (url.pathname === '/api/dz-agent/news' && request.method === 'GET') {
         return fetchNewsDirect(request)

@@ -2636,3 +2636,81 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **خيار بديل يستحق تجربة معزولة:** Tunelio يعلن عن 100 رصيد تجريبي لمرة واحدة دون بطاقة، ثم خطة مدفوعة؛ ليس بديلاً مجانياً دائماً، ولم يتم اختباره أو دمجه. TubePull Developer API Sandbox يتيح 50 طلب بيانات وصفية لكن 0 تنزيلات مجانية.
 - **قرار الحصة:** لا تدوير معرفات، ولا مفاتيح مصطنعة، ولا توزيع الطلبات على خدمات عامة لتجاوز حدودها. لا تغيير في مزود الإنتاج قبل اختبار موثق وموافقة المستخدم.
 - **الفرع:** feature/dztube-internal-download-progress-2026-12-05. PR منفصل؛ لا دمج ولا نشر حتى نجاح CI وموافقة المستخدم.
+
+
+## Chat social-media video link cards — 2026-12-06
+- Work is isolated on branch `feature/chat-media-link-actions`, based on `devin/1774405518-init-dz-gpt`; production branch and `dzagent.app` have not been changed or deployed.
+- Existing YouTube chat flow already provides the embedded preview, video/audio download card, and a combined analysis/discussion action. It was preserved unchanged.
+- Added platform detection for Facebook, TikTok, Instagram, Pinterest, X/Twitter, Vimeo, and Dailymotion. YouTube is deliberately excluded from this generic route.
+- A pasted supported social-video URL now returns a `media-download` rich response intended to render a preview card with one video-download action only.
+- Added authenticated server-side proxy routes in the Cloudflare Worker for the separate Universal Video Downloader service:
+  - `POST /api/media-link/download`
+  - `GET /api/media-link/downloads/{job_id}`
+  - `GET /api/media-link/downloads/{job_id}/file`
+- The browser never receives the Railway API key. Worker calls use `UNIVERSAL_DOWNLOADER_API_KEY` and optional `UNIVERSAL_DOWNLOADER_API_URL` Worker secrets/vars. These are not configured in the production Worker yet; do not deploy this feature until the secret is configured in a non-production preview or after explicit deployment approval.
+- Added `UniversalMediaDownloadCard.tsx` with download-job polling and same-origin file delivery. The download action is disabled if metadata extraction fails or the Worker secret is not configured.
+- Added URL parsing tests and included them in the package build script.
+- Railway isolated test service `uvd-dzagent-test` is running the dedicated authenticated API from `Nadirinfograph23/universal-video-downloader` branch `dzagent-integration-test`, commit `b1cc90c0fba9840a309854e993f034c4da7f01c7`; Railway healthcheck passed. Public test host: `https://uvd-dzagent-test-test.up.railway.app`.
+- Railway logs reported FFmpeg is not installed; formats requiring separate audio/video merging may fail. No persistent volume is attached, so download files/job history are ephemeral across service restarts. Keep this a test-only service until those limitations are addressed.
+- No social platform extraction or file download has been successfully tested end-to-end yet. YouTube remains on its existing TubePull/Cobalt path; no change was made to it.
+- Validation still required: run `node tests/universal-media-link.test.js`, run the full `npm run build`, verify the authenticated Railway extract/download/status/file endpoints, then validate Worker preview integration in a non-production environment.
+
+- Follow-up validation: `node tests/universal-media-link.test.js` passed in an isolated Node 22 test harness; the complete project build/TypeScript check and end-to-end service tests have not yet run.
+- Draft PR: [#193](https://github.com/Nadirinfograph23/DZ-GPT/pull/193). PR remains open and unmerged; use the PR page for its current head commit.
+
+
+- CI follow-up on 2026-12-06: the first PR workflow completed all regression scripts but TypeScript failed at `UniversalMediaDownloadCard.tsx` because optional `duration` was compared without a defined check. Fixed the JSX guard to require a numeric duration before rendering it.
+- Code review also found the Worker thumbnail URL allow-check accidentally required `https:///` (three slashes), rejecting ordinary HTTPS thumbnail URLs. Corrected it to accept standard `https://` URLs; the allowlist and 2048-character limit remain.
+- These are isolated fixes on `feature/chat-media-link-actions` only. Re-run the complete CI/build on the updated head before treating the branch as ready. No merge, deployment, or production secret change.
+
+
+## 2026-12-06 — إصلاح فشل TypeScript في بطاقة روابط الفيديو
+- **سبب الفشل:** سجل CI على الالتزام السابق أظهر خطأ `TS18048` في فحص `duration` الاختيارية داخل `UniversalMediaDownloadCard.tsx`؛ اختبارات الانحدار السابقة في نفس خطوة البناء اجتازت التنفيذ حتى مرحلة TypeScript.
+- **الإصلاح:** استخدام `Number(duration) > 0` في شرط عرض المدة، مع إبقاء `formatDuration(duration)` كما هو. لا تغيير في مسارات التحميل أو واجهة YouTube أو DZTube.
+- **الالتزام:** `c3d5380939f28e2ce224f533605cc6eb8b25a7be` على فرع `feature/chat-media-link-actions` فقط.
+- **التحقق:** ينتظر إعادة تشغيل CI على الالتزام الجديد؛ لا ندّعي نجاح TypeScript أو Vite حتى تظهر النتيجة الخضراء.
+- **النشر:** لا دمج ولا نشر للإنتاج.
+
+
+## 2026-12-06 — نتيجة CI وإعداد FFmpeg لخدمة الاختبار
+- **CI:** بعد إصلاح فحص `duration`، نجحت سبعة workflows على التزام إصلاح الكود `c3d5380939f28e2ce224f533605cc6eb8b25a7be`، بما فيها مرحلة regression suite وTypeScript وVite production build. التزام التوثيق اللاحق لا يغير كود التطبيق.
+- **FFmpeg:** أضيف متغير Railpack `RAILPACK_DEPLOY_APT_PACKAGES=... ffmpeg` إلى خدمة Railway الاختبارية فقط `uvd-dzagent-test`. بدأت عملية إعادة البناء، وسجلاتها أظهرت خطوة تثبيت حزمة ffmpeg؛ لا نعتبرها جاهزة حتى ينجح النشر وفحص التشغيل.
+- **حدود الاختبار:** لم يتم بعد اختبار استخراج/تنزيل فعلي من Facebook أو TikTok عبر Worker، ولم يتم إعداد مفتاح Worker الإنتاجي. لا دمج ولا نشر لـ DZ Agent.
+
+
+## 2026-12-06 — نجاح إعادة نشر خدمة UVD مع FFmpeg
+- اكتمل نشر Railway test deployment `057d3375-0da5-43fd-8299-98d2166f0206` بالحالة `SUCCESS` بعد إضافة `RAILPACK_DEPLOY_APT_PACKAGES=... ffmpeg`.
+- سجل التشغيل يؤكد بدء Uvicorn على المنفذ 8080 ونجاح `GET /health` برمز 200؛ لم يظهر تحذير FFmpeg في سجل بدء التشغيل الجديد.
+- لا يزال لا يوجد Volume دائم؛ ملفات التنزيل وسجل SQLite قد يختفيان عند إعادة إنشاء الحاوية/النشر. لم يتم إنشاء Volume لتجنب تكلفة غير مؤكدة.
+- فحص Health لا يثبت بعد نجاح استخراج أو تنزيل ملف فعلي من Facebook/TikTok. يلزم اختبار API بمفتاح الخدمة واختبار Worker proxy في بيئة غير إنتاجية.
+
+## 2026-12-06 — فحص عزل اختبار Worker
+- **Railway:** خدمة `uvd-dzagent-test` في بيئة `test` ما زالت `Online`، والنشر الحالي `057d3375-0da5-43fd-8299-98d2166f0206` بحالة `SUCCESS` مع نسخة تشغيل واحدة. لا توجد تغييرات معلقة أو Volume دائم. ظهر نشران فاشلان سابقان في نافذة الرصد، لكنهما ليسا النشر النشط الحالي.
+- **Cloudflare:** فحص الحساب أظهر أن Worker الموجود هو `dzagent` فقط؛ لم يتم إنشاء Worker اختبار مستقل ولم يتم تعديل Worker الإنتاج.
+- **السر:** متغير `DZAGENT_API_KEY` موجود في خدمة Railway التجريبية، لكن قيمته غير قابلة للقراءة من اتصال OAuth. لم يتم نسخها أو كشفها، ولم يتم إعداد `UNIVERSAL_DOWNLOADER_API_KEY` على Worker الإنتاج.
+- **نتيجة محاولة إنشاء Worker اختبار:** أوقفت ضوابط الأمان محاولة الإنشاء/تمرير السر قبل تنفيذها؛ لذلك لا يوجد Worker تجريبي ولا اختبار API موثق حتى الآن. رابط `/health` لا يمكن الوصول إليه عبر أداة التصفح، لكن Railway نفسه يسجل Healthcheck ناجحاً.
+- **الحالة الفعلية:** CI على PR #193 ناجح، وRailway test service online، لكن استخراج TikTok/Facebook والتنزيل والتحقق من استجابة الملف عبر Worker ما زالت غير مختبرة end-to-end. لا دمج، ولا نشر، ولا تعديل لـ DZTube أو Worker الإنتاج.
+
+
+## 2026-12-06 — نتائج اختبار Facebook وTikTok الفعلي
+- **Facebook:** تم استخراج بيانات رابط Reels، وإنشاء مهمة تنزيل، ووصلت المهمة إلى `completed` بنسبة 100%؛ فتح المستخدم رابط الملف عبر Cloudflare test Worker وأكد: «تم التحميل بنجاح».
+- **TikTok:** تم استخراج العنوان والصورة المصغرة والمدة (52 ثانية) و7 صيغ؛ أُنشئت مهمة التنزيل `c3e9db15-09d5-4a1f-a816-dce912560efb`، ثم وصلت إلى `completed` بنسبة 100% وأكد المستخدم نجاح تنزيل الملف وفتحه.
+- **ما الذي تم إثباته:** Railway test API يستخرج ويجهز ملفات Facebook/TikTok، وCloudflare test Worker يستطيع بث الملف إلى جهاز المستخدم. الاختبار تم على Worker اختبار بمسارات مؤقتة مخصصة للروابط؛ وليس بعد اختباراً مباشراً لمسارات PR `/api/media-link/*` نفسها.
+- **ما بقي:** اختبار مسارات PR عبر Worker معاينة معزول، ثم اختبار بطاقة المحادثة في Preview. لا يزال سر `UNIVERSAL_DOWNLOADER_API_KEY` غير مهيأ في Worker الإنتاج، ولا دمج أو نشر إلى `dzagent.app`.
+- **الحماية:** أُعيد نشر Worker الاختباري إلى النسخة العامة ذات المسارات المحمية بعد نجاح TikTok؛ أزيلت المسارات المؤقتة ذات الرابط الثابت. لا تغيير في Worker الإنتاج أو YouTube أو DZTube.
+
+
+## 2026-12-06 — إضافة مسار YouTube اختياري لمحرك التنزيل الموحد (اختبار فقط)
+- **المراجعة:** خدمة Railway الاختبارية `uvd-dzagent-test` تعمل على فرع `dzagent-integration-test`، وآخر نشر ظاهر حالته `SUCCESS`. واجهة `/api/dzagent/extract` و`/api/dzagent/download` تقبل روابط HTTP(S) عامة، ولا تحتوي على استثناء خاص بـ YouTube.
+- **التعديل المعزول:** أضيف خيار `includeYouTube` إلى كاشف المنصات في `lib/media/universal-downloader.js`، وسمح به فقط داخل Worker proxy لمسارات `/api/media-link/*`. اكتشاف الروابط التلقائي في المحادثة يبقي YouTube مستثنى افتراضياً، حتى لا تتغير بطاقة YouTube الحالية ولا مسار TubePull.
+- **الاختبارات:** أضيفت حالات اختبار تؤكد قبول YouTube عند طلبه صراحةً، واستمرار رفضه في الاكتشاف التلقائي، ورفض النطاقات المزيفة. لم تظهر بعد نتائج CI للالتزامات الجديدة عبر أداة GitHub.
+- **ما لم يُختبر:** لم يتم بعد إرسال طلب استخراج حي موثق إلى خدمة Railway باستخدام مفتاحها؛ لذلك لا يوجد إثبات نجاح لاستخراج أو تنزيل Shorts بالفيديو أو الصوت. محرك UVD يعتمد على yt-dlp، وقد تظهر مجدداً رسالة YouTube الخاصة بالتحقق من الروبوت.
+- **الحماية:** التغييرات على فرع `feature/chat-media-link-actions` فقط. لا دمج، لا نشر Worker، لا تغيير في الإنتاج 882، ولا تعديل لمسار YouTube الحالي أو DZTube.
+
+
+## 2026-12-06 — آخر تحديث لتجهيز UVD وربط السر
+- **Railway:** خدمة الاختبار `uvd-dzagent-test` تعمل على الفرع `dzagent-integration-test` والالتزام `b2141ec5ad24a96e74b7e92fd391f54f5b410e1d`. اكتمل نشر `fa981083-027e-4270-b9d5-ca7a29a1535d` بالحالة `SUCCESS` بعد تحديث متغير مصادقة الاختبار؛ وسجل التشغيل يؤكد نجاح `/health`.
+- **السر:** أُنشئت قيمة مصادقة جديدة وحُدّث بها متغير `DZAGENT_API_KEY` في خدمة Railway الاختبارية. لا تُحفظ القيمة في Git ولا في هذا الملف. لم يُضف بعد الربط المقابل `UNIVERSAL_DOWNLOADER_API_KEY` إلى Worker `dzagent` لأن تمرير السر عبر أداة الإدارة مُنع بضوابط الأمان. لذلك لا تعتبر بوابة Worker جاهزة بعد.
+- **Cloudflare:** لم يتغير كود Worker الإنتاج ولم يحدث نشر جديد له. قائمة أسرار Worker لا تحتوي حتى الآن على `UNIVERSAL_DOWNLOADER_API_KEY`.
+- **التحقق:** CI على رأس PR #193 (`75b355d43143306437ad9636bb992cb4ebf0efa1`) أظهر سبعة workflows ناجحة، تشمل regression وTypeScript وVite build. لم يتم تنفيذ استخراج/تنزيل UVD end-to-end لـ YouTube أو Instagram أو Pinterest من خلال مسارات PR.
+- **القرار:** لا تدمج PR #193 ولا تفعّل البطاقة حتى يضاف السر نفسه إلى Worker، ثم يُختبر المسار الحي. يبقى YouTube الحالي وTubePull/Cobalt ومسارات DZTube كما هي؛ لا تجرِ أي تعديل عليها. عند الحاجة إلى تفعيل الربط، انسخ قيمة `DZAGENT_API_KEY` الحالية من متغيرات خدمة Railway الاختبارية إلى سر Cloudflare باسم `UNIVERSAL_DOWNLOADER_API_KEY`، مع إبقاء القيمة سرية.

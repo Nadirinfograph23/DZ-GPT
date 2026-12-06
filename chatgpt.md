@@ -730,4 +730,5 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - A social URL embedded in an unrelated question or normal message no longer hijacks the chat response path.
 - Added unit tests for bare Instagram URLs, explicit Facebook/TikTok download requests, unrelated developer/account questions, and unsupported YouTube links.
 - Commits: `a8259f6` (intent guard), `7e61e3f` (Worker routing), `d2054ad` (tests).
+- Follow-up: the Worker now selects the first supported social URL even when unrelated URLs appear earlier in the same message; covered by test commit `83ff9d4`. Worker update commit: `f93425b`.
 - This is isolated to the feature branch; production remains unchanged. Instagram/Pinterest extraction and actual file delivery still require platform-level smoke tests before merge.

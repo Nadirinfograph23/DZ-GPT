@@ -4,6 +4,7 @@ import {
   detectMediaPlatform,
   extractMediaLink,
   getUniversalDownloaderBase,
+  shouldOfferMediaDownload,
   universalDownloaderRequest,
 } from '../lib/media/universal-downloader.js'
 
@@ -30,6 +31,15 @@ test('extracts a supported URL from a chat message and strips trailing punctuati
     { url: 'https://www.instagram.com/reel/abc/?x=1', platform: 'instagram' },
   )
   assert.equal(extractMediaLink('لا يوجد رابط هنا'), null)
+})
+
+test('only offers download for a bare social URL or an explicit download request', () => {
+  assert.equal(shouldOfferMediaDownload('https://www.instagram.com/reel/abc/'), true)
+  assert.equal(shouldOfferMediaDownload('شاهد وحمّل هذا الفيديو https://www.facebook.com/share/r/abc/'), true)
+  assert.equal(shouldOfferMediaDownload('download this https://www.tiktok.com/@a/video/1'), true)
+  assert.equal(shouldOfferMediaDownload('من هو مطورك؟ https://www.instagram.com/nadir/'), false)
+  assert.equal(shouldOfferMediaDownload('ابحث عن معلومات حول هذا الحساب https://www.instagram.com/example/'), false)
+  assert.equal(shouldOfferMediaDownload('https://youtube.com/watch?v=abc'), false)
 })
 
 test('restricts upstream base URL to HTTPS Railway domains', () => {

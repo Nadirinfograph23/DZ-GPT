@@ -774,3 +774,13 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - PR #194 remains open, draft, unmerged. Do not merge or deploy until the real-platform checks pass. YouTube remains excluded.
 - Security note: same-origin checks and the isolate-local burst limiter are preliminary controls only. The latter is not global; add Cloudflare edge rate limiting or a Durable Object-backed limiter before a public production rollout.
 - Rollback: no production rollback is required for this documentation update. Feature rollback remains limited to the isolated PR branch.
+
+
+## 2026-12-06 — Shared chat preview throttling follow-up
+
+- Code review found that the chat message handler performed media preview extraction directly, bypassing the preview endpoint's isolate-local request bucket.
+- Exported `allowMediaPreviewRate(request)` from `lib/media/media-link-worker.js` and applied it before upstream extraction in `workers/entry.js`. The direct preview endpoint and chat-link route now share the same per-isolate preview bucket.
+- Added a unit test asserting the chat preview guard uses the same five-per-minute bucket.
+- Commits: `28372e70cda3a39cd58ff285a2297cebde8b7a61`, `f7973fe1da964dcb890037c5fb482dd7a8acf334`, `91e52a03d71d0587dc9d472592cdf7de20b28c1b`.
+- Fresh CI for head `91e52a03d71d0587dc9d472592cdf7de20b28c1b` was not yet visible when recorded. Do not treat earlier successful CI on a prior head as validation of this follow-up.
+- This remains an isolate-local soft guard, not global rate limiting or authentication. Production remains untouched; PR #194 remains draft and unmerged pending CI and real platform download verification.

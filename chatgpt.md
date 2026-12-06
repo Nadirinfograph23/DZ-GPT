@@ -703,3 +703,7 @@ Revert commit `fb465e1030655a6f0b4f38729ae787ae95787696` on the isolated feature
 
 ### Rollback
 Revert the commits listed above on `feature/dzagent-media-link-mainline` (or discard the isolated branch). Production does not need rollback because no production deployment or merge occurred.
+
+
+- Follow-up hardening: increased the upstream timeout to five minutes only for streamed file responses; metadata, queue and status requests retain the 30-second timeout.
+- Commit: `e10bcb5bf31d20051b1621155a76ba88a3579cea`.

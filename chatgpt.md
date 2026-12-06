@@ -2636,3 +2636,21 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **خيار بديل يستحق تجربة معزولة:** Tunelio يعلن عن 100 رصيد تجريبي لمرة واحدة دون بطاقة، ثم خطة مدفوعة؛ ليس بديلاً مجانياً دائماً، ولم يتم اختباره أو دمجه. TubePull Developer API Sandbox يتيح 50 طلب بيانات وصفية لكن 0 تنزيلات مجانية.
 - **قرار الحصة:** لا تدوير معرفات، ولا مفاتيح مصطنعة، ولا توزيع الطلبات على خدمات عامة لتجاوز حدودها. لا تغيير في مزود الإنتاج قبل اختبار موثق وموافقة المستخدم.
 - **الفرع:** feature/dztube-internal-download-progress-2026-12-05. PR منفصل؛ لا دمج ولا نشر حتى نجاح CI وموافقة المستخدم.
+
+
+## Chat social-media video link cards — 2026-12-06
+- Work is isolated on branch `feature/chat-media-link-actions`, based on `devin/1774405518-init-dz-gpt`; production branch and `dzagent.app` have not been changed or deployed.
+- Existing YouTube chat flow already provides the embedded preview, video/audio download card, and a combined analysis/discussion action. It was preserved unchanged.
+- Added platform detection for Facebook, TikTok, Instagram, Pinterest, X/Twitter, Vimeo, and Dailymotion. YouTube is deliberately excluded from this generic route.
+- A pasted supported social-video URL now returns a `media-download` rich response intended to render a preview card with one video-download action only.
+- Added authenticated server-side proxy routes in the Cloudflare Worker for the separate Universal Video Downloader service:
+  - `POST /api/media-link/download`
+  - `GET /api/media-link/downloads/{job_id}`
+  - `GET /api/media-link/downloads/{job_id}/file`
+- The browser never receives the Railway API key. Worker calls use `UNIVERSAL_DOWNLOADER_API_KEY` and optional `UNIVERSAL_DOWNLOADER_API_URL` Worker secrets/vars. These are not configured in the production Worker yet; do not deploy this feature until the secret is configured in a non-production preview or after explicit deployment approval.
+- Added `UniversalMediaDownloadCard.tsx` with download-job polling and same-origin file delivery. The download action is disabled if metadata extraction fails or the Worker secret is not configured.
+- Added URL parsing tests and included them in the package build script.
+- Railway isolated test service `uvd-dzagent-test` is running the dedicated authenticated API from `Nadirinfograph23/universal-video-downloader` branch `dzagent-integration-test`, commit `b1cc90c0fba9840a309854e993f034c4da7f01c7`; Railway healthcheck passed. Public test host: `https://uvd-dzagent-test-test.up.railway.app`.
+- Railway logs reported FFmpeg is not installed; formats requiring separate audio/video merging may fail. No persistent volume is attached, so download files/job history are ephemeral across service restarts. Keep this a test-only service until those limitations are addressed.
+- No social platform extraction or file download has been successfully tested end-to-end yet. YouTube remains on its existing TubePull/Cobalt path; no change was made to it.
+- Validation still required: run `node tests/universal-media-link.test.js`, run the full `npm run build`, verify the authenticated Railway extract/download/status/file endpoints, then validate Worker preview integration in a non-production environment.

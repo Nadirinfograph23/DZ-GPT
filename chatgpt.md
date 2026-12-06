@@ -761,3 +761,16 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - Added `tests/media-link-worker.test.js` for cross-origin rejection, missing Origin, cross-site metadata, preflight rejection, and preview throttling.
 - Important limitation: the in-memory throttle is isolate-local and is only a soft abuse guard, not a globally consistent quota or authentication system. A Cloudflare edge rate-limiting rule or Durable Object-backed limiter is still needed for hard global enforcement before public production rollout.
 - No changes to `main`, production Worker, YouTube path, or the existing media-download engine. Instagram/Pinterest actual extraction and file-signature tests remain pending.
+
+
+## 2026-12-06 — Latest CI and production-isolation verification
+
+- Latest inspected PR head before this documentation-only commit: `488e2c0d440d69b55873ceb8aebfab0f9beaa140`.
+- GitHub Actions run `47644352476` completed successfully on that exact head. The job confirms all of: `npm test`, `npm run build`, and Worker bundle validation / dry-run passed.
+- Cloudflare's GitHub integration posted a failed build/deployment notice for commit `488e2c0` at 11:37 UTC (build ID `0e596aff-2011-40d5-9b36-7c74f59046cd`). This is a failed PR-linked build, not evidence of a production rollout.
+- Read-only Cloudflare deployment-history inspection at 2026-12-06 13:45 +01:00 showed the latest successful production deployment still assigning 100% traffic to Worker version 887 (`1790febb-50b1-4f17-91de-62d7652069a6`), deployment `5e0a09bc-0da8-47bf-a8a6-e8e4296b4a66`, created 08:24:30 UTC. No PR #194 deployment is present in the latest production deployment history.
+- Railway service configuration access was rechecked and still returns the `viewer` role restriction. Therefore this session cannot perform the authenticated POST extraction/download smoke tests against the UVD test service.
+- Instagram and Pinterest extraction plus non-empty file bytes/signature validation remain unverified. Prior Facebook/TikTok successful downloads were from the earlier isolated environment; the new in-chat card flow still needs end-to-end verification.
+- PR #194 remains open, draft, unmerged. Do not merge or deploy until the real-platform checks pass. YouTube remains excluded.
+- Security note: same-origin checks and the isolate-local burst limiter are preliminary controls only. The latter is not global; add Cloudflare edge rate limiting or a Durable Object-backed limiter before a public production rollout.
+- Rollback: no production rollback is required for this documentation update. Feature rollback remains limited to the isolated PR branch.

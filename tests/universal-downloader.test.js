@@ -8,7 +8,7 @@ import {
   universalDownloaderRequest,
 } from '../lib/media/universal-downloader.js'
 
-test('detects supported social platform hosts and short links', () => {
+test('detects primary social platforms and short links', () => {
   assert.equal(detectMediaPlatform('https://www.facebook.com/share/r/abc/'), 'facebook')
   assert.equal(detectMediaPlatform('https://fb.watch/abc/'), 'facebook')
   assert.equal(detectMediaPlatform('https://vt.tiktok.com/ZSabc/'), 'tiktok')
@@ -22,6 +22,24 @@ test('detects supported social platform hosts and short links', () => {
   assert.equal(detectMediaPlatform('https://pin.it/abc'), 'pinterest')
 })
 
+test('detects additional yt-dlp platforms by video permalink shape', () => {
+  assert.equal(detectMediaPlatform('https://x.com/user/status/123456'), 'x')
+  assert.equal(detectMediaPlatform('https://twitter.com/user/status/123456'), 'x')
+  assert.equal(detectMediaPlatform('https://vimeo.com/123456'), 'vimeo')
+  assert.equal(detectMediaPlatform('https://www.dailymotion.com/video/x123abc'), 'dailymotion')
+  assert.equal(detectMediaPlatform('https://dai.ly/x123abc'), 'dailymotion')
+  assert.equal(detectMediaPlatform('https://www.reddit.com/r/videos/comments/abc123/title/'), 'reddit')
+  assert.equal(detectMediaPlatform('https://v.redd.it/abc123'), 'reddit')
+  assert.equal(detectMediaPlatform('https://www.twitch.tv/videos/123456'), 'twitch')
+  assert.equal(detectMediaPlatform('https://clips.twitch.tv/InterestingClip'), 'twitch')
+  assert.equal(detectMediaPlatform('https://www.threads.net/@user/post/abc123'), 'threads')
+  assert.equal(detectMediaPlatform('https://www.snapchat.com/spotlight/abc123'), 'snapchat')
+  assert.equal(detectMediaPlatform('https://streamable.com/abc123'), 'streamable')
+  assert.equal(detectMediaPlatform('https://rumble.com/v123abc-title.html'), 'rumble')
+  assert.equal(detectMediaPlatform('https://vk.com/video-123_456'), 'vk')
+  assert.equal(detectMediaPlatform('https://ok.ru/video/123456'), 'ok')
+})
+
 test('rejects lookalike, credentialed, port-bearing and unsupported URLs', () => {
   assert.equal(detectMediaPlatform('https://facebook.com.evil.example/video'), null)
   assert.equal(detectMediaPlatform('https://notfacebook.com/video'), null)
@@ -29,6 +47,8 @@ test('rejects lookalike, credentialed, port-bearing and unsupported URLs', () =>
   assert.equal(detectMediaPlatform('https://facebook.com:8443/video'), null)
   assert.equal(detectMediaPlatform('javascript:alert(1)'), null)
   assert.equal(detectMediaPlatform('https://youtube.com/watch?v=abc'), null)
+  assert.equal(detectMediaPlatform('https://x.com/user'), null)
+  assert.equal(detectMediaPlatform('https://vimeo.com/user'), null)
 })
 
 test('extracts a supported URL from a chat message and strips trailing punctuation', () => {
@@ -43,6 +63,7 @@ test('only offers download for a bare social URL or an explicit download request
   assert.equal(shouldOfferMediaDownload('https://www.instagram.com/reel/abc/'), true)
   assert.equal(shouldOfferMediaDownload('شاهد وحمّل هذا الفيديو https://www.facebook.com/share/r/abc/'), true)
   assert.equal(shouldOfferMediaDownload('download this https://www.tiktok.com/@a/video/1'), true)
+  assert.equal(shouldOfferMediaDownload('حمّل هذا https://v.redd.it/abc123'), true)
   assert.equal(shouldOfferMediaDownload('تفاصيل: https://example.com/page ثم حمّل https://www.instagram.com/reel/abc/'), true)
   assert.equal(shouldOfferMediaDownload('من هو مطورك؟ https://www.instagram.com/nadir/'), false)
   assert.equal(shouldOfferMediaDownload('حمّل هذا الحساب https://www.instagram.com/nadir/'), false)

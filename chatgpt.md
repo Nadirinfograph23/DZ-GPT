@@ -2654,3 +2654,6 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Railway logs reported FFmpeg is not installed; formats requiring separate audio/video merging may fail. No persistent volume is attached, so download files/job history are ephemeral across service restarts. Keep this a test-only service until those limitations are addressed.
 - No social platform extraction or file download has been successfully tested end-to-end yet. YouTube remains on its existing TubePull/Cobalt path; no change was made to it.
 - Validation still required: run `node tests/universal-media-link.test.js`, run the full `npm run build`, verify the authenticated Railway extract/download/status/file endpoints, then validate Worker preview integration in a non-production environment.
+
+- Follow-up validation: `node tests/universal-media-link.test.js` passed in an isolated Node 22 test harness; the complete project build/TypeScript check and end-to-end service tests have not yet run.
+- Draft PR: [#193](https://github.com/Nadirinfograph23/DZ-GPT/pull/193), head commit `70a1f19e106c6502c5136e9aa6bf06de57d22168`. PR remains open and unmerged.

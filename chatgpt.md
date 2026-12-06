@@ -673,3 +673,33 @@ SearXNG يوثق `/search` و`format=json`، ويمكن للـ instance تشغي
 
 ### Rollback
 Revert commit `fb465e1030655a6f0b4f38729ae787ae95787696` on the isolated feature branch. No production rollback is needed because production was untouched.
+
+
+## 2026-12-06 — Social link card and Worker proxy added on isolated branch
+
+### Added
+- `lib/media/media-link-worker.js`: Worker-side proxy for preview, queue, status and streamed file responses. The upstream API key remains on the server.
+- `workers/entry.js`: routes `/api/media-link/*` to the proxy and detects Facebook/TikTok/Instagram/Pinterest links in chat. YouTube continues through its existing dedicated YouTube Insight route.
+- `src/components/UniversalMediaDownloadCard.tsx`: chat download card with progress/status and file handoff.
+- `src/components/DZChatBox.tsx`: maps `richType: media-download` to the new card and renderer.
+- `src/styles/dzc-youtube.css`: styling for the social media card.
+- Corrected the Worker preflight response to be a bodyless 204.
+
+### Commits
+- `e3266624b43af10a2b25ebd52c04f2655f6ce217` — Worker proxy module.
+- `cad4b6bc4eb8789b7d04f212f07ea0e426a9892b` — Worker chat detection and API routing.
+- `59460a1023967996207518a7ec90b443c10b2b55` — card component.
+- `a55088b1103f5a0f87db7e04c1e839f7b491e136` — DZChatBox renderer and response mapping.
+- `6bf61113b2f064691c95118b85063052e0356f4c` — card CSS.
+- `ca33bc10f7d3559c91a9e3c5c0ae9b9a70fbed18` — preflight correction.
+
+### Verification status
+- Code is isolated on `feature/dzagent-media-link-mainline`; production Worker/site untouched.
+- The UVD API contract was inspected: `POST /api/dzagent/extract`, `POST /api/dzagent/download`, authenticated job status and file endpoints.
+- No live request/download has yet been executed from this branch. No build result is claimed.
+- Facebook/TikTok were previously successful in the separate integration test environment; this new chat-card path still needs end-to-end verification.
+- Instagram and Pinterest are not yet verified.
+- The current download request selects yt-dlp's `best` format; actual audio/video muxing and file integrity must be confirmed with a real download.
+
+### Rollback
+Revert the commits listed above on `feature/dzagent-media-link-mainline` (or discard the isolated branch). Production does not need rollback because no production deployment or merge occurred.

@@ -37,6 +37,7 @@ test('only offers download for a bare social URL or an explicit download request
   assert.equal(shouldOfferMediaDownload('https://www.instagram.com/reel/abc/'), true)
   assert.equal(shouldOfferMediaDownload('شاهد وحمّل هذا الفيديو https://www.facebook.com/share/r/abc/'), true)
   assert.equal(shouldOfferMediaDownload('download this https://www.tiktok.com/@a/video/1'), true)
+  assert.equal(shouldOfferMediaDownload('تفاصيل: https://example.com/page ثم حمّل https://www.instagram.com/reel/abc/'), true)
   assert.equal(shouldOfferMediaDownload('من هو مطورك؟ https://www.instagram.com/nadir/'), false)
   assert.equal(shouldOfferMediaDownload('ابحث عن معلومات حول هذا الحساب https://www.instagram.com/example/'), false)
   assert.equal(shouldOfferMediaDownload('https://youtube.com/watch?v=abc'), false)

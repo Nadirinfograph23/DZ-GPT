@@ -20,6 +20,14 @@ const PLATFORM_NAMES: Record<string, string> = {
   x: 'X',
   vimeo: 'Vimeo',
   dailymotion: 'Dailymotion',
+  reddit: 'Reddit',
+  twitch: 'Twitch',
+  threads: 'Threads',
+  snapchat: 'Snapchat',
+  streamable: 'Streamable',
+  rumble: 'Rumble',
+  vk: 'VK',
+  ok: 'OK.ru',
 }
 
 function formatDuration(value?: number) {

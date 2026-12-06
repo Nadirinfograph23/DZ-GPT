@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { handleMediaLinkRequest } from '../lib/media/media-link-worker.js'
+import { allowMediaPreviewRate, handleMediaLinkRequest } from '../lib/media/media-link-worker.js'
 
 const request = (path, { method = 'POST', origin = 'https://dzagent.app', ip = '203.0.113.10', body } = {}) =>
   new Request('https://dzagent.app' + path, {
@@ -54,4 +54,19 @@ test('media-link applies isolate-local preview burst limits per client IP', asyn
   }
   assert.equal(responses.slice(0, 5).every(response => response.status !== 429), true)
   assert.equal(responses[5].status, 429)
+})
+
+
+test('chat preview guard shares the same per-isolate preview bucket', () => {
+  const ip = '192.0.2.219'
+  const previewRequest = new Request('https://dzagent.app/api/dz-agent-chat', {
+    method: 'POST',
+    headers: { Origin: 'https://dzagent.app', 'CF-Connecting-IP': ip },
+  })
+  assert.equal(allowMediaPreviewRate(previewRequest), true)
+  assert.equal(allowMediaPreviewRate(previewRequest), true)
+  assert.equal(allowMediaPreviewRate(previewRequest), true)
+  assert.equal(allowMediaPreviewRate(previewRequest), true)
+  assert.equal(allowMediaPreviewRate(previewRequest), true)
+  assert.equal(allowMediaPreviewRate(previewRequest), false)
 })

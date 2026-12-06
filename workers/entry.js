@@ -464,6 +464,7 @@ async function fetchChatDirect(request, env = {}) {
 
     // ── Universal social-media links (YouTube remains on its dedicated engine) ──
     const { detectMediaPlatform, extractUniversalMedia, extractMediaLink, shouldOfferMediaDownload } = await import('../lib/media/universal-downloader.js')
+    const { allowMediaPreviewRate } = await import('../lib/media/media-link-worker.js')
     const mediaLinkMatch = extractMediaLink(lastUser)
     if (mediaLinkMatch && shouldOfferMediaDownload(lastUser)) {
       try {
@@ -472,10 +473,14 @@ async function fetchChatDirect(request, env = {}) {
         if (platform) {
           let preview = { platform, title: '', thumbnail: '', duration: 0 }
           let previewError = ''
-          try {
-            preview = await extractUniversalMedia(sourceUrl, env)
-          } catch (error) {
-            previewError = String(error?.message || 'تعذر استخراج معاينة الفيديو.').slice(0, 200)
+          if (!allowMediaPreviewRate(request)) {
+            previewError = 'تجاوزت عدد طلبات المعاينة. حاول بعد قليل.'
+          } else {
+            try {
+              preview = await extractUniversalMedia(sourceUrl, env)
+            } catch (error) {
+              previewError = String(error?.message || 'تعذر استخراج معاينة الفيديو.').slice(0, 200)
+            }
           }
           return new Response(JSON.stringify({
             content: '',

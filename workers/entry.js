@@ -462,6 +462,40 @@ async function fetchChatDirect(request, env = {}) {
       }
     }
 
+    // ── Universal social-media links (YouTube remains on its dedicated engine) ──
+    const mediaLinkMatch = lastUser.match(/https?:\/\/[^\s<>"']+/i)
+    if (mediaLinkMatch) {
+      try {
+        const { detectMediaPlatform, extractUniversalMedia } = await import('../lib/media/universal-downloader.js')
+        const sourceUrl = mediaLinkMatch[0].replace(/[),.!؟،؛]+$/u, '')
+        const platform = detectMediaPlatform(sourceUrl)
+        if (platform) {
+          let preview = { platform, title: '', thumbnail: '', duration: 0 }
+          let previewError = ''
+          try {
+            preview = await extractUniversalMedia(sourceUrl, env)
+          } catch (error) {
+            previewError = String(error?.message || 'تعذر استخراج معاينة الفيديو.').slice(0, 200)
+          }
+          return new Response(JSON.stringify({
+            content: '',
+            model: 'universal-media-link',
+            richType: 'media-download',
+            mediaDownload: { url: sourceUrl, ...preview, platform, previewError },
+          }), {
+            headers: {
+              'content-type': 'application/json; charset=utf-8',
+              'Access-Control-Allow-Origin': '*',
+              'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+              'Access-Control-Allow-Headers': 'Content-Type',
+            },
+          })
+        }
+      } catch (error) {
+        console.warn('[Worker:MediaLink] routing failed:', error?.message || error)
+      }
+    }
+
     // ── Restored DZ Maps / OpenStreetMap place search ─────────────────────
     // Preserve the original POI flow (e.g. "مسجد في عنابة") before AI so
     // place queries return the real OpenStreetMap/Leaflet map and POI list.
@@ -1447,6 +1481,11 @@ export default {
       }
       if (url.pathname === '/api/dz-agent-chat' && request.method === 'POST') {
         return fetchChatDirect(request, env)
+      }
+      if (url.pathname.startsWith('/api/media-link/')) {
+        const { handleMediaLinkRequest } = await import('../lib/media/media-link-worker.js')
+        const mediaResponse = await handleMediaLinkRequest(request, env)
+        if (mediaResponse) return mediaResponse
       }
       if (url.pathname === '/api/dz-agent/news' && request.method === 'GET') {
         return fetchNewsDirect(request)

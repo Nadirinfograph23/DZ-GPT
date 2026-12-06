@@ -464,9 +464,9 @@ async function fetchChatDirect(request, env = {}) {
 
     // ── Universal social-media links (YouTube remains on its dedicated engine) ──
     const mediaLinkMatch = lastUser.match(/https?:\/\/[^\s<>"']+/i)
-    if (mediaLinkMatch) {
+    if (mediaLinkMatch && shouldOfferMediaDownload(lastUser)) {
       try {
-        const { detectMediaPlatform, extractUniversalMedia } = await import('../lib/media/universal-downloader.js')
+        const { detectMediaPlatform, extractUniversalMedia, shouldOfferMediaDownload } = await import('../lib/media/universal-downloader.js')
         const sourceUrl = mediaLinkMatch[0].replace(/[),.!؟،؛]+$/u, '')
         const platform = detectMediaPlatform(sourceUrl)
         if (platform) {

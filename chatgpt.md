@@ -653,3 +653,23 @@ SearXNG يوثق `/search` و`format=json`، ويمكن للـ instance تشغي
 - PR branch: `fix/youtube-search-analysis`.
 
 - Extended the same dedicated YouTube routing to the Vercel/serverless fallback handlers (`api/chat.js` and `api/index.js`) so a platform fallback cannot silently lose video search/analysis.
+
+
+## 2026-12-06 — Isolated universal media-link groundwork
+
+- Created branch `feature/dzagent-media-link-mainline` from main commit `8df78a1672320020aadcb15221e7758235d1737f`.
+- Added `lib/media/universal-downloader.js` for URL detection and server-side authenticated requests to the isolated Railway UVD service.
+- Supported URL families in this helper: Facebook, TikTok, Instagram, Pinterest. The dedicated YouTube Insight flow remains separate.
+- Upstream requests are restricted to the configured HTTPS Railway host and known UVD API paths; API key stays in Worker environment only.
+- Commit: `fb465e1030655a6f0b4f38729ae787ae95787696`.
+- Production Worker and live website were not changed.
+
+### Pending before integration
+- Add Worker proxy endpoints for extract, queue, status and file streaming.
+- Wire the link detection into the current `/api/dz-agent-chat` response without bypassing existing YouTube/Facebook/TikTok behavior.
+- Render the media card in the current `DZChatBox` renderer.
+- Add tests and verify actual video file bytes; Instagram/Pinterest remain unverified until tested.
+- Do not merge/deploy until these checks pass.
+
+### Rollback
+Revert commit `fb465e1030655a6f0b4f38729ae787ae95787696` on the isolated feature branch. No production rollback is needed because production was untouched.

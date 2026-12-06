@@ -2676,3 +2676,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **CI:** بعد إصلاح فحص `duration`، نجحت سبعة workflows على التزام إصلاح الكود `c3d5380939f28e2ce224f533605cc6eb8b25a7be`، بما فيها مرحلة regression suite وTypeScript وVite production build. التزام التوثيق اللاحق لا يغير كود التطبيق.
 - **FFmpeg:** أضيف متغير Railpack `RAILPACK_DEPLOY_APT_PACKAGES=... ffmpeg` إلى خدمة Railway الاختبارية فقط `uvd-dzagent-test`. بدأت عملية إعادة البناء، وسجلاتها أظهرت خطوة تثبيت حزمة ffmpeg؛ لا نعتبرها جاهزة حتى ينجح النشر وفحص التشغيل.
 - **حدود الاختبار:** لم يتم بعد اختبار استخراج/تنزيل فعلي من Facebook أو TikTok عبر Worker، ولم يتم إعداد مفتاح Worker الإنتاجي. لا دمج ولا نشر لـ DZ Agent.
+
+
+## 2026-12-06 — نجاح إعادة نشر خدمة UVD مع FFmpeg
+- اكتمل نشر Railway test deployment `057d3375-0da5-43fd-8299-98d2166f0206` بالحالة `SUCCESS` بعد إضافة `RAILPACK_DEPLOY_APT_PACKAGES=... ffmpeg`.
+- سجل التشغيل يؤكد بدء Uvicorn على المنفذ 8080 ونجاح `GET /health` برمز 200؛ لم يظهر تحذير FFmpeg في سجل بدء التشغيل الجديد.
+- لا يزال لا يوجد Volume دائم؛ ملفات التنزيل وسجل SQLite قد يختفيان عند إعادة إنشاء الحاوية/النشر. لم يتم إنشاء Volume لتجنب تكلفة غير مؤكدة.
+- فحص Health لا يثبت بعد نجاح استخراج أو تنزيل ملف فعلي من Facebook/TikTok. يلزم اختبار API بمفتاح الخدمة واختبار Worker proxy في بيئة غير إنتاجية.

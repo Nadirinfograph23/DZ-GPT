@@ -815,3 +815,38 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - GitHub Actions run `47671282651` passed on the same PR head. Cloudflare build and GitHub CI success validate build/test pipeline only; they do not prove actual media extraction or completed file downloads.
 - PR #194 remains open, draft, and unmerged. Instagram/Pinterest authenticated extraction and file-integrity smoke tests remain pending. YouTube remains excluded.
 - Rollback of the production recovery is not intended; keep Worker version 887 active. If changing the build trigger later, preserve the exclusion for this feature branch until a separate preview deployment target is configured.
+
+
+## سجل مهمة 2026-12-06 — تسريع تكامل تنزيل الوسائط وتوسيع المنصات
+
+### القرار الهندسي
+- اعتماد مستودع `Nadirinfograph23/universal-video-downloader` كخدمة خلفية أساسية لدمج DZ Agent، لأنه يحتوي على FastAPI وyt-dlp وقائمة انتظار ومتابعة حالة المهمة وتقديم الملف.
+- عدم توصيل مستودع `Nadirinfograph23/NadirDownloder` مباشرة بالإنتاج: تطبيق Replit الحالي يعتمد CORS عامّاً وواجهات تنزيل/Proxy غير محمية بمفتاح API، ويحتوي على scraping لمواقع وسيطة وواجهات داخلية. يمكن الاستفادة منه كمرجع، لكن لا نعرض خدمته مباشرة للعموم.
+- لا تغيير في مسار YouTube الحالي أو وظائف Facebook/TikTok الموجودة.
+
+### إصلاح فعلي في خدمة Universal Video Downloader
+- اكتُشف أن ملف `backend/app/api/routes/dzagent.py` موجود في فرع `dzagent-integration-test` ويحتوي على API مصادق عليه عبر `X-DZAgent-Key`، لكن Router لم يكن مضمّناً في `backend/app/api/routes/__init__.py`. نتيجة ذلك كانت مسارات التكامل غير مركبة على FastAPI.
+- تم تسجيل `dzagent_router` داخل `api_router` في:
+  - Commit: `92258218218309dc5b8a2d5425c0ceddcb42f41b`
+- أضيف اختبار يثبت أن `POST /api/dzagent/extract` يصل إلى طبقة المصادقة ويرجع 503 عند غياب إعداد المفتاح بدلاً من 404:
+  - Commit: `c3212ec1eceb31cbffcbac80216e681b0fc70956`
+- التعديل في فرع الاختبار فقط؛ لم يتم تعديل فرع الإنتاج أو نشره يدوياً.
+
+### توسيع المنصات في DZ Agent
+- أضيف اكتشاف روابط الفيديو من: X/Twitter، Vimeo، Dailymotion، Reddit، Twitch، Threads، Snapchat Spotlight، Streamable، Rumble، VK وOK.ru، بالإضافة إلى Facebook وTikTok وInstagram وPinterest.
+- بقي YouTube مستبعداً من هذا المسار ليظل على محركه الحالي.
+- أضيفت أسماء المنصات إلى بطاقة التنزيل واختبارات permalink/short-link والتحقق من رفض الروابط المزيفة.
+- Commits:
+  - `6f3a334a9d309c0b345faaba331754755849d0f4` — توسيع كاشف المنصات.
+  - `2fac2c02fe10e89ded7ddf4c6f7eb9ddd21fc40c` — إضافة أسماء المنصات في بطاقة التنزيل.
+  - `237b8dff46353a73ecf43e626b56e1a457b9c293` — توسيع اختبارات كاشف الروابط.
+
+### التحقق والحالة
+- GitHub Actions على PR #194 بدأ تشغيل تحقق جديد على commit `237b8dff46353a73ecf43e626b56e1a457b9c293`، وحالته عند التسجيل: in_progress.
+- تعذر الوصول إلى Railway runtime من اتصال هذه الجلسة بسبب صلاحية Viewer، لذلك لم يتم تأكيد أن نشر فرع الاختبار اكتمل أو تنفيذ تنزيل حقيقي من الخدمة.
+- PR #194 يبقى Draft وغير مدمج، وفرع الإنتاج لم يتغير.
+- معايير الإنهاء لا تزال: نجاح المعاينة والتنزيل الفعلي والتحقق من الملف لكل منصة قبل إعلان دعمها.
+
+### ملاحظة تشغيلية
+- دعم yt-dlp لموقع ما يعني أن المحرك يعرف مستخرجه، ولا يضمن أن كل رابط أو محتوى خاص/محمي سينجح.
+- لا تُستخدم مفاتيح أو cookies شخصية داخل Git، ولا يتم تجاوز CAPTCHA أو قيود الوصول.

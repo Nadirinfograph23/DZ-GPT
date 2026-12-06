@@ -2706,3 +2706,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الاختبارات:** أضيفت حالات اختبار تؤكد قبول YouTube عند طلبه صراحةً، واستمرار رفضه في الاكتشاف التلقائي، ورفض النطاقات المزيفة. لم تظهر بعد نتائج CI للالتزامات الجديدة عبر أداة GitHub.
 - **ما لم يُختبر:** لم يتم بعد إرسال طلب استخراج حي موثق إلى خدمة Railway باستخدام مفتاحها؛ لذلك لا يوجد إثبات نجاح لاستخراج أو تنزيل Shorts بالفيديو أو الصوت. محرك UVD يعتمد على yt-dlp، وقد تظهر مجدداً رسالة YouTube الخاصة بالتحقق من الروبوت.
 - **الحماية:** التغييرات على فرع `feature/chat-media-link-actions` فقط. لا دمج، لا نشر Worker، لا تغيير في الإنتاج 882، ولا تعديل لمسار YouTube الحالي أو DZTube.
+
+
+## 2026-12-06 — آخر تحديث لتجهيز UVD وربط السر
+- **Railway:** خدمة الاختبار `uvd-dzagent-test` تعمل على الفرع `dzagent-integration-test` والالتزام `b2141ec5ad24a96e74b7e92fd391f54f5b410e1d`. اكتمل نشر `fa981083-027e-4270-b9d5-ca7a29a1535d` بالحالة `SUCCESS` بعد تحديث متغير مصادقة الاختبار؛ وسجل التشغيل يؤكد نجاح `/health`.
+- **السر:** أُنشئت قيمة مصادقة جديدة وحُدّث بها متغير `DZAGENT_API_KEY` في خدمة Railway الاختبارية. لا تُحفظ القيمة في Git ولا في هذا الملف. لم يُضف بعد الربط المقابل `UNIVERSAL_DOWNLOADER_API_KEY` إلى Worker `dzagent` لأن تمرير السر عبر أداة الإدارة مُنع بضوابط الأمان. لذلك لا تعتبر بوابة Worker جاهزة بعد.
+- **Cloudflare:** لم يتغير كود Worker الإنتاج ولم يحدث نشر جديد له. قائمة أسرار Worker لا تحتوي حتى الآن على `UNIVERSAL_DOWNLOADER_API_KEY`.
+- **التحقق:** CI على رأس PR #193 (`75b355d43143306437ad9636bb992cb4ebf0efa1`) أظهر سبعة workflows ناجحة، تشمل regression وTypeScript وVite build. لم يتم تنفيذ استخراج/تنزيل UVD end-to-end لـ YouTube أو Instagram أو Pinterest من خلال مسارات PR.
+- **القرار:** لا تدمج PR #193 ولا تفعّل البطاقة حتى يضاف السر نفسه إلى Worker، ثم يُختبر المسار الحي. يبقى YouTube الحالي وTubePull/Cobalt ومسارات DZTube كما هي؛ لا تجرِ أي تعديل عليها. عند الحاجة إلى تفعيل الربط، انسخ قيمة `DZAGENT_API_KEY` الحالية من متغيرات خدمة Railway الاختبارية إلى سر Cloudflare باسم `UNIVERSAL_DOWNLOADER_API_KEY`، مع إبقاء القيمة سرية.

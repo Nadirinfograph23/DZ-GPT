@@ -862,3 +862,10 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 
 - متابعة إصلاح Facebook short links: أظهر فحص منطق الشرط أن `fb.watch` يحتاج حالة مستقلة لأن مساره لا يحتوي على كلمة `watch`. تم استعادة المعالجة المستقلة:
   - Commit: `f3e57a3d97ec22ccad97f6c126ebcbf055cbf7e8`
+
+
+### تحقق إضافي بعد إصلاح fb.watch — 2026-12-06
+- تم تشغيل فحص JavaScript محلي مستقل لقواعد اكتشاف الروابط بعد الإصلاح.
+- النتيجة: 18/18 حالة مطابقة للمنصات الأساسية والإضافية، بما فيها `fb.watch` وروابط TikTok القصيرة وVimeo وDailymotion وReddit وTwitch وThreads وSnapchat وStreamable وRumble وVK وOK.ru.
+- تنبيه: هذا فحص لقواعد الكشف فقط، وليس اختبار تنزيل فعلياً أو بديلاً عن GitHub CI.
+- لم يظهر GitHub Actions run جديد للرأس الذي أنشأته أداة GitHub بعد تشغيل الفشل السابق؛ لذلك لا أسجل نجاح CI على الرأس الجديد.

@@ -732,3 +732,18 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - Commits: `a8259f6` (intent guard), `7e61e3f` (Worker routing), `d2054ad` (tests).
 - Follow-up: the Worker now selects the first supported social URL even when unrelated URLs appear earlier in the same message; covered by test commit `83ff9d4`. Worker update commit: `f93425b`.
 - This is isolated to the feature branch; production remains unchanged. Instagram/Pinterest extraction and actual file delivery still require platform-level smoke tests before merge.
+
+
+## 2026-12-06 — Social media link intent and video-path isolation
+
+- Kept this work on `feature/dzagent-media-link-mainline` / PR #194; no merge or production Worker deployment.
+- Chat routing now offers the download card only for a bare supported social-video URL or a message with an explicit download request. A social URL included in an unrelated question no longer intercepts the normal answer path.
+- Platform detection now checks video/post paths rather than treating profile URLs as downloadable videos:
+  - Facebook: watch, reel, video(s), share/r, share/v, permalink, or watch query.
+  - TikTok: short links and /@user/video/<id> links.
+  - Instagram: reel, reels, p, tv, stories paths.
+  - Pinterest: pin.it short links and /pin or /videos paths.
+- Added unit coverage for video URL selection, unrelated messages, and profile URL rejection.
+- Latest known successful full CI before the latest path-matcher correction: run 47631819628. Newer CI runs were triggered for the follow-up commits; verify the latest head's run before merge.
+- Rollback: revert only the commits touching `lib/media/universal-downloader.js`, `workers/entry.js`, and `tests/universal-downloader.test.js` on this feature branch. Do not roll back or edit production Worker 882 as part of this feature.
+- Still required before merge: real Instagram and Pinterest extraction plus completed file downloads validated by file bytes/signature. GitHub CI success is not proof of platform extraction. YouTube remains excluded and deferred.

@@ -719,3 +719,6 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - Commit `18e9267235dd5afd4434651459632aa953264393`: added `npm test` script.
 - Commit `3889abe264ef92f1305628741e7f812501246d1a`: PR validation now runs unit tests before the production build and Worker dry-run.
 - These tests are local logic tests only; they do not call Railway or download a real media file.
+
+- Latest full PR validation run `47630366781` passed on the current branch head `52329bb54fe6a1b9fcfe21e480cb25fc35ba3319`, including `npm test`, `npm run build`, and Worker dry-run.
+- Live UVD smoke testing remains blocked in this session because the connected Railway integration reports only the `viewer` role for this project; no authenticated POST or service log access is available through that connection. No live extraction/download is claimed.

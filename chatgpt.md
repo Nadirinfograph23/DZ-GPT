@@ -2662,3 +2662,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - CI follow-up on 2026-12-06: the first PR workflow completed all regression scripts but TypeScript failed at `UniversalMediaDownloadCard.tsx` because optional `duration` was compared without a defined check. Fixed the JSX guard to require a numeric duration before rendering it.
 - Code review also found the Worker thumbnail URL allow-check accidentally required `https:///` (three slashes), rejecting ordinary HTTPS thumbnail URLs. Corrected it to accept standard `https://` URLs; the allowlist and 2048-character limit remain.
 - These are isolated fixes on `feature/chat-media-link-actions` only. Re-run the complete CI/build on the updated head before treating the branch as ready. No merge, deployment, or production secret change.
+
+
+## 2026-12-06 — إصلاح فشل TypeScript في بطاقة روابط الفيديو
+- **سبب الفشل:** سجل CI على الالتزام السابق أظهر خطأ `TS18048` في فحص `duration` الاختيارية داخل `UniversalMediaDownloadCard.tsx`؛ اختبارات الانحدار السابقة في نفس خطوة البناء اجتازت التنفيذ حتى مرحلة TypeScript.
+- **الإصلاح:** استخدام `Number(duration) > 0` في شرط عرض المدة، مع إبقاء `formatDuration(duration)` كما هو. لا تغيير في مسارات التحميل أو واجهة YouTube أو DZTube.
+- **الالتزام:** `c3d5380939f28e2ce224f533605cc6eb8b25a7be` على فرع `feature/chat-media-link-actions` فقط.
+- **التحقق:** ينتظر إعادة تشغيل CI على الالتزام الجديد؛ لا ندّعي نجاح TypeScript أو Vite حتى تظهر النتيجة الخضراء.
+- **النشر:** لا دمج ولا نشر للإنتاج.

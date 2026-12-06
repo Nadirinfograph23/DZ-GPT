@@ -707,3 +707,5 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 
 - Follow-up hardening: increased the upstream timeout to five minutes only for streamed file responses; metadata, queue and status requests retain the 30-second timeout.
 - Commit: `e10bcb5bf31d20051b1621155a76ba88a3579cea`.
+
+- CI check: GitHub Actions run `47628981860` completed successfully for PR #194 at commit `de4c782e64313630335614bcc656e99fca43390b`; both `npm run build` and `wrangler deploy --dry-run --config wrangler.toml` completed successfully. The later streamed-file timeout-only hardening commit `e10bcb5bf31d20051b1621155a76ba88a3579cea` was added after that run, so a fresh CI pass on the latest head is still required.

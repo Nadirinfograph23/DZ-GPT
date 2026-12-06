@@ -2698,3 +2698,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **ما الذي تم إثباته:** Railway test API يستخرج ويجهز ملفات Facebook/TikTok، وCloudflare test Worker يستطيع بث الملف إلى جهاز المستخدم. الاختبار تم على Worker اختبار بمسارات مؤقتة مخصصة للروابط؛ وليس بعد اختباراً مباشراً لمسارات PR `/api/media-link/*` نفسها.
 - **ما بقي:** اختبار مسارات PR عبر Worker معاينة معزول، ثم اختبار بطاقة المحادثة في Preview. لا يزال سر `UNIVERSAL_DOWNLOADER_API_KEY` غير مهيأ في Worker الإنتاج، ولا دمج أو نشر إلى `dzagent.app`.
 - **الحماية:** أُعيد نشر Worker الاختباري إلى النسخة العامة ذات المسارات المحمية بعد نجاح TikTok؛ أزيلت المسارات المؤقتة ذات الرابط الثابت. لا تغيير في Worker الإنتاج أو YouTube أو DZTube.
+
+
+## 2026-12-06 — إضافة مسار YouTube اختياري لمحرك التنزيل الموحد (اختبار فقط)
+- **المراجعة:** خدمة Railway الاختبارية `uvd-dzagent-test` تعمل على فرع `dzagent-integration-test`، وآخر نشر ظاهر حالته `SUCCESS`. واجهة `/api/dzagent/extract` و`/api/dzagent/download` تقبل روابط HTTP(S) عامة، ولا تحتوي على استثناء خاص بـ YouTube.
+- **التعديل المعزول:** أضيف خيار `includeYouTube` إلى كاشف المنصات في `lib/media/universal-downloader.js`، وسمح به فقط داخل Worker proxy لمسارات `/api/media-link/*`. اكتشاف الروابط التلقائي في المحادثة يبقي YouTube مستثنى افتراضياً، حتى لا تتغير بطاقة YouTube الحالية ولا مسار TubePull.
+- **الاختبارات:** أضيفت حالات اختبار تؤكد قبول YouTube عند طلبه صراحةً، واستمرار رفضه في الاكتشاف التلقائي، ورفض النطاقات المزيفة. لم تظهر بعد نتائج CI للالتزامات الجديدة عبر أداة GitHub.
+- **ما لم يُختبر:** لم يتم بعد إرسال طلب استخراج حي موثق إلى خدمة Railway باستخدام مفتاحها؛ لذلك لا يوجد إثبات نجاح لاستخراج أو تنزيل Shorts بالفيديو أو الصوت. محرك UVD يعتمد على yt-dlp، وقد تظهر مجدداً رسالة YouTube الخاصة بالتحقق من الروبوت.
+- **الحماية:** التغييرات على فرع `feature/chat-media-link-actions` فقط. لا دمج، لا نشر Worker، لا تغيير في الإنتاج 882، ولا تعديل لمسار YouTube الحالي أو DZTube.

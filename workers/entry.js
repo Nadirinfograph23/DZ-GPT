@@ -722,7 +722,7 @@ async function fetchChatDirect(request, env = {}) {
             title: metadata.title || '',
             thumbnail: metadata.thumbnail || '',
             duration: metadata.duration || 0,
-            downloadAvailable,
+            downloadAvailable: downloadAvailable && !previewError,
             previewError,
           },
         }), { headers: {

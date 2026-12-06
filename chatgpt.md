@@ -794,3 +794,13 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - This confirms code/test/build validation only. It does not validate authenticated Railway requests or real Instagram/Pinterest downloads.
 - Railway authenticated POST/file smoke tests remain unavailable through the current viewer-only connection. Do not claim Instagram/Pinterest extraction or file delivery is verified.
 - No merge, production deployment, or changes to the live Worker/site were made. YouTube remains excluded.
+
+
+## 2026-12-06 — Restore existing Durable Object export on media-link branch
+
+- Cloudflare build log for build `2549cecc-245b-4746-8b9f-c5777d3036f4` confirmed the application asset build completed, then Wrangler rejected the deployment because the branch's Worker entry did not export the existing `DZChatRoom` Durable Object class.
+- Restored `workers/dz-chat-room.js` from the repository's previously deployed source snapshot (`d79da8ac0cc6ba805234365f8e715ba0db2308c2`) without changing the class implementation.
+- Restored the named import and export in `workers/entry.js` so the existing Cloudflare Durable Object binding remains available. No rename/delete migration was introduced.
+- Scope: isolated branch `feature/dzagent-media-link-mainline` only. No merge or production deployment.
+- Validation pending: fresh GitHub Actions and Cloudflare branch build must confirm the Durable Object export is accepted; do not treat this source restoration as deployment success.
+- Rollback: revert the two commits that restore `workers/dz-chat-room.js` and the `DZChatRoom` import/export in `workers/entry.js` on this feature branch only. Keep the existing production Durable Object class intact.

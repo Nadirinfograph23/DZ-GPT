@@ -689,6 +689,54 @@ async function fetchChatDirect(request, env = {}) {
       console.warn('[Worker:YouTubeDownload] intent routing failed:', error?.message || error)
     }
 
+    // ── Social video link preview + download card (non-YouTube platforms) ──
+    // A pasted public social-video URL becomes a chat card without requiring
+    // the user to type a separate download command. YouTube keeps its existing
+    // YouTube Insight + video/audio download flow.
+    try {
+      const { extractMediaLink, extractUniversalMedia } = await import('../lib/media/universal-downloader.js')
+      const mediaLink = extractMediaLink(lastUser)
+      if (mediaLink) {
+        let metadata = { title: '', thumbnail: '', duration: 0 }
+        let previewError = ''
+        const downloadAvailable = Boolean(env.UNIVERSAL_DOWNLOADER_API_KEY)
+        if (downloadAvailable) {
+          try {
+            metadata = await extractUniversalMedia(mediaLink.url, env)
+          } catch (error) {
+            previewError = String(error?.message || 'تعذرت معاينة الفيديو.').slice(0, 180)
+            console.warn('[Worker:UniversalMedia] preview extraction failed:', previewError)
+          }
+        } else {
+          previewError = 'خدمة التنزيل لم تُربط بعد بهذا الإصدار.'
+        }
+        return new Response(JSON.stringify({
+          content: metadata.title
+            ? '🎬 عثرت على فيديو من ' + mediaLink.platform + '. يمكنك معاينته أو تحميله.'
+            : '🎬 تم التعرف على رابط ' + mediaLink.platform + '.',
+          model: 'universal-media-link',
+          richType: 'media-download',
+          mediaDownload: {
+            url: mediaLink.url,
+            platform: mediaLink.platform,
+            title: metadata.title || '',
+            thumbnail: metadata.thumbnail || '',
+            duration: metadata.duration || 0,
+            downloadAvailable,
+            previewError,
+          },
+        }), { headers: {
+          'content-type': 'application/json',
+          'cache-control': 'no-store',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }})
+      }
+    } catch (error) {
+      console.warn('[Worker:UniversalMedia] link routing failed:', error?.message || error)
+    }
+
     // ── YouTube selected-video discussion path ─────────────────────────────
     // Keep the user's selected video as the source of truth, hydrate its
     // metadata/captions, and route follow-up questions back to that context.
@@ -2130,6 +2178,75 @@ async function handleYoutubeDownloadApi(request, env = {}) {
   })
 }
 
+async function handleUniversalMediaLinkApi(request, url, env = {}) {
+  const jsonHeaders = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: { ...jsonHeaders, 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'Content-Type' } })
+  }
+  const { detectMediaPlatform, universalDownloaderRequest } = await import('../lib/media/universal-downloader.js')
+  const apiKeyReady = Boolean(env.UNIVERSAL_DOWNLOADER_API_KEY)
+
+  if (url.pathname === '/api/media-link/download') {
+    if (request.method !== 'POST') return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: jsonHeaders })
+    if (!apiKeyReady) return new Response(JSON.stringify({ error: 'خدمة تنزيل الوسائط غير مهيأة بعد.' }), { status: 503, headers: jsonHeaders })
+    const raw = await request.text().catch(() => '')
+    if (!raw || raw.length > 4096) return new Response(JSON.stringify({ error: 'حجم الطلب غير صالح.' }), { status: 413, headers: jsonHeaders })
+    let body
+    try { body = JSON.parse(raw) } catch { return new Response(JSON.stringify({ error: 'JSON غير صالح.' }), { status: 400, headers: jsonHeaders }) }
+    const sourceUrl = String(body.url || '').trim()
+    if (!detectMediaPlatform(sourceUrl)) return new Response(JSON.stringify({ error: 'رابط منصة غير مدعوم.' }), { status: 400, headers: jsonHeaders })
+    try {
+      const upstream = await universalDownloaderRequest('/api/dzagent/download', {
+        method: 'POST',
+        body: JSON.stringify({
+          url: sourceUrl,
+          title: String(body.title || '').slice(0, 500),
+          thumbnail: /^https:\\/\\//i.test(String(body.thumbnail || '')) ? String(body.thumbnail).slice(0, 2048) : undefined,
+        }),
+      }, env)
+      const data = await upstream.json().catch(() => ({}))
+      return new Response(JSON.stringify(data), { status: upstream.status, headers: jsonHeaders })
+    } catch (error) {
+      return new Response(JSON.stringify({ error: String(error?.message || 'تعذر الاتصال بخدمة التنزيل.').slice(0, 220) }), { status: 502, headers: jsonHeaders })
+    }
+  }
+
+  const match = url.pathname.match(/^\\/api\\/media-link\\/downloads\\/([0-9a-f-]{36})(\\/file)?$/i)
+  if (!match) return new Response(JSON.stringify({ error: 'المسار غير موجود.' }), { status: 404, headers: jsonHeaders })
+  if (!apiKeyReady) return new Response(JSON.stringify({ error: 'خدمة تنزيل الوسائط غير مهيأة بعد.' }), { status: 503, headers: jsonHeaders })
+  const jobId = match[1]
+  const wantsFile = Boolean(match[2])
+  if (!wantsFile && request.method !== 'GET') return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: jsonHeaders })
+  if (wantsFile && request.method !== 'GET') return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers: jsonHeaders })
+
+  try {
+    const upstream = await universalDownloaderRequest('/api/dzagent/downloads/' + jobId + (wantsFile ? '/file' : ''), {
+      method: 'GET',
+      headers: wantsFile ? { accept: 'application/octet-stream' } : { accept: 'application/json' },
+    }, env)
+    if (!wantsFile) {
+      const data = await upstream.json().catch(() => ({}))
+      return new Response(JSON.stringify(data), { status: upstream.status, headers: jsonHeaders })
+    }
+    if (!upstream.ok || !upstream.body) {
+      const data = await upstream.json().catch(() => ({}))
+      return new Response(JSON.stringify(data), { status: upstream.status || 502, headers: jsonHeaders })
+    }
+    const headers = new Headers({
+      'content-type': upstream.headers.get('content-type') || 'application/octet-stream',
+      'content-disposition': upstream.headers.get('content-disposition') || 'attachment; filename="video-download"',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      'access-control-allow-origin': '*',
+    })
+    const length = upstream.headers.get('content-length')
+    if (length && Number(length) <= 500 * 1024 * 1024) headers.set('content-length', length)
+    return new Response(upstream.body, { status: 200, headers })
+  } catch (error) {
+    return new Response(JSON.stringify({ error: String(error?.message || 'تعذر الاتصال بخدمة التنزيل.').slice(0, 220) }), { status: 502, headers: jsonHeaders })
+  }
+}
+
 async function handleTubePullMediaProxy(request, url) {
   if (request.method !== 'GET') {
     return cobaltProxyJson({ error: 'Method not allowed' }, 405)
@@ -2808,6 +2925,7 @@ export default {
       return stub.fetch(request)
     }
     if (url.pathname === '/api/youtube-download') return handleYoutubeDownloadApi(request, env)
+    if (url.pathname === '/api/media-link/download' || url.pathname.startsWith('/api/media-link/downloads/')) return handleUniversalMediaLinkApi(request, url, env)
     if (url.pathname === '/api/dz-tube/tubepull-proxy') return handleTubePullMediaProxy(request, url)
     if (url.pathname === '/api/dz-tube/render-proxy') return handleRenderMediaProxy(request, url, env)
     if (url.pathname === '/api/dz-tube/cobalt-api') return handleCobaltApi(request, url)

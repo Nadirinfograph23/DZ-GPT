@@ -858,3 +858,7 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 - تم إصلاح شرط المطابقة مع الحفاظ على التحقق من شكل رابط الفيديو:
   - Commit: `4ad0009a11da9fa11a96abfb8873af68a8e6fce2`
 - يجب اعتماد نتيجة CI الجديدة على هذا الرأس قبل اعتبار الاختبارات ناجحة.
+
+
+- متابعة إصلاح Facebook short links: أظهر فحص منطق الشرط أن `fb.watch` يحتاج حالة مستقلة لأن مساره لا يحتوي على كلمة `watch`. تم استعادة المعالجة المستقلة:
+  - Commit: `f3e57a3d97ec22ccad97f6c126ebcbf055cbf7e8`

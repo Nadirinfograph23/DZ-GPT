@@ -722,3 +722,12 @@ Revert the commits listed above on `feature/dzagent-media-link-mainline` (or dis
 
 - Latest full PR validation run `47630366781` passed on the current branch head `52329bb54fe6a1b9fcfe21e480cb25fc35ba3319`, including `npm test`, `npm run build`, and Worker dry-run.
 - Live UVD smoke testing remains blocked in this session because the connected Railway integration reports only the `viewer` role for this project; no authenticated POST or service log access is available through that connection. No live extraction/download is claimed.
+
+
+## 2026-12-06 — Social-link routing isolation guard
+
+- Tightened automatic social-media download routing: a bare supported social-video URL still triggers the download card, and messages with an explicit download request still trigger it.
+- A social URL embedded in an unrelated question or normal message no longer hijacks the chat response path.
+- Added unit tests for bare Instagram URLs, explicit Facebook/TikTok download requests, unrelated developer/account questions, and unsupported YouTube links.
+- Commits: `a8259f6` (intent guard), `7e61e3f` (Worker routing), `d2054ad` (tests).
+- This is isolated to the feature branch; production remains unchanged. Instagram/Pinterest extraction and actual file delivery still require platform-level smoke tests before merge.

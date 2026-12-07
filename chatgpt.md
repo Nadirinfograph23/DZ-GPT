@@ -2702,3 +2702,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **حدود الدعم:** الروابط العامة فقط؛ المحتوى الخاص أو الذي يتطلب تسجيل دخول/تحدي حماية قد يفشل. Pinterest يجب أن يكون Pin فيديو؛ الصور الثابتة ليست فيديو قابلاً للتنزيل بهذه البطاقة. قد تتطلب بعض روابط Instagram ملفات cookies صالحة على الخادم، ولا توجد cookies محمّلة حالياً بحسب آخر حالة `/api/status`.
 - **حالة التنفيذ:** التغييرات محفوظة على فرع العمل فقط. لم يتم الدمج أو نشر Cloudflare Worker إلى الموقع الحي. يلزم نجاح CI واختبار عملي من الهاتف قبل اعتبار المنصتين جاهزتين.
 - **Rollback:** إعادة commits الخاصة بـ `server.js` و`lib/media/nadir-social-downloader.js` و`src/components/DZChatBox.tsx` وملفات الاختبار، دون تغيير YouTube أو تصميم/منطق Facebook وTikTok الحالي.
+
+
+### تحديث التحقق — 2026-12-07
+
+- أضيف ربط Download Guardian مع `shouldOfferNadirSocialDownload` كي يؤدي إرسال رابط Instagram Reel/Post أو Pinterest Pin عام بمفرده إلى إظهار بطاقة التنزيل مباشرة، دون الحاجة إلى كتابة كلمة «تحميل». الروابط العادية للحسابات واللوحات لا تُعامل كفيديو.
+- عُدّل اسم الملف الناتج ليحمل اسم المنصة الصحيحة بدلاً من اسم TikTok الافتراضي.
+- آخر commit معروف لملفات الواجهة/الاختبارات: `b9f9b0f5a65ca56bfffb91877dac8a90085b91c2`. نجحت مجموعة GitHub Actions على commit سابق `18d0b79892e1b910cc9fa6e8e2403230686d7d5d`، لكن لم يظهر تشغيل CI مرتبط بالـ commits اللاحقة التي أضافت ربط الروابط المجردة؛ لذلك لا نعتبر آخر تعديل قد اجتاز CI بعد.
+- Vercel ما زال يعرض check فاشلاً مرتبطاً بحظر النشر على مستوى الحساب؛ لا يوجد نشر Cloudflare Worker أو دمج للـ PR #196.

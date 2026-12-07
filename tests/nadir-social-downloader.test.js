@@ -9,6 +9,8 @@ import {
 
 test('recognises public Facebook and TikTok video links only', () => {
   assert.equal(detectNadirSocialPlatform('https://www.facebook.com/share/r/abc123/'), 'facebook')
+  assert.equal(detectNadirSocialPlatform('https://www.facebook.com/reel/1037917218558736/'), 'facebook')
+  assert.equal(detectNadirSocialPlatform('https://www.facebook.com/reel/1037917218558736/?referral_source=external_deeplink&original_uri=https://www.facebook.com/share/r/1MRjqsTMUV/'), 'facebook')
   assert.equal(detectNadirSocialPlatform('https://fb.watch/abc123/'), 'facebook')
   assert.equal(detectNadirSocialPlatform('https://www.tiktok.com/@creator/video/123456'), 'tiktok')
   assert.equal(detectNadirSocialPlatform('https://vm.tiktok.com/ZSabc123/'), 'tiktok')
@@ -24,6 +26,7 @@ test('extracts social URL and offers card only for bare URL or explicit download
     platform: 'tiktok',
   })
   assert.equal(shouldOfferNadirSocialDownload('https://www.facebook.com/share/r/abc123/'), true)
+  assert.equal(shouldOfferNadirSocialDownload('https://www.facebook.com/reel/1037917218558736/'), true)
   assert.equal(shouldOfferNadirSocialDownload('حمّل هذا https://www.tiktok.com/@a/video/123456'), true)
   assert.equal(shouldOfferNadirSocialDownload('من صاحب هذا الحساب؟ https://www.facebook.com/nadir/'), false)
   assert.equal(shouldOfferNadirSocialDownload('https://youtube.com/watch?v=abc'), false)
@@ -73,14 +76,14 @@ test('resolves Facebook CDN links before requesting the existing proxy stream', 
     })
   }
   const request = new Request('https://dzagent.app/api/social-download?url=' +
-    encodeURIComponent('https://www.facebook.com/share/r/abc123/'), {
-      headers: { 'CF-Connecting-IP': '198.51.100.11', 'Sec-Fetch-Site': 'same-origin' },
+    encodeURIComponent('https://www.facebook.com/reel/1037917218558736/'), {
+      headers: { 'CF-Connecting-IP': '198.51.100.12', 'Sec-Fetch-Site': 'same-origin' },
     })
   const response = await handleNadirSocialDownloadRequest(request, {}, fakeFetch)
   assert.equal(response.status, 200)
   assert.equal(calls.length, 2)
   assert.equal(calls[0].pathname, '/api/download')
-  assert.equal(calls[0].searchParams.get('url'), 'https://www.facebook.com/share/r/abc123/')
+  assert.equal(calls[0].searchParams.get('url'), 'https://www.facebook.com/reel/1037917218558736/')
   assert.equal(calls[1].pathname, '/api/proxy')
   assert.equal(calls[1].searchParams.get('platform'), 'facebook')
   assert.equal(calls[1].searchParams.get('url'), 'https://scontent.xx.fbcdn.net/v/t42.1790-2/video.mp4')

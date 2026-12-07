@@ -653,6 +653,29 @@ async function fetchChatDirect(request, env = {}) {
       }
     }
 
+    // Facebook and TikTok use the existing Nadir Downloader service.
+    // Keep this after deterministic developer/static guards and separate from YouTube.
+    try {
+      const { extractNadirSocialLink, shouldOfferNadirSocialDownload } = await import('../lib/media/nadir-social-downloader.js')
+      if (shouldOfferNadirSocialDownload(lastUser)) {
+        const mediaLink = extractNadirSocialLink(lastUser)
+        if (mediaLink) {
+          return new Response(JSON.stringify({
+            content: 'تم التعرف على رابط الفيديو. اختر تنزيل الفيديو.',
+            model: 'nadir-social-download',
+            richType: 'media-download',
+            mediaDownload: { url: mediaLink.url, platform: mediaLink.platform },
+          }), { headers: {
+            'content-type': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'no-store',
+          }})
+        }
+      }
+    } catch (error) {
+      console.warn('[Worker:NadirSocialDownload] chat routing failed:', error?.message || error)
+    }
+
     // Explicit YouTube download requests are handled only after deterministic guards and Orion app search.
     // A bare YouTube URL continues through the existing YouTube Insight flow unchanged.
     try {
@@ -2806,6 +2829,10 @@ export default {
         return new Response(JSON.stringify({ ...result, botMsg }), { status: response.status, headers: response.headers })
       }
       return stub.fetch(request)
+    }
+    if (url.pathname === '/api/social-download') {
+      const { handleNadirSocialDownloadRequest } = await import('../lib/media/nadir-social-downloader.js')
+      return handleNadirSocialDownloadRequest(request, env)
     }
     if (url.pathname === '/api/youtube-download') return handleYoutubeDownloadApi(request, env)
     if (url.pathname === '/api/dz-tube/tubepull-proxy') return handleTubePullMediaProxy(request, url)

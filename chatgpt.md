@@ -2650,3 +2650,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Validation still required: CI/build on this branch and real-device download tests for one public Facebook URL and one public TikTok URL. The service status being online does not itself prove that both platform extractors still work.
 - Audio extraction is not enabled for this Facebook/TikTok card; this integration currently offers MP4 video only.
 - Rollback: revert the branch commits affecting `lib/media/nadir-social-downloader.js`, `workers/entry.js`, `src/components/SocialMediaDownloadCard.tsx`, `src/components/DZChatBox.tsx`, `src/styles/dz-chatbox.css`, `tests/nadir-social-downloader.test.js`, and `package.json`. No production rollback is needed unless this branch is later merged and deployed.
+
+
+## 2026-12-07 — Facebook audio path and TikTok Photo Mode diagnosis
+
+- User confirmed a Facebook Reel download completed but contained no audio. Railway request logs confirmed the Facebook extraction and proxy stream both returned HTTP 200; the current path selected and streamed a direct CDN URL, which can be video-only.
+- User confirmed TikTok short link https://vt.tiktok.com/ZSs33g2uV/ downloads successfully (Railway HTTP 200).
+- Railway logs for the failed TikTok test resolved https://vt.tiktok.com/ZSs33rhrC/ to a TikTok /photo/ page and yt-dlp reported Unsupported URL; this is Photo Mode, not a normal video.
+- Updated this branch so Facebook sends its original post URL to the downloader proxy, allowing the backend to re-extract and mux audio/video. Replaced the old CDN-extraction test with a regression test asserting the original Facebook URL is passed.
+- Created a separate backend PR in Nadirinfograph23/NadirDownloder: PR #19, branch fix/facebook-audio-tiktok-photo-mode-2026-12-07. It routes Facebook through yt-dlp, adds FFmpeg to the Railpack runtime image, and returns HTTP 422 with a clear Arabic message for TikTok Photo Mode.
+- Dependency/order: backend PR #19 must be merged and deployed with FFmpeg verified before deploying the updated DZ Agent Worker path in PR #196. Keep TikTok video behavior unchanged.
+- No merges, Railway deploys, Cloudflare Worker deploys, or live-site changes have been performed. CI was still running when checked.
+- Rollback: revert the related commits in backend PR #19 and the Facebook original-URL change in PR #196. YouTube code and routing remain untouched.

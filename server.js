@@ -30581,7 +30581,7 @@ function detectDownloadIntent(text) {
       else if (/facebook\.com|fb\.watch/.test(host)) platform = 'facebook'
       else if (/tiktok\.com/.test(host))             platform = 'tiktok'
       else if (/instagram\.com/.test(host))          platform = 'instagram'
-      else if (/pinterest\.com/.test(host))          platform = 'pinterest'
+      else if (/pinterest\.com|pin\.it/.test(host)) platform = 'pinterest'
       else if (/x\.com|twitter\.com/.test(host))     platform = 'twitter'
       else if (/reddit\.com|redd\.it/.test(host))    platform = 'reddit'
       else if (/vimeo\.com/.test(host))              platform = 'vimeo'
@@ -30666,8 +30666,11 @@ function mediaPlatformForUrl(url) {
     if (/^(youtube\.com|youtu\.be|youtube-nocookie\.com|music\.youtube\.com)$/.test(host)) return 'youtube'
     if (/^(facebook\.com|fb\.watch|fb\.com)$/.test(host)) return 'facebook'
     if (/^tiktok\.com$|\.tiktok\.com$/.test(host)) return 'tiktok'
-    if (/^instagram\.com$|\.instagram\.com$/.test(host)) return 'instagram'
-    if (/^pinterest\.(com|co\.[a-z]{2})$|\.pinterest\./.test(host)) return 'pinterest'
+    if (/^instagram\.com$|\.instagram\.com$/.test(host)) {
+      return /^\/(?:p|reel|tv)\/[a-z0-9_-]+/i.test(new URL(url).pathname) || /^\/share\/(?:reel|p)\/[a-z0-9_-]+/i.test(new URL(url).pathname) ? 'instagram' : null
+    }
+    if (host === 'pin.it') return new URL(url).pathname.length > 1 ? 'pinterest' : null
+    if (/^pinterest\.(com|co\.[a-z]{2})$|\.pinterest\./.test(host)) return /^\/pin\/\d+/i.test(new URL(url).pathname) ? 'pinterest' : null
     if (/^(x\.com|twitter\.com)$/.test(host)) return 'twitter'
     if (/^reddit\.com$|^redd\.it$|\.reddit\.com$/.test(host)) return 'reddit'
     if (/^vimeo\.com$|\.vimeo\.com$/.test(host)) return 'vimeo'

@@ -23,8 +23,8 @@ test('social download route forwards a valid content length when the upstream pr
   assert.match(worker, /headers\.set\('content-length', length\)/)
 })
 
-test('only existing Facebook and TikTok routes render the shared social card', () => {
-  assert.match(chat, /msg\.mediaDownload\.platform === 'facebook' \|\| msg\.mediaDownload\.platform === 'tiktok'/)
+test('Facebook, TikTok, Instagram and Pinterest routes render the shared social card', () => {
+  assert.match(chat, /msg\.mediaDownload\.platform === 'facebook' \|\| msg\.mediaDownload\.platform === 'tiktok' \|\| msg\.mediaDownload\.platform === 'instagram' \|\| msg\.mediaDownload\.platform === 'pinterest'/)
   assert.match(chat, /<SocialMediaDownloadCard url=\{msg\.mediaDownload\.url\} platform=\{msg\.mediaDownload\.platform\} \/>/)
 })
 

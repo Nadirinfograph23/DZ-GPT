@@ -21,7 +21,7 @@ assert.doesNotMatch(worker.slice(worker.indexOf('const WORKER_NEWS_FEEDS_STANDAL
 assert.match(worker, /const WORKER_NEWS_FEEDS = \[/)
 assert.match(worker, /Strictly Algerian publishers only/)
 assert.doesNotMatch(worker.slice(worker.indexOf('const WORKER_NEWS_FEEDS = ['), worker.indexOf('const WORKER_NEWS_QUERY_RE')), /alarabiya|aljazeera|bbc|skynewsarabia|news\.google\.com\/rss\/search\?q=%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1\+/i)
-assert.match(worker, /AbortSignal\.timeout\(7500\)/)
+assert.match(worker, /AbortSignal\.timeout\(4200\)/)
 assert.match(worker, /parseWorkerRss\(xml, feed\.name, 12\)/)
 assert.match(worker, /if \(items\.length\) \{\s*WORKER_NEWS_CACHE\.data = payload/)
 assert.match(worker, /requestUrl\.searchParams\.get\('refresh'\) === '1'/)

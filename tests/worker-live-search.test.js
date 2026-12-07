@@ -82,7 +82,7 @@ for (const stableQuestion of [
 
 const worker = readFileSync(new URL('../workers/entry.js', import.meta.url), 'utf8')
 const staticIndex = worker.indexOf('const staticAnswer = lookupStaticFact(lastUser)')
-const liveIndex = worker.indexOf("const { liveResearch, isCurrentOfficeholderQuery,")
+const liveIndex = worker.indexOf("const { liveResearch, isNewsEventQuestion, isCurrentOfficeholderQuery,")
 assert.ok(staticIndex >= 0 && liveIndex > staticIndex, 'programmed static facts must remain ahead of current-officeholder live research')
 assert.match(worker, /isNewsDigestRequest\(lastUser\)/, 'only headline-digest requests should use the fixed news list');
 assert.match(worker, /newsResearch \? \[/, 'event-specific live news context must be grounded in the news retrieval results');

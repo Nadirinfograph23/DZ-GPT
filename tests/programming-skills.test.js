@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { classifyProgrammingTask, isProgrammingTask, buildProgrammingSystemPrompt, PROGRAMMING_REFERENCE_REPOS } from '../lib/programming/skill-engine.js'
+import { GITHUB_TOOLS } from '../lib/tools/github-tools.js'
 
 assert.equal(classifyProgrammingTask('ابني تطبيق أندرويد بـ Kotlin'), 'android')
 assert.equal(classifyProgrammingTask('Create a responsive website'), 'web')
@@ -17,6 +18,7 @@ assert.match(androidPrompt, /Never claim an APK exists until the workflow comple
 assert.ok(PROGRAMMING_REFERENCE_REPOS.some(repo => repo.id === 'opencode'))
 assert.ok(PROGRAMMING_REFERENCE_REPOS.some(repo => repo.id === 'openhands-sdk'))
 assert.ok(PROGRAMMING_REFERENCE_REPOS.some(repo => repo.id === 'aider'))
+assert.equal(typeof GITHUB_TOOLS.get_workflow_artifacts, 'function', 'The agent must be able to verify APK/AAB artifacts')
 
 const react = readFileSync(new URL('../lib/agent-loop/react.js', import.meta.url), 'utf8')
 const v5 = readFileSync(new URL('../lib/dz-v5/mount.js', import.meta.url), 'utf8')
@@ -29,5 +31,6 @@ assert.match(v5, /shouldUseReActLoop\(query, !!resolvedToken\)/)
 assert.match(claude, /buildProgrammingSystemPrompt/)
 assert.match(claude, /name: 'get_tree'/)
 assert.match(claude, /name: 'get_actions'/)
+assert.match(claude, /name: 'get_workflow_artifacts'/)
 
 console.log('Programming skill activation and GitHub OAuth routing tests passed')

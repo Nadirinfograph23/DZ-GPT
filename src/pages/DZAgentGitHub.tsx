@@ -62,7 +62,7 @@ export default function DZAgentGitHub() {
   const [result, setResult]       = useState<TaskResult | null>(null)
   const [error, setError]         = useState<string | null>(null)
   const [showDetails, setShowDetails] = useState<Record<string, boolean>>({})
-  const [githubStatus, setGithubStatus] = useState<{ ok: boolean; login?: string; avatar?: string } | null>(null)
+  const [githubStatus, setGithubStatus] = useState<{ ok: boolean; login?: string; avatar?: string; oauthEnabled?: boolean } | null>(null)
   const [githubConnecting, setGithubConnecting] = useState(false)
   const [repositories, setRepositories] = useState<Array<{ full_name: string; description?: string; language?: string; private?: boolean }>>([])
   const [selectedRepo, setSelectedRepo] = useState('')
@@ -338,6 +338,12 @@ export default function DZAgentGitHub() {
               : <><AlertCircle size={12} /> اتصال GitHub غير متاح — اضغط للفحص</>
           }
         </button>
+
+        {!githubStatus?.ok && githubStatus?.oauthEnabled !== false && (
+          <a href="/api/auth/github" className="dzgh-connect-btn">
+            <Github size={13} /> ربط حساب GitHub
+          </a>
+        )}
 
         <button
           className="dzgh-new-btn"

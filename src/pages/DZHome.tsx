@@ -5,7 +5,7 @@ import PwaInstallBanner from '../PwaInstallBanner'
 import DZOnboarding from '../components/DZOnboarding'
 import '../styles/dz-home.css'
 
-const FB_URL  = 'https://www.facebook.com/nadir.infograph23'
+const FB_URL  = 'https://www.facebook.com/nadir.infograph.2025/'
 const FB_APP  = `fb://facewebmodal/f?href=${FB_URL}`
 
 function openFacebook() {

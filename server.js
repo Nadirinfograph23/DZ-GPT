@@ -29675,8 +29675,8 @@ The output must be a valid, complete HTML file starting with <!DOCTYPE html>.`
 // POST /api/dz-agent/github/agent
 // يكشف النية تلقائياً ويُنفّذ: create_repo | pages_deploy | update_files | delete_file | list | status
 app.post('/api/dz-agent/github/agent', async (req, res) => {
-  const token = process.env.GITHUB_TOKEN
-  if (!token) return res.status(500).json({ error: 'GITHUB_TOKEN غير مضبوط في الأسرار.' })
+  const token = req.githubOAuthToken || resolveGitHubToken(req.body?.token || '')
+  if (!token) return res.status(401).json({ error: 'اتصل بحساب GitHub أولاً.' })
 
   const { action, repo, owner, files, commitMessage, description, isPrivate, repoName, siteType, prompt, htmlContent, path: filePath, branch, prTitle, prBody } = req.body
 

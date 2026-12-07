@@ -86,7 +86,7 @@ const liveIndex = worker.indexOf("const { liveResearch, isNewsEventQuestion, isC
 assert.ok(staticIndex >= 0 && liveIndex > staticIndex, 'programmed static facts must remain ahead of current-officeholder live research')
 assert.match(worker, /isNewsDigestRequest\(lastUser\)/, 'only headline-digest requests should use the fixed news list');
 assert.match(worker, /newsResearch \? \[/, 'event-specific live news context must be grounded in the news retrieval results');
-assert.match(worker, /research\.newsResearch\s+\? 'للمعلومات المتغيرة استخدم المصادر الموجودة في \\[LIVE_NEWS_RESEARCH\\] فقط\.'/, 'event-news synthesis must consume the matching live-news evidence block');
+assert.ok(worker.includes("research.newsResearch\n            ? 'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_NEWS_RESEARCH] فقط.'"), 'event-news synthesis must consume the matching live-news evidence block');
 assert.match(worker, /buildCurrentOfficeholderPrompt/)
 assert.match(worker, /officeholderAnswerMentionsCandidate/)
 assert.match(worker, /current-officeholder-unverified/, 'failed live verification must not fall through to stale model knowledge')

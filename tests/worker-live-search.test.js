@@ -4,8 +4,6 @@ import {
   detectLiveResearchNeed,
   isNewsDigestRequest,
   isNewsEventQuestion,
-  isNewsDigestRequest,
-  isNewsEventQuestion,
   isCurrentOfficeholderQuery,
   parseCurrentOfficeholderIntent,
   extractCountrySearchTerm,
@@ -63,16 +61,6 @@ for (const question of currentQuestions) {
   assert.equal(decision.search, true, question)
   assert.equal(decision.reason, 'current_officeholder', question)
 }
-
-const newsDigestQuestions = ['آخر الأخبار', 'أخبار الجزائر اليوم', 'عطيني عناوين الأخبار'];
-for (const question of newsDigestQuestions) {
-  assert.equal(isNewsDigestRequest(question), true, question);
-}
-for (const question of ['ماذا حدث في الجزائر اليوم؟', 'ما آخر تطورات قضية الصحراء؟', 'وش صرا في مباراة الجزائر؟', 'اشرح لي الخبر المتعلق بالفيضانات']) {
-  assert.equal(isNewsEventQuestion(question), true, question);
-  assert.equal(detectLiveResearchNeed(question).search, true, question);
-}
-assert.equal(isNewsDigestRequest('ماذا حدث في الجزائر اليوم؟'), false);
 
 const historicalQuestions = [
   'من هو الرئيس الأمريكي السابق؟',

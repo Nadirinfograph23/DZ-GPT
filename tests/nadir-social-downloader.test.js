@@ -7,13 +7,19 @@ import {
   handleNadirSocialDownloadRequest,
 } from '../lib/media/nadir-social-downloader.js'
 
-test('recognises public Facebook and TikTok video links only', () => {
+test('recognises public Facebook, TikTok, Instagram and Pinterest video links only', () => {
   assert.equal(detectNadirSocialPlatform('https://www.facebook.com/share/r/abc123/'), 'facebook')
   assert.equal(detectNadirSocialPlatform('https://www.facebook.com/reel/1037917218558736/'), 'facebook')
   assert.equal(detectNadirSocialPlatform('https://www.facebook.com/reel/1037917218558736/?referral_source=external_deeplink&original_uri=https://www.facebook.com/share/r/1MRjqsTMUV/'), 'facebook')
   assert.equal(detectNadirSocialPlatform('https://fb.watch/abc123/'), 'facebook')
   assert.equal(detectNadirSocialPlatform('https://www.tiktok.com/@creator/video/123456'), 'tiktok')
   assert.equal(detectNadirSocialPlatform('https://vm.tiktok.com/ZSabc123/'), 'tiktok')
+  assert.equal(detectNadirSocialPlatform('https://www.instagram.com/reel/C9abcDEF/'), 'instagram')
+  assert.equal(detectNadirSocialPlatform('https://www.instagram.com/p/C9abcDEF/'), 'instagram')
+  assert.equal(detectNadirSocialPlatform('https://www.instagram.com/nadir.infograph/'), null)
+  assert.equal(detectNadirSocialPlatform('https://www.pinterest.com/pin/123456789012345/'), 'pinterest')
+  assert.equal(detectNadirSocialPlatform('https://pin.it/AbCdEf12'), 'pinterest')
+  assert.equal(detectNadirSocialPlatform('https://www.pinterest.com/nadir/board/'), null)
   assert.equal(detectNadirSocialPlatform('https://www.facebook.com/nadir.infograph'), null)
   assert.equal(detectNadirSocialPlatform('https://www.tiktok.com/@creator'), null)
   assert.equal(detectNadirSocialPlatform('https://facebook.com.evil.example/watch?v=1'), null)
@@ -32,7 +38,7 @@ test('extracts social URL and offers card only for bare URL or explicit download
   assert.equal(shouldOfferNadirSocialDownload('https://youtube.com/watch?v=abc'), false)
 })
 
-test('streams Facebook/TikTok media through the fixed Nadir Downloader host', async () => {
+test('streams TikTok media through the fixed Nadir Downloader host', async () => {
   let captured
   const fakeFetch = async (url, init) => {
     captured = { url: new URL(url), init }
@@ -92,4 +98,27 @@ test('rejects invalid, cross-origin, and unsupported methods without upstream ca
   const post = await handleNadirSocialDownloadRequest(new Request('https://dzagent.app/api/social-download', { method: 'POST' }), {}, fakeFetch)
   assert.equal(post.status, 405)
   assert.equal(calls, 0)
+})
+
+test('routes Instagram and Pinterest original links through the same downloader proxy', async () => {
+  for (const [platform, sourceUrl, ip] of [
+    ['instagram', 'https://www.instagram.com/reel/C9abcDEF/', '198.51.100.21'],
+    ['pinterest', 'https://www.pinterest.com/pin/123456789012345/', '198.51.100.22'],
+  ]) {
+    let captured
+    const fakeFetch = async url => {
+      captured = new URL(url)
+      return new Response(new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]), {
+        status: 200, headers: { 'content-type': 'video/mp4', 'content-length': '8' },
+      })
+    }
+    const request = new Request('https://dzagent.app/api/social-download?url=' + encodeURIComponent(sourceUrl), {
+      headers: { 'CF-Connecting-IP': ip, 'Sec-Fetch-Site': 'same-origin' },
+    })
+    const response = await handleNadirSocialDownloadRequest(request, {}, fakeFetch)
+    assert.equal(response.status, 200)
+    assert.equal(captured.searchParams.get('platform'), platform)
+    assert.equal(captured.searchParams.get('url'), sourceUrl)
+    assert.equal((await response.arrayBuffer()).byteLength, 8)
+  }
 })

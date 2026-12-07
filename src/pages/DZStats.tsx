@@ -45,7 +45,8 @@ export default function DZStats() {
     let up = 0, down = 0
     Object.values(ratingData).forEach(value => { if (value === 'up') up++; else if (value === 'down') down++ })
     setRatings({ up, down })
-    const conversations = Number(localStorage.getItem('dz-conv-count'))
+    const conversationRaw = localStorage.getItem('dz-conv-count')
+    const conversations = conversationRaw === null ? NaN : Number(conversationRaw)
     setConversationCount(Number.isFinite(conversations) && conversations >= 0 ? conversations : null)
     const tokenCount = Number(localStorage.getItem('dz-total-tokens'))
     setTokens(Number.isFinite(tokenCount) && tokenCount >= 0 && localStorage.getItem('dz-total-tokens') !== null ? tokenCount : null)

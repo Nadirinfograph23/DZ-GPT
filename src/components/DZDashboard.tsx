@@ -82,7 +82,7 @@ async function fetchDzAgentTechNews(force = false): Promise<TechItem[]> {
 
 async function fetchDzAgentNews(force = false): Promise<NewsItem[]> {
   try {
-    const response = await fetch(force ? '/api/dz-agent/news?limit=8&refresh=1' : '/api/dz-agent/news?limit=8', {
+    const response = await fetch(force ? '/api/dz-agent/news?limit=40&refresh=1' : '/api/dz-agent/news?limit=40', {
       headers: { Accept: 'application/json' },
       cache: force ? 'no-store' : 'default',
       signal: AbortSignal.timeout(13000),
@@ -111,7 +111,7 @@ async function fetchDzAgentNews(force = false): Promise<NewsItem[]> {
         feedName: arabizeSourceName(source || 'أخبار الجزائر'),
         sourceUrl: typeof item.sourceUrl === 'string' ? item.sourceUrl : '',
       }]
-    }).slice(0, 8)
+    }).slice(0, 40)
   } catch (error) {
     console.error('[DZDashboard] shared news fetch failed:', error)
     return []
@@ -787,6 +787,9 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
   const [selectedNewsArticle, setSelectedNewsArticle] = useState<NewsItem | null>(null)
   const [newsArticle, setNewsArticle] = useState<NewsArticlePayload | null>(null)
   const [newsArticleLoading, setNewsArticleLoading] = useState(false)
+  const [newsPage, setNewsPage] = useState(1)
+  const newsPageSize = 8
+  const newsPageCount = Math.max(1, Math.ceil((data?.news?.length || 0) / newsPageSize))
 
   const saveCity = useCallback((city: string) => {
     try { localStorage.setItem(STORAGE_KEY, city) } catch {}
@@ -870,6 +873,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
         feedName: '🏆 رابطة LFP',
       }))
 
+      setNewsPage(1)
       setData({
         news,
         sports: leagueNews.length > 0 ? leagueNews : sportsRaw,
@@ -1349,8 +1353,9 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                 </button>
               </div>
             ) : (
+              <>
               <div className="dzd-news-list">
-                {(data.news).map((item, i) => (
+                {(data.news).slice((newsPage - 1) * newsPageSize, newsPage * newsPageSize).map((item, i) => (
                   <button type="button" key={item.link || item.title || i} className="dzd-news-card dzd-news-card--interactive" onClick={() => openNewsArticle(item)}>
                     <span className="dzd-news-card-left">
                       <span className="dzd-news-source"><Newspaper size={9} /> {item.feedName}</span>
@@ -1363,6 +1368,37 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                   </button>
                 ))}
               </div>
+              {newsPageCount > 1 && (
+                <div className="dzd-news-pagination" dir="rtl" aria-label="صفحات الأخبار">
+                  {newsPage < newsPageCount && (
+                    <button type="button" className="dzd-news-more" onClick={() => setNewsPage(page => Math.min(newsPageCount, page + 1))}>
+                      المزيد
+                    </button>
+                  )}
+                  <div className="dzd-news-page-controls">
+                    <button type="button" className="dzd-news-page-arrow" onClick={() => setNewsPage(page => Math.max(1, page - 1))} disabled={newsPage === 1} aria-label="الصفحة السابقة">
+                      السابق
+                    </button>
+                    {Array.from({ length: newsPageCount }, (_, index) => index + 1).map(page => (
+                      <button
+                        type="button"
+                        key={page}
+                        className={page === newsPage ? 'dzd-news-page-number is-active' : 'dzd-news-page-number'}
+                        onClick={() => setNewsPage(page)}
+                        aria-current={page === newsPage ? 'page' : undefined}
+                        aria-label={`الصفحة ${page}`}
+                      >
+                        {page}
+                      </button>
+                    ))}
+                    <button type="button" className="dzd-news-page-arrow" onClick={() => setNewsPage(page => Math.min(newsPageCount, page + 1))} disabled={newsPage === newsPageCount} aria-label="الصفحة التالية">
+                      التالي
+                    </button>
+                  </div>
+                  <span className="dzd-news-page-status">صفحة {newsPage} من {newsPageCount}</span>
+                </div>
+              )}
+              </>
             )}
           </div>
         )}

@@ -1274,7 +1274,11 @@ async function refreshWorkerNews() {
       }
       const parsed = parseWorkerRss(xml, feed.name, 15)
       if (!parsed.length) throw new Error('Feed contains no usable entries')
-      return parsed.map(item => ({ ...item, sourceKind: feed.kind }))
+      return parsed.map(item => ({
+        ...item,
+        sourceUrl: item.sourceUrl && isAllowedNewsArticleUrl(item.sourceUrl) ? item.sourceUrl : '',
+        sourceKind: feed.kind,
+      }))
     }))
 
     const rawItems = settled.flatMap(result => result.status === 'fulfilled' ? result.value : [])
@@ -1416,8 +1420,8 @@ async function fetchNewsArticleDirect(request) {
     if (!html || html.length > 2500000) throw new Error('Article HTML is empty or too large')
 
     const article = extractWorkerNewsArticle(html, finalUrl)
-    const canonicalAllowed = article.canonicalUrl && isAllowedNewsArticleUrl(article.canonicalUrl)
-    if (!canonicalAllowed && !isAllowedNewsArticleUrl(finalUrl)) throw new Error('Article canonical URL is not an approved publisher')
+    if (!isAllowedNewsArticleUrl(finalUrl)) throw new Error('Article redirect is outside the publisher allowlist')
+    if (!isAllowedNewsArticleUrl(article.canonicalUrl)) article.canonicalUrl = finalUrl
     if (!article.content || article.content.length < 90) throw new Error('Publisher did not expose readable article text')
 
     const payload = { ...article, url: finalUrl, status: 'ok', fetchedAt: new Date().toISOString() }

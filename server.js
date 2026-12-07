@@ -29139,7 +29139,7 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
   if (!task) { send({ type: 'error', message: 'task مطلوب' }); return res.end() }
 
   // Prefer the user's encrypted GitHub OAuth session; never assume the developer's account.
-  const tok = req.githubOAuthToken || resolveGitHubToken(req.body?.token || '')
+  const tok = req.githubOAuthToken
   if (!tok) { send({ type: 'error', message: 'اتصل بحساب GitHub أولاً' }); return res.end() }
 
   const hdr = ghHeaders(tok)
@@ -29433,7 +29433,7 @@ app.post('/api/dz-agent/android/build', async (req, res) => {
   if (!task) { send({ type: 'error', message: 'task مطلوب' }); return res.end() }
 
   // Use the authenticated GitHub account for generated Android repositories.
-  const tok = req.githubOAuthToken || resolveGitHubToken(req.body?.token || '')
+  const tok = req.githubOAuthToken
   if (!tok) { send({ type: 'error', message: 'اتصل بحساب GitHub أولاً' }); return res.end() }
   const authRes = await fetch('https://api.github.com/user', { headers: ghHeaders(tok), signal: AbortSignal.timeout(8000) })
   if (!authRes.ok) { send({ type: 'error', message: 'تعذر التحقق من حساب GitHub المتصل' }); return res.end() }
@@ -29583,7 +29583,7 @@ app.post('/api/dz-agent/github/agent-edit', async (req, res) => {
     return res.end()
   }
 
-  const tok = req.githubOAuthToken || resolveGitHubToken(req.body?.token || '')
+  const tok = req.githubOAuthToken
   if (!tok) { send({ type: 'error', message: 'اتصل بحساب GitHub أولاً' }); return res.end() }
 
   try {
@@ -29679,7 +29679,7 @@ The output must be a valid, complete HTML file starting with <!DOCTYPE html>.`
 // POST /api/dz-agent/github/agent
 // يكشف النية تلقائياً ويُنفّذ: create_repo | pages_deploy | update_files | delete_file | list | status
 app.post('/api/dz-agent/github/agent', async (req, res) => {
-  const token = req.githubOAuthToken || resolveGitHubToken(req.body?.token || '')
+  const token = req.githubOAuthToken
   if (!token) return res.status(401).json({ error: 'اتصل بحساب GitHub أولاً.' })
 
   const { action, repo, owner, files, commitMessage, description, isPrivate, repoName, siteType, prompt, htmlContent, path: filePath, branch, prTitle, prBody } = req.body

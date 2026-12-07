@@ -41,7 +41,7 @@ const INITIAL_STEPS: Omit<PipelineStep, 'details'>[] = [
   { id: 'analyze',  labelAr: 'تحليل المهمة',        icon: <Search size={14} />,   status: 'idle' },
   { id: 'generate', labelAr: 'توليد الكود بالـ AI',  icon: <Cpu size={14} />,      status: 'idle' },
   { id: 'push',     labelAr: 'رفع إلى GitHub',       icon: <Upload size={14} />,   status: 'idle' },
-  { id: 'deploy',   labelAr: 'نشر GitHub Pages',     icon: <Rocket size={14} />,   status: 'idle' },
+  { id: 'deploy',   labelAr: 'النشر أو طلب المراجعة', icon: <Rocket size={14} />, status: 'idle' },
   { id: 'verify',   labelAr: 'التحقق من البناء والنشر', icon: <Globe size={14} />, status: 'idle' },
 ]
 

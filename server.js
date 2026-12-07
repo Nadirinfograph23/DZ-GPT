@@ -29485,23 +29485,27 @@ app.post('/api/dz-agent/android/build', async (req, res) => {
     const repoCheck = await fetch(`https://api.github.com/repos/${repoOwner}/${safeRepo}`, {
       headers: hdr, signal: AbortSignal.timeout(8000),
     })
-    if (!repoCheck.ok) {
-      send({ type: 'detail', step: 'push', text: `📦 إنشاء مستودع جديد: ${safeRepo}` })
-      const cr = await fetch('https://api.github.com/user/repos', {
-        method: 'POST', headers: hdr, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({
-          name: safeRepo,
-          description: `${templateInfo.icon} ${safeAppName} — ${templateInfo.label} app by DZ Agent`,
-          auto_init: true,
-          private: false,
-          topics: ['android', 'dz-agent', appType],
-        }),
-      })
-      if (!cr.ok) { const e = await cr.json(); throw new Error(`فشل إنشاء المستودع: ${e.message}`) }
-      await new Promise(r => setTimeout(r, 2500))
-    } else {
-      send({ type: 'detail', step: 'push', text: `✅ المستودع موجود بالفعل: ${safeRepo}` })
+    if (repoCheck.ok) {
+      send({ type: 'error', message: `المستودع ${repoOwner}/${safeRepo} موجود بالفعل. لن أكتب فوق مشروع موجود. اختر اسماً جديداً، أو استخدم وضع البرمجة المتقدم لفتح Pull Request على المستودع الحالي.` })
+      return res.end()
     }
+    if (repoCheck.status !== 404) {
+      const repoError = await repoCheck.json().catch(() => ({}))
+      throw new Error(`تعذر التحقق من المستودع: ${repoError.message || repoCheck.status}`)
+    }
+    send({ type: 'detail', step: 'push', text: `📦 إنشاء مستودع جديد: ${safeRepo}` })
+    const cr = await fetch('https://api.github.com/user/repos', {
+      method: 'POST', headers: hdr, signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({
+        name: safeRepo,
+        description: `${templateInfo.icon} ${safeAppName} — ${templateInfo.label} app by DZ Agent`,
+        auto_init: true,
+        private: false,
+        topics: ['android', 'dz-agent', appType],
+      }),
+    })
+    if (!cr.ok) { const e = await cr.json(); throw new Error(`فشل إنشاء المستودع: ${e.message}`) }
+    await new Promise(r => setTimeout(r, 2500))
 
     let pushedCount = 0
     for (const file of projectFiles) {

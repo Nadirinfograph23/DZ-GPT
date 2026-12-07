@@ -29429,6 +29429,7 @@ app.post('/api/dz-agent/android/build', async (req, res) => {
   })
   const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`)
 
+  try {
   const { task, appName = '', htmlContent = '', detectedSiteUrl = '' } = req.body
   if (!task) { send({ type: 'error', message: 'task مطلوب' }); return res.end() }
 
@@ -29454,7 +29455,6 @@ app.post('/api/dz-agent/android/build', async (req, res) => {
   const safeRepo = (safeAppName.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'dz-app') + '-' + typeSuffix
   const packageName = 'com.dzapp.' + (safeRepo.replace(new RegExp('-' + typeSuffix + '$'), '').replace(/-/g, '_').slice(0, 20) || 'app')
 
-  try {
     const projectFiles = generateProjectByType({
       appType,
       appName: safeAppName,

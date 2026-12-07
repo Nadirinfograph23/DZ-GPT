@@ -8,6 +8,7 @@ on:
       - 'lib/dz-v5/**'
       - 'lib/tools/github-tools.js'
       - 'server.js'
+      - 'routes/github.js'
       - 'src/pages/DZAgentGitHub.tsx'
       - 'src/styles/dz-agent-github.css'
       - 'tests/programming-skills.test.js'

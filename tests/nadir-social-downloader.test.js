@@ -59,34 +59,25 @@ test('streams Facebook/TikTok media through the fixed Nadir Downloader host', as
   assert.equal((await response.arrayBuffer()).byteLength, 8)
 })
 
-test('resolves Facebook CDN links before requesting the existing proxy stream', async () => {
-  const calls = []
-  const fakeFetch = async (url) => {
-    const parsed = new URL(url)
-    calls.push(parsed)
-    if (parsed.pathname === '/api/download') {
-      return new Response(JSON.stringify({
-        success: true,
-        links: [{ url: 'https://scontent.xx.fbcdn.net/v/t42.1790-2/video.mp4', format: 'mp4' }],
-      }), { status: 200, headers: { 'content-type': 'application/json' } })
-    }
+test('passes the original Facebook post URL to the proxy for audio/video remuxing', async () => {
+  let captured
+  const fakeFetch = async (url, init) => {
+    captured = { url: new URL(url), init }
     return new Response(new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]), {
       status: 200,
       headers: { 'content-type': 'video/mp4' },
     })
   }
+  const originalUrl = 'https://www.facebook.com/reel/1037917218558736/'
   const request = new Request('https://dzagent.app/api/social-download?url=' +
-    encodeURIComponent('https://www.facebook.com/reel/1037917218558736/'), {
+    encodeURIComponent(originalUrl), {
       headers: { 'CF-Connecting-IP': '198.51.100.12', 'Sec-Fetch-Site': 'same-origin' },
     })
   const response = await handleNadirSocialDownloadRequest(request, {}, fakeFetch)
   assert.equal(response.status, 200)
-  assert.equal(calls.length, 2)
-  assert.equal(calls[0].pathname, '/api/download')
-  assert.equal(calls[0].searchParams.get('url'), 'https://www.facebook.com/reel/1037917218558736/')
-  assert.equal(calls[1].pathname, '/api/proxy')
-  assert.equal(calls[1].searchParams.get('platform'), 'facebook')
-  assert.equal(calls[1].searchParams.get('url'), 'https://scontent.xx.fbcdn.net/v/t42.1790-2/video.mp4')
+  assert.equal(captured.url.pathname, '/api/proxy')
+  assert.equal(captured.url.searchParams.get('platform'), 'facebook')
+  assert.equal(captured.url.searchParams.get('url'), originalUrl)
   assert.equal((await response.arrayBuffer()).byteLength, 8)
 })
 

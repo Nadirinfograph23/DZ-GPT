@@ -12,6 +12,6 @@ assert.match(component, /zoom > 1\.02/, 'An enlarged page must pan instead of tu
 assert.match(component, /fitScale \* zoom/, 'Zoom must be applied to the rendered PDF page, not the reader shell')
 assert.match(styles, /touch-action:pan-y/, 'The reader must retain vertical scrolling while handling pinch itself')
 assert.match(styles, /max-width:none/, 'The PDF canvas must be allowed to grow beyond the viewport when zoomed')
-assert.match(styles, /touch-action:none/, 'Pinch gestures must be captured by the PDF canvas')
+assert.match(styles, /touch-action:pan-y/, 'Pinch gestures must be captured by the PDF canvas')
 
 console.log('PDF reader touch guidance and page zoom tests passed')

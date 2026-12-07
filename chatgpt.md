@@ -2636,3 +2636,17 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **خيار بديل يستحق تجربة معزولة:** Tunelio يعلن عن 100 رصيد تجريبي لمرة واحدة دون بطاقة، ثم خطة مدفوعة؛ ليس بديلاً مجانياً دائماً، ولم يتم اختباره أو دمجه. TubePull Developer API Sandbox يتيح 50 طلب بيانات وصفية لكن 0 تنزيلات مجانية.
 - **قرار الحصة:** لا تدوير معرفات، ولا مفاتيح مصطنعة، ولا توزيع الطلبات على خدمات عامة لتجاوز حدودها. لا تغيير في مزود الإنتاج قبل اختبار موثق وموافقة المستخدم.
 - **الفرع:** feature/dztube-internal-download-progress-2026-12-05. PR منفصل؛ لا دمج ولا نشر حتى نجاح CI وموافقة المستخدم.
+
+
+## 2026-12-07 — Facebook and TikTok integration through existing Nadir Downloader
+
+- Reused the existing Railway service from repository `Nadirinfograph23/NadirDownloder`; no new downloader service was created.
+- Verified Railway service `nadir-downloader-test` is online with a successful deployment and public service domain `nadir-downloader-test-test.up.railway.app`.
+- Added isolated Worker module `lib/media/nadir-social-downloader.js` for Facebook/TikTok URL validation and same-origin file streaming through the Nadir service's existing `/api/proxy` endpoint.
+- Added Facebook/TikTok chat-link detection and a dedicated social download card. YouTube keeps its separate `YouTubeDownloadCard` path.
+- The route accepts only public Facebook/TikTok video URLs; rejects unrelated domains, cross-origin requests and unsupported methods; includes a soft per-IP download throttle.
+- Added `tests/nadir-social-downloader.test.js` and included it in the existing build test chain.
+- Scope is branch-only: `feature/facebook-tiktok-nadir-downloader-2026-12-07`. No production Worker or live site changes were made.
+- Validation still required: CI/build on this branch and real-device download tests for one public Facebook URL and one public TikTok URL. The service status being online does not itself prove that both platform extractors still work.
+- Audio extraction is not enabled for this Facebook/TikTok card; this integration currently offers MP4 video only.
+- Rollback: revert the branch commits affecting `lib/media/nadir-social-downloader.js`, `workers/entry.js`, `src/components/SocialMediaDownloadCard.tsx`, `src/components/DZChatBox.tsx`, `src/styles/dz-chatbox.css`, `tests/nadir-social-downloader.test.js`, and `package.json`. No production rollback is needed unless this branch is later merged and deployed.

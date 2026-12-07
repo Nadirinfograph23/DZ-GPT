@@ -26,5 +26,8 @@ assert.match(react, /shouldUseReActLoop\(query, hasGithubToken = false\)/)
 assert.match(react, /hasGithubToken && isProgrammingTask\(query\)/)
 assert.match(v5, /req\.githubOAuthToken/)
 assert.match(v5, /shouldUseReActLoop\(query, !!resolvedToken\)/)
+assert.match(claude, /buildProgrammingSystemPrompt/)
+assert.match(claude, /name: 'get_tree'/)
+assert.match(claude, /name: 'get_actions'/)
 
 console.log('Programming skill activation and GitHub OAuth routing tests passed')

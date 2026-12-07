@@ -29154,6 +29154,8 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
   let baseBranch = 'main'
   let existingRepository = false
   let existingRepoContext = ''
+  let existingRepoPaths = []
+  let existingIndexHtml = ''
 
   if (repoFullName) {
     if (typeof repoFullName !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repoFullName)) {
@@ -29173,8 +29175,19 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
     const treeRes = await fetch(`https://api.github.com/repos/${repoFullName}/git/trees/${encodeURIComponent(baseBranch)}?recursive=1`, { headers: hdr, signal: AbortSignal.timeout(12000) })
     if (treeRes.ok) {
       const treeData = await treeRes.json().catch(() => ({}))
-      const paths = (treeData.tree || []).filter(item => item.type === 'blob').slice(0, 80).map(item => item.path)
-      existingRepoContext = `\nEXISTING REPOSITORY: ${repoFullName}\nDEFAULT BRANCH: ${baseBranch}\nFILE TREE (partial):\n${paths.join('\n')}\nPreserve the existing project and do not replace unrelated files. This task is being proposed on a new branch for review.\n`
+      existingRepoPaths = (treeData.tree || []).filter(item => item.type === 'blob').map(item => item.path)
+      const paths = existingRepoPaths.slice(0, 80)
+      const buildManifest = existingRepoPaths.find(path => /(^|\/)(package\.json|vite\.config\.[^/]+|next\.config\.[^/]+|pubspec\.yaml|settings\.gradle(\.kts)?|pom\.xml|requirements\.txt|Cargo\.toml)$/i.test(path))
+      if (buildManifest) {
+        send({ type: 'error', message: `هذا المستودع يحتوي مشروعاً مبنياً على ${buildManifest}. لن أستبدل ملفاته بأداة إنشاء المواقع الثابتة. استخدم وضع البرمجة المتقدم لتحليل المشروع وتعديله مع الاختبارات.` })
+        return res.end()
+      }
+      const indexRes = await fetch(`https://api.github.com/repos/${repoFullName}/contents/index.html?ref=${encodeURIComponent(baseBranch)}`, { headers: hdr, signal: AbortSignal.timeout(10000) })
+      if (indexRes.ok) {
+        const indexData = await indexRes.json().catch(() => ({}))
+        if (indexData.content) existingIndexHtml = Buffer.from(indexData.content, 'base64').toString('utf8').slice(0, 10000)
+      }
+      existingRepoContext = `\nEXISTING REPOSITORY: ${repoFullName}\nDEFAULT BRANCH: ${baseBranch}\nFILE TREE (partial):\n${paths.join('\n')}\nCURRENT index.html (if present):\n${existingIndexHtml}\nPreserve the existing static website's intent and unrelated files. This task is being proposed on a new branch for review.\n`
     }
   }
 
@@ -29206,7 +29219,7 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
 
     // Use the same elite prompt as the Web Builder
     const agentBuildSystem = WEBSITE_BUILDER_SYSTEM_PROMPT + imagePoolBlock + existingRepoContext
-    const agentBuildUser   = `Design request: "${task}"\n[Site type: ${detectedSiteType} | Repo: ${safeRepo} | Deploy: https://${repoOwner}.github.io/${safeRepo}]`
+    const agentBuildUser   = `Design request: "${task}"\n[Site type: ${detectedSiteType} | Repo: ${repoOwner}/${safeRepo} | Deploy: https://${repoOwner}.github.io/${safeRepo}]\n${existingRepoContext}`
 
     let generatedHtml = ''
     try {
@@ -29282,7 +29295,10 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
 
     const projectFiles = [
       { path: 'index.html', content: generatedHtml },
-      { path: 'README.md',  content: `# ${safeRepo}\n\n> ${task}\n\n**نوع التصميم:** ${detectedSiteType}\n\nتم الإنشاء تلقائياً بواسطة [DZ Agent](https://dz-gpt.vercel.app) 🤖\n\n## 🌐 عرض مباشر\nhttps://${repoOwner}.github.io/${safeRepo}\n\n## 🚀 تقنيات مستخدمة\n- Tailwind CSS\n- Font Awesome 6\n- AOS Animations\n- Google Fonts` },
+      ...(!existingRepository ? [{
+        path: 'README.md',
+        content: `# ${safeRepo}\n\n> ${task}\n\n**نوع التصميم:** ${detectedSiteType}\n\nتم الإنشاء تلقائياً بواسطة [DZ Agent](https://dzagent.app) 🤖\n\n## 🌐 عرض مباشر\nhttps://${repoOwner}.github.io/${safeRepo}\n\n## 🚀 تقنيات مستخدمة\n- HTML / CSS / JavaScript\n- Responsive design\n`,
+      }] : []),
     ]
 
     send({ type: 'detail', step: 'generate', text: `✅ موقع ${detectedSiteType} جاهز (${(generatedHtml.length / 1024).toFixed(1)} KB)` })

@@ -11,6 +11,7 @@
  */
 
 import { Readable } from 'node:stream'
+import { isNewsDigestRequest } from '../lib/worker-live-search.js'
 import { getTrustedClientIp } from '../lib/trusted-client-ip.js'
 import { lookupStaticFact } from '../lib/static-facts.js'
 import { buildDynamicIntentContext, auditResearchEvidence, buildEvidencePolicy } from '../lib/dynamic-answer-guard.js'
@@ -549,7 +550,7 @@ async function fetchChatDirect(request, env = {}) {
     }
 
     // News intent
-    if (/أخبار|خبر|مستجدات|عاجل|اليوم.*الجزائر|الجزائر.*اليوم|news/i.test(lower)) {
+    if (isNewsDigestRequest(lastUser)) {
       try {
         const newsResult = await fetchNewsDirect(new Request('https://dzagent.app/api/dz-agent/news'))
         const newsData = await newsResult.json()
@@ -935,7 +936,7 @@ async function fetchChatDirect(request, env = {}) {
     // researched live via free SearXNG public instances + Google News RSS +
     // Wikipedia, then grounded by the existing AI Router.
     try {
-      const { liveResearch, isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent, buildCurrentOfficeholderPrompt, officeholderAnswerMentionsCandidate, buildVerifiedOfficeholderFallback } = await import('../lib/worker-live-search.js')
+      const { liveResearch, isNewsEventQuestion, isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent, buildCurrentOfficeholderPrompt, officeholderAnswerMentionsCandidate, buildVerifiedOfficeholderFallback } = await import('../lib/worker-live-search.js')
       const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)
       const dynamicIntent = requiresCurrentOfficeholderVerification ? null : await buildDynamicIntentContext(lastUser, messages.slice(0, -1))
       const research = await liveResearch(lastUser, env, { maxResults: 8 })
@@ -976,7 +977,14 @@ async function fetchChatDirect(request, env = {}) {
           : auditResearchEvidence({ sources: research.sources || [], context: research.context });
         const policy = [
           'أنت DZ Agent. أجب عن سؤال المستخدم اعتماداً على سياق البحث الحي المرفق.',
-          'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_WEB_RESEARCH] فقط.',
+          ...(research.newsResearch ? [
+            'هذا سؤال عن حدث أو خبر آني. لخّص ما حدث مباشرةً، وميّز بين الوقائع المؤكدة والتقارير الأولية أو المتضاربة.',
+            'استخدم نتائج الأخبار الحديثة داخل [LIVE_NEWS_RESEARCH] فقط لإثبات تفاصيل الحدث. اذكر تاريخ النشر والجهة الناشرة عند الحاجة، ولا تعرض عنواناً على أنه حقيقة مؤكدة دون دعم من محتوى المصدر.',
+            'إذا كانت النتائج مجرد عناوين بلا تفاصيل كافية، صرّح بذلك بوضوح ولا تستنتج تفاصيل غير موجودة. إذا اختلفت الروايات، اشرح الاختلاف.',
+          ] : []),
+          research.newsResearch
+            ? 'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_NEWS_RESEARCH] فقط.'
+            : 'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_WEB_RESEARCH] فقط.',
           'لا تكتب روابط أو قائمة مراجع داخل نص الإجابة؛ أرسل المصادر في حقل sources لتظهر كأيقونات قابلة للمعاينة أسفل الإجابة.',
           'إذا كانت المصادر متعارضة، وضّح التعارض والتاريخ بدلاً من التخمين.',
           'قارن بين المصادر المستقلة عند توفرها، ولا تعتبر نسخ الخبر نفسه من مواقع متعددة تأييداً مستقلاً.',
@@ -1008,11 +1016,21 @@ async function fetchChatDirect(request, env = {}) {
             requestId: researchResult.requestId,
             taskHint: 'retrieval',
             liveResearch: true,
+            newsResearch: !!research.newsResearch,
             sources: research.sources,
             researchAudit: research.researchAudit || null,
             evidenceAudit: evidenceAudit || undefined,
           }), { headers: corsHeaders })
         }
+      }
+      if (isNewsEventQuestion(lastUser) && !research?.context) {
+        return new Response(JSON.stringify({
+          content: 'لم أتمكن من العثور على تغطية إخبارية حديثة وموثوقة لهذا الحدث الآن. حاول بصياغة اسم الحدث أو المكان بشكل أدق؛ لن أخمّن تفاصيل غير متاحة.',
+          model: 'live-news-unavailable',
+          liveResearch: false,
+          newsResearch: true,
+          sources: [],
+        }), { headers: corsHeaders })
       }
       // A current officeholder must never fall through to stale model knowledge.
       // This guard is deliberately AFTER lookupStaticFact above, preserving every

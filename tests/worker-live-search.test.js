@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   detectLiveResearchNeed,
+  isNewsDigestRequest,
+  isNewsEventQuestion,
   isCurrentOfficeholderQuery,
   parseCurrentOfficeholderIntent,
   extractCountrySearchTerm,
@@ -17,6 +19,26 @@ import {
   parseGoogleNewsRss,
   parseBingNewsRss,
 } from '../lib/worker-live-search.js'
+
+// Event/news questions should reach the live research brain; headline-only requests keep the fast digest response.
+for (const question of [
+  'ماذا حدث في الجزائر اليوم؟',
+  'ما آخر تطورات الوضع في غزة؟',
+  'ما آخر أخبار الحرب في غزة؟',
+  'ما الذي يحدث في غزة اليوم؟',
+  'ما تفاصيل الخبر عن الزلزال؟',
+  'هل صحيح وقع حادث في العاصمة؟',
+  'وش صرا في تونس اليوم؟',
+]) {
+  assert.equal(isNewsEventQuestion(question), true, question);
+  assert.equal(detectLiveResearchNeed(question).search, true, question);
+}
+for (const question of ['أخبار الجزائر', 'آخر أخبار الجزائر اليوم', 'أعطني عناوين الأخبار']) {
+  assert.equal(isNewsDigestRequest(question), true, question);
+}
+for (const question of ['ماذا حدث في الجزائر اليوم؟', 'ما آخر تطورات الحادث؟']) {
+  assert.equal(isNewsDigestRequest(question), false, question);
+}
 
 const currentQuestions = [
   'الرئيس الحالي للولايات المتحدة الأمريكية',
@@ -60,8 +82,11 @@ for (const stableQuestion of [
 
 const worker = readFileSync(new URL('../workers/entry.js', import.meta.url), 'utf8')
 const staticIndex = worker.indexOf('const staticAnswer = lookupStaticFact(lastUser)')
-const liveIndex = worker.indexOf("const { liveResearch, isCurrentOfficeholderQuery,")
+const liveIndex = worker.indexOf("const { liveResearch, isNewsEventQuestion, isCurrentOfficeholderQuery,")
 assert.ok(staticIndex >= 0 && liveIndex > staticIndex, 'programmed static facts must remain ahead of current-officeholder live research')
+assert.match(worker, /isNewsDigestRequest\(lastUser\)/, 'only headline-digest requests should use the fixed news list');
+assert.match(worker, /newsResearch \? \[/, 'event-specific live news context must be grounded in the news retrieval results');
+assert.ok(worker.includes("research.newsResearch\n            ? 'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_NEWS_RESEARCH] فقط.'"), 'event-news synthesis must consume the matching live-news evidence block');
 assert.match(worker, /buildCurrentOfficeholderPrompt/)
 assert.match(worker, /officeholderAnswerMentionsCandidate/)
 assert.match(worker, /current-officeholder-unverified/, 'failed live verification must not fall through to stale model knowledge')

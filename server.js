@@ -29134,17 +29134,49 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
 
   const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`)
 
-  const { task, repoName, repoOwner = 'Nadirinfograph23' } = req.body
+  const { task, repoName, repoFullName } = req.body
   if (!task) { send({ type: 'error', message: 'task مطلوب' }); return res.end() }
 
-  const tok = resolveGitHubToken()
-  if (!tok) { send({ type: 'error', message: 'GITHUB_TOKEN غير مضبوط' }); return res.end() }
+  // Prefer the user's encrypted GitHub OAuth session; never assume the developer's account.
+  const tok = req.githubOAuthToken || resolveGitHubToken(req.body?.token || '')
+  if (!tok) { send({ type: 'error', message: 'اتصل بحساب GitHub أولاً' }); return res.end() }
 
   const hdr = ghHeaders(tok)
-  const safeRepo = sanitizeString(
+  const userRes = await fetch('https://api.github.com/user', { headers: hdr, signal: AbortSignal.timeout(8000) })
+  if (!userRes.ok) { send({ type: 'error', message: 'تعذر التحقق من حساب GitHub المتصل' }); return res.end() }
+  const githubUser = await userRes.json()
+  let repoOwner = githubUser.login
+  let safeRepo = sanitizeString(
     repoName || task.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').slice(0, 40),
     60
   ).replace(/^-+|-+$/g, '') || 'dz-agent-project'
+  let targetBranch = 'main'
+  let baseBranch = 'main'
+  let existingRepository = false
+  let existingRepoContext = ''
+
+  if (repoFullName) {
+    if (typeof repoFullName !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repoFullName)) {
+      send({ type: 'error', message: 'اسم المستودع المحدد غير صالح' }); return res.end()
+    }
+    const [selectedOwner, selectedName] = repoFullName.split('/')
+    const selectedRes = await fetch(`https://api.github.com/repos/${selectedOwner}/${selectedName}`, { headers: hdr, signal: AbortSignal.timeout(8000) })
+    const selectedData = await selectedRes.json().catch(() => ({}))
+    if (!selectedRes.ok) { send({ type: 'error', message: selectedData.message || 'تعذر فتح المستودع المحدد' }); return res.end() }
+    if (!selectedData.permissions?.push) { send({ type: 'error', message: 'ليس لديك صلاحية الكتابة في هذا المستودع' }); return res.end() }
+    repoOwner = selectedOwner
+    safeRepo = selectedName
+    baseBranch = selectedData.default_branch || 'main'
+    targetBranch = baseBranch
+    existingRepository = true
+
+    const treeRes = await fetch(`https://api.github.com/repos/${repoFullName}/git/trees/${encodeURIComponent(baseBranch)}?recursive=1`, { headers: hdr, signal: AbortSignal.timeout(12000) })
+    if (treeRes.ok) {
+      const treeData = await treeRes.json().catch(() => ({}))
+      const paths = (treeData.tree || []).filter(item => item.type === 'blob').slice(0, 80).map(item => item.path)
+      existingRepoContext = `\nEXISTING REPOSITORY: ${repoFullName}\nDEFAULT BRANCH: ${baseBranch}\nFILE TREE (partial):\n${paths.join('\n')}\nPreserve the existing project and do not replace unrelated files. This task is being proposed on a new branch for review.\n`
+    }
+  }
 
   try {
     // ── STEP 1: Analyze ──────────────────────────────────────────────────────
@@ -29173,7 +29205,7 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
     const imagePoolBlock = buildImagePoolBlock(detectedSiteType)
 
     // Use the same elite prompt as the Web Builder
-    const agentBuildSystem = WEBSITE_BUILDER_SYSTEM_PROMPT + imagePoolBlock
+    const agentBuildSystem = WEBSITE_BUILDER_SYSTEM_PROMPT + imagePoolBlock + existingRepoContext
     const agentBuildUser   = `Design request: "${task}"\n[Site type: ${detectedSiteType} | Repo: ${safeRepo} | Deploy: https://${repoOwner}.github.io/${safeRepo}]`
 
     let generatedHtml = ''
@@ -29258,17 +29290,25 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
     send({ type: 'preview', html: generatedHtml, siteType: detectedSiteType })
     send({ type: 'step', step: 'generate', status: 'done' })
 
-    // ── STEP 3: Push to GitHub ────────────────────────────────────────────────
-    send({ type: 'step', step: 'push', status: 'running', detail: `إنشاء/فحص المستودع ${repoOwner}/${safeRepo}...` })
+    // ── STEP 3: Safely create or update GitHub repository ──────────────────
+    send({ type: 'step', step: 'push', status: 'running', detail: `تجهيز المستودع ${repoOwner}/${safeRepo}...` })
 
-    // Check if repo exists
-    const repoCheck = await fetch(`https://api.github.com/repos/${repoOwner}/${safeRepo}`, {
-      headers: hdr, signal: AbortSignal.timeout(8000),
-    })
-
-    if (!repoCheck.ok) {
-      send({ type: 'detail', step: 'push', text: `📦 إنشاء مستودع جديد: ${safeRepo}` })
-      const createRes = await fetch(`https://api.github.com/user/repos`, {
+    if (existingRepository) {
+      // Never modify the default branch of an existing repository directly.
+      const baseRef = await fetch(`https://api.github.com/repos/${repoOwner}/${safeRepo}/git/ref/heads/${encodeURIComponent(baseBranch)}`, { headers: hdr, signal: AbortSignal.timeout(10000) })
+      const baseRefData = await baseRef.json().catch(() => ({}))
+      if (!baseRef.ok || !baseRefData.object?.sha) throw new Error('تعذر قراءة الفرع الأساسي للمستودع')
+      targetBranch = `dz-agent/build-${Date.now()}`
+      const branchRes = await fetch(`https://api.github.com/repos/${repoOwner}/${safeRepo}/git/refs`, {
+        method: 'POST', headers: hdr, signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({ ref: `refs/heads/${targetBranch}`, sha: baseRefData.object.sha }),
+      })
+      const branchData = await branchRes.json().catch(() => ({}))
+      if (!branchRes.ok) throw new Error(`فشل إنشاء فرع آمن: ${branchData.message || branchRes.status}`)
+      send({ type: 'detail', step: 'push', text: `✅ فرع مستقل: ${targetBranch}` })
+    } else {
+      // New repositories are created only in the authenticated user's account.
+      const createRes = await fetch('https://api.github.com/user/repos', {
         method: 'POST', headers: hdr, signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           name: safeRepo,
@@ -29278,103 +29318,64 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
           homepage: `https://${repoOwner}.github.io/${safeRepo}`,
         }),
       })
-      if (!createRes.ok) {
-        const err = await createRes.json()
-        throw new Error(`فشل إنشاء المستودع: ${err.message}`)
-      }
-      await new Promise(r => setTimeout(r, 2500))
-    } else {
-      send({ type: 'detail', step: 'push', text: `✅ المستودع موجود: ${safeRepo}` })
+      const createData = await createRes.json().catch(() => ({}))
+      if (!createRes.ok) throw new Error(`تعذر إنشاء المستودع الجديد: ${createData.message || createRes.status}. اختر مستودعاً موجوداً أو اسماً جديداً.`)
+      await new Promise(resolve => setTimeout(resolve, 2500))
+      targetBranch = createData.default_branch || 'main'
+      baseBranch = targetBranch
+      send({ type: 'detail', step: 'push', text: `✅ تم إنشاء ${repoOwner}/${safeRepo}` })
     }
 
-    // Push files one by one
-    const pushedFiles = []
-    let lastCommitSha = null
-    for (const file of projectFiles) {
-      if (!file.path || !file.content) continue
-      let fileSha = null
-      try {
-        const getRes = await fetch(
-          `https://api.github.com/repos/${repoOwner}/${safeRepo}/contents/${encodeURIComponent(file.path)}`,
-          { headers: hdr, signal: AbortSignal.timeout(6000) }
-        )
-        if (getRes.ok) fileSha = (await getRes.json()).sha
-      } catch {}
-
-      const putRes = await fetch(
-        `https://api.github.com/repos/${repoOwner}/${safeRepo}/contents/${encodeURIComponent(file.path)}`,
-        {
-          method: 'PUT', headers: hdr, signal: AbortSignal.timeout(15000),
-          body: JSON.stringify({
-            message: `🤖 DZ Agent: add ${file.path}`,
-            content: Buffer.from(file.content).toString('base64'),
-            ...(fileSha ? { sha: fileSha } : {}),
-          }),
-        }
-      )
-      if (putRes.ok) {
-        const pd = await putRes.json()
-        pushedFiles.push(file.path)
-        lastCommitSha = pd.commit?.sha || lastCommitSha
-        send({ type: 'detail', step: 'push', text: `✅ ${file.path}` })
-      } else {
-        const e = await putRes.json().catch(() => ({}))
-        send({ type: 'detail', step: 'push', text: `❌ ${file.path}: ${e.message || putRes.status}` })
-      }
-    }
-
+    const pushResult = await ghPagesBatchPush(
+      tok, repoOwner, safeRepo, projectFiles,
+      `🤖 DZ Agent: ${existingRepository ? 'propose project update' : 'create project'} — ${detectedSiteType}`,
+      targetBranch
+    )
+    const lastCommitSha = pushResult.sha || ''
+    const pushedFiles = projectFiles.map(file => file.path)
+    send({ type: 'detail', step: 'push', text: `✅ تم رفع ${pushedFiles.length} ملف — commit ${lastCommitSha.slice(0, 12)}` })
     send({ type: 'step', step: 'push', status: 'done' })
 
-    // ── STEP 4: GitHub Pages ──────────────────────────────────────────────────
-    send({ type: 'step', step: 'deploy', status: 'running', detail: 'تفعيل GitHub Pages...' })
-
+    // ── STEP 4: PR for existing repos, Pages for newly created sites ────────
     let pagesUrl = null
-    const pagesRes = await fetch(`https://api.github.com/repos/${repoOwner}/${safeRepo}/pages`, {
-      method: 'POST', headers: hdr, signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({ source: { branch: 'main', path: '/' } }),
-    })
-
-    if (pagesRes.ok || pagesRes.status === 409) {
-      pagesUrl = `https://${repoOwner}.github.io/${safeRepo}`
-      send({ type: 'detail', step: 'deploy', text: `✅ GitHub Pages: ${pagesUrl}` })
+    let prUrl = null
+    if (existingRepository) {
+      send({ type: 'step', step: 'deploy', status: 'running', detail: 'فتح طلب مراجعة دون تغيير الفرع الرئيسي...' })
+      const prRes = await fetch(`https://api.github.com/repos/${repoOwner}/${safeRepo}/pulls`, {
+        method: 'POST', headers: hdr, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({
+          title: `[DZ Agent] ${task.slice(0, 100)}`,
+          body: `تم إنشاء التغييرات على فرع مستقل بواسطة DZ Agent.\n\n- الفرع: \`${targetBranch}\`\n- الأساس: \`${baseBranch}\`\n- الملفات: ${pushedFiles.join(', ')}\n\nيرجى مراجعة التغييرات واختبارها قبل الدمج.`,
+          head: targetBranch,
+          base: baseBranch,
+        }),
+      })
+      const prData = await prRes.json().catch(() => ({}))
+      if (!prRes.ok) throw new Error(`فشل فتح Pull Request: ${prData.message || prRes.status}`)
+      prUrl = prData.html_url
+      send({ type: 'detail', step: 'deploy', text: `✅ Pull Request: ${prUrl}` })
+      send({ type: 'step', step: 'deploy', status: 'done' })
     } else {
-      const pe = await pagesRes.json().catch(() => ({}))
-      send({ type: 'detail', step: 'deploy', text: `⚠️ Pages: ${pe.message || pagesRes.status} (قد يحتاج تفعيلاً يدوياً)` })
-    }
-
-    send({ type: 'step', step: 'deploy', status: 'done' })
-
-    // ── STEP 5: Vercel sync ───────────────────────────────────────────────────
-    send({ type: 'step', step: 'verify', status: 'running', detail: 'مزامنة DZ-GPT مع Vercel...' })
-
-    let vercelDeployId = null
-    const vercelToken = process.env.VERCEL_TOKEN
-    if (vercelToken) {
-      try {
-        const vr = await fetch('https://api.vercel.com/v13/deployments', {
-          method: 'POST', signal: AbortSignal.timeout(20000),
-          headers: { Authorization: `Bearer ${vercelToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: 'dz-gpt',
-            project: SYNC_VERCEL_PROJECT_ID,
-            target: 'production',
-            gitSource: {
-              type: 'github',
-              repoId: '1191199822',
-              ref: PRODUCTION_BRANCH,
-            },
-          }),
-        })
-        const vd = await vr.json()
-        vercelDeployId = vd.id || null
-        send({ type: 'detail', step: 'verify', text: vr.ok ? `✅ Vercel deploy triggered: ${(vd.id || '').slice(0, 12)}` : `⚠️ Vercel: ${vd.error?.message || vr.status}` })
-      } catch (ve) {
-        send({ type: 'detail', step: 'verify', text: `⚠️ Vercel: ${ve.message}` })
+      send({ type: 'step', step: 'deploy', status: 'running', detail: 'تفعيل GitHub Pages للمستودع الجديد...' })
+      const pagesRes = await fetch(`https://api.github.com/repos/${repoOwner}/${safeRepo}/pages`, {
+        method: 'POST', headers: hdr, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ source: { branch: targetBranch, path: '/' } }),
+      })
+      if (pagesRes.ok || pagesRes.status === 409) {
+        pagesUrl = `https://${repoOwner}.github.io/${safeRepo}/`
+        send({ type: 'detail', step: 'deploy', text: `✅ GitHub Pages: ${pagesUrl}` })
+      } else {
+        const pagesError = await pagesRes.json().catch(() => ({}))
+        send({ type: 'detail', step: 'deploy', text: `⚠️ Pages: ${pagesError.message || pagesRes.status}` })
       }
-    } else {
-      send({ type: 'detail', step: 'verify', text: '⚠️ VERCEL_TOKEN غير مضبوط' })
+      send({ type: 'step', step: 'deploy', status: 'done' })
     }
 
+    // ── STEP 5: Report real GitHub result (no unrelated Vercel deployment) ───
+    send({ type: 'step', step: 'verify', status: 'running', detail: 'التحقق من حالة GitHub...' })
+    const verifyRes = await fetch(`https://api.github.com/repos/${repoOwner}/${safeRepo}`, { headers: hdr, signal: AbortSignal.timeout(8000) })
+    if (!verifyRes.ok) throw new Error('تعذر التحقق من المستودع بعد رفع الملفات')
+    send({ type: 'detail', step: 'verify', text: existingRepository ? 'تم رفع التعديلات وفتح طلب مراجعة؛ لم يتم دمجها.' : 'تم التحقق من وجود المستودع؛ بناء Pages قد يستغرق بعض الوقت.' })
     send({ type: 'step', step: 'verify', status: 'done' })
 
     // ── Final result ──────────────────────────────────────────────────────────
@@ -29383,14 +29384,14 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
       data: {
         repoUrl: `https://github.com/${repoOwner}/${safeRepo}`,
         pagesUrl,
-        vercelUrl: 'https://dz-gpt.vercel.app',
+        prUrl,
+        branch: targetBranch,
         commitSha: lastCommitSha,
         files: pushedFiles,
-        vercelDeployId,
       },
     })
 
-    console.log(`[AgentBuild] ✅ ${repoOwner}/${safeRepo} — ${pushedFiles.length} files — Pages: ${pagesUrl}`)
+    console.log(`[AgentBuild] ✅ ${repoOwner}/${safeRepo} — ${pushedFiles.length} files — PR: ${prUrl || 'new repository'}`)
 
   } catch (err) {
     send({ type: 'error', message: err.message })

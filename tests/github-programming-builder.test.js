@@ -25,6 +25,7 @@ assert.match(androidRoute, /const repoOwner = \(await authRes\.json\(\)\)\.login
 assert.match(ui, /\/api\/dz-agent\/github\/repos/, 'Builder must fetch the connected user repository list')
 assert.match(ui, /repoFullName: selectedRepo/, 'Builder must pass the selected repository to the server')
 assert.match(ui, /dzgh-repository-select/, 'Builder must expose a repository selector')
+assert.match(ui, /href=\"\/api\/auth\/github\"/, 'Builder must offer a GitHub OAuth connection action')
 assert.match(ui, /result\.prUrl/, 'Builder must show PR review links')
 assert.match(styles, /\.dzgh-repo-select/, 'Repository selector must be styled')
 

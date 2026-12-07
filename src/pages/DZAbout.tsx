@@ -9,7 +9,7 @@ const DEVELOPER = {
   avatar: 'https://i.postimg.cc/Y0zgGHqt/FB-IMG-1775858111445.jpg',
   city: 'عنابة 🇩🇿',
   role: 'مطوّر ذكاء اصطناعي — AI Engineer',
-  facebook: 'https://www.facebook.com/share/1AM1jDkz8o/',
+  facebook: 'https://www.facebook.com/nadir.infograph.2025/',
   instagram: 'https://www.instagram.com/nadir.infograph?igsh=ZmJsZGhheXB0emli',
   tiktok: 'https://www.tiktok.com/@nadirinfograph2?_r=1&_t=ZS-96pplHnvWo4',
   youtube: 'https://www.youtube.com/@Nadirinfograph',

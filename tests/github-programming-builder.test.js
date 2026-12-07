@@ -21,6 +21,7 @@ assert.match(buildRoute, /!existingRepository \? \[\{/, 'Existing README files m
 assert.doesNotMatch(buildRoute, /api\.vercel\.com\/v13\/deployments/, 'Building a user site must not trigger DZ Agent Vercel production')
 assert.match(androidRoute, /req\.githubOAuthToken/, 'Android builder must use the connected OAuth identity')
 assert.match(androidRoute, /const repoOwner = \(await authRes\.json\(\)\)\.login/, 'Android repositories must belong to the connected user')
+assert.match(androidRoute, /لن أكتب فوق مشروع موجود/, 'Android builder must not overwrite an existing repository')
 
 assert.match(ui, /\/api\/dz-agent\/github\/repos/, 'Builder must fetch the connected user repository list')
 assert.match(ui, /repoFullName: selectedRepo/, 'Builder must pass the selected repository to the server')

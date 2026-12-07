@@ -24,6 +24,7 @@ interface TaskResult {
   commitSha?: string
   files?: string[]
   prUrl?: string
+  branch?: string
   vercelDeployId?: string
   modifiedHtml?: string
 }
@@ -41,7 +42,7 @@ const INITIAL_STEPS: Omit<PipelineStep, 'details'>[] = [
   { id: 'generate', labelAr: 'توليد الكود بالـ AI',  icon: <Cpu size={14} />,      status: 'idle' },
   { id: 'push',     labelAr: 'رفع إلى GitHub',       icon: <Upload size={14} />,   status: 'idle' },
   { id: 'deploy',   labelAr: 'نشر GitHub Pages',     icon: <Rocket size={14} />,   status: 'idle' },
-  { id: 'verify',   labelAr: 'مزامنة Vercel',        icon: <Globe size={14} />,    status: 'idle' },
+  { id: 'verify',   labelAr: 'التحقق من البناء والنشر', icon: <Globe size={14} />, status: 'idle' },
 ]
 
 const EDIT_STEPS: Omit<PipelineStep, 'details'>[] = [
@@ -63,6 +64,9 @@ export default function DZAgentGitHub() {
   const [showDetails, setShowDetails] = useState<Record<string, boolean>>({})
   const [githubStatus, setGithubStatus] = useState<{ ok: boolean; login?: string; avatar?: string } | null>(null)
   const [githubConnecting, setGithubConnecting] = useState(false)
+  const [repositories, setRepositories] = useState<Array<{ full_name: string; description?: string; language?: string; private?: boolean }>>([])
+  const [selectedRepo, setSelectedRepo] = useState('')
+  const [reposLoading, setReposLoading] = useState(false)
   const [history, setHistory]     = useState<TaskHistory[]>(() => {
     try { return JSON.parse(localStorage.getItem('dz-agent-gh-history') || '[]') } catch { return [] }
   })
@@ -89,6 +93,29 @@ export default function DZAgentGitHub() {
       const r = await fetch('/api/dz-agent/github/agent-status', { cache: 'no-store' })
       const d = await r.json()
       setGithubStatus(d)
+      if (d.ok) {
+        setReposLoading(true)
+        try {
+          const reposResponse = await fetch('/api/dz-agent/github/repos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({}),
+            cache: 'no-store',
+          })
+          const reposData = await reposResponse.json()
+          if (!reposResponse.ok) throw new Error(reposData.error || 'تعذر تحميل المستودعات')
+          const nextRepos = Array.isArray(reposData.repos) ? reposData.repos : []
+          setRepositories(nextRepos)
+          setSelectedRepo(current => nextRepos.some((repo: { full_name: string }) => repo.full_name === current) ? current : '')
+        } catch {
+          setRepositories([])
+        } finally {
+          setReposLoading(false)
+        }
+      } else {
+        setRepositories([])
+        setSelectedRepo('')
+      }
       return d
     } catch {
       const d = { ok: false }
@@ -148,7 +175,7 @@ export default function DZAgentGitHub() {
       const res = await fetch('/api/dz-agent/github/agent-build', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task: task.trim(), repoName: repoName.trim() || undefined }),
+        body: JSON.stringify({ task: task.trim(), repoName: repoName.trim() || undefined, repoFullName: selectedRepo || undefined }),
         signal: abortRef.current.signal,
       })
 
@@ -211,7 +238,7 @@ export default function DZAgentGitHub() {
     } finally {
       setIsRunning(false)
     }
-  }, [task, repoName, isRunning, updateStep, addDetail, persistTask])
+  }, [task, repoName, selectedRepo, isRunning, updateStep, addDetail, persistTask, refreshGithubStatus])
 
   const handleEdit = useCallback(async () => {
     if (!editRequest.trim() || isEditing || !currentRepo) return
@@ -366,6 +393,30 @@ export default function DZAgentGitHub() {
           <div className="dzgh-controls-panel">
             <div className="dzgh-content">
 
+              {/* GITHUB REPOSITORY */}
+              <div className="dzgh-repo-section">
+                <label className="dzgh-repo-label" htmlFor="dzgh-repository-select">مستودع GitHub المستهدف</label>
+                <select
+                  id="dzgh-repository-select"
+                  className="dzgh-repo-select"
+                  value={selectedRepo}
+                  onChange={e => setSelectedRepo(e.target.value)}
+                  disabled={!githubStatus?.ok || reposLoading || isRunning}
+                >
+                  <option value="">{reposLoading ? 'جارٍ تحميل المستودعات…' : '＋ إنشاء مستودع جديد'}</option>
+                  {repositories.map(repo => (
+                    <option key={repo.full_name} value={repo.full_name}>
+                      {repo.full_name}{repo.private ? ' · خاص' : ' · عام'}{repo.language ? ' · ' + repo.language : ''}
+                    </option>
+                  ))}
+                </select>
+                <div className="dzgh-repo-hint">
+                  {selectedRepo
+                    ? 'سيحلل DZ Agent هذا المستودع ويعمل على فرع مستقل ثم يفتح Pull Request لحماية ملفاتك.'
+                    : 'أدخل اسماً جديداً أدناه لإنشاء مستودع في حساب GitHub المتصل.'}
+                </div>
+              </div>
+
               {/* INPUT */}
               <div className="dzgh-input-section">
                 <div className="dzgh-input-label">وصف المهمة</div>
@@ -388,7 +439,8 @@ export default function DZAgentGitHub() {
                     value={repoName}
                     onChange={e => setRepoName(e.target.value)}
                     placeholder="اسم المستودع (اختياري)"
-                    disabled={isRunning}
+                    disabled={isRunning || !!selectedRepo}
+                    placeholder={selectedRepo ? 'سيتم استخدام المستودع المحدد أعلاه' : 'اسم المستودع الجديد (اختياري)'}
                   />
                   <button
                     className={`dzgh-run-btn${isRunning ? ' dzgh-run-btn--stop' : ''}`}
@@ -465,6 +517,11 @@ export default function DZAgentGitHub() {
                     {result.repoUrl && (
                       <a href={result.repoUrl} target="_blank" rel="noopener noreferrer" className="dzgh-link dzgh-link--github">
                         <Github size={13} /> المستودع <ExternalLink size={11} />
+                      </a>
+                    )}
+                    {result.prUrl && (
+                      <a href={result.prUrl} target="_blank" rel="noopener noreferrer" className="dzgh-link dzgh-link--github">
+                        <GitBranch size={13} /> مراجعة التعديلات (Pull Request) <ExternalLink size={11} />
                       </a>
                     )}
                     {result.pagesUrl && (

@@ -6,6 +6,7 @@ const component = readFileSync(new URL('../src/components/SocialMediaDownloadCar
 const worker = readFileSync(new URL('../lib/media/nadir-social-downloader.js', import.meta.url), 'utf8')
 const chat = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 const styles = readFileSync(new URL('../src/styles/dz-chatbox.css', import.meta.url), 'utf8')
+const server = readFileSync(new URL('../server.js', import.meta.url), 'utf8')
 
 test('social download card measures the actual response stream and reports progress', () => {
   assert.match(component, /fetch\(downloadUrl/, 'social media download must be fetched in-page')
@@ -26,6 +27,10 @@ test('social download route forwards a valid content length when the upstream pr
 test('Facebook, TikTok, Instagram and Pinterest routes render the shared social card', () => {
   assert.match(chat, /msg\.mediaDownload\.platform === 'facebook' \|\| msg\.mediaDownload\.platform === 'tiktok' \|\| msg\.mediaDownload\.platform === 'instagram' \|\| msg\.mediaDownload\.platform === 'pinterest'/)
   assert.match(chat, /<SocialMediaDownloadCard url=\{msg\.mediaDownload\.url\} platform=\{msg\.mediaDownload\.platform\} \/>/)
+})
+
+test('bare supported Instagram and Pinterest video links enter the shared download guardian', () => {
+  assert.match(server, /shouldOfferNadirSocialDownload\(_dlRaw\)/)
 })
 
 test('social download progress styles are present', () => {

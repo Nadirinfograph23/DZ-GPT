@@ -2803,6 +2803,17 @@ body.has-downloads .agent-input-area {
 .dz-social-download-card__head a { color:var(--dzc-muted,inherit); display:grid; place-items:center; }
 .dz-social-download-card__note { margin:0 0 12px; font-size:13px; color:var(--dzc-muted,inherit); }
 .dz-social-download-card__button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; border-radius:11px; padding:10px 14px; background:var(--dzc-accent,#1687f8); color:#fff; font-weight:800; text-decoration:none; }
+.dz-social-download-card__button,
+.dz-social-download-card__button:link,
+.dz-social-download-card__button:visited,
+.dz-social-download-card__button:hover,
+.dz-social-download-card__button:active,
+.dz-social-download-card__button:focus,
+.dz-social-download-card__button * {
+  color:#fff !important;
+  text-decoration:none !important;
+  -webkit-text-decoration:none !important;
+}
 .dz-social-download-card__button[aria-disabled="true"] { opacity:.75; }
 .dz-social-download-card__foot { margin:10px 0 0; font-size:11px; color:var(--dzc-muted,inherit); }
 .dz-social-download-card__spin { animation:dz-social-spin 1s linear infinite; }

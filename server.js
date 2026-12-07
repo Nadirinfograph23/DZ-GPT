@@ -29134,6 +29134,7 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
 
   const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`)
 
+  try {
   const { task, repoName, repoFullName } = req.body
   if (!task) { send({ type: 'error', message: 'task مطلوب' }); return res.end() }
 
@@ -29173,6 +29174,7 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
     existingRepository = true
 
     const treeRes = await fetch(`https://api.github.com/repos/${repoFullName}/git/trees/${encodeURIComponent(baseBranch)}?recursive=1`, { headers: hdr, signal: AbortSignal.timeout(12000) })
+    if (!treeRes.ok) throw new Error('تعذر تحليل ملفات المستودع المحدد؛ أعد المحاولة بعد التحقق من صلاحيات GitHub')
     if (treeRes.ok) {
       const treeData = await treeRes.json().catch(() => ({}))
       existingRepoPaths = (treeData.tree || []).filter(item => item.type === 'blob').map(item => item.path)
@@ -29191,7 +29193,6 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
     }
   }
 
-  try {
     // ── STEP 1: Analyze ──────────────────────────────────────────────────────
     send({ type: 'step', step: 'analyze', status: 'running', detail: 'تحليل المهمة وتحديد نوع المشروع...' })
     const taskLower = task.toLowerCase()

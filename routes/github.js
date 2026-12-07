@@ -126,6 +126,50 @@ export function createGitHubRouter(deps = {}) {
   });
   router.post('/auth/github/logout',(req,res)=>{res.setHeader('Set-Cookie',makeCookie(OAUTH_TOKEN_COOKIE,'',{maxAge:0,path:'/',httpOnly:true,secure:true,sameSite:'Lax'}));res.json({ok:true})});
   router.use((req,_res,next)=>{const token=oauthTokenFromRequest(req);if(token){req.githubOAuthToken=token;if(req.body&&typeof req.body==='object'&&!req.body.token)req.body.token=token}next()});
+
+  // User-scoped GitHub endpoints: never fall back to the developer's server token.
+  router.get('/dz-agent/github/oauth-status', async (req, res) => {
+    const token = req.githubOAuthToken
+    if (!token) return res.status(401).json({ ok: false, oauthRequired: true })
+    try {
+      const response = await fetch('https://api.github.com/user', {
+        headers: ghHeaders(token),
+        signal: AbortSignal.timeout(8000),
+      })
+      if (!response.ok) return res.status(401).json({ ok: false, oauthRequired: true, error: 'GitHub session expired' })
+      const user = await response.json()
+      return res.json({ ok: true, login: user.login, name: user.name || user.login, avatar: user.avatar_url, oauth: true })
+    } catch (error) {
+      return res.status(502).json({ ok: false, error: error.message })
+    }
+  })
+
+  router.get('/dz-agent/github/oauth-repos', async (req, res) => {
+    const token = req.githubOAuthToken
+    if (!token) return res.status(401).json({ error: 'Connect your own GitHub account first.' })
+    try {
+      const response = await fetch('https://api.github.com/user/repos?per_page=100&sort=updated&direction=desc', {
+        headers: ghHeaders(token),
+        signal: AbortSignal.timeout(12000),
+      })
+      const data = await response.json().catch(() => [])
+      if (!response.ok) return res.status(response.status).json({ error: data.message || 'Failed to list GitHub repositories' })
+      return res.json({
+        repos: (Array.isArray(data) ? data : []).map(repo => ({
+          id: repo.id,
+          full_name: repo.full_name,
+          description: repo.description || '',
+          language: repo.language || '',
+          private: !!repo.private,
+          default_branch: repo.default_branch || 'main',
+          updated_at: repo.updated_at,
+          permissions: repo.permissions || {},
+        })),
+      })
+    } catch (error) {
+      return res.status(502).json({ error: error.message })
+    }
+  })
   // ── POST /dz-agent/github/task-log ──────────────────────────
   // Always persist DZ Agent tasks into chatgpt.md when GitHub credentials are available.
   router.post('/dz-agent/github/task-log', githubLimiter, async (req, res) => {

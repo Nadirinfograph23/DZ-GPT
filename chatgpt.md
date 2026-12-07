@@ -2670,3 +2670,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Force button label and icon descendants to white across link states; remove underline across link states, with !important to override global anchor styles.
 - YouTube controls and other site links are not targeted.
 - Change is on feature/facebook-tiktok-nadir-downloader-2026-12-07 only; not merged or deployed.
+
+
+## 2026-12-07 — توحيد أزرار تنزيل YouTube مع Facebook/TikTok
+
+- تغيير تنسيق زري الفيديو والصوت داخل بطاقة YouTube فقط ليطابقا زر التنزيل الاجتماعي: خلفية زرقاء، نص وأيقونات بيضاء، ارتفاع 44px وحواف دائرية.
+- إزالة أي تسطير للنص في حالات hover/focus/active، مع تثبيت اللون الأبيض للنص والأيقونات حتى لا تتغلب عليه قواعد الروابط العامة.
+- إضافة حالة hover زرقاء أغمق ومؤشر focus مرئي لإمكانية الوصول.
+- لم يتم تعديل منطق التنزيل أو API أو مسارات YouTube أو أزرار النقاش والتحليل.
+- التعديل محصور في الفرع `feature/facebook-tiktok-nadir-downloader-2026-12-07`؛ لم يتم الدمج أو النشر إلى الموقع الحي.

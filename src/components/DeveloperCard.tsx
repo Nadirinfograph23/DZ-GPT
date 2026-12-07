@@ -5,8 +5,8 @@ export const DEVELOPER = {
   name: 'Nadir Infograph',
   fullName: 'نذير حوامرية',
   avatar: 'https://i.postimg.cc/Y0zgGHqt/FB-IMG-1775858111445.jpg',
-  facebookUsername: 'nadir.infograph23',
-  facebookWeb: 'https://facebook.com/nadir.infograph23',
+  facebookUsername: 'nadir.infograph.2025',
+  facebookWeb: 'https://www.facebook.com/nadir.infograph.2025/',
 }
 
 function isMobile() {

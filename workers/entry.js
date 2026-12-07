@@ -99,7 +99,7 @@ const WORKER_DEVELOPER_RESPONSE = Object.freeze({
   🎬 [شاهد على يوتيوب](https://m.youtube.com/watch?v=gAzvBi4N7ic)
 
 ### 🌐 التواصل الاجتماعي
-🔵 [فيسبوك](https://www.facebook.com/share/1AM1jDkz8o/) | 📸 [إنستغرام](https://www.instagram.com/nadir.infograph?igsh=ZmJsZGhheXB0emli) | 🎵 [تيكتوك](https://www.tiktok.com/@nadirinfograph2?_r=1&_t=ZS-96pplHnvWo4) | ▶️ [يوتيوب](https://www.youtube.com/@Nadirinfograph)
+🔵 [فيسبوك](https://www.facebook.com/nadir.infograph.2025/) | 📸 [إنستغرام](https://www.instagram.com/nadir.infograph?igsh=ZmJsZGhheXB0emli) | 🎵 [تيكتوك](https://www.tiktok.com/@nadirinfograph2?_r=1&_t=ZS-96pplHnvWo4) | ▶️ [يوتيوب](https://www.youtube.com/@Nadirinfograph)
 
 🌍 الموقع: [dzagent.app](https://dzagent.app/) | GitHub: [Nadirinfograph23](https://github.com/Nadirinfograph23)`,
   showDevCard: true,

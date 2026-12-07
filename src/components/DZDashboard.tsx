@@ -5,7 +5,7 @@ import {
   MapPin, Thermometer, Cpu, TrendingUp, Navigation, Eye,
   BookOpen, Moon, Sunrise, Sun, CloudSun, Sunset, CloudMoon,
   Cloud, Globe, DollarSign, ArrowLeftRight, BarChart2,
-  CalendarDays, CheckCircle2, Radio, Layers, Clock,
+  CalendarDays, CheckCircle2, Radio, Layers, Clock, X,
 } from 'lucide-react'
 import '../styles/dz-dashboard.css'
 import { withRetry } from '../utils/dzMemory'
@@ -85,7 +85,7 @@ async function fetchDzAgentNews(force = false): Promise<NewsItem[]> {
     const response = await fetch(force ? '/api/dz-agent/news?limit=8&refresh=1' : '/api/dz-agent/news?limit=8', {
       headers: { Accept: 'application/json' },
       cache: force ? 'no-store' : 'default',
-      signal: AbortSignal.timeout(7000),
+      signal: AbortSignal.timeout(13000),
     })
     if (!response.ok) return []
 
@@ -109,6 +109,7 @@ async function fetchDzAgentNews(force = false): Promise<NewsItem[]> {
         pubDate: typeof item.pubDate === 'string' ? item.pubDate : '',
         source: arabizeSourceName(source || 'أخبار الجزائر'),
         feedName: arabizeSourceName(source || 'أخبار الجزائر'),
+        sourceUrl: typeof item.sourceUrl === 'string' ? item.sourceUrl : '',
       }]
     }).slice(0, 8)
   } catch (error) {
@@ -307,6 +308,20 @@ interface NewsItem {
   pubDate: string
   source: string
   feedName: string
+  sourceUrl?: string
+}
+
+interface NewsArticlePayload {
+  title?: string
+  description?: string
+  content?: string
+  publishedAt?: string
+  author?: string
+  image?: string
+  canonicalUrl?: string
+  url?: string
+  status?: string
+  error?: string
 }
 
 interface TechItem extends NewsItem {
@@ -769,11 +784,60 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
 
   const [activeSection, setActiveSection] = useState<'prayer' | 'weather' | 'news' | 'sports' | 'standings' | 'global' | 'tech' | 'currency' | 'quran' | 'dollar'>('prayer')
   const [selectedLfpFilter, setSelectedLfpFilter] = useState<'upcoming' | 'results'>('upcoming')
+  const [selectedNewsArticle, setSelectedNewsArticle] = useState<NewsItem | null>(null)
+  const [newsArticle, setNewsArticle] = useState<NewsArticlePayload | null>(null)
+  const [newsArticleLoading, setNewsArticleLoading] = useState(false)
 
   const saveCity = useCallback((city: string) => {
     try { localStorage.setItem(STORAGE_KEY, city) } catch {}
     setSelectedCity(city)
   }, [])
+
+  const openNewsArticle = async (item: NewsItem) => {
+    setSelectedNewsArticle(item)
+    setNewsArticle(null)
+    setNewsArticleLoading(Boolean(item.link))
+    if (!item.link) {
+      setNewsArticle({ title: item.title, description: item.description, content: item.description, status: 'fallback' })
+      return
+    }
+    try {
+      const response = await fetch('/api/dz-agent/news/article?url=' + encodeURIComponent(item.link), {
+        headers: { Accept: 'application/json' },
+        cache: 'default',
+        signal: AbortSignal.timeout(10000),
+      })
+      const payload = await response.json() as NewsArticlePayload
+      if (!response.ok || !payload.content) throw new Error(payload.error || 'Article details unavailable')
+      setNewsArticle(payload)
+    } catch (error) {
+      setNewsArticle({
+        title: item.title,
+        description: item.description,
+        content: item.description || '',
+        url: item.link,
+        status: 'fallback',
+        error: error instanceof Error ? error.message : 'تعذّر تحميل تفاصيل المقال',
+      })
+    } finally {
+      setNewsArticleLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!selectedNewsArticle) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedNewsArticle(null)
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [selectedNewsArticle])
+
 
   const loadDashboard = async (opts: { force?: boolean } = {}) => {
     setLoading(true)
@@ -1262,42 +1326,41 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
         {/* ===== NEWS ===== */}
         {activeSection === 'news' && (
           <div className="dzd-news-panel">
+            <div className="dzd-news-toolbar">
+              <span><Newspaper size={13} /> مصادر جزائرية رسمية وصحفية</span>
+              <button type="button" className="dzd-retry-btn" onClick={() => loadDashboard({ force: true })} disabled={loading}>
+                <RefreshCw size={11} className={loading ? 'dzd-spin' : ''} /> تحديث الأخبار
+              </button>
+            </div>
             {loading ? (
               <div className="dzd-news-list">
                 <div className="dzd-news-loading-hint">
-                  <span className="dzd-spin-icon">⏳</span> جاري تحميل أبرز عناوين الصحف...
+                  <span className="dzd-spin-icon">⏳</span> جاري جلب آخر العناوين من المصادر الجزائرية...
                 </div>
                 {[...Array(5)].map((_, i) => <div key={i} className="dzd-skeleton dzd-skeleton--news" />)}
               </div>
             ) : (!data?.news || data.news.length === 0) ? (
               <div className="dzd-empty-state-news">
                 <span className="dzd-empty-icon">📰</span>
-                <p>تعذّر تحميل عناوين الصحف حالياً</p>
-                <p className="dzd-empty-sub">تحقق من اتصالك أو حاول مجدداً</p>
-                <button
-                  className="dzd-retry-btn"
-                  onClick={() => { loadDashboard({ force: true }) }}
-                >
+                <p>لا توجد عناوين متاحة من المصادر في هذه اللحظة</p>
+                <p className="dzd-empty-sub">سنحتفظ بآخر الأخبار المتاحة عند تعطل مصدر، ويمكنك إعادة المحاولة</p>
+                <button className="dzd-retry-btn" onClick={() => loadDashboard({ force: true })}>
                   <RefreshCw size={12} /> إعادة المحاولة
                 </button>
               </div>
             ) : (
               <div className="dzd-news-list">
                 {(data.news).map((item, i) => (
-                  <div key={i} className="dzd-news-card" onClick={() => onSend(`اخبار: ${item.title}`)}>
-                    <div className="dzd-news-card-left">
+                  <button type="button" key={item.link || item.title || i} className="dzd-news-card dzd-news-card--interactive" onClick={() => openNewsArticle(item)}>
+                    <span className="dzd-news-card-left">
                       <span className="dzd-news-source"><Newspaper size={9} /> {item.feedName}</span>
                       <span className="dzd-news-time">{formatPubDate(item.pubDate)}</span>
-                    </div>
-                    <div className="dzd-news-card-body">
-                      <p className="dzd-news-title">{item.title}</p>
-                    </div>
-                    {item.link && (
-                      <a href={item.link} target="_blank" rel="noopener noreferrer" className="dzd-news-link" onClick={e => e.stopPropagation()}>
-                        <ExternalLink size={11} />
-                      </a>
-                    )}
-                  </div>
+                    </span>
+                    <span className="dzd-news-card-body">
+                      <span className="dzd-news-title">{item.title}</span>
+                      <span className="dzd-news-open-hint">اضغط لقراءة التفاصيل <ExternalLink size={10} /></span>
+                    </span>
+                  </button>
                 ))}
               </div>
             )}
@@ -1723,6 +1786,55 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
 
         {/* DOCTOR SEARCH ENTRY ── pinned at bottom of dashboard */}
         <DoctorSearchCard onSend={onSend} onDoctorGpsReady={onDoctorGpsReady} />
+
+        {selectedNewsArticle && (
+          <div className="dzd-news-modal-backdrop" role="presentation" onMouseDown={event => {
+            if (event.target === event.currentTarget) setSelectedNewsArticle(null)
+          }}>
+            <section className="dzd-news-modal" role="dialog" aria-modal="true" aria-labelledby="dzd-news-modal-title" dir="rtl">
+              <header className="dzd-news-modal-header">
+                <div className="dzd-news-modal-heading">
+                  <span className="dzd-news-modal-kicker"><Newspaper size={13} /> تفاصيل الخبر</span>
+                  <h2 id="dzd-news-modal-title">{newsArticle?.title || selectedNewsArticle.title}</h2>
+                  <div className="dzd-news-modal-meta">
+                    <span>{selectedNewsArticle.feedName}</span>
+                    <span>{formatPubDate(newsArticle?.publishedAt || selectedNewsArticle.pubDate)}</span>
+                  </div>
+                </div>
+                <button type="button" className="dzd-news-modal-close" aria-label="إغلاق" onClick={() => setSelectedNewsArticle(null)}>
+                  <X size={20} />
+                </button>
+              </header>
+              <div className="dzd-news-modal-content">
+                {newsArticleLoading ? (
+                  <div className="dzd-news-modal-loading"><RefreshCw size={22} className="dzd-spin" /> جاري تحميل تفاصيل المقال من المصدر...</div>
+                ) : newsArticle?.image ? (
+                  <img className="dzd-news-modal-image" src={newsArticle.image} alt="" loading="lazy" />
+                ) : null}
+                {newsArticle?.author && <p className="dzd-news-modal-author">بقلم: {newsArticle.author}</p>}
+                {newsArticle?.content ? (
+                  newsArticle.content.split(/\n{2,}/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)
+                ) : !newsArticleLoading ? (
+                  <p className="dzd-news-modal-fallback">{newsArticle?.description || selectedNewsArticle.description || 'لا تتوفر تفاصيل نصية من الناشر حالياً. يمكنك فتح المقال الأصلي من الرابط أدناه.'}</p>
+                ) : null}
+                {newsArticle?.error && <p className="dzd-news-modal-note">تعذّر استخراج النص الكامل؛ نعرض الملخص المتاح من موجز الأخبار إن وجد.</p>}
+              </div>
+              <footer className="dzd-news-modal-footer">
+                <a className="dzd-news-modal-source" href={newsArticle?.canonicalUrl || newsArticle?.url || selectedNewsArticle.link || '#'} target="_blank" rel="noopener noreferrer">
+                  <img
+                    src={'https://www.google.com/s2/favicons?sz=64&domain_url=' + encodeURIComponent(selectedNewsArticle.sourceUrl || selectedNewsArticle.link)}
+                    alt=""
+                    onError={event => { event.currentTarget.style.display = 'none' }}
+                  />
+                  <span>{selectedNewsArticle.feedName}</span>
+                </a>
+                <a className="dzd-news-modal-original" href={newsArticle?.canonicalUrl || newsArticle?.url || selectedNewsArticle.link || '#'} target="_blank" rel="noopener noreferrer">
+                  قراءة المقال في الموقع الأصلي <ExternalLink size={13} />
+                </a>
+              </footer>
+            </section>
+          </div>
+        )}
 
       </div>
     </div>

@@ -81,6 +81,7 @@ import { isHistoricalGovQuery, buildHistoricalGovContext, parseHistoricalGovQuer
 // ── Giststack Provider — PRIMARY social media downloader ─────────────────────
 import { giststackFetchInfo, isGiststackAvailable } from './lib/providers/giststack-provider.js'
 import { viddariResolve, viddariPickUrl, isViddariSupported } from './lib/providers/viddari-provider.js'
+import { shouldOfferNadirSocialDownload } from './lib/media/nadir-social-downloader.js'
 
 // ── عقل الفهم — DZ Understanding Brain ───────────────────────────────────────
 // تحليل عميق: نوع السؤال بالدارجة + الحاجة الضمنية + السياق الجزائري
@@ -17353,7 +17354,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
   {
     const _dlRaw = [...messages].reverse().find(m => m.role === 'user')?.content?.trim() || ''
     const _dlIntent = detectDownloadIntent(_dlRaw)
-    if (_dlIntent.intent === 'DOWNLOAD_MEDIA') {
+    if (_dlIntent.intent === 'DOWNLOAD_MEDIA' || shouldOfferNadirSocialDownload(_dlRaw)) {
       const _dlUrls = extractDownloadUrls(_dlRaw)
       const _validDlJobs = _dlUrls.map(url => ({ url, platform: mediaPlatformForUrl(url) }))
         .filter(job => job.platform && isValidMediaPlatformUrl(job.url))

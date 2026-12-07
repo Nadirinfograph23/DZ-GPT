@@ -36,6 +36,8 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
   const [downloadDone, setDownloadDone] = useState(false)
   const [touchHintsVisible, setTouchHintsVisible] = useState(false)
   const touchStartRef = useRef<{ x: number; y: number } | null>(null)
+  const pinchStartRef = useRef<{ distance: number; zoom: number } | null>(null)
+  const wasPinchingRef = useRef(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewerRef = useRef<HTMLDivElement>(null)
   const previewProxy = previewUrl ? getBookFileProxyUrl(previewUrl) : ''
@@ -197,14 +199,43 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
             <main
               className="dz-pdf-viewer__body"
               onTouchStart={event => {
+                if (event.touches.length >= 2) {
+                  const first = event.touches[0]
+                  const second = event.touches[1]
+                  const distance = Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY)
+                  if (distance > 0) pinchStartRef.current = { distance, zoom }
+                  wasPinchingRef.current = true
+                  touchStartRef.current = null
+                  return
+                }
                 const touch = event.changedTouches[0]
-                if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+                if (touch && !wasPinchingRef.current) touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+              }}
+              onTouchMove={event => {
+                if (event.touches.length < 2 || !pinchStartRef.current) return
+                // Handle pinch on the PDF canvas itself; never scale the surrounding reader UI.
+                event.preventDefault()
+                const first = event.touches[0]
+                const second = event.touches[1]
+                const distance = Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY)
+                const start = pinchStartRef.current
+                if (!start.distance || !distance) return
+                const nextZoom = Math.max(.6, Math.min(3, start.zoom * distance / start.distance))
+                setZoom(Math.round(nextZoom * 100) / 100)
               }}
               onTouchEnd={event => {
+                if (wasPinchingRef.current) {
+                  touchStartRef.current = null
+                  if (event.touches.length === 0) {
+                    wasPinchingRef.current = false
+                    pinchStartRef.current = null
+                  }
+                  return
+                }
                 const start = touchStartRef.current
                 const touch = event.changedTouches[0]
                 touchStartRef.current = null
-                if (!start || !touch || !pdf || pdfLoading || rendering) return
+                if (!start || !touch || !pdf || pdfLoading || rendering || event.touches.length > 0) return
                 const dx = touch.clientX - start.x
                 const dy = touch.clientY - start.y
                 if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return
@@ -215,10 +246,10 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
             >
               <div className={'dz-pdf-viewer__touch-hints' + (touchHintsVisible ? ' is-visible' : '')} aria-hidden={!touchHintsVisible}>
                 <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--right" onClick={event => { event.stopPropagation(); goToPage(page - 1) }} disabled={!pdf || page <= 1} aria-label="الصفحة السابقة، جهة اليمين">
-                  <ChevronRight size={28} /><span>السابق</span>
+                  <ChevronRight size={28} /><span>اسحب لليمين • السابق</span>
                 </button>
                 <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--left" onClick={event => { event.stopPropagation(); goToPage(page + 1) }} disabled={!pdf || page >= pageCount} aria-label="الصفحة التالية، جهة اليسار">
-                  <ChevronLeft size={28} /><span>التالي</span>
+                  <ChevronLeft size={28} /><span>اسحب لليسار • التالي</span>
                 </button>
               </div>
               {(pdfLoading || rendering) && <div className="dz-pdf-viewer__loading"><Loader2 className="dz-book-access__spin" size={24} /> {pdfLoading ? 'جارٍ تحميل الكتاب' + (pdfProgress !== null ? ' ' + pdfProgress + '%' : '…') : 'جارٍ عرض الصفحة…'}</div>}

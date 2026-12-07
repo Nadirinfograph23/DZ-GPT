@@ -93,8 +93,11 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
     setRendering(true)
     pdf.getPage(page).then(pdfPage => {
       if (cancelled || !canvasRef.current) return
-      const viewport = pdfPage.getViewport({ scale: zoom })
       const canvas = canvasRef.current
+      const baseViewport = pdfPage.getViewport({ scale: 1 })
+      const availableWidth = canvas.parentElement?.clientWidth || window.innerWidth
+      const fitScale = Math.min(1, Math.max(.1, (availableWidth - 24) / baseViewport.width))
+      const viewport = pdfPage.getViewport({ scale: fitScale * zoom })
       const context = canvas.getContext('2d')
       if (!context) throw new Error('Canvas غير متاح في هذا المتصفح')
       canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height)

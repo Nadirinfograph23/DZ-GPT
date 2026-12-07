@@ -21,6 +21,7 @@
     { "source": "/api/report-bug", "destination": "/api/report-bug" },
     { "source": "/api/youtube-insight/analyze", "destination": "/api/youtube-insight/analyze" },
     { "source": "/api/youtube-insight/discuss", "destination": "/api/youtube-insight/discuss" },
+    { "source": "/api/dz-tube/download", "destination": "/api/dz-tube/download" },
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]

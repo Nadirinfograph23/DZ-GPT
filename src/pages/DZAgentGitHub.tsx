@@ -216,6 +216,7 @@ export default function DZAgentGitHub() {
                 const parts = msg.data.repoUrl.replace('https://github.com/', '').split('/')
                 if (parts.length >= 2) setCurrentRepo({ owner: parts[0], repo: parts[1] })
               }
+              void refreshGithubStatus()
             } else if (msg.type === 'error') {
               setError(msg.message)
               setSteps(prev => prev.map(s => s.status === 'running' ? { ...s, status: 'error' } : s))
@@ -511,7 +512,7 @@ export default function DZAgentGitHub() {
                 <div className="dzgh-result">
                   <div className="dzgh-result-title">
                     <CheckCircle2 size={16} />
-                    <span>اكتملت المهمة بنجاح</span>
+                    <span>{result.prUrl ? 'تم تجهيز التعديلات للمراجعة' : 'اكتملت المهمة بنجاح'}</span>
                   </div>
                   <div className="dzgh-result-links">
                     {result.repoUrl && (
@@ -545,6 +546,8 @@ export default function DZAgentGitHub() {
                   <div className="dzgh-edit-section">
                     <button
                       className={`dzgh-edit-toggle ${editMode ? 'dzgh-edit-toggle--active' : ''}`}
+                      disabled={!!result.prUrl}
+                      title={result.prUrl ? 'راجع وادمج طلب التغييرات أولاً، ثم أعد تحميل المستودع' : 'تعديل الموقع'}
                       onClick={() => setEditMode(p => !p)}
                     >
                       <Edit3 size={13} />

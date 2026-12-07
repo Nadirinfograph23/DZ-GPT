@@ -21,6 +21,7 @@ import { DZChatRoom } from './dz-chat-room.js'
 
 export { DZChatRoom }
 import { parseWorkerRss, dedupeWorkerNews } from '../lib/worker-news-rss.js'
+import { extractWorkerNewsArticle, isAllowedNewsArticleUrl } from '../lib/worker-news-article.js'
 import { isAiNewsIntent, fetchAiNewsItems, buildAiNewsAnswer } from '../lib/ai-news.js'
 
 // Use the CI-generated metadata inside the Worker so reusable static /version.json cache
@@ -1187,24 +1188,58 @@ const WORKER_NEWS_STALE_TTL = 6 * 60 * 60 * 1000
 // Google News is only an RSS transport; each query is locked to one Algerian publisher domain.
 // No pan-Arab, international, or generic "Algeria" search feeds are allowed here.
 const WORKER_NEWS_FEEDS_STANDALONE = [
-  // Native RSS feeds are prioritized; publisher-scoped Google RSS provides a parallel safety net.
-  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/ar/feed', kind: 'direct' },
+  // Direct publisher feeds first. Google News is only a publisher-scoped fallback.
   { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/?format=feed&type=rss', kind: 'direct' },
+  { name: 'وكالة الأنباء الجزائرية APS', url: 'https://www.aps.dz/ar/feed', kind: 'direct' },
   { name: 'إذاعة الجزائر', url: 'https://news.radioalgerie.dz/ar/rss.xml', kind: 'direct' },
   { name: 'الشروق أونلاين', url: 'https://www.echoroukonline.com/feed', kind: 'direct' },
   { name: 'النهار أونلاين', url: 'https://www.ennaharonline.com/feed/', kind: 'direct' },
   { name: 'الخبر', url: 'https://www.elkhabar.com/rss', kind: 'direct' },
   { name: 'البلاد', url: 'https://www.elbilad.net/rss', kind: 'direct' },
   { name: 'الشروق أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aechoroukonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
-  { name: 'الخبر', url: 'https://news.google.com/rss/search?q=site%3Aelkhabar.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
   { name: 'النهار أونلاين', url: 'https://news.google.com/rss/search?q=site%3Aennaharonline.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'الخبر', url: 'https://news.google.com/rss/search?q=site%3Aelkhabar.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
   { name: 'البلاد', url: 'https://news.google.com/rss/search?q=site%3Aelbilad.net&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
   { name: 'وكالة الأنباء الجزائرية APS', url: 'https://news.google.com/rss/search?q=site%3Aaps.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
   { name: 'إذاعة الجزائر', url: 'https://news.google.com/rss/search?q=site%3Aradioalgerie.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'التلفزيون الجزائري ENTV', url: 'https://news.google.com/rss/search?q=site%3Aentv.dz%2Far+OR+site%3Anews.entv.dz%2Far&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'قناة AL24 News', url: 'https://news.google.com/rss/search?q=site%3Aal24news.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'قناة الحياة TV', url: 'https://news.google.com/rss/search?q=site%3Aelhayat.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'جريدة الشعب', url: 'https://news.google.com/rss/search?q=site%3Aech-chaab.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'جريدة الجمهورية', url: 'https://news.google.com/rss/search?q=site%3Aeldjoumhouria.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'قناة الوطنية TV', url: 'https://news.google.com/rss/search?q=site%3Aelwataniatv.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'الفجر TV', url: 'https://news.google.com/rss/search?q=site%3Aelfadjr.dz.tv&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
   { name: 'الفجر', url: 'https://news.google.com/rss/search?q=site%3Aal-fadjr.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
   { name: 'المساء', url: 'https://news.google.com/rss/search?q=site%3Aelmassa.dz&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
   { name: 'الحياة', url: 'https://news.google.com/rss/search?q=site%3Aelhayat-dz.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
+  { name: 'الجزائر 360', url: 'https://news.google.com/rss/search?q=site%3Aalgerie360.com&hl=ar&gl=DZ&ceid=DZ:ar&sort=date', kind: 'fallback' },
 ]
+
+const WORKER_NEWS_CACHE_KEY = new Request('https://dzagent.app/__internal-cache/dz-news-v4')
+const WORKER_NEWS_ARTICLE_CACHE = new Map()
+
+async function readPersistentWorkerNews() {
+  try {
+    if (typeof caches === 'undefined' || !caches.default) return null
+    const response = await caches.default.match(WORKER_NEWS_CACHE_KEY)
+    if (!response) return null
+    const payload = await response.json()
+    return Array.isArray(payload?.items) && payload.items.length ? payload : null
+  } catch {
+    return null
+  }
+}
+
+async function writePersistentWorkerNews(payload) {
+  try {
+    if (typeof caches === 'undefined' || !caches.default || !payload?.items?.length) return
+    await caches.default.put(WORKER_NEWS_CACHE_KEY, new Response(JSON.stringify(payload), {
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=21600' },
+    }))
+  } catch (error) {
+    console.warn('[Worker:News] persistent cache write failed:', error?.message || error)
+  }
+}
 
 let WORKER_NEWS_REFRESH_PROMISE = null
 
@@ -1223,27 +1258,33 @@ function workerNewsResponse(payload, cacheControl = 'public, max-age=45, s-maxag
 async function refreshWorkerNews() {
   if (WORKER_NEWS_REFRESH_PROMISE) return WORKER_NEWS_REFRESH_PROMISE
   WORKER_NEWS_REFRESH_PROMISE = (async () => {
+    // Each source has its own short deadline; one slow newspaper never blocks the rest.
     const settled = await Promise.allSettled(WORKER_NEWS_FEEDS_STANDALONE.map(async feed => {
       const response = await fetch(feed.url, {
         headers: {
           Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
-          'User-Agent': 'DZ-Agent-Worker/2.0 (+https://dzagent.app)',
+          'User-Agent': 'DZ-Agent-Worker/3.0 (+https://dzagent.app)',
         },
-        signal: AbortSignal.timeout(7500),
+        signal: AbortSignal.timeout(4200),
       })
       if (!response.ok) throw new Error('HTTP ' + response.status)
       const xml = await response.text()
-      if (!xml || xml.length < 40 || /<html[\s>]/i.test(xml.slice(0, 500)) || !/<(?:item|entry)\b/i.test(xml)) {
+      if (!xml || xml.length < 40 || xml.length > 1500000 || /<html[\s>]/i.test(xml.slice(0, 500)) || !/<(?:item|entry)\b/i.test(xml)) {
         throw new Error('Invalid RSS/XML response')
       }
-      return parseWorkerRss(xml, feed.name, 12)
+      const parsed = parseWorkerRss(xml, feed.name, 15)
+      if (!parsed.length) throw new Error('Feed contains no usable entries')
+      return parsed.map(item => ({
+        ...item,
+        sourceUrl: item.sourceUrl && isAllowedNewsArticleUrl(item.sourceUrl) ? item.sourceUrl : '',
+        sourceKind: feed.kind,
+      }))
     }))
 
-    const items = dedupeWorkerNews(
-      settled.flatMap(result => result.status === 'fulfilled' ? result.value : [])
-    )
+    const rawItems = settled.flatMap(result => result.status === 'fulfilled' ? result.value : [])
+    const items = dedupeWorkerNews(rawItems)
       .sort((a, b) => (Date.parse(b.pubDate || '') || 0) - (Date.parse(a.pubDate || '') || 0))
-      .slice(0, 50)
+      .slice(0, 60)
 
     const successfulSources = [...new Set(settled.flatMap((result, index) =>
       result.status === 'fulfilled' && result.value.length ? [WORKER_NEWS_FEEDS_STANDALONE[index].name] : []))]
@@ -1259,10 +1300,11 @@ async function refreshWorkerNews() {
       status: items.length ? 'ok' : 'unavailable',
     }
 
-    // Never overwrite a known-good feed snapshot with an empty or broken refresh.
+    // A partial failure is normal. Never replace a good snapshot with an empty result.
     if (items.length) {
       WORKER_NEWS_CACHE.data = payload
       WORKER_NEWS_CACHE.ts = Date.now()
+      await writePersistentWorkerNews(payload)
     }
     return payload
   })().finally(() => { WORKER_NEWS_REFRESH_PROMISE = null })
@@ -1286,7 +1328,15 @@ async function fetchNewsDirect(request, ctx) {
   const bypassCache = requestUrl.searchParams.get('refresh') === '1'
   const requestedLimit = Number.parseInt(requestUrl.searchParams.get('limit') || '20', 10)
   const limit = Math.max(1, Math.min(40, Number.isFinite(requestedLimit) ? requestedLimit : 20))
-  const cached = WORKER_NEWS_CACHE.data
+  let cached = WORKER_NEWS_CACHE.data
+  if (!cached?.items?.length) {
+    const persistent = await readPersistentWorkerNews()
+    if (persistent?.items?.length) {
+      WORKER_NEWS_CACHE.data = persistent
+      WORKER_NEWS_CACHE.ts = Date.parse(persistent.generatedAt || '') || now
+      cached = persistent
+    }
+  }
   const cacheAge = cached ? now - WORKER_NEWS_CACHE.ts : Number.POSITIVE_INFINITY
 
   if (!bypassCache && cached?.items?.length && cacheAge < WORKER_NEWS_TTL) {
@@ -1328,6 +1378,65 @@ async function fetchNewsDirect(request, ctx) {
       status: 'unavailable',
       error: 'تعذّر الوصول إلى مصادر الأخبار حالياً',
       generatedAt: new Date().toISOString(),
+    }, 'no-store')
+  }
+}
+
+
+async function fetchNewsArticleDirect(request) {
+  const requestUrl = new URL(request.url)
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    } })
+  }
+  const articleUrl = requestUrl.searchParams.get('url') || ''
+  if (!isAllowedNewsArticleUrl(articleUrl)) {
+    return workerNewsResponse({ error: 'رابط المقال غير تابع لمصدر إخباري معتمد' }, 'no-store')
+  }
+
+  const memoryCached = WORKER_NEWS_ARTICLE_CACHE.get(articleUrl)
+  if (memoryCached && Date.now() - memoryCached.ts < 30 * 60 * 1000) {
+    return workerNewsResponse(memoryCached.payload, 'public, max-age=300, s-maxage=900')
+  }
+
+  try {
+    const response = await fetch(articleUrl, {
+      headers: {
+        Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+        'User-Agent': 'Mozilla/5.0 (compatible; DZ-Agent-News/3.0; +https://dzagent.app)',
+      },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(6500),
+    })
+    if (!response.ok) throw new Error('HTTP ' + response.status)
+    const finalUrl = response.url || articleUrl
+    if (!isAllowedNewsArticleUrl(finalUrl)) throw new Error('Publisher redirect is outside the allowlist')
+    const contentType = response.headers.get('content-type') || ''
+    if (contentType && !/html|xhtml/i.test(contentType)) throw new Error('Article response is not HTML')
+    const html = await response.text()
+    if (!html || html.length > 2500000) throw new Error('Article HTML is empty or too large')
+
+    const article = extractWorkerNewsArticle(html, finalUrl)
+    if (!isAllowedNewsArticleUrl(finalUrl)) throw new Error('Article redirect is outside the publisher allowlist')
+    if (!isAllowedNewsArticleUrl(article.canonicalUrl)) article.canonicalUrl = finalUrl
+    if (!article.content || article.content.length < 90) throw new Error('Publisher did not expose readable article text')
+
+    const payload = { ...article, url: finalUrl, status: 'ok', fetchedAt: new Date().toISOString() }
+    WORKER_NEWS_ARTICLE_CACHE.set(articleUrl, { ts: Date.now(), payload })
+    if (WORKER_NEWS_ARTICLE_CACHE.size > 60) {
+      const oldest = WORKER_NEWS_ARTICLE_CACHE.keys().next().value
+      if (oldest) WORKER_NEWS_ARTICLE_CACHE.delete(oldest)
+    }
+    return workerNewsResponse(payload, 'public, max-age=300, s-maxage=900')
+  } catch (error) {
+    console.warn('[Worker:NewsArticle] extraction failed:', error?.message || error)
+    return workerNewsResponse({
+      status: 'fallback',
+      error: 'تعذّر استخراج نص المقال من الناشر حالياً',
+      url: articleUrl,
     }, 'no-store')
   }
 }
@@ -3028,6 +3137,9 @@ export default {
       }
       if (url.pathname === '/api/dz-agent/news' && request.method === 'GET') {
         return fetchNewsDirect(request, ctx)
+      }
+      if (url.pathname === '/api/dz-agent/news/article' && request.method === 'GET') {
+        return fetchNewsArticleDirect(request)
       }
       if (url.pathname === '/api/national-team/news' && request.method === 'GET') {
         return fetchNationalTeamNewsDirect(request)

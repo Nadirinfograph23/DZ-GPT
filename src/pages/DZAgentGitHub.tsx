@@ -445,7 +445,6 @@ export default function DZAgentGitHub() {
                     className="dzgh-input-repo"
                     value={repoName}
                     onChange={e => setRepoName(e.target.value)}
-                    placeholder="اسم المستودع (اختياري)"
                     disabled={isRunning || !!selectedRepo}
                     placeholder={selectedRepo ? 'سيتم استخدام المستودع المحدد أعلاه' : 'اسم المستودع الجديد (اختياري)'}
                   />

@@ -29579,8 +29579,8 @@ app.post('/api/dz-agent/github/agent-edit', async (req, res) => {
     return res.end()
   }
 
-  const tok = resolveGitHubToken()
-  if (!tok) { send({ type: 'error', message: 'GITHUB_TOKEN غير مضبوط' }); return res.end() }
+  const tok = req.githubOAuthToken || resolveGitHubToken(req.body?.token || '')
+  if (!tok) { send({ type: 'error', message: 'اتصل بحساب GitHub أولاً' }); return res.end() }
 
   try {
     // STEP 1: Fetch current HTML from GitHub

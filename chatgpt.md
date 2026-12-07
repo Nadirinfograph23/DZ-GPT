@@ -2690,3 +2690,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - ملاحظة تقنية: تجميع أجزاء الملف في Blob يستهلك ذاكرة تقارب حجم الملف؛ الملفات الكبيرة جداً قد لا تناسب بعض الهواتف. عند الحاجة إلى تنزيلات ضخمة نحتاج آلية حفظ تدفقي مدعومة من المتصفح بدلاً من Blob.
 
 - أُضيف اختبار انحدار مستقل لشريط تقدم التنزيل الاجتماعي، وأُدرج ضمن سلسلة اختبارات البناء للتحقق من قياس تدفق البيانات، تمرير Content-Length، إتاحة شريط التقدم، وعدم تغيير مسارات المنصات الأخرى.
+
+
+## 2026-12-07 — توسيع التنزيل الاجتماعي إلى Instagram وPinterest
+
+- توسيع كاشف روابط التنزيل ليتعرف على روابط Instagram العامة من نوع `/p/` و`/reel/` و`/tv/`، وروابط Pinterest من نوع `/pin/` وروابط الاختصار `pin.it`. لا تُعامل روابط الحسابات واللوحات العامة كروابط فيديو.
+- ربط Instagram وPinterest ببطاقة `SocialMediaDownloadCard` نفسها؛ لا يوجد مكوّن أو شريط تقدم منفصل. تبقى آلية `fetch + ReadableStream + Content-Length + Blob` وحد 500MB كما هي.
+- توسيع نوع `mediaDownload.platform` في واجهة المحادثة، وتحديث Download Guardian في `server.js` لتمرير Instagram/Pinterest والروابط المختصرة Pinterest إلى البطاقة نفسها.
+- تحديث `lib/media/nadir-social-downloader.js` لقبول المنصتين وتمرير الرابط الأصلي إلى `/api/proxy` على خدمة Nadir Downloader الثابتة.
+- أُضيف اختبار لروابط Instagram Reel وPost وPinterest Pin وpin.it، واختبار توجيه كل منصة عبر proxy، وتحديث اختبار انحدار البطاقة المشتركة.
+- **حدود الدعم:** الروابط العامة فقط؛ المحتوى الخاص أو الذي يتطلب تسجيل دخول/تحدي حماية قد يفشل. Pinterest يجب أن يكون Pin فيديو؛ الصور الثابتة ليست فيديو قابلاً للتنزيل بهذه البطاقة. قد تتطلب بعض روابط Instagram ملفات cookies صالحة على الخادم، ولا توجد cookies محمّلة حالياً بحسب آخر حالة `/api/status`.
+- **حالة التنفيذ:** التغييرات محفوظة على فرع العمل فقط. لم يتم الدمج أو نشر Cloudflare Worker إلى الموقع الحي. يلزم نجاح CI واختبار عملي من الهاتف قبل اعتبار المنصتين جاهزتين.
+- **Rollback:** إعادة commits الخاصة بـ `server.js` و`lib/media/nadir-social-downloader.js` و`src/components/DZChatBox.tsx` وملفات الاختبار، دون تغيير YouTube أو تصميم/منطق Facebook وTikTok الحالي.

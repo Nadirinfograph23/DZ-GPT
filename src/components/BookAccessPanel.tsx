@@ -35,7 +35,7 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
   const [downloadError, setDownloadError] = useState('')
   const [downloadDone, setDownloadDone] = useState(false)
   const [touchHintsVisible, setTouchHintsVisible] = useState(false)
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
+  const touchStartRef = useRef<{ x: number; y: number; scrollLeft: number; scrollTop: number } | null>(null)
   const pinchStartRef = useRef<{ distance: number; zoom: number } | null>(null)
   const wasPinchingRef = useRef(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -212,19 +212,29 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
                   return
                 }
                 const touch = event.changedTouches[0]
-                if (touch && !wasPinchingRef.current) touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+                if (touch && !wasPinchingRef.current) touchStartRef.current = { x: touch.clientX, y: touch.clientY, scrollLeft: event.currentTarget.scrollLeft, scrollTop: event.currentTarget.scrollTop }
               }}
               onTouchMove={event => {
-                if (event.touches.length < 2 || !pinchStartRef.current) return
-                // Handle pinch on the PDF canvas itself; never scale the surrounding reader UI.
-                event.preventDefault()
-                const first = event.touches[0]
-                const second = event.touches[1]
-                const distance = Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY)
-                const start = pinchStartRef.current
-                if (!start.distance || !distance) return
-                const nextZoom = Math.max(.6, Math.min(3, start.zoom * distance / start.distance))
-                setZoom(Math.round(nextZoom * 100) / 100)
+                if (event.touches.length >= 2 && pinchStartRef.current) {
+                  // Handle pinch on the PDF canvas itself; never scale the surrounding reader UI.
+                  event.preventDefault()
+                  const first = event.touches[0]
+                  const second = event.touches[1]
+                  const distance = Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY)
+                  const start = pinchStartRef.current
+                  if (!start.distance || !distance) return
+                  const nextZoom = Math.max(.6, Math.min(3, start.zoom * distance / start.distance))
+                  setZoom(Math.round(nextZoom * 100) / 100)
+                  return
+                }
+                // At enlarged zoom, one finger pans around the PDF instead of changing pages.
+                if (event.touches.length === 1 && zoom > 1.02 && touchStartRef.current) {
+                  event.preventDefault()
+                  const touch = event.touches[0]
+                  const start = touchStartRef.current
+                  event.currentTarget.scrollLeft = start.scrollLeft + start.x - touch.clientX
+                  event.currentTarget.scrollTop = start.scrollTop + start.y - touch.clientY
+                }
               }}
               onTouchEnd={event => {
                 if (wasPinchingRef.current) {
@@ -238,7 +248,7 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
                 const start = touchStartRef.current
                 const touch = event.changedTouches[0]
                 touchStartRef.current = null
-                if (!start || !touch || !pdf || pdfLoading || rendering || event.touches.length > 0) return
+                if (!start || !touch || !pdf || pdfLoading || rendering || event.touches.length > 0 || zoom > 1.02) return
                 const dx = touch.clientX - start.x
                 const dy = touch.clientY - start.y
                 if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return

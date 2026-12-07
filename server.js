@@ -29428,8 +29428,15 @@ app.post('/api/dz-agent/android/build', async (req, res) => {
   })
   const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`)
 
-  const { task, appName = '', repoOwner = 'Nadirinfograph23', htmlContent = '', detectedSiteUrl = '' } = req.body
+  const { task, appName = '', htmlContent = '', detectedSiteUrl = '' } = req.body
   if (!task) { send({ type: 'error', message: 'task مطلوب' }); return res.end() }
+
+  // Use the authenticated GitHub account for generated Android repositories.
+  const tok = req.githubOAuthToken || resolveGitHubToken(req.body?.token || '')
+  if (!tok) { send({ type: 'error', message: 'اتصل بحساب GitHub أولاً' }); return res.end() }
+  const authRes = await fetch('https://api.github.com/user', { headers: ghHeaders(tok), signal: AbortSignal.timeout(8000) })
+  if (!authRes.ok) { send({ type: 'error', message: 'تعذر التحقق من حساب GitHub المتصل' }); return res.end() }
+  const repoOwner = (await authRes.json()).login
 
   // ── Auto-detect app type from task text (caller's appType is a hint, not required) ──
   const callerHint = req.body.appType || ''
@@ -29438,9 +29445,6 @@ app.post('/api/dz-agent/android/build', async (req, res) => {
     : (detectAndroidBuildQuery(task)?.appType || detectAppType(task) || 'webview')
 
   send({ type: 'detail', step: 'detect', text: `🔍 نوع التطبيق المكتشف: ${appType}` })
-
-  const tok = resolveGitHubToken()
-  if (!tok) { send({ type: 'error', message: 'GITHUB_TOKEN غير مضبوط' }); return res.end() }
 
   const hdr = ghHeaders(tok)
   const templateInfo = getTemplateInfo(appType)

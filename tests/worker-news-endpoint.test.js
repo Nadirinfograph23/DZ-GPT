@@ -55,3 +55,6 @@ assert.match(worker, /جريدة الجمهورية/)
 assert.match(worker, /قناة الوطنية TV/)
 assert.match(worker, /الفجر TV/)
 assert.match(worker, /news\.entv\.dz/)
+
+assert.match(worker, /sourceUrl: item\.sourceUrl && isAllowedNewsArticleUrl\(item\.sourceUrl\)/)
+assert.match(worker, /if \(!isAllowedNewsArticleUrl\(article\.canonicalUrl\)\) article\.canonicalUrl = finalUrl/)

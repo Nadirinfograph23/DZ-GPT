@@ -20,6 +20,7 @@ assert.ok(PROGRAMMING_REFERENCE_REPOS.some(repo => repo.id === 'aider'))
 
 const react = readFileSync(new URL('../lib/agent-loop/react.js', import.meta.url), 'utf8')
 const v5 = readFileSync(new URL('../lib/dz-v5/mount.js', import.meta.url), 'utf8')
+const claude = readFileSync(new URL('../lib/agent-loop/claude-react.js', import.meta.url), 'utf8')
 assert.match(react, /buildProgrammingSystemPrompt/)
 assert.match(react, /shouldUseReActLoop\(query, hasGithubToken = false\)/)
 assert.match(react, /hasGithubToken && isProgrammingTask\(query\)/)

@@ -40,3 +40,13 @@ assert.ok(worker.includes("kind: 'fallback'"))
 assert.ok(worker.includes("dedupeWorkerNews"))
 
 console.log('Worker news endpoint regression tests passed (22 assertions)')
+
+assert.match(worker, /WORKER_NEWS_CACHE_KEY/)
+assert.match(worker, /readPersistentWorkerNews/)
+assert.match(worker, /writePersistentWorkerNews/)
+assert.match(worker, /AbortSignal\.timeout\(4200\)/)
+assert.match(worker, /fetchNewsArticleDirect/)
+assert.match(worker, /api\/dz-agent\/news\/article/)
+assert.match(worker, /التلفزيون الجزائري ENTV/)
+assert.match(worker, /قناة AL24 News/)
+assert.match(worker, /news\.entv\.dz/)

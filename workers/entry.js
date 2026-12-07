@@ -689,6 +689,53 @@ async function fetchChatDirect(request, env = {}) {
       console.warn('[Worker:YouTubeDownload] intent routing failed:', error?.message || error)
     }
 
+    // ── Facebook / TikTok public-video links ─────────────────────────────
+    // Keep YouTube on its own Insight/download flow; only these two social
+    // platforms are intercepted, and only for a bare link or explicit request.
+    try {
+      const { detectMediaPlatform, extractMediaLink, shouldOfferMediaDownload, extractUniversalMedia } =
+        await import('../lib/media/universal-downloader.js')
+      const { allowMediaPreviewRate } = await import('../lib/media/media-link-worker.js')
+      const mediaLink = extractMediaLink(lastUser)
+      if (mediaLink && ['facebook', 'tiktok'].includes(mediaLink.platform) && shouldOfferMediaDownload(lastUser)) {
+        const configured = Boolean(env.UNIVERSAL_DOWNLOADER_API_KEY)
+        let preview = { platform: mediaLink.platform, title: '', thumbnail: '', duration: 0 }
+        let previewError = ''
+        if (!configured) {
+          previewError = 'خدمة التنزيل غير مربوطة بمفاتيح هذا الإصدار بعد.'
+        } else if (!allowMediaPreviewRate(request)) {
+          previewError = 'تجاوزت عدد طلبات المعاينة. حاول بعد قليل.'
+        } else {
+          try {
+            preview = await extractUniversalMedia(mediaLink.url, env)
+          } catch (error) {
+            previewError = String(error?.message || 'تعذرت معاينة الفيديو حالياً.').slice(0, 200)
+          }
+        }
+        const platformLabel = mediaLink.platform === 'facebook' ? 'Facebook' : 'TikTok'
+        return new Response(JSON.stringify({
+          content: '🎬 تم التعرف على رابط فيديو ' + platformLabel + '. يمكنك معاينته وتنزيله.',
+          model: 'social-media-download',
+          richType: 'media-download',
+          mediaDownload: {
+            url: mediaLink.url,
+            ...preview,
+            platform: mediaLink.platform,
+            downloadAvailable: configured,
+            previewError,
+          },
+        }), { headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'cache-control': 'no-store',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        }})
+      }
+    } catch (error) {
+      console.warn('[Worker:SocialDownload] routing failed:', error?.message || error)
+    }
+
     // ── YouTube selected-video discussion path ─────────────────────────────
     // Keep the user's selected video as the source of truth, hydrate its
     // metadata/captions, and route follow-up questions back to that context.
@@ -2716,6 +2763,12 @@ async function handleWorkerOrionDownload(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    if (url.pathname.startsWith('/api/media-link/')) {
+      const { handleMediaLinkRequest } = await import('../lib/media/media-link-worker.js')
+      const mediaResponse = await handleMediaLinkRequest(request, env)
+      if (mediaResponse) return mediaResponse
+    }
+
     // Allowlisted same-origin file proxy with byte-range support for PDF.js.
     if (url.pathname === '/api/tools/books/file' && (request.method === 'GET' || request.method === 'HEAD')) {
       const rawFileUrl = String(url.searchParams.get('url') || '')

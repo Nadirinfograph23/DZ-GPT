@@ -1353,6 +1353,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                 </button>
               </div>
             ) : (
+              <>
               <div className="dzd-news-list">
                 {(data.news).slice((newsPage - 1) * newsPageSize, newsPage * newsPageSize).map((item, i) => (
                   <button type="button" key={item.link || item.title || i} className="dzd-news-card dzd-news-card--interactive" onClick={() => openNewsArticle(item)}>
@@ -1397,6 +1398,7 @@ export default function DZDashboard({ onSend, onDoctorGpsReady }: {
                   <span className="dzd-news-page-status">صفحة {newsPage} من {newsPageCount}</span>
                 </div>
               )}
+              </>
             )}
           </div>
         )}

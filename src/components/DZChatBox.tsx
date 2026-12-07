@@ -8394,7 +8394,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         addAssistantMessage({
           content: (data.content as string) || 'اختر صيغة التنزيل.',
           richType: 'media-download',
-          mediaDownload: data.mediaDownload as { url: string; title?: string },
+          mediaDownload: data.mediaDownload as { url: string; title?: string; platform?: 'facebook' | 'tiktok' },
         })
       } else if (isYouTubeResponse(data)) {
         trackFeatureUsage('youtube-insight')

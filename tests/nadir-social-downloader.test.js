@@ -34,6 +34,8 @@ test('extracts social URL and offers card only for bare URL or explicit download
   assert.equal(shouldOfferNadirSocialDownload('https://www.facebook.com/share/r/abc123/'), true)
   assert.equal(shouldOfferNadirSocialDownload('https://www.facebook.com/reel/1037917218558736/'), true)
   assert.equal(shouldOfferNadirSocialDownload('حمّل هذا https://www.tiktok.com/@a/video/123456'), true)
+  assert.equal(shouldOfferNadirSocialDownload('https://www.instagram.com/reel/C9abcDEF/'), true)
+  assert.equal(shouldOfferNadirSocialDownload('https://www.pinterest.com/pin/123456789012345/'), true)
   assert.equal(shouldOfferNadirSocialDownload('من صاحب هذا الحساب؟ https://www.facebook.com/nadir/'), false)
   assert.equal(shouldOfferNadirSocialDownload('https://youtube.com/watch?v=abc'), false)
 })

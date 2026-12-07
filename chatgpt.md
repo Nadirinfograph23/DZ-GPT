@@ -2662,3 +2662,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Dependency/order: backend PR #19 must be merged and deployed with FFmpeg verified before deploying the updated DZ Agent Worker path in PR #196. Keep TikTok video behavior unchanged.
 - No merges, Railway deploys, Cloudflare Worker deploys, or live-site changes have been performed. CI was still running when checked.
 - Rollback: revert the related commits in backend PR #19 and the Facebook original-URL change in PR #196. YouTube code and routing remain untouched.
+
+
+## 2026-12-07 — Social download button text visibility
+
+- Updated only the Facebook/TikTok download button styles in src/styles/dz-chatbox.css.
+- Force button label and icon descendants to white across link states; remove underline across link states, with !important to override global anchor styles.
+- YouTube controls and other site links are not targeted.
+- Change is on feature/facebook-tiktok-nadir-downloader-2026-12-07 only; not merged or deployed.

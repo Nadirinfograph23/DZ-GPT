@@ -32,6 +32,7 @@ import DoctorResultsPanel, { type DoctorResult, type DirLink } from './DoctorRes
 import DoctorSelectionPanel, { type DoctorSelectionData } from './DoctorSelectionPanel'
 import AndroidAppResultsPanel, { type AndroidAppResult } from './AndroidAppResultsPanel'
 import YouTubeDownloadCard from './YouTubeDownloadCard'
+import SocialMediaDownloadCard from './SocialMediaDownloadCard'
 import { DeveloperCard } from './DeveloperCard'
 import VoicePanel from './VoicePanel'
 import type { AgentStep } from './AgentStepsPanel'
@@ -615,7 +616,7 @@ interface DZMessage {
   executionCode?: string
   webReaderIntent?: 'build' | 'reader' | 'update' | 'extract'
   zipDownloadUrl?: string
-  mediaDownload?: { url: string; title?: string }
+  mediaDownload?: { url: string; title?: string; platform?: 'facebook' | 'tiktok' }
   youtubeVideo?: YouTubeVideoData
   youtubeResults?: YouTubeResult[]
   youtubeFlow?: 'url' | 'search'
@@ -9552,7 +9553,9 @@ ${rows}
                         />
                       )}
                       {msg.richType === 'media-download' && msg.mediaDownload && (
-                        <YouTubeDownloadCard url={msg.mediaDownload.url} title={msg.mediaDownload.title} />
+                        msg.mediaDownload.platform === 'facebook' || msg.mediaDownload.platform === 'tiktok'
+                          ? <SocialMediaDownloadCard url={msg.mediaDownload.url} platform={msg.mediaDownload.platform} />
+                          : <YouTubeDownloadCard url={msg.mediaDownload.url} title={msg.mediaDownload.title} />
                       )}
                       {msg.richType === 'youtube' && (msg.youtubeVideo || msg.youtubeResults) && (
                         <YouTubePanel

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 const server = readFileSync(new URL('../server.js', import.meta.url), 'utf8')
 const ui = readFileSync(new URL('../src/pages/DZAgentGitHub.tsx', import.meta.url), 'utf8')
 const styles = readFileSync(new URL('../src/styles/dz-agent-github.css', import.meta.url), 'utf8')
+const githubRoutes = readFileSync(new URL('../routes/github.js', import.meta.url), 'utf8')
 
 const buildStart = server.indexOf("app.post('/api/dz-agent/github/agent-build'")
 const androidStart = server.indexOf("app.post('/api/dz-agent/android/build'")

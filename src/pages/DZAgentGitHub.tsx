@@ -90,16 +90,13 @@ export default function DZAgentGitHub() {
   const refreshGithubStatus = useCallback(async () => {
     setGithubConnecting(true)
     try {
-      const r = await fetch('/api/dz-agent/github/agent-status', { cache: 'no-store' })
+      const r = await fetch('/api/dz-agent/github/oauth-status', { cache: 'no-store' })
       const d = await r.json()
       setGithubStatus(d)
       if (d.ok) {
         setReposLoading(true)
         try {
-          const reposResponse = await fetch('/api/dz-agent/github/repos', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({}),
+          const reposResponse = await fetch('/api/dz-agent/github/oauth-repos', {
             cache: 'no-store',
           })
           const reposData = await reposResponse.json()

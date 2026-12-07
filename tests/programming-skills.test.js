@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { classifyProgrammingTask, isProgrammingTask, buildProgrammingSystemPrompt, PROGRAMMING_REFERENCE_REPOS } from '../lib/programming/skill-engine.js'
+
+assert.equal(classifyProgrammingTask('ابني تطبيق أندرويد بـ Kotlin'), 'android')
+assert.equal(classifyProgrammingTask('Create a responsive website'), 'web')
+assert.equal(classifyProgrammingTask('أصلح الكود الذي لا يعمل'), 'debug')
+assert.equal(classifyProgrammingTask('حلل المشروع والمستودع'), 'analyze')
+assert.equal(isProgrammingTask('ما هو موقع الجزائر؟'), false, 'A general question about a location must not enter coding mode')
+assert.equal(isProgrammingTask('أخبار نشر اليوم'), false, 'A news publishing phrase must not enter coding mode')
+
+const androidPrompt = buildProgrammingSystemPrompt({ query: 'Build an Android app with Kotlin', githubLogin: 'test-user' })
+assert.match(androidPrompt, /Authenticated GitHub account: @test-user/)
+assert.match(androidPrompt, /Kotlin \+ Jetpack Compose/)
+assert.match(androidPrompt, /GitHub Actions/)
+assert.match(androidPrompt, /Never claim an APK exists until the workflow completed/)
+assert.ok(PROGRAMMING_REFERENCE_REPOS.some(repo => repo.id === 'opencode'))
+assert.ok(PROGRAMMING_REFERENCE_REPOS.some(repo => repo.id === 'openhands-sdk'))
+assert.ok(PROGRAMMING_REFERENCE_REPOS.some(repo => repo.id === 'aider'))
+
+const react = readFileSync(new URL('../lib/agent-loop/react.js', import.meta.url), 'utf8')
+const v5 = readFileSync(new URL('../lib/dz-v5/mount.js', import.meta.url), 'utf8')
+assert.match(react, /buildProgrammingSystemPrompt/)
+assert.match(react, /shouldUseReActLoop\(query, hasGithubToken = false\)/)
+assert.match(react, /hasGithubToken && isProgrammingTask\(query\)/)
+assert.match(v5, /req\.githubOAuthToken/)
+assert.match(v5, /shouldUseReActLoop\(query, !!resolvedToken\)/)
+
+console.log('Programming skill activation and GitHub OAuth routing tests passed')

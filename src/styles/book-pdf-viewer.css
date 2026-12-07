@@ -34,7 +34,7 @@
 .dz-pdf-viewer__touch-hint--left{left:8px}
 .dz-pdf-viewer__touch-hint:disabled{opacity:.35}
 .dz-pdf-viewer__touch-hints:not(.is-visible){visibility:hidden;pointer-events:none}
-.dz-pdf-viewer__canvas{display:block;flex:0 0 auto;max-width:none;max-height:none;height:auto;margin:0 auto;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);touch-action:none;}
+.dz-pdf-viewer__canvas{display:block;flex:0 0 auto;max-width:none;max-height:none;height:auto;margin:0 auto;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);touch-action:pan-y;}
 .dz-pdf-viewer__loading{position:sticky;top:10px;display:flex;align-items:center;gap:8px;margin:0 auto;padding:8px 12px;border-radius:9px;background:rgba(15,23,42,.92);color:#cbd5e1;font-size:.8rem;z-index:1}
 .dz-pdf-viewer__error{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:90%;margin:30px auto;text-align:center}
 .dz-pdf-viewer__error small{color:#94a3b8}

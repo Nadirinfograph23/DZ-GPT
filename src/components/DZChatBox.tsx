@@ -616,7 +616,7 @@ interface DZMessage {
   executionCode?: string
   webReaderIntent?: 'build' | 'reader' | 'update' | 'extract'
   zipDownloadUrl?: string
-  mediaDownload?: { url: string; title?: string; platform?: 'facebook' | 'tiktok' }
+  mediaDownload?: { url: string; title?: string; platform?: 'facebook' | 'tiktok' | 'instagram' | 'pinterest' }
   youtubeVideo?: YouTubeVideoData
   youtubeResults?: YouTubeResult[]
   youtubeFlow?: 'url' | 'search'
@@ -8394,7 +8394,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         addAssistantMessage({
           content: (data.content as string) || 'اختر صيغة التنزيل.',
           richType: 'media-download',
-          mediaDownload: data.mediaDownload as { url: string; title?: string; platform?: 'facebook' | 'tiktok' },
+          mediaDownload: data.mediaDownload as { url: string; title?: string; platform?: 'facebook' | 'tiktok' | 'instagram' | 'pinterest' },
         })
       } else if (isYouTubeResponse(data)) {
         trackFeatureUsage('youtube-insight')
@@ -9553,7 +9553,7 @@ ${rows}
                         />
                       )}
                       {msg.richType === 'media-download' && msg.mediaDownload && (
-                        msg.mediaDownload.platform === 'facebook' || msg.mediaDownload.platform === 'tiktok'
+                        msg.mediaDownload.platform === 'facebook' || msg.mediaDownload.platform === 'tiktok' || msg.mediaDownload.platform === 'instagram' || msg.mediaDownload.platform === 'pinterest'
                           ? <SocialMediaDownloadCard url={msg.mediaDownload.url} platform={msg.mediaDownload.platform} />
                           : <YouTubeDownloadCard url={msg.mediaDownload.url} title={msg.mediaDownload.title} />
                       )}

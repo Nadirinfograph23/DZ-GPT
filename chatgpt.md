@@ -2636,3 +2636,77 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **خيار بديل يستحق تجربة معزولة:** Tunelio يعلن عن 100 رصيد تجريبي لمرة واحدة دون بطاقة، ثم خطة مدفوعة؛ ليس بديلاً مجانياً دائماً، ولم يتم اختباره أو دمجه. TubePull Developer API Sandbox يتيح 50 طلب بيانات وصفية لكن 0 تنزيلات مجانية.
 - **قرار الحصة:** لا تدوير معرفات، ولا مفاتيح مصطنعة، ولا توزيع الطلبات على خدمات عامة لتجاوز حدودها. لا تغيير في مزود الإنتاج قبل اختبار موثق وموافقة المستخدم.
 - **الفرع:** feature/dztube-internal-download-progress-2026-12-05. PR منفصل؛ لا دمج ولا نشر حتى نجاح CI وموافقة المستخدم.
+
+
+## 2026-12-07 — Facebook and TikTok integration through existing Nadir Downloader
+
+- Reused the existing Railway service from repository `Nadirinfograph23/NadirDownloder`; no new downloader service was created.
+- Verified Railway service `nadir-downloader-test` is online with a successful deployment and public service domain `nadir-downloader-test-test.up.railway.app`.
+- Added isolated Worker module `lib/media/nadir-social-downloader.js` for Facebook/TikTok URL validation and same-origin file streaming through the Nadir service's existing `/api/proxy` endpoint.
+- Added Facebook/TikTok chat-link detection and a dedicated social download card. YouTube keeps its separate `YouTubeDownloadCard` path.
+- The route accepts only public Facebook/TikTok video URLs; rejects unrelated domains, cross-origin requests and unsupported methods; includes a soft per-IP download throttle.
+- Added `tests/nadir-social-downloader.test.js` and included it in the existing build test chain.
+- Scope is branch-only: `feature/facebook-tiktok-nadir-downloader-2026-12-07`. No production Worker or live site changes were made.
+- Validation still required: CI/build on this branch and real-device download tests for one public Facebook URL and one public TikTok URL. The service status being online does not itself prove that both platform extractors still work.
+- Audio extraction is not enabled for this Facebook/TikTok card; this integration currently offers MP4 video only.
+- Rollback: revert the branch commits affecting `lib/media/nadir-social-downloader.js`, `workers/entry.js`, `src/components/SocialMediaDownloadCard.tsx`, `src/components/DZChatBox.tsx`, `src/styles/dz-chatbox.css`, `tests/nadir-social-downloader.test.js`, and `package.json`. No production rollback is needed unless this branch is later merged and deployed.
+
+
+## 2026-12-07 — Facebook audio path and TikTok Photo Mode diagnosis
+
+- User confirmed a Facebook Reel download completed but contained no audio. Railway request logs confirmed the Facebook extraction and proxy stream both returned HTTP 200; the current path selected and streamed a direct CDN URL, which can be video-only.
+- User confirmed TikTok short link https://vt.tiktok.com/ZSs33g2uV/ downloads successfully (Railway HTTP 200).
+- Railway logs for the failed TikTok test resolved https://vt.tiktok.com/ZSs33rhrC/ to a TikTok /photo/ page and yt-dlp reported Unsupported URL; this is Photo Mode, not a normal video.
+- Updated this branch so Facebook sends its original post URL to the downloader proxy, allowing the backend to re-extract and mux audio/video. Replaced the old CDN-extraction test with a regression test asserting the original Facebook URL is passed.
+- Created a separate backend PR in Nadirinfograph23/NadirDownloder: PR #19, branch fix/facebook-audio-tiktok-photo-mode-2026-12-07. It routes Facebook through yt-dlp, adds FFmpeg to the Railpack runtime image, and returns HTTP 422 with a clear Arabic message for TikTok Photo Mode.
+- Dependency/order: backend PR #19 must be merged and deployed with FFmpeg verified before deploying the updated DZ Agent Worker path in PR #196. Keep TikTok video behavior unchanged.
+- No merges, Railway deploys, Cloudflare Worker deploys, or live-site changes have been performed. CI was still running when checked.
+- Rollback: revert the related commits in backend PR #19 and the Facebook original-URL change in PR #196. YouTube code and routing remain untouched.
+
+
+## 2026-12-07 — Social download button text visibility
+
+- Updated only the Facebook/TikTok download button styles in src/styles/dz-chatbox.css.
+- Force button label and icon descendants to white across link states; remove underline across link states, with !important to override global anchor styles.
+- YouTube controls and other site links are not targeted.
+- Change is on feature/facebook-tiktok-nadir-downloader-2026-12-07 only; not merged or deployed.
+
+
+## 2026-12-07 — توحيد أزرار تنزيل YouTube مع Facebook/TikTok
+
+- تغيير تنسيق زري الفيديو والصوت داخل بطاقة YouTube فقط ليطابقا زر التنزيل الاجتماعي: خلفية زرقاء، نص وأيقونات بيضاء، ارتفاع 44px وحواف دائرية.
+- إزالة أي تسطير للنص في حالات hover/focus/active، مع تثبيت اللون الأبيض للنص والأيقونات حتى لا تتغلب عليه قواعد الروابط العامة.
+- إضافة حالة hover زرقاء أغمق ومؤشر focus مرئي لإمكانية الوصول.
+- لم يتم تعديل منطق التنزيل أو API أو مسارات YouTube أو أزرار النقاش والتحليل.
+- التعديل محصور في الفرع `feature/facebook-tiktok-nadir-downloader-2026-12-07`؛ لم يتم الدمج أو النشر إلى الموقع الحي.
+
+## 2026-12-07 — شريط تقدم موحّد لتنزيل منصات التواصل
+
+- استبدال رابط التنزيل المباشر داخل بطاقة Facebook/TikTok بطلب fetch من نفس النطاق وقراءة تدفق الملف على دفعات، مع قياس البايتات المستلمة فعلياً.
+- إضافة حالات تجهيز الملف والتنزيل مع نسبة مئوية عند توفر Content-Length، وشريط متحرك وعدّاد حجم عند غياب الحجم، ثم حالة نجاح أو رسالة خطأ.
+- حفظ الملف بعد اكتمال الاستلام دون فتح تبويب جديد، مع حد حماية للواجهة يبلغ 500MB لتقليل مخاطر استهلاك ذاكرة الهاتف.
+- جعل بطاقة التنزيل قابلة لإعادة الاستخدام مستقبلاً مع Instagram وPinterest عبر قاموس موحد للمنصة؛ هذا لا يفعّل دعم هاتين المنصتين في Worker أو خدمة التنزيل بعد.
+- لا تغيير في مسار YouTube أو منطق backend أو إعدادات Railway. التغيير معزول في الفرع الحالي فقط، ولا دمج أو نشر إلى الموقع الحي.
+- ملاحظة تقنية: تجميع أجزاء الملف في Blob يستهلك ذاكرة تقارب حجم الملف؛ الملفات الكبيرة جداً قد لا تناسب بعض الهواتف. عند الحاجة إلى تنزيلات ضخمة نحتاج آلية حفظ تدفقي مدعومة من المتصفح بدلاً من Blob.
+
+- أُضيف اختبار انحدار مستقل لشريط تقدم التنزيل الاجتماعي، وأُدرج ضمن سلسلة اختبارات البناء للتحقق من قياس تدفق البيانات، تمرير Content-Length، إتاحة شريط التقدم، وعدم تغيير مسارات المنصات الأخرى.
+
+
+## 2026-12-07 — توسيع التنزيل الاجتماعي إلى Instagram وPinterest
+
+- توسيع كاشف روابط التنزيل ليتعرف على روابط Instagram العامة من نوع `/p/` و`/reel/` و`/tv/`، وروابط Pinterest من نوع `/pin/` وروابط الاختصار `pin.it`. لا تُعامل روابط الحسابات واللوحات العامة كروابط فيديو.
+- ربط Instagram وPinterest ببطاقة `SocialMediaDownloadCard` نفسها؛ لا يوجد مكوّن أو شريط تقدم منفصل. تبقى آلية `fetch + ReadableStream + Content-Length + Blob` وحد 500MB كما هي.
+- توسيع نوع `mediaDownload.platform` في واجهة المحادثة، وتحديث Download Guardian في `server.js` لتمرير Instagram/Pinterest والروابط المختصرة Pinterest إلى البطاقة نفسها.
+- تحديث `lib/media/nadir-social-downloader.js` لقبول المنصتين وتمرير الرابط الأصلي إلى `/api/proxy` على خدمة Nadir Downloader الثابتة.
+- أُضيف اختبار لروابط Instagram Reel وPost وPinterest Pin وpin.it، واختبار توجيه كل منصة عبر proxy، وتحديث اختبار انحدار البطاقة المشتركة.
+- **حدود الدعم:** الروابط العامة فقط؛ المحتوى الخاص أو الذي يتطلب تسجيل دخول/تحدي حماية قد يفشل. Pinterest يجب أن يكون Pin فيديو؛ الصور الثابتة ليست فيديو قابلاً للتنزيل بهذه البطاقة. قد تتطلب بعض روابط Instagram ملفات cookies صالحة على الخادم، ولا توجد cookies محمّلة حالياً بحسب آخر حالة `/api/status`.
+- **حالة التنفيذ:** التغييرات محفوظة على فرع العمل فقط. لم يتم الدمج أو نشر Cloudflare Worker إلى الموقع الحي. يلزم نجاح CI واختبار عملي من الهاتف قبل اعتبار المنصتين جاهزتين.
+- **Rollback:** إعادة commits الخاصة بـ `server.js` و`lib/media/nadir-social-downloader.js` و`src/components/DZChatBox.tsx` وملفات الاختبار، دون تغيير YouTube أو تصميم/منطق Facebook وTikTok الحالي.
+
+
+### تحديث التحقق — 2026-12-07
+
+- أضيف ربط Download Guardian مع `shouldOfferNadirSocialDownload` كي يؤدي إرسال رابط Instagram Reel/Post أو Pinterest Pin عام بمفرده إلى إظهار بطاقة التنزيل مباشرة، دون الحاجة إلى كتابة كلمة «تحميل». الروابط العادية للحسابات واللوحات لا تُعامل كفيديو.
+- عُدّل اسم الملف الناتج ليحمل اسم المنصة الصحيحة بدلاً من اسم TikTok الافتراضي.
+- آخر commit معروف لملفات الواجهة/الاختبارات: `b9f9b0f5a65ca56bfffb91877dac8a90085b91c2`. نجحت مجموعة GitHub Actions على commit سابق `18d0b79892e1b910cc9fa6e8e2403230686d7d5d`، لكن لم يظهر تشغيل CI مرتبط بالـ commits اللاحقة التي أضافت ربط الروابط المجردة؛ لذلك لا نعتبر آخر تعديل قد اجتاز CI بعد.
+- Vercel ما زال يعرض check فاشلاً مرتبطاً بحظر النشر على مستوى الحساب؛ لا يوجد نشر Cloudflare Worker أو دمج للـ PR #196.

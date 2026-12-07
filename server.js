@@ -81,6 +81,7 @@ import { isHistoricalGovQuery, buildHistoricalGovContext, parseHistoricalGovQuer
 // ── Giststack Provider — PRIMARY social media downloader ─────────────────────
 import { giststackFetchInfo, isGiststackAvailable } from './lib/providers/giststack-provider.js'
 import { viddariResolve, viddariPickUrl, isViddariSupported } from './lib/providers/viddari-provider.js'
+import { shouldOfferNadirSocialDownload } from './lib/media/nadir-social-downloader.js'
 
 // ── عقل الفهم — DZ Understanding Brain ───────────────────────────────────────
 // تحليل عميق: نوع السؤال بالدارجة + الحاجة الضمنية + السياق الجزائري
@@ -17353,7 +17354,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
   {
     const _dlRaw = [...messages].reverse().find(m => m.role === 'user')?.content?.trim() || ''
     const _dlIntent = detectDownloadIntent(_dlRaw)
-    if (_dlIntent.intent === 'DOWNLOAD_MEDIA') {
+    if (_dlIntent.intent === 'DOWNLOAD_MEDIA' || shouldOfferNadirSocialDownload(_dlRaw)) {
       const _dlUrls = extractDownloadUrls(_dlRaw)
       const _validDlJobs = _dlUrls.map(url => ({ url, platform: mediaPlatformForUrl(url) }))
         .filter(job => job.platform && isValidMediaPlatformUrl(job.url))
@@ -30557,7 +30558,7 @@ function isValidMediaPlatformUrl(u) {
   if (typeof u !== 'string' || u.length > 2048) return false
   try {
     const host = new URL(u).hostname.replace(/^(www\.|m\.|l\.|vm\.)/i, '')
-    return /^(youtube\.com|youtu\.be|music\.youtube\.com|youtube-nocookie\.com|facebook\.com|fb\.watch|fb\.com|tiktok\.com|instagram\.com|pinterest\.com|x\.com|twitter\.com|reddit\.com|redd\.it|vimeo\.com|twitch\.tv|dailymotion\.com|soundcloud\.com)$/i.test(host)
+    return /^(youtube\.com|youtu\.be|music\.youtube\.com|youtube-nocookie\.com|facebook\.com|fb\.watch|fb\.com|tiktok\.com|instagram\.com|pinterest\.com|pin\.it|x\.com|twitter\.com|reddit\.com|redd\.it|vimeo\.com|twitch\.tv|dailymotion\.com|soundcloud\.com)$/i.test(host)
   } catch { return false }
 }
 
@@ -30581,7 +30582,7 @@ function detectDownloadIntent(text) {
       else if (/facebook\.com|fb\.watch/.test(host)) platform = 'facebook'
       else if (/tiktok\.com/.test(host))             platform = 'tiktok'
       else if (/instagram\.com/.test(host))          platform = 'instagram'
-      else if (/pinterest\.com/.test(host))          platform = 'pinterest'
+      else if (/pinterest\.com|pin\.it/.test(host)) platform = 'pinterest'
       else if (/x\.com|twitter\.com/.test(host))     platform = 'twitter'
       else if (/reddit\.com|redd\.it/.test(host))    platform = 'reddit'
       else if (/vimeo\.com/.test(host))              platform = 'vimeo'
@@ -30666,8 +30667,11 @@ function mediaPlatformForUrl(url) {
     if (/^(youtube\.com|youtu\.be|youtube-nocookie\.com|music\.youtube\.com)$/.test(host)) return 'youtube'
     if (/^(facebook\.com|fb\.watch|fb\.com)$/.test(host)) return 'facebook'
     if (/^tiktok\.com$|\.tiktok\.com$/.test(host)) return 'tiktok'
-    if (/^instagram\.com$|\.instagram\.com$/.test(host)) return 'instagram'
-    if (/^pinterest\.(com|co\.[a-z]{2})$|\.pinterest\./.test(host)) return 'pinterest'
+    if (/^instagram\.com$|\.instagram\.com$/.test(host)) {
+      return /^\/(?:p|reel|tv)\/[a-z0-9_-]+/i.test(new URL(url).pathname) || /^\/share\/(?:reel|p)\/[a-z0-9_-]+/i.test(new URL(url).pathname) ? 'instagram' : null
+    }
+    if (host === 'pin.it') return new URL(url).pathname.length > 1 ? 'pinterest' : null
+    if (/^pinterest\.(com|co\.[a-z]{2})$|\.pinterest\./.test(host)) return /^\/pin\/\d+/i.test(new URL(url).pathname) ? 'pinterest' : null
     if (/^(x\.com|twitter\.com)$/.test(host)) return 'twitter'
     if (/^reddit\.com$|^redd\.it$|\.reddit\.com$/.test(host)) return 'reddit'
     if (/^vimeo\.com$|\.vimeo\.com$/.test(host)) return 'vimeo'

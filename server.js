@@ -30557,7 +30557,7 @@ function isValidMediaPlatformUrl(u) {
   if (typeof u !== 'string' || u.length > 2048) return false
   try {
     const host = new URL(u).hostname.replace(/^(www\.|m\.|l\.|vm\.)/i, '')
-    return /^(youtube\.com|youtu\.be|music\.youtube\.com|youtube-nocookie\.com|facebook\.com|fb\.watch|fb\.com|tiktok\.com|instagram\.com|pinterest\.com|x\.com|twitter\.com|reddit\.com|redd\.it|vimeo\.com|twitch\.tv|dailymotion\.com|soundcloud\.com)$/i.test(host)
+    return /^(youtube\.com|youtu\.be|music\.youtube\.com|youtube-nocookie\.com|facebook\.com|fb\.watch|fb\.com|tiktok\.com|instagram\.com|pinterest\.com|pin\.it|x\.com|twitter\.com|reddit\.com|redd\.it|vimeo\.com|twitch\.tv|dailymotion\.com|soundcloud\.com)$/i.test(host)
   } catch { return false }
 }
 

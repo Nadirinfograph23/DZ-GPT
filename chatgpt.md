@@ -2715,3 +2715,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Refresh is performed using GitHub's documented `grant_type=refresh_token` flow. If a refresh token is revoked/expired, the user must reconnect GitHub.
 - Security note: the requested `repo` OAuth scope grants broad repository access; users should approve it only when they intend DZ Agent to create and modify repositories. The `workflow` scope is needed to create/update Actions workflow files.
 - Validation still required: run PR regression and Worker dry-run checks, then perform a real OAuth connection/refresh test using the user's own GitHub account. No merge or production deployment has been performed.
+
+
+## 2026-12-08 — Programming-agent write authorization hardening (PR #203)
+
+- Removed the coding-tool fallback to the developer's integration GitHub token. Every ReAct GitHub operation now requires the authenticated user's token; without it, the tool returns a connect-account error.
+- Added a repository-default-branch check before file writes, batch commits, and file deletion. Existing-repository edits must target a non-default feature branch; the agent then opens a Pull Request for review.
+- Removed branch deletion from the autonomous ReAct tool registry. Existing branches and repositories are not deleted by the agent.
+- Added task routing for generic app creation and explicit run/build/test requests.
+- Added regression assertions for user-token-only access, feature-branch-only edits, protected default branch, encrypted legacy-cookie compatibility, and rotating OAuth refresh.
+- The first CI attempt exposed a literal escaped newline in the new task patterns; corrected the source line breaks and reran CI. Do not treat the earlier failed workflow as a final result.

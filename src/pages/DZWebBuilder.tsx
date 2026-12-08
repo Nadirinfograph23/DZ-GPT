@@ -305,7 +305,7 @@ ${uiuxSkill}
     a.click()
   }
 
-  const projectCodeFiles = result?.htmlCode
+  const projectCodeFiles: Record<string, string> = result?.htmlCode
     ? buildWebProjectFiles({ htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files })
     : {}
 

@@ -39,6 +39,11 @@ assert.match(androidRoute, /const repoOwner = \(await authRes\.json\(\)\)\.login
 assert.match(androidRoute, /لن أكتب فوق مشروع موجود/, 'Android builder must not overwrite an existing repository')
 assert.match(githubAgentRoute, /ensureFeatureBranch\(targetRepo, targetBranch, ghH\)/, 'Legacy GitHub agent update and delete actions must protect the default branch')
 assert.match(githubAgentRoute, /لا يسمح الوكيل بالتعديل المباشر على الفرع الرئيسي/, 'Legacy GitHub agent must explain default-branch protection')
+assert.match(server.slice(server.indexOf("app.post('/api/dz-agent/github/agent-edit'"), server.indexOf('// ===== GITHUB AGENT', server.indexOf("app.post('/api/dz-agent/github/agent-edit'"))), /refs\/heads\/\$\{featureBranch\}/, 'Website editor must create a feature branch before pushing edits')
+assert.match(server.slice(server.indexOf("app.post('/api/dz-agent/github/agent-edit'"), server.indexOf('// ===== GITHUB AGENT', server.indexOf("app.post('/api/dz-agent/github/agent-edit'"))), /\/pulls/, 'Website editor must open a PR instead of publishing edits directly')
+assert.match(server, /const tok = req\.githubOAuthToken/, 'Legacy GitHub endpoints must use the encrypted OAuth session')
+assert.doesNotMatch(server.slice(server.indexOf("app.post('/api/dz-agent/github/exec'"), server.indexOf("// ── POST /api/dz-agent/github/init-empty-repo")), /process\.env\.GITHUB_TOKEN/, 'GitHub command execution must not fall back to developer credentials')
+assert.doesNotMatch(server.slice(server.indexOf("app.post('/api/dz-agent/github/init-empty-repo'"), server.indexOf('// ════')), /process\.env\.GITHUB_TOKEN/, 'Repository initialization must use the connected user's OAuth token')
 assert.doesNotMatch(githubAgentRoute, /api\.vercel\.com\/v13\/deployments/, 'GitHub coding actions must not trigger Vercel production deployment')
 assert.equal(server.split("const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')").length - 1, 2, "Both ReAct streaming endpoints must use the user's OAuth session")
 

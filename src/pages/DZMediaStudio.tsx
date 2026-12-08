@@ -3,9 +3,21 @@ import { useNavigate } from 'react-router-dom'
 import '../styles/dz-media-studio.css'
 
 // ── Interfaces ───────────────────────────────────────────────────────────────
-interface ModelDef {
-  id: string; label: string; badge?: string; tier: 'fast' | 'premium'
-  group: string; waitSecs?: number | null; desc?: string
+interface ModelDef { id: string; label: string; badge?: string; tier: 'fast' | 'premium'; group: string; desc?: string }
+declare global { interface Window { puter?: { ai?: { txt2img: (prompt: string, options: Record<string, unknown>) => Promise<HTMLImageElement> } } } }
+let puterSdkPromise: Promise<void> | null = null
+function loadPuterSdk(): Promise<void> {
+  if (window.puter?.ai?.txt2img) return Promise.resolve()
+  if (puterSdkPromise) return puterSdkPromise
+  puterSdkPromise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-dz-puter-sdk]')
+    const script = existing || document.createElement('script')
+    script.src = 'https://js.puter.com/v2/'; script.async = true; script.dataset.dzPuterSdk = 'true'
+    script.onload = () => window.puter?.ai?.txt2img ? resolve() : reject(new Error('تعذّر تهيئة Puter.js'))
+    script.onerror = () => reject(new Error('تعذّر تحميل Puter.js'))
+    if (!existing) document.head.appendChild(script)
+  }).catch(error => { puterSdkPromise = null; throw error })
+  return puterSdkPromise
 }
 interface AspectPreset {
   label: string; sub: string; w: number; h: number; shape: 'tall'|'square'|'wide'|'photo'
@@ -28,26 +40,15 @@ const IMG_PRESETS: AspectPreset[] = [
   { label: 'كلاسيك', sub: '4:3',  w: 1024, h: 768,  shape: 'photo'  },
 ]
 
-const DEFAULT_MODELS: ModelDef[] = [
-  { id: 'auto',         label: '⚡ DZ Image (FLUX)',    badge: 'مجاني', tier: 'fast',    group: 'DZ MEDIA',        waitSecs: 10, desc: 'FLUX.1 — توليد سريع ~10 ثانية مجاني دائماً'            },
-  { id: 'turbo',        label: '🚀 Turbo',               badge: 'مجاني', tier: 'fast',    group: 'DZ MEDIA',        waitSecs: 5,  desc: 'SDXL Turbo — أسرع نموذج ~5 ثانية'                      },
-  { id: 'flux-realism', label: '📷 FLUX Realism',        badge: 'مجاني', tier: 'fast',    group: 'DZ MEDIA',        waitSecs: 15, desc: 'صور واقعية فوتوريالستيك — مجاني تماماً'                },
-  { id: 'flux-anime',   label: '🌸 FLUX Anime',          badge: 'مجاني', tier: 'fast',    group: 'DZ MEDIA',        waitSecs: 15, desc: 'رسوم أنيمي واحترافية — مجاني تماماً'                   },
-  { id: 'flux-3d',      label: '🧊 FLUX 3D',             badge: 'مجاني', tier: 'fast',    group: 'DZ MEDIA',        waitSecs: 15, desc: 'تصيير ثلاثي الأبعاد — مجاني تماماً'                    },
-  { id: 'flux-cablyai', label: '🎭 FLUX CablyAI',        badge: 'مجاني', tier: 'fast',    group: 'DZ MEDIA',        waitSecs: 15, desc: 'فوتوريالستيك احترافي بجودة استوديو'                    },
-  { id: 'playground',   label: '🎮 Playground v2',        badge: 'مجاني', tier: 'fast',    group: 'DZ MEDIA',        waitSecs: 15, desc: 'نموذج جمالي فائق الجودة — مجاني'                       },
-  { id: 'horde',        label: '🌐 Stable Horde (HD)',   badge: 'مجاني', tier: 'fast',    group: 'DZ MEDIA HD',     waitSecs: 90, desc: 'شبكة GPU مجتمعية — جودة عالية جداً ~60-120 ث'          },
-  { id: 'perchance',    label: '🎲 Perchance AI',         badge: 'جديد',  tier: 'fast',    group: 'مزودون خارجيون', waitSecs: 20, desc: 'Perchance AI Generator — مجاني بدون مفتاح'              },
-  { id: 'raphael',      label: '🖌️ Raphael AI',          badge: 'جديد',  tier: 'fast',    group: 'مزودون خارجيون', waitSecs: 25, desc: 'Raphael AI — FLUX مجاني عالي الجودة'                    },
-  { id: 'freeforai',    label: '🆓 FreeForAI',            badge: 'جديد',  tier: 'fast',    group: 'مزودون خارجيون', waitSecs: 30, desc: 'FreeForAI — متعدد النماذج مجاناً'                      },
+const IMAGE_MODELS: ModelDef[] = [
+  { id: 'google/gemini-3-pro-image', label: 'Nano Banana Pro', badge: 'تفاصيل دقيقة', tier: 'premium', group: 'Google', desc: 'صور دقيقة وملصقات وتحرير إبداعي' },
+  { id: 'openai/gpt-image-2.6-flare', label: 'GPT Image 2.6 Flare', badge: 'احترافي', tier: 'premium', group: 'OpenAI', desc: 'جودة عالية وتكوين مشاهد متقدم' },
+  { id: 'x-ai/grok-imagine-image-2.0', label: 'Grok Imagine 2.0', badge: 'إبداعي', tier: 'premium', group: 'xAI', desc: 'مشاهد فنية وسينمائية' },
+  { id: 'black-forest-labs/flux-2-pro', label: 'FLUX.2 Pro', badge: 'واقعية', tier: 'premium', group: 'Black Forest Labs', desc: 'واقعية وتفاصيل فوتوغرافية' },
+  { id: 'ideogram-ai/ideogram-4-5', label: 'Ideogram 4.5', badge: 'تصميم وكتابة', tier: 'premium', group: 'Ideogram', desc: 'ملصقات وتصاميم تحتوي على كتابة' },
+  { id: 'byteplus/seedream-4-5-251128', label: 'Seedream 4.5', badge: 'متعدد الاستخدامات', tier: 'premium', group: 'BytePlus', desc: 'توليد صور وتصميم بجودة عالية' },
+  { id: 'black-forest-labs/flux-2-klein-9b-base', label: 'FLUX.2 Klein 9B', badge: 'أسرع', tier: 'fast', group: 'Black Forest Labs', desc: 'خيار أسرع للتجارب' },
 ]
-
-const EXTERNAL_PROVIDERS = new Set(['perchance', 'raphael', 'freeforai'])
-const TIER_COLOR: Record<string, string> = {
-  premium: 'linear-gradient(135deg,#f59e0b,#d97706)',
-  fast:    'linear-gradient(135deg,#6366f1,#818cf8)',
-}
-
 const PRO_FILTERS = [
   'Portrait', 'Landscape', 'Anime', 'Realistic', 'Painting',
   'Fantasy', 'Sci-Fi', 'Architecture', 'Logo', 'Character Design',
@@ -68,8 +69,8 @@ export default function DZMediaStudio() {
 
   // ── Generate states ────────────────────────────────────────────────────────
   const [prompt, setPrompt]             = useState('')
-  const [model, setModel]               = useState('auto')
-  const [models, setModels]             = useState<ModelDef[]>(DEFAULT_MODELS)
+  const [model, setModel]               = useState('google/gemini-3-pro-image')
+  const [quality, setQuality]           = useState('high')
   const [width, setWidth]               = useState(768)
   const [height, setHeight]             = useState(768)
   const [loading, setLoading]           = useState(false)
@@ -107,14 +108,7 @@ export default function DZMediaStudio() {
     return () => { if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null } }
   }, [loading])
 
-  useEffect(() => {
-    fetch('/api/chatimg/models')
-      .then(r => r.json())
-      .then(d => { if (d.models?.length) setModels(d.models) })
-      .catch(() => {})
-  }, [])
-
-  const selectedModel = models.find(m => m.id === model) || models[0]
+  const selectedModel = IMAGE_MODELS.find(m => m.id === model) || IMAGE_MODELS[0]
 
   // ── Generate handlers ─────────────────────────────────────────────────────
   const handleEnhance = useCallback(async () => {
@@ -144,56 +138,25 @@ export default function DZMediaStudio() {
   }, [prompt])
 
   const handleGenerate = useCallback(async () => {
-    if (!prompt.trim()) { setError('الرجاء كتابة وصف'); return }
-    setLoading(true); setError(''); setResult(null)
-
-    const mDef    = DEFAULT_MODELS.find(m => m.id === model) || DEFAULT_MODELS[0]
-    const waitSec = mDef.waitSecs ?? 12
-    setProgress(`🎨 جاري توليد الصورة وفق وصفك بـ ${mDef.label} (~${waitSec} ثانية)...`)
-
-    const isExternal = EXTERNAL_PROVIDERS.has(model)
-    const endpoint   = isExternal ? '/api/dz-media/providers/generate' : '/api/chatimg/generate'
-    const body       = isExternal
-      ? JSON.stringify({ prompt, width, height, provider: model })
-      : JSON.stringify({ prompt, model, width, height })
-
-    const timeoutMs = model === 'horde' ? 175_000 : isExternal ? 80_000 : 65_000
-    const ac = new AbortController()
-    const timeoutId = setTimeout(() => ac.abort(), timeoutMs)
-
+    if (!prompt.trim()) { setError('الرجاء كتابة وصف الصورة أولاً'); return }
+    setLoading(true); setError(''); setResult(null); setImgLoading(false)
+    setProgress('جاري الاتصال بمحرك Puter AI...')
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body, signal: ac.signal,
-      })
-      clearTimeout(timeoutId)
-      if (!res.ok) {
-        const text = await res.text().catch(() => '')
-        if (res.status === 451) throw new Error('المحتوى محظور — الرجاء تعديل الوصف')
-        throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`)
-      }
-      const data = await res.json() as {
-        ok: boolean; url?: string; promptUsed?: string; englishPrompt?: string
-        model?: string; provider?: string; error?: string; translated?: boolean
-        generationTime?: number; cached?: boolean
-      }
-      if (data.ok && data.url) {
-        setImgLoading(true)
-        const displayProvider = isExternal ? (data.provider || mDef.label) : maskedProvider(data.provider || '')
-        const displayModel    = isExternal ? (data.model    || mDef.label) : maskedModel(data.model || model)
-        const usedPrompt      = data.promptUsed || data.englishPrompt || prompt
-        setResult({ type: 'image', url: data.url, prompt: usedPrompt, model: displayModel, provider: displayProvider, translatedPrompt: data.translated ? usedPrompt : undefined })
-      } else {
-        setError(data.error || 'فشل التوليد — حاول مجدداً أو جرّب نموذجاً آخر')
-      }
+      await loadPuterSdk()
+      setProgress('جارٍ إنشاء الصورة بالنموذج المختار...')
+      const image = await window.puter!.ai!.txt2img(prompt.trim(), { model, quality, width, height })
+      if (!image?.src) throw new Error('لم يُرجع النموذج صورة صالحة')
+      setImgLoading(true)
+      setResult({ type: 'image', url: image.src, prompt, model: selectedModel.label, provider: 'Puter.js · ' + selectedModel.group })
     } catch (err: unknown) {
-      clearTimeout(timeoutId)
-      const isAbort = err instanceof Error && err.name === 'AbortError'
-      setError(isAbort ? 'انتهت مهلة الطلب — جرّب نموذجاً أسرع كـ Turbo'
-        : `فشل الاتصال بالخادم — ${err instanceof Error ? err.message.slice(0, 80) : 'خطأ غير معروف'}`)
-    }
-    setLoading(false); setProgress('')
-  }, [prompt, model, width, height])
+      const message = err instanceof Error ? err.message : 'خطأ غير معروف'
+      const detail = err as { code?: string; errorCode?: string }
+      const code = String(detail?.errorCode || detail?.code || '')
+      if (code === 'insufficient_funds' || /insufficient.funds|402/i.test(message)) setError('رصيد حساب Puter لا يكفي لهذا النموذج. تحقق من رصيدك أو اختر نموذجاً آخر.')
+      else if (/moderation_flagged/i.test(code + message)) setError('تم رفض الوصف بواسطة فلتر المحتوى. عدّل الوصف ثم أعد المحاولة.')
+      else setError('تعذّر توليد الصورة: ' + message.slice(0, 180))
+    } finally { setLoading(false); setProgress('') }
+  }, [prompt, model, quality, width, height, selectedModel])
 
   // ── Search handlers ───────────────────────────────────────────────────────
   const handleSearch = useCallback(async (pg = 0, filterOverride?: string) => {

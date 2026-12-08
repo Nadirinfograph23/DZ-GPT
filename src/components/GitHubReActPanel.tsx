@@ -4,7 +4,7 @@ import {
   FileCode, GitBranch, GitPullRequest, FolderOpen,
   FilePlus, Trash2, Zap, User, Eye, Brain,
   AlertTriangle, ChevronDown, ChevronUp, ExternalLink, Copy, Check,
-  Globe, Terminal, Sparkles,
+  Globe, Terminal, Sparkles, Search,
 } from 'lucide-react'
 
 export interface ReActStep {

@@ -14780,7 +14780,7 @@ app.post('/api/dz-agent/github/pages/stream-deploy', async (req, res) => {
 // ── POST /api/dz-agent/github/pages/deploy-existing-stream ─────────────────
 // SSE: Deploy/redeploy an EXISTING repo to GitHub Pages + stream live progress
 app.post('/api/dz-agent/github/pages/deploy-existing-stream', async (req, res) => {
-  const token = req.githubOAuthToken || (req.body.token ? sanitizeString(String(req.body.token), 300) : '')
+  const token = req.githubOAuthToken
   if (!token) return res.status(401).json({ error: 'GitHub token مطلوب. ارتبط أولاً.' })
 
   const repoFull = sanitizeString(String(req.body.repo || ''), 200)
@@ -15037,8 +15037,8 @@ app.post('/api/dz-agent/github/create-branch', async (req, res) => {
   const { repo, branch, fromBranch = 'main', token } = req.body
   if (!repo || !branch) return res.status(400).json({ error: 'repo و branch مطلوبان.' })
   if (!isValidGithubRepo(repo)) return res.status(400).json({ error: 'Invalid repo format.' })
-  const tok = sanitizeString(token || process.env.GITHUB_TOKEN || '', 300)
-  if (!tok) return res.status(500).json({ error: 'GITHUB_TOKEN غير مضبوط.' })
+  const tok = req.githubOAuthToken
+  if (!tok) return res.status(401).json({ error: 'اتصل بحساب GitHub الشخصي أولاً.' })
 
   const ghHeaders = {
     Authorization: `token ${tok}`,
@@ -15119,7 +15119,8 @@ app.post('/api/dz-agent/github/create-branch', async (req, res) => {
 // ── POST /api/dz-agent/github/create-repo-full ────────────────────────────
 // Full pipeline: create repo + main branch + README + optional index.html + GitHub Pages
 app.post('/api/dz-agent/github/create-repo-full', async (req, res) => {
-  const { repoName, description = '', isWebsite = false, prompt = '', token, isPrivate = false } = req.body
+  const { repoName, description = '', isWebsite = false, prompt = '', isPrivate = false } = req.body
+  const token = req.githubOAuthToken
   if (!repoName) return res.status(400).json({ error: 'repoName مطلوب.' })
   const tok = req.githubOAuthToken || (token ? sanitizeString(String(token), 300) : '')
   if (!tok) return res.status(401).json({ error: 'اربط حساب GitHub الشخصي أولاً.' })
@@ -15275,7 +15276,8 @@ app.post('/api/dz-agent/github/create-repo-full', async (req, res) => {
 // Natural language GitHub command executor — maps NL → real GitHub API operations
 // Understands: create file, edit file, create branch, commit, deploy pages, fix error
 app.post('/api/dz-agent/github/exec', async (req, res) => {
-  const { command, repo, branch = 'main', context = {}, token } = req.body
+  const { command, repo, branch = 'main', context = {} } = req.body
+  const token = req.githubOAuthToken
   if (!command) return res.status(400).json({ error: 'command مطلوب.' })
   const tok = sanitizeString(token || process.env.GITHUB_TOKEN || '', 300)
   if (!tok) return res.status(500).json({ error: 'GITHUB_TOKEN غير مضبوط.' })
@@ -15348,6 +15350,12 @@ app.post('/api/dz-agent/github/exec', async (req, res) => {
 
     // For create/edit/fix/commit — use AI to generate content then push
     if ((isCreateFile || isEditFile || isFixError || isCommit) && repo) {
+      // Protect the repository's default branch. Existing-project changes require a user-created feature branch.
+      const repoMetaRes = await fetch(`https://api.github.com/repos/${repo}`, { headers: ghHeaders, signal: AbortSignal.timeout(8000) })
+      if (!repoMetaRes.ok) return res.status(repoMetaRes.status).json({ error: 'تعذّر التحقق من المستودع قبل التعديل.' })
+      const repoMeta = await repoMetaRes.json()
+      if (branch === repoMeta.default_branch) return res.status(400).json({ error: `التعديل المباشر على الفرع الرئيسي "${repoMeta.default_branch}" محمي. أنشئ فرع عمل أولاً.` })
+
       // Step 1: Identify target file
       const fileMatch = command.match(/["']([^"']+\.\w+)["']|(\S+\.\w{2,5})/i)
       const targetFile = context.filePath || fileMatch?.[1] || fileMatch?.[2] || 'index.html'
@@ -15512,8 +15520,8 @@ app.post('/api/dz-agent/github/init-empty-repo', async (req, res) => {
 // ── GET /api/dz-agent/github/verify-env ────────────────────────────────────
 // Check: token validity, repo access, branch existence, Pages status, permissions
 app.post('/api/dz-agent/github/verify-env', async (req, res) => {
-  const { repo, branch = 'main', token } = req.body
-  const tok = resolveGitHubToken(token)
+  const { repo, branch = 'main' } = req.body
+  const tok = req.githubOAuthToken
   const report = { ok: false, checks: {}, errors: [] }
 
   // 1. Token check
@@ -15588,11 +15596,12 @@ app.post('/api/dz-agent/github/verify-env', async (req, res) => {
 // Full execution pipeline: NL command → plan → execute → verify → report
 // Supports: create/edit/delete files, create repo, create branch, deploy Pages, commit
 app.post('/api/dz-agent/github/exec-pipeline', async (req, res) => {
-  const { command, repo, branch = 'main', files = [], commitMessage, token, deployPages = false } = req.body
+  const { command, repo, branch = 'main', files = [], commitMessage, deployPages = false } = req.body
+  const token = req.githubOAuthToken
   if (!command && files.length === 0) return res.status(400).json({ error: 'command أو files مطلوب' })
 
-  const tok = resolveGitHubToken(token)
-  if (!tok) return res.status(401).json({ error: 'GITHUB_PERSONAL_ACCESS_TOKEN / GITHUB_TOKEN غير مضبوط في Replit Secrets' })
+  const tok = token
+  if (!tok) return res.status(401).json({ error: 'اتصل بحساب GitHub الشخصي أولاً.' })
 
   const hdr = ghHeaders(tok)
   const pipeline = { steps: [], errors: [], verifications: {}, ok: false }
@@ -15722,8 +15731,8 @@ app.post('/api/dz-agent/github/exec-pipeline', async (req, res) => {
 
 // ── GET /api/dz-agent/github/agent-status ──────────────────────────────────
 // Quick status: token configured + authenticated user info + rate limit
-app.get('/api/dz-agent/github/agent-status', async (_req, res) => {
-  const tok = resolveGitHubToken()
+app.get('/api/dz-agent/github/agent-status', async (req, res) => {
+  const tok = req.githubOAuthToken
   if (!tok) return res.json({ ok: false, error: 'لا يوجد GITHUB_PERSONAL_ACCESS_TOKEN أو GITHUB_TOKEN', configured: false })
 
   try {

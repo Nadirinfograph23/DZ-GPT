@@ -114,6 +114,15 @@ const previousSecret = process.env.GITHUB_OAUTH_COOKIE_SECRET
 const previousClientId = process.env.GITHUB_CLIENT_ID
 const previousClientSecret = process.env.GITHUB_CLIENT_SECRET
 const previousFetch = globalThis.fetch
+globalThis.fetch = async (url) => {
+  const parsed = new URL(url)
+  assert.equal(parsed.pathname, '/search/repositories')
+  assert.equal(parsed.searchParams.get('q'), 'arabic rtl components')
+  return new Response(JSON.stringify({ total_count: 1, items: [{ full_name: 'example/arabic-ui', description: 'RTL component kit', html_url: 'https://github.com/example/arabic-ui', stargazers_count: 42, forks_count: 3, language: 'TypeScript', license: { spdx_id: 'MIT' }, pushed_at: '2026-12-01T00:00:00Z', default_branch: 'main', topics: ['rtl', 'react'] }] }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+}
+const repoSearch = await executeGithubTool('search_repositories', { query: 'arabic rtl components', per_page: 5, token: 'user-token' })
+assert.equal(repoSearch.total, 1, 'Agent must search public GitHub repositories with the connected user token')
+assert.equal(repoSearch.results[0].license, 'MIT', 'Repository discovery must expose license metadata for screening')
 process.env.GITHUB_OAUTH_COOKIE_SECRET = 'programming-agent-oauth-test-secret'
 process.env.GITHUB_CLIENT_ID = 'test-client-id'
 process.env.GITHUB_CLIENT_SECRET = 'test-client-secret'

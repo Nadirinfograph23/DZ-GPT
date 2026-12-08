@@ -48,8 +48,7 @@ assert.doesNotMatch(githubAgentRoute, /api\.vercel\.com\/v13\/deployments/, 'Git
 assert.equal(server.split("const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')").length - 1, 2, "Both ReAct streaming endpoints must use the user's OAuth session")
 
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-status'/, 'A user-scoped OAuth status endpoint must exist')
-assert.match(githubRoutes, /scope:'repo read:user workflow'/, 'OAuth must request workflow permission for creating Android build workflows')
-assert.match(githubRoutes, /scope:'repo read:user workflow offline_access'/, 'OAuth must request refresh-token support for expiring GitHub sessions')
+assert.match(githubRoutes, /scope:'repo read:user workflow offline_access'/, 'OAuth must request repository, user, workflow and refresh-token permissions')
 assert.match(githubRoutes, /function decryptOAuthSession/, 'Encrypted OAuth sessions must be decoded')
 assert.match(githubRoutes, /return \{accessToken:plain,legacy:true\}/, 'Previously encrypted raw-token cookies must remain compatible')
 assert.match(githubRoutes, /grant_type:'refresh_token'/, 'Expired OAuth access tokens must use GitHub refresh-token grant')

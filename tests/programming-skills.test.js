@@ -9,6 +9,7 @@ assert.equal(classifyProgrammingTask('أصلح الكود الذي لا يعمل
 assert.equal(classifyProgrammingTask('حلل المشروع والمستودع'), 'analyze')
 assert.equal(isProgrammingTask('ما هو موقع الجزائر؟'), false, 'A general question about a location must not enter coding mode')
 assert.equal(isProgrammingTask('أخبار نشر اليوم'), false, 'A news publishing phrase must not enter coding mode')
+assert.equal(isProgrammingTask('[المستودع النشط: user/repo]\\nأضف الوضع الداكن'), true, 'An active repository workspace must receive programming skills')
 
 const androidPrompt = buildProgrammingSystemPrompt({ query: 'Build an Android app with Kotlin', githubLogin: 'test-user' })
 assert.match(androidPrompt, /Authenticated GitHub account: @test-user/)

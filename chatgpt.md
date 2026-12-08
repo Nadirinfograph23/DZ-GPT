@@ -2891,3 +2891,5 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - ضبط تحويل مستويات الجودة وفق حدود كل مزود؛ Grok Imagine يستخدم `auto` بدلاً من إرسال قيمة `high` غير مدعومة. تم تعديل التوثيق مع آخر مراجعة للواجهة.
 
 - أضيف `tests/dz-media-puter.test.js` إلى أمر `npm run build` للتحقق من دمج Puter.js، قائمة النماذج الجديدة، موافقة التكلفة، ومقاييس الصور، والتأكد من أن واجهة التوليد لا تستدعي مسارات المحركات القديمة.
+
+- تم تصحيح محددات اختبار Puter لتطابق استدعاء `window.puter!.ai!.txt2img` والتحقق من عدم استدعاء endpoints القديمة.

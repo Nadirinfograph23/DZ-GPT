@@ -24,7 +24,7 @@ export function buildWebPreviewHtml(options: {
   for (const [path, source] of Object.entries(projectFiles)) {
     if (!/^assets\/(?:script|module)(?:-\d+)?\.js$/.test(path)) continue
     const scriptPattern = new RegExp(
-      '<script\\b([^>]*)src=["\\']\\.\\/' + path + '["\\']([^>]*)><\\/script>',
+      `<script\\b([^>]*)src=["']\\.\\/src/lib/web-project-preview.ts["']([^>]*)><\\/script>`,
       'i',
     )
     const match = html.match(scriptPattern)

@@ -139,7 +139,7 @@ export function createGitHubRouter(deps = {}) {
     }catch(err){console.error('[github/oauth/callback]',err.message);res.setHeader('Set-Cookie',clear);return res.status(500).send('GitHub OAuth failed. Please try again.')}
   });
   router.post('/auth/github/logout',(req,res)=>{res.setHeader('Set-Cookie',makeCookie(OAUTH_TOKEN_COOKIE,'',{maxAge:0,path:'/',httpOnly:true,secure:true,sameSite:'Lax'}));res.json({ok:true})});
-  router.use(async(req,res,next)=>{let session=decryptOAuthSession(parseCookies(req)[OAUTH_TOKEN_COOKIE]||'');if(!session?.accessToken)return next();try{const refreshed=await refreshOAuthSession(session);if(refreshed.invalid)return next();session=refreshed.session;if(refreshed.refreshed)res.append('Set-Cookie',makeCookie(OAUTH_TOKEN_COOKIE,encryptOAuthToken(session),{maxAge:oauthSessionMaxAge(session),path:'/',httpOnly:true,secure:true,sameSite:'Lax'}))}catch(error){console.warn('[github/oauth/refresh] refresh deferred:',error.message)}if(session.expiresAt&&session.expiresAt<=Date.now())return next();req.githubOAuthToken=session.accessToken;if(req.body&&typeof req.body==='object'&&!req.body.token)req.body.token=session.accessToken;next()});
+  router.use(async(req,res,next)=>{let session=decryptOAuthSession(parseCookies(req)[OAUTH_TOKEN_COOKIE]||'');if(!session?.accessToken)return next();try{const refreshed=await refreshOAuthSession(session);if(refreshed.invalid)return next();session=refreshed.session;if(refreshed.refreshed)res.append('Set-Cookie',makeCookie(OAUTH_TOKEN_COOKIE,encryptOAuthToken(session),{maxAge:oauthSessionMaxAge(session),path:'/',httpOnly:true,secure:true,sameSite:'Lax'}))}catch(error){console.warn('[github/oauth/refresh] refresh deferred:',error.message)}if(session.expiresAt&&session.expiresAt<=Date.now())return next();req.githubOAuthSession=session;req.githubOAuthToken=session.accessToken;if(req.body&&typeof req.body==='object'&&!req.body.token)req.body.token=session.accessToken;next()});
 
   // User-scoped GitHub endpoints: never fall back to the developer's server token.
   router.get('/dz-agent/github/oauth-status', async (req, res) => {
@@ -153,7 +153,7 @@ export function createGitHubRouter(deps = {}) {
       if (!response.ok) return res.status(401).json({ ok: false, oauthRequired: true, oauthEnabled: !!process.env.GITHUB_CLIENT_ID, error: 'GitHub session expired' })
       const user = await response.json()
       const grantedScopes = (response.headers.get('x-oauth-scopes') || '').split(',').map(scope => scope.trim()).filter(Boolean)
-      return res.json({ ok: true, login: user.login, name: user.name || user.login, avatar: user.avatar_url, oauth: true, oauthEnabled: true, scopes: grantedScopes, workflowScope: grantedScopes.includes('workflow') })
+      return res.json({ ok: true, login: user.login, name: user.name || user.login, avatar: user.avatar_url, oauth: true, oauthEnabled: true, scopes: grantedScopes, workflowScope: grantedScopes.includes('workflow'), tokenRefreshEnabled: !!req.githubOAuthSession?.refreshToken })
     } catch (error) {
       return res.status(502).json({ ok: false, error: error.message })
     }

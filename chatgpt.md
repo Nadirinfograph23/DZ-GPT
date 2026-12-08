@@ -2932,3 +2932,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - إصلاح AI DZ img PRO بترجمة الاستعلام العربي إلى الإنجليزية قبل بحث Pinterest، والإبقاء على كلمات الموضوع الأصلية وعدم إضافة توسعات عامة تشتت النتائج. أضيف fallback لأسماء/أماكن جزائرية مثل الأمير عبد القادر والقصبة.
 - أضيفت اختبارات انحدار لبطاقة الحصة، النموذج الافتراضي، رفع الصور، العداد، وترجمة بحث Pinterest.
 - التغييرات على الفرع `feature/dz-media-image-edit-pinterest-precision-2026-12-08`؛ لم يتم دمجها أو نشرها بعد. يلزم CI واختبار تحرير صورة فعلياً عبر Puter قبل اعتمادها للإنتاج.
+
+### متابعة التحقق من DZ Media والنشر الآلي — 2026-12-08
+
+- اكتمل بناء Cloudflare بنجاح على commit `e29338a262bad443e9826b2e155de85d7028a9f2`، وتم إنشاء Worker version `950` وتوجيه 100% من حركة Worker `dzagent` إليها. نطاق `dzagent.app` مربوط ببيئة `production` لهذا الـ Worker؛ لذلك هذه كانت عملية نشر إنتاجي آلية من فرع الميزة وليست Preview.
+- تم تعديل Cloudflare Build trigger `2ca4712e-7e6a-4c9f-813c-5361d25cfc74` لإضافة فرع هذه المهمة إلى `branch_excludes`، لمنع أي push لاحق لهذا الفرع من إعادة نشر الإنتاج. لم يتغير trigger الفرع الرئيسي.
+- تم تأكيد نجاح اختبارات regression وtype-check وproduction build على commit السابق، بما فيها اختبارات DZ Media Puter الحالية وDZTube والبحث عن الصور وترجمة أوصاف الصور.
+- تم تصحيح Pinterest scraper: قيمة `options.query` ترسل كنص البحث الأصلي بدلاً من قيمة URL-encoded (كانت تسبب double encoding)، وإضافة X-CSRFToken عند توفره من cookie. كما أضيفت ترجمات ثابتة للأمير عبد القادر والقصبة وصيغ الوقوف.
+- PR #206 ما زال Draft ومفتوحاً ولم يتم دمجه يدوياً. تغييرات إصلاح Pinterest الأخيرة تحتاج إعادة CI. تعذر اختبار طلب Pinterest المباشر وتوليد/تعديل صورة حقيقية عبر جلسة Puter من بيئة التحقق الحالية؛ دعم `input_images` مؤكد من وثائق Puter، لكن كلفة الاستخدام تتبع حساب المستخدم والنموذج.

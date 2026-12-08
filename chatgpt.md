@@ -2733,3 +2733,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - The agent is instructed to run workflows only when the user asks for execution, then inspect `get_actions` and `get_workflow_artifacts` before reporting build/test outcomes.
 - Added a runtime regression test for dispatch request method, endpoint, ref and accepted response.
 - No arbitrary shell execution is claimed inside the Cloudflare Worker; actual project commands run in GitHub Actions runners.
+
+
+## 2026-12-08 — Legacy GitHub endpoint hardening (PR #203)
+
+- Removed developer-token fallbacks from the legacy GitHub command executor, repository initializer, environment verifier, execution pipeline, and status route; these routes now require the current user's encrypted OAuth session.
+- Existing-repository edits in the legacy command executor and execution pipeline reject writes to the repository's default branch.
+- The website editor now creates a dedicated `dz-agent/edit-*` branch, commits the generated HTML there, and opens a Pull Request instead of changing the published default branch directly.
+- The unified GitHub agent API now rejects direct edits/deletions on the default branch and no longer triggers Vercel production deployments.
+- Added regression checks for legacy branch protection, OAuth-only access, and PR-based website editing.
+- These changes are still in PR #203 and are not live. Production deployment remains controlled by the existing Cloudflare Worker workflow after an explicitly approved merge.

@@ -357,7 +357,7 @@ export default function DZMediaStudio() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                   <strong style={{ color: '#e9ff64', fontSize: 13 }}>حصة Puter الشهرية</strong>
                   <button type="button" onClick={refreshPuterAccount} disabled={usageLoading} style={{ background: 'transparent', border: '1px solid rgba(233,255,100,.35)', color: '#e9ff64', borderRadius: 8, padding: '5px 9px', fontSize: 11 }}>
-                    {usageLoading ? 'جارٍ التحديث…' : 'تحديث الرصيد'}
+                    {usageLoading ? 'جارٍ التحديث…' : 'تحديث الحصة'}
                   </button>
                 </div>
                 {puterUsage ? (

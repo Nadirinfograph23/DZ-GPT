@@ -2779,3 +2779,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - مقارنة الفرعين أظهرت أن فرع UI/UX متأخر عن فرع محرك GitHub بcommit واحد ومتقدم بسبعة commits. يجب إعادة فحص المقارنة وCI بعد التعديل؛ لم يتم الدمج أو النشر.
 - صفحات `/web-builder` و`/my-projects` موجودة بالفعل في المشروع. الفحص الأولي يبين أن الحفظ الحالي يستخدم `localStorage` على الجهاز ويحفظ `htmlCode` فقط، لذلك لا ينبغي وصفه بعد بأنه حفظ سحابي أو حفظ مشروع كامل متعدد الملفات. المرحلة القادمة ستفحص مولّد Web Builder ومساراته قبل توسيعه مع الحفاظ على استقلاله عن GitHub.
 - روابط الموقع الحي لم تكن قابلة للفحص من أداة التصفح في هذه الجلسة؛ لم يتم إجراء اختبار إنتاجي للصفحات.
+
+### فصل Web Builder عن GitHub وتحسين تصدير المشاريع — 2026-12-08
+
+- **الاستقلال عن GitHub:** `/web-builder` يواصل إرسال طلبات البناء إلى `/api/dz-agent-chat` مع `source: 'web-builder'`، ولا يحتاج OAuth أو مستودع GitHub لإنشاء الموقع. ركن `/github-agent` يبقى مساراً منفصلاً لأعمال المستودعات والـ commits والـ PRs.
+- **إعادة استخدام المهارات:** أضيف استدعاء `buildUIUXSystemPrompt({ taskType: 'web' })` إلى إنشاء الموقع وإعادة بنائه من رابط. بذلك يستفيد Web Builder من تعليمات التصميم المتجاوب وRTL والعربية وفحص التراخيص ونسبة DZ AGENT دون تحويله إلى GitHub Builder.
+- **مشاريعي:** الحفظ الحالي في `DZMyProjects` محلي على متصفح الجهاز عبر `localStorage` ويحتفظ بنسخة HTML. أضيف تصدير ZIP من بطاقات المشاريع ومن نافذة المعاينة، ويحتوي حالياً على `index.html` و`README.md`. لا ندّعي أن التخزين سحابي أو متزامن بين الأجهزة.
+- **فحص الكود:** تبويب كود HTML كان موجوداً في Web Builder قبل هذه التغييرات، وتم الحفاظ عليه. خيار ZIP الموجود في Web Builder نفسه محفوظ أيضاً.
+- **اختبار جديد:** `tests/web-builder-isolation.test.js` يتحقق من أن Web Builder يستخدم المهارة المشتركة، يحتفظ بمصدره المستقل، ولا يستدعي GitHub OAuth/API، وأن My Projects يصدر ZIP. أضيف إلى `test:programming-skills` وإلى مسار build.
+- **فشل CI إضافي موروث من تحديث فرع محرك GitHub:** اختبار حماية الفرع الرئيسي كان يتوقع رسالة قديمة `Direct edits to the default branch are disabled`، بينما المنفذ الحالي يعيد `Create a feature branch before changing repository files.` تم تحديث assertion فقط ليتحقق من الرسالة الحالية التي تعني رفض الكتابة المباشرة على الفرع الافتراضي.
+- **Commits المرحلة:** Web Builder UI/UX `ec88b1576104fbdbce134a9b5769a0dc18841a72`؛ ZIP مشاريعي `619a8c42ceb87fd54721e9f27df2fc7b5c48aa01`؛ اختبار العزل `c737ae0c09ff6e343ab19ab19fd0ade80d7b1460`؛ تحديث اختبار الحماية `7ea5a26eb168013c1304705808c750962072300b`؛ آخر تحديث package scripts `7648404ee9f533c4461c833b38062d037d07ad6b`.
+- **التحقق:** بعد تصحيح الاختبارين، بدأت GitHub Actions runs للأحداث الأخيرة؛ لا توجد نتيجة خضراء نهائية بعد. لم يتم الدمج أو النشر.

@@ -6,6 +6,7 @@ const ui = readFileSync(new URL('../src/pages/DZAgentGitHub.tsx', import.meta.ur
 const styles = readFileSync(new URL('../src/styles/dz-agent-github.css', import.meta.url), 'utf8')
 const githubRoutes = readFileSync(new URL('../routes/github.js', import.meta.url), 'utf8')
 const agentModeBar = readFileSync(new URL('../src/components/AgentModeBar.tsx', import.meta.url), 'utf8')
+const chatBox = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 
 const buildStart = server.indexOf("app.post('/api/dz-agent/github/agent-build'")
 const androidStart = server.indexOf("app.post('/api/dz-agent/android/build'")
@@ -33,6 +34,9 @@ assert.match(androidRoute, /لن أكتب فوق مشروع موجود/, 'Androi
 assert.equal(server.split("const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')").length - 1, 2, "Both ReAct streaming endpoints must use the user's OAuth session")
 
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-status'/, 'A user-scoped OAuth status endpoint must exist')
+assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/status', async \(req, res\) => \{\s+const token = req\.githubOAuthToken/, 'Main chat GitHub status must show the OAuth user, not the developer account')
+assert.doesNotMatch(githubRoutes.slice(githubRoutes.indexOf("router.get('/dz-agent/github/status'"), githubRoutes.indexOf("router.get('/dz-agent/github/agent-status'")), /process\.env\.GITHUB_TOKEN/)
+assert.match(chatBox, /fetch\('\/api\/dz-agent\/github\/status'\)/, 'Main chat must refresh the authenticated GitHub user on mount')
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-repos'/, 'A user-scoped repository listing endpoint must exist')
 const createRepoStart = server.indexOf("app.post('/api/dz-agent/github/create-repo-full'")
 const deployExistingStart = server.indexOf("app.post('/api/dz-agent/github/pages/deploy-existing-stream'")

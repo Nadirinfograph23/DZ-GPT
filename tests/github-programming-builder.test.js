@@ -51,7 +51,7 @@ assert.match(githubRoutes, /if\(refreshed\.invalid\)return next\(\)/, 'A concurr
 assert.match(programmingSkills, /autonomously create project files, edit existing files, create feature branches/, 'Programming mode must permit requested repository creation and edits')
 assert.match(programmingSkills, /trigger the selected repository's GitHub Actions workflows/, 'Programming mode must execute builds and tests through GitHub Actions')
 assert.match(programmingSkills, /never switch silently to the developer's token/, 'Programming mode must never use developer credentials as a fallback')
-assert.match(githubTools, /if \(!token\) return \{ error: 'Connect your own GitHub account/, 'GitHub tool execution must require the connected user's token')
+assert.match(githubTools, /if \(!token\) return \{ error: 'Connect your own GitHub account/, "GitHub tool execution must require the connected user's token")
 assert.doesNotMatch(githubTools, /getIntegrationSecret|token \|\| getToken\(\)/, 'GitHub coding tools must not silently fall back to the developer token')
 assert.match(githubTools, /async function requireFeatureBranch/, 'Repository writes must validate the target branch')
 assert.match(githubTools, /Direct edits to the default branch are disabled/, 'Agent tools must prevent direct edits to the default branch')

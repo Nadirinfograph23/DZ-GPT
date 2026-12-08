@@ -55,7 +55,7 @@ assert.match(programmingSkills, /execute:\s*\//, 'Run/build requests must activa
 assert.match(programmingSkills, /app:\s*\//, 'Generic application creation requests must activate programming mode')
 assert.match(githubRoutes, /workflowScope: grantedScopes\.includes\('workflow'\)/, 'OAuth status must report whether workflow permission was actually granted')
 assert.match(githubRoutes, /tokenRefreshEnabled: !!req\.githubOAuthSession\?\.refreshToken/, 'OAuth status must report refresh support without exposing tokens')
-assert.match(ui.result.content, /tokenRefreshEnabled/, 'Builder must track OAuth refresh readiness')
+assert.match(ui, /tokenRefreshEnabled/, 'Builder must track OAuth refresh readiness')
 assert.match(ui, /!githubStatus\.workflowScope/, 'Builder must explain when GitHub Actions workflow permission is missing')
 assert.match(ui, /منح الصلاحية المطلوبة/, 'Builder must offer a safe re-authorization link for the missing workflow permission')
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/status', async \(req, res\) => \{\s+const token = req\.githubOAuthToken/, 'Main chat GitHub status must show the OAuth user, not the developer account')

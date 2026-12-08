@@ -217,8 +217,8 @@ export function createGitHubRouter(deps = {}) {
   })
 
   // ── GET /dz-agent/github/status ─────────────────────────────
-  router.get('/dz-agent/github/status', async (_req, res) => {
-    const token = process.env.GITHUB_TOKEN
+  router.get('/dz-agent/github/status', async (req, res) => {
+    const token = req.githubOAuthToken
     const hasOAuth = !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET)
     if (!token) return res.json({ connected: false, oauthEnabled: hasOAuth })
     try {
@@ -226,19 +226,19 @@ export function createGitHubRouter(deps = {}) {
         headers: { Authorization: `token ${token}`, 'User-Agent': 'DZ-GPT/1.0' },
         signal: AbortSignal.timeout(8000),
       })
-      if (!r.ok) return res.json({ connected: true, oauthEnabled: hasOAuth })
+      if (!r.ok) return res.json({ connected: false, oauthEnabled: hasOAuth })
       const u = await r.json()
       res.json({
         connected: true,
         oauthEnabled: hasOAuth,
         user: { login: u.login, name: u.name || u.login, avatar: u.avatar_url, url: u.html_url, repos: u.public_repos },
       })
-    } catch { res.json({ connected: true, oauthEnabled: hasOAuth }) }
+    } catch { res.json({ connected: false, oauthEnabled: hasOAuth }) }
   })
 
   // ── GET /dz-agent/github/agent-status ───────────────────────
   router.get('/dz-agent/github/agent-status', async (req, res) => {
-    const tok = req.githubOAuthToken || resolveGitHubToken()
+    const tok = req.githubOAuthToken
     if (!tok) return res.json({ ok: false, error: 'لا يوجد GITHUB_PERSONAL_ACCESS_TOKEN أو GITHUB_TOKEN', configured: false })
     try {
       const hdr = ghHeaders(tok)
@@ -294,7 +294,7 @@ export function createGitHubRouter(deps = {}) {
 
   // ── POST /dz-agent/github/repos ─────────────────────────────
   router.post('/dz-agent/github/repos', githubLimiter, async (req, res) => {
-    const token = req.body.token || process.env.GITHUB_TOKEN || ''
+    const token = req.githubOAuthToken || (typeof req.body?.token === 'string' ? req.body.token.trim().slice(0, 300) : '')
     if (!token) return res.status(400).json({ error: 'GitHub token required.' })
     try {
       const response = await ghFetch('/user/repos?sort=updated&per_page=50&type=all', token)

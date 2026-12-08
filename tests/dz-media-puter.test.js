@@ -44,6 +44,7 @@ assert.match(page, /dms-model-select/, 'models must use a compact professional s
 assert.match(page, /input_images/, 'support optional reference image editing')
 assert.match(page, /اكتب وصف الصورة أو أرفق صورة تريد تعديلها/, 'prompt is only mandatory when no reference image is provided')
 assert.match(page, /lastImageCost/, 'estimate remaining image count from observed usage')
+assert.match(page, /lastImageCostConfig/, 'only reuse observed cost for the same model, quality and dimensions')
 assert.match(page, /remainingSeconds/, 'show remaining-time countdown instead of elapsed seconds')
 assert.match(server, /translateImgPrompt\(rawPrompt\)/, 'translate Arabic Pinterest searches before querying')
 assert.match(server, /Emir Abdelkader/, 'keep Algerian historical entity fallback for Pinterest')

@@ -48,3 +48,8 @@ assert.match(page, /remainingSeconds/, 'show remaining-time countdown instead of
 assert.match(server, /translateImgPrompt\(rawPrompt\)/, 'translate Arabic Pinterest searches before querying')
 assert.match(server, /Emir Abdelkader/, 'keep Algerian historical entity fallback for Pinterest')
 assert.match(server, /translatedQuery: subject/, 'return normalized Pinterest search phrase')
+
+assert.match(readFileSync(new URL('../lib/image-search/index.js', import.meta.url), 'utf8'), /query: cleanQuery/, 'Pinterest API must receive the raw query, not a double-encoded query')
+assert.match(readFileSync(new URL('../lib/image-search/index.js', import.meta.url), 'utf8'), /X-CSRFToken/, 'send Pinterest CSRF token when provided by the warmup response')
+assert.match(server, /\['الأمير عبد القادر','Emir Abdelkader, Algerian historical leader'\]/)
+assert.match(server, /\['القصبة','the Casbah of Algiers, Algeria'\]/)

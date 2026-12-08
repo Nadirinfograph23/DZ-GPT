@@ -27,6 +27,21 @@ interface ImageResult {
   type: 'image'; url: string; prompt: string; model: string; provider: string
   translatedPrompt?: string
 }
+
+async function fileToDataUrl(file: File): Promise<string> {
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('تعذّر قراءة الصورة'))
+    reader.onerror = () => reject(new Error('تعذّر قراءة الصورة المرفوعة'))
+    reader.readAsDataURL(file)
+  })
+}
+
+const MODEL_GENERATION_ESTIMATES: Record<string, number> = {
+  'gemini-3-pro-image': 55, 'gpt-image-2.6-flare': 45, 'grok-imagine-image-2.0': 35,
+  'replicate:black-forest-labs/flux-2-pro': 35, 'replicate:ideogram-ai/ideogram-4-5': 45,
+  'seedream-4-5-251128': 40, 'replicate:black-forest-labs/flux-2-klein-9b-base': 25,
+}
 interface SearchImage {
   url: string; fullUrl?: string; title: string
   source: string; sourceUrl: string
@@ -42,7 +57,7 @@ const IMG_PRESETS: AspectPreset[] = [
 ]
 
 const IMAGE_MODELS: ModelDef[] = [
-  { id: 'gemini-3-pro-image', label: 'Nano Banana Pro', badge: 'تفاصيل دقيقة', tier: 'premium', group: 'Google', desc: 'صور دقيقة وملصقات وتحرير إبداعي' },
+  { id: 'gemini-3-pro-image', label: 'NANO BANANA PRO 🍌', badge: 'الافتراضي · تفاصيل دقيقة', tier: 'premium', group: 'Google', desc: 'صور دقيقة وملصقات وتحرير إبداعي' },
   { id: 'gpt-image-2.6-flare', label: 'GPT Image 2.6 Flare', badge: 'احترافي', tier: 'premium', group: 'OpenAI', desc: 'جودة عالية وتكوين مشاهد متقدم' },
   { id: 'grok-imagine-image-2.0', label: 'Grok Imagine 2.0', badge: 'إبداعي', tier: 'premium', group: 'xAI', desc: 'مشاهد فنية وسينمائية' },
   { id: 'replicate:black-forest-labs/flux-2-pro', label: 'FLUX.2 Pro', badge: 'واقعية', tier: 'premium', group: 'Black Forest Labs', desc: 'واقعية وتفاصيل فوتوغرافية' },
@@ -71,6 +86,11 @@ export default function DZMediaStudio() {
   // ── Generate states ────────────────────────────────────────────────────────
   const [prompt, setPrompt]             = useState('')
   const [model, setModel]               = useState('gemini-3-pro-image')
+  const [showPuterQuota, setShowPuterQuota] = useState(true)
+  const [lastImageCost, setLastImageCost] = useState<number | null>(null)
+  const [lastImageCostConfig, setLastImageCostConfig] = useState<string | null>(null)
+  const [referenceImage, setReferenceImage] = useState<File | null>(null)
+  const [referenceImagePreview, setReferenceImagePreview] = useState('')
   const [quality, setQuality]           = useState('high')
   const [puterUsage, setPuterUsage]     = useState<{ remaining: number; total: number } | null>(null)
   const [puterSignedIn, setPuterSignedIn] = useState(false)
@@ -84,7 +104,7 @@ export default function DZMediaStudio() {
   const [result, setResult]             = useState<ImageResult | null>(null)
   const [error, setError]               = useState('')
   const [progress, setProgress]         = useState('')
-  const [elapsed, setElapsed]           = useState(0)
+  const [remainingSeconds, setRemainingSeconds] = useState(0)
   const [enhancedHint, setEnhancedHint] = useState('')
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -105,13 +125,18 @@ export default function DZMediaStudio() {
   // ── Generate timer ────────────────────────────────────────────────────────
   useEffect(() => {
     if (loading) {
-      setElapsed(0)
-      timerRef.current = setInterval(() => setElapsed(s => s + 1), 1000)
-    } else {
-      if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null }
+      setRemainingSeconds(MODEL_GENERATION_ESTIMATES[model] || 40)
+      timerRef.current = setInterval(() => setRemainingSeconds(s => Math.max(0, s - 1)), 1000)
+    } else if (timerRef.current) {
+      clearInterval(timerRef.current)
+      timerRef.current = null
     }
     return () => { if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null } }
-  }, [loading])
+  }, [loading, model])
+
+  useEffect(() => () => {
+    if (referenceImagePreview) URL.revokeObjectURL(referenceImagePreview)
+  }, [referenceImagePreview])
 
   const selectedModel = IMAGE_MODELS.find(m => m.id === model) || IMAGE_MODELS[0]
   const formatPuterCredits = (microcents: number) => '$' + (microcents / 100_000_000).toFixed(4)
@@ -181,35 +206,50 @@ export default function DZMediaStudio() {
   }, [prompt])
 
   const handleGenerate = useCallback(async () => {
-    if (!prompt.trim()) { setError('الرجاء كتابة وصف الصورة أولاً'); return }
-    if (!window.confirm('سيُحاسب Puter هذه الصورة على الحصة الشهرية المتبقية في حسابك أولاً، ثم على الكريديت المدفوع إن وجد. تختلف التكلفة حسب النموذج والجودة والحجم، ولا يمكن ضمان أن الصورة مجانية بالكامل. هل تريد المتابعة؟')) return
+    if (!prompt.trim() && !referenceImage) { setError('اكتب وصف الصورة أو أرفق صورة تريد تعديلها'); return }
+    if (!window.confirm('قد تُستهلك حصة Puter الشهرية أو الكريديت المدفوع عند التوليد أو تعديل الصورة. تختلف التكلفة حسب النموذج والجودة والحجم. هل تريد المتابعة؟')) return
     setLoading(true); setError(''); setResult(null); setImgLoading(false)
-    setProgress('جاري الاتصال بمحرك Puter AI...')
+    setProgress(referenceImage ? 'جاري تجهيز الصورة المرجعية...' : 'جاري الاتصال بمحرك Puter AI...')
     try {
       await loadPuterSdk()
-      setProgress('جارٍ إنشاء الصورة بالنموذج المختار...')
+      const finalPrompt = prompt.trim() || 'Edit the provided image while preserving its main subject and improving the overall visual quality.'
       const generationOptions: Record<string, unknown> = { model, ratio: { w: width, h: height } }
       if (model.startsWith('gemini-')) generationOptions.quality = quality === 'xhigh' ? '4K' : quality === 'medium' || quality === 'low' ? '1K' : '2K'
       else if (model.startsWith('gpt-image-')) generationOptions.quality = quality
       else if (model.startsWith('grok-imagine-')) generationOptions.quality = quality === 'high' || quality === 'xhigh' ? 'auto' : quality
       else if (model.startsWith('seedream-')) generationOptions.quality = quality === 'low' || quality === 'medium' ? '2K' : '4K'
       else if (model.includes('flux-2-pro')) generationOptions.output_megapixels = quality === 'xhigh' ? '2' : '1'
-      const image = await window.puter!.ai!.txt2img(prompt.trim(), generationOptions)
+      if (referenceImage) generationOptions.input_images = [await fileToDataUrl(referenceImage)]
+      const api = window.puter
+      const signedIn = api?.auth?.isSignedIn ? api.auth.isSignedIn() : false
+      const usageBefore = signedIn && api?.auth?.getMonthlyUsage ? await api.auth.getMonthlyUsage().catch(() => null) : null
+      setProgress(referenceImage ? 'جارٍ تعديل الصورة بالنموذج المختار...' : 'جارٍ إنشاء الصورة بالنموذج المختار...')
+      const image = await window.puter!.ai!.txt2img(finalPrompt, generationOptions)
       if (!image?.src) throw new Error('لم يُرجع النموذج صورة صالحة')
       setImgLoading(true)
-      setResult({ type: 'image', url: image.src, prompt, model: selectedModel.label, provider: 'Puter.js · ' + selectedModel.group })
+      setResult({ type: 'image', url: image.src, prompt: finalPrompt, model: selectedModel.label, provider: 'Puter.js · ' + selectedModel.group })
+      if (usageBefore?.allowanceInfo && api?.auth?.getMonthlyUsage) {
+        const usageAfter = await api.auth.getMonthlyUsage().catch(() => null)
+        const before = usageBefore.allowanceInfo.remaining
+        const after = usageAfter?.allowanceInfo?.remaining
+        if (Number.isFinite(before) && Number.isFinite(after)) {
+          const spent = Number(before) - Number(after)
+          if (spent > 0) { setLastImageCost(spent); setLastImageCostConfig(`${model}|${quality}|${width}x${height}`) }
+          if (usageAfter?.allowanceInfo && Number.isFinite(usageAfter.allowanceInfo.monthUsageAllowance)) setPuterUsage({ remaining: Number(after), total: Number(usageAfter.allowanceInfo.monthUsageAllowance) })
+        }
+      }
       void refreshPuterAccount()
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'خطأ غير معروف'
       const detail = err as { code?: string; errorCode?: string }
       const code = String(detail?.errorCode || detail?.code || '')
-      if (code === 'insufficient_funds' || /insufficient.funds|402/i.test(message)) { setError('انتهت الحصة أو الكريديت المتاح في حساب Puter. انتظر تجديد الحصة الشهرية أو اشترِ كريديت من Puter، أو اختر نموذجاً مجانياً إن توفر.'); refreshPuterAccount() }
+      if (code === 'insufficient_funds' || /insufficient.funds|402/i.test(message)) { setError('انتهت الحصة أو الكريديت المتاح في حساب Puter. انتظر تجديد الحصة الشهرية أو راجع رصيدك في Puter.'); refreshPuterAccount() }
       else if (code === 'too_many_requests' || /429|too.many.requests/i.test(code + message)) setError('تم بلوغ حد الطلبات المؤقت لهذا النموذج. انتظر قليلاً ثم أعد المحاولة.')
-      else if (code === 'subscription_required') setError('هذا النموذج يتطلب خطة مدفوعة. اختر نموذجاً مجانياً متاحاً إن وجد.')
+      else if (code === 'subscription_required') setError('هذا النموذج يتطلب خطة أو رصيداً غير متاح لحسابك حالياً.')
       else if (/moderation_flagged/i.test(code + message)) setError('تم رفض الوصف بواسطة فلتر المحتوى. عدّل الوصف ثم أعد المحاولة.')
       else setError('تعذّر توليد الصورة: ' + message.slice(0, 180))
     } finally { setLoading(false); setProgress('') }
-  }, [prompt, model, quality, width, height, selectedModel, refreshPuterAccount])
+  }, [prompt, referenceImage, model, quality, width, height, selectedModel, refreshPuterAccount])
 
   // ── Search handlers ───────────────────────────────────────────────────────
   const handleSearch = useCallback(async (pg = 0, filterOverride?: string) => {
@@ -346,6 +386,26 @@ export default function DZMediaStudio() {
                 onChange={e => { setPrompt(e.target.value); setEnhancedHint('') }}
                 onKeyDown={e => { if (e.key === 'Enter' && e.ctrlKey) handleGenerate() }}
               />
+              <div className="dms-reference-upload">
+                <label className="dms-label" htmlFor="dms-reference-image">🖼️ أضف صورة لتعديلها (اختياري)</label>
+                <input id="dms-reference-image" type="file" accept="image/*" disabled={loading}
+                  onChange={e => {
+                    const file = e.target.files?.[0]
+                    if (!file) return
+                    if (!file.type.startsWith('image/')) { setError('اختر ملف صورة صالحاً'); e.target.value = ''; return }
+                    if (file.size > 10 * 1024 * 1024) { setError('حجم الصورة يجب ألا يتجاوز 10 ميغابايت'); e.target.value = ''; return }
+                    setError('')
+                    setReferenceImage(file)
+                    setReferenceImagePreview(URL.createObjectURL(file))
+                  }} />
+                {referenceImagePreview && (
+                  <div className="dms-reference-preview">
+                    <img src={referenceImagePreview} alt="معاينة الصورة المراد تعديلها" />
+                    <div><span>{referenceImage?.name}</span><button type="button" disabled={loading} onClick={() => { setReferenceImage(null); setReferenceImagePreview(''); const input = document.getElementById('dms-reference-image') as HTMLInputElement | null; if (input) input.value = '' }}>إزالة الصورة</button></div>
+                  </div>
+                )}
+                <p className="dms-upload-hint">إذا أرفقت صورة يمكنك ترك الوصف فارغاً لتنفيذ تعديل عام، أو اكتب التعديلات المطلوبة. دعم الصور يعتمد على النموذج المختار، وتُطبق حصة Puter أو رسومه المعتادة.</p>
+              </div>
               {enhancedHint && (
                 <div style={{ marginTop: 6, padding: '6px 10px', borderRadius: 8, background: '#0f2b0f', border: '1px solid #2d6a2d', color: '#86efac', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
                   {enhancedHint}
@@ -355,30 +415,33 @@ export default function DZMediaStudio() {
 
             {/* نموذج التوليد */}
             <div className="dms-section">
-              <div style={{ border: '1px solid rgba(233,255,100,.22)', borderRadius: 12, padding: 12, marginBottom: 14, background: 'rgba(233,255,100,.045)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                  <strong style={{ color: '#e9ff64', fontSize: 13 }}>حصة Puter الشهرية</strong>
-                  <button type="button" onClick={refreshPuterAccount} disabled={usageLoading} style={{ background: 'transparent', border: '1px solid rgba(233,255,100,.35)', color: '#e9ff64', borderRadius: 8, padding: '5px 9px', fontSize: 11 }}>
-                    {usageLoading ? 'جارٍ التحديث…' : 'تحديث الحصة'}
-                  </button>
-                </div>
-                {puterUsage ? (
-                  <div style={{ marginTop: 8, color: '#f1f5f9', fontSize: 12 }}>
-                    <div>المتبقي من الحصة الشهرية: <b>{formatPuterCredits(puterUsage.remaining)}</b></div>
-                    <div style={{ color: '#9ca3af', marginTop: 3 }}>إجمالي الحصة الشهرية: {formatPuterCredits(puterUsage.total)} · هذه بيانات حصة الحساب بالكامل وليست رصيداً مدفوعاً متبقياً أو رصيد DZ Agent.</div>
+              {showPuterQuota && (
+                <div className="dms-quota-card">
+                  <div className="dms-quota-heading">
+                    <strong>حصة Puter الشهرية</strong>
+                    <div className="dms-quota-actions">
+                      <button type="button" onClick={refreshPuterAccount} disabled={usageLoading}>{usageLoading ? 'جارٍ التحديث…' : 'تحديث الحصة'}</button>
+                      <button type="button" className="dms-quota-close" aria-label="إغلاق رسالة الحصة" title="إغلاق" onClick={() => setShowPuterQuota(false)}>×</button>
+                    </div>
                   </div>
-                ) : <p style={{ color: '#cbd5e1', fontSize: 12, margin: '8px 0 0' }}>{puterAccountStatus}</p>}
-                {!puterSignedIn && <button type="button" onClick={connectPuterAccount} style={{ marginTop: 8, background: '#e9ff64', color: '#111827', border: 0, borderRadius: 8, padding: '7px 12px', fontWeight: 700, fontSize: 12 }}>تسجيل الدخول إلى Puter</button>}
-                <p style={{ color: '#9ca3af', fontSize: 11, margin: '8px 0 0' }}>Puter يمنح كل حساب حصة استخدام شهرية بحسب خطته؛ وتتضمن الخطة المجانية حصة مجانية تتجدد شهرياً. تُستهلك الحصة أولاً، ثم الكريديت المشترى إن وجد؛ والكريديت المشترى لا تنتهي صلاحيته. لا تعرض هذه الواجهة رصيد الكريديت المشترى بشكل منفصل.</p>
-              </div>
-              <p style={{ color: '#9ca3af', fontSize: 11, lineHeight: 1.6, margin: '6px 0 12px' }}>لا يعرض كتالوج النماذج المدعوم في Puter قائمة مستقلة موثوقة لنسخ صور مجانية. بدلاً من ذلك، تستفيد من الحصة الشهرية المجانية لحسابك عند استخدام النماذج المدعومة، وتختلف تكلفة كل صورة حسب النموذج والجودة والحجم.</p>
+                  {puterUsage ? (
+                    <div className="dms-quota-values">
+                      <div>المتبقي من الحصة: <b>{formatPuterCredits(puterUsage.remaining)}</b></div>
+                      <div className="dms-quota-muted">إجمالي الحصة: {formatPuterCredits(puterUsage.total)} · حصة حساب Puter بالكامل، وليست رصيد DZ Agent.</div>
+                      {lastImageCost && lastImageCost > 0 && lastImageCostConfig === `${model}|${quality}|${width}x${height}`
+                        ? <div className="dms-quota-estimate">الصور المتبقية تقديرياً: <b>{Math.floor(Math.max(0, puterUsage.remaining) / lastImageCost)}</b> صورة تقريباً، وفق آخر عملية بنفس النموذج والجودة والأبعاد.</div>
+                        : <div className="dms-quota-muted">سيظهر تقدير عدد الصور بعد أول عملية ناجحة؛ فالتكلفة تتغير حسب النموذج والجودة والأبعاد.</div>}
+                    </div>
+                  ) : <p className="dms-quota-muted">{puterAccountStatus}</p>}
+                  {!puterSignedIn && <button type="button" onClick={connectPuterAccount} className="dms-quota-signin">تسجيل الدخول إلى Puter</button>}
+                  <p className="dms-quota-footnote">تُستخدم الحصة الشهرية أولاً، ثم الكريديت المدفوع إن وجد. قد تختلف التكلفة حسب النموذج والجودة والأبعاد.</p>
+                </div>
+              )}
               <label className="dms-label">النماذج الاحترافية</label>
-              <div className="dms-model-grid dms-model-grid--premium">
-                {IMAGE_MODELS.map(m => <button key={m.id} type="button" title={m.desc} aria-pressed={model === m.id}
-                  className={`dms-model-card dms-model-card--premium${model === m.id ? ' dms-model-card--active' : ''}`} onClick={() => setModel(m.id)}>
-                  <span className="dms-model-label">{m.label}</span><span className="dms-model-badge dms-model-badge--tag">{m.badge}</span><small>{m.desc}</small>
-                </button>)}
-              </div>
+              <select id="dms-model-select" className="dms-input dms-model-select" value={model} disabled={loading} onChange={e => setModel(e.target.value)}>
+                {IMAGE_MODELS.map(m => <option key={m.id} value={m.id}>{m.label} — {m.group}</option>)}
+              </select>
+              <p className="dms-model-selected-hint">{selectedModel.badge} · {selectedModel.desc}</p>
               <label className="dms-label" htmlFor="dms-quality">جودة الإخراج</label>
               <select id="dms-quality" className="dms-input" value={quality} onChange={e => setQuality(e.target.value)}>
                 <option value="low">اقتصادية</option><option value="medium">متوسطة</option><option value="high">عالية</option><option value="xhigh">فائقة (للنماذج الداعمة)</option>
@@ -416,13 +479,13 @@ export default function DZMediaStudio() {
             {loading && (
               <div className="dms-progress">
                 <span>{progress || '⏳ جاري العمل...'}</span>
-                <span className="dms-elapsed-badge">{elapsed}ث</span>
+                <span className="dms-elapsed-badge">{remainingSeconds > 0 ? `متبقي تقريباً ${remainingSeconds}ث` : 'تجاوز الوقت المتوقع'}</span>
               </div>
             )}
 
             <button className="dms-generate-btn" onClick={handleGenerate} disabled={loading}
               style={{ background: loading ? undefined : 'linear-gradient(135deg, #c8ff00, #a3cc00)' }}>
-              {loading ? <><span className="dms-spinner" /> {progress || 'جاري...'} <span className="dms-elapsed-inline">{elapsed}ث</span></> : <>🎨 ولّد الصورة</>}
+              {loading ? <><span className="dms-spinner" /> {progress || 'جاري...'} <span className="dms-elapsed-inline">{remainingSeconds > 0 ? `متبقي ${remainingSeconds}ث` : 'جارٍ الإكمال'}</span></> : <>🎨 ولّد الصورة</>}
             </button>
             <p className="dms-hint">يتم التوليد مباشرة عبر Puter.js في متصفحك</p>
           </div>
@@ -441,10 +504,9 @@ export default function DZMediaStudio() {
                 <div className="dms-loading-ring" style={{ borderTopColor: '#c8ff00' }} />
                 <p className="dms-loading-text">{progress || '⏳ جاري التوليد...'}</p>
                 <div className="dms-loading-timer">
-                  <span className="dms-timer-count">{elapsed}</span>
-                  <span className="dms-timer-unit">ثانية</span>
-                  {elapsed >= 10 && <span className="dms-timer-hint"> — يُرجى الانتظار…</span>}
-                  {elapsed >= 40 && <span className="dms-timer-hint" style={{ color: '#fbbf24' }}> — يجرّب نموذجاً بديلاً…</span>}
+                  <span className="dms-timer-count">{remainingSeconds > 0 ? remainingSeconds : '…'}</span>
+                  <span className="dms-timer-unit">ثانية متبقية (تقديري)</span>
+                  {remainingSeconds === 0 && <span className="dms-timer-hint"> — التوليد ما زال جارياً وقد يحتاج وقتاً إضافياً</span>}
                 </div>
                 <p className="dms-loading-sub">يختلف وقت التوليد حسب النموذج والضغط على الخدمة</p>
               </div>

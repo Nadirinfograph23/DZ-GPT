@@ -2919,3 +2919,27 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - اختبارات البناء على النسخة السابقة نجحت؛ يلزم إعادة CI بعد هذا التصحيح. PR #205 يبقى Draft ولم يُنشر.
 
 - إزالة مراجع اختيار النماذج المجانية القديمة من واجهة اختيار النموذج، وتغيير زر التحديث إلى «تحديث الحصة» لتجنب الإيحاء بأنه يعرض الكريديت المدفوع.
+
+
+### تحسينات DZ Media: قائمة النماذج، تعديل الصور، وحصة Puter وبحث Pinterest — 2026-12-08
+
+- جعل بطاقة حصة Puter قابلة للإغلاق مع إبقاء تحديث الحصة وتسجيل الدخول متاحين عند فتحها.
+- حذف الفقرة التي تشرح عدم وجود كتالوج مستقل للنماذج المجانية.
+- تحويل اختيار النماذج إلى قائمة احترافية مختصرة، مع جعل NANO BANANA PRO 🍌 أول نموذج ومحدداً افتراضياً.
+- إضافة رفع صورة مرجعية اختياري بحد أقصى 10MB؛ عند إرفاق صورة يمكن ترك البرومبت فارغاً لطلب تعديل عام، أو كتابة تعليمات دقيقة. يرسل العميل الصورة عبر input_images إلى نموذج Puter المختار؛ قبول تحرير الصور وتكلفته يظلان خاضعين لقدرات النموذج وحساب Puter.
+- إظهار تقدير عدد الصور المتبقية فقط بعد رصد تكلفة فعلية لعملية ناجحة، مع توضيح أنه تقدير تقريبي لأن تكلفة الصور تختلف حسب النموذج والجودة والحجم.
+- استبدال عداد الثواني المنقضية بعدّاد وقت متبقٍ تقديري خاص بالنموذج، مع توضيح استمرار الانتظار إذا تجاوز التقدير بدلاً من الادعاء بوجود نسبة إنجاز حقيقية.
+- إصلاح AI DZ img PRO بترجمة الاستعلام العربي إلى الإنجليزية قبل بحث Pinterest، والإبقاء على كلمات الموضوع الأصلية وعدم إضافة توسعات عامة تشتت النتائج. أضيف fallback لأسماء/أماكن جزائرية مثل الأمير عبد القادر والقصبة.
+- أضيفت اختبارات انحدار لبطاقة الحصة، النموذج الافتراضي، رفع الصور، العداد، وترجمة بحث Pinterest.
+- التغييرات على الفرع `feature/dz-media-image-edit-pinterest-precision-2026-12-08`؛ لم يتم دمجها أو نشرها بعد. يلزم CI واختبار تحرير صورة فعلياً عبر Puter قبل اعتمادها للإنتاج.
+
+### متابعة التحقق من DZ Media والنشر الآلي — 2026-12-08
+
+- اكتمل بناء Cloudflare بنجاح على commit `e29338a262bad443e9826b2e155de85d7028a9f2`، وتم إنشاء Worker version `950` وتوجيه 100% من حركة Worker `dzagent` إليها. نطاق `dzagent.app` مربوط ببيئة `production` لهذا الـ Worker؛ لذلك هذه كانت عملية نشر إنتاجي آلية من فرع الميزة وليست Preview.
+- تم تعديل Cloudflare Build trigger `2ca4712e-7e6a-4c9f-813c-5361d25cfc74` لإضافة فرع هذه المهمة إلى `branch_excludes`، لمنع أي push لاحق لهذا الفرع من إعادة نشر الإنتاج. لم يتغير trigger الفرع الرئيسي.
+- تم تأكيد نجاح اختبارات regression وtype-check وproduction build على commit السابق، بما فيها اختبارات DZ Media Puter الحالية وDZTube والبحث عن الصور وترجمة أوصاف الصور.
+- تم تصحيح Pinterest scraper: قيمة `options.query` ترسل كنص البحث الأصلي بدلاً من قيمة URL-encoded (كانت تسبب double encoding)، وإضافة X-CSRFToken عند توفره من cookie. كما أضيفت ترجمات ثابتة للأمير عبد القادر والقصبة وصيغ الوقوف.
+- PR #206 ما زال Draft ومفتوحاً ولم يتم دمجه يدوياً. تغييرات إصلاح Pinterest الأخيرة تحتاج إعادة CI. تعذر اختبار طلب Pinterest المباشر وتوليد/تعديل صورة حقيقية عبر جلسة Puter من بيئة التحقق الحالية؛ دعم `input_images` مؤكد من وثائق Puter، لكن كلفة الاستخدام تتبع حساب المستخدم والنموذج.
+- Follow-up commit `9baabb1702cebaf5f9ac172eb5d38dc8b64e9c21` passed all four GitHub workflows: programming regression, dashboard validation, current officeholder verification, and DZ Agent Live TV CI. The regression/type-check/production build check and the Cloudflare Worker dry-run validation both succeeded.
+- Cloudflare's non-production trigger exclusion is active for this feature branch. No new Cloudflare build/deployment was created for the later Pinterest query/CSRF and quota-estimate refinements; production remains on the earlier Worker version `950` until the approved default-branch deployment.
+- Static/unit regression checks cover the new Pinterest raw-query and CSRF behavior and DZ Media UI changes. Direct live Pinterest search-result relevance and a real Puter image-edit transaction remain unverified from this environment.

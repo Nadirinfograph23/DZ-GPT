@@ -3881,7 +3881,7 @@ function resolveVideoSelection(userMessage, candidates) {
   // 1) Ordinal match — "الأول", "رقم 2", etc.
   for (let i = 0; i < YT_ORDINALS.length; i++) {
     for (const kw of YT_ORDINALS[i]) {
-      const pattern = new RegExp(`(^|\\s)${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`, 'i')
+      const pattern = new RegExp(`(^|\s)${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\s|$)`, 'i')
       if (pattern.test(norm) && i < candidates.length) {
         return candidates[i]
       }
@@ -8674,8 +8674,8 @@ function normalizeDZQuery(text) {
   // Common dialect words → MSA equivalents
   // Arabic word boundary: (?<![ء-ي]) = not preceded by Arabic char
   //                         (?![ء-ي])  = not followed by Arabic char
-  const AR_BOUNDARY_START = '(?<![\\u0621-\\u064A\\u0660-\\u0669])'
-  const AR_BOUNDARY_END   = '(?![\\u0621-\\u064A\\u0660-\\u0669])'
+  const AR_BOUNDARY_START = '(?<![\u0621-\u064A\u0660-\u0669])'
+  const AR_BOUNDARY_END   = '(?![\u0621-\u064A\u0660-\u0669])'
   const ar = (word) => new RegExp(AR_BOUNDARY_START + word + AR_BOUNDARY_END, 'gu')
 
   const dialectMap = [
@@ -10112,7 +10112,7 @@ function detectMatchVsQuery(msg) {
       if (i === j || !msg.includes(NATIONAL_TEAMS[j])) continue
       const t1 = NATIONAL_TEAMS[i], t2 = NATIONAL_TEAMS[j]
       // متجاوران مباشرةً (بدون/مع "و")
-      const adjacent = new RegExp(`${t1}\\s+(?:و(?:ال)?)?${t2}`, 'i')
+      const adjacent = new RegExp(`${t1}\s+(?:و(?:ال)?)?${t2}`, 'i')
       if (adjacent.test(msg)) return _buildMatchVsResult(t1, t2, temporal)
       // أو: مجرد ذكر الاثنين مع وجود كلمة رياضية
       if (hasMatchCtx) return _buildMatchVsResult(t1, t2, temporal)
@@ -11299,7 +11299,7 @@ app.get('/api/dz-agent/sports-news', async (req, res) => {
     const items = feeds.flatMap(feed => (feed?.items || []).map(item => ({ ...item, feedName: feed.name })))
       .filter(item => {
         const title = String(item.title || '').trim()
-        const key = title.toLowerCase().replace(/\\s+/g, ' ')
+        const key = title.toLowerCase().replace(/\s+/g, ' ')
         if (!title || !hasArabicText(title) || seen.has(key)) return false
         seen.add(key)
         return true
@@ -11988,7 +11988,7 @@ function decodeHtmlEntities(str) {
 }
 
 function decodeUnicodeEscapes(str) {
-  return str.replace(/\\u([0-9A-Fa-f]{4})/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  return str.replace(/\u([0-9A-Fa-f]{4})/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
 }
 
 function parseLFPMatches(html) {
@@ -12027,7 +12027,7 @@ function parseLFPMatches(html) {
         // A result is final only when BOTH teams have an actual score.
         // Empty/missing away scores must never be mislabeled as a played match.
         played: homeScore != null && awayScore != null &&
-          !/^[-–—\\s]*$/.test(String(homeScore)) && !/^[-–—\\s]*$/.test(String(awayScore)),
+          !/^[-–—\s]*$/.test(String(homeScore)) && !/^[-–—\s]*$/.test(String(awayScore)),
         date: dateMatches[idx] || '',
         time: timeMatches[idx] || '',
         link: matchId ? `https://lfp.dz/ar/match/${matchId}` : '',
@@ -26839,7 +26839,7 @@ ${_lastKnownEntity ? `📌 كيان مذكور مسبقاً في هذه المح
     // fallback نصي (إذا لم تتوفر البيانات الخام)
     const today = new Date().toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
     const _xr = (code) => {
-      const m = currencyContext.match(new RegExp(`\\|\\s*\\*\\*${code}\\*\\*\\s*\\|[^|]*\\|\\s*\\*\\*([\\d.,]+)\\s*دج\\*\\*`))
+      const m = currencyContext.match(new RegExp(`\\|\s*\\*\\*${code}\\*\\*\s*\\|[^|]*\\|\s*\\*\\*([\\d.,]+)\s*دج\\*\\*`))
       return m ? m[1] : null
     }
     const fallbackLines = [`## 💱 أسعار الصرف مقابل الدينار الجزائري`, `📅 ${today}`, '']
@@ -27233,23 +27233,23 @@ const _LIVE_DATA_RE = new RegExp(
   // ── طقس وأحوال جوية ──────────────────────────────────────────────────────
   'طقس|حرارة|أمطار|ضباب|رياح|الجو اليوم|weather|' +
   // ── كرة القدم عامة ────────────────────────────────────────────────────────
-  'مباراة|ماتش|ماتشات|أهداف|هدف\\s*من|ترتيب الدوري|ترتيب\\s*المجموعة|' +
+  'مباراة|ماتش|ماتشات|أهداف|هدف\s*من|ترتيب الدوري|ترتيب\s*المجموعة|' +
   'كأس أفريقيا|بطولة|دوري|الرابطة|lfp|لفب|' +
   // ── كأس العالم 2026 (الأهم — يجب أن يتجه دائماً للـ full endpoint) ──────
-  'كأس\\s*العالم|المونديال|مونديال|FIFA|فيفا|WC\\s*2026|world\\s*cup|' +
+  'كأس\s*العالم|المونديال|مونديال|FIFA|فيفا|WC\s*2026|world\s*cup|' +
   // ── تشكيلة / قائمة اللاعبين ───────────────────────────────────────────────
-  'تشكيل|تشكيلة|تشكيلات|قائمة\\s*اللاعبين|القائمة\\s*الرسمية|استدعاء|' +
-  'الـ\\s*26|26\\s*لاعب|أسماء\\s*اللاعبين|من\\s*استدعى|المستدعون|' +
+  'تشكيل|تشكيلة|تشكيلات|قائمة\s*اللاعبين|القائمة\s*الرسمية|استدعاء|' +
+  'الـ\s*26|26\s*لاعب|أسماء\s*اللاعبين|من\s*استدعى|المستدعون|' +
   // ── هداف / إحصائيات ───────────────────────────────────────────────────────
-  'هداف|هدافين|ترتيب\\s*الهداف|أكثر\\s*لاعب|إحصائيات|' +
+  'هداف|هدافين|ترتيب\s*الهداف|أكثر\s*لاعب|إحصائيات|' +
   // ── المنتخب الجزائري / الخضر ───────────────────────────────────────────────
-  'المنتخب\\s*الجزائري|المنتخب\\s*الوطني|الفريق\\s*الجزائري|' +
-  'منتخب\\s*الجزائر|الخضر|محاربو\\s*الصحراء|' +
+  'المنتخب\s*الجزائري|المنتخب\s*الوطني|الفريق\s*الجزائري|' +
+  'منتخب\s*الجزائر|الخضر|محاربو\s*الصحراء|' +
   // ── حكام / طاقم تحكيم ──────────────────────────────────────────────────────
-  'حكم\\s*المباراة|طاقم\\s*تحكيم|بطاقة\\s*صفراء|بطاقة\\s*حمراء|VAR|' +
+  'حكم\s*المباراة|طاقم\s*تحكيم|بطاقة\s*صفراء|بطاقة\s*حمراء|VAR|' +
   // ── نتائج مباشرة ───────────────────────────────────────────────────────────
-  'نتيجة\\s*مباراة|نتائج\\s*اليوم|مباريات\\s*اليوم|مباريات\\s*الليلة|' +
-  'ماذا\\s*كانت\\s*نتيجة|من\\s*فاز|من\\s*ربح|' +
+  'نتيجة\s*مباراة|نتائج\s*اليوم|مباريات\s*اليوم|مباريات\s*الليلة|' +
+  'ماذا\s*كانت\s*نتيجة|من\s*فاز|من\s*ربح|' +
   // ── صلاة وأذان ────────────────────────────────────────────────────────────
   'صلاة|أذان|فجر|مغرب|عشاء|ظهر|عصر|' +
   // ── أسعار الصرف ────────────────────────────────────────────────────────────
@@ -32217,7 +32217,7 @@ async function _extractFacebookSnapsave(url) {
     // Fallback: any mp4 URL in HTML
     const anyMp4Re = /https:\/\/[^\s"'<>]+\.mp4[^\s"'<>]*/g
     while ((m = anyMp4Re.exec(html)) !== null) {
-      const u = m[0].replace(/&amp;/g, '&').replace(/\\u0026/g, '&')
+      const u = m[0].replace(/&amp;/g, '&').replace(/\u0026/g, '&')
       if (!seen.has(u)) { seen.add(u); video.push({ url: u, quality: 'SD', height: null, ext: 'mp4', size: null, hasAudio: true }) }
     }
     if (video.length === 0) throw new Error('snapsave: no video links found')
@@ -32390,7 +32390,7 @@ async function _extractFacebookSaveFrom(url) {
     const video = links
       .filter(l => l?.url && /^https?:\/\//i.test(l.url) && !l.url.includes('.mp3'))
       .map((l, i) => ({
-        url: l.url.replace(/\\u0026/g, '&').replace(/&amp;/g, '&'),
+        url: l.url.replace(/\u0026/g, '&').replace(/&amp;/g, '&'),
         quality: l.quality || (i === 0 ? 'HD' : 'SD'),
         height: null,
         ext: l.ext || 'mp4',
@@ -36392,6 +36392,9 @@ async function huggingFaceFlux(prompt, negativePrompt, { timeoutMs = 40000 } = {
 // ── Translate Arabic/French image prompt → English for Pollinations FLUX ────────
 const IMG_AR_EN_MAP = [
   // Exact user-reported example and common Algerian-capital variants first.
+  ['الأمير عبد القادر','Emir Abdelkader, Algerian historical leader'],['أمير عبد القادر','Emir Abdelkader, Algerian historical leader'],
+  ['واقفاً','standing'],['واقفًا','standing'],['واقفا','standing'],['واقف','standing'],
+  ['القصبة','the Casbah of Algiers, Algeria'],
   ['سيارة سوداء تتجول في العاصمة الجزائرية','a black car driving through the streets of Algiers, Algeria'],
   ['تتجول في العاصمة الجزائرية','driving through the streets of Algiers, Algeria'],
   ['العاصمة الجزائرية','Algiers, the capital of Algeria'],
@@ -37377,18 +37380,27 @@ app.post('/api/dz-media/providers/generate', express.json({ limit: '2mb' }), asy
     try {
       const { searchPinterest } = await import('./lib/image-search/index.js')
       const filterKw = filter ? (FILTER_KW[filter] || filter) : ''
-      const base     = filterKw ? `${rawPrompt} ${filterKw}` : rawPrompt
-
-      // 5 استعلامات ذكية تستهدف صور AI
-      const queries = [
-        `${base} AI Art`,
-        `${base} Midjourney`,
-        `${base} concept art digital painting`,
-        `${base} stable diffusion art`,
-        `${base} hyperrealistic illustration`,
-      ]
-
-      console.log(`[ai-img-pro] Searching "${rawPrompt.slice(0,60)}" filter="${filter}" queries=${queries.length}`)
+      let translatedPrompt = rawPrompt
+      try {
+        const translated = await translateImgPrompt(rawPrompt)
+        if (typeof translated === 'string' && translated.trim() && !/[\u0600-\u06FF]/.test(translated)) translatedPrompt = translated.trim()
+      } catch (translationError) {
+        console.warn('[ai-img-pro] Arabic translation fallback:', translationError?.message || 'unavailable')
+      }
+      if (/[\u0600-\u06FF]/.test(translatedPrompt)) {
+        translatedPrompt = translatedPrompt
+          .replace(/الأمير\s+عبد\s+القادر|امير\s+عبد\s+القادر/g, 'Emir Abdelkader')
+          .replace(/عبد\s+القادر/g, 'Abdelkader')
+          .replace(/القصبة|قصبة\s+الجزائر/g, 'the Casbah of Algiers')
+          .replace(/واقف|واقفا/g, 'standing')
+          .replace(/الجزائر\s+العاصمة/g, 'Algiers, Algeria')
+          .replace(/الجزائر/g, 'Algeria')
+      }
+      const subject = translatedPrompt.trim() || rawPrompt
+      const base = filterKw ? `${subject} ${filterKw}` : subject
+      // Preserve the complete subject; generic AI-style terms previously diluted relevance.
+      const queries = [...new Set([base, `${base} photography`, `${base} reference image`])]
+      console.log(`[ai-img-pro] Searching "${rawPrompt.slice(0,60)}" | translated="${subject.slice(0,60)}" filter="${filter}" queries=${queries.length}`)
 
       // بحث متوازٍ في Pinterest بكل الاستعلامات
       const allResults = await Promise.allSettled(queries.map(q => searchPinterest(q, 25)))
@@ -37415,7 +37427,7 @@ app.post('/api/dz-media/providers/generate', express.json({ limit: '2mb' }), asy
       const slice   = merged.slice(0, PAGE_SIZE)
       const hasMore = merged.length > PAGE_SIZE
       console.log(`[ai-img-pro] ✅ total=${merged.length} returning=${slice.length}`)
-      return res.json({ ok: true, images: slice, total: merged.length, page: 0, hasMore, prompt: rawPrompt })
+      return res.json({ ok: true, images: slice, total: merged.length, page: 0, hasMore, prompt: rawPrompt, translatedQuery: subject })
 
     } catch (e) {
       console.error('[ai-img-pro]', e.message)
@@ -37943,7 +37955,7 @@ app.post('/api/tools/darija-translate', express.json({ limit: '64kb' }), async (
     // ── ENGINE: Arabic → Darija (response_map word substitution) ──
     const _engineAr2Dz = (txt) => {
       const sorted = Object.keys(responseMap).sort((a,b)=>b.length-a.length)
-      const SEP = '[\\s،,;؛!?؟.\\n\\r\\t]'
+      const SEP = '[\s،,;؛!?؟.\\n\\r\\t]'
       let p = '\n' + txt + '\n'
       for (const ar of sorted) {
         try { p = p.replace(new RegExp(`(?<=${SEP})${_esc(ar)}(?=${SEP})`, 'g'), responseMap[ar]) } catch { p = p.replace(ar, responseMap[ar]) }
@@ -37954,7 +37966,7 @@ app.post('/api/tools/darija-translate', express.json({ limit: '64kb' }), async (
     // ── ENGINE: Darija → Arabic (slang_map word substitution) ─────
     const _engineDz2Ar = (txt) => {
       const sorted = Object.keys(slangMap).sort((a,b)=>b.length-a.length)
-      const SEP = '[\\s،,;؛!?؟.\\n\\r\\t]'
+      const SEP = '[\s،,;؛!?؟.\\n\\r\\t]'
       let p = '\n' + txt + '\n'
       for (const dz of sorted) {
         try { p = p.replace(new RegExp(`(?<=${SEP})${_esc(dz)}(?=${SEP})`, 'g'), slangMap[dz]) } catch { p = p.replace(dz, slangMap[dz]) }
@@ -37981,7 +37993,7 @@ app.post('/api/tools/darija-translate', express.json({ limit: '64kb' }), async (
       for (const v of sorted) {
         if (!v.fr || !v.dz) continue
         try {
-          const re = new RegExp(`(?<=[\\s،,;؛!?؟.\\n\\r\\t]|^)${_esc(v.dz)}(?=[\\s،,;؛!?؟.\\n\\r\\t]|$)`, 'g')
+          const re = new RegExp(`(?<=[\s،,;؛!?؟.\\n\\r\\t]|^)${_esc(v.dz)}(?=[\s،,;؛!?؟.\\n\\r\\t]|$)`, 'g')
           const upd = result.replace(re, v.fr)
           if (upd !== result) { result = upd; changed = true }
         } catch {}

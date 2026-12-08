@@ -9554,9 +9554,9 @@ ${rows}
                         />
                       )}
                       {msg.richType === 'media-download' && msg.mediaDownload && (
-                        {msg.mediaDownload.platform === 'facebook' || msg.mediaDownload.platform === 'tiktok' || msg.mediaDownload.platform === 'instagram' || msg.mediaDownload.platform === 'pinterest'
+                        msg.mediaDownload.platform === 'facebook' || msg.mediaDownload.platform === 'tiktok' || msg.mediaDownload.platform === 'instagram' || msg.mediaDownload.platform === 'pinterest'
                           ? <SocialMediaDownloadCard url={msg.mediaDownload.url} platform={msg.mediaDownload.platform} />
-                          : <YouTubeDownloadCard url={msg.mediaDownload.url} title={msg.mediaDownload.title} />}
+                          : <YouTubeDownloadCard url={msg.mediaDownload.url} title={msg.mediaDownload.title} />
                       )}
                       {msg.richType === 'youtube' && (msg.youtubeVideo || msg.youtubeResults) && (
                         <YouTubePanel

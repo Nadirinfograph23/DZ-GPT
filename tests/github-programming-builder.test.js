@@ -69,6 +69,11 @@ assert.match(githubTools, /export async function run_workflow/, 'GitHub tool exe
 assert.match(githubTools.slice(githubTools.indexOf('export const GITHUB_TOOLS'), githubTools.indexOf('export async function executeGithubTool')), /run_workflow/, 'Workflow dispatch must be available to the coding agent')
 assert.match(reactLoop, /run_workflow:/, 'ReAct schema must expose workflow dispatch')
 assert.match(claudeLoop, /name: 'run_workflow'/, 'Claude ReAct schema must expose workflow dispatch')
+assert.match(githubTools, /export async function search_repositories/, 'GitHub tools must support public repository discovery')
+assert.match(githubTools, /search_repositories,/, 'Repository discovery must be registered in the GitHub tool executor')
+assert.match(reactLoop, /search_repositories:/, 'ReAct schema must expose repository discovery')
+assert.match(claudeLoop, /name: 'search_repositories'/, 'Claude ReAct schema must expose repository discovery')
+assert.match(programmingSkills, /search_repositories/, 'Programming skills must guide external template discovery')
 assert.match(programmingSkills, /execute:\s*\//, 'Run/build requests must activate programming mode')
 assert.match(programmingSkills, /app:\s*\//, 'Generic application creation requests must activate programming mode')
 assert.match(githubRoutes, /workflowScope: grantedScopes\.includes\('workflow'\)/, 'OAuth status must report whether workflow permission was actually granted')
@@ -116,6 +121,15 @@ const previousFetch = globalThis.fetch
 process.env.GITHUB_OAUTH_COOKIE_SECRET = 'programming-agent-oauth-test-secret'
 process.env.GITHUB_CLIENT_ID = 'test-client-id'
 process.env.GITHUB_CLIENT_SECRET = 'test-client-secret'
+globalThis.fetch = async (url) => {
+  const parsed = new URL(url)
+  assert.equal(parsed.pathname, '/search/repositories')
+  assert.equal(parsed.searchParams.get('q'), 'arabic rtl components')
+  return new Response(JSON.stringify({ total_count: 1, items: [{ full_name: 'example/arabic-ui', description: 'RTL component kit', html_url: 'https://github.com/example/arabic-ui', stargazers_count: 42, forks_count: 3, language: 'TypeScript', license: { spdx_id: 'MIT' }, pushed_at: '2026-12-01T00:00:00Z', default_branch: 'main', topics: ['rtl', 'react'] }] }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+}
+const repoSearch = await executeGithubTool('search_repositories', { query: 'arabic rtl components', per_page: 5, token: 'user-token' })
+assert.equal(repoSearch.total, 1, 'Agent must search public GitHub repositories with the connected user token')
+assert.equal(repoSearch.results[0].license, 'MIT', 'Repository discovery must expose license metadata for screening')
 const legacyCookie = encryptOAuthToken('legacy-access-token')
 assert.equal(decryptOAuthSession(legacyCookie)?.accessToken, 'legacy-access-token', 'Legacy encrypted access-token cookies must remain readable')
 const sessionCookie = encryptOAuthToken({ version: 2, accessToken: 'new-access', refreshToken: 'new-refresh' })

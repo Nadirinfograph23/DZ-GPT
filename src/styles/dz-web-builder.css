@@ -847,3 +847,35 @@ body.dz-mini-active .dzwb-scroll-body { padding-bottom: 96px; }
   .dzwb-header-badges .dzwb-badge--blue { display: none; }
   .dzwb-generate-wrap { padding: 14px 18px; }
 }
+
+
+/* ── Editable source files ─────────────────────────────────────── */
+.dzwb-code-actions { display: flex; align-items: center; gap: 6px; }
+.dzwb-code-save { color: #86efac; border-color: rgba(74,222,128,.25); }
+.dzwb-code-editor {
+  display: block;
+  width: 100%;
+  min-height: 560px;
+  flex: 1;
+  resize: vertical;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 20px;
+  border: 0;
+  outline: 0;
+  color: #c9d1d9;
+  background: #0d1117;
+  font: 11.5px/1.7 'Fira Code', 'Courier New', monospace;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  direction: ltr;
+  text-align: left;
+}
+.dzwb-code-editor:focus { box-shadow: inset 0 0 0 1px rgba(99,102,241,.45); }
+.dzwb-code-hint { margin: 0; padding: 8px 14px; color: #818cf8; background: rgba(99,102,241,.06); font-size: 11px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .dzwb-code-editor { min-height: 440px; padding: 14px; font-size: 11px; }
+  .dzwb-code-actions { gap: 4px; }
+  .dzwb-code-copy { padding: 5px 8px; font-size: 10px; }
+}

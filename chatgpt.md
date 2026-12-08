@@ -2746,3 +2746,135 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 
 - Added dedicated intent detection for GitHub repository operations in Arabic and English, including creating a repository and listing the connected user's repositories; repository requests now activate the programming skill and its account/branch safety guidance.
+
+
+## 2026-12-08 — إضافة مهارة UI/UX العربية وRTL ومراجع التطبيقات القرآنية
+
+- **النطاق:** `lib/programming/uiux-skill.js`, `lib/programming/skill-engine.js`, `tests/programming-skills.test.js` على الفرع `feature/uiux-arabic-design-skill-2026-12-08`.
+- **الهدف:** جعل مهندس البرمجة في DZ Agent قادراً على اختيار مكتبات UI/UX وقوالب مفتوحة المصدر مناسبة للمشروع، مع دعم عربي/RTL فعلي، دون إعادة بناء التطبيق أو فرض مكتبة جديدة على المشاريع الحالية.
+- **مراجع UI/UX المضافة:** shadcn/ui (MIT، RTL رسمي)، TailAdmin Free Next.js Dashboard (MIT؛ التحقق من نسخة RTL)، Mantine (MIT)، MUI Core (MIT؛ MUI X له ترخيص منفصل)، Ant Design (MIT)، daisyUI (MIT)، Tremor (Apache-2.0)، Lucide (ISC)، Motion (MIT)، React Native Paper (MIT)، Android Compose Samples (Apache-2.0).
+- **مراجع القرآن الكريم:** quran_android (GPL-3.0؛ يجب الالتزام بمتطلبات الترخيص عند الاشتقاق والتوزيع)، quran.com-frontend-next (التحقق من الترخيص قبل إعادة الاستخدام)، quran/qf-api-docs (مرجع لتوثيق API؛ مراجعة شروط الاستخدام الحالية).
+- **قواعد RTL:** `lang="ar"` و`dir="rtl"`، CSS logical properties، خطوط عربية مناسبة، معالجة النص المختلط RTL/LTR، واختبار القوائم والجداول والرسوم والرموز والواجهات على الهاتف. دعم العربية لا يعني مجرد محاذاة النص إلى اليمين.
+- **توقيع الإنتاج:** إضافة نسبة هادئة وقابلة للضبط باسم DZ AGENT في Footer/About/Credits للمواقع والتطبيقات المنتجة. لا توضع العلامة فوق محتوى المستخدم أو الصور أو الرسوم أو النص القرآني. يبقى اسم المستخدم/علامته التجارية هو الأساس، ويمكن تفعيل white-label بطلبه.
+- **حماية المحتوى الديني:** عدم تغيير نص القرآن أو تشكيله/رسمه العثماني أو حدود الآيات، والفصل الواضح بين النص والترجمات والتفسير، وإبقاء العلامة خارج نص المصحف. لا نسخ تلقائي من مستودعات لا تسمح شروطها بذلك.
+- **اختبارات الانحدار المضافة:** كشف نية UI/UX بالعربية والإنجليزية، وجود مراجع المكتبات، تعليمات RTL، علامة DZ AGENT، واحتياطات القرآن وGPL. أضيفت إلى `tests/programming-skills.test.js` الموجود بالفعل ضمن أمر البناء.
+- **التبعيات:** لا حزم npm جديدة؛ المراجع Catalog/Guidance فقط، ويختار الوكيل ما يلائم التقنية والترخيص بدلاً من تثبيت كل المكتبات.
+- **التحقق:** تم إنشاء الفرع من `feature/github-programming-engine-2026-12-08`، وأضيفت الملفات/التعديلات عبر commits مستقلة. لم يتم بعد إثبات نجاح GitHub Actions أو اختبار بصري أو نشر الإنتاج.
+- **أول خطوة تالية:** مراجعة diff، تشغيل GitHub Actions على الفرع، إصلاح أي فشل، ثم فتح/تحديث PR مستقل. لا دمج ولا نشر إلى الإنتاج دون موافقة المستخدم الصريحة.
+
+
+### متابعة تحقق PR #204 — 2026-12-08
+
+- **مشكلة CI الموروثة:** أول تشغيل لـ `Programming Agent Regression` وصل إلى `npm run build` ونجح اختبار مهارات البرمجة وUI/UX الجديد، ثم توقف بسبب apostrophe غير مهرب داخل نص assertion في `tests/github-programming-builder.test.js` (رسالة تحتوي `user's`). لم يكن الخطأ من وحدة UI/UX.
+- **الإصلاح:** استبدال delimiters للنص إلى double quotes دون تغيير منطق الاختبار. commit: `82cd91c39a72f62a4f02095f452f7132a26e995f`.
+- **إعادة التحقق:** بدأ تشغيل جديد لـ `Programming Agent Regression` رقم 82، run ID `48045239377`. حالته عند التسجيل `in_progress`; لا تُعلن نجاح البناء قبل ظهور النتيجة النهائية.
+- **ملاحظة Vercel:** حالة Vercel السابقة أظهرت `build-rate-limit`، وهي منفصلة عن GitHub Actions ولا تثبت فشل اختبار الكود.
+
+
+### متابعة CI وتصحيح توافق OAuth — 2026-12-08
+
+- انتهى تشغيل GitHub Actions رقم `48051526459` بالفشل في اختبار `github-programming-builder` قبل تشغيل بقية مجموعة الاختبارات والبناء.
+- السبب المثبت من سجل CI: اختبار قديم كان يتوقع نطاق OAuth الحرفي `repo read:user workflow`، بينما مسار OAuth الحالي يطلب `repo read:user workflow offline_access` لتفعيل تجديد الجلسات. كان الاختبار يحتوي أيضاً على assertion أحدث يتحقق من النطاق الصحيح، لذلك أزلنا فقط assertion القديم المتعارض وأبقينا اختبار النطاق الحالي.
+- التغيير محصور في `tests/github-programming-builder.test.js`، commit: `d70ed77bc2b2f8140fda3428117bbb9735be7ab3`. لم نغيّر منطق OAuth أو الصلاحيات أو التوكنات.
+- مقارنة الفرعين أظهرت أن فرع UI/UX متأخر عن فرع محرك GitHub بcommit واحد ومتقدم بسبعة commits. يجب إعادة فحص المقارنة وCI بعد التعديل؛ لم يتم الدمج أو النشر.
+- صفحات `/web-builder` و`/my-projects` موجودة بالفعل في المشروع. الفحص الأولي يبين أن الحفظ الحالي يستخدم `localStorage` على الجهاز ويحفظ `htmlCode` فقط، لذلك لا ينبغي وصفه بعد بأنه حفظ سحابي أو حفظ مشروع كامل متعدد الملفات. المرحلة القادمة ستفحص مولّد Web Builder ومساراته قبل توسيعه مع الحفاظ على استقلاله عن GitHub.
+- روابط الموقع الحي لم تكن قابلة للفحص من أداة التصفح في هذه الجلسة؛ لم يتم إجراء اختبار إنتاجي للصفحات.
+
+### فصل Web Builder عن GitHub وتحسين تصدير المشاريع — 2026-12-08
+
+- **الاستقلال عن GitHub:** `/web-builder` يواصل إرسال طلبات البناء إلى `/api/dz-agent-chat` مع `source: 'web-builder'`، ولا يحتاج OAuth أو مستودع GitHub لإنشاء الموقع. ركن `/github-agent` يبقى مساراً منفصلاً لأعمال المستودعات والـ commits والـ PRs.
+- **إعادة استخدام المهارات:** أضيف استدعاء `buildUIUXSystemPrompt({ taskType: 'web' })` إلى إنشاء الموقع وإعادة بنائه من رابط. بذلك يستفيد Web Builder من تعليمات التصميم المتجاوب وRTL والعربية وفحص التراخيص ونسبة DZ AGENT دون تحويله إلى GitHub Builder.
+- **مشاريعي:** الحفظ الحالي في `DZMyProjects` محلي على متصفح الجهاز عبر `localStorage` ويحتفظ بنسخة HTML. أضيف تصدير ZIP من بطاقات المشاريع ومن نافذة المعاينة، ويحتوي حالياً على `index.html` و`README.md`. لا ندّعي أن التخزين سحابي أو متزامن بين الأجهزة.
+- **فحص الكود:** تبويب كود HTML كان موجوداً في Web Builder قبل هذه التغييرات، وتم الحفاظ عليه. خيار ZIP الموجود في Web Builder نفسه محفوظ أيضاً.
+- **اختبار جديد:** `tests/web-builder-isolation.test.js` يتحقق من أن Web Builder يستخدم المهارة المشتركة، يحتفظ بمصدره المستقل، ولا يستدعي GitHub OAuth/API، وأن My Projects يصدر ZIP. أضيف إلى `test:programming-skills` وإلى مسار build.
+- **فشل CI إضافي موروث من تحديث فرع محرك GitHub:** اختبار حماية الفرع الرئيسي كان يتوقع رسالة قديمة `Direct edits to the default branch are disabled`، بينما المنفذ الحالي يعيد `Create a feature branch before changing repository files.` تم تحديث assertion فقط ليتحقق من الرسالة الحالية التي تعني رفض الكتابة المباشرة على الفرع الافتراضي.
+- **Commits المرحلة:** Web Builder UI/UX `ec88b1576104fbdbce134a9b5769a0dc18841a72`؛ ZIP مشاريعي `619a8c42ceb87fd54721e9f27df2fc7b5c48aa01`؛ اختبار العزل `c737ae0c09ff6e343ab19ab19fd0ade80d7b1460`؛ تحديث اختبار الحماية `7ea5a26eb168013c1304705808c750962072300b`؛ آخر تحديث package scripts `7648404ee9f533c4461c833b38062d037d07ad6b`.
+- **التحقق:** بعد تصحيح الاختبارين، بدأت GitHub Actions runs للأحداث الأخيرة؛ لا توجد نتيجة خضراء نهائية بعد. لم يتم الدمج أو النشر.
+
+### اكتشاف مستودعات GitHub المفتوحة المصدر وقت الحاجة — 2026-12-08
+
+- أضيفت `search_repositories` إلى `lib/tools/github-tools.js` وتسجيل `GITHUB_TOOLS`، مع تمرير توكن OAuth الخاص بالمستخدم المتصل فقط. تدعم الاستعلام، الترتيب حسب النجوم/التحديث/التفرعات، وحد أقصى 10 نتائج.
+- تعيد الأداة اسم المستودع ووصفه ورابطه واللغة والنجوم والتفرعات وSPDX license وآخر push والفرع الافتراضي والمواضيع. وجود حقل license في نتيجة البحث ليس بديلاً عن فتح LICENSE وREADME والتحقق من الشروط الحالية قبل نسخ أو تثبيت أي كود.
+- أُضيفت الأداة إلى مخططي ReAct وClaude ReAct، وأُضيفت تعليمات لمحرك البرمجة ومهارة UI/UX لاستخدامها عند عدم كفاية قائمة المراجع الثابتة، ثم فحص الصيانة والتوافق والأمان والترخيص قبل إعادة الاستخدام.
+- أُضيف اختبار بمحاكاة GitHub Search API للتحقق من استخدام endpoint والنتائج وبيانات الترخيص، واختبارات للتحقق من تسجيل الأداة في مساري الوكيل.
+- إصلاح توافق TypeScript: استيراد مهارة UI/UX المشتركة من Web Builder كشف غياب تعريف TypeScript لملف JavaScript؛ أضيف `lib/programming/uiux-skill.d.ts` دون تغيير تنفيذ المهارة.
+- Commits البحث الحي: `1e3877603073744c62d24e3f17223ba63f72416c`؛ ReAct `e19bf239a6d2e57ff4dc1265050fc11e09a38cd4`؛ Claude ReAct `38bac8e5dce0890245e3885c2339611afef301f5`؛ توجيهات محرك البرمجة `3f0e5bff3ef24c99facb2a6b11ed1261b7845895`؛ توجيهات UI/UX `3d891e208357b3e9911466f39e852a9a782eaff9`؛ الاختبارات `e6a2f03ada172ded4a8e4036f289f6b9926b7f33`؛ تعريف الأنواع `701d140fa2cd795a62dc4fb891b7422d05d624ac`.
+- التحقق الحالي: الاختبارات المتخصصة نجحت في تشغيل سابق شمل UI/UX وGitHub builder وWeb Builder isolation. فشل البناء الكامل بعد ذلك بسبب TypeScript declaration، وقد عولج بإضافة ملف .d.ts. تشغيل CI جديد للـ HEAD `701d140fa2cd795a62dc4fb891b7422d05d624ac` رقم `48053608415` في حالة queued؛ لا تُعلن النتيجة النهائية حتى يكتمل.
+- PR #204 ما زال Draft ومرتبطاً بفرع محرك GitHub كـ base. لا دمج ولا نشر إنتاجي.
+
+### فصل صلاحيات اكتشاف GitHub بين المسارين — 2026-12-08
+
+- لأن Web Builder يستخدم مهارة UI/UX المشتركة لكنه مستقل عن GitHub، أضيف الخيار `allowGitHubDiscovery` إلى `buildUIUXSystemPrompt`. محرك البرمجة يبقيه مفعلاً افتراضياً ويستطيع استعمال `search_repositories` عبر جلسة GitHub المتصلة؛ أما Web Builder فيمرر `allowGitHubDiscovery: false` في مساري إنشاء الموقع وإعادة بنائه من رابط، وتُحقن تعليمات صريحة بعدم طلب OAuth أو أدوات GitHub.
+- أضيف اختبار عزل يتحقق من تمرير هذا الخيار في المسارين، مع إبقاء فحص عدم وجود أي اعتماد مباشر على GitHub API/OAuth داخل صفحة Web Builder.
+- أثناء CI ظهر خطأ اقتباس apostrophe في نص التوجيه الجديد؛ تم تصحيحه بصياغة لا تحتاج apostrophe في commit `fccc4d06ab9565dfe37e3b96efbb032e2812c2e2`. لا نعتبر CI أخضر حتى يكتمل تشغيل HEAD النهائي بعد هذا التصحيح.
+- PR #204 ما زال Draft؛ لا دمج ولا نشر.
+
+### توجيه طلبات البحث عن مستودعات إلى وكيل البرمجة — 2026-12-08
+
+- أضيفت أنماط عربية وإنجليزية لاكتشاف طلبات البحث عن مستودعات GitHub ومكتبات/قوالب مفتوحة المصدر، بحيث تدخل وضع البرمجة وتستخدم `search_repositories` بدلاً من أن تبقى في الرد العام.
+- أضيفت اختبارات لعبارات مثل «ابحث عن مستودعات GitHub مفتوحة المصدر لدعم RTL» و«Find open-source GitHub repositories for Arabic UI». commits: `660947cbabb65c54c8e0388336e765791d5e7400` و`37f57b3e2030298d80ac514d7d849f6505658909`.
+- آخر CI مكتمل حتى الآن ليس على HEAD النهائي. التشغيل `48053904756` يفحص commit `fccc4d06ab9565dfe37e3b96efbb032e2812c2e2`، ويجب انتظار تشغيل أحدث للـ HEAD بعد تغييرات intent هذه قبل اعتماد النتيجة.
+
+### آخر حالة تحقق قبل التسليم — 2026-12-08
+
+- أُصلحت أخطاء تنسيق النص في مصفوفة تعليمات UI/UX التي كشفها CI (سطر التوجيه الشرطي وسطر فحص التراخيص). آخر كود على الفرع هو `a55ccb30f4cce00729814a97f6d8bf85a04e91b5`، وآخر PR head وقت التحديث هو نفسه.
+- GitHub Actions run `48054205529` يفحص هذا الـ head، وحالته حالياً `in_progress` في خطوة تثبيت التبعيات؛ لم تبدأ بعد خطوات فحص JavaScript والاختبارات والبناء النهائي. لا تعتبر هذه المرحلة خضراء قبل اكتماله.
+- PR #204 ما زال Draft، و`mergeable: true` حسب آخر قراءة. لم يتم دمجه ولم يتم نشر أي شيء إلى dzagent.app.
+
+### تصدير Web Builder كمشروع متعدد الملفات — 2026-12-08
+
+- أضيف `src/lib/web-project-export.js` وملف تعريف TypeScript. يبني الأرشيف من HTML المولّد ويستخرج CSS وJavaScript inline إلى ملفات مستقلة، ويحدّث `index.html` ليربطها من `assets/`. تبقى المعاينة في Web Builder مبنية على HTML الأصلي لضمان عدم تغيير العرض الحالي.
+- يحافظ التصدير على ترتيب كتل JavaScript ويفصل classic scripts عن module scripts إلى ملفات مرتبة، ويتجنب تغيير semantics الخاصة بـ `type=module`. إذا لم توجد كتل inline لكنه وصل CSS/JS منفصل من API، يضيف روابطها إلى HTML shell.
+- يمكن تضمين ملفات إضافية من `data.files` أو من بيانات المشروع المحفوظة، مع رفض المسارات المطلقة و`..` والمسارات غير الآمنة لمنع ZIP path traversal.
+- وسّعت `BuildResult` و`SavedProject` لتخزين `cssCode` و`jsCode` و`files` الاختيارية، ومررتها عبر الحفظ التلقائي، الحفظ اليدوي، الاستعادة من My Projects، وتصدير ZIP من Web Builder وMy Projects. المشاريع القديمة التي تحتوي HTML فقط تظل مدعومة.
+- أضيف `tests/web-project-export.test.js` لاختبار استخراج CSS، ترتيب classic/module scripts، ملفات إضافية، ومنع traversal. أضيف إلى `test:programming-skills` و`build`.
+- Commits: helper `f68bee48ea4dff13ec0e6bab24c58dabc7499105`؛ types `0a1d41b8cc5f0f1611edc4d1ecf75145c3390c30`؛ ربط Web Builder `462a0be0957127715ca1b9fa812c9b347000fa43`؛ My Projects `4cbb3f5dcab7d993c648460a8bfe3c97a4e433a9`؛ test `29eab911701f15781a38060813cefaabb2572347`؛ package scripts `0a0a1023e4fa90e06ef182973638f4564c12ca55`؛ الحفاظ على module ordering `267d8f99f91e72a40f578340692e99925cab9da2`؛ tests update `abfa6e7e2e6cd0c66d69b7d760ea6150d54c18cc`؛ دمج تصحيحات base في test `d6767c7d6b9e2265564a00b73c616e43cddf9025` وpackage `fd6905d163fc02c3c49d0f09c8517ab9e1675a24`.
+- PR #203: إصلاح assertions الخاصة برسالة حماية الفرع الافتراضي وOAuth scopes؛ آخر HEAD `2566c4ed071c62df92556239bdbdd579080015e6` واجتازت كل فحوصه الثمانية بنجاح.
+- PR #204: بعد دمج تعديلات قاعدة الفرع داخل اختباراته وpackage scripts، عادت `mergeable: true`. آخر HEAD `fd6905d163fc02c3c49d0f09c8517ab9e1675a24`; CI `48066253233` لا يزال قيد التنفيذ وقت كتابة هذا السجل.
+- لا دمج ولا نشر إنتاجي. Web Builder ومشاريعي لا يزال حفظهما محلياً في المتصفح؛ هذا التحديث لم يضف مزامنة سحابية أو backend persistence.
+
+### تحسين استعراض ملفات المشروع وإصلاح اختبار التصدير — 2026-12-08
+
+- أصلح اختبار العزل الذي كان يفحص تنفيذ ZIP داخل `DZMyProjects.tsx` بعد نقل منطق إنشاء بنية ZIP إلى `src/lib/web-project-export.js`. أصبح الاختبار يقرأ helper الصحيح ويتحقق من `index.html` وCSS وJavaScript ومسارات الملفات الآمنة. commit: `bec2bf056d00d509653fc5ef9b1d3a3c3a5a521e`.
+- حسّنت تبويب الكود في Web Builder ليعرض قائمة ملفات المشروع الناتجة من `buildWebProjectFiles` (HTML وCSS وJS والملفات الإضافية) ويتيح اختيار كل ملف ونسخ محتواه بدلاً من عرض HTML وحده. commit: `5848b57ca9e98d057d3419a193bb49153e130bc2`.
+- أضيفت اختبارات تؤكد أن تبويب الكود يسرد الملفات، وأن اختيار الملف يغيّر الملف المعروض، وأن زر النسخ ينسخ الملف المختار. commit: `dec1675330d92772b0ac1ac49bcf77ad4892df7c`.
+- PR #203: جميع فحوصاته المرتبطة بالـ HEAD `2566c4ed071c62df92556239bdbdd579080015e6` ناجحة (بما فيها Programming Agent Regression وفحوص DZ Tube وLive TV والرياضة والبيانات). ما زال Draft ولم يدمج.
+- PR #204: إصلاح اختبار ZIP جعل فحوص البرمجة المتخصصة تنجح على commit `bec2bf056d00d509653fc5ef9b1d3a3c3a5a521e`، لكن فحص build كان ما يزال جارياً وقت التسجيل. تشغيل جديد على آخر HEAD مطلوب لاعتماد كل التغييرات.
+- مقارنة PR #204 مع قاعدته أظهرت تباعداً: الفرع الأساسي تقدّم 4 commits بعد نقطة التفرع، والفرع الحالي متقدم 53 commits. لم أجرِ rebase أو merge أو تغيير base لأن ذلك يحتاج معالجة آمنة للتباعد وتفادي فقد تغييرات الفرع الأساسي.
+- لا دمج ولا نشر إنتاجي. التخزين في صفحة مشاريعي يبقى localStorage في المتصفح، وليس تخزيناً سحابياً.
+
+### مراجعة أنواع عارض ملفات Web Builder — 2026-12-08
+
+- أضيف تصريح نوع صريح `Record<string, string>` لقائمة ملفات المشروع المعروضة لتفادي التباس TypeScript بين الخريطة الفارغة وخريطة الملفات عند فهرستها باسم الملف. commit: `4218eede27f1e283504455d9f716c96d8773dbd8`.
+- CI على commit `dec1675330d92772b0ac1ac49bcf77ad4892df7c` اكتمل بنجاح. CI على commit `a448bede1064bf506a08cd4b305b926aaa3f1213` اجتاز syntax والاختبارات المتخصصة، والبناء الكامل كان جارياً وقت الفحص. تشغيل أحدث على commit `4218eede27f1e283504455d9f716c96d8773dbd8` بدأ، ولا يعتمد اكتمال البناء إلا بعد نتيجة هذا التشغيل.
+
+
+### محرر الكود المباشر وحفظ التعديلات في Web Builder — 2026-12-08
+
+- تطوير تبويب ملفات المشروع ليصبح محرراً قابلاً للكتابة، مع الإبقاء على قائمة الملفات والنسخ للملف المحدد. يمكن تحرير `index.html` و`assets/styles.css` وملفات JavaScript والملفات الإضافية التي يولدها المشروع.
+- ربط تحرير HTML/CSS/JS والملفات الإضافية بكائن المشروع الحالي، وإعادة تجهيز معاينة `srcDoc` بعد كل تعديل عبر `buildWebPreviewHtml` لحقن CSS وJavaScript المحليين في المعاينة بدلاً من الاعتماد على مسارات ملفات نسبية غير متاحة داخل iframe.
+- إضافة زر «حفظ التعديل» إلى المحرر، وتحديث المشروع المحفوظ نفسه بواسطة معرف المشروع بدلاً من إنشاء نسخة مكررة عند كل حفظ. عند إنشاء مشروع جديد أو استنساخ موقع، يتم تصفير هوية المشروع السابق لمنع الكتابة فوق مشروع تمت استعادته.
+- الإبقاء على النسخ من الملف المحدد، حفظ المشروع محلياً في المتصفح، تصدير ZIP، وميزة المعاينة. لا يوجد ربط GitHub مطلوب في Web Builder.
+- إضافة اختبارات لمعاينة CSS/JavaScript، تحرير الملفات، حفظ المشروع الحالي، واستمرار عزل Web Builder عن OAuth GitHub.
+- commits التنفيذ: `6e3cf84b0d78ee680d47aa51e93d8050cb1b4e22`, `7437e247f9e531a13771e5ac22396f7834ecccc3`, `e934d00777eb56dadea21bcba935b6ab29abc357`, `13f10ed5219937d22a17ecd8a087d66725347ef0`, `87a779ac7043f4c487670281c08606744e7e0b03`, `a647085c0ee00dcf7aed73250a0dc05688298d2b`, `5625b95f0dc5f5a49c0b757245f13a8d718c5d64`, `9de7d053303b51604e07c6a8d284859c28d0425b`, `606b41870bb1deb254742bdd6fe94dc6d0d0ff65`, `41ade2bc5847e7a97a3fa30c27b3f83712bfa271`, `ecb3cae4367f6e51304dd0efb9f5e09aaab6aa03`, `d36f2fdec6984e4fdcbcd0fe63a07d170729172b`.
+- فشلا CI على commits أقدم بسبب assertion regex غير صالح في اختبار المعاينة؛ تم استبداله بفحوص `includes` مباشرة. آخر CI على HEAD الحالي `d36f2fdec6984e4fdcbcd0fe63a07d170729172b` قيد التنفيذ، ولا تعتبر الميزات مجتازة نهائياً حتى يكتمل regression + type-check + production build.
+- محاولة Vercel Preview على HEAD الحالي رجعت حالة rate-limit: `Deployment rate limited — retry in 24 hours`. هذا ليس فشل GitHub Actions ولا نشر إنتاجي. لم أقم بدمج PR #204 أو نشره؛ ما زال Draft.
+- تظل بيانات «مشاريعي» مخزنة في `localStorage` على الجهاز/المتصفح نفسه، وليست مزامنة سحابية. لا تغييرات على DZTube أو الأخبار أو الصحة أو الرياضة.
+
+
+### إصلاح فحص TypeScript لمعاينة Web Builder — 2026-12-08
+
+- كشف CI على commit `51bf4f2389c53242f4deabaa20806b7ddcf85364` أن TypeScript لا يرى export الجديد `buildWebPreviewHtml` من ملف JavaScript عند فحص TSX، رغم أن اختبار Node يستطيع استيراده.
+- أضيف helper typed مستقل `src/lib/web-project-preview.ts`، وتم تحويل استيراد واجهة Web Builder إليه، مع إبقاء helper JavaScript والاختبارات الحالية متوافقة.
+- أُصلح تركيب regex الخاص باستبدال ملفات JavaScript داخل المعاينة.
+- آخر CI على commit `51bf4f2389c53242f4deabaa20806b7ddcf85364` فشل في TypeScript بسبب export helper؛ تشغيل جديد مطلوب على التغيير typed قبل اعتماد البناء.
+
+
+### اعتماد محرر Web Builder وإخفاء نطاق Vercel القديم — 2026-12-08
+
+- بعد فشل TypeScript على export JavaScript، نُقل helper المعاينة إلى ملف TypeScript مستقل `src/lib/web-project-preview.ts`، وأصبح TSX يستورده مباشرة. بقيت اختبارات helper JavaScript في مكانها.
+- CI على commit `a060abea1db49eb47663eaf5f8b069a9368e8146` اكتمل بنجاح: Install dependencies، server syntax، programming regression، complete test suite، type-check وproduction build. لا يوجد فشل برمجي في هذا التشغيل.
+- PR #204 ما زال Draft ولم يدمج ولم ينشر إلى الإنتاج. أي commit توثيق لاحق لا يغير ملفات التطبيق؛ آخر كود خضع لفحص أخضر هو `a060abea1db49eb47663eaf5f8b069a9368e8146`.
+- طلب إخفاء الموقع القديم عولج على مشروع Vercel القديم فقط: المشروع `dz-gpt`، ID `prj_HxCYjJS18MnAX0M9Qp57OhY0rfC5` ضمن فريق `nadirinfograph23s-projects`. تم ضبط Vercel Authentication / SSO Protection إلى `deploymentType: all`، وأكدت قراءة المشروع بعد التغيير أن `enabled: true` و`deploymentType: all`. هذا يقيد الوصول إلى كل deployments التابعة للمشروع القديم بحساب Vercel مخوّل، بدلاً من النطاقات المسموح بها علناً.
+- المشروع القديم كان أصلاً `live: false` وآخر deployment حالته `ERROR`. بقي النطاق `dz-gpt.vercel.app` مرتبطاً بالمشروع، ولم أحذف المشروع أو النطاق أو بياناته؛ الإخفاء هنا حماية وصول وليس حذفاً نهائياً.
+- تحققت من `dzagent.app` منفصلاً: أسماء خوادمه `evelyn.ns.cloudflare.com` و`margo.ns.cloudflare.com`، ولا توجد project-domain associations له ضمن فريق Vercel الذي فُحص. لم أغيّر إعدادات هذا النطاق أو Cloudflare أو الموقع الحي.

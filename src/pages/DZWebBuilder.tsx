@@ -2,6 +2,9 @@ import { useState, useCallback, useEffect } from 'react'
 import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
 import '../styles/dz-web-builder.css'
 import { saveProject } from './DZMyProjects'
+import { buildUIUXSystemPrompt } from '../../lib/programming/uiux-skill.js'
+import { buildWebProjectFiles } from '../lib/web-project-export.js'
+import { buildWebPreviewHtml } from '../lib/web-project-preview'
 
  // Adapted, lightweight design-quality rules inspired by google-gemini/demolab.
  // Applied only to explicit Web Builder requests; no global chat prompt changes.
@@ -18,6 +21,9 @@ const DEMOLAB_DESIGN_QUALITY = [
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface BuildResult {
   htmlCode: string
+  cssCode?: string
+  jsCode?: string
+  files?: Record<string, string>
   message: string
   meta?: { type?: string; style?: string; title?: string; icon?: string }
 }
@@ -93,6 +99,8 @@ export default function DZWebBuilder() {
   const [loading, setLoading]             = useState(false)
   const [result, setResult]               = useState<BuildResult | null>(null)
   const [activeTab, setActiveTab]         = useState<'preview'|'code'>('preview')
+  const [selectedCodeFile, setSelectedCodeFile] = useState('index.html')
+  const [projectId, setProjectId] = useState<string | undefined>(undefined)
   const [statusText, setStatusText]       = useState('')
   const [errorMsg, setErrorMsg]           = useState('')
   const [cloneUrl, setCloneUrl]           = useState('')
@@ -105,14 +113,15 @@ export default function DZWebBuilder() {
 
   // ── Restore project from My Projects page ──────────────────────────────────
   useEffect(() => {
-    const state = location.state as { restoreProject?: { htmlCode: string; prompt: string; siteType: string; stylePreset: string; title: string } } | null
+    const state = location.state as { restoreProject?: { id?: string; htmlCode: string; cssCode?: string; jsCode?: string; files?: Record<string, string>; prompt: string; siteType: string; stylePreset: string; title: string } } | null
     if (state?.restoreProject) {
       const rp = state.restoreProject
+      setProjectId(rp.id)
       setPrompt(rp.prompt || '')
       setSiteType(rp.siteType || 'landing')
       setStylePreset(rp.stylePreset || 'glassmorphism')
-      setResult({ htmlCode: rp.htmlCode, message: `✅ تم استعادة "${rp.title}" بنجاح!` })
-      setPreviewHtml(rp.htmlCode)
+      setResult({ htmlCode: rp.htmlCode, cssCode: rp.cssCode, jsCode: rp.jsCode, files: rp.files, message: `✅ تم استعادة "${rp.title}" بنجاح!` })
+      setPreviewHtml(buildWebPreviewHtml({ htmlCode: rp.htmlCode, cssCode: rp.cssCode, jsCode: rp.jsCode, files: rp.files }))
       setActiveTab('preview')
       window.history.replaceState({}, document.title)
     }
@@ -127,8 +136,9 @@ export default function DZWebBuilder() {
   const handleSaveProject = () => {
     if (!result?.htmlCode) return
     const title = result.meta?.title || prompt.slice(0, 40) || `موقع ${new Date().toLocaleDateString('ar-DZ')}`
-    saveProject({ title, htmlCode: result.htmlCode, siteType, stylePreset, prompt })
-    showSaveToast('✅ تم حفظ المشروع في "مشاريعي"')
+    const saved = saveProject({ id: projectId, title, htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files, siteType, stylePreset, prompt })
+    setProjectId(saved.id)
+    showSaveToast('✅ تم حفظ التعديلات في "مشاريعي"')
   }
 
   // ── Clone bar ───────────────────────────────────────────────────────────────
@@ -161,6 +171,7 @@ export default function DZWebBuilder() {
   }, [])
 
   const triggerCloneFromUrl = useCallback(async (url: string) => {
+    setProjectId(undefined)
     setLoading(true)
     setErrorMsg('')
     setResult(null)
@@ -178,7 +189,8 @@ export default function DZWebBuilder() {
     const stInt = setInterval(() => { if (si < steps.length) setStatusText(steps[si++]) }, 1800)
 
     try {
-      const cloneMsg = `ابني نسخة احترافية ومتجاوبة من هذا الموقع باستخدام HTML + CSS + JS مع تصميم حديث وجذاب مستوحى من نفس الأسلوب: ${url}\n\nمعايير الجودة والتصميم:\n${DEMOLAB_DESIGN_QUALITY}`
+      const cloneSkill = buildUIUXSystemPrompt({ query: 'إعادة بناء موقع ويب مع دعم العربية وRTL عند الحاجة: ' + url, taskType: 'web', allowGitHubDiscovery: false })
+      const cloneMsg = `ابني نسخة احترافية ومتجاوبة من هذا الموقع باستخدام HTML + CSS + JS مع تصميم حديث وجذاب مستوحى من نفس الأسلوب: ${url}\n\nمعايير الجودة والتصميم:\n${DEMOLAB_DESIGN_QUALITY}\n\nمهارات UI/UX ودعم العربية والتراخيص ونسبة الإنتاج:\n${cloneSkill}`
       const res = await fetch('/api/dz-agent-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -188,11 +200,12 @@ export default function DZWebBuilder() {
       if (!res.ok) throw new Error(`Server error ${res.status}`)
       const data = await res.json()
       if (data.isWebsite && data.htmlCode) {
-        setResult({ htmlCode: data.htmlCode, message: data.content || `✅ تم استنساخ الموقع بنجاح!`, meta: data.webBuilderMeta })
-        setPreviewHtml(data.htmlCode)
+        setResult({ htmlCode: data.htmlCode, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, message: data.content || `✅ تم استنساخ الموقع بنجاح!`, meta: data.webBuilderMeta })
+        setPreviewHtml(buildWebPreviewHtml({ htmlCode: data.htmlCode, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined }))
         setActiveTab('preview')
         setStatusText('✅ تم الاستنساخ!')
-        saveProject({ title: `نسخة ${url.replace(/https?:\/\//,'').slice(0,30)}`, htmlCode: data.htmlCode, siteType, stylePreset, prompt: url })
+        const saved = saveProject({ title: `نسخة ${url.replace(/https?:\/\//,'').slice(0,30)}`, htmlCode: data.htmlCode, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, siteType, stylePreset, prompt: url })
+        setProjectId(saved.id)
         showSaveToast('💾 حُفظ تلقائياً في "مشاريعي"')
       } else {
         setErrorMsg(data.content || 'لم يتم توليد الموقع. يرجى المحاولة مجدداً.')
@@ -210,6 +223,7 @@ export default function DZWebBuilder() {
   }
 
   const buildSitePrompt = useCallback((): string => {
+    const uiuxSkill = buildUIUXSystemPrompt({ query: prompt + ' ' + siteType, taskType: 'web', allowGitHubDiscovery: false })
     const type  = SITE_TYPES.find(t => t.id === siteType)
     const style = STYLE_PRESETS.find(s => s.id === stylePreset)
     const feats = techFeatures.map(f => TECH_FEATURES.find(t => t.id === f)?.label).filter(Boolean).join(', ')
@@ -230,10 +244,14 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
 6. أضف animations ناعمة على العناصر (fade-in, slide-up)
 7. الجودة يجب أن تكون على مستوى Vercel/Linear/Stripe\n\nمعايير التصميم والتنفيذ الإضافية (مطلوبة):\n${DEMOLAB_DESIGN_QUALITY}
 
+مهارات UI/UX ودعم العربية والتراخيص ونسبة الإنتاج:
+${uiuxSkill}
+
 ابدأ الكود مباشرة بـ <!DOCTYPE html>`
   }, [prompt, siteType, stylePreset, techFeatures])
 
   const generate = useCallback(async () => {
+    setProjectId(undefined)
     setLoading(true)
     setErrorMsg('')
     setResult(null)
@@ -267,12 +285,13 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
       }
       if ((data.isWebsite && data.htmlCode) || htmlCode) {
         const finalHtml = htmlCode || data.htmlCode
-        setResult({ htmlCode: finalHtml, message: data.content || '✅ تم إنشاء الموقع بنجاح!', meta: data.webBuilderMeta })
-        setPreviewHtml(finalHtml)
+        setResult({ htmlCode: finalHtml, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, message: data.content || '✅ تم إنشاء الموقع بنجاح!', meta: data.webBuilderMeta })
+        setPreviewHtml(buildWebPreviewHtml({ htmlCode: finalHtml, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined }))
         setActiveTab('preview')
         setStatusText('✅ اكتمل البناء!')
         const autoTitle = data.webBuilderMeta?.title || prompt.slice(0, 40) || `موقع ${new Date().toLocaleDateString('ar-DZ')}`
-        saveProject({ title: autoTitle, htmlCode: finalHtml, siteType, stylePreset, prompt })
+        const saved = saveProject({ title: autoTitle, htmlCode: finalHtml, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, siteType, stylePreset, prompt })
+        setProjectId(saved.id)
         showSaveToast('💾 حُفظ تلقائياً في "مشاريعي"')
       } else {
         setErrorMsg(data.content || data.error || 'لم يتم توليد موقع — تحقق من مفاتيح الـ API.')
@@ -294,13 +313,32 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
     a.click()
   }
 
+  const projectCodeFiles: Record<string, string> = result
+    ? (result.htmlCode.trim()
+      ? buildWebProjectFiles({ htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files })
+      : { 'index.html': '' })
+    : {}
+
+  const selectedCode = projectCodeFiles[selectedCodeFile] ?? projectCodeFiles['index.html'] ?? ''
+
+  const updateSelectedCodeFile = (value: string) => {
+    if (!result) return
+    let next: BuildResult
+    if (selectedCodeFile === 'index.html') next = { ...result, htmlCode: value }
+    else if (selectedCodeFile === 'assets/styles.css') next = { ...result, cssCode: value, files: { ...(result.files || {}), 'assets/styles.css': value } }
+    else if (selectedCodeFile === 'assets/script.js') next = { ...result, jsCode: value, files: { ...(result.files || {}), 'assets/script.js': value } }
+    else next = { ...result, files: { ...(result.files || {}), [selectedCodeFile]: value } }
+    setResult(next)
+    setPreviewHtml(next.htmlCode.trim() ? buildWebPreviewHtml({ htmlCode: next.htmlCode, cssCode: next.cssCode, jsCode: next.jsCode, files: next.files }) : '')
+  }
+
   const copyCode = () => {
-    if (!result?.htmlCode) return
-    navigator.clipboard.writeText(result.htmlCode).catch(() => {})
+    if (!selectedCode) return
+    navigator.clipboard.writeText(selectedCode).catch(() => {})
   }
 
   const refreshPreview = () => {
-    if (result?.htmlCode) setPreviewHtml(result.htmlCode + ' ')
+    if (result?.htmlCode) setPreviewHtml(buildWebPreviewHtml({ htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files }))
   }
 
   return (
@@ -537,7 +575,7 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
                   <button
                     className={`dzwb-tab ${activeTab === 'code' ? 'dzwb-tab--active' : ''}`}
                     onClick={() => setActiveTab('code')}
-                  >💻 كود HTML</button>
+                  >💻 ملفات المشروع</button>
                   <button className="dzwb-tab-refresh" onClick={refreshPreview} title="تحديث المعاينة">↺</button>
                   <div className="dzwb-tabs-meta">
                     {result.meta?.icon} {result.meta?.title || 'موقع جاهز'}
@@ -551,17 +589,20 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
                     </button>
                     <button className="dzwb-dl-btn dzwb-dl-btn--zip" onClick={() => {
                       if (!result?.htmlCode) return
+                      const projectFiles = buildWebProjectFiles({ htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files })
                       import('jszip').then(({ default: JSZip }) => {
                         const zip = new JSZip()
-                        zip.file('index.html', result.htmlCode)
+                        Object.entries(projectFiles).forEach(([path, content]) => zip.file(path, content))
                         zip.generateAsync({ type: 'blob' }).then(blob => {
+                          const url = URL.createObjectURL(blob)
                           const a = document.createElement('a')
-                          a.href = URL.createObjectURL(blob)
+                          a.href = url
                           a.download = `dz-website-${Date.now()}.zip`
                           a.click()
+                          window.setTimeout(() => URL.revokeObjectURL(url), 1000)
                         })
                       })
-                    }} title="تحميل الموقع كاملاً ZIP">
+                    }} title="تحميل المشروع متعدد الملفات ZIP">
                       📦 تحميل ZIP
                     </button>
                   </div>
@@ -582,10 +623,28 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
                 {activeTab === 'code' && (
                   <div className="dzwb-code-wrap">
                     <div className="dzwb-code-header">
-                      <span className="dzwb-code-lang">HTML • CSS • JavaScript</span>
-                      <button className="dzwb-code-copy" onClick={copyCode}>📋 نسخ الكود</button>
+                      <span className="dzwb-code-lang">{selectedCodeFile}</span>
+                      <div className="dzwb-code-actions">
+                        <button className="dzwb-code-copy" onClick={copyCode}>📋 نسخ الملف</button>
+                        <button className="dzwb-code-copy dzwb-code-save" onClick={handleSaveProject}>💾 حفظ التعديل</button>
+                      </div>
                     </div>
-                    <pre className="dzwb-code"><code>{result.htmlCode}</code></pre>
+                    <div className="dzwb-code-file-list" role="tablist" aria-label="ملفات المشروع" style={{ display:'flex', flexWrap:'wrap', gap:6, padding:'10px 12px', borderBottom:'1px solid rgba(148,163,184,.18)' }}>
+                      {Object.keys(projectCodeFiles).map(path => (
+                        <button key={path} role="tab" aria-selected={selectedCodeFile === path} onClick={() => setSelectedCodeFile(path)} style={{ border:'1px solid rgba(148,163,184,.25)', borderRadius:8, padding:'6px 10px', background:selectedCodeFile === path ? 'rgba(99,102,241,.22)' : 'transparent', color:'inherit', cursor:'pointer', fontSize:12 }}>
+                          {path}
+                        </button>
+                      ))}
+                    </div>
+                    <textarea
+                      className="dzwb-code-editor"
+                      aria-label={`تعديل الملف ${selectedCodeFile}`}
+                      spellCheck={false}
+                      dir="auto"
+                      value={selectedCode}
+                      onChange={e => updateSelectedCodeFile(e.target.value)}
+                    />
+                    <p className="dzwb-code-hint">يمكنك تعديل الكود مباشرة. تُحدّث المعاينة تلقائياً، ثم اضغط «حفظ التعديل» لحفظ المشروع في «مشاريعي».</p>
                   </div>
                 )}
               </>

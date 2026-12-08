@@ -46,7 +46,7 @@ const IMAGE_MODELS: ModelDef[] = [
   { id: 'x-ai/grok-imagine-image-2.0', label: 'Grok Imagine 2.0', badge: 'إبداعي', tier: 'premium', group: 'xAI', desc: 'مشاهد فنية وسينمائية' },
   { id: 'black-forest-labs/flux-2-pro', label: 'FLUX.2 Pro', badge: 'واقعية', tier: 'premium', group: 'Black Forest Labs', desc: 'واقعية وتفاصيل فوتوغرافية' },
   { id: 'ideogram-ai/ideogram-4-5', label: 'Ideogram 4.5', badge: 'تصميم وكتابة', tier: 'premium', group: 'Ideogram', desc: 'ملصقات وتصاميم تحتوي على كتابة' },
-  { id: 'byteplus/seedream-4-5-251128', label: 'Seedream 4.5', badge: 'متعدد الاستخدامات', tier: 'premium', group: 'BytePlus', desc: 'توليد صور وتصميم بجودة عالية' },
+  { id: 'seedream-4-5-251128', label: 'Seedream 4.5', badge: 'متعدد الاستخدامات', tier: 'premium', group: 'BytePlus', desc: 'توليد صور وتصميم بجودة عالية' },
   { id: 'black-forest-labs/flux-2-klein-9b-base', label: 'FLUX.2 Klein 9B', badge: 'أسرع', tier: 'fast', group: 'Black Forest Labs', desc: 'خيار أسرع للتجارب' },
 ]
 const PRO_FILTERS = [
@@ -139,12 +139,19 @@ export default function DZMediaStudio() {
 
   const handleGenerate = useCallback(async () => {
     if (!prompt.trim()) { setError('الرجاء كتابة وصف الصورة أولاً'); return }
+    if (!window.confirm('قد تُحتسب تكلفة أو تُستهلك حصة من حساب Puter الخاص بك حسب النموذج المختار. هل تريد المتابعة؟')) return
     setLoading(true); setError(''); setResult(null); setImgLoading(false)
     setProgress('جاري الاتصال بمحرك Puter AI...')
     try {
       await loadPuterSdk()
       setProgress('جارٍ إنشاء الصورة بالنموذج المختار...')
-      const image = await window.puter!.ai!.txt2img(prompt.trim(), { model, quality, width, height })
+      const generationOptions: Record<string, unknown> = { model, width, height }
+      if (model.startsWith('google/')) generationOptions.quality = quality === 'xhigh' ? '4K' : quality === 'medium' || quality === 'low' ? '1K' : '2K'
+      else if (model.startsWith('openai/')) generationOptions.quality = quality
+      else if (model.startsWith('x-ai/')) generationOptions.quality = quality === 'xhigh' ? 'auto' : quality
+      else if (model.startsWith('seedream-')) generationOptions.quality = quality === 'low' || quality === 'medium' ? '2K' : '4K'
+      else if (model.includes('flux-2-pro')) generationOptions.output_megapixels = quality === 'xhigh' ? '2' : '1'
+      const image = await window.puter!.ai!.txt2img(prompt.trim(), generationOptions)
       if (!image?.src) throw new Error('لم يُرجع النموذج صورة صالحة')
       setImgLoading(true)
       setResult({ type: 'image', url: image.src, prompt, model: selectedModel.label, provider: 'Puter.js · ' + selectedModel.group })
@@ -556,19 +563,3 @@ export default function DZMediaStudio() {
   )
 }
 
-function maskedProvider(raw: string): string {
-  const r = raw.toLowerCase()
-  if (r.includes('pro') || r.includes('gemini') || r.includes('openai') || r.includes('openrouter') || r.includes('gpt')) return 'DZ MEDIA PRO'
-  if (r.includes('basic') || r.includes('pollinations')) return 'DZ MEDIA BASIC'
-  return 'DZ MEDIA'
-}
-function maskedModel(raw: string): string {
-  if (!raw) return 'DZ MEDIA'
-  if (raw.toLowerCase().startsWith('dz media')) return raw
-  const r = raw.toLowerCase()
-  if (r.includes('gemini') || r.includes('nano') || r.includes('banana')) return 'DZ MEDIA PRO Nano'
-  if (r.includes('gpt') || r.includes('openai') || r.includes('vision'))  return 'DZ MEDIA PRO Vision'
-  if (r.includes('pollinations') || r.includes('basic'))                  return 'DZ MEDIA BASIC'
-  if (r.includes('flux') || r.includes('hugging') || r.includes('stable') || r.includes('realvis')) return 'DZ MEDIA FLUX'
-  return 'DZ MEDIA'
-}

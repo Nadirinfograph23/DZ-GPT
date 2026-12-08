@@ -2801,3 +2801,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Commits البحث الحي: `1e3877603073744c62d24e3f17223ba63f72416c`؛ ReAct `e19bf239a6d2e57ff4dc1265050fc11e09a38cd4`؛ Claude ReAct `38bac8e5dce0890245e3885c2339611afef301f5`؛ توجيهات محرك البرمجة `3f0e5bff3ef24c99facb2a6b11ed1261b7845895`؛ توجيهات UI/UX `3d891e208357b3e9911466f39e852a9a782eaff9`؛ الاختبارات `e6a2f03ada172ded4a8e4036f289f6b9926b7f33`؛ تعريف الأنواع `701d140fa2cd795a62dc4fb891b7422d05d624ac`.
 - التحقق الحالي: الاختبارات المتخصصة نجحت في تشغيل سابق شمل UI/UX وGitHub builder وWeb Builder isolation. فشل البناء الكامل بعد ذلك بسبب TypeScript declaration، وقد عولج بإضافة ملف .d.ts. تشغيل CI جديد للـ HEAD `701d140fa2cd795a62dc4fb891b7422d05d624ac` رقم `48053608415` في حالة queued؛ لا تُعلن النتيجة النهائية حتى يكتمل.
 - PR #204 ما زال Draft ومرتبطاً بفرع محرك GitHub كـ base. لا دمج ولا نشر إنتاجي.
+
+### فصل صلاحيات اكتشاف GitHub بين المسارين — 2026-12-08
+
+- لأن Web Builder يستخدم مهارة UI/UX المشتركة لكنه مستقل عن GitHub، أضيف الخيار `allowGitHubDiscovery` إلى `buildUIUXSystemPrompt`. محرك البرمجة يبقيه مفعلاً افتراضياً ويستطيع استعمال `search_repositories` عبر جلسة GitHub المتصلة؛ أما Web Builder فيمرر `allowGitHubDiscovery: false` في مساري إنشاء الموقع وإعادة بنائه من رابط، وتُحقن تعليمات صريحة بعدم طلب OAuth أو أدوات GitHub.
+- أضيف اختبار عزل يتحقق من تمرير هذا الخيار في المسارين، مع إبقاء فحص عدم وجود أي اعتماد مباشر على GitHub API/OAuth داخل صفحة Web Builder.
+- أثناء CI ظهر خطأ اقتباس apostrophe في نص التوجيه الجديد؛ تم تصحيحه بصياغة لا تحتاج apostrophe في commit `fccc4d06ab9565dfe37e3b96efbb032e2812c2e2`. لا نعتبر CI أخضر حتى يكتمل تشغيل HEAD النهائي بعد هذا التصحيح.
+- PR #204 ما زال Draft؛ لا دمج ولا نشر.

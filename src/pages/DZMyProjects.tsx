@@ -28,16 +28,17 @@ export function loadProjects(): SavedProject[] {
   }
 }
 
-export function saveProject(project: Omit<SavedProject, 'id' | 'savedAt'>): SavedProject {
+export function saveProject(project: Omit<SavedProject, 'id' | 'savedAt'> & { id?: string }): SavedProject {
   const projects = loadProjects()
-  const newProject: SavedProject = {
-    ...project,
-    id: `proj_${Date.now()}`,
-    savedAt: new Date().toISOString(),
-  }
-  projects.unshift(newProject)
+  const now = new Date().toISOString()
+  const existingIndex = project.id ? projects.findIndex(item => item.id === project.id) : -1
+  const savedProject: SavedProject = existingIndex >= 0
+    ? { ...projects[existingIndex], ...project, id: projects[existingIndex].id, savedAt: now }
+    : { ...project, id: `proj_${Date.now()}`, savedAt: now }
+  if (existingIndex >= 0) projects[existingIndex] = savedProject
+  else projects.unshift(savedProject)
   localStorage.setItem(STORAGE_KEY, JSON.stringify(projects.slice(0, 50)))
-  return newProject
+  return savedProject
 }
 
 export function deleteProject(id: string): void {

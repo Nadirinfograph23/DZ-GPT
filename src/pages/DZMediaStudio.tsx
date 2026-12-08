@@ -3,10 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import '../styles/dz-media-studio.css'
 
 // ── Interfaces ───────────────────────────────────────────────────────────────
-interface ModelDef { id: string; label: string; badge?: string; tier: 'fast' | 'premium'; group: string; desc?: string; free?: boolean }
-interface PuterCatalogModel { id?: string; name?: string; provider?: string; puterId?: string; modalities?: { input?: string[]; output?: string[] } }
+interface ModelDef { id: string; label: string; badge?: string; tier: 'fast' | 'premium'; group: string; desc?: string }
 interface PuterUsageInfo { allowanceInfo?: { monthUsageAllowance?: number; remaining?: number } }
-declare global { interface Window { puter?: { ai?: { txt2img: (prompt: string, options: Record<string, unknown>) => Promise<HTMLImageElement>; listModels?: () => Promise<PuterCatalogModel[]> }; auth?: { isSignedIn?: () => boolean; signIn?: () => Promise<unknown>; getMonthlyUsage?: () => Promise<PuterUsageInfo> } } } }
+declare global { interface Window { puter?: { ai?: { txt2img: (prompt: string, options: Record<string, unknown>) => Promise<HTMLImageElement> }; auth?: { isSignedIn?: () => boolean; signIn?: () => Promise<unknown>; getMonthlyUsage?: () => Promise<PuterUsageInfo> } } } }
 let puterSdkPromise: Promise<void> | null = null
 function loadPuterSdk(): Promise<void> {
   if (window.puter?.ai?.txt2img) return Promise.resolve()
@@ -73,7 +72,6 @@ export default function DZMediaStudio() {
   const [prompt, setPrompt]             = useState('')
   const [model, setModel]               = useState('gemini-3-pro-image')
   const [quality, setQuality]           = useState('high')
-  const [freeModels, setFreeModels]     = useState<ModelDef[]>([])
   const [puterUsage, setPuterUsage]     = useState<{ remaining: number; total: number } | null>(null)
   const [puterAccountStatus, setPuterAccountStatus] = useState('جارٍ التحقق من حصة Puter...')
   const [usageLoading, setUsageLoading] = useState(false)
@@ -88,7 +86,6 @@ export default function DZMediaStudio() {
   const [elapsed, setElapsed]           = useState(0)
   const [enhancedHint, setEnhancedHint] = useState('')
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const modelSelectionMadeRef = useRef(false)
 
   // ── Search (AI DZ img PRO) states ─────────────────────────────────────────
   const [searchPrompt, setSearchPrompt]   = useState('')
@@ -115,7 +112,7 @@ export default function DZMediaStudio() {
     return () => { if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null } }
   }, [loading])
 
-  const selectedModel = freeModels.find(m => m.id === model) || IMAGE_MODELS.find(m => m.id === model) || IMAGE_MODELS[0]
+  const selectedModel = IMAGE_MODELS.find(m => m.id === model) || IMAGE_MODELS[0]
   const formatPuterCredits = (microcents: number) => '$' + (microcents / 100_000_000).toFixed(4)
 
   const refreshPuterAccount = useCallback(async () => {
@@ -123,31 +120,13 @@ export default function DZMediaStudio() {
     try {
       await loadPuterSdk()
       const api = window.puter
-      const catalogPromise = api?.ai?.listModels ? api.ai.listModels().catch(() => []) : Promise.resolve([])
       const signedIn = api?.auth?.isSignedIn ? api.auth.isSignedIn() : false
-      const usagePromise = signedIn && api?.auth?.getMonthlyUsage
-        ? api.auth.getMonthlyUsage().catch(() => null)
-        : Promise.resolve(null)
-      const [catalog, usage] = await Promise.all([catalogPromise, usagePromise])
-      const freeImageModels = (catalog as PuterCatalogModel[])
-        .filter(item => {
-          const modelId = String(item.id || item.puterId || '')
-          return modelId.endsWith(':free') && (item.modalities?.output || []).some(value => value.toLowerCase().includes('image'))
-        })
-        .map(item => ({
-          id: String(item.id || item.puterId),
-          label: (item.name || String(item.id || '').replace(/:free$/, '')) + ' · مجاني',
-          badge: 'حصة مجانية',
-          tier: 'fast' as const,
-          group: item.provider || 'Puter',
-          desc: 'نسخة مجانية بحصة يومية يحددها مزود النموذج',
-          free: true,
-        }))
-      setFreeModels(freeImageModels)
-      if (freeImageModels.length && !modelSelectionMadeRef.current) setModel(freeImageModels[0].id)
+      const usage = signedIn && api?.auth?.getMonthlyUsage
+        ? await api.auth.getMonthlyUsage().catch(() => null)
+        : null
       if (usage?.allowanceInfo && Number.isFinite(usage.allowanceInfo.remaining) && Number.isFinite(usage.allowanceInfo.monthUsageAllowance)) {
         setPuterUsage({ remaining: usage.allowanceInfo.remaining!, total: usage.allowanceInfo.monthUsageAllowance! })
-        setPuterAccountStatus('حصة الحساب الشهرية من Puter')
+        setPuterAccountStatus('الحصة الشهرية المجانية المتاحة في حساب Puter')
       } else if (!signedIn) {
         setPuterUsage(null)
         setPuterAccountStatus('سجّل الدخول إلى Puter لعرض حصتك الشهرية')
@@ -201,13 +180,13 @@ export default function DZMediaStudio() {
 
   const handleGenerate = useCallback(async () => {
     if (!prompt.trim()) { setError('الرجاء كتابة وصف الصورة أولاً'); return }
-    if (!window.confirm(selectedModel.free ? 'هذا النموذج يستخدم حصة مجانية يحددها مزوده، وقد تتوقف أو تتغير دون إشعار. هل تريد المتابعة؟' : 'قد تستهلك العملية من الحصة الشهرية المجانية أو الكريديت المدفوع في حساب Puter. راجع رصيدك قبل المتابعة. هل تريد الاستمرار؟')) return
+    if (!window.confirm('سيُحاسب Puter هذه الصورة على الحصة الشهرية المتبقية في حسابك أولاً، ثم على الكريديت المدفوع إن وجد. تختلف التكلفة حسب النموذج والجودة والحجم، ولا يمكن ضمان أن الصورة مجانية بالكامل. هل تريد المتابعة؟')) return
     setLoading(true); setError(''); setResult(null); setImgLoading(false)
     setProgress('جاري الاتصال بمحرك Puter AI...')
     try {
       await loadPuterSdk()
       setProgress('جارٍ إنشاء الصورة بالنموذج المختار...')
-      const generationOptions: Record<string, unknown> = { model, width, height }
+      const generationOptions: Record<string, unknown> = { model, ratio: { w: width, h: height } }
       if (model.startsWith('gemini-')) generationOptions.quality = quality === 'xhigh' ? '4K' : quality === 'medium' || quality === 'low' ? '1K' : '2K'
       else if (model.startsWith('gpt-image-')) generationOptions.quality = quality
       else if (model.startsWith('grok-imagine-')) generationOptions.quality = quality === 'high' || quality === 'xhigh' ? 'auto' : quality
@@ -217,6 +196,7 @@ export default function DZMediaStudio() {
       if (!image?.src) throw new Error('لم يُرجع النموذج صورة صالحة')
       setImgLoading(true)
       setResult({ type: 'image', url: image.src, prompt, model: selectedModel.label, provider: 'Puter.js · ' + selectedModel.group })
+      void refreshPuterAccount()
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'خطأ غير معروف'
       const detail = err as { code?: string; errorCode?: string }
@@ -387,18 +367,9 @@ export default function DZMediaStudio() {
                   </div>
                 ) : <p style={{ color: '#cbd5e1', fontSize: 12, margin: '8px 0 0' }}>{puterAccountStatus}</p>}
                 {!puterUsage && <button type="button" onClick={connectPuterAccount} style={{ marginTop: 8, background: '#e9ff64', color: '#111827', border: 0, borderRadius: 8, padding: '7px 12px', fontWeight: 700, fontSize: 12 }}>تسجيل الدخول إلى Puter</button>}
-                <p style={{ color: '#9ca3af', fontSize: 11, margin: '8px 0 0' }}>Puter يمنح الحساب حصة شهرية تختلف حسب الخطة؛ بعد استهلاكها قد يُستخدم الكريديت المشترى تلقائياً (لا يظهر رصيده المدفوع هنا). الكريديت المشترى لا تنتهي صلاحيته، بينما نماذج :free تخضع لحصص يومية يحددها مزود النموذج وقد يزيلها.</p>
+                <p style={{ color: '#9ca3af', fontSize: 11, margin: '8px 0 0' }}>Puter يمنح كل حساب حصة استخدام شهرية مجانية تختلف حسب الخطة وتتجدد شهرياً. تُستهلك الحصة أولاً، ثم الكريديت المشترى إن وجد؛ والكريديت المشترى لا تنتهي صلاحيته. لا تعرض هذه الواجهة رصيد الكريديت المشترى بشكل منفصل.</p>
               </div>
-              {freeModels.length > 0 && <>
-                <label className="dms-label">نماذج مجانية متاحة الآن</label>
-                <div className="dms-model-grid dms-model-grid--premium">
-                  {freeModels.map(m => <button key={m.id} type="button" title={m.desc} aria-pressed={model === m.id}
-                    className={`dms-model-card dms-model-card--premium${model === m.id ? ' dms-model-card--active' : ''}`} onClick={() => { modelSelectionMadeRef.current = true; setModel(m.id) }}>
-                    <span className="dms-model-label">{m.label}</span><span className="dms-model-badge dms-model-badge--tag">مجاني · حصة محدودة</span><small>{m.desc}</small>
-                  </button>)}
-                </div>
-              </>}
-              {freeModels.length === 0 && <p style={{ color: '#9ca3af', fontSize: 11, lineHeight: 1.6, margin: '6px 0 12px' }}>لم يعرض كتالوج Puter حالياً نسخ صور مجانية مؤكدة باللاحقة :free. هذا لا يلغي الحصة الشهرية المجانية لحسابك؛ ويمكنك مراجعة الحصة قبل استخدام النماذج الأخرى.</p>}
+              <p style={{ color: '#9ca3af', fontSize: 11, lineHeight: 1.6, margin: '6px 0 12px' }}>لا يعرض كتالوج النماذج المدعوم في Puter قائمة مستقلة موثوقة لنسخ صور مجانية. بدلاً من ذلك، تستفيد من الحصة الشهرية المجانية لحسابك عند استخدام النماذج المدعومة، وتختلف تكلفة كل صورة حسب النموذج والجودة والحجم.</p>
               <label className="dms-label">النماذج الاحترافية</label>
               <div className="dms-model-grid dms-model-grid--premium">
                 {IMAGE_MODELS.map(m => <button key={m.id} type="button" title={m.desc} aria-pressed={model === m.id}
@@ -410,7 +381,7 @@ export default function DZMediaStudio() {
               <select id="dms-quality" className="dms-input" value={quality} onChange={e => setQuality(e.target.value)}>
                 <option value="low">اقتصادية</option><option value="medium">متوسطة</option><option value="high">عالية</option><option value="xhigh">فائقة (للنماذج الداعمة)</option>
               </select>
-              <p className="dms-cost-note">الأولوية للنماذج المجانية المتاحة في كتالوج Puter. إذا لم يظهر نموذج مجاني، يمكنك استخدام النماذج الاحترافية بعد مراجعة الحصة والكريديت. قد لا يحترم كل مزود أبعاداً مخصصة أو جودة الإخراج نفسها.</p>
+              <p className="dms-cost-note">تُطبّق حصة Puter الشهرية المجانية على حسابك قبل الكريديت المدفوع. تختلف تكلفة التوليد حسب النموذج والجودة والأبعاد؛ وقد يقرّب المزود الأبعاد إلى أقرب قياس مدعوم.</p>
             </div>
 
             {/* مقياس الإطار */}

@@ -2960,3 +2960,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Remaining validation limits: there has been no real browser/session test of a user issuing Arabic commands through a live model and GitHub OAuth account, nor a production Worker deployment. Automated tests validate normalization, classification, prompt guidance, builder isolation and saved-project update behavior; live end-to-end execution still needs post-approval verification.
 - Deployment boundary: this feature branch is not a push trigger in `.github/workflows/deploy-cloudflare-worker.yml` (production deploy triggers only on `devin/1774405518-init-dz-gpt` and `main`). No Worker production deployment was performed. The Vercel status check reported `build-rate-limit`; Vercel is not the Worker runtime or backend for `dzagent.app`, so this does not indicate a Cloudflare Worker failure.
 - PR #208 is open, ready for review, mergeable, and not merged. Keep it unmerged until a separate explicit user approval. If approved later, deploy only through the Cloudflare Worker workflow and verify the Worker version/production behavior; do not treat a Vercel status as Worker deployment status.
+
+
+### Follow-up validation — Arabic operation noun forms — 2026-12-08
+
+- Extended the intent parser to recognize Arabic noun forms as well as imperative verbs: `تصميم/التصميم`, `إضافة/الإضافات`, `تعديل/التعديل`, `تحديث`, `حذف`, and `إصلاح`.
+- Added focused tests for `أريد الإضافات في المشروع`, `التعديل على واجهة الموقع`, `تصميم واجهة جديدة`, and `حذف القائمة من الموقع`.
+- Latest code/test SHA: `fd9f9f254f4149b9cdbb6779a90318ed26dfc44f`. Programming Agent Regression on this SHA completed server syntax checks, programming-specific regression tests, and the full test/build step successfully; its GitHub run remained in post-job cleanup at the last status poll. Dashboard Validation, Current Officeholder Verification and DZ Agent Live TV workflows completed successfully on the same SHA.
+- The full regression/build jobs on the completed workflows passed, including TypeScript/Vite production build; Cloudflare Worker dry-run validation completed successfully in the completed dry-run jobs. No production deployment was triggered.
+- Vercel's separate check continues to report `build-rate-limit`; this is a Vercel preview/check quota status, not a Cloudflare Worker deployment or runtime failure.
+- PR #208 remains open, mergeable, and unmerged. No live authenticated GitHub-user session test or production browser test has been performed. Keep production unchanged pending explicit user approval.

@@ -23,7 +23,7 @@
     "test:dz-tube-download-fallback": "node tests/dz-tube-download-fallback.test.js",
     "test:background-audio": "node tests/background-audio-resilience.test.js",
     "test:client-image-search": "node tests/client-image-search.test.js",
-    "test:programming-skills": "node tests/programming-skills.test.js && node tests/github-programming-builder.test.js"
+    "test:programming-skills": "node tests/programming-skills.test.js && node tests/github-programming-builder.test.js && node tests/web-builder-isolation.test.js"
   },
   "dependencies": {
     "@distube/ytdl-core": "^4.16.12",

@@ -31,8 +31,8 @@ console.log('Multi-file Web Builder export tests passed')
 const preview = buildWebPreviewHtml({
   htmlCode: '<!doctype html><html><head><style>h1{color:red}</style></head><body><h1>Preview</h1><script>window.ready = true;</script></body></html>',
 })
-assert.match(preview, /<style>[\\s\\S]*h1\\{color:red\\}/, 'Preview must inline project CSS for srcDoc')
-assert.match(preview, /<script>[\\s\\S]*window\\.ready = true;/, 'Preview must inline project JavaScript for srcDoc')
-assert.doesNotMatch(preview, /href="\\.\\/assets\\/styles\\.css"/, 'Preview must not depend on unresolved local CSS URLs')
+assert.ok(preview.includes('<style>') && preview.includes('h1{color:red}'), 'Preview must inline project CSS for srcDoc')
+assert.ok(preview.includes('window.ready = true;'), 'Preview must inline project JavaScript for srcDoc')
+assert.ok(!preview.includes('href="./assets/styles.css"'), 'Preview must not depend on unresolved local CSS URLs')
 
 console.log('Web Builder preview generation tests passed')

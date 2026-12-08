@@ -157,7 +157,7 @@ export default function DZMediaStudio() {
     } catch {
       setPuterAccountStatus('تعذّر الاتصال بـ Puter حالياً')
     } finally { setUsageLoading(false) }
-  }, [model])
+  }, [])
 
   useEffect(() => { refreshPuterAccount() }, [refreshPuterAccount])
 

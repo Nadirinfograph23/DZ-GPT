@@ -317,16 +317,14 @@ ${uiuxSkill}
   const selectedCode = projectCodeFiles[selectedCodeFile] || projectCodeFiles['index.html'] || ''
 
   const updateSelectedCodeFile = (value: string) => {
-    setResult(previous => {
-      if (!previous) return previous
-      let next: BuildResult
-      if (selectedCodeFile === 'index.html') next = { ...previous, htmlCode: value }
-      else if (selectedCodeFile === 'assets/styles.css') next = { ...previous, cssCode: value }
-      else if (selectedCodeFile === 'assets/script.js') next = { ...previous, jsCode: value }
-      else next = { ...previous, files: { ...(previous.files || {}), [selectedCodeFile]: value } }
-      setPreviewHtml(buildWebPreviewHtml({ htmlCode: next.htmlCode, cssCode: next.cssCode, jsCode: next.jsCode, files: next.files }))
-      return next
-    })
+    if (!result) return
+    let next: BuildResult
+    if (selectedCodeFile === 'index.html') next = { ...result, htmlCode: value }
+    else if (selectedCodeFile === 'assets/styles.css') next = { ...result, cssCode: value }
+    else if (selectedCodeFile === 'assets/script.js') next = { ...result, jsCode: value }
+    else next = { ...result, files: { ...(result.files || {}), [selectedCodeFile]: value } }
+    setResult(next)
+    setPreviewHtml(buildWebPreviewHtml({ htmlCode: next.htmlCode, cssCode: next.cssCode, jsCode: next.jsCode, files: next.files }))
   }
 
   const copyCode = () => {

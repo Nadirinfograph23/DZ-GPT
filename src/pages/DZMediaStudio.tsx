@@ -300,30 +300,20 @@ export default function DZMediaStudio() {
               )}
             </div>
 
-            {/* النموذج */}
+            {/* نموذج التوليد */}
             <div className="dms-section">
-              <label className="dms-label">🧠 النموذج</label>
-              <div className="dms-model-grid">
-                {models.map(m => (
-                  <button
-                    key={m.id} title={m.desc || m.label}
-                    className={`dms-model-card${model === m.id ? ' dms-model-card--active' : ''} dms-model-card--${m.tier}`}
-                    onClick={() => setModel(m.id)}
-                  >
-                    <span className="dms-model-label">{m.label}</span>
-                    <div className="dms-model-badges">
-                      {m.badge && <span className="dms-model-badge dms-model-badge--tag">{m.badge}</span>}
-                      {m.waitSecs && <span className="dms-model-badge" style={{ background: '#0f2830', color: '#4ade80', fontSize: '9px', padding: '1px 4px' }}>~{m.waitSecs}ث</span>}
-                      <span className="dms-model-badge dms-model-badge--tier" style={{ background: TIER_COLOR[m.tier] || TIER_COLOR.fast }}>⚡</span>
-                    </div>
-                  </button>
-                ))}
+              <label className="dms-label">النماذج الاحترافية</label>
+              <div className="dms-model-grid dms-model-grid--premium">
+                {IMAGE_MODELS.map(m => <button key={m.id} type="button" title={m.desc} aria-pressed={model === m.id}
+                  className={`dms-model-card dms-model-card--premium${model === m.id ? ' dms-model-card--active' : ''}`} onClick={() => setModel(m.id)}>
+                  <span className="dms-model-label">{m.label}</span><span className="dms-model-badge dms-model-badge--tag">{m.badge}</span><small>{m.desc}</small>
+                </button>)}
               </div>
-              {selectedModel?.id === 'horde' && (
-                <div className="dms-premium-note" style={{ borderColor: '#1d4ed8', color: '#93c5fd' }}>
-                  🌐 Stable Horde — شبكة GPU مجتمعية مجانية — جودة عالية جداً — ~60-120 ثانية
-                </div>
-              )}
+              <label className="dms-label" htmlFor="dms-quality">جودة الإخراج</label>
+              <select id="dms-quality" className="dms-input" value={quality} onChange={e => setQuality(e.target.value)}>
+                <option value="low">اقتصادية</option><option value="medium">متوسطة</option><option value="high">عالية</option><option value="xhigh">فائقة (للنماذج الداعمة)</option>
+              </select>
+              <p className="dms-cost-note">التكلفة والحصة تختلف حسب النموذج وحساب Puter. قد يطلب منك تسجيل الدخول؛ لا نضمن أن كل نموذج مجاني أو بلا حدود.</p>
             </div>
 
             {/* مقياس الإطار */}
@@ -344,7 +334,12 @@ export default function DZMediaStudio() {
                   )
                 })}
               </div>
-              <p className="dms-dim-hint">{width}×{height} px</p>
+              <div className="dms-custom-dimensions">
+                <label>العرض <input aria-label="عرض الصورة بالبكسل" type="number" min="256" max="3840" step="16" value={width} onChange={e => setWidth(Math.min(3840, Math.max(256, Number(e.target.value) || 256)))} /></label>
+                <span>×</span>
+                <label>الارتفاع <input aria-label="ارتفاع الصورة بالبكسل" type="number" min="256" max="3840" step="16" value={height} onChange={e => setHeight(Math.min(3840, Math.max(256, Number(e.target.value) || 256)))} /></label>
+              </div>
+              <p className="dms-dim-hint">{width} × {height} px · أبعاد مخصصة</p>
             </div>
 
             {error && <div className="dms-error">⚠️ {error}</div>}
@@ -359,7 +354,7 @@ export default function DZMediaStudio() {
               style={{ background: loading ? undefined : 'linear-gradient(135deg, #c8ff00, #a3cc00)' }}>
               {loading ? <><span className="dms-spinner" /> {progress || 'جاري...'} <span className="dms-elapsed-inline">{elapsed}ث</span></> : <>🎨 ولّد الصورة</>}
             </button>
-            <p className="dms-hint">Ctrl+Enter للتوليد السريع</p>
+            <p className="dms-hint">يتم التوليد مباشرة عبر Puter.js في متصفحك</p>
           </div>
 
           {/* لوحة النتيجة */}
@@ -381,7 +376,7 @@ export default function DZMediaStudio() {
                   {elapsed >= 10 && <span className="dms-timer-hint"> — يُرجى الانتظار…</span>}
                   {elapsed >= 40 && <span className="dms-timer-hint" style={{ color: '#fbbf24' }}> — يجرّب نموذجاً بديلاً…</span>}
                 </div>
-                <p className="dms-loading-sub">قد يستغرق 10–90 ثانية حسب النموذج</p>
+                <p className="dms-loading-sub">يختلف وقت التوليد حسب النموذج والضغط على الخدمة</p>
               </div>
             )}
             {result && (

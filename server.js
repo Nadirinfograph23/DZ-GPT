@@ -29179,7 +29179,7 @@ app.post('/api/dz-agent/github/agent-build', async (req, res) => {
       const treeData = await treeRes.json().catch(() => ({}))
       existingRepoPaths = (treeData.tree || []).filter(item => item.type === 'blob').map(item => item.path)
       const paths = existingRepoPaths.slice(0, 80)
-      const buildManifest = existingRepoPaths.find(path => /(^|\/)(package\.json|vite\.config\.[^/]+|next\.config\.[^/]+|pubspec\.yaml|settings\.gradle(\.kts)?|pom\.xml|requirements\.txt|Cargo\.toml)$/i.test(path))
+      const buildManifest = existingRepoPaths.find(path => /(^|\/)(package\.json|vite\.config\.[^/]+|next\.config\.[^/]+|pubspec\.yaml|settings\.gradle(\.kts)?|build\.gradle(\.kts)?|gradlew|pom\.xml|requirements\.txt|pyproject\.toml|Cargo\.toml|go\.mod|composer\.json|Gemfile|[^/]+\.csproj|[^/]+\.sln|AndroidManifest\.xml)$/i.test(path))
       if (buildManifest) {
         send({ type: 'error', message: `هذا المستودع يحتوي مشروعاً مبنياً على ${buildManifest}. لن أستبدل ملفاته بأداة إنشاء المواقع الثابتة. استخدم وضع البرمجة المتقدم لتحليل المشروع وتعديله مع الاختبارات.` })
         return res.end()

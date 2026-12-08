@@ -20864,7 +20864,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
   // ── GitHub ReAct Agent — real tool execution via loop ─────────────────────
   if ((!!githubToken && _isAgentMode) || shouldUseReActLoop(lastUserMessage, !!githubToken)) {
     const resolvedToken = githubToken || ''
-    const reactQuery = currentRepo ? `[المستودع النشط: ${currentRepo}]\n${lastUserMessage}` : lastUserMessage
+    const reactQuery = [currentRepo ? `[المستودع النشط: ${currentRepo}]` : '', _isAgentMode ? '[وضع البرمجة]' : '', lastUserMessage].filter(Boolean).join('\n')
     if (!resolvedToken) {
       return res.status(200).json({
         content: 'لإنشاء المشاريع وتعديل مستودعاتك، اربط حساب GitHub الشخصي أولاً من صفحة GitHub Agent.',

@@ -10,7 +10,6 @@ assert.match(webBuilder, /buildProgrammingIntentPrompt/, 'Web Builder must use t
 assert.match(webBuilder, /parseProgrammingIntent\(prompt\)/, 'Web Builder must classify the requested operation before generating')
 assert.match(webBuilder, /ملفات المشروع الحالي المطلوب تعديله/, 'Web Builder must include current project source when editing a restored project')
 assert.match(webBuilder, /updatingSavedProject \? projectId : undefined/, 'Editing a saved project must update its existing saved entry rather than create a duplicate')
-assert.match(webBuilder, /ملفات المشروع الحالي المطلوب تعديله/, 'Web Builder must include the current source when editing a restored project')
 assert.match(webBuilder, /source: 'web-builder'/, 'Web Builder requests must retain their dedicated source marker')
 assert.match(webBuilder, /taskType: 'web'/, 'Web Builder must request web-specific design guidance')
 assert.match(webBuilder, /allowGitHubDiscovery: false/g, 'Web Builder must explicitly disable GitHub repository discovery')

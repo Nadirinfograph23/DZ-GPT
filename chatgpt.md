@@ -2982,3 +2982,16 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - This sports formatting fix is not yet merged or deployed. It must pass the sports regression and full build before PR review; do not describe it as live until the Cloudflare Worker deployment and production smoke tests succeed.
 
 - First PR CI run caught a test-only regex escaping mistake in the new CSS dimension assertion (the logo styles themselves were present); corrected the assertion to inspect the dedicated style block directly. No application-code regression was reported by that failed test step, and production was not touched by PR CI.
+
+
+## 2026-12-09 — Restore social-link download routing in DZ Agent chat (isolated branch)
+
+- Branch: `fix/chat-social-download-routing-livebase-2026-12-09`, based on the active Worker branch `devin/1774405518-init-dz-gpt` at its current production source.
+- Root cause: social download chat routing/card work existed only in unmerged branches (#194 and #196); the active Worker had no non-YouTube social-link interception, so TikTok/Instagram URLs could fall through to generic AI.
+- Added a download-only route for public Facebook, TikTok, Instagram, and Pinterest video links. A bare supported link or explicit download request returns the existing-style download card; no summary, comments, translation, or content analysis is added.
+- YouTube retains its independent download and Insight flows. The social card uses the blue button, white text, and byte-based progress UI.
+- Precedence protection: the new chat interception is placed after the existing developer identity/fixed guards, static knowledge, specialist routes, YouTube, sports, and live/current-officeholder verification, immediately before the generic AI fallback. No canned-answer text or logic is changed.
+- Added a same-origin Worker streaming endpoint `GET /api/social-download` using the existing Nadir Downloader test service host, with HTTPS platform URL validation, origin/fetch-site checks, bounded timeout, streaming response, and soft per-IP throttling.
+- Added regression tests for all four platforms, lookalike URL rejection, bare-link/explicit-download intent, proxy forwarding, and fixed-answer precedence.
+- Branch only: no merge, Cloudflare Worker deployment, production secret change, or live-site modification. Automated CI and real platform file-download smoke tests remain pending.
+- Rollback: revert only the social downloader module/card, the social route and response mapping, social CSS, the test/build entry, and this log entry. No YouTube, DZTube, or fixed-answer code requires rollback.

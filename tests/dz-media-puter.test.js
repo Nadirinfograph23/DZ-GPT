@@ -50,6 +50,7 @@ assert.match(server, /Emir Abdelkader/, 'keep Algerian historical entity fallbac
 assert.match(server, /translatedQuery: subject/, 'return normalized Pinterest search phrase')
 
 assert.match(readFileSync(new URL('../lib/image-search/index.js', import.meta.url), 'utf8'), /query: cleanQuery/, 'Pinterest API must receive the raw query, not a double-encoded query')
+assert.doesNotMatch(readFileSync(new URL('../lib/image-search/index.js', import.meta.url), 'utf8'), /source_url: encodeURIComponent\(sourceUrl\)/, 'Pinterest source_url belongs in the outer query string only')
 assert.match(readFileSync(new URL('../lib/image-search/index.js', import.meta.url), 'utf8'), /X-CSRFToken/, 'send Pinterest CSRF token when provided by the warmup response')
 assert.match(server, /\['الأمير عبد القادر','Emir Abdelkader, Algerian historical leader'\]/)
 assert.match(server, /\['القصبة','the Casbah of Algiers, Algeria'\]/)

@@ -98,6 +98,7 @@ export default function DZWebBuilder() {
   const [loading, setLoading]             = useState(false)
   const [result, setResult]               = useState<BuildResult | null>(null)
   const [activeTab, setActiveTab]         = useState<'preview'|'code'>('preview')
+  const [selectedCodeFile, setSelectedCodeFile] = useState('index.html')
   const [statusText, setStatusText]       = useState('')
   const [errorMsg, setErrorMsg]           = useState('')
   const [cloneUrl, setCloneUrl]           = useState('')
@@ -304,9 +305,15 @@ ${uiuxSkill}
     a.click()
   }
 
+  const projectCodeFiles = result?.htmlCode
+    ? buildWebProjectFiles({ htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files })
+    : {}
+
+  const selectedCode = projectCodeFiles[selectedCodeFile] || projectCodeFiles['index.html'] || ''
+
   const copyCode = () => {
-    if (!result?.htmlCode) return
-    navigator.clipboard.writeText(result.htmlCode).catch(() => {})
+    if (!selectedCode) return
+    navigator.clipboard.writeText(selectedCode).catch(() => {})
   }
 
   const refreshPreview = () => {
@@ -595,10 +602,17 @@ ${uiuxSkill}
                 {activeTab === 'code' && (
                   <div className="dzwb-code-wrap">
                     <div className="dzwb-code-header">
-                      <span className="dzwb-code-lang">HTML • CSS • JavaScript</span>
-                      <button className="dzwb-code-copy" onClick={copyCode}>📋 نسخ الكود</button>
+                      <span className="dzwb-code-lang">{selectedCodeFile}</span>
+                      <button className="dzwb-code-copy" onClick={copyCode}>📋 نسخ الملف</button>
                     </div>
-                    <pre className="dzwb-code"><code>{result.htmlCode}</code></pre>
+                    <div className="dzwb-code-file-list" role="tablist" aria-label="ملفات المشروع" style={{ display:'flex', flexWrap:'wrap', gap:6, padding:'10px 12px', borderBottom:'1px solid rgba(148,163,184,.18)' }}>
+                      {Object.keys(projectCodeFiles).map(path => (
+                        <button key={path} role="tab" aria-selected={selectedCodeFile === path} onClick={() => setSelectedCodeFile(path)} style={{ border:'1px solid rgba(148,163,184,.25)', borderRadius:8, padding:'6px 10px', background:selectedCodeFile === path ? 'rgba(99,102,241,.22)' : 'transparent', color:'inherit', cursor:'pointer', fontSize:12 }}>
+                          {path}
+                        </button>
+                      ))}
+                    </div>
+                    <pre className="dzwb-code"><code>{selectedCode}</code></pre>
                   </div>
                 )}
               </>

@@ -51,6 +51,9 @@ assert.match(programmingSkills, /trigger the selected repository's GitHub Action
 assert.match(programmingSkills, /never switch silently to the developer's token/, 'Programming mode must never use developer credentials as a fallback')
 assert.match(githubTools, /if \(!token\) return \{ error: 'Connect your own GitHub account/, 'GitHub tool execution must require the connected user's token')
 assert.doesNotMatch(githubTools, /getIntegrationSecret|token \|\| getToken\(\)/, 'GitHub coding tools must not silently fall back to the developer token')
+assert.match(githubTools, /async function requireFeatureBranch/, 'Repository writes must validate the target branch')
+assert.match(githubTools, /Direct edits to the default branch are disabled/, 'Agent tools must prevent direct edits to the default branch')
+assert.doesNotMatch(githubTools.slice(githubTools.indexOf('export const GITHUB_TOOLS'), githubTools.indexOf('export async function executeGithubTool')), /delete_branch/, 'Destructive branch deletion must not be exposed to the autonomous coding agent')
 assert.match(programmingSkills, /execute:\s*\//, 'Run/build requests must activate programming mode')
 assert.match(programmingSkills, /app:\s*\//, 'Generic application creation requests must activate programming mode')
 assert.match(githubRoutes, /workflowScope: grantedScopes\.includes\('workflow'\)/, 'OAuth status must report whether workflow permission was actually granted')
@@ -102,6 +105,12 @@ const legacyCookie = encryptOAuthToken('legacy-access-token')
 assert.equal(decryptOAuthSession(legacyCookie)?.accessToken, 'legacy-access-token', 'Legacy encrypted access-token cookies must remain readable')
 const sessionCookie = encryptOAuthToken({ version: 2, accessToken: 'new-access', refreshToken: 'new-refresh' })
 assert.deepEqual(decryptOAuthSession(sessionCookie), { version: 2, accessToken: 'new-access', refreshToken: 'new-refresh' }, 'Encrypted OAuth session objects must round-trip')
+globalThis.fetch = async (url) => {
+  assert.equal(url, 'https://api.github.com/repos/test-owner/test-repo')
+  return new Response(JSON.stringify({ default_branch: 'main' }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+}
+const protectedWrite = await executeGithubTool('push_file', { repo: 'test-owner/test-repo', path: 'README.md', content: 'test', token: 'user-token' })
+assert.match(protectedWrite.error, /Direct edits to the default branch are disabled/, 'File writes must be blocked on the default branch')
 let refreshRequestSeen = false
 globalThis.fetch = async (url, init) => {
   assert.equal(url, 'https://github.com/login/oauth/access_token')

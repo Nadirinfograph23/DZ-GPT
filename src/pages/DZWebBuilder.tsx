@@ -310,21 +310,23 @@ ${uiuxSkill}
     a.click()
   }
 
-  const projectCodeFiles: Record<string, string> = result?.htmlCode
-    ? buildWebProjectFiles({ htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files })
+  const projectCodeFiles: Record<string, string> = result
+    ? (result.htmlCode.trim()
+      ? buildWebProjectFiles({ htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files })
+      : { 'index.html': '' })
     : {}
 
-  const selectedCode = projectCodeFiles[selectedCodeFile] || projectCodeFiles['index.html'] || ''
+  const selectedCode = projectCodeFiles[selectedCodeFile] ?? projectCodeFiles['index.html'] ?? ''
 
   const updateSelectedCodeFile = (value: string) => {
     if (!result) return
     let next: BuildResult
     if (selectedCodeFile === 'index.html') next = { ...result, htmlCode: value }
-    else if (selectedCodeFile === 'assets/styles.css') next = { ...result, cssCode: value }
-    else if (selectedCodeFile === 'assets/script.js') next = { ...result, jsCode: value }
+    else if (selectedCodeFile === 'assets/styles.css') next = { ...result, cssCode: value, files: { ...(result.files || {}), 'assets/styles.css': value } }
+    else if (selectedCodeFile === 'assets/script.js') next = { ...result, jsCode: value, files: { ...(result.files || {}), 'assets/script.js': value } }
     else next = { ...result, files: { ...(result.files || {}), [selectedCodeFile]: value } }
     setResult(next)
-    setPreviewHtml(buildWebPreviewHtml({ htmlCode: next.htmlCode, cssCode: next.cssCode, jsCode: next.jsCode, files: next.files }))
+    setPreviewHtml(next.htmlCode.trim() ? buildWebPreviewHtml({ htmlCode: next.htmlCode, cssCode: next.cssCode, jsCode: next.jsCode, files: next.files }) : '')
   }
 
   const copyCode = () => {

@@ -337,7 +337,7 @@ export default function DZAgentGitHub() {
         </button>
 
         {!githubStatus?.ok && githubStatus?.oauthEnabled !== false && (
-          <a href="/api/auth/github" className="dzgh-connect-btn">
+          <a href="/api/auth/github?return_to=%2Fdz-agent%2Fgithub" className="dzgh-connect-btn">
             <Github size={13} /> ربط حساب GitHub
           </a>
         )}

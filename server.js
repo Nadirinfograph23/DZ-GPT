@@ -15354,12 +15354,6 @@ app.post('/api/dz-agent/github/exec', async (req, res) => {
       if (!repoMetaRes.ok) return res.status(repoMetaRes.status).json({ error: 'تعذّر التحقق من المستودع قبل التعديل.' })
       const repoMeta = await repoMetaRes.json()
       if (branch === repoMeta.default_branch) return res.status(400).json({ error: `التعديل المباشر على الفرع الرئيسي "${repoMeta.default_branch}" محمي. أنشئ فرع عمل أولاً.` })
-      // Protect the repository's default branch. Existing-project changes require a user-created feature branch.
-      const repoMetaRes = await fetch(`https://api.github.com/repos/${repo}`, { headers: ghHeaders, signal: AbortSignal.timeout(8000) })
-      if (!repoMetaRes.ok) return res.status(repoMetaRes.status).json({ error: 'تعذّر التحقق من المستودع قبل التعديل.' })
-      const repoMeta = await repoMetaRes.json()
-      if (branch === repoMeta.default_branch) return res.status(400).json({ error: `التعديل المباشر على الفرع الرئيسي "${repoMeta.default_branch}" محمي. أنشئ فرع عمل أولاً.` })
-
       // Step 1: Identify target file
       const fileMatch = command.match(/["']([^"']+\.\w+)["']|(\S+\.\w{2,5})/i)
       const targetFile = context.filePath || fileMatch?.[1] || fileMatch?.[2] || 'index.html'

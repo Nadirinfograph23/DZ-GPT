@@ -2820,3 +2820,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أُصلحت أخطاء تنسيق النص في مصفوفة تعليمات UI/UX التي كشفها CI (سطر التوجيه الشرطي وسطر فحص التراخيص). آخر كود على الفرع هو `a55ccb30f4cce00729814a97f6d8bf85a04e91b5`، وآخر PR head وقت التحديث هو نفسه.
 - GitHub Actions run `48054205529` يفحص هذا الـ head، وحالته حالياً `in_progress` في خطوة تثبيت التبعيات؛ لم تبدأ بعد خطوات فحص JavaScript والاختبارات والبناء النهائي. لا تعتبر هذه المرحلة خضراء قبل اكتماله.
 - PR #204 ما زال Draft، و`mergeable: true` حسب آخر قراءة. لم يتم دمجه ولم يتم نشر أي شيء إلى dzagent.app.
+
+### تصدير Web Builder كمشروع متعدد الملفات — 2026-12-08
+
+- أضيف `src/lib/web-project-export.js` وملف تعريف TypeScript. يبني الأرشيف من HTML المولّد ويستخرج CSS وJavaScript inline إلى ملفات مستقلة، ويحدّث `index.html` ليربطها من `assets/`. تبقى المعاينة في Web Builder مبنية على HTML الأصلي لضمان عدم تغيير العرض الحالي.
+- يحافظ التصدير على ترتيب كتل JavaScript ويفصل classic scripts عن module scripts إلى ملفات مرتبة، ويتجنب تغيير semantics الخاصة بـ `type=module`. إذا لم توجد كتل inline لكنه وصل CSS/JS منفصل من API، يضيف روابطها إلى HTML shell.
+- يمكن تضمين ملفات إضافية من `data.files` أو من بيانات المشروع المحفوظة، مع رفض المسارات المطلقة و`..` والمسارات غير الآمنة لمنع ZIP path traversal.
+- وسّعت `BuildResult` و`SavedProject` لتخزين `cssCode` و`jsCode` و`files` الاختيارية، ومررتها عبر الحفظ التلقائي، الحفظ اليدوي، الاستعادة من My Projects، وتصدير ZIP من Web Builder وMy Projects. المشاريع القديمة التي تحتوي HTML فقط تظل مدعومة.
+- أضيف `tests/web-project-export.test.js` لاختبار استخراج CSS، ترتيب classic/module scripts، ملفات إضافية، ومنع traversal. أضيف إلى `test:programming-skills` و`build`.
+- Commits: helper `f68bee48ea4dff13ec0e6bab24c58dabc7499105`؛ types `0a1d41b8cc5f0f1611edc4d1ecf75145c3390c30`؛ ربط Web Builder `462a0be0957127715ca1b9fa812c9b347000fa43`؛ My Projects `4cbb3f5dcab7d993c648460a8bfe3c97a4e433a9`؛ test `29eab911701f15781a38060813cefaabb2572347`؛ package scripts `0a0a1023e4fa90e06ef182973638f4564c12ca55`؛ الحفاظ على module ordering `267d8f99f91e72a40f578340692e99925cab9da2`؛ tests update `abfa6e7e2e6cd0c66d69b7d760ea6150d54c18cc`؛ دمج تصحيحات base في test `d6767c7d6b9e2265564a00b73c616e43cddf9025` وpackage `fd6905d163fc02c3c49d0f09c8517ab9e1675a24`.
+- PR #203: إصلاح assertions الخاصة برسالة حماية الفرع الافتراضي وOAuth scopes؛ آخر HEAD `2566c4ed071c62df92556239bdbdd579080015e6` واجتازت كل فحوصه الثمانية بنجاح.
+- PR #204: بعد دمج تعديلات قاعدة الفرع داخل اختباراته وpackage scripts، عادت `mergeable: true`. آخر HEAD `fd6905d163fc02c3c49d0f09c8517ab9e1675a24`; CI `48066253233` لا يزال قيد التنفيذ وقت كتابة هذا السجل.
+- لا دمج ولا نشر إنتاجي. Web Builder ومشاريعي لا يزال حفظهما محلياً في المتصفح؛ هذا التحديث لم يضف مزامنة سحابية أو backend persistence.

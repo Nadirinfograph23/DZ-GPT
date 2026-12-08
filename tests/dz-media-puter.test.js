@@ -13,6 +13,8 @@ assert.match(page, /min=\"256\" max=\"3840\"/)
 assert.match(page, /value=\{width\}/)
 assert.match(page, /value=\{height\}/)
 assert.match(page, /quality/)
+assert.doesNotMatch(page, /fetch\\(['\"]\\/api\\/chatimg\\/generate/)
+assert.doesNotMatch(page, /\\/api\\/dz-media\\/providers\\/generate/)
 assert.match(styles, /Higgsfield-inspired DZ Media generator workspace/)
 assert.match(styles, /#e9ff64/)
 

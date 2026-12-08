@@ -2679,3 +2679,70 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الاختبارات النهائية:** نجحت مجموعة regression الكاملة، وTypeScript/Vite production build، وCloudflare Worker dry-run على SHA الكود `c9d7e5e48bcc0454c2367a896e815a59cb34326b`. نجحت workflows النهائية `47938879038`, `47938878853`, `47938878842`، كما نجحت ستة workflows أوسع على النسخة السابقة من الكود قبل إصلاح توجيه prompt. لم يُنشر هذا التغيير الإضافي إلى الإنتاج.
 - **حدود التحقق:** لا توجد بعد نتيجة اختبار إنتاجي حية لأسئلة الأخبار التفصيلية؛ يجب أن تنجح اختبارات GitHub Actions على رأس الفرع ثم يُراجع PR قبل أي نشر.
 - **أول خطوة تالية:** فتح PR Draft، مراجعة فحوص regression وTypeScript/Vite وCloudflare dry-run، ثم طلب موافقة مستقلة قبل الدمج والنشر.
+
+
+---
+
+## 2026-12-08 — GitHub Programming Engineering Mode (PR #203)
+
+- Added `lib/programming/skill-engine.js`: task classification and programming system guidance for repository analysis, debugging, Android, web and deployment work.
+- Integrated the programming guidance into ReAct and Claude-ReAct paths when a user's GitHub OAuth session is connected.
+- Added repository selection to the GitHub builder using the authenticated user's OAuth repository list.
+- Existing static-site repositories are inspected first; unsupported application manifests are rejected by the static builder instead of being overwritten. Supported updates use a separate `dz-agent/build-*` branch and a Pull Request; the default branch is not modified directly.
+- New website repositories are created under the connected GitHub user and may use GitHub Pages for static hosting. Existing repository README files are preserved.
+- Android build routes use the connected GitHub identity; existing repositories are not silently reused or overwritten.
+- Added workflow-artifact inspection support for verifying generated APK/AAB artifacts.
+- Added regression tests and `.github/workflows/programming-agent-ci.yml`.
+- Open-source references used as engineering-practice guides (not embedded runtimes): OpenCode (MIT), OpenHands Software Agent SDK (MIT), Aider (Apache-2.0), Cline (Apache-2.0), Capacitor (MIT), and Expo (MIT).
+- Safety: no forced pushes, no automatic PR merge, no production deployment from this change. GitHub Pages is static hosting and does not provide a backend/database runtime.
+- Validation on PR head `1a295665ab62130d476ff2caaebbe39cf3606775`: programming-specific tests passed; full existing regression suite, TypeScript check and Vite production build passed; related repository CI checks (including Cloudflare Worker dry-run) passed. PR #203 remains open and unmerged pending review/approval.
+
+
+## 2026-12-08 — GitHub OAuth workflow permission follow-up (PR #203)
+
+- Requested the GitHub OAuth `workflow` scope in addition to `repo read:user`; GitHub documents that this scope is required to add or update GitHub Actions workflow files.
+- `/dz-agent/github/oauth-status` now reports granted OAuth scopes from GitHub response headers and explicitly indicates whether `workflow` was granted.
+- GitHub Builder displays a non-blocking re-authorization link when the account is connected but the workflow scope is missing. Existing repository listing remains available.
+- Existing OAuth sessions may need the user to approve the newly requested scope again. No token is read from the browser or exposed to frontend JavaScript.
+
+
+## 2026-12-08 — GitHub OAuth rotating-token support (PR #203)
+
+- OAuth authorization now requests `offline_access` in addition to `repo read:user workflow`, allowing GitHub to issue short-lived access tokens with refresh tokens where expiring-token support is enabled.
+- The OAuth cookie remains AES-256-GCM encrypted and now stores a versioned session object containing the access token, refresh token, and expiry timestamps. Tokens are never sent to frontend JavaScript or written to logs.
+- Existing encrypted cookies containing only a raw access-token string remain readable for backward compatibility.
+- The router refreshes an access token shortly before expiry, persists the newly rotated access/refresh token pair, and avoids attaching an expired token to API requests. Transient refresh failures do not erase the existing cookie; invalid refresh responses are handled without clearing a potentially newer cookie from a concurrent request.
+- Refresh is performed using GitHub's documented `grant_type=refresh_token` flow. If a refresh token is revoked/expired, the user must reconnect GitHub.
+- Security note: the requested `repo` OAuth scope grants broad repository access; users should approve it only when they intend DZ Agent to create and modify repositories. The `workflow` scope is needed to create/update Actions workflow files.
+- Validation still required: run PR regression and Worker dry-run checks, then perform a real OAuth connection/refresh test using the user's own GitHub account. No merge or production deployment has been performed.
+
+
+## 2026-12-08 — Programming-agent write authorization hardening (PR #203)
+
+- Removed the coding-tool fallback to the developer's integration GitHub token. Every ReAct GitHub operation now requires the authenticated user's token; without it, the tool returns a connect-account error.
+- Added a repository-default-branch check before file writes, batch commits, and file deletion. Existing-repository edits must target a non-default feature branch; the agent then opens a Pull Request for review.
+- Removed branch deletion from the autonomous ReAct tool registry. Existing branches and repositories are not deleted by the agent.
+- Added task routing for generic app creation and explicit run/build/test requests.
+- Added regression assertions for user-token-only access, feature-branch-only edits, protected default branch, encrypted legacy-cookie compatibility, and rotating OAuth refresh.
+- The first CI attempt exposed a literal escaped newline in the new task patterns; corrected the source line breaks and reran CI. Do not treat the earlier failed workflow as a final result.
+
+
+## 2026-12-08 — Explicit GitHub Actions execution tool (PR #203)
+
+- Added `run_workflow` to the GitHub tool executor and both ReAct tool schemas. It dispatches only existing workflows that expose GitHub's `workflow_dispatch` event, using the connected user's OAuth token and an explicit branch/tag ref.
+- The agent is instructed to run workflows only when the user asks for execution, then inspect `get_actions` and `get_workflow_artifacts` before reporting build/test outcomes.
+- Added a runtime regression test for dispatch request method, endpoint, ref and accepted response.
+- No arbitrary shell execution is claimed inside the Cloudflare Worker; actual project commands run in GitHub Actions runners.
+
+
+## 2026-12-08 — Legacy GitHub endpoint hardening (PR #203)
+
+- Removed developer-token fallbacks from the legacy GitHub command executor, repository initializer, environment verifier, execution pipeline, and status route; these routes now require the current user's encrypted OAuth session.
+- Existing-repository edits in the legacy command executor and execution pipeline reject writes to the repository's default branch.
+- The website editor now creates a dedicated `dz-agent/edit-*` branch, commits the generated HTML there, and opens a Pull Request instead of changing the published default branch directly.
+- The unified GitHub agent API now rejects direct edits/deletions on the default branch and no longer triggers Vercel production deployments.
+- Added regression checks for legacy branch protection, OAuth-only access, and PR-based website editing.
+- These changes are still in PR #203 and are not live. Production deployment remains controlled by the existing Cloudflare Worker workflow after an explicitly approved merge.
+
+
+- Added dedicated intent detection for GitHub repository operations in Arabic and English, including creating a repository and listing the connected user's repositories; repository requests now activate the programming skill and its account/branch safety guidance.

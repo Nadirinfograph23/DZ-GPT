@@ -24,6 +24,7 @@ interface TaskResult {
   commitSha?: string
   files?: string[]
   prUrl?: string
+  branch?: string
   vercelDeployId?: string
   modifiedHtml?: string
 }
@@ -40,8 +41,8 @@ const INITIAL_STEPS: Omit<PipelineStep, 'details'>[] = [
   { id: 'analyze',  labelAr: 'تحليل المهمة',        icon: <Search size={14} />,   status: 'idle' },
   { id: 'generate', labelAr: 'توليد الكود بالـ AI',  icon: <Cpu size={14} />,      status: 'idle' },
   { id: 'push',     labelAr: 'رفع إلى GitHub',       icon: <Upload size={14} />,   status: 'idle' },
-  { id: 'deploy',   labelAr: 'نشر GitHub Pages',     icon: <Rocket size={14} />,   status: 'idle' },
-  { id: 'verify',   labelAr: 'مزامنة Vercel',        icon: <Globe size={14} />,    status: 'idle' },
+  { id: 'deploy',   labelAr: 'النشر أو طلب المراجعة', icon: <Rocket size={14} />, status: 'idle' },
+  { id: 'verify',   labelAr: 'التحقق من البناء والنشر', icon: <Globe size={14} />, status: 'idle' },
 ]
 
 const EDIT_STEPS: Omit<PipelineStep, 'details'>[] = [
@@ -61,8 +62,11 @@ export default function DZAgentGitHub() {
   const [result, setResult]       = useState<TaskResult | null>(null)
   const [error, setError]         = useState<string | null>(null)
   const [showDetails, setShowDetails] = useState<Record<string, boolean>>({})
-  const [githubStatus, setGithubStatus] = useState<{ ok: boolean; login?: string; avatar?: string } | null>(null)
+  const [githubStatus, setGithubStatus] = useState<{ ok: boolean; login?: string; avatar?: string; oauthEnabled?: boolean; scopes?: string[]; workflowScope?: boolean; tokenRefreshEnabled?: boolean } | null>(null)
   const [githubConnecting, setGithubConnecting] = useState(false)
+  const [repositories, setRepositories] = useState<Array<{ full_name: string; description?: string; language?: string; private?: boolean }>>([])
+  const [selectedRepo, setSelectedRepo] = useState('')
+  const [reposLoading, setReposLoading] = useState(false)
   const [history, setHistory]     = useState<TaskHistory[]>(() => {
     try { return JSON.parse(localStorage.getItem('dz-agent-gh-history') || '[]') } catch { return [] }
   })
@@ -86,9 +90,29 @@ export default function DZAgentGitHub() {
   const refreshGithubStatus = useCallback(async () => {
     setGithubConnecting(true)
     try {
-      const r = await fetch('/api/dz-agent/github/agent-status', { cache: 'no-store' })
+      const r = await fetch('/api/dz-agent/github/oauth-status', { cache: 'no-store' })
       const d = await r.json()
       setGithubStatus(d)
+      if (d.ok) {
+        setReposLoading(true)
+        try {
+          const reposResponse = await fetch('/api/dz-agent/github/oauth-repos', {
+            cache: 'no-store',
+          })
+          const reposData = await reposResponse.json()
+          if (!reposResponse.ok) throw new Error(reposData.error || 'تعذر تحميل المستودعات')
+          const nextRepos = Array.isArray(reposData.repos) ? reposData.repos : []
+          setRepositories(nextRepos)
+          setSelectedRepo(current => nextRepos.some((repo: { full_name: string }) => repo.full_name === current) ? current : '')
+        } catch {
+          setRepositories([])
+        } finally {
+          setReposLoading(false)
+        }
+      } else {
+        setRepositories([])
+        setSelectedRepo('')
+      }
       return d
     } catch {
       const d = { ok: false }
@@ -148,7 +172,7 @@ export default function DZAgentGitHub() {
       const res = await fetch('/api/dz-agent/github/agent-build', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task: task.trim(), repoName: repoName.trim() || undefined }),
+        body: JSON.stringify({ task: task.trim(), repoName: repoName.trim() || undefined, repoFullName: selectedRepo || undefined }),
         signal: abortRef.current.signal,
       })
 
@@ -189,6 +213,7 @@ export default function DZAgentGitHub() {
                 const parts = msg.data.repoUrl.replace('https://github.com/', '').split('/')
                 if (parts.length >= 2) setCurrentRepo({ owner: parts[0], repo: parts[1] })
               }
+              void refreshGithubStatus()
             } else if (msg.type === 'error') {
               setError(msg.message)
               setSteps(prev => prev.map(s => s.status === 'running' ? { ...s, status: 'error' } : s))
@@ -211,7 +236,7 @@ export default function DZAgentGitHub() {
     } finally {
       setIsRunning(false)
     }
-  }, [task, repoName, isRunning, updateStep, addDetail, persistTask])
+  }, [task, repoName, selectedRepo, isRunning, updateStep, addDetail, persistTask, refreshGithubStatus])
 
   const handleEdit = useCallback(async () => {
     if (!editRequest.trim() || isEditing || !currentRepo) return
@@ -311,6 +336,25 @@ export default function DZAgentGitHub() {
           }
         </button>
 
+        {githubStatus?.ok && !githubStatus.workflowScope && (
+          <div className="dzgh-oauth-warning">
+            حساب GitHub متصل، لكن صلاحية workflow غير ممنوحة. أعد التفويض لتفعيل إنشاء وتشغيل ملفات بناء Android عبر GitHub Actions.
+            <a href="/api/auth/github?return_to=%2Fdz-agent%2Fgithub">منح الصلاحية المطلوبة</a>
+          </div>
+        )}
+        {githubStatus?.ok && githubStatus.tokenRefreshEnabled === false && (
+          <div className="dzgh-oauth-warning">
+            اتصال GitHub الحالي لا يحتوي على رمز تجديد تلقائي. أعد ربط الحساب لتفعيل تجديد الاتصال وحماية جلسة الوكيل من الانتهاء المفاجئ.
+            <a href="/api/auth/github?return_to=%2Fdz-agent%2Fgithub">تجديد التفويض الآمن</a>
+          </div>
+        )}
+
+        {!githubStatus?.ok && githubStatus?.oauthEnabled !== false && (
+          <a href="/api/auth/github?return_to=%2Fdz-agent%2Fgithub" className="dzgh-connect-btn">
+            <Github size={13} /> ربط حساب GitHub
+          </a>
+        )}
+
         <button
           className="dzgh-new-btn"
           onClick={() => { setTask(''); setRepoName(''); resetPipeline() }}
@@ -366,6 +410,30 @@ export default function DZAgentGitHub() {
           <div className="dzgh-controls-panel">
             <div className="dzgh-content">
 
+              {/* GITHUB REPOSITORY */}
+              <div className="dzgh-repo-section">
+                <label className="dzgh-repo-label" htmlFor="dzgh-repository-select">مستودع GitHub المستهدف</label>
+                <select
+                  id="dzgh-repository-select"
+                  className="dzgh-repo-select"
+                  value={selectedRepo}
+                  onChange={e => setSelectedRepo(e.target.value)}
+                  disabled={!githubStatus?.ok || reposLoading || isRunning}
+                >
+                  <option value="">{reposLoading ? 'جارٍ تحميل المستودعات…' : '＋ إنشاء مستودع جديد'}</option>
+                  {repositories.map(repo => (
+                    <option key={repo.full_name} value={repo.full_name}>
+                      {repo.full_name}{repo.private ? ' · خاص' : ' · عام'}{repo.language ? ' · ' + repo.language : ''}
+                    </option>
+                  ))}
+                </select>
+                <div className="dzgh-repo-hint">
+                  {selectedRepo
+                    ? 'سيحلل DZ Agent هذا المستودع ويعمل على فرع مستقل ثم يفتح Pull Request لحماية ملفاتك.'
+                    : 'أدخل اسماً جديداً أدناه لإنشاء مستودع في حساب GitHub المتصل.'}
+                </div>
+              </div>
+
               {/* INPUT */}
               <div className="dzgh-input-section">
                 <div className="dzgh-input-label">وصف المهمة</div>
@@ -387,8 +455,8 @@ export default function DZAgentGitHub() {
                     className="dzgh-input-repo"
                     value={repoName}
                     onChange={e => setRepoName(e.target.value)}
-                    placeholder="اسم المستودع (اختياري)"
-                    disabled={isRunning}
+                    disabled={isRunning || !!selectedRepo}
+                    placeholder={selectedRepo ? 'سيتم استخدام المستودع المحدد أعلاه' : 'اسم المستودع الجديد (اختياري)'}
                   />
                   <button
                     className={`dzgh-run-btn${isRunning ? ' dzgh-run-btn--stop' : ''}`}
@@ -459,12 +527,17 @@ export default function DZAgentGitHub() {
                 <div className="dzgh-result">
                   <div className="dzgh-result-title">
                     <CheckCircle2 size={16} />
-                    <span>اكتملت المهمة بنجاح</span>
+                    <span>{result.prUrl ? 'تم تجهيز التعديلات للمراجعة' : 'اكتملت المهمة بنجاح'}</span>
                   </div>
                   <div className="dzgh-result-links">
                     {result.repoUrl && (
                       <a href={result.repoUrl} target="_blank" rel="noopener noreferrer" className="dzgh-link dzgh-link--github">
                         <Github size={13} /> المستودع <ExternalLink size={11} />
+                      </a>
+                    )}
+                    {result.prUrl && (
+                      <a href={result.prUrl} target="_blank" rel="noopener noreferrer" className="dzgh-link dzgh-link--github">
+                        <GitBranch size={13} /> مراجعة التعديلات (Pull Request) <ExternalLink size={11} />
                       </a>
                     )}
                     {result.pagesUrl && (
@@ -488,6 +561,8 @@ export default function DZAgentGitHub() {
                   <div className="dzgh-edit-section">
                     <button
                       className={`dzgh-edit-toggle ${editMode ? 'dzgh-edit-toggle--active' : ''}`}
+                      disabled={!!result.prUrl}
+                      title={result.prUrl ? 'راجع وادمج طلب التغييرات أولاً، ثم أعد تحميل المستودع' : 'تعديل الموقع'}
                       onClick={() => setEditMode(p => !p)}
                     >
                       <Edit3 size={13} />

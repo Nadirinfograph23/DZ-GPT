@@ -65,16 +65,15 @@ export default function AgentModeBar({ state, onChange, githubUser, onCommandSel
   }, [state, onChange])
 
   const fetchReposFromServer = useCallback(async (): Promise<Repo[]> => {
-    const tok = state.githubToken || clientGithubToken || ''
-    const res = await fetch('/api/dz-agent/github/repos', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: tok }),
+    const res = await fetch('/api/dz-agent/github/oauth-repos', {
+      method: 'GET',
+      cache: 'no-store',
+      credentials: 'same-origin',
     })
     const data = await res.json()
-    if (!res.ok) throw new Error(data.error || 'فشل جلب المستودعات')
+    if (!res.ok) throw new Error(data.error || 'تعذر جلب مستودعات حساب GitHub المتصل')
     return Array.isArray(data.repos) ? data.repos : []
-  }, [state.githubToken, clientGithubToken])
+  }, [])
 
   // Called from "تحميل المستودعات" button — fetches repos then shows workspace picker
   const connectGitHub = useCallback(async () => {
@@ -440,7 +439,7 @@ export default function AgentModeBar({ state, onChange, githubUser, onCommandSel
             </>
           ) : (
             <div className="amb-oauth-section">
-              <a href="/api/auth/github" className="amb-oauth-btn">
+              <a href="/api/auth/github?return_to=%2Fdz-agent" className="amb-oauth-btn">
                 <Github size={14} />
                 اتصل بـ GitHub
               </a>

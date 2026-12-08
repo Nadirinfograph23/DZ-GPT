@@ -89,14 +89,15 @@ async function initRepoWithReadme(token, repo, branch = 'main') {
 }
 
 // ── Router factory ────────────────────────────────────────────
-const OAUTH_TOKEN_COOKIE='dz_github_token'; const OAUTH_STATE_COOKIE='dz_github_oauth_state'
+const OAUTH_TOKEN_COOKIE='dz_github_token'; const OAUTH_STATE_COOKIE='dz_github_oauth_state'; const OAUTH_RETURN_COOKIE='dz_github_oauth_return'
 function parseCookies(req){const raw=req.headers?.cookie||'';return Object.fromEntries(raw.split(';').map(v=>v.trim()).filter(Boolean).map(v=>{const i=v.indexOf('=');return i<0?[v,'']:[decodeURIComponent(v.slice(0,i)),decodeURIComponent(v.slice(i+1))]}))}
 function oauthCookieSecret(){const s=process.env.GITHUB_OAUTH_COOKIE_SECRET||process.env.GITHUB_CLIENT_SECRET||'';return s?createHash('sha256').update(s).digest():null}
-function encryptOAuthToken(t){const k=oauthCookieSecret();if(!k)throw new Error('OAuth cookie secret missing');const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',k,iv),e=Buffer.concat([c.update(t,'utf8'),c.final()]);return Buffer.concat([iv,c.getAuthTag(),e]).toString('base64url')}
-function decryptOAuthToken(v){try{const k=oauthCookieSecret(),r=Buffer.from(v||'','base64url');if(!k||r.length<29)return '';const d=createDecipheriv('aes-256-gcm',k,r.subarray(0,12));d.setAuthTag(r.subarray(12,28));return Buffer.concat([d.update(r.subarray(28)),d.final()]).toString('utf8')}catch{return ''}}
+export function encryptOAuthToken(value){const k=oauthCookieSecret();if(!k)throw new Error('OAuth cookie secret missing');const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',k,iv),plain=typeof value==='string'?value:JSON.stringify(value),e=Buffer.concat([c.update(plain,'utf8'),c.final()]);return Buffer.concat([iv,c.getAuthTag(),e]).toString('base64url')}
+export function decryptOAuthSession(v){try{const k=oauthCookieSecret(),r=Buffer.from(v||'','base64url');if(!k||r.length<29)return null;const d=createDecipheriv('aes-256-gcm',k,r.subarray(0,12));d.setAuthTag(r.subarray(12,28));const plain=Buffer.concat([d.update(r.subarray(28)),d.final()]).toString('utf8');try{const parsed=JSON.parse(plain);if(parsed&&typeof parsed==='object'&&typeof parsed.accessToken==='string')return parsed}catch{};return {accessToken:plain,legacy:true}}catch{return null}}
+function oauthSessionMaxAge(session){if(session?.refreshExpiresAt)return Math.max(0,Math.floor((session.refreshExpiresAt-Date.now())/1000));return 2592000}
+export async function refreshOAuthSession(session){if(!session?.refreshToken||!session.expiresAt||session.expiresAt-Date.now()>5*60*1000)return {session,refreshed:false};const clientId=process.env.GITHUB_CLIENT_ID,clientSecret=process.env.GITHUB_CLIENT_SECRET;if(!clientId||!clientSecret)throw new Error('GitHub OAuth refresh is not configured');const body=new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:'refresh_token',refresh_token:session.refreshToken});const response=await fetch('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),signal:AbortSignal.timeout(10000)});const data=await response.json().catch(()=>({}));if(data.error==='bad_refresh_token')return {session,refreshed:false,invalid:true};if(!response.ok||!data.access_token)throw new Error(data.error_description||data.error||'GitHub token refresh failed');const now=Date.now();return {session:{version:2,accessToken:data.access_token,refreshToken:data.refresh_token||session.refreshToken,expiresAt:data.expires_in?now+Number(data.expires_in)*1000:null,refreshExpiresAt:data.refresh_token_expires_in?now+Number(data.refresh_token_expires_in)*1000:session.refreshExpiresAt||null,scopes:Array.isArray(data.scope)?data.scope:session.scopes||[]},refreshed:true}}
 function makeCookie(n,v,o={}){const a=[n+'='+encodeURIComponent(v)];if(o.maxAge!=null)a.push('Max-Age='+Math.max(0,Math.floor(o.maxAge)));if(o.path)a.push('Path='+o.path);if(o.httpOnly)a.push('HttpOnly');if(o.secure)a.push('Secure');if(o.sameSite)a.push('SameSite='+o.sameSite);return a.join('; ')}
 function requestOrigin(req){const configured=process.env.GITHUB_REDIRECT_URI;if(configured)return configured.replace(/\/$/,'');const proto=req.headers?.['x-forwarded-proto']?.split(',')[0]?.trim()||req.protocol||'https';const host=req.headers?.['x-forwarded-host']?.split(',')[0]?.trim()||req.get('host');return host?proto+'://'+host+'/api/auth/github/callback':''}
-function oauthTokenFromRequest(req){return decryptOAuthToken(parseCookies(req)[OAUTH_TOKEN_COOKIE]||'')}
 
 export function createGitHubRouter(deps = {}) {
   const { githubLimiter = (_req, _res, next) => next() } = deps
@@ -106,12 +107,23 @@ export function createGitHubRouter(deps = {}) {
     const clientId=process.env.GITHUB_CLIENT_ID, redirectUri=requestOrigin(req);
     if(!clientId||!redirectUri)return res.status(503).json({ok:false,error:'GitHub OAuth is not configured. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.'});
     const state=randomBytes(24).toString('hex');
-    res.setHeader('Set-Cookie',makeCookie(OAUTH_STATE_COOKIE,state,{maxAge:600,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'}));
-    const p=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,scope:'repo read:user',state});
+    const requestedReturn = typeof req.query.return_to === 'string' ? req.query.return_to : '/dz-agent';
+    const returnTo = requestedReturn === '/dz-agent/github' ? '/dz-agent/github' : '/dz-agent';
+    const stateCookie = makeCookie(OAUTH_STATE_COOKIE,state,{maxAge:600,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'});
+    const returnCookie = makeCookie(OAUTH_RETURN_COOKIE,returnTo,{maxAge:600,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'});
+    res.setHeader('Set-Cookie',[stateCookie,returnCookie]);
+    const p=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,scope:'repo read:user workflow offline_access',state});
     res.redirect('https://github.com/login/oauth/authorize?'+p.toString())
   });
   router.get('/auth/github/callback',async(req,res)=>{
-    const {code,state}=req.query||{}, saved=parseCookies(req)[OAUTH_STATE_COOKIE]||'', clear=makeCookie(OAUTH_STATE_COOKIE,'',{maxAge:0,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'});
+    const cookies=parseCookies(req);
+    const {code,state}=req.query||{};
+    const saved=cookies[OAUTH_STATE_COOKIE]||'';
+    const returnTo=cookies[OAUTH_RETURN_COOKIE]==='/dz-agent/github'?'/dz-agent/github':'/dz-agent';
+    const clear=[
+      makeCookie(OAUTH_STATE_COOKIE,'',{maxAge:0,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'}),
+      makeCookie(OAUTH_RETURN_COOKIE,'',{maxAge:0,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'}),
+    ];
     if(!code||typeof code!=='string'){res.setHeader('Set-Cookie',clear);return res.status(400).send('GitHub OAuth: missing authorization code.')}
     if(!state||typeof state!=='string'||!saved||saved.length!==state.length||!timingSafeEqual(Buffer.from(saved),Buffer.from(state))){res.setHeader('Set-Cookie',clear);return res.status(400).send('GitHub OAuth: invalid or expired state.')}
     const clientId=process.env.GITHUB_CLIENT_ID, clientSecret=process.env.GITHUB_CLIENT_SECRET, redirectUri=requestOrigin(req);
@@ -120,12 +132,59 @@ export function createGitHubRouter(deps = {}) {
       const tr=await fetch('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({client_id:clientId,client_secret:clientSecret,code,redirect_uri:redirectUri,state}),signal:AbortSignal.timeout(10000)});
       const td=await tr.json().catch(()=>({}));
       if(!tr.ok||!td.access_token){res.setHeader('Set-Cookie',clear);return res.status(502).send('GitHub OAuth failed: '+(td.error_description||td.error||'token exchange failed'))}
-      const tc=makeCookie(OAUTH_TOKEN_COOKIE,encryptOAuthToken(td.access_token),{maxAge:2592000,path:'/',httpOnly:true,secure:true,sameSite:'Lax'});
-      res.setHeader('Set-Cookie',[clear,tc]);return res.redirect('/dz-agent/github?github=connected')
+      const now=Date.now();
+      const session={version:2,accessToken:td.access_token,refreshToken:td.refresh_token||null,expiresAt:td.expires_in?now+Number(td.expires_in)*1000:null,refreshExpiresAt:td.refresh_token_expires_in?now+Number(td.refresh_token_expires_in)*1000:null,scopes:typeof td.scope==='string'?td.scope.split(',').filter(Boolean):[]};
+      const tc=makeCookie(OAUTH_TOKEN_COOKIE,encryptOAuthToken(session),{maxAge:oauthSessionMaxAge(session),path:'/',httpOnly:true,secure:true,sameSite:'Lax'});
+      res.setHeader('Set-Cookie',[...clear,tc]);return res.redirect(returnTo+'?github=connected')
     }catch(err){console.error('[github/oauth/callback]',err.message);res.setHeader('Set-Cookie',clear);return res.status(500).send('GitHub OAuth failed. Please try again.')}
   });
   router.post('/auth/github/logout',(req,res)=>{res.setHeader('Set-Cookie',makeCookie(OAUTH_TOKEN_COOKIE,'',{maxAge:0,path:'/',httpOnly:true,secure:true,sameSite:'Lax'}));res.json({ok:true})});
-  router.use((req,_res,next)=>{const token=oauthTokenFromRequest(req);if(token){req.githubOAuthToken=token;if(req.body&&typeof req.body==='object'&&!req.body.token)req.body.token=token}next()});
+  router.use(async(req,res,next)=>{let session=decryptOAuthSession(parseCookies(req)[OAUTH_TOKEN_COOKIE]||'');if(!session?.accessToken)return next();try{const refreshed=await refreshOAuthSession(session);if(refreshed.invalid)return next();session=refreshed.session;if(refreshed.refreshed)res.append('Set-Cookie',makeCookie(OAUTH_TOKEN_COOKIE,encryptOAuthToken(session),{maxAge:oauthSessionMaxAge(session),path:'/',httpOnly:true,secure:true,sameSite:'Lax'}))}catch(error){console.warn('[github/oauth/refresh] refresh deferred:',error.message)}if(session.expiresAt&&session.expiresAt<=Date.now())return next();req.githubOAuthSession=session;req.githubOAuthToken=session.accessToken;if(req.body&&typeof req.body==='object'&&!req.body.token)req.body.token=session.accessToken;next()});
+
+  // User-scoped GitHub endpoints: never fall back to the developer's server token.
+  router.get('/dz-agent/github/oauth-status', async (req, res) => {
+    const token = req.githubOAuthToken
+    if (!token) return res.status(401).json({ ok: false, oauthRequired: true, oauthEnabled: !!process.env.GITHUB_CLIENT_ID })
+    try {
+      const response = await fetch('https://api.github.com/user', {
+        headers: ghHeaders(token),
+        signal: AbortSignal.timeout(8000),
+      })
+      if (!response.ok) return res.status(401).json({ ok: false, oauthRequired: true, oauthEnabled: !!process.env.GITHUB_CLIENT_ID, error: 'GitHub session expired' })
+      const user = await response.json()
+      const grantedScopes = (response.headers.get('x-oauth-scopes') || '').split(',').map(scope => scope.trim()).filter(Boolean)
+      return res.json({ ok: true, login: user.login, name: user.name || user.login, avatar: user.avatar_url, oauth: true, oauthEnabled: true, scopes: grantedScopes, workflowScope: grantedScopes.includes('workflow'), tokenRefreshEnabled: !!req.githubOAuthSession?.refreshToken })
+    } catch (error) {
+      return res.status(502).json({ ok: false, error: error.message })
+    }
+  })
+
+  router.get('/dz-agent/github/oauth-repos', async (req, res) => {
+    const token = req.githubOAuthToken
+    if (!token) return res.status(401).json({ error: 'Connect your own GitHub account first.' })
+    try {
+      const response = await fetch('https://api.github.com/user/repos?per_page=100&sort=updated&direction=desc', {
+        headers: ghHeaders(token),
+        signal: AbortSignal.timeout(12000),
+      })
+      const data = await response.json().catch(() => [])
+      if (!response.ok) return res.status(response.status).json({ error: data.message || 'Failed to list GitHub repositories' })
+      return res.json({
+        repos: (Array.isArray(data) ? data : []).map(repo => ({
+          id: repo.id,
+          full_name: repo.full_name,
+          description: repo.description || '',
+          language: repo.language || '',
+          private: !!repo.private,
+          default_branch: repo.default_branch || 'main',
+          updated_at: repo.updated_at,
+          permissions: repo.permissions || {},
+        })),
+      })
+    } catch (error) {
+      return res.status(502).json({ error: error.message })
+    }
+  })
   // ── POST /dz-agent/github/task-log ──────────────────────────
   // Always persist DZ Agent tasks into chatgpt.md when GitHub credentials are available.
   router.post('/dz-agent/github/task-log', githubLimiter, async (req, res) => {
@@ -173,8 +232,8 @@ export function createGitHubRouter(deps = {}) {
   })
 
   // ── GET /dz-agent/github/status ─────────────────────────────
-  router.get('/dz-agent/github/status', async (_req, res) => {
-    const token = process.env.GITHUB_TOKEN
+  router.get('/dz-agent/github/status', async (req, res) => {
+    const token = req.githubOAuthToken
     const hasOAuth = !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET)
     if (!token) return res.json({ connected: false, oauthEnabled: hasOAuth })
     try {
@@ -182,20 +241,20 @@ export function createGitHubRouter(deps = {}) {
         headers: { Authorization: `token ${token}`, 'User-Agent': 'DZ-GPT/1.0' },
         signal: AbortSignal.timeout(8000),
       })
-      if (!r.ok) return res.json({ connected: true, oauthEnabled: hasOAuth })
+      if (!r.ok) return res.json({ connected: false, oauthEnabled: hasOAuth })
       const u = await r.json()
       res.json({
         connected: true,
         oauthEnabled: hasOAuth,
         user: { login: u.login, name: u.name || u.login, avatar: u.avatar_url, url: u.html_url, repos: u.public_repos },
       })
-    } catch { res.json({ connected: true, oauthEnabled: hasOAuth }) }
+    } catch { res.json({ connected: false, oauthEnabled: hasOAuth }) }
   })
 
   // ── GET /dz-agent/github/agent-status ───────────────────────
   router.get('/dz-agent/github/agent-status', async (req, res) => {
-    const tok = req.githubOAuthToken || resolveGitHubToken()
-    if (!tok) return res.json({ ok: false, error: 'لا يوجد GITHUB_PERSONAL_ACCESS_TOKEN أو GITHUB_TOKEN', configured: false })
+    const tok = req.githubOAuthToken
+    if (!tok) return res.json({ ok: false, error: 'اربط حساب GitHub الشخصي أولاً', configured: false })
     try {
       const hdr = ghHeaders(tok)
       const [userRes, rateRes] = await Promise.all([
@@ -212,7 +271,7 @@ export function createGitHubRouter(deps = {}) {
         login: user.login,
         name: user.name,
         avatar: user.avatar_url,
-        tokenSource: req.githubOAuthToken ? 'github-oauth-cookie' : (process.env.GITHUB_PERSONAL_ACCESS_TOKEN ? 'GITHUB_PERSONAL_ACCESS_TOKEN' : 'GITHUB_TOKEN'),
+        tokenSource: 'github-oauth-cookie',
         scopes: scopes.split(',').map(s => s.trim()).filter(Boolean),
         rateLimit: rate.rate,
       })
@@ -223,8 +282,8 @@ export function createGitHubRouter(deps = {}) {
 
   // ── GET /dz-agent/github/pages/status ───────────────────────
   router.get('/dz-agent/github/pages/status', async (req, res) => {
-    const token = process.env.GITHUB_TOKEN
-    if (!token) return res.status(500).json({ error: 'GITHUB_TOKEN غير مضبوط.' })
+    const token = req.githubOAuthToken
+    if (!token) return res.status(401).json({ error: 'اربط حساب GitHub الشخصي أولاً.' })
     const { owner, repo } = req.query
     if (!owner || !repo) return res.status(400).json({ error: 'owner و repo مطلوبان.' })
     if (!isValidGithubRepo(`${owner}/${repo}`)) return res.status(400).json({ error: 'Invalid repo.' })
@@ -250,7 +309,7 @@ export function createGitHubRouter(deps = {}) {
 
   // ── POST /dz-agent/github/repos ─────────────────────────────
   router.post('/dz-agent/github/repos', githubLimiter, async (req, res) => {
-    const token = req.body.token || process.env.GITHUB_TOKEN || ''
+    const token = req.githubOAuthToken || (typeof req.body?.token === 'string' ? req.body.token.trim().slice(0, 300) : '')
     if (!token) return res.status(400).json({ error: 'GitHub token required.' })
     try {
       const response = await ghFetch('/user/repos?sort=updated&per_page=50&type=all', token)

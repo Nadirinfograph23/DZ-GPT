@@ -1,0 +1,48 @@
+name: Programming Agent Regression
+
+on:
+  pull_request:
+    paths:
+      - 'lib/programming/**'
+      - 'lib/agent-loop/**'
+      - 'lib/dz-v5/**'
+      - 'lib/tools/github-tools.js'
+      - 'server.js'
+      - 'routes/github.js'
+      - 'src/pages/DZAgentGitHub.tsx'
+      - 'src/components/GitHubReActPanel.tsx'
+      - 'src/components/DZChatBox.tsx'
+      - 'src/styles/dz-agent-github.css'
+      - 'tests/programming-skills.test.js'
+      - 'tests/github-programming-builder.test.js'
+      - 'package.json'
+      - '.github/workflows/programming-agent-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Regression, type-check and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check server-side JavaScript syntax
+        run: |
+          node --check server.js
+          node --check lib/agent-loop/react.js
+          node --check lib/agent-loop/claude-react.js
+          node --check lib/programming/skill-engine.js
+      - name: Run programming-specific regression tests
+        run: npm run test:programming-skills
+      - name: Run complete test suite and production build
+        run: npm run build

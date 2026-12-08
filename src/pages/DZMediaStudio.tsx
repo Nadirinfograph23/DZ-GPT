@@ -88,6 +88,7 @@ export default function DZMediaStudio() {
   const [model, setModel]               = useState('gemini-3-pro-image')
   const [showPuterQuota, setShowPuterQuota] = useState(true)
   const [lastImageCost, setLastImageCost] = useState<number | null>(null)
+  const [lastImageCostModel, setLastImageCostModel] = useState<string | null>(null)
   const [referenceImage, setReferenceImage] = useState<File | null>(null)
   const [referenceImagePreview, setReferenceImagePreview] = useState('')
   const [quality, setQuality]           = useState('high')
@@ -233,7 +234,7 @@ export default function DZMediaStudio() {
         const after = usageAfter?.allowanceInfo?.remaining
         if (Number.isFinite(before) && Number.isFinite(after)) {
           const spent = Number(before) - Number(after)
-          if (spent > 0) setLastImageCost(spent)
+          if (spent > 0) { setLastImageCost(spent); setLastImageCostModel(model) }
           if (usageAfter?.allowanceInfo && Number.isFinite(usageAfter.allowanceInfo.monthUsageAllowance)) setPuterUsage({ remaining: Number(after), total: Number(usageAfter.allowanceInfo.monthUsageAllowance) })
         }
       }
@@ -427,8 +428,8 @@ export default function DZMediaStudio() {
                     <div className="dms-quota-values">
                       <div>المتبقي من الحصة: <b>{formatPuterCredits(puterUsage.remaining)}</b></div>
                       <div className="dms-quota-muted">إجمالي الحصة: {formatPuterCredits(puterUsage.total)} · حصة حساب Puter بالكامل، وليست رصيد DZ Agent.</div>
-                      {lastImageCost && lastImageCost > 0
-                        ? <div className="dms-quota-estimate">الصور المتبقية تقديرياً: <b>{Math.floor(Math.max(0, puterUsage.remaining) / lastImageCost)}</b> صورة تقريباً، وفق تكلفة آخر عملية ناجحة.</div>
+                      {lastImageCost && lastImageCost > 0 && lastImageCostModel === model
+                        ? <div className="dms-quota-estimate">الصور المتبقية تقديرياً: <b>{Math.floor(Math.max(0, puterUsage.remaining) / lastImageCost)}</b> صورة تقريباً، وفق آخر عملية ناجحة بهذا النموذج.</div>
                         : <div className="dms-quota-muted">سيظهر تقدير عدد الصور بعد أول عملية ناجحة؛ فالتكلفة تتغير حسب النموذج والجودة والأبعاد.</div>}
                     </div>
                   ) : <p className="dms-quota-muted">{puterAccountStatus}</p>}
@@ -437,7 +438,7 @@ export default function DZMediaStudio() {
                 </div>
               )}
               <label className="dms-label">النماذج الاحترافية</label>
-              <select id="dms-model-select" className="dms-input dms-model-select" value={model} onChange={e => setModel(e.target.value)}>
+              <select id="dms-model-select" className="dms-input dms-model-select" value={model} disabled={loading} onChange={e => setModel(e.target.value)}>
                 {IMAGE_MODELS.map(m => <option key={m.id} value={m.id}>{m.label} — {m.group}</option>)}
               </select>
               <p className="dms-model-selected-hint">{selectedModel.badge} · {selectedModel.desc}</p>

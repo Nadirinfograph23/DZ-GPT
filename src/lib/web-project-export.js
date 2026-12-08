@@ -24,9 +24,7 @@ export function buildWebProjectFiles({ htmlCode = '', cssCode = '', jsCode = '',
   if (!html.trim()) throw new Error('HTML project entry is empty')
 
   const inlineCss = extractBlocks(html, STYLE_BLOCK_RE)
-  const inlineJs = extractBlocks(html, SCRIPT_BLOCK_RE, 11)
   const css = String(cssCode || '').trim() || inlineCss.join('\n\n')
-  const js = String(jsCode || '').trim() || inlineJs.join('\n\n')
   let shell = html
 
   if (css) {
@@ -43,17 +41,25 @@ export function buildWebProjectFiles({ htmlCode = '', cssCode = '', jsCode = '',
     }
   }
 
-  if (js) {
-    let replaced = false
+  const outputScripts = {}
+  const scriptMatches = [...html.matchAll(new RegExp(SCRIPT_BLOCK_RE.source, 'gi'))]
+  if (scriptMatches.length) {
+    let scriptIndex = 0
     shell = shell.replace(SCRIPT_BLOCK_RE, (tag) => {
-      if (replaced) return ''
-      replaced = true
-      const isModule = /\btype\s*=\s*["']module["']/i.test(tag)
+      const content = (tag.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1] || '').trim()
+      if (content.length < 11) return tag
+      scriptIndex += 1
+      const openingTag = tag.match(/^<script\b[^>]*>/i)?.[0] || '<script>'
+      const isModule = /\btype\s*=\s*["']module["']/i.test(openingTag)
+      const fileName = `assets/${isModule ? 'module' : 'script'}-${String(scriptIndex).padStart(2, '0')}.js`
+      outputScripts[fileName] = content
       return isModule
-        ? '<script type="module" src="./assets/script.js"></script>'
-        : '<script src="./assets/script.js" defer></script>'
+        ? `<script type="module" src="./${fileName}"></script>`
+        : `<script src="./${fileName}" defer></script>`
     })
-    if (!replaced && !/src=["']\.\/assets\/script\.js["']/.test(shell)) {
+  } else if (String(jsCode || '').trim()) {
+    outputScripts['assets/script.js'] = String(jsCode).trim()
+    if (!/src=["']\.\/assets\/script\.js["']/.test(shell)) {
       shell = /<\/body>/i.test(shell)
         ? shell.replace(/<\/body>/i, '  <script src="./assets/script.js" defer></script>\n</body>')
         : shell + '\n<script src="./assets/script.js" defer></script>'
@@ -72,7 +78,7 @@ export function buildWebProjectFiles({ htmlCode = '', cssCode = '', jsCode = '',
   ].join('\n') }
 
   if (css) output['assets/styles.css'] = css
-  if (js) output['assets/script.js'] = js
+  Object.assign(output, outputScripts)
   if (files && typeof files === 'object' && !Array.isArray(files)) {
     for (const [rawPath, content] of Object.entries(files)) {
       const path = safeProjectPath(rawPath)

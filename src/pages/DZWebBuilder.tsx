@@ -3,6 +3,7 @@ import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
 import '../styles/dz-web-builder.css'
 import { saveProject } from './DZMyProjects'
 import { buildUIUXSystemPrompt } from '../../lib/programming/uiux-skill.js'
+import { buildProgrammingIntentPrompt, parseProgrammingIntent } from '../../lib/programming/skill-engine.js'
 import { buildWebProjectFiles } from '../lib/web-project-export.js'
 import { buildWebPreviewHtml } from '../lib/web-project-preview'
 
@@ -223,12 +224,23 @@ export default function DZWebBuilder() {
   }
 
   const buildSitePrompt = useCallback((): string => {
+    const intent = parseProgrammingIntent(prompt)
+    const hasCurrentProject = Boolean(result?.htmlCode)
+    const intentSkill = buildProgrammingIntentPrompt({ query: prompt, taskType: 'web', surface: 'web-builder' })
     const uiuxSkill = buildUIUXSystemPrompt({ query: prompt + ' ' + siteType, taskType: 'web', allowGitHubDiscovery: false })
+    const currentFiles = hasCurrentProject ? buildWebProjectFiles({ htmlCode: result?.htmlCode || '', cssCode: result?.cssCode, jsCode: result?.jsCode, files: result?.files }) : {}
+    const currentProjectContext = hasCurrentProject
+      ? '\n\nملفات المشروع الحالي المطلوب تعديله (مصدر العمل المعتمد — حافظ على الملفات والوظائف غير المطلوبة):\n' + Object.entries(currentFiles).slice(0, 16).map(([path, content]) => '\n--- ' + path + ' ---\n' + String(content).slice(0, 9000)).join('\n').slice(0, 52000) + '\n'
+      : ''
+    const updateIntent = hasCurrentProject && ['add', 'edit', 'design', 'remove', 'debug'].includes(intent.operation)
     const type  = SITE_TYPES.find(t => t.id === siteType)
     const style = STYLE_PRESETS.find(s => s.id === stylePreset)
     const feats = techFeatures.map(f => TECH_FEATURES.find(t => t.id === f)?.label).filter(Boolean).join(', ')
     const year  = new Date().getFullYear()
-    return `أنشئ موقع ويب احترافي كامل من النوع "${type?.label}" (${type?.hint}).
+    const projectAction = updateIntent
+      ? 'عدّل المشروع الحالي نفسه وفق طلب المستخدم. لا تنشئ موقعاً جديداً ولا تستبدل البنية كاملة؛ نفّذ التغيير المحدد فقط.'
+      : `أنشئ موقع ويب احترافي كامل من النوع "${type?.label}" (${type?.hint}).`
+    return `${projectAction}${type?.label}" (${type?.hint}).
 
 التصميم المطلوب:
 - النمط المرئي: ${style?.label} — استخدم بالضبط هذه الألوان: ${style?.colors.join(', ')}
@@ -244,14 +256,18 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
 6. أضف animations ناعمة على العناصر (fade-in, slide-up)
 7. الجودة يجب أن تكون على مستوى Vercel/Linear/Stripe\n\nمعايير التصميم والتنفيذ الإضافية (مطلوبة):\n${DEMOLAB_DESIGN_QUALITY}
 
+فهم نية المستخدم والأوامر العربية/الدارجة:
+${intentSkill}
+
 مهارات UI/UX ودعم العربية والتراخيص ونسبة الإنتاج:
-${uiuxSkill}
+${uiuxSkill}${currentProjectContext}
 
 ابدأ الكود مباشرة بـ <!DOCTYPE html>`
-  }, [prompt, siteType, stylePreset, techFeatures])
+  }, [prompt, siteType, stylePreset, techFeatures, result])
 
   const generate = useCallback(async () => {
-    setProjectId(undefined)
+    const updatingSavedProject = Boolean(result?.htmlCode && projectId)
+    if (!updatingSavedProject) setProjectId(undefined)
     setLoading(true)
     setErrorMsg('')
     setResult(null)
@@ -290,7 +306,7 @@ ${uiuxSkill}
         setActiveTab('preview')
         setStatusText('✅ اكتمل البناء!')
         const autoTitle = data.webBuilderMeta?.title || prompt.slice(0, 40) || `موقع ${new Date().toLocaleDateString('ar-DZ')}`
-        const saved = saveProject({ title: autoTitle, htmlCode: finalHtml, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, siteType, stylePreset, prompt })
+        const saved = saveProject({ id: updatingSavedProject ? projectId : undefined, title: autoTitle, htmlCode: finalHtml, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, siteType, stylePreset, prompt })
         setProjectId(saved.id)
         showSaveToast('💾 حُفظ تلقائياً في "مشاريعي"')
       } else {
@@ -302,7 +318,7 @@ ${uiuxSkill}
     } finally {
       setLoading(false)
     }
-  }, [buildSitePrompt])
+  }, [buildSitePrompt, projectId, result])
 
   const downloadHtml = () => {
     if (!result?.htmlCode) return

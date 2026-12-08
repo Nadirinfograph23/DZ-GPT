@@ -148,7 +148,7 @@ export default function DZMediaStudio() {
       const generationOptions: Record<string, unknown> = { model, width, height }
       if (model.startsWith('google/')) generationOptions.quality = quality === 'xhigh' ? '4K' : quality === 'medium' || quality === 'low' ? '1K' : '2K'
       else if (model.startsWith('openai/')) generationOptions.quality = quality
-      else if (model.startsWith('x-ai/')) generationOptions.quality = quality === 'xhigh' ? 'auto' : quality
+      else if (model.startsWith('x-ai/')) generationOptions.quality = quality === 'high' || quality === 'xhigh' ? 'auto' : quality
       else if (model.startsWith('seedream-')) generationOptions.quality = quality === 'low' || quality === 'medium' ? '2K' : '4K'
       else if (model.includes('flux-2-pro')) generationOptions.output_megapixels = quality === 'xhigh' ? '2' : '1'
       const image = await window.puter!.ai!.txt2img(prompt.trim(), generationOptions)

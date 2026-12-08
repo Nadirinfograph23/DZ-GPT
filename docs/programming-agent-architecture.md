@@ -4,13 +4,13 @@ This document describes the additive programming-engine upgrade.
 
 ## Existing building blocks reused
 
-- GitHub OAuth session and repository APIs in `routes/github.js`
+- User-scoped GitHub OAuth session, repository listing and repository APIs in `routes/github.js`
 - GitHub file, branch, PR, repository-map and Actions tools in `lib/tools/github-tools.js`
 - ReAct tool loop in `lib/agent-loop/react.js`
 - GitHub Pages engine in `lib/github-pages/index.js`
 - Android project generators in `lib/android-builder/`
 
-The new skill layer is loaded only when a GitHub-connected request is classified as a programming task. It does not replace the normal DZ Agent conversation pipeline.
+The new skill layer is loaded by the main DZ Agent chat's GitHub ReAct path when the user's own GitHub OAuth session is connected and the request is classified as a programming task. It does not replace the normal DZ Agent conversation pipeline.
 
 ## Open-source references
 

@@ -5,6 +5,7 @@ const server = readFileSync(new URL('../server.js', import.meta.url), 'utf8')
 const ui = readFileSync(new URL('../src/pages/DZAgentGitHub.tsx', import.meta.url), 'utf8')
 const styles = readFileSync(new URL('../src/styles/dz-agent-github.css', import.meta.url), 'utf8')
 const githubRoutes = readFileSync(new URL('../routes/github.js', import.meta.url), 'utf8')
+const programmingSkills = readFileSync(new URL('../lib/programming/skill-engine.js', import.meta.url), 'utf8')
 const agentModeBar = readFileSync(new URL('../src/components/AgentModeBar.tsx', import.meta.url), 'utf8')
 const chatBox = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 
@@ -44,6 +45,11 @@ assert.match(githubRoutes, /refresh_token_expires_in/, 'Rotating refresh-token e
 assert.match(githubRoutes, /encryptOAuthToken\(session\)/, 'Refreshed token pairs must be encrypted before cookie renewal')
 assert.match(githubRoutes, /if\(session\.expiresAt&&session\.expiresAt<=Date\.now\(\)\)return next\(\)/, 'Expired access tokens must not be passed to GitHub API handlers')
 assert.match(githubRoutes, /if\(refreshed\.invalid\)return next\(\)/, 'A concurrent refresh race must not clear a cookie rotated by another request')
+assert.match(programmingSkills, /autonomously create project files, edit existing files, create feature branches/, 'Programming mode must permit requested repository creation and edits')
+assert.match(programmingSkills, /trigger the selected repository's GitHub Actions workflows/, 'Programming mode must execute builds and tests through GitHub Actions')
+assert.match(programmingSkills, /never switch silently to the developer's token/, 'Programming mode must never use developer credentials as a fallback')
+assert.match(programmingSkills, /execute:\s*\//, 'Run/build requests must activate programming mode')
+assert.match(programmingSkills, /app:\s*\//, 'Generic application creation requests must activate programming mode')
 assert.match(githubRoutes, /workflowScope: grantedScopes\.includes\('workflow'\)/, 'OAuth status must report whether workflow permission was actually granted')
 assert.match(ui, /!githubStatus\.workflowScope/, 'Builder must explain when GitHub Actions workflow permission is missing')
 assert.match(ui, /منح الصلاحية المطلوبة/, 'Builder must offer a safe re-authorization link for the missing workflow permission')
@@ -76,4 +82,36 @@ assert.match(ui, /href="\/api\/auth\/github\?return_to=%2Fdz-agent%2Fgithub"/, '
 assert.match(ui, /result\.prUrl/, 'Builder must show PR review links')
 assert.match(styles, /\.dzgh-repo-select/, 'Repository selector must be styled')
 
-console.log('GitHub repository selection and safe-build tests passed')
+
+const { encryptOAuthToken, decryptOAuthSession, refreshOAuthSession } = await import('../routes/github.js')
+const previousSecret = process.env.GITHUB_OAUTH_COOKIE_SECRET
+const previousClientId = process.env.GITHUB_CLIENT_ID
+const previousClientSecret = process.env.GITHUB_CLIENT_SECRET
+const previousFetch = globalThis.fetch
+process.env.GITHUB_OAUTH_COOKIE_SECRET = 'programming-agent-oauth-test-secret'
+process.env.GITHUB_CLIENT_ID = 'test-client-id'
+process.env.GITHUB_CLIENT_SECRET = 'test-client-secret'
+const legacyCookie = encryptOAuthToken('legacy-access-token')
+assert.equal(decryptOAuthSession(legacyCookie)?.accessToken, 'legacy-access-token', 'Legacy encrypted access-token cookies must remain readable')
+const sessionCookie = encryptOAuthToken({ version: 2, accessToken: 'new-access', refreshToken: 'new-refresh' })
+assert.deepEqual(decryptOAuthSession(sessionCookie), { version: 2, accessToken: 'new-access', refreshToken: 'new-refresh' }, 'Encrypted OAuth session objects must round-trip')
+let refreshRequestSeen = false
+globalThis.fetch = async (url, init) => {
+  assert.equal(url, 'https://github.com/login/oauth/access_token')
+  const params = new URLSearchParams(init.body)
+  assert.equal(params.get('grant_type'), 'refresh_token')
+  assert.equal(params.get('refresh_token'), 'old-refresh')
+  refreshRequestSeen = true
+  return new Response(JSON.stringify({ access_token: 'rotated-access', refresh_token: 'rotated-refresh', expires_in: 28800, refresh_token_expires_in: 15897600, scope: 'repo,read:user,workflow' }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+}
+const refreshedSession = await refreshOAuthSession({ version: 2, accessToken: 'old-access', refreshToken: 'old-refresh', expiresAt: Date.now() + 1000 })
+assert.equal(refreshRequestSeen, true, 'Refresh helper must call GitHub with the refresh token')
+assert.equal(refreshedSession.refreshed, true)
+assert.equal(refreshedSession.session.accessToken, 'rotated-access')
+assert.equal(refreshedSession.session.refreshToken, 'rotated-refresh', 'Rotated refresh token must replace the old token')
+if (previousSecret === undefined) delete process.env.GITHUB_OAUTH_COOKIE_SECRET; else process.env.GITHUB_OAUTH_COOKIE_SECRET = previousSecret
+if (previousClientId === undefined) delete process.env.GITHUB_CLIENT_ID; else process.env.GITHUB_CLIENT_ID = previousClientId
+if (previousClientSecret === undefined) delete process.env.GITHUB_CLIENT_SECRET; else process.env.GITHUB_CLIENT_SECRET = previousClientSecret
+globalThis.fetch = previousFetch
+
+console.log('GitHub repository selection, OAuth refresh and safe-execution tests passed')

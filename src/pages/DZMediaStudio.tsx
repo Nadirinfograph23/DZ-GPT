@@ -398,6 +398,7 @@ export default function DZMediaStudio() {
                   </button>)}
                 </div>
               </>}
+              {freeModels.length === 0 && <p style={{ color: '#9ca3af', fontSize: 11, lineHeight: 1.6, margin: '6px 0 12px' }}>لم يعرض كتالوج Puter حالياً نسخ صور مجانية مؤكدة باللاحقة :free. هذا لا يلغي الحصة الشهرية المجانية لحسابك؛ ويمكنك مراجعة الحصة قبل استخدام النماذج الأخرى.</p>}
               <label className="dms-label">النماذج الاحترافية</label>
               <div className="dms-model-grid dms-model-grid--premium">
                 {IMAGE_MODELS.map(m => <button key={m.id} type="button" title={m.desc} aria-pressed={model === m.id}

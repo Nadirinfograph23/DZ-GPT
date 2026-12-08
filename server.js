@@ -36392,6 +36392,9 @@ async function huggingFaceFlux(prompt, negativePrompt, { timeoutMs = 40000 } = {
 // ── Translate Arabic/French image prompt → English for Pollinations FLUX ────────
 const IMG_AR_EN_MAP = [
   // Exact user-reported example and common Algerian-capital variants first.
+  ['الأمير عبد القادر','Emir Abdelkader, Algerian historical leader'],['أمير عبد القادر','Emir Abdelkader, Algerian historical leader'],
+  ['واقفاً','standing'],['واقفًا','standing'],['واقفا','standing'],['واقف','standing'],
+  ['القصبة','the Casbah of Algiers, Algeria'],
   ['سيارة سوداء تتجول في العاصمة الجزائرية','a black car driving through the streets of Algiers, Algeria'],
   ['تتجول في العاصمة الجزائرية','driving through the streets of Algiers, Algeria'],
   ['العاصمة الجزائرية','Algiers, the capital of Algeria'],

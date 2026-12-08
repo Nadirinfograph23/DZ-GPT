@@ -2790,3 +2790,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **فشل CI إضافي موروث من تحديث فرع محرك GitHub:** اختبار حماية الفرع الرئيسي كان يتوقع رسالة قديمة `Direct edits to the default branch are disabled`، بينما المنفذ الحالي يعيد `Create a feature branch before changing repository files.` تم تحديث assertion فقط ليتحقق من الرسالة الحالية التي تعني رفض الكتابة المباشرة على الفرع الافتراضي.
 - **Commits المرحلة:** Web Builder UI/UX `ec88b1576104fbdbce134a9b5769a0dc18841a72`؛ ZIP مشاريعي `619a8c42ceb87fd54721e9f27df2fc7b5c48aa01`؛ اختبار العزل `c737ae0c09ff6e343ab19ab19fd0ade80d7b1460`؛ تحديث اختبار الحماية `7ea5a26eb168013c1304705808c750962072300b`؛ آخر تحديث package scripts `7648404ee9f533c4461c833b38062d037d07ad6b`.
 - **التحقق:** بعد تصحيح الاختبارين، بدأت GitHub Actions runs للأحداث الأخيرة؛ لا توجد نتيجة خضراء نهائية بعد. لم يتم الدمج أو النشر.
+
+### اكتشاف مستودعات GitHub المفتوحة المصدر وقت الحاجة — 2026-12-08
+
+- أضيفت `search_repositories` إلى `lib/tools/github-tools.js` وتسجيل `GITHUB_TOOLS`، مع تمرير توكن OAuth الخاص بالمستخدم المتصل فقط. تدعم الاستعلام، الترتيب حسب النجوم/التحديث/التفرعات، وحد أقصى 10 نتائج.
+- تعيد الأداة اسم المستودع ووصفه ورابطه واللغة والنجوم والتفرعات وSPDX license وآخر push والفرع الافتراضي والمواضيع. وجود حقل license في نتيجة البحث ليس بديلاً عن فتح LICENSE وREADME والتحقق من الشروط الحالية قبل نسخ أو تثبيت أي كود.
+- أُضيفت الأداة إلى مخططي ReAct وClaude ReAct، وأُضيفت تعليمات لمحرك البرمجة ومهارة UI/UX لاستخدامها عند عدم كفاية قائمة المراجع الثابتة، ثم فحص الصيانة والتوافق والأمان والترخيص قبل إعادة الاستخدام.
+- أُضيف اختبار بمحاكاة GitHub Search API للتحقق من استخدام endpoint والنتائج وبيانات الترخيص، واختبارات للتحقق من تسجيل الأداة في مساري الوكيل.
+- إصلاح توافق TypeScript: استيراد مهارة UI/UX المشتركة من Web Builder كشف غياب تعريف TypeScript لملف JavaScript؛ أضيف `lib/programming/uiux-skill.d.ts` دون تغيير تنفيذ المهارة.
+- Commits البحث الحي: `1e3877603073744c62d24e3f17223ba63f72416c`؛ ReAct `e19bf239a6d2e57ff4dc1265050fc11e09a38cd4`؛ Claude ReAct `38bac8e5dce0890245e3885c2339611afef301f5`؛ توجيهات محرك البرمجة `3f0e5bff3ef24c99facb2a6b11ed1261b7845895`؛ توجيهات UI/UX `3d891e208357b3e9911466f39e852a9a782eaff9`؛ الاختبارات `e6a2f03ada172ded4a8e4036f289f6b9926b7f33`؛ تعريف الأنواع `701d140fa2cd795a62dc4fb891b7422d05d624ac`.
+- التحقق الحالي: الاختبارات المتخصصة نجحت في تشغيل سابق شمل UI/UX وGitHub builder وWeb Builder isolation. فشل البناء الكامل بعد ذلك بسبب TypeScript declaration، وقد عولج بإضافة ملف .d.ts. تشغيل CI جديد للـ HEAD `701d140fa2cd795a62dc4fb891b7422d05d624ac` رقم `48053608415` في حالة queued؛ لا تُعلن النتيجة النهائية حتى يكتمل.
+- PR #204 ما زال Draft ومرتبطاً بفرع محرك GitHub كـ base. لا دمج ولا نشر إنتاجي.

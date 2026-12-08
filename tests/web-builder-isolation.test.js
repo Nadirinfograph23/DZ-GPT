@@ -7,6 +7,7 @@ const myProjects = readFileSync(new URL('../src/pages/DZMyProjects.tsx', import.
 assert.match(webBuilder, /buildUIUXSystemPrompt/, 'Web Builder must use the shared UI/UX and Arabic RTL skill')
 assert.match(webBuilder, /source: 'web-builder'/, 'Web Builder requests must retain their dedicated source marker')
 assert.match(webBuilder, /taskType: 'web'/, 'Web Builder must request web-specific design guidance')
+assert.match(webBuilder, /allowGitHubDiscovery: false/g, 'Web Builder must explicitly disable GitHub repository discovery')
 assert.doesNotMatch(webBuilder, /githubOAuthToken|\/api\/auth\/github|\/api\/dz-agent\/github\//, 'Web Builder must not depend on GitHub OAuth or GitHub APIs')
 assert.match(webBuilder, /activeTab === 'code'/, 'Web Builder must retain source-code inspection')
 assert.match(webBuilder, /تحميل ZIP/, 'Web Builder must offer project ZIP export')

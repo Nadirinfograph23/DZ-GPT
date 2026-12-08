@@ -43,13 +43,13 @@ const IMG_PRESETS: AspectPreset[] = [
 ]
 
 const IMAGE_MODELS: ModelDef[] = [
-  { id: 'google/gemini-3-pro-image', label: 'Nano Banana Pro', badge: 'تفاصيل دقيقة', tier: 'premium', group: 'Google', desc: 'صور دقيقة وملصقات وتحرير إبداعي' },
-  { id: 'openai/gpt-image-2.6-flare', label: 'GPT Image 2.6 Flare', badge: 'احترافي', tier: 'premium', group: 'OpenAI', desc: 'جودة عالية وتكوين مشاهد متقدم' },
-  { id: 'x-ai/grok-imagine-image-2.0', label: 'Grok Imagine 2.0', badge: 'إبداعي', tier: 'premium', group: 'xAI', desc: 'مشاهد فنية وسينمائية' },
-  { id: 'black-forest-labs/flux-2-pro', label: 'FLUX.2 Pro', badge: 'واقعية', tier: 'premium', group: 'Black Forest Labs', desc: 'واقعية وتفاصيل فوتوغرافية' },
-  { id: 'ideogram-ai/ideogram-4-5', label: 'Ideogram 4.5', badge: 'تصميم وكتابة', tier: 'premium', group: 'Ideogram', desc: 'ملصقات وتصاميم تحتوي على كتابة' },
+  { id: 'gemini-3-pro-image', label: 'Nano Banana Pro', badge: 'تفاصيل دقيقة', tier: 'premium', group: 'Google', desc: 'صور دقيقة وملصقات وتحرير إبداعي' },
+  { id: 'gpt-image-2.6-flare', label: 'GPT Image 2.6 Flare', badge: 'احترافي', tier: 'premium', group: 'OpenAI', desc: 'جودة عالية وتكوين مشاهد متقدم' },
+  { id: 'grok-imagine-image-2.0', label: 'Grok Imagine 2.0', badge: 'إبداعي', tier: 'premium', group: 'xAI', desc: 'مشاهد فنية وسينمائية' },
+  { id: 'replicate:black-forest-labs/flux-2-pro', label: 'FLUX.2 Pro', badge: 'واقعية', tier: 'premium', group: 'Black Forest Labs', desc: 'واقعية وتفاصيل فوتوغرافية' },
+  { id: 'replicate:ideogram-ai/ideogram-4-5', label: 'Ideogram 4.5', badge: 'تصميم وكتابة', tier: 'premium', group: 'Ideogram', desc: 'ملصقات وتصاميم تحتوي على كتابة' },
   { id: 'seedream-4-5-251128', label: 'Seedream 4.5', badge: 'متعدد الاستخدامات', tier: 'premium', group: 'BytePlus', desc: 'توليد صور وتصميم بجودة عالية' },
-  { id: 'black-forest-labs/flux-2-klein-9b-base', label: 'FLUX.2 Klein 9B', badge: 'أسرع', tier: 'fast', group: 'Black Forest Labs', desc: 'خيار أسرع للتجارب' },
+  { id: 'replicate:black-forest-labs/flux-2-klein-9b-base', label: 'FLUX.2 Klein 9B', badge: 'أسرع', tier: 'fast', group: 'Black Forest Labs', desc: 'خيار أسرع للتجارب' },
 ]
 const PRO_FILTERS = [
   'Portrait', 'Landscape', 'Anime', 'Realistic', 'Painting',
@@ -71,7 +71,7 @@ export default function DZMediaStudio() {
 
   // ── Generate states ────────────────────────────────────────────────────────
   const [prompt, setPrompt]             = useState('')
-  const [model, setModel]               = useState('google/gemini-3-pro-image')
+  const [model, setModel]               = useState('gemini-3-pro-image')
   const [quality, setQuality]           = useState('high')
   const [freeModels, setFreeModels]     = useState<ModelDef[]>([])
   const [puterUsage, setPuterUsage]     = useState<{ remaining: number; total: number } | null>(null)
@@ -151,9 +151,9 @@ export default function DZMediaStudio() {
       await loadPuterSdk()
       setProgress('جارٍ إنشاء الصورة بالنموذج المختار...')
       const generationOptions: Record<string, unknown> = { model, width, height }
-      if (model.startsWith('google/')) generationOptions.quality = quality === 'xhigh' ? '4K' : quality === 'medium' || quality === 'low' ? '1K' : '2K'
-      else if (model.startsWith('openai/')) generationOptions.quality = quality
-      else if (model.startsWith('x-ai/')) generationOptions.quality = quality === 'high' || quality === 'xhigh' ? 'auto' : quality
+      if (model.startsWith('gemini-')) generationOptions.quality = quality === 'xhigh' ? '4K' : quality === 'medium' || quality === 'low' ? '1K' : '2K'
+      else if (model.startsWith('gpt-image-')) generationOptions.quality = quality
+      else if (model.startsWith('grok-imagine-')) generationOptions.quality = quality === 'high' || quality === 'xhigh' ? 'auto' : quality
       else if (model.startsWith('seedream-')) generationOptions.quality = quality === 'low' || quality === 'medium' ? '2K' : '4K'
       else if (model.includes('flux-2-pro')) generationOptions.output_megapixels = quality === 'xhigh' ? '2' : '1'
       const image = await window.puter!.ai!.txt2img(prompt.trim(), generationOptions)
@@ -623,7 +623,7 @@ export default function DZMediaStudio() {
           free: true,
         }))
       setFreeModels(freeImageModels)
-      if (freeImageModels.length && model === 'google/gemini-3-pro-image') setModel(freeImageModels[0].id)
+      if (freeImageModels.length && model === 'gemini-3-pro-image') setModel(freeImageModels[0].id)
       if (usage?.allowanceInfo && Number.isFinite(usage.allowanceInfo.remaining) && Number.isFinite(usage.allowanceInfo.monthUsageAllowance)) {
         setPuterUsage({ remaining: usage.allowanceInfo.remaining!, total: usage.allowanceInfo.monthUsageAllowance! })
         setPuterAccountStatus('رصيد وحصة الحساب من Puter')

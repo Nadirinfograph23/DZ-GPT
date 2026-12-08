@@ -89,7 +89,7 @@ async function initRepoWithReadme(token, repo, branch = 'main') {
 }
 
 // ── Router factory ────────────────────────────────────────────
-const OAUTH_TOKEN_COOKIE='dz_github_token'; const OAUTH_STATE_COOKIE='dz_github_oauth_state'
+const OAUTH_TOKEN_COOKIE='dz_github_token'; const OAUTH_STATE_COOKIE='dz_github_oauth_state'; const OAUTH_RETURN_COOKIE='dz_github_oauth_return'
 function parseCookies(req){const raw=req.headers?.cookie||'';return Object.fromEntries(raw.split(';').map(v=>v.trim()).filter(Boolean).map(v=>{const i=v.indexOf('=');return i<0?[v,'']:[decodeURIComponent(v.slice(0,i)),decodeURIComponent(v.slice(i+1))]}))}
 function oauthCookieSecret(){const s=process.env.GITHUB_OAUTH_COOKIE_SECRET||process.env.GITHUB_CLIENT_SECRET||'';return s?createHash('sha256').update(s).digest():null}
 function encryptOAuthToken(t){const k=oauthCookieSecret();if(!k)throw new Error('OAuth cookie secret missing');const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',k,iv),e=Buffer.concat([c.update(t,'utf8'),c.final()]);return Buffer.concat([iv,c.getAuthTag(),e]).toString('base64url')}
@@ -106,12 +106,23 @@ export function createGitHubRouter(deps = {}) {
     const clientId=process.env.GITHUB_CLIENT_ID, redirectUri=requestOrigin(req);
     if(!clientId||!redirectUri)return res.status(503).json({ok:false,error:'GitHub OAuth is not configured. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.'});
     const state=randomBytes(24).toString('hex');
-    res.setHeader('Set-Cookie',makeCookie(OAUTH_STATE_COOKIE,state,{maxAge:600,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'}));
+    const requestedReturn = typeof req.query.return_to === 'string' ? req.query.return_to : '/dz-agent';
+    const returnTo = requestedReturn === '/dz-agent/github' ? '/dz-agent/github' : '/dz-agent';
+    const stateCookie = makeCookie(OAUTH_STATE_COOKIE,state,{maxAge:600,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'});
+    const returnCookie = makeCookie(OAUTH_RETURN_COOKIE,returnTo,{maxAge:600,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'});
+    res.setHeader('Set-Cookie',[stateCookie,returnCookie]);
     const p=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,scope:'repo read:user',state});
     res.redirect('https://github.com/login/oauth/authorize?'+p.toString())
   });
   router.get('/auth/github/callback',async(req,res)=>{
-    const {code,state}=req.query||{}, saved=parseCookies(req)[OAUTH_STATE_COOKIE]||'', clear=makeCookie(OAUTH_STATE_COOKIE,'',{maxAge:0,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'});
+    const cookies=parseCookies(req);
+    const {code,state}=req.query||{};
+    const saved=cookies[OAUTH_STATE_COOKIE]||'';
+    const returnTo=cookies[OAUTH_RETURN_COOKIE]==='/dz-agent/github'?'/dz-agent/github':'/dz-agent';
+    const clear=[
+      makeCookie(OAUTH_STATE_COOKIE,'',{maxAge:0,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'}),
+      makeCookie(OAUTH_RETURN_COOKIE,'',{maxAge:0,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'}),
+    ];
     if(!code||typeof code!=='string'){res.setHeader('Set-Cookie',clear);return res.status(400).send('GitHub OAuth: missing authorization code.')}
     if(!state||typeof state!=='string'||!saved||saved.length!==state.length||!timingSafeEqual(Buffer.from(saved),Buffer.from(state))){res.setHeader('Set-Cookie',clear);return res.status(400).send('GitHub OAuth: invalid or expired state.')}
     const clientId=process.env.GITHUB_CLIENT_ID, clientSecret=process.env.GITHUB_CLIENT_SECRET, redirectUri=requestOrigin(req);
@@ -121,7 +132,7 @@ export function createGitHubRouter(deps = {}) {
       const td=await tr.json().catch(()=>({}));
       if(!tr.ok||!td.access_token){res.setHeader('Set-Cookie',clear);return res.status(502).send('GitHub OAuth failed: '+(td.error_description||td.error||'token exchange failed'))}
       const tc=makeCookie(OAUTH_TOKEN_COOKIE,encryptOAuthToken(td.access_token),{maxAge:2592000,path:'/',httpOnly:true,secure:true,sameSite:'Lax'});
-      res.setHeader('Set-Cookie',[clear,tc]);return res.redirect('/dz-agent/github?github=connected')
+      res.setHeader('Set-Cookie',[...clear,tc]);return res.redirect(returnTo+'?github=connected')
     }catch(err){console.error('[github/oauth/callback]',err.message);res.setHeader('Set-Cookie',clear);return res.status(500).send('GitHub OAuth failed. Please try again.')}
   });
   router.post('/auth/github/logout',(req,res)=>{res.setHeader('Set-Cookie',makeCookie(OAUTH_TOKEN_COOKIE,'',{maxAge:0,path:'/',httpOnly:true,secure:true,sameSite:'Lax'}));res.json({ok:true})});

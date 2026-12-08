@@ -29723,6 +29723,22 @@ app.post('/api/dz-agent/github/agent', async (req, res) => {
     return fixed
   }
 
+  async function getRepositoryDefaultBranch(targetRepo, ghH) {
+    const response = await fetch(`https://api.github.com/repos/${targetRepo}`, { headers: ghH, signal: AbortSignal.timeout(8000) })
+    if (!response.ok) throw new Error(`تعذّر قراءة المستودع: HTTP ${response.status}`)
+    const data = await response.json()
+    if (!data.default_branch) throw new Error('لم يتمكن الوكيل من تحديد الفرع الرئيسي للمستودع.')
+    return data.default_branch
+  }
+
+  async function ensureFeatureBranch(targetRepo, targetBranch, ghH) {
+    const defaultBranch = await getRepositoryDefaultBranch(targetRepo, ghH)
+    if (!targetBranch || targetBranch === defaultBranch) {
+      throw new Error(`حماية المستودع: لا يسمح الوكيل بالتعديل المباشر على الفرع الرئيسي "${defaultBranch}". أنشئ فرع عمل وافتح Pull Request.`)
+    }
+    return defaultBranch
+  }
+
   try {
     // ══════════════════════════════════════════════════════════
     // ACTION: create_repo
@@ -29816,7 +29832,9 @@ app.post('/api/dz-agent/github/agent', async (req, res) => {
       const targetRepo = repo || repoName
       if (!targetRepo) return res.status(400).json({ error: 'repo مطلوب لتحديث الملفات.', report: REPORT })
       const ghH = { Authorization: `token ${token}`, 'User-Agent': 'DZ-GPT/1.0', Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }
-      const targetBranch = branch || 'main'
+      const targetBranch = branch || ''
+      try { await ensureFeatureBranch(targetRepo, targetBranch, ghH) }
+      catch (error) { return res.status(400).json({ error: error.message, report: REPORT }) }
       for (const file of (files || [])) {
         if (!file.path || !file.content) continue
         try {
@@ -29829,18 +29847,6 @@ app.post('/api/dz-agent/github/agent', async (req, res) => {
         } catch (e) { REPORT.errors.push(`خطأ في ${file.path}: ${e.message}`) }
       }
 
-      // Trigger Vercel if it's the main DZ-GPT repo
-      if (targetRepo === VERCEL_GITHUB_REPO && process.env.VERCEL_TOKEN) {
-        try {
-          const vr = await fetch('https://api.vercel.com/v13/deployments', {
-            method: 'POST', signal: AbortSignal.timeout(20000),
-            headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: 'dz-gpt', project: VERCEL_PROJECT_ID, target: 'production', gitSource: { type: 'github', repoId: '1191199822', ref: VERCEL_DEPLOY_BRANCH } }),
-          })
-          REPORT.vercelTriggered = vr.ok
-        } catch {}
-      }
-
       return res.json({ success: REPORT.filesUploaded.length > 0, report: REPORT, filesUpdated: REPORT.filesUploaded, errors: REPORT.errors })
     }
 
@@ -29851,7 +29857,9 @@ app.post('/api/dz-agent/github/agent', async (req, res) => {
       const targetRepo = repo || repoName
       if (!targetRepo || !filePath) return res.status(400).json({ error: 'repo و path مطلوبان للحذف.', report: REPORT })
       const ghH = { Authorization: `token ${token}`, 'User-Agent': 'DZ-GPT/1.0', Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }
-      const targetBranch = branch || 'main'
+      const targetBranch = branch || ''
+      try { await ensureFeatureBranch(targetRepo, targetBranch, ghH) }
+      catch (error) { return res.status(400).json({ error: error.message, report: REPORT }) }
       const ex = await fetch(`https://api.github.com/repos/${targetRepo}/contents/${filePath}?ref=${targetBranch}`, { headers: ghH, signal: AbortSignal.timeout(8000) })
       if (!ex.ok) return res.status(404).json({ error: `الملف "${filePath}" غير موجود.`, report: REPORT })
       const { sha: fileSha } = await ex.json()

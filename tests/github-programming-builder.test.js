@@ -13,6 +13,8 @@ const buildRoute = server.slice(buildStart, androidStart)
 const androidRoute = server.slice(androidStart, server.indexOf('// ===== AGENT EDIT', androidStart))
 
 assert.match(buildRoute, /req\.githubOAuthToken/, 'Website builder must use the connected OAuth identity')
+assert.match(server, /shouldUseReActLoop\(lastUserMessage, !!githubToken\)/, 'Main DZ Agent chat must activate coding mode when GitHub is connected')
+assert.match(server, /const githubToken = req\.githubOAuthToken \|\| sanitizeString\(req\.body\.githubToken \|\| '', 300\)/, 'Main chat must prefer the user's OAuth session')
 assert.doesNotMatch(buildRoute, /resolveGitHubToken/, 'Website builder must never fall back to the developer token')
 assert.match(buildRoute, /permissions\?\.push/, 'Existing repositories must require write permission')
 assert.match(buildRoute, /refs\/heads\/\$\{targetBranch\}/, 'Existing repository changes must use a new branch')

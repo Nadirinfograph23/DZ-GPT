@@ -23,8 +23,9 @@ export function buildWebPreviewHtml(options: {
 
   for (const [path, source] of Object.entries(projectFiles)) {
     if (!/^assets\/(?:script|module)(?:-\d+)?\.js$/.test(path)) continue
+    const escapedPath = path.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')
     const scriptPattern = new RegExp(
-      `<script\\b([^>]*)src=["']\\.\\/src/lib/web-project-preview.ts["']([^>]*)><\\/script>`,
+      `<script\\\\b([^>]*)src=["']\\\\.\\\\/${escapedPath}["']([^>]*)><\\\\/script>`,
       'i',
     )
     const match = html.match(scriptPattern)

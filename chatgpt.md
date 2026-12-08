@@ -2970,3 +2970,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - The full regression/build jobs on the completed workflows passed, including TypeScript/Vite production build; Cloudflare Worker dry-run validation completed successfully in the completed dry-run jobs. No production deployment was triggered.
 - Vercel's separate check continues to report `build-rate-limit`; this is a Vercel preview/check quota status, not a Cloudflare Worker deployment or runtime failure.
 - PR #208 remains open, mergeable, and unmerged. No live authenticated GitHub-user session test or production browser test has been performed. Keep production unchanged pending explicit user approval.
+
+
+## 2026-12-08 — DZ Agent programming intent deployment and sports matchday readability
+
+- PR #208 (Arabic/Darija programming intent across DZ Agent and DZ Web Builder) was merged into the Worker deployment branch after explicit user approval. Squash commit: `60133920cf44791be63aa51b6c0557e5ec54ae80`.
+- Cloudflare Worker deployment workflow `48172128662` completed successfully. All steps passed: dependency installation, Cloudflare compatibility patches, YouTube intent patch verification, application asset build, Worker deployment, production version verification, static version fallback verification, dashboard/Arabic localization smoke test, YouTube search smoke test, and current officeholder verification smoke test. Production deployment was successful; Vercel's separate domain/build status is not the Worker runtime.
+- Follow-up issue: in the Arabic answer for broad requests such as “أهم مباريات اليوم من الدوريات”, Markdown club logos could render at their intrinsic image size and push team names/status text out of alignment. The league flag is already emitted separately in each league heading.
+- Work branch: `fix/matchday-logo-layout-2026-12-08`, created from the successfully deployed commit above. Proposed fix is intentionally presentation-only: render team logos with empty alt text and constrain known FotMob, 365Scores, SofaScore and API-Football team badge images to 24×24 px within chat messages. Preserve the league flags, match data, source routing, colors, cards and existing overall design.
+- Added regression assertions to `tests/sports-matchday.test.js` for empty logo alt text, supported logo hosts and fixed image dimensions. No changes to match retrieval providers, match filtering, scores, standings, Worker routing, or other DZTube/DZ Media functionality.
+- This sports formatting fix is not yet merged or deployed. It must pass the sports regression and full build before PR review; do not describe it as live until the Cloudflare Worker deployment and production smoke tests succeed.

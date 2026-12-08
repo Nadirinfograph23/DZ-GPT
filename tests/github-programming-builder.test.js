@@ -48,8 +48,7 @@ assert.doesNotMatch(githubAgentRoute, /api\.vercel\.com\/v13\/deployments/, 'Git
 assert.equal(server.split("const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')").length - 1, 2, "Both ReAct streaming endpoints must use the user's OAuth session")
 
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-status'/, 'A user-scoped OAuth status endpoint must exist')
-// GitHub OAuth refresh-token support adds offline_access; the next assertion checks the current scope.
-assert.match(githubRoutes, /scope:'repo read:user workflow offline_access'/, 'OAuth must request refresh-token support for expiring GitHub sessions')
+assert.match(githubRoutes, /scope:'repo read:user workflow offline_access'/, 'OAuth must request repository, user, workflow and refresh-token permissions')
 assert.match(githubRoutes, /function decryptOAuthSession/, 'Encrypted OAuth sessions must be decoded')
 assert.match(githubRoutes, /return \{accessToken:plain,legacy:true\}/, 'Previously encrypted raw-token cookies must remain compatible')
 assert.match(githubRoutes, /grant_type:'refresh_token'/, 'Expired OAuth access tokens must use GitHub refresh-token grant')
@@ -114,11 +113,14 @@ assert.match(styles, /\.dzgh-repo-select/, 'Repository selector must be styled')
 
 const { encryptOAuthToken, decryptOAuthSession, refreshOAuthSession } = await import('../routes/github.js')
 const { executeGithubTool } = await import('../lib/tools/github-tools.js')
-assert.match((await executeGithubTool('get_auth_user')).error, /Connect your own GitHub account/, "Agent must refuse GitHub actions without the connected user's token")
+assert.match((await executeGithubTool("get_auth_user")).error, /Connect your own GitHub account/, "Agent must refuse GitHub actions without the connected user token")
 const previousSecret = process.env.GITHUB_OAUTH_COOKIE_SECRET
 const previousClientId = process.env.GITHUB_CLIENT_ID
 const previousClientSecret = process.env.GITHUB_CLIENT_SECRET
 const previousFetch = globalThis.fetch
+process.env.GITHUB_OAUTH_COOKIE_SECRET = 'programming-agent-oauth-test-secret'
+process.env.GITHUB_CLIENT_ID = 'test-client-id'
+process.env.GITHUB_CLIENT_SECRET = 'test-client-secret'
 globalThis.fetch = async (url) => {
   const parsed = new URL(url)
   assert.equal(parsed.pathname, '/search/repositories')
@@ -128,9 +130,6 @@ globalThis.fetch = async (url) => {
 const repoSearch = await executeGithubTool('search_repositories', { query: 'arabic rtl components', per_page: 5, token: 'user-token' })
 assert.equal(repoSearch.total, 1, 'Agent must search public GitHub repositories with the connected user token')
 assert.equal(repoSearch.results[0].license, 'MIT', 'Repository discovery must expose license metadata for screening')
-process.env.GITHUB_OAUTH_COOKIE_SECRET = 'programming-agent-oauth-test-secret'
-process.env.GITHUB_CLIENT_ID = 'test-client-id'
-process.env.GITHUB_CLIENT_SECRET = 'test-client-secret'
 const legacyCookie = encryptOAuthToken('legacy-access-token')
 assert.equal(decryptOAuthSession(legacyCookie)?.accessToken, 'legacy-access-token', 'Legacy encrypted access-token cookies must remain readable')
 const sessionCookie = encryptOAuthToken({ version: 2, accessToken: 'new-access', refreshToken: 'new-refresh' })

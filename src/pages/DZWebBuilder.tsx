@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
 import '../styles/dz-web-builder.css'
 import { saveProject } from './DZMyProjects'
+import { buildUIUXSystemPrompt } from '../../lib/programming/uiux-skill.js'
 
  // Adapted, lightweight design-quality rules inspired by google-gemini/demolab.
  // Applied only to explicit Web Builder requests; no global chat prompt changes.
@@ -178,7 +179,8 @@ export default function DZWebBuilder() {
     const stInt = setInterval(() => { if (si < steps.length) setStatusText(steps[si++]) }, 1800)
 
     try {
-      const cloneMsg = `ابني نسخة احترافية ومتجاوبة من هذا الموقع باستخدام HTML + CSS + JS مع تصميم حديث وجذاب مستوحى من نفس الأسلوب: ${url}\n\nمعايير الجودة والتصميم:\n${DEMOLAB_DESIGN_QUALITY}`
+      const cloneSkill = buildUIUXSystemPrompt({ query: 'إعادة بناء موقع ويب مع دعم العربية وRTL عند الحاجة: ' + url, taskType: 'web' })
+      const cloneMsg = `ابني نسخة احترافية ومتجاوبة من هذا الموقع باستخدام HTML + CSS + JS مع تصميم حديث وجذاب مستوحى من نفس الأسلوب: ${url}\n\nمعايير الجودة والتصميم:\n${DEMOLAB_DESIGN_QUALITY}\n\nمهارات UI/UX ودعم العربية والتراخيص ونسبة الإنتاج:\n${cloneSkill}`
       const res = await fetch('/api/dz-agent-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -210,6 +212,7 @@ export default function DZWebBuilder() {
   }
 
   const buildSitePrompt = useCallback((): string => {
+    const uiuxSkill = buildUIUXSystemPrompt({ query: prompt + ' ' + siteType, taskType: 'web' })
     const type  = SITE_TYPES.find(t => t.id === siteType)
     const style = STYLE_PRESETS.find(s => s.id === stylePreset)
     const feats = techFeatures.map(f => TECH_FEATURES.find(t => t.id === f)?.label).filter(Boolean).join(', ')
@@ -229,6 +232,9 @@ ${prompt ? `- متطلبات إضافية: ${prompt}` : ''}
 5. الموقع متجاوب 100% (mobile-first)
 6. أضف animations ناعمة على العناصر (fade-in, slide-up)
 7. الجودة يجب أن تكون على مستوى Vercel/Linear/Stripe\n\nمعايير التصميم والتنفيذ الإضافية (مطلوبة):\n${DEMOLAB_DESIGN_QUALITY}
+
+مهارات UI/UX ودعم العربية والتراخيص ونسبة الإنتاج:
+${uiuxSkill}
 
 ابدأ الكود مباشرة بـ <!DOCTYPE html>`
   }, [prompt, siteType, stylePreset, techFeatures])

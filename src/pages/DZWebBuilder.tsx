@@ -240,7 +240,7 @@ export default function DZWebBuilder() {
     const projectAction = updateIntent
       ? 'عدّل المشروع الحالي نفسه وفق طلب المستخدم. لا تنشئ موقعاً جديداً ولا تستبدل البنية كاملة؛ نفّذ التغيير المحدد فقط.'
       : `أنشئ موقع ويب احترافي كامل من النوع "${type?.label}" (${type?.hint}).`
-    return `${projectAction}${type?.label}" (${type?.hint}).
+    return `${projectAction}
 
 التصميم المطلوب:
 - النمط المرئي: ${style?.label} — استخدم بالضبط هذه الألوان: ${style?.colors.join(', ')}

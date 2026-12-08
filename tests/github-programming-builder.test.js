@@ -28,8 +28,8 @@ assert.match(androidRoute, /لن أكتب فوق مشروع موجود/, 'Androi
 
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-status'/, 'A user-scoped OAuth status endpoint must exist')
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-repos'/, 'A user-scoped repository listing endpoint must exist')
-assert.match(ui, /\/api\/dz-agent\/github\/oauth-status/, 'Builder must verify the user's OAuth session')
-assert.match(ui, /\/api\/dz-agent\/github\/oauth-repos/, 'Builder must fetch only the connected user's repositories')
+assert.match(ui, /\/api\/dz-agent\/github\/oauth-status/, "Builder must verify the user's OAuth session")
+assert.match(ui, /\/api\/dz-agent\/github\/oauth-repos/, "Builder must fetch only the connected user's repositories")
 assert.match(ui, /repoFullName: selectedRepo/, 'Builder must pass the selected repository to the server')
 assert.match(ui, /dzgh-repository-select/, 'Builder must expose a repository selector')
 assert.match(ui, /href="\/api\/auth\/github"/, 'Builder must offer a GitHub OAuth connection action')

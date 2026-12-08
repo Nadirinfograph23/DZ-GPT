@@ -112,7 +112,7 @@ export default function DZWebBuilder() {
 
   // ── Restore project from My Projects page ──────────────────────────────────
   useEffect(() => {
-    const state = location.state as { restoreProject?: { htmlCode: string; cssCode?: string; jsCode?: string; files?: Record<string, string>; prompt: string; siteType: string; stylePreset: string; title: string } } | null
+    const state = location.state as { restoreProject?: { id?: string; htmlCode: string; cssCode?: string; jsCode?: string; files?: Record<string, string>; prompt: string; siteType: string; stylePreset: string; title: string } } | null
     if (state?.restoreProject) {
       const rp = state.restoreProject
       setProjectId(rp.id)

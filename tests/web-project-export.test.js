@@ -4,12 +4,12 @@ import { buildWebProjectFiles } from '../src/lib/web-project-export.js'
 const html = `<!doctype html><html><head><style>body{color:red}</style><style>.card{padding:1rem}</style></head><body><main>مرحبا</main><script>window.first = true;</script><script type="module">window.second = true;</script></body></html>`
 const files = buildWebProjectFiles({ htmlCode: html })
 assert.match(files['index.html'], /\.\/assets\/styles\.css/, 'HTML shell must link the extracted stylesheet')
-assert.match(files['index.html'], /type="module" src="\.\/assets\/script\.js"/, 'Module scripts must keep module semantics')
+assert.match(files['index.html'], /type="module" src="\.\/assets\/module-02\.js"/, 'Module scripts must keep module semantics and their order')
 assert.equal((files['index.html'].match(/assets\/styles\.css/g) || []).length, 1, 'Multiple style blocks must become one stylesheet link')
 assert.match(files['assets/styles.css'], /body\{color:red\}/)
 assert.match(files['assets/styles.css'], /\.card\{padding:1rem\}/)
-assert.match(files['assets/script.js'], /window\.first = true/)
-assert.match(files['assets/script.js'], /window\.second = true/)
+assert.match(files['assets/script-01.js'], /window\.first = true/)
+assert.match(files['assets/module-02.js'], /window\.second = true/)
 assert.match(files['README.md'], /Generated with DZ AGENT/)
 
 const provided = buildWebProjectFiles({

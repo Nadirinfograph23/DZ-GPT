@@ -56,6 +56,14 @@ const TOOL_META: Record<string, { label: string; icon: React.ReactNode; color: s
   create_pull_request:{ label: 'إنشاء Pull Request',   icon: <GitPullRequest size={13} />,color: '#a78bfa' },
   enable_pages:       { label: 'تفعيل GitHub Pages',   icon: <Zap size={13} />,           color: '#fbbf24' },
   get_repo_info:      { label: 'معلومات المستودع',     icon: <Eye size={13} />,           color: '#60a5fa' },
+  get_tree:           { label: 'تحليل بنية المشروع', icon: <FolderOpen size={13} />,    color: '#60a5fa' },
+  search_code:        { label: 'بحث داخل الكود',       icon: <Search size={13} />,         color: '#fbbf24' },
+  find_files:         { label: 'البحث عن الملفات',     icon: <FileCode size={13} />,       color: '#60a5fa' },
+  get_diff:           { label: 'مراجعة الفروقات',      icon: <Eye size={13} />,            color: '#a78bfa' },
+  get_commits:        { label: 'سجل التغييرات',        icon: <GitBranch size={13} />,       color: '#60a5fa' },
+  get_actions:        { label: 'فحص البناء والاختبارات', icon: <CheckCircle2 size={13} />, color: '#34d399' },
+  get_workflow_artifacts: { label: 'فحص ملفات APK/AAB', icon: <FileCode size={13} />,      color: '#34d399' },
+  get_pr_files:       { label: 'مراجعة ملفات PR',      icon: <GitPullRequest size={13} />,  color: '#a78bfa' },
   get_pages_status:   { label: 'فحص GitHub Pages',     icon: <Globe size={13} />,         color: '#34d399' },
 }
 

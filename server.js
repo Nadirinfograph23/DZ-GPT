@@ -16992,7 +16992,7 @@ app.post('/api/dz-agent/deploy', async (req, res) => {
 // Streams each Thought → Action → Observation step in real-time via SSE
 app.post('/api/dz-agent/github/react/stream', async (req, res) => {
   const rawToken = req.body.githubToken
-  const githubToken = rawToken ? sanitizeString(String(rawToken), 300) : process.env.GITHUB_TOKEN || ''
+  const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')
   const messages = normalizeChatMessages(req.body.messages)
   const query = sanitizeString(String(req.body.query || ''), 2000)
     || [...messages].reverse().find(m => m.role === 'user')?.content?.trim() || ''
@@ -17107,7 +17107,7 @@ console.log('[claude-proxy] Anthropic-compatible proxy mounted: /api/claude-prox
 // ── POST /api/dz-agent/github/claude/stream — Claude Code-style ReAct ─────────
 app.post('/api/dz-agent/github/claude/stream', async (req, res) => {
   const rawToken = req.body.githubToken
-  const githubToken = rawToken ? sanitizeString(String(rawToken), 300) : process.env.GITHUB_TOKEN || ''
+  const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')
   const messages = normalizeChatMessages(req.body.messages)
   const query = sanitizeString(String(req.body.query || ''), 2000)
     || [...messages].reverse().find(m => m.role === 'user')?.content?.trim() || ''
@@ -19633,7 +19633,7 @@ app.post('/api/dz-agent-chat', async (req, res) => {
 
   const rawCurrentRepo = sanitizeString(req.body.currentRepo || '', 160)
   const currentRepo = isValidGithubRepo(rawCurrentRepo) ? rawCurrentRepo : ''
-  const githubToken = sanitizeString(req.body.githubToken || process.env.GITHUB_TOKEN || '', 300)
+  const githubToken = req.githubOAuthToken || sanitizeString(req.body.githubToken || '', 300)
   const _clientCerebrasKey = typeof req.body.cerebrasKey === 'string' && req.body.cerebrasKey.length > 10
     ? req.body.cerebrasKey.slice(0, 200) : null
   const dashboardContext = req.body.dashboardContext && typeof req.body.dashboardContext === 'object' ? req.body.dashboardContext : null
@@ -20860,8 +20860,16 @@ app.post('/api/dz-agent-chat', async (req, res) => {
   }
 
   // ── GitHub ReAct Agent — real tool execution via loop ─────────────────────
-  if (shouldUseReActLoop(lastUserMessage)) {
-    const resolvedToken = githubToken || process.env.GITHUB_TOKEN || ''
+  if (shouldUseReActLoop(lastUserMessage, !!githubToken)) {
+    const resolvedToken = githubToken || ''
+    if (!resolvedToken) {
+      return res.status(200).json({
+        content: 'لإنشاء المشاريع وتعديل مستودعاتك، اربط حساب GitHub الشخصي أولاً من صفحة GitHub Agent.',
+        mode: 'github-react',
+        steps: [],
+        github_token: false,
+      })
+    }
     console.log(`[GitHub ReAct] Routing to ReAct loop — token=${!!resolvedToken} query="${lastUserMessage.slice(0, 60)}"`)
     try {
       const steps = []

@@ -125,7 +125,7 @@ globalThis.fetch = async (url) => {
   return new Response(JSON.stringify({ default_branch: 'main' }), { status: 200, headers: { 'Content-Type': 'application/json' } })
 }
 const protectedWrite = await executeGithubTool('push_file', { repo: 'test-owner/test-repo', path: 'README.md', content: 'test', token: 'user-token' })
-assert.match(protectedWrite.error, /Direct edits to the default branch are disabled/, 'File writes must be blocked on the default branch')
+assert.match(protectedWrite.error, /Create a feature branch before changing repository files/, 'File writes must be blocked on the default branch')
 globalThis.fetch = async (url, init) => {
   assert.equal(url, 'https://api.github.com/repos/test-owner/test-repo/actions/workflows/android-build.yml/dispatches')
   assert.equal(init.method, 'POST')

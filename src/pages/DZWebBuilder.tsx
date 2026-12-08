@@ -3,7 +3,8 @@ import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
 import '../styles/dz-web-builder.css'
 import { saveProject } from './DZMyProjects'
 import { buildUIUXSystemPrompt } from '../../lib/programming/uiux-skill.js'
-import { buildWebProjectFiles, buildWebPreviewHtml } from '../lib/web-project-export.js'
+import { buildWebProjectFiles } from '../lib/web-project-export.js'
+import { buildWebPreviewHtml } from '../lib/web-project-preview'
 
  // Adapted, lightweight design-quality rules inspired by google-gemini/demolab.
  // Applied only to explicit Web Builder requests; no global chat prompt changes.

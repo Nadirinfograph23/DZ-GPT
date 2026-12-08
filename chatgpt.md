@@ -2868,3 +2868,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أضيف helper typed مستقل `src/lib/web-project-preview.ts`، وتم تحويل استيراد واجهة Web Builder إليه، مع إبقاء helper JavaScript والاختبارات الحالية متوافقة.
 - أُصلح تركيب regex الخاص باستبدال ملفات JavaScript داخل المعاينة.
 - آخر CI على commit `51bf4f2389c53242f4deabaa20806b7ddcf85364` فشل في TypeScript بسبب export helper؛ تشغيل جديد مطلوب على التغيير typed قبل اعتماد البناء.
+
+
+### اعتماد محرر Web Builder وإخفاء نطاق Vercel القديم — 2026-12-08
+
+- بعد فشل TypeScript على export JavaScript، نُقل helper المعاينة إلى ملف TypeScript مستقل `src/lib/web-project-preview.ts`، وأصبح TSX يستورده مباشرة. بقيت اختبارات helper JavaScript في مكانها.
+- CI على commit `a060abea1db49eb47663eaf5f8b069a9368e8146` اكتمل بنجاح: Install dependencies، server syntax، programming regression، complete test suite، type-check وproduction build. لا يوجد فشل برمجي في هذا التشغيل.
+- PR #204 ما زال Draft ولم يدمج ولم ينشر إلى الإنتاج. أي commit توثيق لاحق لا يغير ملفات التطبيق؛ آخر كود خضع لفحص أخضر هو `a060abea1db49eb47663eaf5f8b069a9368e8146`.
+- طلب إخفاء الموقع القديم عولج على مشروع Vercel القديم فقط: المشروع `dz-gpt`، ID `prj_HxCYjJS18MnAX0M9Qp57OhY0rfC5` ضمن فريق `nadirinfograph23s-projects`. تم ضبط Vercel Authentication / SSO Protection إلى `deploymentType: all`، وأكدت قراءة المشروع بعد التغيير أن `enabled: true` و`deploymentType: all`. هذا يقيد الوصول إلى كل deployments التابعة للمشروع القديم بحساب Vercel مخوّل، بدلاً من النطاقات المسموح بها علناً.
+- المشروع القديم كان أصلاً `live: false` وآخر deployment حالته `ERROR`. بقي النطاق `dz-gpt.vercel.app` مرتبطاً بالمشروع، ولم أحذف المشروع أو النطاق أو بياناته؛ الإخفاء هنا حماية وصول وليس حذفاً نهائياً.
+- تحققت من `dzagent.app` منفصلاً: أسماء خوادمه `evelyn.ns.cloudflare.com` و`margo.ns.cloudflare.com`، ولا توجد project-domain associations له ضمن فريق Vercel الذي فُحص. لم أغيّر إعدادات هذا النطاق أو Cloudflare أو الموقع الحي.

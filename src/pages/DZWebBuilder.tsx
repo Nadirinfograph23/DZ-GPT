@@ -3,6 +3,7 @@ import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
 import '../styles/dz-web-builder.css'
 import { saveProject } from './DZMyProjects'
 import { buildUIUXSystemPrompt } from '../../lib/programming/uiux-skill.js'
+import { buildWebProjectFiles } from '../lib/web-project-export.js'
 
  // Adapted, lightweight design-quality rules inspired by google-gemini/demolab.
  // Applied only to explicit Web Builder requests; no global chat prompt changes.
@@ -19,6 +20,9 @@ const DEMOLAB_DESIGN_QUALITY = [
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface BuildResult {
   htmlCode: string
+  cssCode?: string
+  jsCode?: string
+  files?: Record<string, string>
   message: string
   meta?: { type?: string; style?: string; title?: string; icon?: string }
 }
@@ -106,13 +110,13 @@ export default function DZWebBuilder() {
 
   // ── Restore project from My Projects page ──────────────────────────────────
   useEffect(() => {
-    const state = location.state as { restoreProject?: { htmlCode: string; prompt: string; siteType: string; stylePreset: string; title: string } } | null
+    const state = location.state as { restoreProject?: { htmlCode: string; cssCode?: string; jsCode?: string; files?: Record<string, string>; prompt: string; siteType: string; stylePreset: string; title: string } } | null
     if (state?.restoreProject) {
       const rp = state.restoreProject
       setPrompt(rp.prompt || '')
       setSiteType(rp.siteType || 'landing')
       setStylePreset(rp.stylePreset || 'glassmorphism')
-      setResult({ htmlCode: rp.htmlCode, message: `✅ تم استعادة "${rp.title}" بنجاح!` })
+      setResult({ htmlCode: rp.htmlCode, cssCode: rp.cssCode, jsCode: rp.jsCode, files: rp.files, message: `✅ تم استعادة "${rp.title}" بنجاح!` })
       setPreviewHtml(rp.htmlCode)
       setActiveTab('preview')
       window.history.replaceState({}, document.title)
@@ -128,7 +132,7 @@ export default function DZWebBuilder() {
   const handleSaveProject = () => {
     if (!result?.htmlCode) return
     const title = result.meta?.title || prompt.slice(0, 40) || `موقع ${new Date().toLocaleDateString('ar-DZ')}`
-    saveProject({ title, htmlCode: result.htmlCode, siteType, stylePreset, prompt })
+    saveProject({ title, htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files, siteType, stylePreset, prompt })
     showSaveToast('✅ تم حفظ المشروع في "مشاريعي"')
   }
 
@@ -190,11 +194,11 @@ export default function DZWebBuilder() {
       if (!res.ok) throw new Error(`Server error ${res.status}`)
       const data = await res.json()
       if (data.isWebsite && data.htmlCode) {
-        setResult({ htmlCode: data.htmlCode, message: data.content || `✅ تم استنساخ الموقع بنجاح!`, meta: data.webBuilderMeta })
+        setResult({ htmlCode: data.htmlCode, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, message: data.content || `✅ تم استنساخ الموقع بنجاح!`, meta: data.webBuilderMeta })
         setPreviewHtml(data.htmlCode)
         setActiveTab('preview')
         setStatusText('✅ تم الاستنساخ!')
-        saveProject({ title: `نسخة ${url.replace(/https?:\/\//,'').slice(0,30)}`, htmlCode: data.htmlCode, siteType, stylePreset, prompt: url })
+        saveProject({ title: `نسخة ${url.replace(/https?:\/\//,'').slice(0,30)}`, htmlCode: data.htmlCode, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, siteType, stylePreset, prompt: url })
         showSaveToast('💾 حُفظ تلقائياً في "مشاريعي"')
       } else {
         setErrorMsg(data.content || 'لم يتم توليد الموقع. يرجى المحاولة مجدداً.')
@@ -273,12 +277,12 @@ ${uiuxSkill}
       }
       if ((data.isWebsite && data.htmlCode) || htmlCode) {
         const finalHtml = htmlCode || data.htmlCode
-        setResult({ htmlCode: finalHtml, message: data.content || '✅ تم إنشاء الموقع بنجاح!', meta: data.webBuilderMeta })
+        setResult({ htmlCode: finalHtml, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, message: data.content || '✅ تم إنشاء الموقع بنجاح!', meta: data.webBuilderMeta })
         setPreviewHtml(finalHtml)
         setActiveTab('preview')
         setStatusText('✅ اكتمل البناء!')
         const autoTitle = data.webBuilderMeta?.title || prompt.slice(0, 40) || `موقع ${new Date().toLocaleDateString('ar-DZ')}`
-        saveProject({ title: autoTitle, htmlCode: finalHtml, siteType, stylePreset, prompt })
+        saveProject({ title: autoTitle, htmlCode: finalHtml, cssCode: data.cssCode || '', jsCode: data.jsCode || '', files: data.files || undefined, siteType, stylePreset, prompt })
         showSaveToast('💾 حُفظ تلقائياً في "مشاريعي"')
       } else {
         setErrorMsg(data.content || data.error || 'لم يتم توليد موقع — تحقق من مفاتيح الـ API.')
@@ -557,17 +561,20 @@ ${uiuxSkill}
                     </button>
                     <button className="dzwb-dl-btn dzwb-dl-btn--zip" onClick={() => {
                       if (!result?.htmlCode) return
+                      const projectFiles = buildWebProjectFiles({ htmlCode: result.htmlCode, cssCode: result.cssCode, jsCode: result.jsCode, files: result.files })
                       import('jszip').then(({ default: JSZip }) => {
                         const zip = new JSZip()
-                        zip.file('index.html', result.htmlCode)
+                        Object.entries(projectFiles).forEach(([path, content]) => zip.file(path, content))
                         zip.generateAsync({ type: 'blob' }).then(blob => {
+                          const url = URL.createObjectURL(blob)
                           const a = document.createElement('a')
-                          a.href = URL.createObjectURL(blob)
+                          a.href = url
                           a.download = `dz-website-${Date.now()}.zip`
                           a.click()
+                          window.setTimeout(() => URL.revokeObjectURL(url), 1000)
                         })
                       })
-                    }} title="تحميل الموقع كاملاً ZIP">
+                    }} title="تحميل المشروع متعدد الملفات ZIP">
                       📦 تحميل ZIP
                     </button>
                   </div>

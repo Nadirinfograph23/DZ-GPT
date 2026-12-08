@@ -1,11 +1,15 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../styles/dz-my-projects.css'
+import { buildWebProjectFiles } from '../lib/web-project-export.js'
 
 export interface SavedProject {
   id: string
   title: string
   htmlCode: string
+  cssCode?: string
+  jsCode?: string
+  files?: Record<string, string>
   siteType: string
   stylePreset: string
   prompt: string
@@ -114,19 +118,8 @@ export default function DZMyProjects() {
     try {
       const { default: JSZip } = await import('jszip')
       const zip = new JSZip()
-      zip.file('index.html', project.htmlCode)
-      zip.file('README.md', [
-        '# ' + project.title,
-        '',
-        'مشروع موقع مستقل أنشأه DZ Web Builder.',
-        '',
-        '- نقطة الدخول: index.html',
-        '- افتح الملف مباشرة في المتصفح أو ارفعه إلى استضافة مواقع ثابتة.',
-        '- يحتوي ملف HTML على ما ولّده الوكيل من CSS وJavaScript.',
-        '- راجع تراخيص الأصول والمكتبات الخارجية قبل إعادة التوزيع.',
-        '',
-        'Generated with DZ AGENT Web Builder',
-      ].join('\n'))
+      const projectFiles = buildWebProjectFiles({ htmlCode: project.htmlCode, cssCode: project.cssCode, jsCode: project.jsCode, files: project.files })
+      Object.entries(projectFiles).forEach(([path, content]) => zip.file(path, content))
       const blob = await zip.generateAsync({ type: 'blob' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')

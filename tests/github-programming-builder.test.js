@@ -37,6 +37,7 @@ assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-status'/, 'A
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/status', async \(req, res\) => \{\s+const token = req\.githubOAuthToken/, 'Main chat GitHub status must show the OAuth user, not the developer account')
 assert.doesNotMatch(githubRoutes.slice(githubRoutes.indexOf("router.get('/dz-agent/github/status'"), githubRoutes.indexOf("router.get('/dz-agent/github/agent-status'")), /process\.env\.GITHUB_TOKEN/)
 assert.match(chatBox, /fetch\('\/api\/dz-agent\/github\/status'\)/, 'Main chat must refresh the authenticated GitHub user on mount')
+assert.match(chatBox, /if \(ANDROID_RE\.test\(text\) && !\(agentMode\.active && agentMode\.selectedRepo\)\)/, 'Android requests in an existing repo must use the repository-aware coding agent')
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-repos'/, 'A user-scoped repository listing endpoint must exist')
 const createRepoStart = server.indexOf("app.post('/api/dz-agent/github/create-repo-full'")
 const deployExistingStart = server.indexOf("app.post('/api/dz-agent/github/pages/deploy-existing-stream'")

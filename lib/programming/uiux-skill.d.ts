@@ -18,4 +18,4 @@ export interface QuranReferenceRepo {
 export const UIUX_REFERENCE_REPOS: UIUXReferenceRepo[]
 export const QURAN_REFERENCE_REPOS: QuranReferenceRepo[]
 export function isUIUXTask(query?: string): boolean
-export function buildUIUXSystemPrompt(options?: { query?: string; taskType?: string }): string
+export function buildUIUXSystemPrompt(options?: { query?: string; taskType?: string; allowGitHubDiscovery?: boolean }): string

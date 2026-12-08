@@ -29666,24 +29666,54 @@ The output must be a valid, complete HTML file starting with <!DOCTYPE html>.`
     // STEP 3: Push modified file to GitHub
     send({ type: 'step', step: 'push', status: 'running', detail: 'رفع التعديلات إلى GitHub...' })
 
-    const { waitForMainBranch } = await import('./lib/github-pages/index.js')
-    const branchInfo = await waitForMainBranch(tok, owner, repo)
-
+    const ghH = ghHeaders(tok)
+    const repoRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: ghH, signal: AbortSignal.timeout(8000) })
+    if (!repoRes.ok) throw new Error('تعذّر التحقق من صلاحية المستودع قبل التعديل.')
+    const repoInfo = await repoRes.json()
+    if (!repoInfo.permissions?.push) throw new Error('حساب GitHub المتصل لا يملك صلاحية الكتابة في هذا المستودع.')
+    const baseBranch = repoInfo.default_branch || 'main'
+    const baseRefRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(baseBranch)}`, { headers: ghH, signal: AbortSignal.timeout(8000) })
+    if (!baseRefRes.ok) throw new Error('تعذّر قراءة الفرع الرئيسي لإنشاء فرع تعديل آمن.')
+    const baseRef = await baseRefRes.json()
+    const featureBranch = `dz-agent/edit-${Date.now()}`
+    const createBranchRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/refs`, {
+      method: 'POST', headers: { ...ghH, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: `refs/heads/${featureBranch}`, sha: baseRef.object.sha }),
+      signal: AbortSignal.timeout(12000),
+    })
+    if (!createBranchRes.ok) throw new Error('تعذّر إنشاء فرع التعديل: ' + ((await createBranchRes.json()).message || createBranchRes.status))
     const pushResult = await ghPagesBatchPush(
       tok, owner, repo,
       [{ path: 'index.html', content: modifiedHtml }],
       `✏️ تعديل: ${editRequest.slice(0, 80)} — DZ Agent 🤖`,
-      branchInfo.branch
+      featureBranch
     )
     const commitSha = typeof pushResult === 'string' ? pushResult : pushResult?.sha || ''
-    send({ type: 'detail', step: 'push', text: `✅ commit: ${commitSha.slice(0, 12)}` })
+    if (!commitSha) throw new Error('لم يرجع GitHub معرّف commit صالحاً بعد رفع التعديل.')
+    send({ type: 'detail', step: 'push', text: `✅ تم رفع التعديل إلى الفرع ${featureBranch}` })
     send({ type: 'step', step: 'push', status: 'done' })
+
+    const prRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls`, {
+      method: 'POST', headers: { ...ghH, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: `DZ Agent: ${editRequest.slice(0, 100)}`,
+        body: `تعديل مقترح بواسطة DZ Agent. راجع التغييرات قبل دمجها.\\n\\nBase: ${baseBranch}\\nBranch: ${featureBranch}`,
+        head: featureBranch,
+        base: baseBranch,
+      }),
+      signal: AbortSignal.timeout(15000),
+    })
+    const prData = await prRes.json()
+    if (!prRes.ok) throw new Error('تم رفع التعديل لكن تعذّر فتح Pull Request: ' + (prData.message || prRes.status))
 
     send({
       type: 'result',
       data: {
-        repoUrl:   `https://github.com/${owner}/${repo}`,
-        pagesUrl:  `https://${owner}.github.io/${repo}`,
+        repoUrl: `https://github.com/${owner}/${repo}`,
+        prUrl: prData.html_url,
+        branch: featureBranch,
+        baseBranch,
+        awaitingReview: true,
         commitSha,
         modifiedHtml,
       },

@@ -439,7 +439,7 @@ export default function AgentModeBar({ state, onChange, githubUser, onCommandSel
             </>
           ) : (
             <div className="amb-oauth-section">
-              <a href="/api/auth/github" className="amb-oauth-btn">
+              <a href="/api/auth/github?return_to=%2Fdz-agent" className="amb-oauth-btn">
                 <Github size={14} />
                 اتصل بـ GitHub
               </a>

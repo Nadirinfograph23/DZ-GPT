@@ -16993,6 +16993,7 @@ app.post('/api/dz-agent/deploy', async (req, res) => {
 app.post('/api/dz-agent/github/react/stream', async (req, res) => {
   const rawToken = req.body.githubToken
   const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')
+  if (!githubToken) return res.status(401).json({ error: 'اتصل بحساب GitHub الشخصي أولاً.' })
   const messages = normalizeChatMessages(req.body.messages)
   const query = sanitizeString(String(req.body.query || ''), 2000)
     || [...messages].reverse().find(m => m.role === 'user')?.content?.trim() || ''
@@ -17108,6 +17109,7 @@ console.log('[claude-proxy] Anthropic-compatible proxy mounted: /api/claude-prox
 app.post('/api/dz-agent/github/claude/stream', async (req, res) => {
   const rawToken = req.body.githubToken
   const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')
+  if (!githubToken) return res.status(401).json({ error: 'اتصل بحساب GitHub الشخصي أولاً.' })
   const messages = normalizeChatMessages(req.body.messages)
   const query = sanitizeString(String(req.body.query || ''), 2000)
     || [...messages].reverse().find(m => m.role === 'user')?.content?.trim() || ''

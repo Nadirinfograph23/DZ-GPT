@@ -2860,3 +2860,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - فشلا CI على commits أقدم بسبب assertion regex غير صالح في اختبار المعاينة؛ تم استبداله بفحوص `includes` مباشرة. آخر CI على HEAD الحالي `d36f2fdec6984e4fdcbcd0fe63a07d170729172b` قيد التنفيذ، ولا تعتبر الميزات مجتازة نهائياً حتى يكتمل regression + type-check + production build.
 - محاولة Vercel Preview على HEAD الحالي رجعت حالة rate-limit: `Deployment rate limited — retry in 24 hours`. هذا ليس فشل GitHub Actions ولا نشر إنتاجي. لم أقم بدمج PR #204 أو نشره؛ ما زال Draft.
 - تظل بيانات «مشاريعي» مخزنة في `localStorage` على الجهاز/المتصفح نفسه، وليست مزامنة سحابية. لا تغييرات على DZTube أو الأخبار أو الصحة أو الرياضة.
+
+
+### إصلاح فحص TypeScript لمعاينة Web Builder — 2026-12-08
+
+- كشف CI على commit `51bf4f2389c53242f4deabaa20806b7ddcf85364` أن TypeScript لا يرى export الجديد `buildWebPreviewHtml` من ملف JavaScript عند فحص TSX، رغم أن اختبار Node يستطيع استيراده.
+- أضيف helper typed مستقل `src/lib/web-project-preview.ts`، وتم تحويل استيراد واجهة Web Builder إليه، مع إبقاء helper JavaScript والاختبارات الحالية متوافقة.
+- أُصلح تركيب regex الخاص باستبدال ملفات JavaScript داخل المعاينة.
+- آخر CI على commit `51bf4f2389c53242f4deabaa20806b7ddcf85364` فشل في TypeScript بسبب export helper؛ تشغيل جديد مطلوب على التغيير typed قبل اعتماد البناء.

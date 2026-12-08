@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { classifyProgrammingTask, isProgrammingTask, buildProgrammingSystemPrompt, PROGRAMMING_REFERENCE_REPOS } from '../lib/programming/skill-engine.js'
 import { GITHUB_TOOLS } from '../lib/tools/github-tools.js'
+import { buildUIUXSystemPrompt, isUIUXTask, UIUX_REFERENCE_REPOS, QURAN_REFERENCE_REPOS } from '../lib/programming/uiux-skill.js'
 
 assert.equal(classifyProgrammingTask('ابني تطبيق أندرويد بـ Kotlin'), 'android')
 assert.equal(classifyProgrammingTask('Create a responsive website'), 'web')
@@ -45,4 +46,22 @@ assert.match(claude, /name: 'get_workflow_artifacts'/)
 assert.match(claude, /name: 'run_workflow'/)
 assert.match(react, /run_workflow:/)
 
-console.log('Programming skill activation and GitHub OAuth routing tests passed')
+
+assert.equal(isUIUXTask('صمم واجهة عربية RTL عصرية'), true)
+assert.equal(isUIUXTask('Build a dashboard theme'), true)
+assert.equal(isUIUXTask('اكتب خوارزمية فرز'), false)
+assert.ok(UIUX_REFERENCE_REPOS.some(repo => repo.id === 'shadcn-ui' && repo.license === 'MIT'))
+assert.ok(UIUX_REFERENCE_REPOS.some(repo => repo.id === 'tailadmin-free-nextjs'))
+assert.ok(UIUX_REFERENCE_REPOS.some(repo => repo.id === 'compose-samples'))
+assert.ok(QURAN_REFERENCE_REPOS.some(repo => repo.id === 'quran-android' && repo.license === 'GPL-3.0'))
+const arabicDesignPrompt = buildUIUXSystemPrompt({ query: 'أنشئ موقعاً عربياً RTL بتصميم عصري', taskType: 'web' })
+assert.match(arabicDesignPrompt, /lang="ar".*dir="rtl"/)
+assert.match(arabicDesignPrompt, /logical CSS properties/)
+assert.match(arabicDesignPrompt, /DZ AGENT/)
+const quranDesignPrompt = buildUIUXSystemPrompt({ query: 'أنشئ تطبيق القرآن الكريم', taskType: 'android' })
+assert.match(quranDesignPrompt, /Preserve exact Quran Arabic text/)
+assert.match(quranDesignPrompt, /outside Mushaf text/)
+assert.match(quranDesignPrompt, /GPL-3.0/)
+assert.match(quranDesignPrompt, /quran.com frontend README warns against copying/)
+
+console.log('Programming and Arabic UI/UX skill activation tests passed')

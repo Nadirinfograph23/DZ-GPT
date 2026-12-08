@@ -2704,3 +2704,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - `/dz-agent/github/oauth-status` now reports granted OAuth scopes from GitHub response headers and explicitly indicates whether `workflow` was granted.
 - GitHub Builder displays a non-blocking re-authorization link when the account is connected but the workflow scope is missing. Existing repository listing remains available.
 - Existing OAuth sessions may need the user to approve the newly requested scope again. No token is read from the browser or exposed to frontend JavaScript.
+
+
+## 2026-12-08 — GitHub OAuth rotating-token support (PR #203)
+
+- OAuth authorization now requests `offline_access` in addition to `repo read:user workflow`, allowing GitHub to issue short-lived access tokens with refresh tokens where expiring-token support is enabled.
+- The OAuth cookie remains AES-256-GCM encrypted and now stores a versioned session object containing the access token, refresh token, and expiry timestamps. Tokens are never sent to frontend JavaScript or written to logs.
+- Existing encrypted cookies containing only a raw access-token string remain readable for backward compatibility.
+- The router refreshes an access token shortly before expiry, persists the newly rotated access/refresh token pair, and avoids attaching an expired token to API requests. Transient refresh failures do not erase the existing cookie; invalid refresh responses are handled without clearing a potentially newer cookie from a concurrent request.
+- Refresh is performed using GitHub's documented `grant_type=refresh_token` flow. If a refresh token is revoked/expired, the user must reconnect GitHub.
+- Security note: the requested `repo` OAuth scope grants broad repository access; users should approve it only when they intend DZ Agent to create and modify repositories. The `workflow` scope is needed to create/update Actions workflow files.
+- Validation still required: run PR regression and Worker dry-run checks, then perform a real OAuth connection/refresh test using the user's own GitHub account. No merge or production deployment has been performed.

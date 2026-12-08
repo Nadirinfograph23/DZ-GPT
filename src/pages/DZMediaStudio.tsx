@@ -373,7 +373,7 @@ export default function DZMediaStudio() {
               <label className="dms-label">النماذج الاحترافية</label>
               <div className="dms-model-grid dms-model-grid--premium">
                 {IMAGE_MODELS.map(m => <button key={m.id} type="button" title={m.desc} aria-pressed={model === m.id}
-                  className={`dms-model-card dms-model-card--premium${model === m.id ? ' dms-model-card--active' : ''}`} onClick={() => { modelSelectionMadeRef.current = true; setModel(m.id) }}>
+                  className={`dms-model-card dms-model-card--premium${model === m.id ? ' dms-model-card--active' : ''}`} onClick={() => setModel(m.id)}>
                   <span className="dms-model-label">{m.label}</span><span className="dms-model-badge dms-model-badge--tag">{m.badge}</span><small>{m.desc}</small>
                 </button>)}
               </div>

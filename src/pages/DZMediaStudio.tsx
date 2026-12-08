@@ -115,7 +115,63 @@ export default function DZMediaStudio() {
   }, [loading])
 
   const selectedModel = freeModels.find(m => m.id === model) || IMAGE_MODELS.find(m => m.id === model) || IMAGE_MODELS[0]
-  const formatPuterCredits = (microcents: number) => '
+  const formatPuterCredits = (microcents: number) => '$' + (microcents / 100_000_000).toFixed(4)
+
+  const refreshPuterAccount = useCallback(async () => {
+    setUsageLoading(true)
+    try {
+      await loadPuterSdk()
+      const api = window.puter
+      const catalogPromise = api?.ai?.listModels ? api.ai.listModels().catch(() => []) : Promise.resolve([])
+      const signedIn = api?.auth?.isSignedIn ? api.auth.isSignedIn() : false
+      const usagePromise = signedIn && api?.auth?.getMonthlyUsage
+        ? api.auth.getMonthlyUsage().catch(() => null)
+        : Promise.resolve(null)
+      const [catalog, usage] = await Promise.all([catalogPromise, usagePromise])
+      const freeImageModels = (catalog as PuterCatalogModel[])
+        .filter(item => {
+          const modelId = String(item.id || item.puterId || '')
+          return modelId.endsWith(':free') && (item.modalities?.output || []).some(value => value.toLowerCase().includes('image'))
+        })
+        .map(item => ({
+          id: String(item.id || item.puterId),
+          label: (item.name || String(item.id || '').replace(/:free$/, '')) + ' · مجاني',
+          badge: 'حصة مجانية',
+          tier: 'fast' as const,
+          group: item.provider || 'Puter',
+          desc: 'نسخة مجانية بحصة يومية يحددها مزود النموذج',
+          free: true,
+        }))
+      setFreeModels(freeImageModels)
+      if (freeImageModels.length && model === 'gemini-3-pro-image') setModel(freeImageModels[0].id)
+      if (usage?.allowanceInfo && Number.isFinite(usage.allowanceInfo.remaining) && Number.isFinite(usage.allowanceInfo.monthUsageAllowance)) {
+        setPuterUsage({ remaining: usage.allowanceInfo.remaining!, total: usage.allowanceInfo.monthUsageAllowance! })
+        setPuterAccountStatus('حصة الحساب الشهرية من Puter')
+      } else if (!signedIn) {
+        setPuterUsage(null)
+        setPuterAccountStatus('سجّل الدخول إلى Puter لعرض حصتك الشهرية')
+      } else {
+        setPuterUsage(null)
+        setPuterAccountStatus('تعذّر قراءة تفاصيل الحصة؛ ستظل حدود Puter مطبّقة')
+      }
+    } catch {
+      setPuterAccountStatus('تعذّر الاتصال بـ Puter حالياً')
+    } finally { setUsageLoading(false) }
+  }, [model])
+
+  useEffect(() => { refreshPuterAccount() }, [refreshPuterAccount])
+
+  const connectPuterAccount = useCallback(async () => {
+    try {
+      await loadPuterSdk()
+      await window.puter?.auth?.signIn?.()
+      await refreshPuterAccount()
+    } catch {
+      setPuterAccountStatus('لم يكتمل تسجيل الدخول إلى Puter')
+    }
+  }, [refreshPuterAccount])
+
+
   const handleEnhance = useCallback(async () => {
     if (!prompt.trim()) { setError('الرجاء كتابة وصف أولاً'); return }
     setEnhancing(true); setError(''); setEnhancedHint('')

@@ -2353,3 +2353,27 @@ body:has(.dza-page) {
   from { opacity: 0; transform: translate(-50%, 7px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
+
+
+/* Compact football club badges in matchday answers: logos must never push over team names. */
+.message-text img[src*="images.fotmob.com/image_resources/logo/teamlogo/"],
+.message-text img[src*="imagecache.365scores.com/image/upload/"],
+.message-text img[src*="img.sofascore.com/api/v1/team/"],
+.message-text img[src*="media.api-sports.io/football/teams/"],
+.message-text img[src*="media.api-football.com/football/teams/"] {
+  display: inline-block !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px;
+  max-width: 24px !important;
+  min-height: 24px;
+  max-height: 24px !important;
+  object-fit: contain;
+  vertical-align: middle;
+  margin: 0 5px;
+  padding: 2px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}

@@ -89,6 +89,7 @@ assert.match(footballContextSource, /const awayBadge = m\.awayLogo \? ` !\[\]\(\
 for (const host of ['images.fotmob.com/image_resources/logo/teamlogo/', 'imagecache.365scores.com/image/upload/', 'img.sofascore.com/api/v1/team/', 'media.api-sports.io/football/teams/']) {
   assert.ok(appCssSource.includes(host), `matchday logo sizing must cover ${host}`)
 }
-assert.match(appCssSource, /width: 24px !important;[\\s\\S]*height: 24px !important;/,
-  'football team logos must have a fixed compact size')
+const matchdayLogoStyles = appCssSource.slice(appCssSource.lastIndexOf('/* Compact football club badges'))
+assert.match(matchdayLogoStyles, /width: 24px !important;/, 'football team logos must have a fixed compact width')
+assert.match(matchdayLogoStyles, /height: 24px !important;/, 'football team logos must have a fixed compact height')
 console.log('✅ matchday logo sizing and readable team-name layout tests passed')

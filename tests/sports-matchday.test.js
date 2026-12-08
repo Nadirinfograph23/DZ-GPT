@@ -77,3 +77,18 @@ assert.match(dashboardSource, /TeamLogo name=\{match\.homeTeam\} src=\{match\.ho
 assert.match(matchCardSource, /MiniFlag name=\{match\.homeTeam\} logo=\{match\.homeLogo\}/, 'football results card must render provider team logos')
 assert.match(sportsRouterSource, /images\.fotmob\.com\/image_resources\/logo\/teamlogo/, 'FotMob team logo URLs must remain part of match data')
 console.log('✅ club logos are wired to standings, Algerian/global match rows, and sports result cards')
+
+
+// Matchday club badges stay compact in chat; league flags remain plain text in the league heading.
+const footballContextSource = await readFile(new URL('../lib/football-context-builder.js', import.meta.url), 'utf8')
+const appCssSource = await readFile(new URL('../src/App.css', import.meta.url), 'utf8')
+assert.match(footballContextSource, /const homeBadge = m\.homeLogo \? `!\[\]\(\$\{m\.homeLogo\}\) ` : ''/,
+  'home club logos must use empty alt text so failed images do not cover team names')
+assert.match(footballContextSource, /const awayBadge = m\.awayLogo \? ` !\[\]\(\$\{m\.awayLogo\}\)` : ''/,
+  'away club logos must use empty alt text so failed images do not cover team names')
+for (const host of ['images.fotmob.com/image_resources/logo/teamlogo/', 'imagecache.365scores.com/image/upload/', 'img.sofascore.com/api/v1/team/', 'media.api-sports.io/football/teams/']) {
+  assert.ok(appCssSource.includes(host), `matchday logo sizing must cover ${host}`)
+}
+assert.match(appCssSource, /width: 24px !important;[\\s\\S]*height: 24px !important;/,
+  'football team logos must have a fixed compact size')
+console.log('✅ matchday logo sizing and readable team-name layout tests passed')

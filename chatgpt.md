@@ -2943,3 +2943,9 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Follow-up commit `9baabb1702cebaf5f9ac172eb5d38dc8b64e9c21` passed all four GitHub workflows: programming regression, dashboard validation, current officeholder verification, and DZ Agent Live TV CI. The regression/type-check/production build check and the Cloudflare Worker dry-run validation both succeeded.
 - Cloudflare's non-production trigger exclusion is active for this feature branch. No new Cloudflare build/deployment was created for the later Pinterest query/CSRF and quota-estimate refinements; production remains on the earlier Worker version `950` until the approved default-branch deployment.
 - Static/unit regression checks cover the new Pinterest raw-query and CSRF behavior and DZ Media UI changes. Direct live Pinterest search-result relevance and a real Puter image-edit transaction remain unverified from this environment.
+
+### إصلاح توافق Vercel مع إصدار Node.js — 2026-12-08
+
+- فشل نشر Vercel للـ merge commit `e094f9ba68cd272743482bb2ec7d7d54ecce2ce4` قبل بدء التثبيت بسبب رفض إعداد `engines.node = 20.x`؛ نص سجل البناء أوصى باستخدام `26.x`.
+- أنشئ فرع إصلاح منفصل `fix/vercel-node26-runtime-2026-12-08` انطلاقاً من merge commit، مع تغيير واحد في `package.json`: `engines.node` من `20.x` إلى `26.x`. لم تُمس تبعيات أو منطق التطبيق.
+- التغيير لم يُدمج ولم يُنشر بعد؛ يجب اجتياز CI ثم إنشاء معاينة Vercel والتحقق من البناء قبل أي نشر إنتاجي.

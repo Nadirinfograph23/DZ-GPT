@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { buildWebProjectFiles } from '../src/lib/web-project-export.js'
+import { buildWebProjectFiles, buildWebPreviewHtml } from '../src/lib/web-project-export.js'
 
 const html = `<!doctype html><html><head><style>body{color:red}</style><style>.card{padding:1rem}</style></head><body><main>مرحبا</main><script>window.first = true;</script><script type="module">window.second = true;</script></body></html>`
 const files = buildWebProjectFiles({ htmlCode: html })
@@ -26,3 +26,13 @@ assert.equal(provided['/absolute.txt'], undefined, 'Absolute archive paths must 
 assert.equal(provided['assets/../escape.js'], undefined, 'Parent traversal archive paths must be rejected')
 
 console.log('Multi-file Web Builder export tests passed')
+
+
+const preview = buildWebPreviewHtml({
+  htmlCode: '<!doctype html><html><head><style>h1{color:red}</style></head><body><h1>Preview</h1><script>window.ready = true;</script></body></html>',
+})
+assert.match(preview, /<style>[\\s\\S]*h1\\{color:red\\}/, 'Preview must inline project CSS for srcDoc')
+assert.match(preview, /<script>[\\s\\S]*window\\.ready = true;/, 'Preview must inline project JavaScript for srcDoc')
+assert.doesNotMatch(preview, /href="\\.\\/assets\\/styles\\.css"/, 'Preview must not depend on unresolved local CSS URLs')
+
+console.log('Web Builder preview generation tests passed')

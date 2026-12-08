@@ -2761,3 +2761,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **التبعيات:** لا حزم npm جديدة؛ المراجع Catalog/Guidance فقط، ويختار الوكيل ما يلائم التقنية والترخيص بدلاً من تثبيت كل المكتبات.
 - **التحقق:** تم إنشاء الفرع من `feature/github-programming-engine-2026-12-08`، وأضيفت الملفات/التعديلات عبر commits مستقلة. لم يتم بعد إثبات نجاح GitHub Actions أو اختبار بصري أو نشر الإنتاج.
 - **أول خطوة تالية:** مراجعة diff، تشغيل GitHub Actions على الفرع، إصلاح أي فشل، ثم فتح/تحديث PR مستقل. لا دمج ولا نشر إلى الإنتاج دون موافقة المستخدم الصريحة.
+
+
+### متابعة تحقق PR #204 — 2026-12-08
+
+- **مشكلة CI الموروثة:** أول تشغيل لـ `Programming Agent Regression` وصل إلى `npm run build` ونجح اختبار مهارات البرمجة وUI/UX الجديد، ثم توقف بسبب apostrophe غير مهرب داخل نص assertion في `tests/github-programming-builder.test.js` (رسالة تحتوي `user's`). لم يكن الخطأ من وحدة UI/UX.
+- **الإصلاح:** استبدال delimiters للنص إلى double quotes دون تغيير منطق الاختبار. commit: `82cd91c39a72f62a4f02095f452f7132a26e995f`.
+- **إعادة التحقق:** بدأ تشغيل جديد لـ `Programming Agent Regression` رقم 82، run ID `48045239377`. حالته عند التسجيل `in_progress`; لا تُعلن نجاح البناء قبل ظهور النتيجة النهائية.
+- **ملاحظة Vercel:** حالة Vercel السابقة أظهرت `build-rate-limit`، وهي منفصلة عن GitHub Actions ولا تثبت فشل اختبار الكود.

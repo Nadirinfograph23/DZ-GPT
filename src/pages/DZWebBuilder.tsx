@@ -179,7 +179,7 @@ export default function DZWebBuilder() {
     const stInt = setInterval(() => { if (si < steps.length) setStatusText(steps[si++]) }, 1800)
 
     try {
-      const cloneSkill = buildUIUXSystemPrompt({ query: 'إعادة بناء موقع ويب مع دعم العربية وRTL عند الحاجة: ' + url, taskType: 'web' })
+      const cloneSkill = buildUIUXSystemPrompt({ query: 'إعادة بناء موقع ويب مع دعم العربية وRTL عند الحاجة: ' + url, taskType: 'web', allowGitHubDiscovery: false })
       const cloneMsg = `ابني نسخة احترافية ومتجاوبة من هذا الموقع باستخدام HTML + CSS + JS مع تصميم حديث وجذاب مستوحى من نفس الأسلوب: ${url}\n\nمعايير الجودة والتصميم:\n${DEMOLAB_DESIGN_QUALITY}\n\nمهارات UI/UX ودعم العربية والتراخيص ونسبة الإنتاج:\n${cloneSkill}`
       const res = await fetch('/api/dz-agent-chat', {
         method: 'POST',
@@ -212,7 +212,7 @@ export default function DZWebBuilder() {
   }
 
   const buildSitePrompt = useCallback((): string => {
-    const uiuxSkill = buildUIUXSystemPrompt({ query: prompt + ' ' + siteType, taskType: 'web' })
+    const uiuxSkill = buildUIUXSystemPrompt({ query: prompt + ' ' + siteType, taskType: 'web', allowGitHubDiscovery: false })
     const type  = SITE_TYPES.find(t => t.id === siteType)
     const style = STYLE_PRESETS.find(s => s.id === stylePreset)
     const feats = techFeatures.map(f => TECH_FEATURES.find(t => t.id === f)?.label).filter(Boolean).join(', ')

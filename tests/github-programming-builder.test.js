@@ -109,7 +109,7 @@ assert.match(styles, /\.dzgh-repo-select/, 'Repository selector must be styled')
 
 const { encryptOAuthToken, decryptOAuthSession, refreshOAuthSession } = await import('../routes/github.js')
 const { executeGithubTool } = await import('../lib/tools/github-tools.js')
-assert.match((await executeGithubTool('get_auth_user')).error, /Connect your own GitHub account/, 'Agent must refuse GitHub actions without the connected user's token')
+assert.match((await executeGithubTool('get_auth_user')).error, /Connect your own GitHub account/, "Agent must refuse GitHub actions without the connected user's token")
 const previousSecret = process.env.GITHUB_OAUTH_COOKIE_SECRET
 const previousClientId = process.env.GITHUB_CLIENT_ID
 const previousClientSecret = process.env.GITHUB_CLIENT_SECRET

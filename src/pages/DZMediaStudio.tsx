@@ -73,6 +73,7 @@ export default function DZMediaStudio() {
   const [model, setModel]               = useState('gemini-3-pro-image')
   const [quality, setQuality]           = useState('high')
   const [puterUsage, setPuterUsage]     = useState<{ remaining: number; total: number } | null>(null)
+  const [puterSignedIn, setPuterSignedIn] = useState(false)
   const [puterAccountStatus, setPuterAccountStatus] = useState('جارٍ التحقق من حصة Puter...')
   const [usageLoading, setUsageLoading] = useState(false)
   const [width, setWidth]               = useState(768)
@@ -121,12 +122,13 @@ export default function DZMediaStudio() {
       await loadPuterSdk()
       const api = window.puter
       const signedIn = api?.auth?.isSignedIn ? api.auth.isSignedIn() : false
+      setPuterSignedIn(signedIn)
       const usage = signedIn && api?.auth?.getMonthlyUsage
         ? await api.auth.getMonthlyUsage().catch(() => null)
         : null
       if (usage?.allowanceInfo && Number.isFinite(usage.allowanceInfo.remaining) && Number.isFinite(usage.allowanceInfo.monthUsageAllowance)) {
         setPuterUsage({ remaining: usage.allowanceInfo.remaining!, total: usage.allowanceInfo.monthUsageAllowance! })
-        setPuterAccountStatus('الحصة الشهرية المجانية المتاحة في حساب Puter')
+        setPuterAccountStatus('حصة الاستخدام الشهرية في حساب Puter')
       } else if (!signedIn) {
         setPuterUsage(null)
         setPuterAccountStatus('سجّل الدخول إلى Puter لعرض حصتك الشهرية')
@@ -362,12 +364,12 @@ export default function DZMediaStudio() {
                 </div>
                 {puterUsage ? (
                   <div style={{ marginTop: 8, color: '#f1f5f9', fontSize: 12 }}>
-                    <div>المتبقي من الحصة الشهرية المجانية: <b>{formatPuterCredits(puterUsage.remaining)}</b></div>
+                    <div>المتبقي من الحصة الشهرية: <b>{formatPuterCredits(puterUsage.remaining)}</b></div>
                     <div style={{ color: '#9ca3af', marginTop: 3 }}>إجمالي الحصة الشهرية: {formatPuterCredits(puterUsage.total)} · هذه بيانات حصة الحساب بالكامل وليست رصيداً مدفوعاً متبقياً أو رصيد DZ Agent.</div>
                   </div>
                 ) : <p style={{ color: '#cbd5e1', fontSize: 12, margin: '8px 0 0' }}>{puterAccountStatus}</p>}
-                {!puterUsage && <button type="button" onClick={connectPuterAccount} style={{ marginTop: 8, background: '#e9ff64', color: '#111827', border: 0, borderRadius: 8, padding: '7px 12px', fontWeight: 700, fontSize: 12 }}>تسجيل الدخول إلى Puter</button>}
-                <p style={{ color: '#9ca3af', fontSize: 11, margin: '8px 0 0' }}>Puter يمنح كل حساب حصة استخدام شهرية مجانية تختلف حسب الخطة وتتجدد شهرياً. تُستهلك الحصة أولاً، ثم الكريديت المشترى إن وجد؛ والكريديت المشترى لا تنتهي صلاحيته. لا تعرض هذه الواجهة رصيد الكريديت المشترى بشكل منفصل.</p>
+                {!puterSignedIn && <button type="button" onClick={connectPuterAccount} style={{ marginTop: 8, background: '#e9ff64', color: '#111827', border: 0, borderRadius: 8, padding: '7px 12px', fontWeight: 700, fontSize: 12 }}>تسجيل الدخول إلى Puter</button>}
+                <p style={{ color: '#9ca3af', fontSize: 11, margin: '8px 0 0' }}>Puter يمنح كل حساب حصة استخدام شهرية بحسب خطته؛ وتتضمن الخطة المجانية حصة مجانية تتجدد شهرياً. تُستهلك الحصة أولاً، ثم الكريديت المشترى إن وجد؛ والكريديت المشترى لا تنتهي صلاحيته. لا تعرض هذه الواجهة رصيد الكريديت المشترى بشكل منفصل.</p>
               </div>
               <p style={{ color: '#9ca3af', fontSize: 11, lineHeight: 1.6, margin: '6px 0 12px' }}>لا يعرض كتالوج النماذج المدعوم في Puter قائمة مستقلة موثوقة لنسخ صور مجانية. بدلاً من ذلك، تستفيد من الحصة الشهرية المجانية لحسابك عند استخدام النماذج المدعومة، وتختلف تكلفة كل صورة حسب النموذج والجودة والحجم.</p>
               <label className="dms-label">النماذج الاحترافية</label>
@@ -381,7 +383,7 @@ export default function DZMediaStudio() {
               <select id="dms-quality" className="dms-input" value={quality} onChange={e => setQuality(e.target.value)}>
                 <option value="low">اقتصادية</option><option value="medium">متوسطة</option><option value="high">عالية</option><option value="xhigh">فائقة (للنماذج الداعمة)</option>
               </select>
-              <p className="dms-cost-note">تُطبّق حصة Puter الشهرية المجانية على حسابك قبل الكريديت المدفوع. تختلف تكلفة التوليد حسب النموذج والجودة والأبعاد؛ وقد يقرّب المزود الأبعاد إلى أقرب قياس مدعوم.</p>
+              <p className="dms-cost-note">تُطبّق حصة Puter الشهرية المتاحة في حسابك قبل الكريديت المدفوع. تختلف تكلفة التوليد حسب النموذج والجودة والأبعاد؛ وقد يقرّب المزود الأبعاد إلى أقرب قياس مدعوم.</p>
             </div>
 
             {/* مقياس الإطار */}

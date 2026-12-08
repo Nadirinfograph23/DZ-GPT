@@ -7406,7 +7406,8 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       : ''
 
     // ── Android APK Builder intent detection ─────────────────────────────────
-    if (ANDROID_RE.test(text)) {
+    // When a repository is selected, let the repository-aware coding agent integrate Android files on a feature branch/PR.
+    if (ANDROID_RE.test(text) && !(agentMode.active && agentMode.selectedRepo)) {
       setMessages(prev => [...prev, { id: generateId(), role: 'user', content: text, richType: 'text' }])
       setInput('')
       await buildAndroidApp(text)

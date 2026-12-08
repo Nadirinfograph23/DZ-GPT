@@ -2893,3 +2893,5 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أضيف `tests/dz-media-puter.test.js` إلى أمر `npm run build` للتحقق من دمج Puter.js، قائمة النماذج الجديدة، موافقة التكلفة، ومقاييس الصور، والتأكد من أن واجهة التوليد لا تستدعي مسارات المحركات القديمة.
 
 - تم تصحيح محددات اختبار Puter لتطابق استدعاء `window.puter!.ai!.txt2img` والتحقق من عدم استدعاء endpoints القديمة.
+
+- اختبارات عدم استخدام واجهات التوليد القديمة أصبحت assertions مباشرة على المسارات، لتفادي أي التباس في regex داخل Node.js.

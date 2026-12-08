@@ -126,12 +126,12 @@ export default function DZMyProjects() {
         '- راجع تراخيص الأصول والمكتبات الخارجية قبل إعادة التوزيع.',
         '',
         'Generated with DZ AGENT Web Builder',
-      ].join('\\n'))
+      ].join('\n'))
       const blob = await zip.generateAsync({ type: 'blob' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `${project.title.replace(/[^\\w\\u0600-\\u06FF-]+/g, '-') || 'dz-project'}-${project.id.slice(-6)}.zip`
+      a.download = `${project.title.trim().replace(/\s+/g, '-') || 'dz-project'}-${project.id.slice(-6)}.zip`
       a.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       showToast('📦 تم تحميل المشروع بصيغة ZIP')

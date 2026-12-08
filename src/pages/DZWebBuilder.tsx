@@ -170,6 +170,7 @@ export default function DZWebBuilder() {
   }, [])
 
   const triggerCloneFromUrl = useCallback(async (url: string) => {
+    setProjectId(undefined)
     setLoading(true)
     setErrorMsg('')
     setResult(null)
@@ -249,6 +250,7 @@ ${uiuxSkill}
   }, [prompt, siteType, stylePreset, techFeatures])
 
   const generate = useCallback(async () => {
+    setProjectId(undefined)
     setLoading(true)
     setErrorMsg('')
     setResult(null)

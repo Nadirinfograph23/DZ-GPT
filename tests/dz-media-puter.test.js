@@ -16,7 +16,7 @@ assert.match(page, /formatPuterCredits/)
 assert.match(page, /ratio: \{ w: width, h: height \}/, 'use provider-supported ratio/dimension controls')
 assert.match(page, /too_many_requests/)
 assert.match(page, /subscription_required/)
-assert.match(page, /الخطة المجانية حصة مجانية/)
+// The old explanatory paragraph is intentionally removed from the UI.
 assert.match(page, /puterSignedIn/)
 assert.match(page, /الكريديت المدفوع/)
 assert.equal(page.includes('listModels'), false, 'listModels only lists chat models, not image models')

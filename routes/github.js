@@ -250,7 +250,7 @@ export function createGitHubRouter(deps = {}) {
   // ── GET /dz-agent/github/agent-status ───────────────────────
   router.get('/dz-agent/github/agent-status', async (req, res) => {
     const tok = req.githubOAuthToken
-    if (!tok) return res.json({ ok: false, error: 'لا يوجد GITHUB_PERSONAL_ACCESS_TOKEN أو GITHUB_TOKEN', configured: false })
+    if (!tok) return res.json({ ok: false, error: 'اربط حساب GitHub الشخصي أولاً', configured: false })
     try {
       const hdr = ghHeaders(tok)
       const [userRes, rateRes] = await Promise.all([
@@ -267,7 +267,7 @@ export function createGitHubRouter(deps = {}) {
         login: user.login,
         name: user.name,
         avatar: user.avatar_url,
-        tokenSource: req.githubOAuthToken ? 'github-oauth-cookie' : (process.env.GITHUB_PERSONAL_ACCESS_TOKEN ? 'GITHUB_PERSONAL_ACCESS_TOKEN' : 'GITHUB_TOKEN'),
+        tokenSource: 'github-oauth-cookie',
         scopes: scopes.split(',').map(s => s.trim()).filter(Boolean),
         rateLimit: rate.rate,
       })
@@ -278,8 +278,8 @@ export function createGitHubRouter(deps = {}) {
 
   // ── GET /dz-agent/github/pages/status ───────────────────────
   router.get('/dz-agent/github/pages/status', async (req, res) => {
-    const token = process.env.GITHUB_TOKEN
-    if (!token) return res.status(500).json({ error: 'GITHUB_TOKEN غير مضبوط.' })
+    const token = req.githubOAuthToken
+    if (!token) return res.status(401).json({ error: 'اربط حساب GitHub الشخصي أولاً.' })
     const { owner, repo } = req.query
     if (!owner || !repo) return res.status(400).json({ error: 'owner و repo مطلوبان.' })
     if (!isValidGithubRepo(`${owner}/${repo}`)) return res.status(400).json({ error: 'Invalid repo.' })

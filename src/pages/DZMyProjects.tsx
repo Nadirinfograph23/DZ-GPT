@@ -110,6 +110,35 @@ export default function DZMyProjects() {
     showToast('⬇️ تم تحميل الملف')
   }, [])
 
+  const handleDownloadZip = useCallback(async (project: SavedProject) => {
+    try {
+      const { default: JSZip } = await import('jszip')
+      const zip = new JSZip()
+      zip.file('index.html', project.htmlCode)
+      zip.file('README.md', [
+        '# ' + project.title,
+        '',
+        'مشروع موقع مستقل أنشأه DZ Web Builder.',
+        '',
+        '- نقطة الدخول: index.html',
+        '- افتح الملف مباشرة في المتصفح أو ارفعه إلى استضافة مواقع ثابتة.',
+        '- يحتوي ملف HTML على ما ولّده الوكيل من CSS وJavaScript.',
+        '- راجع تراخيص الأصول والمكتبات الخارجية قبل إعادة التوزيع.',
+        '',
+        'Generated with DZ AGENT Web Builder',
+      ].join('\\n'))
+      const blob = await zip.generateAsync({ type: 'blob' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${project.title.replace(/[^\\w\\u0600-\\u06FF-]+/g, '-') || 'dz-project'}-${project.id.slice(-6)}.zip`
+      a.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      showToast('📦 تم تحميل المشروع بصيغة ZIP')
+    } catch {
+      showToast('تعذر إنشاء ملف ZIP، جرّب تحميل HTML')
+    }
+  }, [])
   const handleClearAll = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([]))
     setProjects([])
@@ -235,6 +264,13 @@ export default function DZMyProjects() {
                   ⬇️
                 </button>
                 <button
+                  className="dzmp-action dzmp-action--download"
+                  onClick={() => handleDownloadZip(project)}
+                  title="تحميل المشروع ZIP"
+                >
+                  📦
+                </button>
+                <button
                   className="dzmp-action dzmp-action--delete"
                   onClick={() => setDeleteConfirm(project.id)}
                   title="حذف"
@@ -274,6 +310,9 @@ export default function DZMyProjects() {
                 </button>
                 <button className="dzmp-modal-btn dzmp-modal-btn--download" onClick={() => handleDownload(preview)}>
                   ⬇️ تحميل
+                </button>
+                <button className="dzmp-modal-btn dzmp-modal-btn--download" onClick={() => handleDownloadZip(preview)}>
+                  📦 ZIP
                 </button>
                 <button className="dzmp-modal-close" onClick={() => setPreview(null)}>✕</button>
               </div>

@@ -111,7 +111,7 @@ export function createGitHubRouter(deps = {}) {
     const stateCookie = makeCookie(OAUTH_STATE_COOKIE,state,{maxAge:600,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'});
     const returnCookie = makeCookie(OAUTH_RETURN_COOKIE,returnTo,{maxAge:600,path:'/api/auth/github',httpOnly:true,secure:true,sameSite:'Lax'});
     res.setHeader('Set-Cookie',[stateCookie,returnCookie]);
-    const p=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,scope:'repo read:user',state});
+    const p=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri,scope:'repo read:user workflow',state});
     res.redirect('https://github.com/login/oauth/authorize?'+p.toString())
   });
   router.get('/auth/github/callback',async(req,res)=>{
@@ -149,7 +149,8 @@ export function createGitHubRouter(deps = {}) {
       })
       if (!response.ok) return res.status(401).json({ ok: false, oauthRequired: true, oauthEnabled: !!process.env.GITHUB_CLIENT_ID, error: 'GitHub session expired' })
       const user = await response.json()
-      return res.json({ ok: true, login: user.login, name: user.name || user.login, avatar: user.avatar_url, oauth: true, oauthEnabled: true })
+      const grantedScopes = (response.headers.get('x-oauth-scopes') || '').split(',').map(scope => scope.trim()).filter(Boolean)
+      return res.json({ ok: true, login: user.login, name: user.name || user.login, avatar: user.avatar_url, oauth: true, oauthEnabled: true, scopes: grantedScopes, workflowScope: grantedScopes.includes('workflow') })
     } catch (error) {
       return res.status(502).json({ ok: false, error: error.message })
     }

@@ -130,15 +130,15 @@ export function createGitHubRouter(deps = {}) {
   // User-scoped GitHub endpoints: never fall back to the developer's server token.
   router.get('/dz-agent/github/oauth-status', async (req, res) => {
     const token = req.githubOAuthToken
-    if (!token) return res.status(401).json({ ok: false, oauthRequired: true })
+    if (!token) return res.status(401).json({ ok: false, oauthRequired: true, oauthEnabled: !!process.env.GITHUB_CLIENT_ID })
     try {
       const response = await fetch('https://api.github.com/user', {
         headers: ghHeaders(token),
         signal: AbortSignal.timeout(8000),
       })
-      if (!response.ok) return res.status(401).json({ ok: false, oauthRequired: true, error: 'GitHub session expired' })
+      if (!response.ok) return res.status(401).json({ ok: false, oauthRequired: true, oauthEnabled: !!process.env.GITHUB_CLIENT_ID, error: 'GitHub session expired' })
       const user = await response.json()
-      return res.json({ ok: true, login: user.login, name: user.name || user.login, avatar: user.avatar_url, oauth: true })
+      return res.json({ ok: true, login: user.login, name: user.name || user.login, avatar: user.avatar_url, oauth: true, oauthEnabled: true })
     } catch (error) {
       return res.status(502).json({ ok: false, error: error.message })
     }

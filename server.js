@@ -15279,7 +15279,7 @@ app.post('/api/dz-agent/github/exec', async (req, res) => {
   const { command, repo, branch = 'main', context = {} } = req.body
   const token = req.githubOAuthToken
   if (!command) return res.status(400).json({ error: 'command مطلوب.' })
-  const tok = sanitizeString(token || process.env.GITHUB_TOKEN || '', 300)
+  const tok = token
   if (!tok) return res.status(500).json({ error: 'GITHUB_TOKEN غير مضبوط.' })
 
   const cmd = normalizeQuery(command)
@@ -15350,6 +15350,10 @@ app.post('/api/dz-agent/github/exec', async (req, res) => {
 
     // For create/edit/fix/commit — use AI to generate content then push
     if ((isCreateFile || isEditFile || isFixError || isCommit) && repo) {
+      const repoMetaRes = await fetch(`https://api.github.com/repos/${repo}`, { headers: ghHeaders, signal: AbortSignal.timeout(8000) })
+      if (!repoMetaRes.ok) return res.status(repoMetaRes.status).json({ error: 'تعذّر التحقق من المستودع قبل التعديل.' })
+      const repoMeta = await repoMetaRes.json()
+      if (branch === repoMeta.default_branch) return res.status(400).json({ error: `التعديل المباشر على الفرع الرئيسي "${repoMeta.default_branch}" محمي. أنشئ فرع عمل أولاً.` })
       // Protect the repository's default branch. Existing-project changes require a user-created feature branch.
       const repoMetaRes = await fetch(`https://api.github.com/repos/${repo}`, { headers: ghHeaders, signal: AbortSignal.timeout(8000) })
       if (!repoMetaRes.ok) return res.status(repoMetaRes.status).json({ error: 'تعذّر التحقق من المستودع قبل التعديل.' })
@@ -15451,11 +15455,11 @@ app.post('/api/dz-agent/github/exec', async (req, res) => {
 // ── POST /api/dz-agent/github/init-empty-repo ──────────────────────────────
 // Auto-initialize an empty repository: add README + index.html + first commit
 app.post('/api/dz-agent/github/init-empty-repo', async (req, res) => {
-  const { repo, description = '', isWebsite = true, token } = req.body
+  const { repo, description = '', isWebsite = true } = req.body
   if (!repo) return res.status(400).json({ error: 'repo مطلوب.' })
   if (!isValidGithubRepo(repo)) return res.status(400).json({ error: 'Invalid repo format.' })
-  const tok = sanitizeString(token || process.env.GITHUB_TOKEN || '', 300)
-  if (!tok) return res.status(500).json({ error: 'GITHUB_TOKEN غير مضبوط.' })
+  const tok = req.githubOAuthToken
+  if (!tok) return res.status(401).json({ error: 'اتصل بحساب GitHub الشخصي أولاً.' })
 
   const ghHeaders = {
     Authorization: `token ${tok}`,
@@ -15621,6 +15625,11 @@ app.post('/api/dz-agent/github/exec-pipeline', async (req, res) => {
       const repoRes = await fetch(`https://api.github.com/repos/${repo}`, { headers: hdr, signal: AbortSignal.timeout(8000) })
       if (!repoRes.ok) { pipeline.errors.push(`المستودع "${repo}" غير موصول أو لا صلاحية عليه`); return res.status(404).json(pipeline) }
       pipeline.steps.push(`✅ المستودع ${repo} متاح`)
+      const repoMeta = await repoRes.json()
+      if (branch === repoMeta.default_branch && files.length > 0) {
+        pipeline.errors.push(`التعديل المباشر على الفرع الرئيسي "${repoMeta.default_branch}" محمي. أنشئ فرع عمل أولاً.`)
+        return res.status(400).json(pipeline)
+      }
 
       // STEP 3 — Branch check / create
       const brRes = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`, { headers: hdr, signal: AbortSignal.timeout(8000) })

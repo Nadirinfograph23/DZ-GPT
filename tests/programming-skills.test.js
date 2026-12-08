@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { classifyProgrammingTask, isProgrammingTask, buildProgrammingSystemPrompt, PROGRAMMING_REFERENCE_REPOS } from '../lib/programming/skill-engine.js'
+import { classifyProgrammingTask, isProgrammingTask, buildProgrammingSystemPrompt, buildProgrammingIntentPrompt, parseProgrammingIntent, normalizeProgrammingText, PROGRAMMING_REFERENCE_REPOS } from '../lib/programming/skill-engine.js'
 import { GITHUB_TOOLS } from '../lib/tools/github-tools.js'
 import { buildUIUXSystemPrompt, isUIUXTask, UIUX_REFERENCE_REPOS, QURAN_REFERENCE_REPOS } from '../lib/programming/uiux-skill.js'
 
@@ -12,6 +12,21 @@ assert.equal(classifyProgrammingTask('أنشئ تطبيق جديد'), 'app')
 assert.equal(classifyProgrammingTask('شغل الاختبارات'), 'execute')
 assert.equal(classifyProgrammingTask('أنشئ مستودع GitHub جديد'), 'repository')
 assert.equal(classifyProgrammingTask('اعرض مستودعاتي'), 'repository')
+assert.equal(normalizeProgrammingText('أَضِفْ زِرّاً'), 'اضف زرا')
+assert.deepEqual(
+  (({ operation, target }) => ({ operation, target }))(parseProgrammingIntent('زيدلي زر تسجيل الدخول في الموقع')),
+  { operation: 'add', target: 'web-interface' },
+)
+assert.equal(parseProgrammingIntent('بدللي ألوان الواجهة وخليها داكنة').operation, 'edit')
+assert.equal(parseProgrammingIntent('صمملي Dashboard احترافي').operation, 'design')
+assert.equal(parseProgrammingIntent('نحي القائمة القديمة من الموقع').operation, 'remove')
+assert.equal(parseProgrammingIntent('صلحلي خطأ في كود React').operation, 'debug')
+assert.equal(parseProgrammingIntent('أريد الإضافات في المشروع').operation, 'add')
+assert.equal(parseProgrammingIntent('التعديل على واجهة الموقع').operation, 'edit')
+assert.equal(parseProgrammingIntent('تصميم واجهة جديدة').operation, 'design')
+assert.equal(parseProgrammingIntent('حذف القائمة من الموقع').operation, 'remove')
+assert.equal(isProgrammingTask('زيدلي زر تسجيل الدخول في الموقع'), true)
+assert.equal(isProgrammingTask('صمملي شعار لمقهى'), false)
 assert.equal(classifyProgrammingTask('ابحث عن مستودعات GitHub مفتوحة المصدر لدعم RTL'), 'repository')
 assert.equal(classifyProgrammingTask('Find open-source GitHub repositories for Arabic UI'), 'repository')
 assert.equal(isProgrammingTask('ما هو موقع الجزائر؟'), false, 'A general question about a location must not enter coding mode')
@@ -22,6 +37,9 @@ const androidPrompt = buildProgrammingSystemPrompt({ query: 'Build an Android ap
 assert.match(androidPrompt, /Authenticated GitHub account: @test-user/)
 assert.match(androidPrompt, /Kotlin \+ Jetpack Compose/)
 assert.match(androidPrompt, /GitHub Actions/)
+const arabicIntentPrompt = buildProgrammingIntentPrompt({ query: 'زيدلي زر تسجيل الدخول', taskType: 'web', surface: 'web-builder' })
+assert.match(arabicIntentPrompt, /Arabic and Algerian Darija/)
+assert.match(arabicIntentPrompt, /do not call GitHub tools/i)
 const repositoryPrompt = buildProgrammingSystemPrompt({ query: 'Create a new GitHub repository' })
 assert.match(repositoryPrompt, /never silently reuse an existing repository/)
 assert.match(androidPrompt, /Never claim an APK exists until the workflow completed/)

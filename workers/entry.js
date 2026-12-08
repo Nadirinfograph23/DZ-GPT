@@ -1065,6 +1065,28 @@ async function fetchChatDirect(request, env = {}) {
       } catch {}
     }
 
+
+    // Social-link downloads are additive and run only after fixed answers, specialist
+    // agents, YouTube, sports, and live/current-officeholder verification.
+    try {
+      const { extractNadirSocialLink, shouldOfferNadirSocialDownload } =
+        await import('../lib/media/nadir-social-downloader.js')
+      if (shouldOfferNadirSocialDownload(lastUser)) {
+        const mediaLink = extractNadirSocialLink(lastUser)
+        if (mediaLink) {
+          const labels = { facebook: 'Facebook', tiktok: 'TikTok', instagram: 'Instagram', pinterest: 'Pinterest' }
+          return new Response(JSON.stringify({
+            content: 'تم التعرف على رابط ' + labels[mediaLink.platform] + '. اضغط «تنزيل الفيديو» لبدء التحميل.',
+            model: 'nadir-social-download',
+            richType: 'media-download',
+            mediaDownload: { url: mediaLink.url, platform: mediaLink.platform },
+          }), { headers: corsHeaders })
+        }
+      }
+    } catch (error) {
+      console.warn('[Worker:NadirSocialDownload] chat routing failed:', error?.message || error)
+    }
+
     // ── SHARED AI ROUTER — single source of truth for provider fallback ──
     // The direct Worker route used to bypass lib/ai-router and only try
     // Pollinations. That caused ordinary questions to fail whenever
@@ -2933,6 +2955,10 @@ export default {
         return new Response(JSON.stringify({ ...result, botMsg }), { status: response.status, headers: response.headers })
       }
       return stub.fetch(request)
+    }
+    if (url.pathname === '/api/social-download') {
+      const { handleNadirSocialDownloadRequest } = await import('../lib/media/nadir-social-downloader.js')
+      return handleNadirSocialDownloadRequest(request, env)
     }
     if (url.pathname === '/api/youtube-download') return handleYoutubeDownloadApi(request, env)
     if (url.pathname === '/api/dz-tube/tubepull-proxy') return handleTubePullMediaProxy(request, url)

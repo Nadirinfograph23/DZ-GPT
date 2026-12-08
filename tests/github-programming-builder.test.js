@@ -17,6 +17,8 @@ const androidStart = server.indexOf("app.post('/api/dz-agent/android/build'")
 assert.ok(buildStart >= 0 && androidStart > buildStart, 'Expected GitHub builder and Android build routes')
 const buildRoute = server.slice(buildStart, androidStart)
 const androidRoute = server.slice(androidStart, server.indexOf('// ===== AGENT EDIT', androidStart))
+const githubAgentStart = server.indexOf("app.post('/api/dz-agent/github/agent'")
+const githubAgentRoute = server.slice(githubAgentStart, server.indexOf('// ===== CHAT ROOM', githubAgentStart))
 
 assert.match(buildRoute, /req\.githubOAuthToken/, 'Website builder must use the connected OAuth identity')
 assert.match(server, /shouldUseReActLoop\(lastUserMessage, !!githubToken\)/, 'Main DZ Agent chat must activate coding mode when GitHub is connected')
@@ -35,6 +37,9 @@ assert.match(androidRoute, /req\.githubOAuthToken/, 'Android builder must use th
 assert.doesNotMatch(androidRoute, /resolveGitHubToken/, 'Android builder must never fall back to the developer token')
 assert.match(androidRoute, /const repoOwner = \(await authRes\.json\(\)\)\.login/, 'Android repositories must belong to the connected user')
 assert.match(androidRoute, /لن أكتب فوق مشروع موجود/, 'Android builder must not overwrite an existing repository')
+assert.match(githubAgentRoute, /ensureFeatureBranch\(targetRepo, targetBranch, ghH\)/, 'Legacy GitHub agent update and delete actions must protect the default branch')
+assert.match(githubAgentRoute, /لا يسمح الوكيل بالتعديل المباشر على الفرع الرئيسي/, 'Legacy GitHub agent must explain default-branch protection')
+assert.doesNotMatch(githubAgentRoute, /api\.vercel\.com\/v13\/deployments/, 'GitHub coding actions must not trigger Vercel production deployment')
 assert.equal(server.split("const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')").length - 1, 2, "Both ReAct streaming endpoints must use the user's OAuth session")
 
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-status'/, 'A user-scoped OAuth status endpoint must exist')

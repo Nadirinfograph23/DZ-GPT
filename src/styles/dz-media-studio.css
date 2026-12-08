@@ -1111,3 +1111,26 @@
   .dms-custom-dimensions input { padding:9px 7px; }
 }
 @media (max-width:380px) { .dms-model-grid--premium { grid-template-columns:minmax(0,1fr); } }
+
+
+/* DZ Media quota, model picker and reference-image controls */
+.dms-quota-card { border:1px solid rgba(233,255,100,.22); border-radius:12px; padding:12px; margin-bottom:14px; background:rgba(233,255,100,.045); }
+.dms-quota-heading,.dms-quota-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.dms-quota-heading { color:#e9ff64; font-size:13px; }
+.dms-quota-actions button,.dms-quota-signin { background:transparent; border:1px solid rgba(233,255,100,.35); color:#e9ff64; border-radius:8px; padding:5px 9px; font-size:11px; cursor:pointer; }
+.dms-quota-actions .dms-quota-close { width:28px; height:28px; padding:0; font-size:20px; line-height:1; border-color:rgba(255,255,255,.16); color:#cbd5e1; }
+.dms-quota-values { margin-top:8px; color:#f1f5f9; font-size:12px; line-height:1.7; }
+.dms-quota-muted,.dms-quota-footnote { color:#9ca3af; font-size:11px; line-height:1.6; margin:5px 0 0; }
+.dms-quota-estimate { color:#e9ff64; margin-top:5px; }
+.dms-quota-signin { margin-top:8px; background:#e9ff64; color:#111827; font-weight:700; }
+.dms-model-select { min-height:46px; font-weight:700; letter-spacing:.15px; }
+.dms-model-selected-hint { color:#aeb0b8; font-size:11px; line-height:1.5; margin:6px 0 10px; }
+.dms-reference-upload { margin-top:14px; padding:12px; border:1px dashed rgba(233,255,100,.3); border-radius:12px; background:rgba(233,255,100,.025); }
+.dms-reference-upload input[type=file] { display:block; width:100%; margin-top:8px; color:#cbd5e1; font-size:12px; }
+.dms-reference-preview { display:flex; align-items:center; gap:10px; margin-top:10px; min-width:0; }
+.dms-reference-preview img { width:76px; height:76px; object-fit:cover; border-radius:9px; border:1px solid #41434a; }
+.dms-reference-preview div { display:flex; flex-direction:column; gap:7px; min-width:0; color:#e5e7eb; font-size:11px; }
+.dms-reference-preview span { overflow-wrap:anywhere; }
+.dms-reference-preview button { align-self:flex-start; border:1px solid rgba(248,113,113,.35); background:rgba(248,113,113,.08); color:#fca5a5; border-radius:7px; padding:5px 9px; font:inherit; cursor:pointer; }
+.dms-upload-hint { color:#9ca3af; font-size:11px; line-height:1.6; margin:8px 0 0; }
+@media(max-width:480px) { .dms-quota-heading { align-items:flex-start; } .dms-quota-actions { flex-shrink:0; } }

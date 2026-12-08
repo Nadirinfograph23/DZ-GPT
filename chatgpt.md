@@ -2746,3 +2746,18 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 
 - Added dedicated intent detection for GitHub repository operations in Arabic and English, including creating a repository and listing the connected user's repositories; repository requests now activate the programming skill and its account/branch safety guidance.
+
+
+## 2026-12-08 — إضافة مهارة UI/UX العربية وRTL ومراجع التطبيقات القرآنية
+
+- **النطاق:** `lib/programming/uiux-skill.js`, `lib/programming/skill-engine.js`, `tests/programming-skills.test.js` على الفرع `feature/uiux-arabic-design-skill-2026-12-08`.
+- **الهدف:** جعل مهندس البرمجة في DZ Agent قادراً على اختيار مكتبات UI/UX وقوالب مفتوحة المصدر مناسبة للمشروع، مع دعم عربي/RTL فعلي، دون إعادة بناء التطبيق أو فرض مكتبة جديدة على المشاريع الحالية.
+- **مراجع UI/UX المضافة:** shadcn/ui (MIT، RTL رسمي)، TailAdmin Free Next.js Dashboard (MIT؛ التحقق من نسخة RTL)، Mantine (MIT)، MUI Core (MIT؛ MUI X له ترخيص منفصل)، Ant Design (MIT)، daisyUI (MIT)، Tremor (Apache-2.0)، Lucide (ISC)، Motion (MIT)، React Native Paper (MIT)، Android Compose Samples (Apache-2.0).
+- **مراجع القرآن الكريم:** quran_android (GPL-3.0؛ يجب الالتزام بمتطلبات الترخيص عند الاشتقاق والتوزيع)، quran.com-frontend-next (التحقق من الترخيص قبل إعادة الاستخدام)، quran/qf-api-docs (مرجع لتوثيق API؛ مراجعة شروط الاستخدام الحالية).
+- **قواعد RTL:** `lang="ar"` و`dir="rtl"`، CSS logical properties، خطوط عربية مناسبة، معالجة النص المختلط RTL/LTR، واختبار القوائم والجداول والرسوم والرموز والواجهات على الهاتف. دعم العربية لا يعني مجرد محاذاة النص إلى اليمين.
+- **توقيع الإنتاج:** إضافة نسبة هادئة وقابلة للضبط باسم DZ AGENT في Footer/About/Credits للمواقع والتطبيقات المنتجة. لا توضع العلامة فوق محتوى المستخدم أو الصور أو الرسوم أو النص القرآني. يبقى اسم المستخدم/علامته التجارية هو الأساس، ويمكن تفعيل white-label بطلبه.
+- **حماية المحتوى الديني:** عدم تغيير نص القرآن أو تشكيله/رسمه العثماني أو حدود الآيات، والفصل الواضح بين النص والترجمات والتفسير، وإبقاء العلامة خارج نص المصحف. لا نسخ تلقائي من مستودعات لا تسمح شروطها بذلك.
+- **اختبارات الانحدار المضافة:** كشف نية UI/UX بالعربية والإنجليزية، وجود مراجع المكتبات، تعليمات RTL، علامة DZ AGENT، واحتياطات القرآن وGPL. أضيفت إلى `tests/programming-skills.test.js` الموجود بالفعل ضمن أمر البناء.
+- **التبعيات:** لا حزم npm جديدة؛ المراجع Catalog/Guidance فقط، ويختار الوكيل ما يلائم التقنية والترخيص بدلاً من تثبيت كل المكتبات.
+- **التحقق:** تم إنشاء الفرع من `feature/github-programming-engine-2026-12-08`، وأضيفت الملفات/التعديلات عبر commits مستقلة. لم يتم بعد إثبات نجاح GitHub Actions أو اختبار بصري أو نشر الإنتاج.
+- **أول خطوة تالية:** مراجعة diff، تشغيل GitHub Actions على الفرع، إصلاح أي فشل، ثم فتح/تحديث PR مستقل. لا دمج ولا نشر إلى الإنتاج دون موافقة المستخدم الصريحة.

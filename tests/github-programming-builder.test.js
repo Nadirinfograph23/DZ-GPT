@@ -29,7 +29,7 @@ assert.match(androidRoute, /req\.githubOAuthToken/, 'Android builder must use th
 assert.doesNotMatch(androidRoute, /resolveGitHubToken/, 'Android builder must never fall back to the developer token')
 assert.match(androidRoute, /const repoOwner = \(await authRes\.json\(\)\)\.login/, 'Android repositories must belong to the connected user')
 assert.match(androidRoute, /لن أكتب فوق مشروع موجود/, 'Android builder must not overwrite an existing repository')
-assert.equal((server.match(/const githubToken = req\\.githubOAuthToken \\|\\| \\(rawToken \\? sanitizeString\\(String\\(rawToken\\), 300\\) : ''\\)/g) || []).length, 2, 'Both ReAct streaming endpoints must use the user's OAuth session')
+assert.equal(server.split("const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')").length - 1, 2, "Both ReAct streaming endpoints must use the user's OAuth session")
 
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-status'/, 'A user-scoped OAuth status endpoint must exist')
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-repos'/, 'A user-scoped repository listing endpoint must exist')

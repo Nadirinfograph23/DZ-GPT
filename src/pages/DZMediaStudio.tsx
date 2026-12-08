@@ -318,19 +318,19 @@ export default function DZMediaStudio() {
             <div className="dms-section">
               <div style={{ border: '1px solid rgba(233,255,100,.22)', borderRadius: 12, padding: 12, marginBottom: 14, background: 'rgba(233,255,100,.045)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                  <strong style={{ color: '#e9ff64', fontSize: 13 }}>رصيد وحصة Puter</strong>
+                  <strong style={{ color: '#e9ff64', fontSize: 13 }}>حصة Puter الشهرية</strong>
                   <button type="button" onClick={refreshPuterAccount} disabled={usageLoading} style={{ background: 'transparent', border: '1px solid rgba(233,255,100,.35)', color: '#e9ff64', borderRadius: 8, padding: '5px 9px', fontSize: 11 }}>
                     {usageLoading ? 'جارٍ التحديث…' : 'تحديث الرصيد'}
                   </button>
                 </div>
                 {puterUsage ? (
                   <div style={{ marginTop: 8, color: '#f1f5f9', fontSize: 12 }}>
-                    <div>المتبقي من الحصة الشهرية: <b>{formatPuterCredits(puterUsage.remaining)}</b></div>
-                    <div style={{ color: '#9ca3af', marginTop: 3 }}>إجمالي الحصة الشهرية: {formatPuterCredits(puterUsage.total)} · هذه بيانات حساب Puter بالكامل وليست رصيد DZ Agent.</div>
+                    <div>المتبقي من الحصة الشهرية المجانية: <b>{formatPuterCredits(puterUsage.remaining)}</b></div>
+                    <div style={{ color: '#9ca3af', marginTop: 3 }}>إجمالي الحصة الشهرية: {formatPuterCredits(puterUsage.total)} · هذه بيانات حصة الحساب بالكامل وليست رصيداً مدفوعاً متبقياً أو رصيد DZ Agent.</div>
                   </div>
                 ) : <p style={{ color: '#cbd5e1', fontSize: 12, margin: '8px 0 0' }}>{puterAccountStatus}</p>}
                 {!puterUsage && <button type="button" onClick={connectPuterAccount} style={{ marginTop: 8, background: '#e9ff64', color: '#111827', border: 0, borderRadius: 8, padding: '7px 12px', fontWeight: 700, fontSize: 12 }}>تسجيل الدخول إلى Puter</button>}
-                <p style={{ color: '#9ca3af', fontSize: 11, margin: '8px 0 0' }}>Puter يمنح الحساب حصة شهرية مجانية تختلف حسب الخطة؛ الكريديت المشترى يُستهلك بعدها ولا ينتهي، بينما نماذج :free تخضع لحصص يومية يحددها مزود النموذج وقد يزيلها.</p>
+                <p style={{ color: '#9ca3af', fontSize: 11, margin: '8px 0 0' }}>Puter يمنح الحساب حصة شهرية تختلف حسب الخطة؛ بعد استهلاكها قد يُستخدم الكريديت المشترى تلقائياً (لا يظهر رصيده المدفوع هنا). الكريديت المشترى لا تنتهي صلاحيته، بينما نماذج :free تخضع لحصص يومية يحددها مزود النموذج وقد يزيلها.</p>
               </div>
               {freeModels.length > 0 && <>
                 <label className="dms-label">نماذج مجانية متاحة الآن</label>

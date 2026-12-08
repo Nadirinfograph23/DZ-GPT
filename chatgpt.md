@@ -2743,3 +2743,6 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - The unified GitHub agent API now rejects direct edits/deletions on the default branch and no longer triggers Vercel production deployments.
 - Added regression checks for legacy branch protection, OAuth-only access, and PR-based website editing.
 - These changes are still in PR #203 and are not live. Production deployment remains controlled by the existing Cloudflare Worker workflow after an explicitly approved merge.
+
+
+- Added dedicated intent detection for GitHub repository operations in Arabic and English, including creating a repository and listing the connected user's repositories; repository requests now activate the programming skill and its account/branch safety guidance.

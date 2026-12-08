@@ -34,6 +34,10 @@ assert.match(androidRoute, /لن أكتب فوق مشروع موجود/, 'Androi
 assert.equal(server.split("const githubToken = req.githubOAuthToken || (rawToken ? sanitizeString(String(rawToken), 300) : '')").length - 1, 2, "Both ReAct streaming endpoints must use the user's OAuth session")
 
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/oauth-status'/, 'A user-scoped OAuth status endpoint must exist')
+assert.match(githubRoutes, /scope:'repo read:user workflow'/, 'OAuth must request workflow permission for creating Android build workflows')
+assert.match(githubRoutes, /workflowScope: grantedScopes\.includes\('workflow'\)/, 'OAuth status must report whether workflow permission was actually granted')
+assert.match(ui, /!githubStatus\.workflowScope/, 'Builder must explain when GitHub Actions workflow permission is missing')
+assert.match(ui, /منح الصلاحية المطلوبة/, 'Builder must offer a safe re-authorization link for the missing workflow permission')
 assert.match(githubRoutes, /router\.get\('\/dz-agent\/github\/status', async \(req, res\) => \{\s+const token = req\.githubOAuthToken/, 'Main chat GitHub status must show the OAuth user, not the developer account')
 assert.doesNotMatch(githubRoutes.slice(githubRoutes.indexOf("router.get('/dz-agent/github/status'"), githubRoutes.indexOf("router.get('/dz-agent/github/agent-status'")), /process\.env\.GITHUB_TOKEN/)
 assert.match(chatBox, /fetch\('\/api\/dz-agent\/github\/status'\)/, 'Main chat must refresh the authenticated GitHub user on mount')

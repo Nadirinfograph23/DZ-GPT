@@ -10,6 +10,7 @@ on:
       - 'server.js'
       - 'routes/github.js'
       - 'src/pages/DZAgentGitHub.tsx'
+      - 'src/components/GitHubReActPanel.tsx'
       - 'src/styles/dz-agent-github.css'
       - 'tests/programming-skills.test.js'
       - 'tests/github-programming-builder.test.js'

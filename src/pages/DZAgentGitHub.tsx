@@ -62,7 +62,7 @@ export default function DZAgentGitHub() {
   const [result, setResult]       = useState<TaskResult | null>(null)
   const [error, setError]         = useState<string | null>(null)
   const [showDetails, setShowDetails] = useState<Record<string, boolean>>({})
-  const [githubStatus, setGithubStatus] = useState<{ ok: boolean; login?: string; avatar?: string; oauthEnabled?: boolean; scopes?: string[]; workflowScope?: boolean } | null>(null)
+  const [githubStatus, setGithubStatus] = useState<{ ok: boolean; login?: string; avatar?: string; oauthEnabled?: boolean; scopes?: string[]; workflowScope?: boolean; tokenRefreshEnabled?: boolean } | null>(null)
   const [githubConnecting, setGithubConnecting] = useState(false)
   const [repositories, setRepositories] = useState<Array<{ full_name: string; description?: string; language?: string; private?: boolean }>>([])
   const [selectedRepo, setSelectedRepo] = useState('')
@@ -340,6 +340,12 @@ export default function DZAgentGitHub() {
           <div className="dzgh-oauth-warning">
             حساب GitHub متصل، لكن صلاحية workflow غير ممنوحة. أعد التفويض لتفعيل إنشاء وتشغيل ملفات بناء Android عبر GitHub Actions.
             <a href="/api/auth/github?return_to=%2Fdz-agent%2Fgithub">منح الصلاحية المطلوبة</a>
+          </div>
+        )}
+        {githubStatus?.ok && githubStatus.tokenRefreshEnabled === false && (
+          <div className="dzgh-oauth-warning">
+            اتصال GitHub الحالي لا يحتوي على رمز تجديد تلقائي. أعد ربط الحساب لتفعيل تجديد الاتصال وحماية جلسة الوكيل من الانتهاء المفاجئ.
+            <a href="/api/auth/github?return_to=%2Fdz-agent%2Fgithub">تجديد التفويض الآمن</a>
           </div>
         )}
 

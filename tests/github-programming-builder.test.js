@@ -7,6 +7,8 @@ const styles = readFileSync(new URL('../src/styles/dz-agent-github.css', import.
 const githubRoutes = readFileSync(new URL('../routes/github.js', import.meta.url), 'utf8')
 const programmingSkills = readFileSync(new URL('../lib/programming/skill-engine.js', import.meta.url), 'utf8')
 const githubTools = readFileSync(new URL('../lib/tools/github-tools.js', import.meta.url), 'utf8')
+const reactLoop = readFileSync(new URL('../lib/agent-loop/react.js', import.meta.url), 'utf8')
+const claudeLoop = readFileSync(new URL('../lib/agent-loop/claude-react.js', import.meta.url), 'utf8')
 const agentModeBar = readFileSync(new URL('../src/components/AgentModeBar.tsx', import.meta.url), 'utf8')
 const chatBox = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 
@@ -54,6 +56,10 @@ assert.doesNotMatch(githubTools, /getIntegrationSecret|token \|\| getToken\(\)/,
 assert.match(githubTools, /async function requireFeatureBranch/, 'Repository writes must validate the target branch')
 assert.match(githubTools, /Direct edits to the default branch are disabled/, 'Agent tools must prevent direct edits to the default branch')
 assert.doesNotMatch(githubTools.slice(githubTools.indexOf('export const GITHUB_TOOLS'), githubTools.indexOf('export async function executeGithubTool')), /delete_branch/, 'Destructive branch deletion must not be exposed to the autonomous coding agent')
+assert.match(githubTools, /export async function run_workflow/, 'GitHub tool executor must support workflow dispatch')
+assert.match(githubTools.slice(githubTools.indexOf('export const GITHUB_TOOLS'), githubTools.indexOf('export async function executeGithubTool')), /run_workflow/, 'Workflow dispatch must be available to the coding agent')
+assert.match(reactLoop, /run_workflow:/, 'ReAct schema must expose workflow dispatch')
+assert.match(claudeLoop, /name: 'run_workflow'/, 'Claude ReAct schema must expose workflow dispatch')
 assert.match(programmingSkills, /execute:\s*\//, 'Run/build requests must activate programming mode')
 assert.match(programmingSkills, /app:\s*\//, 'Generic application creation requests must activate programming mode')
 assert.match(githubRoutes, /workflowScope: grantedScopes\.includes\('workflow'\)/, 'OAuth status must report whether workflow permission was actually granted')
@@ -111,6 +117,16 @@ globalThis.fetch = async (url) => {
 }
 const protectedWrite = await executeGithubTool('push_file', { repo: 'test-owner/test-repo', path: 'README.md', content: 'test', token: 'user-token' })
 assert.match(protectedWrite.error, /Direct edits to the default branch are disabled/, 'File writes must be blocked on the default branch')
+globalThis.fetch = async (url, init) => {
+  assert.equal(url, 'https://api.github.com/repos/test-owner/test-repo/actions/workflows/android-build.yml/dispatches')
+  assert.equal(init.method, 'POST')
+  const payload = JSON.parse(init.body)
+  assert.equal(payload.ref, 'dz-agent/build-test')
+  return new Response(null, { status: 204 })
+}
+const dispatchResult = await executeGithubTool('run_workflow', { repo: 'test-owner/test-repo', workflow_id: 'android-build.yml', ref: 'dz-agent/build-test', token: 'user-token' })
+assert.equal(dispatchResult.success, true, 'Agent must be able to dispatch a user-authorized build workflow')
+assert.equal(dispatchResult.dispatched, true)
 let refreshRequestSeen = false
 globalThis.fetch = async (url, init) => {
   assert.equal(url, 'https://github.com/login/oauth/access_token')

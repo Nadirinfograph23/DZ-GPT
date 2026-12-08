@@ -2725,3 +2725,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added task routing for generic app creation and explicit run/build/test requests.
 - Added regression assertions for user-token-only access, feature-branch-only edits, protected default branch, encrypted legacy-cookie compatibility, and rotating OAuth refresh.
 - The first CI attempt exposed a literal escaped newline in the new task patterns; corrected the source line breaks and reran CI. Do not treat the earlier failed workflow as a final result.
+
+
+## 2026-12-08 — Explicit GitHub Actions execution tool (PR #203)
+
+- Added `run_workflow` to the GitHub tool executor and both ReAct tool schemas. It dispatches only existing workflows that expose GitHub's `workflow_dispatch` event, using the connected user's OAuth token and an explicit branch/tag ref.
+- The agent is instructed to run workflows only when the user asks for execution, then inspect `get_actions` and `get_workflow_artifacts` before reporting build/test outcomes.
+- Added a runtime regression test for dispatch request method, endpoint, ref and accepted response.
+- No arbitrary shell execution is claimed inside the Cloudflare Worker; actual project commands run in GitHub Actions runners.

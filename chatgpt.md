@@ -2878,3 +2878,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - طلب إخفاء الموقع القديم عولج على مشروع Vercel القديم فقط: المشروع `dz-gpt`، ID `prj_HxCYjJS18MnAX0M9Qp57OhY0rfC5` ضمن فريق `nadirinfograph23s-projects`. تم ضبط Vercel Authentication / SSO Protection إلى `deploymentType: all`، وأكدت قراءة المشروع بعد التغيير أن `enabled: true` و`deploymentType: all`. هذا يقيد الوصول إلى كل deployments التابعة للمشروع القديم بحساب Vercel مخوّل، بدلاً من النطاقات المسموح بها علناً.
 - المشروع القديم كان أصلاً `live: false` وآخر deployment حالته `ERROR`. بقي النطاق `dz-gpt.vercel.app` مرتبطاً بالمشروع، ولم أحذف المشروع أو النطاق أو بياناته؛ الإخفاء هنا حماية وصول وليس حذفاً نهائياً.
 - تحققت من `dzagent.app` منفصلاً: أسماء خوادمه `evelyn.ns.cloudflare.com` و`margo.ns.cloudflare.com`، ولا توجد project-domain associations له ضمن فريق Vercel الذي فُحص. لم أغيّر إعدادات هذا النطاق أو Cloudflare أو الموقع الحي.
+
+### تحديث DZ Media إلى Puter.js وثيم Higgsfield — 2026-12-08
+
+- استبدال قائمة مزودي الصور القديمة في واجهة التوليد (Pollinations/Turbo/Stable Horde/Perchance/Raphael/FreeForAI وغيرها) بقائمة حديثة عبر Puter.js: Gemini 3 Pro Image، GPT Image 2.6 Flare، Grok Imagine 2.0، FLUX.2 Pro، Ideogram 4.5، Seedream 4.5، وFLUX.2 Klein 9B.
+- نقل طلب التوليد من مسارات Worker القديمة إلى `puter.ai.txt2img()` في المتصفح، مع تحميل SDK عند الحاجة ودون تخزين مفاتيح API.
+- إضافة اختيار جودة مع تحويل الإعدادات بما يناسب نماذج Gemini/OpenAI/xAI/Seedream/FLUX، وإضافة حقول عرض وارتفاع مخصصة (256–3840) مع نسب أبعاد جاهزة.
+- إعادة تصميم مولّد الصور بثيم داكن مستوحى من Higgsfield ولمسات ليمونية وتخطيط متجاوب للهاتف.
+- الإبقاء على تبويب البحث عن الصور ومساراته كما هي؛ التغيير يخص مولّد الصور فقط.
+- تنبيه وموافقة صريحة قبل كل عملية توليد: Puter يعمل بنموذج User-Pays، والتكلفة والحصص تختلف حسب النموذج وحساب المستخدم؛ لا نعد بأن كل النماذج مجانية أو بلا حدود.
+- التنفيذ على الفرع `feature/dz-media-puter-higgsfield-2026-12-08`. لم يتم الدمج أو النشر؛ يلزم CI واختبار توليد فعلي عبر متصفح بعد الدمج.

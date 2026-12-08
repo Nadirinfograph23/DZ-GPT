@@ -2679,3 +2679,20 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الاختبارات النهائية:** نجحت مجموعة regression الكاملة، وTypeScript/Vite production build، وCloudflare Worker dry-run على SHA الكود `c9d7e5e48bcc0454c2367a896e815a59cb34326b`. نجحت workflows النهائية `47938879038`, `47938878853`, `47938878842`، كما نجحت ستة workflows أوسع على النسخة السابقة من الكود قبل إصلاح توجيه prompt. لم يُنشر هذا التغيير الإضافي إلى الإنتاج.
 - **حدود التحقق:** لا توجد بعد نتيجة اختبار إنتاجي حية لأسئلة الأخبار التفصيلية؛ يجب أن تنجح اختبارات GitHub Actions على رأس الفرع ثم يُراجع PR قبل أي نشر.
 - **أول خطوة تالية:** فتح PR Draft، مراجعة فحوص regression وTypeScript/Vite وCloudflare dry-run، ثم طلب موافقة مستقلة قبل الدمج والنشر.
+
+
+---
+
+## 2026-12-08 — GitHub Programming Engineering Mode (PR #203)
+
+- Added `lib/programming/skill-engine.js`: task classification and programming system guidance for repository analysis, debugging, Android, web and deployment work.
+- Integrated the programming guidance into ReAct and Claude-ReAct paths when a user's GitHub OAuth session is connected.
+- Added repository selection to the GitHub builder using the authenticated user's OAuth repository list.
+- Existing static-site repositories are inspected first; unsupported application manifests are rejected by the static builder instead of being overwritten. Supported updates use a separate `dz-agent/build-*` branch and a Pull Request; the default branch is not modified directly.
+- New website repositories are created under the connected GitHub user and may use GitHub Pages for static hosting. Existing repository README files are preserved.
+- Android build routes use the connected GitHub identity; existing repositories are not silently reused or overwritten.
+- Added workflow-artifact inspection support for verifying generated APK/AAB artifacts.
+- Added regression tests and `.github/workflows/programming-agent-ci.yml`.
+- Open-source references used as engineering-practice guides (not embedded runtimes): OpenCode (MIT), OpenHands Software Agent SDK (MIT), Aider (Apache-2.0), Cline (Apache-2.0), Capacitor (MIT), and Expo (MIT).
+- Safety: no forced pushes, no automatic PR merge, no production deployment from this change. GitHub Pages is static hosting and does not provide a backend/database runtime.
+- Validation on PR head `1a295665ab62130d476ff2caaebbe39cf3606775`: programming-specific tests passed; full existing regression suite, TypeScript check and Vite production build passed; related repository CI checks (including Cloudflare Worker dry-run) passed. PR #203 remains open and unmerged pending review/approval.

@@ -2696,3 +2696,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Open-source references used as engineering-practice guides (not embedded runtimes): OpenCode (MIT), OpenHands Software Agent SDK (MIT), Aider (Apache-2.0), Cline (Apache-2.0), Capacitor (MIT), and Expo (MIT).
 - Safety: no forced pushes, no automatic PR merge, no production deployment from this change. GitHub Pages is static hosting and does not provide a backend/database runtime.
 - Validation on PR head `1a295665ab62130d476ff2caaebbe39cf3606775`: programming-specific tests passed; full existing regression suite, TypeScript check and Vite production build passed; related repository CI checks (including Cloudflare Worker dry-run) passed. PR #203 remains open and unmerged pending review/approval.
+
+
+## 2026-12-08 — GitHub OAuth workflow permission follow-up (PR #203)
+
+- Requested the GitHub OAuth `workflow` scope in addition to `repo read:user`; GitHub documents that this scope is required to add or update GitHub Actions workflow files.
+- `/dz-agent/github/oauth-status` now reports granted OAuth scopes from GitHub response headers and explicitly indicates whether `workflow` was granted.
+- GitHub Builder displays a non-blocking re-authorization link when the account is connected but the workflow scope is missing. Existing repository listing remains available.
+- Existing OAuth sessions may need the user to approve the newly requested scope again. No token is read from the browser or exposed to frontend JavaScript.

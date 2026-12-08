@@ -6,6 +6,7 @@ const ui = readFileSync(new URL('../src/pages/DZAgentGitHub.tsx', import.meta.ur
 const styles = readFileSync(new URL('../src/styles/dz-agent-github.css', import.meta.url), 'utf8')
 const githubRoutes = readFileSync(new URL('../routes/github.js', import.meta.url), 'utf8')
 const programmingSkills = readFileSync(new URL('../lib/programming/skill-engine.js', import.meta.url), 'utf8')
+const githubTools = readFileSync(new URL('../lib/tools/github-tools.js', import.meta.url), 'utf8')
 const agentModeBar = readFileSync(new URL('../src/components/AgentModeBar.tsx', import.meta.url), 'utf8')
 const chatBox = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 
@@ -48,6 +49,8 @@ assert.match(githubRoutes, /if\(refreshed\.invalid\)return next\(\)/, 'A concurr
 assert.match(programmingSkills, /autonomously create project files, edit existing files, create feature branches/, 'Programming mode must permit requested repository creation and edits')
 assert.match(programmingSkills, /trigger the selected repository's GitHub Actions workflows/, 'Programming mode must execute builds and tests through GitHub Actions')
 assert.match(programmingSkills, /never switch silently to the developer's token/, 'Programming mode must never use developer credentials as a fallback')
+assert.match(githubTools, /if \(!token\) return \{ error: 'Connect your own GitHub account/, 'GitHub tool execution must require the connected user's token')
+assert.doesNotMatch(githubTools, /getIntegrationSecret|token \|\| getToken\(\)/, 'GitHub coding tools must not silently fall back to the developer token')
 assert.match(programmingSkills, /execute:\s*\//, 'Run/build requests must activate programming mode')
 assert.match(programmingSkills, /app:\s*\//, 'Generic application creation requests must activate programming mode')
 assert.match(githubRoutes, /workflowScope: grantedScopes\.includes\('workflow'\)/, 'OAuth status must report whether workflow permission was actually granted')

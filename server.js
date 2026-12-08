@@ -37377,18 +37377,27 @@ app.post('/api/dz-media/providers/generate', express.json({ limit: '2mb' }), asy
     try {
       const { searchPinterest } = await import('./lib/image-search/index.js')
       const filterKw = filter ? (FILTER_KW[filter] || filter) : ''
-      const base     = filterKw ? `${rawPrompt} ${filterKw}` : rawPrompt
-
-      // 5 استعلامات ذكية تستهدف صور AI
-      const queries = [
-        `${base} AI Art`,
-        `${base} Midjourney`,
-        `${base} concept art digital painting`,
-        `${base} stable diffusion art`,
-        `${base} hyperrealistic illustration`,
-      ]
-
-      console.log(`[ai-img-pro] Searching "${rawPrompt.slice(0,60)}" filter="${filter}" queries=${queries.length}`)
+      let translatedPrompt = rawPrompt
+      try {
+        const translated = await translateImgPrompt(rawPrompt)
+        if (typeof translated === 'string' && translated.trim() && !/[\\u0600-\\u06FF]/.test(translated)) translatedPrompt = translated.trim()
+      } catch (translationError) {
+        console.warn('[ai-img-pro] Arabic translation fallback:', translationError?.message || 'unavailable')
+      }
+      if (/[\\u0600-\\u06FF]/.test(translatedPrompt)) {
+        translatedPrompt = translatedPrompt
+          .replace(/الأمير\\s+عبد\\s+القادر|امير\\s+عبد\\s+القادر/g, 'Emir Abdelkader')
+          .replace(/عبد\\s+القادر/g, 'Abdelkader')
+          .replace(/القصبة|قصبة\\s+الجزائر/g, 'the Casbah of Algiers')
+          .replace(/واقف|واقفا/g, 'standing')
+          .replace(/الجزائر\\s+العاصمة/g, 'Algiers, Algeria')
+          .replace(/الجزائر/g, 'Algeria')
+      }
+      const subject = translatedPrompt.trim() || rawPrompt
+      const base = filterKw ? `${subject} ${filterKw}` : subject
+      // Preserve the complete subject; generic AI-style terms previously diluted relevance.
+      const queries = [...new Set([base, `${base} photography`, `${base} reference image`])]
+      console.log(`[ai-img-pro] Searching "${rawPrompt.slice(0,60)}" | translated="${subject.slice(0,60)}" filter="${filter}" queries=${queries.length}`)
 
       // بحث متوازٍ في Pinterest بكل الاستعلامات
       const allResults = await Promise.allSettled(queries.map(q => searchPinterest(q, 25)))
@@ -37415,7 +37424,7 @@ app.post('/api/dz-media/providers/generate', express.json({ limit: '2mb' }), asy
       const slice   = merged.slice(0, PAGE_SIZE)
       const hasMore = merged.length > PAGE_SIZE
       console.log(`[ai-img-pro] ✅ total=${merged.length} returning=${slice.length}`)
-      return res.json({ ok: true, images: slice, total: merged.length, page: 0, hasMore, prompt: rawPrompt })
+      return res.json({ ok: true, images: slice, total: merged.length, page: 0, hasMore, prompt: rawPrompt, translatedQuery: subject })
 
     } catch (e) {
       console.error('[ai-img-pro]', e.message)

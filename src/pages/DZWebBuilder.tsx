@@ -233,13 +233,16 @@ export default function DZWebBuilder() {
       ? '\n\nملفات المشروع الحالي المطلوب تعديله (مصدر العمل المعتمد — حافظ على الملفات والوظائف غير المطلوبة):\n' + Object.entries(currentFiles).slice(0, 16).map(([path, content]) => '\n--- ' + path + ' ---\n' + String(content).slice(0, 9000)).join('\n').slice(0, 52000) + '\n'
       : ''
     const updateIntent = hasCurrentProject && ['add', 'edit', 'design', 'remove', 'debug'].includes(intent.operation)
+    const changeNeedsCurrentProject = !hasCurrentProject && ['add', 'edit', 'remove', 'debug'].includes(intent.operation)
     const type  = SITE_TYPES.find(t => t.id === siteType)
     const style = STYLE_PRESETS.find(s => s.id === stylePreset)
     const feats = techFeatures.map(f => TECH_FEATURES.find(t => t.id === f)?.label).filter(Boolean).join(', ')
     const year  = new Date().getFullYear()
     const projectAction = updateIntent
       ? 'عدّل المشروع الحالي نفسه وفق طلب المستخدم. لا تنشئ موقعاً جديداً ولا تستبدل البنية كاملة؛ نفّذ التغيير المحدد فقط.'
-      : `أنشئ موقع ويب احترافي كامل من النوع "${type?.label}" (${type?.hint}).`
+      : changeNeedsCurrentProject
+        ? 'لا يوجد مشروع مفتوح حالياً. لا تخترع ملفات أو تعدّل مشروعاً غير محمّل؛ اطلب من المستخدم فتح المشروع من «مشاريعي» ثم إعادة أمر التعديل.'
+        : 'أنشئ موقع ويب احترافي كامل من النوع "' + (type?.label || 'موقع ويب') + '" (' + (type?.hint || 'مشروع ويب متجاوب') + ').'
     return `${projectAction}
 
 التصميم المطلوب:

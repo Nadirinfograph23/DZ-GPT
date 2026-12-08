@@ -14780,9 +14780,7 @@ app.post('/api/dz-agent/github/pages/stream-deploy', async (req, res) => {
 // ── POST /api/dz-agent/github/pages/deploy-existing-stream ─────────────────
 // SSE: Deploy/redeploy an EXISTING repo to GitHub Pages + stream live progress
 app.post('/api/dz-agent/github/pages/deploy-existing-stream', async (req, res) => {
-  const token = req.body.token
-    ? sanitizeString(String(req.body.token), 300)
-    : process.env.GITHUB_TOKEN || ''
+  const token = req.githubOAuthToken || (req.body.token ? sanitizeString(String(req.body.token), 300) : '')
   if (!token) return res.status(401).json({ error: 'GitHub token مطلوب. ارتبط أولاً.' })
 
   const repoFull = sanitizeString(String(req.body.repo || ''), 200)
@@ -15123,8 +15121,8 @@ app.post('/api/dz-agent/github/create-branch', async (req, res) => {
 app.post('/api/dz-agent/github/create-repo-full', async (req, res) => {
   const { repoName, description = '', isWebsite = false, prompt = '', token, isPrivate = false } = req.body
   if (!repoName) return res.status(400).json({ error: 'repoName مطلوب.' })
-  const tok = sanitizeString(token || process.env.GITHUB_TOKEN || '', 300)
-  if (!tok) return res.status(500).json({ error: 'GITHUB_TOKEN غير مضبوط.' })
+  const tok = req.githubOAuthToken || (token ? sanitizeString(String(token), 300) : '')
+  if (!tok) return res.status(401).json({ error: 'اربط حساب GitHub الشخصي أولاً.' })
 
   const safeName = sanitizeRepoName(repoName)
   const ghHeaders = {
@@ -15148,7 +15146,6 @@ app.post('/api/dz-agent/github/create-repo-full', async (req, res) => {
     report.steps.push('🧠 تحليل الطلب...')
     report.steps.push('🔐 التحقق من GitHub Token... ✅')
 
-    let repoReused = false
     const createRepoRes = await fetch('https://api.github.com/user/repos', {
       method: 'POST',
       headers: ghHeaders,
@@ -15164,14 +15161,11 @@ app.post('/api/dz-agent/github/create-repo-full', async (req, res) => {
     const repoData = await createRepoRes.json()
     if (!createRepoRes.ok) {
       if (createRepoRes.status === 422 || repoData.message?.includes('already exists')) {
-        repoReused = true
-        report.steps.push(`♻️ المستودع "${safeName}" موجود — سنستخدمه`)
-      } else {
-        return res.status(createRepoRes.status).json({ error: repoData.message || 'فشل إنشاء المستودع.' })
+        return res.status(409).json({ error: `المستودع "${safeName}" موجود بالفعل. اختره من قائمة المستودعات بدلاً من إنشاء مستودع بالاسم نفسه.` })
       }
-    } else {
-      report.steps.push(`📦 إنشاء المستودع "${safeName}"... ✅`)
+      return res.status(createRepoRes.status).json({ error: repoData.message || 'فشل إنشاء المستودع.' })
     }
+    report.steps.push(`📦 إنشاء المستودع "${safeName}"... ✅`)
 
     await new Promise(r => setTimeout(r, 2500))
 
@@ -15267,7 +15261,6 @@ app.post('/api/dz-agent/github/create-repo-full', async (req, res) => {
       repoUrl: `https://github.com/${owner}/${safeName}`,
       siteUrl: pagesUrl,
       pagesStatus,
-      repoReused,
       hasWebsite: !!(isWebsite || indexHtml),
       steps: report.steps,
       errors: report.errors,

@@ -3054,3 +3054,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added a separate programmed platform-introduction fact in `lib/static-facts.js`, triggered by explicit “what is DZ AGENT?” style questions. Existing developer identity and creator-answer rules remain separate and unchanged.
 - No YouTube, downloader, DZTube, developer-card identity, or other programmed-answer routing logic was changed.
 - Validation and production deployment are pending PR checks and explicit user approval.
+
+
+## 2026-12-09 — Official icon asset hosting correction
+
+- Added `public/dz-agent-icon-192.png` as a real Git binary asset generated from the exact approved artwork in issue #214 (192×192 PNG).
+- Updated `public/icon.svg` to reference the same-origin PNG, not a GitHub-hosted attachment.
+- Updated browser favicon fallback, Apple home-screen icon, PWA manifest and PWA shortcuts to use the local PNG.
+- Updated the service-worker shell cache to v15 and precached the local PNG.
+- Updated the programmed platform introduction to display the local PNG. The GitHub attachment is retained only as provenance; production asset delivery no longer depends on it.
+- PWA manifest currently declares the verified 192×192 icon; no unverified 512×512 asset is declared.
+- CI and deployment checks remain pending; do not merge without explicit approval.

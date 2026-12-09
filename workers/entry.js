@@ -2898,7 +2898,8 @@ export default {
           if (value) headers.set(name, value)
         }
         const ext = target.pathname.split('/').pop()?.split('.').pop()?.toLowerCase() || ''
-        headers.set('content-type', ext === 'pdf' ? 'application/pdf' : (upstream.headers.get('content-type') || 'application/octet-stream'))
+        const bookMimeTypes = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', epub: 'application/epub+zip', txt: 'text/plain; charset=utf-8' }
+        headers.set('content-type', bookMimeTypes[ext] || upstream.headers.get('content-type') || 'application/octet-stream')
         const fileName = (target.pathname.split('/').pop() || 'book-file').replaceAll('"', '_').replaceAll(String.fromCharCode(92), '_').replaceAll(String.fromCharCode(13), '_').replaceAll(String.fromCharCode(10), '_')
         headers.set('content-disposition', (url.searchParams.get('download') === '1' ? 'attachment' : 'inline') + '; filename="' + fileName + '"')
         headers.set('cache-control', url.searchParams.get('download') === '1' ? 'private, no-store' : 'public, max-age=300')

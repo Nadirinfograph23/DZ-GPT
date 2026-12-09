@@ -863,3 +863,80 @@
   .dz-home-nav-inner { height: 62px; }
   .dz-home-hero { padding-top: calc(80px + env(safe-area-inset-top, 0px)); }
 }
+
+
+/* ===== Algerian zellij ornament for the homepage navbar ===== */
+.dz-home-nav {
+  border-color: rgba(91, 190, 232, 0.34);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(26, 143, 180, 0.18), transparent 48%),
+    radial-gradient(ellipse at 88% 100%, rgba(49, 116, 190, 0.15), transparent 46%),
+    linear-gradient(145deg, rgba(31, 39, 48, 0.98), rgba(13, 19, 27, 0.97) 58%, rgba(8, 13, 20, 0.99));
+  box-shadow:
+    0 15px 34px rgba(0, 0, 0, 0.52),
+    0 0 0 1px rgba(30, 153, 194, 0.10),
+    0 3px 9px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Subtle eight-point star and diamond geometry inspired by Algerian zellij. */
+.dz-home-nav::before {
+  background:
+    repeating-conic-gradient(
+      from 22.5deg at 50% 50%,
+      rgba(77, 190, 220, 0.13) 0deg 22.5deg,
+      transparent 22.5deg 45deg,
+      rgba(89, 130, 220, 0.10) 45deg 67.5deg,
+      transparent 67.5deg 90deg
+    ) 0 0 / 30px 30px,
+    linear-gradient(165deg, rgba(255, 255, 255, 0.13), transparent 42%, rgba(0, 0, 0, 0.14));
+  opacity: 0.42;
+}
+
+.dz-home-nav::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 4px;
+  border-radius: 0 0 18px 18px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    #39b9d5 0 7px,
+    #246cae 7px 14px,
+    #d5ad55 14px 17px,
+    #287e78 17px 24px,
+    transparent 24px 30px
+  );
+  opacity: 0.78;
+  box-shadow: 0 -1px 10px rgba(57, 185, 213, 0.18);
+}
+
+.dz-home-logo-icon {
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(84, 190, 225, 0.20), rgba(48, 93, 160, 0.12));
+  border: 1px solid rgba(105, 207, 238, 0.34);
+  box-shadow: 0 0 14px rgba(50, 169, 210, 0.16), inset 0 1px 2px rgba(255,255,255,0.16);
+}
+
+.dz-home-logo-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 9px;
+}
+
+.dz-home-logo-text {
+  background: linear-gradient(135deg, #e3f8ff 0%, #63c8e6 48%, #9bbcff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}

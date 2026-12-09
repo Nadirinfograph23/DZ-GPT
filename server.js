@@ -37906,6 +37906,8 @@ app.all('/api/tools/books/file', async (req, res) => {
       docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       epub: 'application/epub+zip',
       txt: 'text/plain; charset=utf-8',
+      zip: 'application/zip',
+      rar: 'application/vnd.rar',
     }
     const fileName = (target.pathname.split('/').pop() || 'book-file')
       .replace(/["\\\\\r\n]/g, '_')

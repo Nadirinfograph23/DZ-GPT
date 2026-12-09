@@ -43,6 +43,7 @@
 import { createImagePromptTranslator, sourceLanguageForImage } from './lib/image-prompt-translator.js'
 import { parse365ScoresStandings, parseEspnScoreboard, arabizeFootballName, arabizeLeagueName, hasArabicText } from './lib/dz-dashboard-data.js'
 import express from 'express'
+import { getFixedDzAgentPolicyResponse } from './lib/dz-agent-fixed-policy.js'
 import { fileURLToPath } from 'url'
 import path from 'path'
 import crypto from 'crypto'
@@ -1300,6 +1301,9 @@ function applyStaticGuards(msg) {
   if (typeof msg !== 'string' || !msg.trim()) return null
   const _greet = applyGreetingGuard(msg)
   if (_greet)                             return _greet
+  // Fixed editorial identity policy — return before legacy guards or any LLM.
+  const _fixedPolicy = getFixedDzAgentPolicyResponse(msg)
+  if (_fixedPolicy)                       return _fixedPolicy
   if (isSourceIdentityQuestion(msg))      return FIXED_DZ_AGENT_SOURCE_RESPONSE
   if (isGodOrRabInsult(msg))              return GOD_INSULT_RESPONSE
   if (isAlgeriaInsult(msg))               return ALGERIA_DEFENSE_RESPONSE
@@ -4572,8 +4576,14 @@ async function _safeGenerateAI_inner({ messages, query = '', max_tokens = 3000, 
 }
 
 async function safeGenerateAI({ messages, query = '', max_tokens = 3000, taskHint = 'general' }) {
-  // Build a stable dedup key from the last user message + query
+  // Hard bypass at the shared model gateway: no LLM/provider can override these answers.
   const lastMsg = [...(messages || [])].reverse().find(m => m?.role === 'user')?.content || ''
+  const fixedPolicy = getFixedDzAgentPolicyResponse(query || lastMsg)
+  if (fixedPolicy) {
+    console.log('[safeGenerateAI] fixed DZ Agent identity/Jerusalem policy — bypassing all providers')
+    return fixedPolicy
+  }
+  // Build a stable dedup key from the last user message + query
   const dedupKey = `ai:${String(query || lastMsg).slice(0, 120).trim()}`
 
   const t0 = Date.now()

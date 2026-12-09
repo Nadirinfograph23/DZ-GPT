@@ -6,16 +6,9 @@ import DZOnboarding from '../components/DZOnboarding'
 import '../styles/dz-home.css'
 
 const FB_URL  = 'https://www.facebook.com/nadir.infograph.2025/'
-const FB_APP  = `fb://facewebmodal/f?href=${FB_URL}`
-
 function openFacebook() {
-  const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent)
-  if (isMobile) {
-    window.location.href = FB_APP
-    setTimeout(() => window.open(FB_URL, '_blank'), 600)
-  } else {
-    window.open(FB_URL, '_blank')
-  }
+  // Navigate directly to the canonical HTTPS profile; this avoids mobile popup blockers.
+  window.location.assign(FB_URL)
 }
 
 function FbIcon() {

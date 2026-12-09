@@ -892,3 +892,29 @@
   .dza-android-hero { flex-direction: column; align-items: flex-start; }
   .dza-clive-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+
+/* ── About developer profile refinements (scoped) ── */
+.dza-dev-avatar-wrap { position: relative; }
+.dza-dev-verified {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  border-radius: 50%;
+  background: #0a0a0f;
+  box-shadow: 0 1px 7px rgba(0,0,0,.55);
+}
+.dza-dev-verified svg { display: block; }
+.dza-dev-social .dza-social-btn,
+.dza-dev-social .dza-social-btn:visited,
+.dza-dev-social .dza-social-btn:hover,
+.dza-dev-social .dza-social-btn:focus {
+  color: #fff !important;
+  text-decoration: none !important;
+}
+.dza-tt { background: #111 !important; border: 1px solid rgba(255,255,255,.18); }

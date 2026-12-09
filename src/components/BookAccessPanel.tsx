@@ -36,6 +36,9 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
   const [downloadDone, setDownloadDone] = useState(false)
   const [touchHintsVisible, setTouchHintsVisible] = useState(false)
   const touchStartRef = useRef<{ x: number; y: number } | null>(null)
+  const pinchStartDistanceRef = useRef<number | null>(null)
+  const pinchStartZoomRef = useRef(1)
+  const wasPinchingRef = useRef(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewerRef = useRef<HTMLDivElement>(null)
   const previewProxy = previewUrl ? getBookFileProxyUrl(previewUrl) : ''
@@ -91,7 +94,12 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
     setRendering(true)
     pdf.getPage(page).then(pdfPage => {
       if (cancelled || !canvasRef.current) return
-      const viewport = pdfPage.getViewport({ scale: zoom })
+      const body = viewerRef.current?.querySelector('.dz-pdf-viewer__body') as HTMLDivElement | null
+      const baseViewport = pdfPage.getViewport({ scale: 1 })
+      const availableWidth = Math.max(240, (body?.clientWidth || window.innerWidth) - 32)
+      const fitScale = Math.min(1, availableWidth / baseViewport.width)
+      // zoom is applied to the PDF page render scale, never to the reader shell.
+      const viewport = pdfPage.getViewport({ scale: fitScale * zoom })
       const canvas = canvasRef.current
       const context = canvas.getContext('2d')
       if (!context) throw new Error('Canvas غير متاح في هذا المتصفح')
@@ -111,18 +119,11 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  // Show the directional controls only on the reader's first visit on this device.
+  // Show horizontal page-turn guidance every time the reader opens, then hide it after 3 seconds.
   useEffect(() => {
-    if (!open) return
-    const hintKey = 'dz-pdf-reader-touch-hint-seen'
-    try {
-      if (window.localStorage.getItem(hintKey) === '1') { setTouchHintsVisible(false); return }
-      setTouchHintsVisible(true)
-      window.localStorage.setItem(hintKey, '1')
-    } catch {
-      setTouchHintsVisible(true)
-    }
-    const timeout = window.setTimeout(() => setTouchHintsVisible(false), 3200)
+    if (!open) { setTouchHintsVisible(false); return }
+    setTouchHintsVisible(true)
+    const timeout = window.setTimeout(() => setTouchHintsVisible(false), 3000)
     return () => { window.clearTimeout(timeout); setTouchHintsVisible(false) }
   }, [open])
 
@@ -197,10 +198,41 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
             <main
               className="dz-pdf-viewer__body"
               onTouchStart={event => {
+                if (event.touches.length >= 2) {
+                  const first = event.touches[0]
+                  const second = event.touches[1]
+                  const dx = second.clientX - first.clientX
+                  const dy = second.clientY - first.clientY
+                  pinchStartDistanceRef.current = Math.hypot(dx, dy)
+                  pinchStartZoomRef.current = zoom
+                  wasPinchingRef.current = true
+                  touchStartRef.current = null
+                  return
+                }
                 const touch = event.changedTouches[0]
                 if (touch) touchStartRef.current = { x: touch.clientX, y: touch.clientY }
               }}
+              onTouchMove={event => {
+                if (event.touches.length < 2 || !pinchStartDistanceRef.current) return
+                // Keep the browser from zooming the whole page; scale the PDF canvas instead.
+                if (event.cancelable) event.preventDefault()
+                const first = event.touches[0]
+                const second = event.touches[1]
+                const dx = second.clientX - first.clientX
+                const dy = second.clientY - first.clientY
+                const distance = Math.hypot(dx, dy)
+                const nextZoom = pinchStartZoomRef.current * (distance / pinchStartDistanceRef.current)
+                setZoom(Math.max(.6, Math.min(3, Math.round(nextZoom * 100) / 100)))
+              }}
               onTouchEnd={event => {
+                if (wasPinchingRef.current) {
+                  if (event.touches.length === 0) {
+                    wasPinchingRef.current = false
+                    pinchStartDistanceRef.current = null
+                    touchStartRef.current = null
+                  }
+                  return
+                }
                 const start = touchStartRef.current
                 const touch = event.changedTouches[0]
                 touchStartRef.current = null

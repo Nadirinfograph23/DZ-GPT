@@ -318,17 +318,7 @@ export default function DZHome() {
         <div className="dz-home-nav-inner">
           <div className="dz-home-logo">
             <div className="dz-home-logo-icon">
-              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="16" cy="16" r="15" stroke="url(#lg1)" strokeWidth="2" />
-                <path d="M9 16a7 7 0 0 1 14 0" stroke="url(#lg1)" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="16" cy="16" r="3" fill="url(#lg1)" />
-                <defs>
-                  <linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#60a5fa" />
-                    <stop offset="1" stopColor="#a78bfa" />
-                  </linearGradient>
-                </defs>
-              </svg>
+              <img src="/dz-agent-icon-192.png?v=2" alt="DZ AGENT" width="40" height="40" />
             </div>
             <span className="dz-home-logo-text">DZ AGENT</span>
           </div>

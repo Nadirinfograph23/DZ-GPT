@@ -222,7 +222,6 @@ const CHANGELOG_STATIC = [
 
 function openFacebook() {
   const web = DEVELOPER.facebook
-  const isMobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)
   // Use the canonical HTTPS profile URL. Android/iOS can hand it to the Facebook app,
   // while browsers without the app still open the profile without a blocked popup.
   window.location.assign(web)

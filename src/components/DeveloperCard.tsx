@@ -1,74 +1,70 @@
-import { useCallback } from 'react'
 import '../styles/dev-card.css'
 
 export const DEVELOPER = {
   name: 'Nadir Infograph',
   fullName: 'نذير حوامرية',
   avatar: 'https://i.postimg.cc/Y0zgGHqt/FB-IMG-1775858111445.jpg',
-  facebookUsername: 'nadir.infograph23',
-  facebookWeb: 'https://www.facebook.com/share/1AM1jDkz8o/',
-}
-
-function isMobile() {
-  if (typeof navigator === 'undefined') return false
-  return /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)
-}
-
-function openFacebook() {
-  const web = DEVELOPER.facebookWeb
-  if (!isMobile()) {
-    window.open(web, '_blank', 'noopener,noreferrer')
-    return
-  }
-  // Try app deep-link, fall back to web
-  const deep = `fb://facewebmodal/f?href=${encodeURIComponent(web)}`
-  let timer: ReturnType<typeof setTimeout> | null = null
-  const onHide = () => {
-    if (document.hidden && timer) {
-      clearTimeout(timer)
-      timer = null
-    }
-  }
-  document.addEventListener('visibilitychange', onHide, { once: true })
-  timer = setTimeout(() => {
-    document.removeEventListener('visibilitychange', onHide)
-    window.location.href = web
-  }, 700)
-  window.location.href = deep
+  facebookUsername: 'nadir.infograph.2025',
+  facebookWeb: 'https://www.facebook.com/nadir.infograph.2025/',
+  instagram: 'https://www.instagram.com/nadir.infograph?igsh=ZmJsZGhheXB0emli',
+  tiktok: 'https://www.tiktok.com/@nadirinfograph2',
+  youtube: 'https://www.youtube.com/@Nadirinfograph',
+  tv: 'https://youtu.be/-DPOFfvRS-Q?si=TOkP1VFTApMcktJ7',
+  certificate: 'https://dzagent.app/dz-agent-certificate.html',
 }
 
 export function DeveloperCard() {
-  const handleClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault()
-    openFacebook()
-  }, [])
-
   return (
-    <div className="dev-card">
-      <img
-        className="dev-card-avatar"
-        src={DEVELOPER.avatar}
-        alt={DEVELOPER.name}
-      />
-      <div className="dev-card-info">
-        <span className="dev-card-label">عن المطور</span>
-        <span className="dev-card-name">{DEVELOPER.fullName} — {DEVELOPER.name}</span>
-        <span className="dev-card-role">خبير في الذكاء الاصطناعي 🇩🇿</span>
+    <section className="dev-card dev-card--profile" dir="rtl" aria-label="السيرة الذاتية للمطور">
+      <div className="dev-card-cover">
+        <span className="dev-card-kicker">ملف تعريفي · DEVELOPER PROFILE</span>
+        <span className="dev-card-flag">🇩🇿</span>
       </div>
-      <a
-        className="dev-card-fb"
-        href={DEVELOPER.facebookWeb}
-        onClick={handleClick}
-        target="_blank"
-        rel="noreferrer"
-        title="Facebook"
-        aria-label="Facebook"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.27h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
-        </svg>
-      </a>
-    </div>
+      <div className="dev-card-main">
+        <div className="dev-card-identity">
+          <img className="dev-card-avatar" src={DEVELOPER.avatar} alt={DEVELOPER.name} />
+          <div className="dev-card-info">
+            <span className="dev-card-label">مطور DZ AGENT</span>
+            <h3 className="dev-card-name">{DEVELOPER.fullName}</h3>
+            <span className="dev-card-handle">{DEVELOPER.name}</span>
+            <span className="dev-card-role">مطوّر ومهندس ذكاء اصطناعي · الجزائر</span>
+          </div>
+        </div>
+
+        <p className="dev-card-bio">
+          منشئ منصة <strong>DZ AGENT</strong>، يعمل على تطوير حلول الذكاء الاصطناعي والأنظمة متعددة الوكلاء،
+          مع اهتمام بمعالجة اللغة الطبيعية ودعم الدارجة الجزائرية.
+        </p>
+
+        <div className="dev-card-section">
+          <span className="dev-card-section-title">مجالات التخصص</span>
+          <div className="dev-card-skills">
+            <span>AI Development</span>
+            <span>Multi-Agent Systems</span>
+            <span>NLP</span>
+            <span>Full-Stack</span>
+            <span>الدارجة الجزائرية</span>
+          </div>
+        </div>
+
+        <a className="dev-card-feature" href={DEVELOPER.tv} target="_blank" rel="noopener noreferrer">
+          <span className="dev-card-feature-icon">📺</span>
+          <span><strong>ظهور إعلامي</strong><small>ضيف بالتلفزيون الوطني الجزائري في موضوع الذكاء الاصطناعي</small></span>
+          <span className="dev-card-arrow">↗</span>
+        </a>
+
+        <a className="dev-card-certificate" href={DEVELOPER.certificate} target="_blank" rel="noopener noreferrer">
+          🏅 الاطلاع على شهادة Replit الرسمية <span>↗</span>
+        </a>
+
+        <div className="dev-card-socials" aria-label="روابط التواصل">
+          <a className="dev-social dev-social--facebook" href={DEVELOPER.facebookWeb} target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+          <a className="dev-social" href={DEVELOPER.instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a className="dev-social" href={DEVELOPER.tiktok} target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+          <a className="dev-social" href={DEVELOPER.youtube} target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+        </div>
+      </div>
+    </section>
   )
 }
 

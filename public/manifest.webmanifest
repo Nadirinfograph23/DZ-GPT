@@ -17,10 +17,10 @@
   ],
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "/dz-agent-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
@@ -30,9 +30,9 @@
       "description": "ابدأ محادثة جديدة مع DZ AGENT",
       "icons": [
         {
-          "src": "/icon.svg",
-          "sizes": "any",
-          "type": "image/svg+xml"
+          "src": "/dz-agent-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
@@ -42,9 +42,9 @@
       "description": "وكيل الذكاء الاصطناعي الجزائري",
       "icons": [
         {
-          "src": "/icon.svg",
-          "sizes": "any",
-          "type": "image/svg+xml"
+          "src": "/dz-agent-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     }

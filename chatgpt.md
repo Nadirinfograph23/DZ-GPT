@@ -3033,3 +3033,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Branch: `feature/developer-profile-card-2026-12-09`, based on active Worker branch HEAD `0a176e61bbb3aa7890cea38de71688f48aa85bbf`.
 - Commits: `4a105b47` (component), `6ef52c3d` (styles), `6534735a` (chat card rendering), `61560a39` (static facts).
 - Not merged or deployed. CI/build and live UI verification are pending. No programmed developer facts outside the presentation/link updates were rewritten.
+
+
+## 2026-12-09 — Correct DZ Agent header Facebook destination
+
+- Root cause: the Facebook icon in the DZ Agent top bar used the old share URL `https://www.facebook.com/share/1AM1jDkz8o/` instead of the developer's canonical profile.
+- Updated the Facebook destination in `src/pages/DZHome.tsx` (including its Android app deep-link fallback) and the corresponding Facebook link/deep-link in `src/App.tsx` to `https://www.facebook.com/nadir.infograph.2025/`.
+- No changes to the icon appearance, layout, developer-card content, answer routing, download flows, or other platform links.
+- Work branch: `fix/dzagent-header-facebook-profile-link-2026-12-09`, based on developer-card badge/social-button merge commit `853aaf7f54b1a07a4e130556e2d1c37f78a37c9a`.
+- This header-link correction is isolated and not merged or deployed. CI and mobile tap verification are pending; production remains on the previous deployed version until explicit approval and successful Worker deployment.

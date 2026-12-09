@@ -3077,3 +3077,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Platform limitation: browsers do not expose a universal PWA-uninstall event. On Android/Chrome, showing the banner again depends on Chrome firing `beforeinstallprompt` after the app is uninstalled and install eligibility is restored; this cannot be guaranteed immediately by website code. iOS Safari does not expose the same install prompt event, so automatic uninstall detection is not available there.
 - No production merge/deployment or real-device visual verification has been performed for these latest changes. Run the PR build checks, then test Android install → uninstall → revisit in Chrome.
 - Scope exclusions: no chat routing, programmed answers, YouTube/DZTube, social download behavior, APIs, or backend logic changed.
+
+
+## 2026-12-09 — About developer profile and social links
+
+- Updated the About developer card to use the canonical Facebook profile URL already used by the main DZ Agent header.
+- Added the requested blue verified-style check badge over the developer profile photo.
+- Added the missing TikTok social link and retained the existing Instagram, YouTube, and GitHub links.
+- Forced all About social-button labels to white with no underline, including visited, hover, and focus states.
+- Changed Facebook navigation in both About and the main header to direct HTTPS navigation to avoid mobile deep-link fallback popups being blocked by browsers.
+- Scope is limited to the developer profile/social-link presentation and Facebook navigation; no chat routing, programmed answers, backend APIs, or download handlers were changed.
+- Build and production deployment checks are pending; verify the About page and Facebook handoff on Android before merging.

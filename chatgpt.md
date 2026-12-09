@@ -3105,3 +3105,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added a narrow geometric color band along the lower edge and a softly illuminated frame around the icon. Existing Facebook, certificate and DZ CHAT controls, destinations, dimensions, and click handlers remain intact.
 - No chat routing, programmed answers, APIs, download handlers, PWA behavior, or other homepage cards were changed.
 - Work branch: design/algerian-zellij-home-navbar-2026-12-09, based on merge commit ceb2303a0b2c1da1b057abf0e4c3b3af598cee89. Build and regression checks are pending; no production deployment has been made for this navbar refinement.
+
+
+## 2026-12-09 — تلميح تحريك زر القائمة العائمة في الصفحة الرئيسية
+
+- أضيفت فقاعة عربية قصيرة فوق زر QuickNav بالنص «يمكنك تحريك زر القائمة» لتوضيح إمكانية سحب الزر.
+- تظهر الفقاعة عند فتح صفحة البداية `/`، بما في ذلك تحديث الصفحة، وتختفي تلقائياً بعد 4 ثوانٍ.
+- لا تظهر في بقية الصفحات. وعند انتقال المستخدم إلى الصفحة الرئيسية داخل التطبيق تظهر من جديد؛ لا تُغيّر آلية السحب أو حفظ موضع الزر.
+- التغيير محصور في `src/components/QuickNav.tsx` و`src/styles/quick-nav.css` مع هذا التوثيق. لا تغيير في مسارات التنقل أو الأجوبة المبرمجة أو API أو وظائف التحميل.
+- فرع العمل: `feat/quicknav-drag-hint-home-only-2026-12-09`، مبني على `c4b09f4368c03023ac353e95e52daffb2356a7ef`. يلزم نجاح CI والبناء والنشر والتحقق من الإصدار قبل اعتبار التحديث حياً.

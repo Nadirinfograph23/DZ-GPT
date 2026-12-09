@@ -3042,3 +3042,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - No changes to the icon appearance, layout, developer-card content, answer routing, download flows, or other platform links.
 - Work branch: `fix/dzagent-header-facebook-profile-link-2026-12-09`, based on developer-card badge/social-button merge commit `853aaf7f54b1a07a4e130556e2d1c37f78a37c9a`.
 - This header-link correction is isolated and not merged or deployed. CI and mobile tap verification are pending; production remains on the previous deployed version until explicit approval and successful Worker deployment.
+
+
+## 2026-12-09 — Official DZ AGENT app icon and platform introduction
+
+- User-selected official icon uploaded in GitHub issue #214 (original attachment: https://github.com/user-attachments/assets/e78780fd-0d6f-4e4c-a74d-afbe3f3aab81).
+- Replaced the legacy `public/icon.svg` artwork with a scalable wrapper that renders the exact supplied image; the original artwork remains hosted by the GitHub issue attachment.
+- Updated `index.html` browser favicon and Apple touch icon references, and bumped the manifest query version.
+- Updated `public/manifest.webmanifest` so the installed PWA and shortcut icons use the new DZ AGENT mark.
+- Bumped the service-worker shell cache to v14 and added the new icon to its precache list so stale app-shell icons are invalidated.
+- Added a separate programmed platform-introduction fact in `lib/static-facts.js`, triggered by explicit “what is DZ AGENT?” style questions. Existing developer identity and creator-answer rules remain separate and unchanged.
+- No YouTube, downloader, DZTube, developer-card identity, or other programmed-answer routing logic was changed.
+- Validation and production deployment are pending PR checks and explicit user approval.

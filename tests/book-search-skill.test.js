@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { isBookSearchIntent, selectArchiveBookFiles } from '../lib/skills/book-search-skill.js'
-for (const q of ['ابحث عن كتاب الحيوان','تحميل تفسير ابن كثير','قاموس عربي إنجليزي','أريد كتاب عن التاريخ','find a dictionary book']) assert.equal(isBookSearchIntent(q), true, q)
+for (const q of ['ابحث عن كتاب الحيوان','تحميل تفسير ابن كثير','قاموس عربي إنجليزي','أريد كتاب عن التاريخ','رواية البؤساء','find a dictionary book']) assert.equal(isBookSearchIntent(q), true, q)
 for (const q of ['أريد تطبيق لتحميل الفيديو','مباريات اليوم','ما معنى الكتاب']) assert.equal(isBookSearchIntent(q), false, q)
 
 const archiveFiles = [

@@ -234,17 +234,7 @@ function isDeveloperQuery(text: string): boolean {
 }
 const DEVELOPER_RESPONSE = `👨‍💻 **نذير حوامرية — Nadir Infograph** 🇩🇿
 
-مطوّر ومهندس ذكاء اصطناعي جزائري من **عنابة**، منشئ **DZ AGENT** — منصة الذكاء الاصطناعي الجزائرية الأولى.
-
-🎯 **تخصصاته:** Full-Stack AI Development · Multi-Agent Systems · NLP · الدارجة الجزائرية
-
-📺 **ظهور تلفزيوني:** ضيف في **التلفزيون الوطني الجزائري** مع الدكتورة **عوماري فاطمة الزهراء** حول الذكاء الاصطناعي
-🎬 [شاهد الحلقة](https://youtu.be/-DPOFfvRS-Q?si=TOkP1VFTApMcktJ7)
-
-🌐 **تواصل معه:**
-🔵 [فيسبوك](https://www.facebook.com/share/1AM1jDkz8o/) | 📸 [إنستغرام](https://www.instagram.com/nadir.infograph?igsh=ZmJsZGhheXB0emli) | 🎵 [تيكتوك](https://www.tiktok.com/@nadirinfograph2) | ▶️ [يوتيوب](https://www.youtube.com/@Nadirinfograph)
-
-🏅 [شاهد شهادة Replit الرسمية](https://dzagent.app/dz-agent-certificate.html)`
+مطوّر ومهندس ذكاء اصطناعي جزائري، ومنشئ **DZ AGENT**. تظهر سيرته ومجالات تخصصه وروابطه الرسمية في بطاقة المطور أدناه.`
 
 // ===== LANGUAGE DETECTION =====
 type OcrLang = { code: 'ar' | 'fr' | 'en'; label: string; flag: string; dir: 'rtl' | 'ltr' }
@@ -760,10 +750,12 @@ function App() {
       abortRef.current = new AbortController()
       const response = await fetchAIResponse(apiMessages, selectedModel, abortRef.current.signal)
 
+      const developerReply = isDeveloperQuery(text)
       const assistantMessage: Message = {
         id: generateId(),
         role: 'assistant',
-        content: response,
+        content: developerReply ? '' : response,
+        showDevCard: developerReply,
         imageSearchQuery: selectedModel === 'dz-agent' && isConfirmedImageSearchResponse(text, response) ? text : undefined,
       }
 

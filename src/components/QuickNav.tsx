@@ -54,6 +54,7 @@ export default function QuickNav() {
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number; currentX: number; currentY: number; moved: boolean } | null>(null)
   const suppressClickRef = useRef(false)
   const [fabPosition, setFabPosition] = useState<{ x: number; y: number } | null>(null)
+  const [showDragHint, setShowDragHint] = useState(false)
 
   useEffect(() => {
     try {
@@ -121,6 +122,17 @@ export default function QuickNav() {
     setVisible(true)
   }, [pathname])
 
+  // Show the drag hint only on the homepage, for four seconds per visit/reload.
+  useEffect(() => {
+    if (pathname !== '/') {
+      setShowDragHint(false)
+      return
+    }
+    setShowDragHint(true)
+    const timer = window.setTimeout(() => setShowDragHint(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [pathname])
+
   useEffect(() => {
     const handler = () => setOpen(true)
     window.addEventListener('dz:open-quicknav', handler)
@@ -175,6 +187,22 @@ export default function QuickNav() {
       >
         {open ? <X size={20} /> : <LayoutGrid size={20} />}
       </button>
+
+      {showDragHint && (
+        <div
+          className="qnav-drag-hint"
+          role="status"
+          aria-live="polite"
+          style={fabPosition ? {
+            left: Math.max(8, Math.min(window.innerWidth - 192, fabPosition.x + (fabRef.current?.offsetWidth || 50) / 2 - 92)),
+            top: Math.max(8, fabPosition.y - 42),
+            right: 'auto',
+          } : undefined}
+        >
+          يمكنك تحريك زر القائمة
+          <span className="qnav-drag-hint-arrow" aria-hidden="true" />
+        </div>
+      )}
 
       <div ref={drawerRef} className={`qnav-drawer${open ? ' qnav-drawer--open' : ''}`}>
         <div className="qnav-drawer-header">

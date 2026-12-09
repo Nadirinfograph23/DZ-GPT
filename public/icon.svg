@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">DZ AGENT</title>
-  <desc id="desc">Official DZ AGENT app icon, featuring the Algerian-inspired blue and gold mark.</desc>
-  <image href="https://github.com/user-attachments/assets/e78780fd-0d6f-4e4c-a74d-afbe3f3aab81" xlink:href="https://github.com/user-attachments/assets/e78780fd-0d6f-4e4c-a74d-afbe3f3aab81" width="512" height="512" preserveAspectRatio="xMidYMid meet"/>
+  <desc id="desc">Official DZ AGENT app icon.</desc>
+  <image href="/dz-agent-icon-192.png" xlink:href="/dz-agent-icon-192.png" width="512" height="512" preserveAspectRatio="xMidYMid meet"/>
 </svg>

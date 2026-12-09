@@ -9171,14 +9171,14 @@ ${rows}
                                 try { domain = new URL(src).searchParams.get('domain') || '' } catch (_) {}
                                 const label = imgEl.props?.alt || domain
                                 return (
-                                  <a href={href} target="_blank" rel="noopener noreferrer" className="dz-src-chip">
+                                  <a href={href} target="_blank" rel="noopener noreferrer" className="dz-src-chip" onClick={event => event.stopPropagation()}>
                                     <img src={src} alt={label} className="dz-src-favicon" />
                                     <span className="dz-src-name">{label}</span>
                                   </a>
                                 )
                               }
                               return (
-                                <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+                                <a href={href} target="_blank" rel="noopener noreferrer" {...props} onClick={event => { props.onClick?.(event); event.stopPropagation() }}>
                                   {children}
                                 </a>
                               )

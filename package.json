@@ -62,7 +62,8 @@
     "undici": "^7.30.0",
     "ws": "^8.21.3",
     "xlsx": "^0.18.5",
-    "youtube-sr": "^4.3.12"
+    "youtube-sr": "^4.3.12",
+    "docx-preview": "^0.3.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

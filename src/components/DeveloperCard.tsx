@@ -58,7 +58,7 @@ export function DeveloperCard() {
         </a>
 
         <div className="dev-card-socials" aria-label="روابط التواصل">
-          <a className="dev-social dev-social--facebook" href={DEVELOPER.facebookWeb} target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+          <a className="dev-social dev-social--facebook" href={DEVELOPER.facebookWeb} target="_blank" rel="noopener noreferrer">Facebook · حساب المطور ↗</a>
           <a className="dev-social" href={DEVELOPER.instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a>
           <a className="dev-social" href={DEVELOPER.tiktok} target="_blank" rel="noopener noreferrer">TikTok ↗</a>
           <a className="dev-social" href={DEVELOPER.youtube} target="_blank" rel="noopener noreferrer">YouTube ↗</a>

@@ -55,7 +55,7 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
   const canDownload = !!downloadProxy
 
   useEffect(() => {
-    if (!open || !isPdfPreview) return
+    if (!open || !canPreview || !isPdfPreview) return
     let cancelled = false
     let timedOut = false
     let settled = false
@@ -93,10 +93,10 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
       if (!cancelled && !timedOut) setPdfLoading(false)
     })
     return () => { cancelled = true; window.clearTimeout(timeoutId); void task.destroy().catch(() => {}) }
-  }, [open, isPdfPreview, previewProxy])
+  }, [open, canPreview, isPdfPreview, previewProxy])
 
   useEffect(() => {
-    if (!open || !isDocxPreview || !docxContainerRef.current) return
+    if (!open || !canPreview || !isDocxPreview || !docxContainerRef.current) return
     let cancelled = false
     const controller = new AbortController()
     const container = docxContainerRef.current
@@ -144,7 +144,7 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
       if (container) container.innerHTML = ''
       if (styles) styles.innerHTML = ''
     }
-  }, [open, isDocxPreview, previewProxy])
+  }, [open, canPreview, isDocxPreview, previewProxy])
 
   useEffect(() => {
     if (!pdf || !canvasRef.current) return

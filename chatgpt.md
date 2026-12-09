@@ -3142,3 +3142,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - الاعتماد: docx-preview@0.3.7 (Apache-2.0)، مثبت في package.json وpackage-lock.json، ويستخدم JSZip الموجود أصلاً في المشروع.
 - الاختبارات المضافة: اختبار اختيار DOCX العام مع استبعاد الملف الخاص، وأولوية PDF عند توفره، واختبار قبول DOCX عبر البروكسي ووضع التنزيل.
 - حالة هذه المهمة عند كتابة السجل: التعديلات على الفرع، ولم تُنشأ PR بعد. يجب التحقق من npm ci وnpm run build وCloudflare Worker dry-run، ثم مراجعة المخرجات قبل فتح PR. لا تدمج أو تعتبر معاينة Word منشورة قبل نجاح الفحوصات والتحقق من النشر.
+
+
+## 2026-12-09 — إصلاح ربط أزرار معاينة وتحميل ملفات Word في نتائج الكتب
+
+- سبب الخلل: مسار Express الاحتياطي `GET /api/tools/books` ظلّ يعرض نتائج Open Library القديمة فقط، ولم يكن يمرّر حقول `previewUrl` و`downloadUrl` و`format` التي يحتاجها `BookAccessPanel`. لذلك كان رابط «فتح المصدر» يظهر وحده عند استخدام مسار Express/Vercel.
+- تم ربط مسار Express بمحرك البحث متعدد المصادر `searchBooks` نفسه المستخدم في Cloudflare Worker، مع تمرير بيانات DOCX/PDF وحقول المعاينة والتنزيل إلى الواجهة عبر serializer مشترك.
+- أضيف مسار احتياطي آمن `GET/HEAD /api/tools/books/file` في Express، يطبق allowlist لنطاقات وامتدادات الكتب، ويتحقق من كل redirect، ويدعم Range وMIME الصحيح لـ DOCX وPDF عند تشغيل مسار Express.
+- أضيف اختبار `tests/book-search-api.test.js` للتحقق من عدم إسقاط روابط DOCX أو حالة التنزيل، وأضيف إلى أمر build وسير عمل Book Finder CI.
+- التغيير على فرع مستقل `fix/book-search-docx-buttons-api-bridge-2026-12-09` مبني على دمج PR #222. لم يتم الدمج أو النشر بعد. يلزم نجاح CI والبناء ومراجعة diff قبل طلب موافقة المستخدم.
+- لا تغيير في أولوية PDF، أو منطق البحث، أو الأجوبة المبرمجة، أو وظائف DZTube والتنزيلات الأخرى.

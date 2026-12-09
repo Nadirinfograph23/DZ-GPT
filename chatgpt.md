@@ -3152,3 +3152,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أضيف اختبار `tests/book-search-api.test.js` للتحقق من عدم إسقاط روابط DOCX أو حالة التنزيل، وأضيف إلى أمر build وسير عمل Book Finder CI.
 - التغيير على فرع مستقل `fix/book-search-docx-buttons-api-bridge-2026-12-09` مبني على دمج PR #222. لم يتم الدمج أو النشر بعد. يلزم نجاح CI والبناء ومراجعة diff قبل طلب موافقة المستخدم.
 - لا تغيير في أولوية PDF، أو منطق البحث، أو الأجوبة المبرمجة، أو وظائف DZTube والتنزيلات الأخرى.
+
+
+## 2026-12-09 — دعم تنزيل أرشيفات ZIP وRAR في نتائج البحث عن الكتب
+
+- وسّع اختيار الملفات العامة في Internet Archive لقبول ZIP وRAR كخيارات تنزيل عند عدم توفر PDF أو DOCX أو EPUB، مع استبعاد الملفات الخاصة.
+- تظل المعاينة مقتصرة على PDF وDOCX كما كانت؛ ملفات ZIP وRAR تُعرض كتنزيل فقط ولا تُرسل إلى قارئ المستندات.
+- أضيف ZIP وRAR إلى allowlist الآمن لبروكسي ملفات الكتب، وإلى أنواع MIME في كل من Cloudflare Worker وExpress/Vercel، مع استمرار فرض Content-Disposition: attachment عند طلب التنزيل.
+- أضيفت اختبارات لاختيار أرشيف ZIP/RAR، واستبعاد الأرشيف الخاص، وقبول روابط التنزيل عبر البروكسي.
+- التغيير على الفرع feat/book-search-zip-rar-download-2026-12-09 المبني على دمج إصلاح أزرار DOCX 4cfb8c430c575faafa7e1d533c66fed77cfe16c8. لم يُدمج أو يُنشر بعد؛ يلزم نجاح CI والبناء والتحقق من نشر Worker قبل اختباره على الموقع الحي.
+- لا تغيير في ترتيب PDF/DOCX/EPUB، أو قارئ PDF/Word، أو وظائف التنزيل الأخرى أو الأجوبة المبرمجة.

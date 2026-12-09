@@ -3065,3 +3065,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Updated the programmed platform introduction to display the local PNG. The GitHub attachment is retained only as provenance; production asset delivery no longer depends on it.
 - PWA manifest currently declares the verified 192×192 icon; no unverified 512×512 asset is declared.
 - CI and deployment checks remain pending; do not merge without explicit approval.
+
+
+## 2026-12-09 — PWA status bar, reinstall detection and official-icon banner
+
+- Extended PR #217 on branch `fix/pwa-android-status-bar-theme-2026-12-09`.
+- Android/browser chrome color: HTML `theme-color` and manifest `theme_color` both use `#0d0d0d`, matching the PWA shell background. Manifest URL query was bumped to invalidate the prior cached manifest.
+- PWA install banner and both platform guides now use the official local `/dz-agent-icon-192.png?v=2` asset instead of the legacy `/pwa-192x192.png` path.
+- Redesigned the banner and guide surfaces with a dark navy/charcoal glass treatment, cool blue-indigo highlights, an ornamental frame/glow around the official app icon, and matching install/guide buttons. This is scoped to PWA install UI only.
+- Reinstall behavior: the component no longer exits early solely because the persistent `dz_pwa_installed` marker exists. It continues listening for `beforeinstallprompt`; when Chrome makes the app installable again after uninstall, that event clears the old marker and reopens the banner. The banner remains hidden inside standalone display mode and after a fresh `appinstalled` event.
+- Platform limitation: browsers do not expose a universal PWA-uninstall event. On Android/Chrome, showing the banner again depends on Chrome firing `beforeinstallprompt` after the app is uninstalled and install eligibility is restored; this cannot be guaranteed immediately by website code. iOS Safari does not expose the same install prompt event, so automatic uninstall detection is not available there.
+- No production merge/deployment or real-device visual verification has been performed for these latest changes. Run the PR build checks, then test Android install → uninstall → revisit in Chrome.
+- Scope exclusions: no chat routing, programmed answers, YouTube/DZTube, social download behavior, APIs, or backend logic changed.

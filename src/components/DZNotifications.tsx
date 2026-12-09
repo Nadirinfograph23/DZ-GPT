@@ -101,8 +101,8 @@ export default function DZNotifications({ theme }: Props) {
     if (swReg?.showNotification) {
       swReg.showNotification(title, {
         body,
-        icon:    '/pwa-192x192.png',
-        badge:   '/pwa-192x192.png',
+        icon:    '/dz-agent-icon-192.png?v=2',
+        badge:   '/dz-agent-icon-192.png?v=2',
         tag:     'dz-notif-' + Date.now(),
         dir:     'rtl',
         lang:    'ar',
@@ -115,7 +115,7 @@ export default function DZNotifications({ theme }: Props) {
     try {
       new Notification(title, {
         body,
-        icon: '/pwa-192x192.png',
+        icon: '/dz-agent-icon-192.png?v=2',
         tag:  'dz-notif-' + Date.now(),
         dir:  'rtl',
         lang: 'ar',

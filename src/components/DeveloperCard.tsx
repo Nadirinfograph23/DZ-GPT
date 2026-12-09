@@ -22,7 +22,13 @@ export function DeveloperCard() {
       </div>
       <div className="dev-card-main">
         <div className="dev-card-identity">
-          <img className="dev-card-avatar" src={DEVELOPER.avatar} alt={DEVELOPER.name} />
+          <span className="dev-card-avatar-wrap">
+            <img className="dev-card-avatar" src={DEVELOPER.avatar} alt={DEVELOPER.name} />
+            <svg className="dev-card-verified" viewBox="0 0 24 24" role="img" aria-label="شارة توثيق زرقاء">
+              <circle cx="12" cy="12" r="11" fill="#1877F2" />
+              <path d="m6.8 12.2 3.35 3.35 7.1-7.1" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
           <div className="dev-card-info">
             <span className="dev-card-label">مطور DZ AGENT</span>
             <h3 className="dev-card-name">{DEVELOPER.fullName}</h3>

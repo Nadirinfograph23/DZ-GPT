@@ -37845,31 +37845,84 @@ app.get('/api/radio/browser/search', async (req, res) => {
 })
 
 // ═══════════════════════════════════════════════════════════════════
-// GET /api/tools/books — Open Library free book search (no API key)
+// GET /api/tools/books — shared multi-source book search (Worker + Express)
 // ═══════════════════════════════════════════════════════════════════
 app.get('/api/tools/books', async (req, res) => {
-  const q     = (req.query.q || '').toString().trim()
-  const limit = Math.min(Number(req.query.limit) || 8, 20)
-  if (!q) return res.status(400).json({ error: 'q is required' })
+  const q = String(req.query.q || '').trim().slice(0, 180)
+  const limit = Math.min(12, Number(req.query.limit) || 8)
+  if (!q) return res.status(400).json({ books: [], total: 0, error: 'q is required' })
   try {
-    const fields = 'key,title,author_name,first_publish_year,cover_i,subject,number_of_pages_median,language'
-    const url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&fields=' + fields + '&limit=' + limit
-    const r = await fetch(url, { headers: { 'User-Agent': 'DZ-GPT/1.0' }, signal: AbortSignal.timeout(10000) })
-    if (!r.ok) throw new Error('OpenLibrary error')
-    const data = await r.json()
-    const books = (data.docs || []).map(b => ({
-      key: b.key,
-      title: b.title || 'بدون عنوان',
-      authors: Array.isArray(b.author_name) ? b.author_name.slice(0, 3) : [],
-      year: b.first_publish_year || null,
-      cover: b.cover_i ? ('https://covers.openlibrary.org/b/id/' + b.cover_i + '-M.jpg') : null,
-      pages: b.number_of_pages_median || null,
-      subjects: Array.isArray(b.subject) ? b.subject.slice(0, 3) : [],
-      url: b.key ? ('https://openlibrary.org' + b.key) : null,
-    }))
-    res.json({ total: data.numFound, books })
+    const [{ searchBooks }, { serializeBookSearchResponse }] = await Promise.all([
+      import('./lib/skills/book-search-skill.js'),
+      import('./lib/book-search-api.js'),
+    ])
+    const result = await searchBooks(q, limit)
+    res.set('Cache-Control', 'public, max-age=120, s-maxage=120, stale-while-revalidate=300')
+    return res.json(serializeBookSearchResponse(result))
   } catch (err) {
-    res.status(503).json({ error: 'Open Library unavailable', message: err.message })
+    console.warn('[Books] multi-source search failed:', err?.message || err)
+    return res.status(503).json({ books: [], total: 0, error: 'Book search unavailable' })
+  }
+})
+
+// Same-origin, allowlisted file proxy for DOCX/PDF preview and download when
+// requests are served by the Express/Vercel fallback rather than the Worker.
+app.all('/api/tools/books/file', async (req, res) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return res.sendStatus(405)
+  const rawFileUrl = String(req.query.url || '')
+  try {
+    const { isAllowedBookFileUrl } = await import('./lib/book-file-access.js')
+    if (!isAllowedBookFileUrl(rawFileUrl)) return res.status(400).send('Unsupported book file URL')
+    let target = new URL(rawFileUrl)
+    const upstreamHeaders = new Headers()
+    for (const name of ['range', 'if-range']) {
+      const value = req.get(name)
+      if (value) upstreamHeaders.set(name, value)
+    }
+    let upstream = null
+    for (let redirect = 0; redirect <= 4; redirect++) {
+      upstream = await fetch(target.toString(), {
+        method: req.method,
+        headers: upstreamHeaders,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(25000),
+      })
+      if (![301, 302, 303, 307, 308].includes(upstream.status)) break
+      const location = upstream.headers.get('location')
+      if (!location || redirect === 4) return res.status(502).send('Book source redirect unavailable')
+      target = new URL(location, target)
+      if (!isAllowedBookFileUrl(target.toString())) return res.status(403).send('Book source redirect is not allowed')
+    }
+    if (!upstream || (!upstream.ok && upstream.status !== 206)) {
+      return res.status(upstream?.status || 502).send('Book source file unavailable')
+    }
+    for (const name of ['content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified']) {
+      const value = upstream.headers.get(name)
+      if (value) res.set(name, value)
+    }
+    const ext = target.pathname.split('/').pop()?.split('.').pop()?.toLowerCase() || ''
+    const mime = {
+      pdf: 'application/pdf',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      epub: 'application/epub+zip',
+      txt: 'text/plain; charset=utf-8',
+    }
+    const fileName = (target.pathname.split('/').pop() || 'book-file')
+      .replace(/["\\\\\r\n]/g, '_')
+    res.set('Content-Type', mime[ext] || upstream.headers.get('content-type') || 'application/octet-stream')
+    res.set('Content-Disposition', (req.query.download === '1' ? 'attachment' : 'inline') + '; filename="' + fileName + '"')
+    res.set('Cache-Control', req.query.download === '1' ? 'private, no-store' : 'public, max-age=300')
+    res.set('X-Content-Type-Options', 'nosniff')
+    res.set('Access-Control-Allow-Origin', '*')
+    res.set('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges, Content-Disposition')
+    res.status(upstream.status)
+    if (req.method === 'HEAD' || !upstream.body) return res.end()
+    const { Readable } = await import('node:stream')
+    return Readable.fromWeb(upstream.body).pipe(res)
+  } catch (err) {
+    console.warn('[Books] file proxy failed:', err?.message || err)
+    if (!res.headersSent) return res.status(502).send('تعذر جلب ملف الكتاب من المصدر حالياً.')
+    return res.end()
   }
 })
 

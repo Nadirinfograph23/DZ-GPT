@@ -1,6 +1,6 @@
 // DZ AGENT — Service Worker v5.0
 // يدعم: PWA install، offline caching، push notifications، auto-update versioning
-const SHELL_CACHE   = 'dz-gpt-shell-v13'  // ← رُفع لإجبار كل المتصفحات على استلام SW_UPDATED
+const SHELL_CACHE   = 'dz-gpt-shell-v15'  // ← رُفع لإجبار كل المتصفحات على استلام SW_UPDATED
 const AUDIO_CACHE   = 'dz-tube-audio-v1'
 const ALL_CACHES    = [SHELL_CACHE, AUDIO_CACHE]
 const VERSION_CHECK_INTERVAL = 2 * 60 * 1000  // 2 دقائق — أسرع كشف
@@ -12,8 +12,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
       .then(cache => cache.addAll([
-        '/pwa-192x192.png',
-        '/pwa-512x512.png',
+        '/icon.svg',
+        '/dz-agent-icon-192.png',
         '/manifest.webmanifest',
       ]).catch(() => {}))
   )

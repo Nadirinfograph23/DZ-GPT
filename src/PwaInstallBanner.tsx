@@ -153,14 +153,19 @@ export default function PwaInstallBanner() {
   const [installing, setInstalling] = useState(false)
 
   useEffect(() => {
-    // لا تظهر إذا مُثِّت فعلاً
-    if (isInstalled() || wasInstalled()) return
+    // لا تظهر داخل التطبيق المثبّت نفسه.
+    if (isInstalled()) return
 
-    // على الهاتف فقط
+    // على الهاتف فقط.
     if (!isMobile()) return
+
+    // إذا كان Chrome قد أعلن أن التطبيق قابل للتثبيت مجدداً،
+    // فهذا يعني أن المستخدم أزال النسخة السابقة أو لم تعد مثبتة.
+    const previouslyInstalled = wasInstalled()
 
     if (window.__pwaPrompt) {
       setDeferredPrompt(window.__pwaPrompt)
+      setVisible(true)
     }
 
     const handler = (e: Event) => {
@@ -168,6 +173,8 @@ export default function PwaInstallBanner() {
       const prompt = e as BeforeInstallPromptEvent
       window.__pwaPrompt = prompt
       setDeferredPrompt(prompt)
+      setVisible(true)
+      try { localStorage.removeItem(PWA_INSTALLED_KEY) } catch {}
     }
     window.addEventListener('beforeinstallprompt', handler)
 
@@ -179,8 +186,11 @@ export default function PwaInstallBanner() {
     }
     window.addEventListener('appinstalled', onInstalled)
 
-    // يظهر دائماً بعد ثانيتين على الهاتف
-    const timer = setTimeout(() => setVisible(true), 2000)
+    // لا نعيد إظهار دليل التثبيت تلقائياً بعد تثبيت سابق؛
+    // ننتظر beforeinstallprompt من المتصفح عند إزالة التطبيق وإتاحته للتثبيت مجدداً.
+    const timer = setTimeout(() => {
+      if (!previouslyInstalled) setVisible(true)
+    }, 2000)
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler)

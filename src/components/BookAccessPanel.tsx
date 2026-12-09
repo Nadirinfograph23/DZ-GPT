@@ -18,8 +18,8 @@ function safeFilename(title: string, extension: string) {
   return (title.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 90) || 'book') + '.' + extension
 }
 
-export default function BookAccessPanel({ title, previewUrl, downloadUrl, downloadAvailable }: {
-  title: string; previewUrl?: string; downloadUrl?: string; downloadAvailable?: boolean
+export default function BookAccessPanel({ title, previewUrl, downloadUrl, downloadAvailable, format }: {
+  title: string; previewUrl?: string; downloadUrl?: string; downloadAvailable?: boolean; format?: string
 }) {
   const [open, setOpen] = useState(false)
   const [pdf, setPdf] = useState<PdfDocument | null>(null)
@@ -233,7 +233,7 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
       {canPreview && <button type="button" className="dz-book-access__button dz-book-access__button--preview" onClick={() => setOpen(true)}><Eye size={16} /> معاينة {isDocxPreview ? 'Word' : 'PDF'}</button>}
       {canDownload && <button type="button" className="dz-book-access__button dz-book-access__button--download" onClick={downloadBook} disabled={downloading}>
         {downloading ? <Loader2 size={16} className="dz-book-access__spin" /> : downloadDone ? <CheckCircle2 size={16} /> : <Download size={16} />}
-        {downloading ? 'جارٍ تحميل الملف' : downloadDone ? 'تم تجهيز الملف' : 'تحميل ' + ((downloadUrl || '').split(/[?#]/)[0].toLowerCase().endsWith('.pdf') ? 'PDF' : 'الكتاب')}
+        {downloading ? 'جارٍ تحميل الملف' : downloadDone ? 'تم تجهيز الملف' : 'تحميل ' + ((downloadUrl || '').split(/[?#]/)[0].toLowerCase().endsWith('.pdf') ? 'PDF' : (downloadUrl || '').split(/[?#]/)[0].toLowerCase().endsWith('.docx') ? 'Word' : 'الكتاب')}
       </button>}
       {downloading && <div className="dz-book-access__progress" role="status" aria-live="polite"><div className="dz-book-access__progress-track"><span style={{ width: downloadProgress === null ? '35%' : downloadProgress + '%' }} className={downloadProgress === null ? 'is-indeterminate' : ''} /></div><small>{downloadProgress === null ? 'جارٍ نقل الملف…' : downloadProgress + '%'}</small></div>}
       {downloadError && <small className="dz-book-access__error">{downloadError}</small>}
@@ -249,7 +249,7 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
             onTouchEnd={event => event.stopPropagation()}
           >
             <header className="dz-pdf-viewer__header"><div className="dz-pdf-viewer__heading"><FileText size={19} /><div><strong>{title}</strong><small>قارئ {isDocxPreview ? 'Word' : 'PDF'} داخل DZ Agent</small></div></div><button type="button" className="dz-pdf-viewer__close" onClick={() => setOpen(false)} aria-label="إغلاق"><X size={20} /></button></header>
-            <nav className="dz-pdf-viewer__toolbar" aria-label="أدوات قارئ PDF">
+            <nav className="dz-pdf-viewer__toolbar" aria-label={'أدوات قارئ ' + (isDocxPreview ? 'Word' : 'PDF')}>
               <div className="dz-pdf-viewer__page-tools">
                 <button type="button" onClick={() => goToPage(page - 1)} disabled={!canNavigate || page <= 1} aria-label="الصفحة السابقة"><ChevronRight size={18} /></button>
                 <input aria-label="رقم الصفحة" inputMode="numeric" value={pageInput} onChange={event => setPageInput(event.target.value)} onBlur={() => goToPage(Number(pageInput))} onKeyDown={event => { if (event.key === 'Enter') goToPage(Number(pageInput)) }} />
@@ -309,10 +309,10 @@ export default function BookAccessPanel({ title, previewUrl, downloadUrl, downlo
               }}
             >
               <div className={'dz-pdf-viewer__touch-hints' + (touchHintsVisible ? ' is-visible' : '')} aria-hidden={!touchHintsVisible}>
-                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--right" onClick={event => { event.stopPropagation(); goToPage(page - 1) }} disabled={!pdf || page <= 1} aria-label="الصفحة السابقة، جهة اليمين">
+                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--right" onClick={event => { event.stopPropagation(); goToPage(page - 1) }} disabled={!canNavigate || page <= 1} aria-label="الصفحة السابقة، جهة اليمين">
                   <ChevronRight size={28} /><span>السابق</span>
                 </button>
-                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--left" onClick={event => { event.stopPropagation(); goToPage(page + 1) }} disabled={!pdf || page >= pageCount} aria-label="الصفحة التالية، جهة اليسار">
+                <button type="button" className="dz-pdf-viewer__touch-hint dz-pdf-viewer__touch-hint--left" onClick={event => { event.stopPropagation(); goToPage(page + 1) }} disabled={!canNavigate || page >= pageCount} aria-label="الصفحة التالية، جهة اليسار">
                   <ChevronLeft size={28} /><span>التالي</span>
                 </button>
               </div>

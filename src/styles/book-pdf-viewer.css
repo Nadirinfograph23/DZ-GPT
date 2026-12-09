@@ -41,3 +41,16 @@
 .dz-pdf-viewer__footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-top:1px solid rgba(148,163,184,.16);color:#94a3b8;font-size:.72rem}
 .dz-pdf-viewer__footer button{border:0;border-radius:8px;padding:7px 12px;background:#0d9488;color:#fff;font-weight:700}
 @media(max-width:600px){.dz-pdf-viewer__backdrop{padding:0}.dz-pdf-viewer{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.dz-pdf-viewer__body{padding:8px}.dz-pdf-viewer__toolbar{padding:7px}.dz-pdf-viewer__page-tools,.dz-pdf-viewer__zoom-tools{gap:5px}}
+
+/* DOCX preview pages share the PDF reader shell, navigation and touch controls. */
+.dz-docx-viewer__scale{width:100%;min-width:0;transform-origin:top center}
+.dz-docx-viewer__styles{display:none}
+.dz-docx-viewer__container{width:100%;min-width:0;overflow:visible}
+.dz-docx-viewer__container .docx-wrapper{display:flex;flex-direction:column;align-items:center;gap:16px;padding:10px 0!important;background:#202938!important}
+.dz-docx-viewer__container .docx-wrapper>section.docx{flex:0 0 auto;margin:0 auto!important;box-shadow:0 8px 30px rgba(0,0,0,.35);color:#111827}
+.dz-docx-viewer__container .docx-wrapper>section.docx table{max-width:100%}
+.dz-docx-viewer__container img{max-width:100%;height:auto}
+@media(max-width:640px){
+  .dz-docx-viewer__container .docx-wrapper{align-items:flex-start}
+  .dz-docx-viewer__container .docx-wrapper>section.docx{margin-left:0!important;margin-right:0!important}
+}

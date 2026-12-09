@@ -7,6 +7,9 @@ on:
       - devin/1774405518-init-dz-gpt
     paths:
       - 'lib/skills/book-search-skill.js'
+      - 'lib/book-search-api.js'
+      - 'server.js'
+      - 'tests/book-search-api.test.js'
       - 'workers/entry.js'
       - 'src/components/DZChatBox.tsx'
       - 'src/components/BookAccessPanel.tsx'

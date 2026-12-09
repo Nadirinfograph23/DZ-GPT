@@ -1,96 +1,46 @@
-/* ===== DEVELOPER CARD (shared across DZ Agent + AI Quran) ===== */
-.dev-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 14px;
-  padding: 14px 16px;
-  background: linear-gradient(135deg, #111 0%, #181818 100%);
-  border: 1px solid #2a2a2a;
-  border-radius: 14px;
-  max-width: 320px;
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  direction: rtl;
+/* ===== DEVELOPER PROFILE CARD (shared across DZ Agent + AI Quran) ===== */
+.dev-card--profile {
+  display:block; width:100%; max-width:620px; margin:16px 0 8px; overflow:hidden;
+  color:#f4f7fb; background:linear-gradient(145deg,#101827 0%,#121c2e 58%,#17243a 100%);
+  border:1px solid rgba(148,163,184,.24); border-radius:20px;
+  box-shadow:0 16px 42px rgba(0,0,0,.24); direction:rtl;
 }
-
-.dev-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(200,255,0,0.04) 0%, transparent 60%);
-  pointer-events: none;
+.dev-card-cover {
+  min-height:66px; padding:17px 20px; display:flex; justify-content:space-between; align-items:center;
+  background:radial-gradient(circle at 12% 10%,rgba(34,197,94,.24),transparent 36%),linear-gradient(110deg,#132a38,#172c49 70%,#1b3654);
+  border-bottom:1px solid rgba(148,163,184,.16);
 }
-
-.dev-card:hover {
-  border-color: #3a3a3a;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-}
-
-.dev-card-avatar {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #c8ff00;
-  flex-shrink: 0;
-  background: #1a1a1a;
-}
-
-.dev-card-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-
-.dev-card-label {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #c8ff00;
-  opacity: 0.85;
-}
-
-.dev-card-name {
-  font-size: 15px;
-  font-weight: 700;
-  color: #f0f0f0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dev-card-role {
-  font-size: 12px;
-  color: #888;
-}
-
-.dev-card-fb {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #1877f2;
-  color: #fff;
-  text-decoration: none;
-  flex-shrink: 0;
-  transition: background 0.2s, transform 0.15s;
-  cursor: pointer;
-}
-
-.dev-card-fb:hover {
-  background: #1565d8;
-  transform: scale(1.08);
-}
-
-@media (max-width: 480px) {
-  .dev-card { max-width: 100%; gap: 10px; padding: 12px; }
-  .dev-card-avatar { width: 44px; height: 44px; }
-  .dev-card-name { font-size: 14px; }
+.dev-card-kicker {font-size:10px;letter-spacing:.12em;font-weight:800;color:#a7f3d0}
+.dev-card-flag {font-size:25px}
+.dev-card-main {padding:18px 20px 20px}
+.dev-card-identity {display:flex;align-items:center;gap:15px}
+.dev-card-avatar {width:78px;height:78px;border-radius:19px;object-fit:cover;border:2px solid rgba(134,239,172,.8);background:#1e293b;flex-shrink:0}
+.dev-card-info {display:flex;flex-direction:column;gap:3px;min-width:0}
+.dev-card-label {font-size:10px;font-weight:800;color:#86efac;letter-spacing:.06em}
+.dev-card-name {margin:0;font-size:22px;line-height:1.35;font-weight:900;color:#fff}
+.dev-card-handle {font-size:13px;font-weight:700;color:#cbd5e1}
+.dev-card-role {font-size:12px;color:#aebdce}
+.dev-card-bio {margin:17px 0 15px;color:#d6e0ec;font-size:13px;line-height:1.9}
+.dev-card-bio strong {color:#fff}
+.dev-card-section-title {display:block;margin-bottom:9px;font-size:12px;font-weight:800;color:#f8fafc}
+.dev-card-skills {display:flex;flex-wrap:wrap;gap:7px}
+.dev-card-skills span {padding:6px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.22);background:rgba(148,163,184,.09);color:#dbeafe;font-size:10px;font-weight:700}
+.dev-card-feature {display:flex;align-items:center;gap:11px;margin-top:17px;padding:12px;border:1px solid rgba(96,165,250,.25);border-radius:13px;background:rgba(30,64,110,.24);color:inherit;text-decoration:none}
+.dev-card-feature-icon {font-size:22px}
+.dev-card-feature span:nth-child(2) {display:flex;flex-direction:column;gap:3px;flex:1}
+.dev-card-feature strong {font-size:12px;color:#fff}
+.dev-card-feature small {font-size:11px;line-height:1.6;color:#b9c8d9}
+.dev-card-arrow {color:#93c5fd;font-size:17px}
+.dev-card-certificate {display:inline-flex;gap:7px;align-items:center;margin-top:13px;color:#fcd98b;text-decoration:none;font-size:12px;font-weight:800}
+.dev-card-socials {display:flex;flex-wrap:wrap;gap:8px;margin-top:17px;padding-top:15px;border-top:1px solid rgba(148,163,184,.18)}
+.dev-social {display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border:1px solid rgba(148,163,184,.24);border-radius:10px;color:#dbeafe;text-decoration:none;font-size:11px;font-weight:800;background:rgba(15,23,42,.35);transition:background .18s,border-color .18s,transform .18s}
+.dev-social:hover {background:rgba(59,130,246,.16);border-color:rgba(96,165,250,.55);transform:translateY(-1px)}
+.dev-social--facebook {background:#1877f2;border-color:#1877f2;color:#fff}
+@media(max-width:480px) {
+ .dev-card--profile {max-width:100%;border-radius:16px}
+ .dev-card-main {padding:15px}
+ .dev-card-avatar {width:66px;height:66px;border-radius:16px}
+ .dev-card-name {font-size:19px}
+ .dev-card-socials {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dev-social {width:100%;box-sizing:border-box}
 }

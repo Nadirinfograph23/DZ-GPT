@@ -3022,3 +3022,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Updated the general chat Markdown renderer with the same explicit external-link behavior.
 - This is an additive follow-up on PR #210's isolated branch. No developer answer text, precedence guard, YouTube flow, downloader service, or production deployment was changed.
 - Verification at this point: searched the edited source files and confirmed the old Facebook URL is absent; CI for the latest commit is running. Production behavior still requires deployment and a live mobile tap test.
+
+
+## 2026-12-09 — Modern developer résumé card and canonical Facebook profile
+
+- New developer Facebook URL supplied by the user: https://www.facebook.com/nadir.infograph.2025/ . This replaces the previous share URL in the static developer facts and DeveloperCard profile data.
+- Rebuilt the compact developer strip as a responsive résumé-style card: profile identity, DZ AGENT creator role, existing expertise areas, national TV appearance link, Replit certificate, and Facebook/Instagram/TikTok/YouTube links.
+- Developer-identity replies in the main chat now render the dedicated card instead of repeating a long plain-text bio; the existing identity keyword guard and response precedence remain unchanged.
+- Static developer fallback retains the identity and directs the UI to the card. Existing specialist facts and media appearance routes remain intact; only the Facebook destination was synchronized.
+- Branch: `feature/developer-profile-card-2026-12-09`, based on active Worker branch HEAD `0a176e61bbb3aa7890cea38de71688f48aa85bbf`.
+- Commits: `4a105b47` (component), `6ef52c3d` (styles), `6534735a` (chat card rendering), `61560a39` (static facts).
+- Not merged or deployed. CI/build and live UI verification are pending. No programmed developer facts outside the presentation/link updates were rewritten.

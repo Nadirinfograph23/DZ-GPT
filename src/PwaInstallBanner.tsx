@@ -42,7 +42,7 @@ function IosGuide({ onClose }: { onClose: () => void }) {
       <div className="pwa-guide-sheet" onClick={e => e.stopPropagation()}>
         <button className="pwa-guide-close" onClick={onClose}><X size={18} /></button>
         <div className="pwa-guide-header">
-          <img src="/pwa-192x192.png" alt="DZ AGENT" width={52} height={52} />
+          <img src="/dz-agent-icon-192.png?v=2" alt="DZ AGENT" width={52} height={52} />
           <h3 className="pwa-guide-title">تثبيت DZ AGENT على iPhone</h3>
           <p className="pwa-guide-note">يعمل فقط عبر متصفح Safari</p>
         </div>
@@ -91,7 +91,7 @@ function AndroidGuide({ onClose }: { onClose: () => void }) {
       <div className="pwa-guide-sheet" onClick={e => e.stopPropagation()}>
         <button className="pwa-guide-close" onClick={onClose}><X size={18} /></button>
         <div className="pwa-guide-header">
-          <img src="/pwa-192x192.png" alt="DZ AGENT" width={52} height={52} />
+          <img src="/dz-agent-icon-192.png?v=2" alt="DZ AGENT" width={52} height={52} />
           <h3 className="pwa-guide-title">تثبيت DZ AGENT على Android</h3>
           <p className="pwa-guide-note">عبر قائمة المتصفح</p>
         </div>
@@ -153,14 +153,19 @@ export default function PwaInstallBanner() {
   const [installing, setInstalling] = useState(false)
 
   useEffect(() => {
-    // لا تظهر إذا مُثِّت فعلاً
-    if (isInstalled() || wasInstalled()) return
+    // لا تظهر داخل التطبيق المثبّت نفسه.
+    if (isInstalled()) return
 
-    // على الهاتف فقط
+    // على الهاتف فقط.
     if (!isMobile()) return
+
+    // إذا كان Chrome قد أعلن أن التطبيق قابل للتثبيت مجدداً،
+    // فهذا يعني أن المستخدم أزال النسخة السابقة أو لم تعد مثبتة.
+    const previouslyInstalled = wasInstalled()
 
     if (window.__pwaPrompt) {
       setDeferredPrompt(window.__pwaPrompt)
+      setVisible(true)
     }
 
     const handler = (e: Event) => {
@@ -168,6 +173,8 @@ export default function PwaInstallBanner() {
       const prompt = e as BeforeInstallPromptEvent
       window.__pwaPrompt = prompt
       setDeferredPrompt(prompt)
+      setVisible(true)
+      try { localStorage.removeItem(PWA_INSTALLED_KEY) } catch {}
     }
     window.addEventListener('beforeinstallprompt', handler)
 
@@ -179,8 +186,11 @@ export default function PwaInstallBanner() {
     }
     window.addEventListener('appinstalled', onInstalled)
 
-    // يظهر دائماً بعد ثانيتين على الهاتف
-    const timer = setTimeout(() => setVisible(true), 2000)
+    // لا نعيد إظهار دليل التثبيت تلقائياً بعد تثبيت سابق؛
+    // ننتظر beforeinstallprompt من المتصفح عند إزالة التطبيق وإتاحته للتثبيت مجدداً.
+    const timer = setTimeout(() => {
+      if (!previouslyInstalled) setVisible(true)
+    }, 2000)
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler)
@@ -222,7 +232,7 @@ export default function PwaInstallBanner() {
     <>
       <div className="pwa-banner">
         <div className="pwa-banner-icon">
-          <img src="/pwa-192x192.png" alt="DZ AGENT" width={44} height={44} />
+          <img src="/dz-agent-icon-192.png?v=2" alt="DZ AGENT" width={44} height={44} />
         </div>
 
         <div className="pwa-banner-text">

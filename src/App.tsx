@@ -1108,7 +1108,7 @@ function App() {
 
           {/* Facebook link */}
           <a
-            href="https://www.facebook.com/share/1AM1jDkz8o/"
+            href="https://www.facebook.com/nadir.infograph.2025/"
             className="facebook-btn"
             target="_blank"
             rel="noopener noreferrer"
@@ -1116,9 +1116,9 @@ function App() {
               const isMobile = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent)
               if (isMobile) {
                 e.preventDefault()
-                window.location.href = 'fb://facewebmodal/f?href=https://www.facebook.com/share/1AM1jDkz8o/'
+                window.location.href = 'fb://facewebmodal/f?href=https://www.facebook.com/nadir.infograph.2025/'
                 setTimeout(() => {
-                  window.open('https://www.facebook.com/share/1AM1jDkz8o/', '_blank')
+                  window.open('https://www.facebook.com/nadir.infograph.2025/', '_blank')
                 }, 500)
               }
             }}

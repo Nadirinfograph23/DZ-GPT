@@ -3096,3 +3096,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Updated the root `package.json` Node.js engine declaration to `26.x`, matching the runtime version explicitly required by the Vercel build error.
 - This is a build-runtime compatibility correction only; it does not change application routing, programmed answers, APIs, or downloader behavior.
 - Re-run the PR build and Vercel preview before merging; production remains unchanged until the checks pass.
+
+
+## 2026-12-09 — Algerian zellij homepage navbar
+
+- Replaced the improvised circular navbar mark on the homepage with the approved local DZ AGENT icon asset (/dz-agent-icon-192.png?v=2), matching the favicon and installed PWA icon.
+- Refined only the fixed homepage navbar surface with subtle eight-point star/diamond geometry inspired by Algerian zellij, using cool turquoise, blue, restrained gold and deep charcoal to complement the official icon and existing dark theme.
+- Added a narrow geometric color band along the lower edge and a softly illuminated frame around the icon. Existing Facebook, certificate and DZ CHAT controls, destinations, dimensions, and click handlers remain intact.
+- No chat routing, programmed answers, APIs, download handlers, PWA behavior, or other homepage cards were changed.
+- Work branch: design/algerian-zellij-home-navbar-2026-12-09, based on merge commit ceb2303a0b2c1da1b057abf0e4c3b3af598cee89. Build and regression checks are pending; no production deployment has been made for this navbar refinement.

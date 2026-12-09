@@ -2995,3 +2995,20 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added regression tests for all four platforms, lookalike URL rejection, bare-link/explicit-download intent, proxy forwarding, and fixed-answer precedence.
 - Branch only: no merge, Cloudflare Worker deployment, production secret change, or live-site modification. Automated CI and real platform file-download smoke tests remain pending.
 - Rollback: revert only the social downloader module/card, the social route and response mapping, social CSS, the test/build entry, and this log entry. No YouTube, DZTube, or fixed-answer code requires rollback.
+
+
+### Validation update — 2026-12-09 08:37 Africa/Algiers
+
+- PR #210 head `16bcf33ae0d64794970e311d95f9ffc415f30e0a`: all eight GitHub Actions workflows completed successfully:
+  - Programming Agent Regression
+  - DZ Tube Free Download Verification (including Worker bundle validation without deployment)
+  - Dynamic Router and Evidence Guard CI
+  - Validate dashboard data fix
+  - Validate Football Matchday Feature
+  - Current Officeholder Verification CI
+  - DZ Agent Live TV CI
+  - Book Finder Regression
+- Railway account inspection confirmed the configured upstream host `nadir-downloader-test-test.up.railway.app` belongs to the live `nadir-downloader-test` service in the Railway test environment; latest deployment status is SUCCESS.
+- Railway HTTP/runtime logs show a real `GET /api/proxy` request for a public TikTok short link returning HTTP 200 on 2026-12-09 07:38 UTC (08:38 Algeria local time). This confirms one real upstream TikTok proxy request, not an end-to-end test of the new DZ Agent Worker route or a verified downloaded file.
+- No equivalent current log evidence was found for Facebook, Instagram, or Pinterest in the same time window. Their real end-to-end download checks remain outstanding.
+- PR remains open and unmerged. Cloudflare production deployment and the live DZ Agent site are unchanged.

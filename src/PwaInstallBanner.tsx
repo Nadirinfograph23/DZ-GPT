@@ -42,7 +42,7 @@ function IosGuide({ onClose }: { onClose: () => void }) {
       <div className="pwa-guide-sheet" onClick={e => e.stopPropagation()}>
         <button className="pwa-guide-close" onClick={onClose}><X size={18} /></button>
         <div className="pwa-guide-header">
-          <img src="/pwa-192x192.png" alt="DZ AGENT" width={52} height={52} />
+          <img src="/dz-agent-icon-192.png?v=2" alt="DZ AGENT" width={52} height={52} />
           <h3 className="pwa-guide-title">تثبيت DZ AGENT على iPhone</h3>
           <p className="pwa-guide-note">يعمل فقط عبر متصفح Safari</p>
         </div>
@@ -91,7 +91,7 @@ function AndroidGuide({ onClose }: { onClose: () => void }) {
       <div className="pwa-guide-sheet" onClick={e => e.stopPropagation()}>
         <button className="pwa-guide-close" onClick={onClose}><X size={18} /></button>
         <div className="pwa-guide-header">
-          <img src="/pwa-192x192.png" alt="DZ AGENT" width={52} height={52} />
+          <img src="/dz-agent-icon-192.png?v=2" alt="DZ AGENT" width={52} height={52} />
           <h3 className="pwa-guide-title">تثبيت DZ AGENT على Android</h3>
           <p className="pwa-guide-note">عبر قائمة المتصفح</p>
         </div>
@@ -222,7 +222,7 @@ export default function PwaInstallBanner() {
     <>
       <div className="pwa-banner">
         <div className="pwa-banner-icon">
-          <img src="/pwa-192x192.png" alt="DZ AGENT" width={44} height={44} />
+          <img src="/dz-agent-icon-192.png?v=2" alt="DZ AGENT" width={44} height={44} />
         </div>
 
         <div className="pwa-banner-text">

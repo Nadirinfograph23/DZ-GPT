@@ -5,6 +5,7 @@ const docx='https://archive.org/download/sample-book/sample.docx'
 assert.equal(isAllowedBookFileUrl(pdf),true)
 assert.equal(isAllowedBookFileUrl(docx),true)
 assert.equal(getBookFileProxyUrl(docx),'/api/tools/books/file?url='+encodeURIComponent(docx))
+assert.equal(getBookFileProxyUrl(docx,true).includes('download=1'),true)
 assert.equal(isAllowedBookFileUrl('https://ia800.us.archive.org/download/sample/sample.pdf'),true)
 assert.equal(isAllowedBookFileUrl('https://www.gutenberg.org/cache/epub/1/pg1.txt'),true)
 for (const bad of ['https://evil.example/sample.pdf','http://archive.org/download/a.pdf','https://archive.org/a.exe','https://archive.org.evil.example/a.pdf','https://user:pass@archive.org/a.pdf']) assert.equal(isAllowedBookFileUrl(bad),false,bad)

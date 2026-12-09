@@ -6,7 +6,7 @@ export const DEVELOPER = {
   fullName: 'نذير حوامرية',
   avatar: 'https://i.postimg.cc/Y0zgGHqt/FB-IMG-1775858111445.jpg',
   facebookUsername: 'nadir.infograph23',
-  facebookWeb: 'https://facebook.com/nadir.infograph23',
+  facebookWeb: 'https://www.facebook.com/share/1AM1jDkz8o/',
 }
 
 function isMobile() {

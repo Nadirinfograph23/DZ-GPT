@@ -2982,3 +2982,43 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - This sports formatting fix is not yet merged or deployed. It must pass the sports regression and full build before PR review; do not describe it as live until the Cloudflare Worker deployment and production smoke tests succeed.
 
 - First PR CI run caught a test-only regex escaping mistake in the new CSS dimension assertion (the logo styles themselves were present); corrected the assertion to inspect the dedicated style block directly. No application-code regression was reported by that failed test step, and production was not touched by PR CI.
+
+
+## 2026-12-09 — Restore social-link download routing in DZ Agent chat (isolated branch)
+
+- Branch: `fix/chat-social-download-routing-livebase-2026-12-09`, based on the active Worker branch `devin/1774405518-init-dz-gpt` at its current production source.
+- Root cause: social download chat routing/card work existed only in unmerged branches (#194 and #196); the active Worker had no non-YouTube social-link interception, so TikTok/Instagram URLs could fall through to generic AI.
+- Added a download-only route for public Facebook, TikTok, Instagram, and Pinterest video links. A bare supported link or explicit download request returns the existing-style download card; no summary, comments, translation, or content analysis is added.
+- YouTube retains its independent download and Insight flows. The social card uses the blue button, white text, and byte-based progress UI.
+- Precedence protection: the new chat interception is placed after the existing developer identity/fixed guards, static knowledge, specialist routes, YouTube, sports, and live/current-officeholder verification, immediately before the generic AI fallback. No canned-answer text or logic is changed.
+- Added a same-origin Worker streaming endpoint `GET /api/social-download` using the existing Nadir Downloader test service host, with HTTPS platform URL validation, origin/fetch-site checks, bounded timeout, streaming response, and soft per-IP throttling.
+- Added regression tests for all four platforms, lookalike URL rejection, bare-link/explicit-download intent, proxy forwarding, and fixed-answer precedence.
+- Branch only: no merge, Cloudflare Worker deployment, production secret change, or live-site modification. Automated CI and real platform file-download smoke tests remain pending.
+- Rollback: revert only the social downloader module/card, the social route and response mapping, social CSS, the test/build entry, and this log entry. No YouTube, DZTube, or fixed-answer code requires rollback.
+
+
+### Validation update — 2026-12-09 08:37 Africa/Algiers
+
+- PR #210 head `16bcf33ae0d64794970e311d95f9ffc415f30e0a`: all eight GitHub Actions workflows completed successfully:
+  - Programming Agent Regression
+  - DZ Tube Free Download Verification (including Worker bundle validation without deployment)
+  - Dynamic Router and Evidence Guard CI
+  - Validate dashboard data fix
+  - Validate Football Matchday Feature
+  - Current Officeholder Verification CI
+  - DZ Agent Live TV CI
+  - Book Finder Regression
+- Railway account inspection confirmed the configured upstream host `nadir-downloader-test-test.up.railway.app` belongs to the live `nadir-downloader-test` service in the Railway test environment; latest deployment status is SUCCESS.
+- Railway HTTP/runtime logs show a real `GET /api/proxy` request for a public TikTok short link returning HTTP 200 on 2026-12-09 07:38 UTC (08:38 Algeria local time). This confirms one real upstream TikTok proxy request, not an end-to-end test of the new DZ Agent Worker route or a verified downloaded file.
+- No equivalent current log evidence was found for Facebook, Instagram, or Pinterest in the same time window. Their real end-to-end download checks remain outstanding.
+- PR remains open and unmerged. Cloudflare production deployment and the live DZ Agent site are unchanged.
+
+
+## 2026-12-09 — Synchronize developer social links and make chat links directly actionable
+
+- Updated the Facebook destination to the currently configured developer page `https://www.facebook.com/share/1AM1jDkz8o/` in the legacy hardcoded response, static developer facts, home/header Facebook shortcut, and reusable DeveloperCard. This removes the previous `/nadir.infograph23` destination from these active source files.
+- Kept the developer facts and programmed response content intact; only the Facebook URL changed.
+- Updated the DZ Agent chat Markdown link renderer so normal links and source chips stop click propagation and open as external links in a new tab. This prevents parent message interactions from intercepting taps intended for Facebook, YouTube, Instagram, TikTok, and other linked destinations.
+- Updated the general chat Markdown renderer with the same explicit external-link behavior.
+- This is an additive follow-up on PR #210's isolated branch. No developer answer text, precedence guard, YouTube flow, downloader service, or production deployment was changed.
+- Verification at this point: searched the edited source files and confirmed the old Facebook URL is absent; CI for the latest commit is running. Production behavior still requires deployment and a live mobile tap test.

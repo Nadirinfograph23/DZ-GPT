@@ -3012,3 +3012,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Railway HTTP/runtime logs show a real `GET /api/proxy` request for a public TikTok short link returning HTTP 200 on 2026-12-09 07:38 UTC (08:38 Algeria local time). This confirms one real upstream TikTok proxy request, not an end-to-end test of the new DZ Agent Worker route or a verified downloaded file.
 - No equivalent current log evidence was found for Facebook, Instagram, or Pinterest in the same time window. Their real end-to-end download checks remain outstanding.
 - PR remains open and unmerged. Cloudflare production deployment and the live DZ Agent site are unchanged.
+
+
+## 2026-12-09 — Synchronize developer social links and make chat links directly actionable
+
+- Updated the Facebook destination to the currently configured developer page `https://www.facebook.com/share/1AM1jDkz8o/` in the legacy hardcoded response, static developer facts, home/header Facebook shortcut, and reusable DeveloperCard. This removes the previous `/nadir.infograph23` destination from these active source files.
+- Kept the developer facts and programmed response content intact; only the Facebook URL changed.
+- Updated the DZ Agent chat Markdown link renderer so normal links and source chips stop click propagation and open as external links in a new tab. This prevents parent message interactions from intercepting taps intended for Facebook, YouTube, Instagram, TikTok, and other linked destinations.
+- Updated the general chat Markdown renderer with the same explicit external-link behavior.
+- This is an additive follow-up on PR #210's isolated branch. No developer answer text, precedence guard, YouTube flow, downloader service, or production deployment was changed.
+- Verification at this point: searched the edited source files and confirmed the old Facebook URL is absent; CI for the latest commit is running. Production behavior still requires deployment and a live mobile tap test.

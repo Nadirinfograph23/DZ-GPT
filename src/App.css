@@ -2377,3 +2377,130 @@ body:has(.dza-page) {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
 }
+
+/* ===== DZ AGENT official-icon PWA banner refinement ===== */
+.pwa-banner {
+  max-width: 390px;
+  gap: 11px;
+  padding: 11px 13px 11px 10px;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(56, 189, 248, 0.16), transparent 44%),
+    radial-gradient(ellipse at 100% 100%, rgba(129, 140, 248, 0.13), transparent 48%),
+    linear-gradient(145deg, rgba(24, 29, 43, 0.98), rgba(13, 16, 26, 0.98) 58%, rgba(9, 11, 18, 0.99));
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.62),
+    0 0 24px rgba(56, 189, 248, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.pwa-banner::before {
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.10), transparent 38%, rgba(0,0,0,.12)),
+    radial-gradient(circle at 94% 18%, rgba(125, 211, 252, .26) 0 1px, transparent 1.8px);
+  background-size: auto, 13px 13px;
+  opacity: .82;
+}
+
+.pwa-banner-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(125, 211, 252, .28), transparent 67%),
+    linear-gradient(145deg, rgba(51, 65, 96, .78), rgba(17, 24, 39, .92));
+  border: 1px solid rgba(125, 211, 252, .34);
+  box-shadow: 0 0 18px rgba(56, 189, 248, .14), inset 0 1px 0 rgba(255,255,255,.16);
+}
+
+.pwa-banner-icon::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 1px solid rgba(129, 140, 248, .22);
+  border-radius: 20px;
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+
+.pwa-banner-icon::after {
+  content: '✦';
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  color: #a5e7ff;
+  font-size: 12px;
+  text-shadow: 0 0 9px rgba(56, 189, 248, .8);
+  pointer-events: none;
+}
+
+.pwa-banner-icon img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .34);
+}
+
+.pwa-banner-title { color: #f8fbff; letter-spacing: .1px; }
+.pwa-banner-sub { color: rgba(220, 232, 248, .76); }
+
+.pwa-install-btn,
+.pwa-install-btn--ios,
+.pwa-install-btn--guide {
+  color: #f8fbff;
+  background: linear-gradient(135deg, #38bdf8 0%, #3978e8 54%, #6366f1 100%);
+  border: 1px solid rgba(191, 219, 254, .36);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.26), 0 4px 13px rgba(37, 99, 235, .28);
+}
+
+.pwa-install-btn:hover,
+.pwa-install-btn--ios:hover,
+.pwa-install-btn--guide:hover {
+  background: linear-gradient(135deg, #60ccff, #4f86f5 54%, #7475ff);
+}
+
+.pwa-dismiss-btn { color: rgba(220, 232, 248, .62); }
+.pwa-dismiss-btn:hover { color: #fff; }
+
+.pwa-guide-sheet {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(56, 189, 248, .12), transparent 48%),
+    linear-gradient(160deg, #171d2b, #0d111b 72%);
+  border-color: rgba(148, 163, 184, .24);
+}
+
+.pwa-guide-header img {
+  border: 1px solid rgba(125, 211, 252, .32);
+  box-shadow: 0 5px 22px rgba(56, 189, 248, .22);
+}
+
+.pwa-guide-step { background: rgba(255,255,255,.035); border-color: rgba(148,163,184,.16); }
+.pwa-guide-step-num {
+  color: #fff;
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  box-shadow: 0 3px 10px rgba(59, 130, 246, .22);
+}
+.pwa-guide-step-icon--green { color: #7dd3fc; }
+.pwa-guide-done {
+  color: #fff;
+  background: linear-gradient(135deg, #38bdf8, #3978e8 54%, #6366f1);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, .24);
+}
+.pwa-guide-done:hover { background: linear-gradient(135deg, #60ccff, #4f86f5 54%, #7475ff); }
+
+@media (max-width: 380px) {
+  .pwa-banner { gap: 8px; padding-inline: 9px; }
+  .pwa-banner-icon { flex-basis: 48px; width: 48px; height: 48px; }
+  .pwa-banner-icon img { width: 39px; height: 39px; }
+  .pwa-banner-title { font-size: 13px; }
+  .pwa-banner-sub { font-size: 10px; }
+  .pwa-install-btn { padding: 8px 10px; font-size: 12px; }
+}

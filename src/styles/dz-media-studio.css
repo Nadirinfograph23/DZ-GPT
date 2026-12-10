@@ -1134,3 +1134,40 @@
 .dms-reference-preview button { align-self:flex-start; border:1px solid rgba(248,113,113,.35); background:rgba(248,113,113,.08); color:#fca5a5; border-radius:7px; padding:5px 9px; font:inherit; cursor:pointer; }
 .dms-upload-hint { color:#9ca3af; font-size:11px; line-height:1.6; margin:8px 0 0; }
 @media(max-width:480px) { .dms-quota-heading { align-items:flex-start; } .dms-quota-actions { flex-shrink:0; } }
+
+
+/* ─── Puter account profile ───────────────────────────── */
+.dms-puter-profile {
+  display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  max-width:1060px; margin:0 auto 16px; padding:12px 16px;
+  background:linear-gradient(120deg,rgba(233,255,100,.075),rgba(15,23,41,.72));
+  border:1px solid rgba(233,255,100,.22); border-radius:15px;
+  box-sizing:border-box;
+}
+.dms-puter-profile-main { display:flex; align-items:center; gap:11px; min-width:0; }
+.dms-puter-avatar {
+  width:42px; height:42px; flex:0 0 42px; border-radius:50%; object-fit:cover;
+  border:1px solid rgba(233,255,100,.42); background:#202633;
+}
+.dms-puter-avatar--fallback {
+  display:flex; align-items:center; justify-content:center; color:#e9ff64;
+  font-size:20px; font-weight:800;
+}
+.dms-puter-profile-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.dms-puter-profile-copy strong { color:#f3f4f6; font-size:13px; }
+.dms-puter-profile-copy span { color:#cbd5e1; font-size:11px; }
+.dms-puter-profile-copy small { color:#9ca3af; font-size:10px; line-height:1.4; }
+.dms-puter-profile-actions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.dms-puter-profile-actions button {
+  border:1px solid rgba(255,255,255,.14); border-radius:9px; padding:8px 12px;
+  background:rgba(255,255,255,.06); color:#e5e7eb; font:inherit; font-size:11px;
+  cursor:pointer; white-space:nowrap;
+}
+.dms-puter-profile-actions button:disabled { opacity:.55; cursor:wait; }
+.dms-puter-profile-actions .dms-puter-login { background:#e9ff64; border-color:#e9ff64; color:#111827; font-weight:800; }
+.dms-puter-profile-actions .dms-puter-logout { border-color:rgba(248,113,113,.3); color:#fca5a5; background:rgba(248,113,113,.07); }
+@media(max-width:520px) {
+  .dms-puter-profile { margin:0 12px 14px; padding:11px; align-items:flex-start; }
+  .dms-puter-profile-actions { width:100%; }
+  .dms-puter-profile-actions button { flex:1; }
+}

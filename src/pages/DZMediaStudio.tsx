@@ -484,7 +484,7 @@ export default function DZMediaStudio() {
                         : <div className="dms-quota-muted">سيظهر تقدير عدد الصور بعد أول عملية ناجحة؛ فالتكلفة تتغير حسب النموذج والجودة والأبعاد.</div>}
                     </div>
                   ) : <p className="dms-quota-muted">{puterAccountStatus}</p>}
-                  {!puterSignedIn && <button type="button" onClick={connectPuterAccount} className="dms-quota-signin">تسجيل الدخول إلى Puter</button>}
+                  {!puterSignedIn && <button type="button" onClick={() => connectPuterAccount(false)} className="dms-quota-signin">تسجيل الدخول إلى Puter</button>}
                   <p className="dms-quota-footnote">تُستخدم الحصة الشهرية أولاً، ثم الكريديت المدفوع إن وجد. قد تختلف التكلفة حسب النموذج والجودة والأبعاد.</p>
                 </div>
               )}

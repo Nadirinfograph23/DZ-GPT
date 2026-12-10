@@ -1926,6 +1926,7 @@
   transition: background .22s ease, color .22s ease;
 }
 .aq-root[data-theme="beige"] {
+  --aq-secondary-accent: #FF8F3A;
   --aq-bg: #EADBC8;
   --aq-surface: #F1E5D6;
   --aq-surface-2: #E2D0BA;
@@ -1935,6 +1936,14 @@
   --aq-accent: #4C5E3B;
   --aq-accent-soft: rgba(76,94,59,.12);
   --aq-on-accent: #FFFFFF;
+}
+.aq-root[data-theme="beige"] .aq-bookmarks-count {
+  background: var(--aq-secondary-accent);
+  color: #211A14;
+}
+.aq-root[data-theme="beige"] .aq-bookmark-action-btn--del:hover {
+  border-color: var(--aq-secondary-accent);
+  color: var(--aq-secondary-accent);
 }
 .aq-root .aq-header, .aq-root .aq-sidebar, .aq-root .aq-ai-panel, .aq-root .aq-tabs,
 .aq-root .aq-verse-search-panel, .aq-root .aq-verse-card, .aq-root .aq-tafsir-card, .aq-root .aq-player,

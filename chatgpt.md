@@ -3199,3 +3199,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Regression validation is pending; do not merge or deploy until checks pass.
 
 - Follow-up CI diagnosis: multiple workflows were blocked by a pre-existing JSX syntax typo in the Quran bookmarks button (`className` expression missing its closing brace). Fixed the single delimiter in `AIQuran.tsx`; no runtime behavior changed. Re-run CI and verify all checks before merge/deploy.
+
+
+## 2026-12-10 — إصلاح توافق Wrangler في فحص CI لصفحة القرآن
+
+- أظهرت سجلات PR #227 أن اختبار الانحدار الخاص بثيمي القرآن وجميع اختبارات المشروع وTypeScript وبناء Vite نجحت.
+- فشل فحص Cloudflare Worker الجاف في Workflow `Validate Football Matchday Feature` لأن خطوة إعداد Node كانت تثبت `22.12.0` بينما Wrangler الحالي يتطلب `22.19.0` أو أحدث.
+- تم تعديل إصدار Node في `.github/workflows/validate-sports-matchday.yml` إلى `22.19.0` فقط؛ لا تعديل في كود التطبيق أو إعدادات النشر.
+- commit الإصلاح: `a2483f821f9372da7e21537eb4c06423a3784f11`.
+- يجب إعادة فحوص PR #227 والتحقق من نجاح جميع مهام Worker dry-run. لا merge ولا production deploy ضمن هذه الخطوة.

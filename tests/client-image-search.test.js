@@ -32,6 +32,15 @@ const requested = []
 globalThis.fetch = async (input) => {
   const url = String(input)
   requested.push(url)
+  if (url.startsWith('/api/images/search?')) {
+    return new Response(JSON.stringify({ images: [{
+      id: 'pin-1', title: 'Pinterest decor inspiration', source: 'Pinterest',
+      url: 'https://i.pinimg.com/736x/sample.jpg',
+      fullUrl: 'https://i.pinimg.com/originals/sample.jpg',
+      sourceUrl: 'https://www.pinterest.com/pin/123/',
+      width: 1200, height: 1800, creator: 'Sample creator',
+    }] }), { status: 200, headers: { 'content-type': 'application/json' } })
+  }
   if (url.startsWith('https://commons.wikimedia.org/')) {
     return new Response(JSON.stringify({ query: { pages: {
       1: { pageid: 1, title: 'File:Studio.jpg', imageinfo: [{ url: 'https://upload.wikimedia.org/studio.jpg', thumburl: 'https://upload.wikimedia.org/thumb.jpg', width: 1600, height: 1000, mime: 'image/jpeg', descriptionurl: 'https://commons.wikimedia.org/wiki/File:Studio.jpg', extmetadata: { LicenseShortName: { value: 'CC BY-SA' } } }] },
@@ -54,7 +63,7 @@ try {
   assert.equal(result.results[0].dimensions.width, 1600)
   assert.ok(result.external_searches.some((item) => item.source === 'Pinterest'))
   assert.ok(result.external_searches.some((item) => item.source === 'Unsplash'))
-  assert.ok(requested.every((url) => url.startsWith('https://commons.wikimedia.org/') || url.startsWith('https://api.openverse.org/')))
+  assert.ok(requested.some((url) => url.startsWith('/api/images/search?') && url.includes('source=pinterest')))\n  assert.ok(requested.some((url) => url.startsWith('https://commons.wikimedia.org/')))\n  assert.ok(requested.some((url) => url.startsWith('https://api.openverse.org/')))
 } finally {
   globalThis.fetch = originalFetch
 }

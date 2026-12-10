@@ -9,7 +9,7 @@ assert.match(page, /setQuranTheme\(theme => theme === 'navy' \? 'beige' : 'navy'
 assert.match(page, /localStorage\.setItem\('aq-theme', quranTheme\)/)
 assert.match(page, /aq-theme-toggle/)
 assert.match(css, /#0B0E14/)
-assert.match(css, /#7C838F/)
+assert.match(css, /rgba\(124,\s*131,\s*143,\s*\.34\)/)
 assert.match(css, /#3DFF8B/)
 assert.match(css, /#EADBC8/)
 assert.match(css, /#4C5E3B/)

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import JSZip from 'jszip'
 import { buildImageSearchPlan, searchClientImages, downloadImageDirect } from '../../lib/image-search/client.js'
 import '../styles/image-search-studio.css'
 
@@ -12,6 +13,8 @@ export function ImageSearchStudio({ query }: { query: string }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [zoom, setZoom] = useState(1)
   const [downloadState, setDownloadState] = useState('')
+  const [albumLoading, setAlbumLoading] = useState(false)
+  const [albumMessage, setAlbumMessage] = useState('')
   const plan = useMemo(() => buildImageSearchPlan(query), [query])
 
   useEffect(() => {
@@ -46,6 +49,43 @@ export function ImageSearchStudio({ query }: { query: string }) {
     const downloaded = await downloadImageDirect(item.full_image_url, 'dz-agent-' + item.id.replace(/[^a-z0-9_-]/gi, '-') + '.jpg')
     setDownloadState((downloaded ? 'done:' : 'fallback:') + item.id)
     window.setTimeout(() => setDownloadState(''), 5000)
+  }
+
+  const handleDownloadAlbum = async () => {
+    if (!results.length || albumLoading) return
+    setAlbumLoading(true)
+    setAlbumMessage('')
+    try {
+      const zip = new JSZip()
+      const outcomes = await Promise.allSettled(results.map(async (item, index) => {
+        const response = await fetch(item.full_image_url, { mode: 'cors', credentials: 'omit' })
+        if (!response.ok) throw new Error('Image unavailable')
+        const blob = await response.blob()
+        if (!blob.type.startsWith('image/')) throw new Error('Not an image')
+        const extension = blob.type.split('/')[1]?.split('+')[0] || 'jpg'
+        const safeTitle = (item.title || 'image').normalize('NFKD')
+          .replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'image'
+        zip.file(String(index + 1).padStart(2, '0') + '-' + safeTitle + '.' + extension, blob)
+      }))
+      const added = outcomes.filter((item) => item.status === 'fulfilled').length
+      if (!added) throw new Error('تعذر تنزيل الصور من المصادر الحالية')
+      const archive = await zip.generateAsync({ type: 'blob', compression: 'STORE' })
+      const objectUrl = URL.createObjectURL(archive)
+      const anchor = document.createElement('a')
+      anchor.href = objectUrl
+      anchor.download = 'dz-agent-image-album.zip'
+      anchor.rel = 'noopener'
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000)
+      const skipped = results.length - added
+      setAlbumMessage(skipped ? `تم تجهيز الألبوم: ${added} صورة، وتعذر إدراج ${skipped} بسبب قيود المصدر.` : `تم تجهيز الألبوم كاملاً: ${added} صورة.`)
+    } catch (err) {
+      setAlbumMessage(err instanceof Error ? err.message : 'تعذر تجهيز الألبوم حالياً.')
+    } finally {
+      setAlbumLoading(false)
+    }
   }
 
   return (
@@ -87,7 +127,13 @@ export function ImageSearchStudio({ query }: { query: string }) {
 
       {results.length > 0 && (
         <>
-          <div className="dza-is-count">{results.length} نتيجة قابلة للعرض · {payload?.fetched_at ? new Date(payload.fetched_at).toLocaleTimeString() : ''}</div>
+          <div className="dza-is-results-toolbar">
+            <div className="dza-is-count">{results.length} نتيجة قابلة للعرض · {payload?.fetched_at ? new Date(payload.fetched_at).toLocaleTimeString() : ''}</div>
+            <button type="button" className="dza-is-download-album" onClick={handleDownloadAlbum} disabled={albumLoading}>
+              {albumLoading ? 'جارٍ تجهيز الألبوم…' : '⬇ تحميل الألبوم ZIP'}
+            </button>
+          </div>
+          {albumMessage && <p className="dza-is-album-message" role="status">{albumMessage}</p>}
           <div className="dza-is-grid">
             {results.map((item, index) => (
               <article className="dza-is-card" key={item.id}>
@@ -97,7 +143,7 @@ export function ImageSearchStudio({ query }: { query: string }) {
                 </button>
                 <div className="dza-is-card-meta">
                   <div className="dza-is-card-top">
-                    <span className={'dza-is-badge ' + (item.source === 'Openverse' ? 'is-openverse' : 'is-commons')}>{item.source}</span>
+                    <span className={'dza-is-badge ' + (item.source === 'Pinterest' ? 'is-pinterest' : item.source === 'Openverse' ? 'is-openverse' : 'is-commons')}>{item.source}</span>
                     <small>{item.dimensions.width && item.dimensions.height ? item.dimensions.width + ' × ' + item.dimensions.height : 'الأبعاد غير متاحة'}</small>
                   </div>
                   <p title={item.title}>{item.title}</p>

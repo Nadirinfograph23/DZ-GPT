@@ -3197,3 +3197,5 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added the requested warm orange `#FF8F3A` as a restrained secondary accent in the beige theme, applied to bookmark count and destructive bookmark hover states.
 - Kept olive `#4C5E3B` as the primary accent and left all Quran behavior unchanged.
 - Regression validation is pending; do not merge or deploy until checks pass.
+
+- Follow-up CI diagnosis: multiple workflows were blocked by a pre-existing JSX syntax typo in the Quran bookmarks button (`className` expression missing its closing brace). Fixed the single delimiter in `AIQuran.tsx`; no runtime behavior changed. Re-run CI and verify all checks before merge/deploy.

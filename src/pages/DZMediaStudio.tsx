@@ -5,7 +5,9 @@ import '../styles/dz-media-studio.css'
 // ── Interfaces ───────────────────────────────────────────────────────────────
 interface ModelDef { id: string; label: string; badge?: string; tier: 'fast' | 'premium'; group: string; desc?: string }
 interface PuterUsageInfo { allowanceInfo?: { monthUsageAllowance?: number; remaining?: number } }
-declare global { interface Window { puter?: { ai?: { txt2img: (prompt: string, options: Record<string, unknown>) => Promise<HTMLImageElement> }; auth?: { isSignedIn?: () => boolean; signIn?: () => Promise<unknown>; getMonthlyUsage?: () => Promise<PuterUsageInfo> } } } }
+interface PuterUserInfo { username?: string; [key: string]: unknown }
+interface PuterProfileInfo { username?: string; display_name?: string; picture?: string | null }
+declare global { interface Window { puter?: { ai?: { txt2img: (prompt: string, options: Record<string, unknown>) => Promise<HTMLImageElement> }; auth?: { isSignedIn?: () => boolean; signIn?: (options?: { request_auth?: boolean }) => Promise<unknown>; signOut?: () => void; getUser?: () => Promise<PuterUserInfo | null>; getProfile?: () => Promise<PuterProfileInfo | null>; getMonthlyUsage?: () => Promise<PuterUsageInfo> } } } }
 let puterSdkPromise: Promise<void> | null = null
 function loadPuterSdk(): Promise<void> {
   if (window.puter?.ai?.txt2img) return Promise.resolve()
@@ -94,6 +96,7 @@ export default function DZMediaStudio() {
   const [quality, setQuality]           = useState('high')
   const [puterUsage, setPuterUsage]     = useState<{ remaining: number; total: number } | null>(null)
   const [puterSignedIn, setPuterSignedIn] = useState(false)
+  const [puterUser, setPuterUser] = useState<{ username: string; displayName: string; picture: string } | null>(null)
   const [puterAccountStatus, setPuterAccountStatus] = useState('جارٍ التحقق من حصة Puter...')
   const [usageLoading, setUsageLoading] = useState(false)
   const [width, setWidth]               = useState(768)
@@ -148,18 +151,26 @@ export default function DZMediaStudio() {
       const api = window.puter
       const signedIn = api?.auth?.isSignedIn ? api.auth.isSignedIn() : false
       setPuterSignedIn(signedIn)
-      const usage = signedIn && api?.auth?.getMonthlyUsage
-        ? await api.auth.getMonthlyUsage().catch(() => null)
-        : null
+      if (!signedIn) {
+        setPuterUser(null)
+        setPuterUsage(null)
+        setPuterAccountStatus('سجّل الدخول إلى Puter لعرض حسابك وحصتك الشهرية')
+        return
+      }
+      const [usage, user, profile] = await Promise.all([
+        api?.auth?.getMonthlyUsage?.().catch(() => null),
+        api?.auth?.getUser?.().catch(() => null),
+        api?.auth?.getProfile?.().catch(() => null),
+      ])
+      const username = String(user?.username || profile?.username || '')
+      const displayName = String(profile?.display_name || username || 'حساب Puter')
+      setPuterUser({ username, displayName, picture: String(profile?.picture || '') })
       if (usage?.allowanceInfo && Number.isFinite(usage.allowanceInfo.remaining) && Number.isFinite(usage.allowanceInfo.monthUsageAllowance)) {
         setPuterUsage({ remaining: usage.allowanceInfo.remaining!, total: usage.allowanceInfo.monthUsageAllowance! })
-        setPuterAccountStatus('حصة الاستخدام الشهرية في حساب Puter')
-      } else if (!signedIn) {
-        setPuterUsage(null)
-        setPuterAccountStatus('سجّل الدخول إلى Puter لعرض حصتك الشهرية')
+        setPuterAccountStatus('الحساب متصل — حصة Puter الشهرية')
       } else {
         setPuterUsage(null)
-        setPuterAccountStatus('تعذّر قراءة تفاصيل الحصة؛ ستظل حدود Puter مطبّقة')
+        setPuterAccountStatus('الحساب متصل؛ تعذّر قراءة تفاصيل الحصة حالياً')
       }
     } catch {
       setPuterAccountStatus('تعذّر الاتصال بـ Puter حالياً')
@@ -168,13 +179,29 @@ export default function DZMediaStudio() {
 
   useEffect(() => { refreshPuterAccount() }, [refreshPuterAccount])
 
-  const connectPuterAccount = useCallback(async () => {
+  const connectPuterAccount = useCallback(async (switchAccount = false) => {
     try {
       await loadPuterSdk()
-      await window.puter?.auth?.signIn?.()
+      await window.puter?.auth?.signIn?.(switchAccount ? { request_auth: true } : undefined)
       await refreshPuterAccount()
     } catch {
       setPuterAccountStatus('لم يكتمل تسجيل الدخول إلى Puter')
+      await refreshPuterAccount()
+    }
+  }, [refreshPuterAccount])
+
+  const disconnectPuterAccount = useCallback(async () => {
+    if (!window.confirm('هل تريد تسجيل الخروج من حساب Puter فقط؟ سيبقى حساب DZ Agent متصلاً.')) return
+    try {
+      await loadPuterSdk()
+      window.puter?.auth?.signOut?.()
+      setPuterSignedIn(false)
+      setPuterUser(null)
+      setPuterUsage(null)
+      setPuterAccountStatus('تم تسجيل الخروج من Puter')
+      await refreshPuterAccount()
+    } catch {
+      setPuterAccountStatus('تعذّر تسجيل الخروج من Puter؛ حاول مرة أخرى')
     }
   }, [refreshPuterAccount])
 
@@ -334,6 +361,30 @@ export default function DZMediaStudio() {
         </div>
         <p className="dms-header-sub">توليد الصور بالذكاء الاصطناعي</p>
       </header>
+
+      {/* ── Puter account profile ── */}
+      <section className="dms-puter-profile" aria-label="حساب Puter" aria-live="polite">
+        <div className="dms-puter-profile-main">
+          {puterUser?.picture
+            ? <img className="dms-puter-avatar" src={puterUser.picture} alt="صورة حساب Puter" />
+            : <span className="dms-puter-avatar dms-puter-avatar--fallback">P</span>}
+          <div className="dms-puter-profile-copy">
+            <strong>{puterSignedIn ? (puterUser?.displayName || 'حساب Puter متصل') : 'حساب Puter غير متصل'}</strong>
+            {puterSignedIn && puterUser?.username && <span dir="ltr">@{puterUser.username}</span>}
+            <small>{usageLoading ? 'جارٍ التحقق من الحساب…' : puterAccountStatus}</small>
+          </div>
+        </div>
+        <div className="dms-puter-profile-actions">
+          {puterSignedIn ? (
+            <>
+              <button type="button" onClick={() => connectPuterAccount(true)} disabled={usageLoading}>تبديل الحساب</button>
+              <button type="button" className="dms-puter-logout" onClick={disconnectPuterAccount} disabled={usageLoading}>تسجيل الخروج</button>
+            </>
+          ) : (
+            <button type="button" className="dms-puter-login" onClick={() => connectPuterAccount(false)} disabled={usageLoading}>تسجيل الدخول إلى Puter</button>
+          )}
+        </div>
+      </section>
 
       {/* ── Mode Tabs ── */}
       <div className="dms-tabs">

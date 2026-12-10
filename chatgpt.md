@@ -3208,3 +3208,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - تم تعديل إصدار Node في `.github/workflows/validate-sports-matchday.yml` إلى `22.19.0` فقط؛ لا تعديل في كود التطبيق أو إعدادات النشر.
 - commit الإصلاح: `a2483f821f9372da7e21537eb4c06423a3784f11`.
 - يجب إعادة فحوص PR #227 والتحقق من نجاح جميع مهام Worker dry-run. لا merge ولا production deploy ضمن هذه الخطوة.
+
+
+## 2026-12-10 — توحيد Node لفحص Worker في تحقق DZ Tube
+
+- أثناء إعادة تشغيل CI تبين أن Workflow التحقق من DZ Tube كان يشغّل Wrangler بعد تثبيت Node 20، رغم أن Wrangler الحالي يتطلب Node 22.19.0 على الأقل.
+- أضيفت خطوة مستقلة لاستخدام Node.js 22.19.0 قبل فحص Worker الجاف في `.github/workflows/dz-tube-free-download-verification.yml`، مع إبقاء تثبيت التبعيات واختبارات fallback والبناء كما هي.
+- commit الإصلاح: `019b7ea4bcc2de8426ff651e508b3c17164db385`.
+- هذا تعديل CI فقط ولا ينشر Worker. يلزم انتظار جميع الفحوصات على أحدث HEAD والتحقق من نتيجة dry-run.

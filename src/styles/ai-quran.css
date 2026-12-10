@@ -2105,3 +2105,52 @@
 @media (prefers-reduced-motion: reduce) {
   .aq-root, .aq-root .aq-theme-toggle { transition: none; }
 }
+
+
+/* Beige theme readability: word statistics and assistant conversation bubbles. */
+.aq-root[data-theme="beige"] .aq-word-stats {
+  background: #F7EEE2;
+  border-color: rgba(76,94,59,.28);
+  color: #34291E;
+}
+.aq-root[data-theme="beige"] .aq-word-stats-loading,
+.aq-root[data-theme="beige"] .aq-word-stats-word {
+  color: #4C5E3B;
+}
+.aq-root[data-theme="beige"] .aq-word-stats-count {
+  color: #514638;
+  background: rgba(76,94,59,.09);
+  border-color: rgba(76,94,59,.22);
+}
+.aq-root[data-theme="beige"] .aq-word-stats-label {
+  color: #655B50;
+}
+.aq-root[data-theme="beige"] .aq-word-stats-close {
+  color: #655B50;
+}
+.aq-root[data-theme="beige"] .aq-word-stats-close:hover {
+  color: #34291E;
+}
+.aq-root[data-theme="beige"] .aq-word-stats-surah {
+  background: #E8DCCB;
+  border-color: rgba(76,94,59,.24);
+  color: #34291E;
+}
+.aq-root[data-theme="beige"] .aq-word-stats-surah:hover {
+  background: rgba(76,94,59,.13);
+  border-color: #4C5E3B;
+  color: #354329;
+}
+.aq-root[data-theme="beige"] .aq-ai-msg--user {
+  background: #E8DCCB;
+  border-color: rgba(76,94,59,.28);
+  color: #34291E;
+}
+.aq-root[data-theme="beige"] .aq-ai-msg--assistant {
+  background: #F7EEE2;
+  border-color: rgba(76,94,59,.25);
+  color: #34291E;
+}
+.aq-root[data-theme="beige"] .aq-ai-msg strong {
+  color: #4C5E3B;
+}

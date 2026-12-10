@@ -69,9 +69,15 @@ try {
 }
 
 const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const studioSource = readFileSync(new URL('../src/components/ImageSearchStudio.tsx', import.meta.url), 'utf8')
+const studioCss = readFileSync(new URL('../src/styles/image-search-studio.css', import.meta.url), 'utf8')
 assert.ok(appSource.indexOf('const response = await fetchAIResponse(apiMessages, selectedModel, abortRef.current.signal') < appSource.indexOf('imageSearchQuery: selectedModel ==='), 'the existing DZ Agent response must be obtained before attaching the gallery')
 assert.match(appSource, /isConfirmedImageSearchResponse\(text, response\)/)
 assert.match(appSource, /message\.imageSearchQuery && <ImageSearchStudio/)
 assert.doesNotMatch(appSource, /if\s*\(selectedModel\s*===\s*'dz-agent'\s*&&\s*isClientImageSearchQuery\(text\)\)\s*\{/)
+assert.match(studioSource, /import JSZip from 'jszip'/)
+assert.match(studioSource, /تحميل الألبوم ZIP/)
+assert.match(studioSource, /zip\.generateAsync/)
+assert.match(studioCss, /\.dza-is-badge\.is-pinterest/)
 
 console.log('Client image search studio tests passed.')

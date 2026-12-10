@@ -55,3 +55,13 @@ assert.doesNotMatch(readFileSync(new URL('../lib/image-search/index.js', import.
 assert.match(readFileSync(new URL('../lib/image-search/index.js', import.meta.url), 'utf8'), /X-CSRFToken/, 'send Pinterest CSRF token when provided by the warmup response')
 assert.match(server, /\['الأمير عبد القادر','Emir Abdelkader, Algerian historical leader'\]/)
 assert.match(server, /\['القصبة','the Casbah of Algiers, Algeria'\]/)
+
+
+// Puter profile controls: show the active account and allow sign-out/account switching.
+assert.match(page, /dms-puter-profile/, 'show a dedicated Puter account profile area')
+assert.match(page, /getUser\?\.\(\)/, 'read the current Puter account identity')
+assert.match(page, /getProfile\?\.\(\)/, 'read the optional Puter display name and avatar')
+assert.match(page, /signOut\?\.\(\)/, 'allow signing out of Puter without signing out of DZ Agent')
+assert.match(page, /request_auth: true/, 'allow users to explicitly choose another Puter account')
+assert.match(page, /تبديل الحساب/)
+assert.match(page, /تسجيل الخروج/)

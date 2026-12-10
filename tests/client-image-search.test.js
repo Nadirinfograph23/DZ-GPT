@@ -57,13 +57,17 @@ globalThis.fetch = async (input) => {
 }
 try {
   const result = await searchClientImages(plan, { limit: 10 })
-  assert.equal(result.results.length, 2)
-  assert.equal(result.results[0].source, 'Wikimedia Commons')
-  assert.equal(result.results[1].source, 'Openverse')
-  assert.equal(result.results[0].dimensions.width, 1600)
+  assert.equal(result.results.length, 3)
+  assert.equal(result.results[0].source, 'Pinterest', 'Pinterest results must lead the visual album')
+  assert.equal(result.results[1].source, 'Wikimedia Commons')
+  assert.equal(result.results[2].source, 'Openverse')
+  assert.equal(result.results[0].dimensions.height, 1800)
+  assert.equal(result.provider_status.pinterest, 'ok')
   assert.ok(result.external_searches.some((item) => item.source === 'Pinterest'))
   assert.ok(result.external_searches.some((item) => item.source === 'Unsplash'))
-  assert.ok(requested.some((url) => url.startsWith('/api/images/search?') && url.includes('source=pinterest')))\n  assert.ok(requested.some((url) => url.startsWith('https://commons.wikimedia.org/')))\n  assert.ok(requested.some((url) => url.startsWith('https://api.openverse.org/')))
+  assert.ok(requested.some((url) => url.startsWith('/api/images/search?') && url.includes('source=pinterest')))
+  assert.ok(requested.some((url) => url.startsWith('https://commons.wikimedia.org/')))
+  assert.ok(requested.some((url) => url.startsWith('https://api.openverse.org/')))
 } finally {
   globalThis.fetch = originalFetch
 }

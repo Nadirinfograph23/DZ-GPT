@@ -3181,3 +3181,38 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - تم توسيع قراءة بيانات الحساب عبر getUser() وgetProfile() مع إبقاء عرض الحصة الشهرية الحالية كما هو، كما أضيفت اختبارات انحدار لركن الحساب.
 - التغيير محدود بواجهة DZ Media وتكامل Puter الحالي؛ لا يغير نماذج الصور أو البحث أو آلية احتساب الحصة.
 - الفرع: feat/dz-media-puter-profile-switcher-2026-12-10 مبني على دمج PR #225 df7d9aac367962adbb41ee8e97ec3bc96d3bec73. لم يُدمج بعد؛ يجب إكمال CI والبناء ومراجعة التغيير قبل طلب موافقة الدمج.
+
+
+## 2026-12-10 — صفحة القرآن: ثيم الكحلي والبيج
+
+- أضيف مبدّل ثيم مستقل داخل رأس صفحة `/quran` بين الكحلي الليلي والبيج الدافئ، مع حفظ اختيار المستخدم محليًا في المتصفح.
+- لوحة الكحلي تستخدم الخلفية `#0B0E14` والرمادي `#7C838F` والأخضر النيون `#3DFF8B`، ولوحة البيج تستخدم `#EADBC8` والزيتوني `#4C5E3B` والبرتقالي `#FF8F3A`.
+- التغيير بصري ومحصور داخل `.aq-root` في صفحة القرآن؛ لا يغير استدعاءات واجهات القرآن أو البحث أو التلاوة أو العلامات المرجعية أو المساعد.
+- تم تحسين تناسق الأسطح والحدود والأزرار والحقول وحالات التركيز مع مراعاة عرض الهاتف والحركة المخففة.
+- لم يتم الدمج أو النشر إلى الإنتاج ضمن هذه المهمة؛ يلزم فحص CI ثم موافقة المستخدم قبل الدمج.
+
+
+
+## 2026-12-10 — AI Quran beige palette regression fix
+- Added the requested warm orange `#FF8F3A` as a restrained secondary accent in the beige theme, applied to bookmark count and destructive bookmark hover states.
+- Kept olive `#4C5E3B` as the primary accent and left all Quran behavior unchanged.
+- Regression validation is pending; do not merge or deploy until checks pass.
+
+- Follow-up CI diagnosis: multiple workflows were blocked by a pre-existing JSX syntax typo in the Quran bookmarks button (`className` expression missing its closing brace). Fixed the single delimiter in `AIQuran.tsx`; no runtime behavior changed. Re-run CI and verify all checks before merge/deploy.
+
+
+## 2026-12-10 — إصلاح توافق Wrangler في فحص CI لصفحة القرآن
+
+- أظهرت سجلات PR #227 أن اختبار الانحدار الخاص بثيمي القرآن وجميع اختبارات المشروع وTypeScript وبناء Vite نجحت.
+- فشل فحص Cloudflare Worker الجاف في Workflow `Validate Football Matchday Feature` لأن خطوة إعداد Node كانت تثبت `22.12.0` بينما Wrangler الحالي يتطلب `22.19.0` أو أحدث.
+- تم تعديل إصدار Node في `.github/workflows/validate-sports-matchday.yml` إلى `22.19.0` فقط؛ لا تعديل في كود التطبيق أو إعدادات النشر.
+- commit الإصلاح: `a2483f821f9372da7e21537eb4c06423a3784f11`.
+- يجب إعادة فحوص PR #227 والتحقق من نجاح جميع مهام Worker dry-run. لا merge ولا production deploy ضمن هذه الخطوة.
+
+
+## 2026-12-10 — توحيد Node لفحص Worker في تحقق DZ Tube
+
+- أثناء إعادة تشغيل CI تبين أن Workflow التحقق من DZ Tube كان يشغّل Wrangler بعد تثبيت Node 20، رغم أن Wrangler الحالي يتطلب Node 22.19.0 على الأقل.
+- أضيفت خطوة مستقلة لاستخدام Node.js 22.19.0 قبل فحص Worker الجاف في `.github/workflows/dz-tube-free-download-verification.yml`، مع إبقاء تثبيت التبعيات واختبارات fallback والبناء كما هي.
+- commit الإصلاح: `019b7ea4bcc2de8426ff651e508b3c17164db385`.
+- هذا تعديل CI فقط ولا ينشر Worker. يلزم انتظار جميع الفحوصات على أحدث HEAD والتحقق من نتيجة dry-run.

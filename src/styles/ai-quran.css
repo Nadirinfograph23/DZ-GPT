@@ -1908,3 +1908,200 @@
   min-width: 36px;
   text-align: center;
 }
+
+
+/* ===== DUAL COLOR THEMES — AI QURAN (visual-only, route scoped) ===== */
+.aq-root {
+  --aq-bg: #0B0E14;
+  --aq-surface: #151A22;
+  --aq-surface-2: #1D232D;
+  --aq-text: #F4F6F8;
+  --aq-muted: #B3BAC4;
+  --aq-border: rgba(124,131,143,.34);
+  --aq-accent: #3DFF8B;
+  --aq-accent-soft: rgba(61,255,139,.13);
+  --aq-on-accent: #07110B;
+  background: var(--aq-bg);
+  color: var(--aq-text);
+  transition: background .22s ease, color .22s ease;
+}
+.aq-root[data-theme="beige"] {
+  --aq-secondary-accent: #FF8F3A;
+  --aq-bg: #EADBC8;
+  --aq-surface: #F1E5D6;
+  --aq-surface-2: #E2D0BA;
+  --aq-text: #17120E;
+  --aq-muted: #655B50;
+  --aq-border: rgba(76,94,59,.24);
+  --aq-accent: #4C5E3B;
+  --aq-accent-soft: rgba(76,94,59,.12);
+  --aq-on-accent: #FFFFFF;
+}
+.aq-root[data-theme="beige"] .aq-bookmarks-count {
+  background: var(--aq-secondary-accent);
+  color: #211A14;
+}
+.aq-root[data-theme="beige"] .aq-bookmark-action-btn--del:hover {
+  border-color: var(--aq-secondary-accent);
+  color: var(--aq-secondary-accent);
+}
+.aq-root .aq-header, .aq-root .aq-sidebar, .aq-root .aq-ai-panel, .aq-root .aq-tabs,
+.aq-root .aq-verse-search-panel, .aq-root .aq-verse-card, .aq-root .aq-tafsir-card, .aq-root .aq-player,
+.aq-root .aq-bookmarks-panel, .aq-root .aq-ayah-menu, .aq-root .aq-word-stats {
+  background: var(--aq-surface);
+  border-color: var(--aq-border);
+  color: var(--aq-text);
+}
+.aq-root .aq-surah-banner {
+  background: linear-gradient(135deg, var(--aq-surface-2), var(--aq-surface));
+  border-color: var(--aq-border);
+}
+.aq-root .aq-content { background: var(--aq-bg); }
+.aq-root .aq-verse-search-input,
+.aq-root .aq-search-input,
+.aq-root .aq-audio-select,
+.aq-root .aq-audio-select option {
+  background-color: var(--aq-surface-2);
+  border-color: var(--aq-border);
+  color: var(--aq-text);
+}
+.aq-root .aq-verse-text { color: var(--aq-text); }
+.aq-root .aq-surah-banner-name,
+.aq-root .aq-sidebar-title,
+.aq-root .aq-word-stats-word,
+.aq-root .aq-player-surah,
+.aq-root .aq-ai-panel-title,
+.aq-root .aq-ai-msg strong { color: var(--aq-accent); }
+.aq-root .aq-surah-banner-meta,
+.aq-root .aq-reciter-label,
+.aq-root .aq-player-reciter,
+.aq-root .aq-ai-welcome,
+.aq-root .aq-font-size-label { color: var(--aq-muted); }
+.aq-root .aq-basmala { color: var(--aq-accent); }
+.aq-root .aq-tab--active,
+.aq-root .aq-chapter-item--active,
+.aq-root .aq-reciter-btn--active,
+.aq-root .aq-ai-toggle-header--active,
+.aq-root .aq-player-mode-btn--active,
+.aq-root .aq-speed-btn--active {
+  color: var(--aq-accent);
+  border-color: var(--aq-accent);
+  background: var(--aq-accent-soft);
+}
+.aq-root .aq-verse-num,
+.aq-root .aq-chapter-item--active .aq-chapter-num,
+.aq-root .aq-tafsir-label { color: var(--aq-accent); }
+.aq-root .aq-verse-num,
+.aq-root .aq-chapter-item--active .aq-chapter-num { background: var(--aq-accent-soft); }
+.aq-root .aq-chapter-item,
+.aq-root .aq-reciter-btn,
+.aq-root .aq-ai-suggestion-btn,
+.aq-root .aq-player-mode-btn,
+.aq-root .aq-speed-btn,
+.aq-root .aq-nav-btn,
+.aq-root .aq-mobile-menu-btn,
+.aq-root .aq-ai-toggle-header,
+.aq-root .aq-bookmarks-btn,
+.aq-root .aq-verse-menu-btn,
+.aq-root .aq-bookmark-action-btn,
+.aq-root .aq-font-size-btn {
+  color: var(--aq-muted);
+  border-color: var(--aq-border);
+}
+.aq-root .aq-chapter-item:hover,
+.aq-root .aq-ai-suggestion-btn:hover,
+.aq-root .aq-nav-btn:hover,
+.aq-root .aq-mobile-menu-btn:hover { background: var(--aq-accent-soft); color: var(--aq-accent); }
+.aq-root .aq-tafsir-text,
+.aq-root .aq-search-result,
+.aq-root .aq-font-size-bar,
+.aq-root .aq-chapter-num,
+.aq-root .aq-chapter-type,
+.aq-root .aq-reciter-style {
+  background: var(--aq-surface-2);
+  border-color: var(--aq-border);
+  color: var(--aq-muted);
+}
+.aq-root .aq-play-btn {
+  color: var(--aq-accent);
+  border-color: var(--aq-accent);
+  background: var(--aq-accent-soft);
+}
+.aq-root .aq-play-btn:hover { background: var(--aq-accent-soft); filter: brightness(1.08); }
+.aq-root .aq-player-progress { accent-color: var(--aq-accent); }
+.aq-root .aq-word-highlight,
+.aq-root .aq-word--highlight {
+  background: var(--aq-accent);
+  color: var(--aq-on-accent);
+  box-shadow: none;
+}
+.aq-root .aq-verse-text--clickable .aq-word:hover { background: var(--aq-accent-soft); color: var(--aq-accent); }
+.aq-root .aq-tafsir-text { border-right-color: var(--aq-accent); }
+
+/* Extend the selected palette to the in-page keyword search and its results. */
+.aq-root .aq-ai-tabs,
+.aq-root .aq-kw-input-row,
+.aq-root .aq-kw-surah-block,
+.aq-root .aq-kw-verse-item { border-color: var(--aq-border); }
+.aq-root .aq-ai-tabs,
+.aq-root .aq-kw-surah-header,
+.aq-root .aq-kw-verses-list,
+.aq-root .aq-kw-input,
+.aq-root .aq-kw-expand-icon,
+.aq-root .aq-kw-verse-item { background: var(--aq-surface-2); color: var(--aq-text); }
+.aq-root .aq-ai-tab,
+.aq-root .aq-kw-surah-name,
+.aq-root .aq-kw-verse-text,
+.aq-root .aq-kw-empty { color: var(--aq-text); }
+.aq-root .aq-ai-tab--active,
+.aq-root .aq-kw-surah-num,
+.aq-root .aq-kw-surah-count,
+.aq-root .aq-kw-expand-icon--open,
+.aq-root .aq-kw-highlight,
+.aq-root .aq-kw-verse-key { color: var(--aq-accent); background: var(--aq-accent-soft); }
+.aq-root .aq-kw-search-btn {
+  background: var(--aq-accent);
+  color: var(--aq-on-accent);
+}
+.aq-root .aq-kw-ask-btn { color: var(--aq-accent); border-color: var(--aq-border); }
+.aq-root .aq-kw-input::placeholder { color: var(--aq-muted); }
+.aq-root .aq-ai-tab:hover,
+.aq-root .aq-kw-surah-header:hover { background: var(--aq-accent-soft); color: var(--aq-accent); }
+.aq-root .aq-ai-tab--active { border-bottom-color: var(--aq-accent); }
+
+.aq-root .aq-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--aq-accent);
+  border-radius: 999px;
+  background: var(--aq-accent-soft);
+  color: var(--aq-accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .16s ease, background .16s ease;
+}
+.aq-root .aq-theme-toggle:hover { transform: translateY(-1px); background: var(--aq-accent-soft); }
+.aq-root button:focus-visible, .aq-root input:focus-visible, .aq-root select:focus-visible {
+  outline: 2px solid var(--aq-accent);
+  outline-offset: 2px;
+}
+.aq-root[data-theme="beige"] .aq-verse-text { color: #211A14; }
+.aq-root[data-theme="beige"] .aq-verse-card { box-shadow: 0 5px 18px rgba(67,49,29,.07); }
+.aq-root[data-theme="beige"] .aq-player { box-shadow: 0 8px 24px rgba(67,49,29,.09); }
+@media (max-width: 520px) {
+  .aq-root .aq-header { padding-inline: 10px; gap: 8px; }
+  .aq-root .aq-header-right { gap: 5px; }
+  .aq-root .aq-theme-toggle { padding: 6px 9px; min-height: 32px; }
+  .aq-root .aq-theme-toggle span { font-size: 11px; }
+  .aq-root .aq-ai-toggle-header span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aq-root, .aq-root .aq-theme-toggle { transition: none; }
+}

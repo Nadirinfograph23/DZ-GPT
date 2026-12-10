@@ -20,6 +20,7 @@ assert.equal(hiResPlan.detected_resolution, 'high-resolution')
 const frenchPlan = buildImageSearchPlan('cherche des photos fond d’écran noir de luxe')
 assert.match(frenchPlan.translated_query_en, /black/i)
 assert.match(frenchPlan.translated_query_en, /wallpaper/i)
+assert.equal(plan.target_sources[0], 'pinterest', 'Pinterest is the first provider for ordinary image requests')
 assert.ok(plan.target_sources.includes('wikimedia_commons'))
 assert.ok(plan.target_sources.includes('openverse'))
 
@@ -32,6 +33,15 @@ const requested = []
 globalThis.fetch = async (input) => {
   const url = String(input)
   requested.push(url)
+  if (url.startsWith('/api/images/search?')) {
+    return new Response(JSON.stringify({ images: [{
+      id: 'pin-1', title: 'Pinterest decor inspiration', source: 'Pinterest',
+      url: 'https://i.pinimg.com/736x/sample.jpg',
+      fullUrl: 'https://i.pinimg.com/originals/sample.jpg',
+      sourceUrl: 'https://www.pinterest.com/pin/123/',
+      width: 1200, height: 1800, creator: 'Sample creator',
+    }] }), { status: 200, headers: { 'content-type': 'application/json' } })
+  }
   if (url.startsWith('https://commons.wikimedia.org/')) {
     return new Response(JSON.stringify({ query: { pages: {
       1: { pageid: 1, title: 'File:Studio.jpg', imageinfo: [{ url: 'https://upload.wikimedia.org/studio.jpg', thumburl: 'https://upload.wikimedia.org/thumb.jpg', width: 1600, height: 1000, mime: 'image/jpeg', descriptionurl: 'https://commons.wikimedia.org/wiki/File:Studio.jpg', extmetadata: { LicenseShortName: { value: 'CC BY-SA' } } }] },
@@ -48,21 +58,31 @@ globalThis.fetch = async (input) => {
 }
 try {
   const result = await searchClientImages(plan, { limit: 10 })
-  assert.equal(result.results.length, 2)
-  assert.equal(result.results[0].source, 'Wikimedia Commons')
-  assert.equal(result.results[1].source, 'Openverse')
-  assert.equal(result.results[0].dimensions.width, 1600)
+  assert.equal(result.results.length, 3)
+  assert.equal(result.results[0].source, 'Pinterest', 'Pinterest results must lead the visual album')
+  assert.equal(result.results[1].source, 'Wikimedia Commons')
+  assert.equal(result.results[2].source, 'Openverse')
+  assert.equal(result.results[0].dimensions.height, 1800)
+  assert.equal(result.provider_status.pinterest, 'ok')
   assert.ok(result.external_searches.some((item) => item.source === 'Pinterest'))
   assert.ok(result.external_searches.some((item) => item.source === 'Unsplash'))
-  assert.ok(requested.every((url) => url.startsWith('https://commons.wikimedia.org/') || url.startsWith('https://api.openverse.org/')))
+  assert.ok(requested.some((url) => url.startsWith('/api/images/search?') && url.includes('source=pinterest')))
+  assert.ok(requested.some((url) => url.startsWith('https://commons.wikimedia.org/')))
+  assert.ok(requested.some((url) => url.startsWith('https://api.openverse.org/')))
 } finally {
   globalThis.fetch = originalFetch
 }
 
 const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const studioSource = readFileSync(new URL('../src/components/ImageSearchStudio.tsx', import.meta.url), 'utf8')
+const studioCss = readFileSync(new URL('../src/styles/image-search-studio.css', import.meta.url), 'utf8')
 assert.ok(appSource.indexOf('const response = await fetchAIResponse(apiMessages, selectedModel, abortRef.current.signal') < appSource.indexOf('imageSearchQuery: selectedModel ==='), 'the existing DZ Agent response must be obtained before attaching the gallery')
 assert.match(appSource, /isConfirmedImageSearchResponse\(text, response\)/)
 assert.match(appSource, /message\.imageSearchQuery && <ImageSearchStudio/)
 assert.doesNotMatch(appSource, /if\s*\(selectedModel\s*===\s*'dz-agent'\s*&&\s*isClientImageSearchQuery\(text\)\)\s*\{/)
+assert.match(studioSource, /import JSZip from 'jszip'/)
+assert.match(studioSource, /تحميل الألبوم ZIP/)
+assert.match(studioSource, /zip\.generateAsync/)
+assert.match(studioCss, /\.dza-is-badge\.is-pinterest/)
 
 console.log('Client image search studio tests passed.')

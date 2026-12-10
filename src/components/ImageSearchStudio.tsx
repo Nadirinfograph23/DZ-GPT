@@ -94,7 +94,7 @@ export function ImageSearchStudio({ query }: { query: string }) {
         <div>
           <div className="dza-is-eyebrow">DZ AGENT · VISUAL STUDIO</div>
           <h3>استوديو البحث البصري</h3>
-          <p>بحث مباشر من المتصفح — دون مفاتيح API أو خادم إضافي</p>
+          <p>Pinterest والمصادر المفتوحة — نتائج مع المصدر والترخيص</p>
         </div>
         <span className="dza-is-live"><i /> بحث حي</span>
       </header>
@@ -119,10 +119,10 @@ export function ImageSearchStudio({ query }: { query: string }) {
         ))}
       </div>
 
-      {loading && <div className="dza-is-loading"><span className="dza-is-spinner" /> جاري البحث في المصادر المفتوحة...</div>}
+      {loading && <div className="dza-is-loading"><span className="dza-is-spinner" /> جاري البحث في Pinterest والمصادر المفتوحة...</div>}
       {error && <p className="dza-is-error">{error}</p>}
       {!loading && results.length === 0 && (
-        <div className="dza-is-empty">لم تُرجع المصادر المفتوحة صوراً لهذا الاستعلام. استخدم أحد روابط المصادر أعلاه لفتح نتائج البحث مباشرة.</div>
+        <div className="dza-is-empty">لم تُرجع المصادر صوراً لهذا الاستعلام. استخدم أحد روابط المصادر أعلاه لفتح نتائج البحث مباشرة.</div>
       )}
 
       {results.length > 0 && (

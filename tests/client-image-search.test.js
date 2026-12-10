@@ -20,6 +20,7 @@ assert.equal(hiResPlan.detected_resolution, 'high-resolution')
 const frenchPlan = buildImageSearchPlan('cherche des photos fond d’écran noir de luxe')
 assert.match(frenchPlan.translated_query_en, /black/i)
 assert.match(frenchPlan.translated_query_en, /wallpaper/i)
+assert.equal(plan.target_sources[0], 'pinterest', 'Pinterest is the first provider for ordinary image requests')
 assert.ok(plan.target_sources.includes('wikimedia_commons'))
 assert.ok(plan.target_sources.includes('openverse'))
 

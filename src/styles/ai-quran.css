@@ -1936,9 +1936,9 @@
   --aq-accent-soft: rgba(76,94,59,.12);
   --aq-on-accent: #FFFFFF;
 }
-.aq-header, .aq-sidebar, .aq-ai-panel, .aq-tabs,
-.aq-verse-search-panel, .aq-verse-card, .aq-tafsir-card, .aq-player,
-.aq-bookmarks-panel, .aq-ayah-menu, .aq-word-stats {
+.aq-root .aq-header, .aq-root .aq-sidebar, .aq-root .aq-ai-panel, .aq-root .aq-tabs,
+.aq-root .aq-verse-search-panel, .aq-root .aq-verse-card, .aq-root .aq-tafsir-card, .aq-root .aq-player,
+.aq-root .aq-bookmarks-panel, .aq-root .aq-ayah-menu, .aq-root .aq-word-stats {
   background: var(--aq-surface);
   border-color: var(--aq-border);
   color: var(--aq-text);
@@ -2028,6 +2028,38 @@
 }
 .aq-root .aq-verse-text--clickable .aq-word:hover { background: var(--aq-accent-soft); color: var(--aq-accent); }
 .aq-root .aq-tafsir-text { border-right-color: var(--aq-accent); }
+
+/* Extend the selected palette to the in-page keyword search and its results. */
+.aq-root .aq-ai-tabs,
+.aq-root .aq-kw-input-row,
+.aq-root .aq-kw-surah-block,
+.aq-root .aq-kw-verse-item { border-color: var(--aq-border); }
+.aq-root .aq-ai-tabs,
+.aq-root .aq-kw-surah-header,
+.aq-root .aq-kw-verses-list,
+.aq-root .aq-kw-input,
+.aq-root .aq-kw-expand-icon,
+.aq-root .aq-kw-verse-item { background: var(--aq-surface-2); color: var(--aq-text); }
+.aq-root .aq-ai-tab,
+.aq-root .aq-kw-surah-name,
+.aq-root .aq-kw-verse-text,
+.aq-root .aq-kw-empty { color: var(--aq-text); }
+.aq-root .aq-ai-tab--active,
+.aq-root .aq-kw-surah-num,
+.aq-root .aq-kw-surah-count,
+.aq-root .aq-kw-expand-icon--open,
+.aq-root .aq-kw-highlight,
+.aq-root .aq-kw-verse-key { color: var(--aq-accent); background: var(--aq-accent-soft); }
+.aq-root .aq-kw-search-btn {
+  background: var(--aq-accent);
+  color: var(--aq-on-accent);
+}
+.aq-root .aq-kw-ask-btn { color: var(--aq-accent); border-color: var(--aq-border); }
+.aq-root .aq-kw-input::placeholder { color: var(--aq-muted); }
+.aq-root .aq-ai-tab:hover,
+.aq-root .aq-kw-surah-header:hover { background: var(--aq-accent-soft); color: var(--aq-accent); }
+.aq-root .aq-ai-tab--active { border-bottom-color: var(--aq-accent); }
+
 .aq-root .aq-theme-toggle {
   display: inline-flex;
   align-items: center;

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Search, Play, Pause, Volume2, Bot, Send,
+  Search, Play, Pause, Volume2, Bot, Send, Palette,
   Menu, X, Headphones, Loader2, BookOpen,
   Home, Bot as BotIcon,
   Bookmark, BookmarkCheck, Trash2, MoreVertical,
@@ -147,6 +147,15 @@ export default function AIQuran() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const [fontSize, setFontSize] = useState(24)
+  const [quranTheme, setQuranTheme] = useState<'navy' | 'beige'>(() => {
+    try {
+      return localStorage.getItem('aq-theme') === 'beige' ? 'beige' : 'navy'
+    } catch { return 'navy' }
+  })
+
+  useEffect(() => {
+    try { localStorage.setItem('aq-theme', quranTheme) } catch {}
+  }, [quranTheme])
 
   const [ayahMenu, setAyahMenu] = useState<AyahMenu | null>(null)
   const [bookmarks, setBookmarks] = useState<BookmarkedAyah[]>(loadBookmarks)
@@ -739,7 +748,7 @@ ${devInfoSection}`
   }, [chapters])
 
   return (
-    <div className="aq-root" dir="rtl" onClick={() => ayahMenu && closeAyahMenu()}>
+    <div className="aq-root" dir="rtl" data-theme={quranTheme} onClick={() => ayahMenu && closeAyahMenu()}>
       <audio
         ref={audioRef}
         onTimeUpdate={() => {
@@ -808,7 +817,16 @@ ${devInfoSection}`
         </div>
         <div className="aq-header-right">
           <button
-            className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`}
+            className="aq-theme-toggle"
+            onClick={() => setQuranTheme(theme => theme === 'navy' ? 'beige' : 'navy')}
+            aria-label={quranTheme === 'navy' ? 'التبديل إلى الثيم البيج الدافئ' : 'التبديل إلى الثيم الكحلي الليلي'}
+            title={quranTheme === 'navy' ? 'الثيم البيج الدافئ' : 'الثيم الكحلي الليلي'}
+          >
+            <Palette size={15} />
+            <span>{quranTheme === 'navy' ? 'ليلي' : 'بيج'}</span>
+          </button>
+          <button
+            className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`
             onClick={() => setBookmarksPanelOpen(p => !p)}
             title={`العلامات المرجعية (${bookmarks.length})`}
           >

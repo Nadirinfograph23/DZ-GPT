@@ -2154,3 +2154,16 @@
 .aq-root[data-theme="beige"] .aq-ai-msg strong {
   color: #4C5E3B;
 }
+
+
+/* Keep the word-statistics assistant prompt button coordinated with the beige card. */
+.aq-root[data-theme="beige"] .aq-tafsir-prompt-btn {
+  background: #E3E8D8;
+  border-color: rgba(76,94,59,.34);
+  color: #354329;
+}
+.aq-root[data-theme="beige"] .aq-tafsir-prompt-btn:hover {
+  background: #D7E1C8;
+  border-color: #4C5E3B;
+  color: #2F3D25;
+}

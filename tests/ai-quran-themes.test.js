@@ -23,3 +23,7 @@ assert.match(page, /التبديل إلى الثيم العادي/)
 assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-word-stats-label/)
 assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-ai-msg--user/)
 assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-ai-msg--assistant/)
+
+assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-tafsir-prompt-btn/)
+assert.match(css, /background: #E3E8D8/)
+assert.match(css, /color: #354329/)

@@ -42,5 +42,9 @@ jobs:
         run: npm run test:dz-tube-download-fallback
       - name: Build application
         run: npm run build
+      - name: Use Wrangler-compatible Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
       - name: Validate Cloudflare Worker bundle without deploying
         run: npx wrangler deploy --dry-run --config wrangler.toml

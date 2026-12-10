@@ -826,7 +826,7 @@ ${devInfoSection}`
             <span>{quranTheme === 'navy' ? 'ليلي' : 'بيج'}</span>
           </button>
           <button
-            className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`
+            className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`}
             onClick={() => setBookmarksPanelOpen(p => !p)}
             title={`العلامات المرجعية (${bookmarks.length})`}
           >

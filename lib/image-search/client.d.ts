@@ -22,7 +22,7 @@ export interface ClientImageSearchPayload extends ClientImageSearchPlan {
   external_searches: Array<{ source: string; url: string; description: string }>;
   searched_query: string;
   fetched_at: string;
-  provider_status: { wikimedia_commons: string; openverse: string };
+  provider_status: { pinterest: string; wikimedia_commons: string; openverse: string };
 }
 export function isClientImageSearchQuery(value: string): boolean;
 export function buildImageSearchPlan(originalQuery: string): ClientImageSearchPlan;

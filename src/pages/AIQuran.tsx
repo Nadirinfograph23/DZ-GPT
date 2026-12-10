@@ -819,11 +819,11 @@ ${devInfoSection}`
           <button
             className="aq-theme-toggle"
             onClick={() => setQuranTheme(theme => theme === 'navy' ? 'beige' : 'navy')}
-            aria-label={quranTheme === 'navy' ? 'التبديل إلى الثيم البيج الدافئ' : 'التبديل إلى الثيم الكحلي الليلي'}
-            title={quranTheme === 'navy' ? 'الثيم البيج الدافئ' : 'الثيم الكحلي الليلي'}
+            aria-label={quranTheme === 'navy' ? 'التبديل إلى الثيم العادي' : 'التبديل إلى الثيم الكحلي الليلي'}
+            title={quranTheme === 'navy' ? 'الثيم العادي' : 'الثيم الكحلي الليلي'}
           >
             <Palette size={15} />
-            <span>{quranTheme === 'navy' ? 'ليلي' : 'بيج'}</span>
+            <span>{quranTheme === 'navy' ? 'ليلي' : 'عادي'}</span>
           </button>
           <button
             className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`}

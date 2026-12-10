@@ -3191,3 +3191,9 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - تم تحسين تناسق الأسطح والحدود والأزرار والحقول وحالات التركيز مع مراعاة عرض الهاتف والحركة المخففة.
 - لم يتم الدمج أو النشر إلى الإنتاج ضمن هذه المهمة؛ يلزم فحص CI ثم موافقة المستخدم قبل الدمج.
 
+
+
+## 2026-12-10 — AI Quran beige palette regression fix
+- Added the requested warm orange `#FF8F3A` as a restrained secondary accent in the beige theme, applied to bookmark count and destructive bookmark hover states.
+- Kept olive `#4C5E3B` as the primary accent and left all Quran behavior unchanged.
+- Regression validation is pending; do not merge or deploy until checks pass.

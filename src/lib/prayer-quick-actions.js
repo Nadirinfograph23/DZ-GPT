@@ -18,10 +18,11 @@ export function resolvePrayerQuickAction(label, city) {
   switch (label) {
     case 'القرآن الكريم والتفسير':
       return { type: 'navigate', path: '/quran' }
-    case 'إبحث عن مسجد':
+    case 'إبحث عن مسجد': {
       const area = String(city || '').trim() || 'منطقتك'
       const target = /^(الجزائر|الجزائر العاصمة|algiers)$/i.test(area) ? 'الجزائر العاصمة' : area
       return { type: 'send-message', message: `مسجد في ${target}` }
+    }
     case 'استمع إلى إذاعة القرآن الكريم':
       return { type: 'play-radio', stationId: 'dz-coran' }
     case 'حساب الزكاة':

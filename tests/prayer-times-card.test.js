@@ -41,5 +41,6 @@ const wilayaDirectory = JSON.parse(fs.readFileSync(path.join(root, 'data/algeria
 assert.equal(wilayaDirectory.wilayas.length, 69, 'Current wilaya selector includes all 69 wilayas')
 assert.equal(new Set(wilayaDirectory.wilayas.map(w => w.code)).size, 69, 'Wilaya codes are unique')
 assert.match(styles, /prefers-reduced-motion/, 'Card respects reduced-motion preferences')
+assert.ok(wilayaDirectory.wilayas.every(w => Number.isFinite(w.lat) && Number.isFinite(w.lon) && w.lat >= -90 && w.lat <= 90 && w.lon >= -180 && w.lon <= 180), 'Every wilaya has valid capital coordinates')
 
 console.log('Prayer times card tests passed')

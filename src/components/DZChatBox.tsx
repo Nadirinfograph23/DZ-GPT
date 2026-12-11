@@ -49,6 +49,7 @@ import VisitorAnalyticsCard from './VisitorAnalyticsCard'
 import { trackFeatureUsage, withRetry } from '../utils/dzMemory'
 import AgentModeBar, { type AgentModeState } from './AgentModeBar'
 import { CurrencyWidget, type CurrencyWidgetData } from './CurrencyWidget'
+import PrayerTimesCard, { type PrayerTimesData } from './PrayerTimesCard'
 import { saveProject as saveToMyProjects } from '../pages/DZMyProjects'
 import { synthesizeNutqArabic } from '../lib/dz-browser-tts'
 import '../styles/dz-chatbox.css'
@@ -585,6 +586,7 @@ interface YouTubeAnalysis {
 }
 
 interface DZMessage {
+  prayerData?: PrayerTimesData
   androidApps?: AndroidAppResult[]
   id: string
   role: 'user' | 'assistant'
@@ -8542,6 +8544,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           sportsTitle: typeof data.sportsTitle === 'string' ? data.sportsTitle : undefined,
           matches: Array.isArray(data.matches) ? data.matches as Array<Record<string, unknown>> : undefined,
           currencyData: data.currencyData as CurrencyWidgetData | undefined,
+          prayerData: data.prayerData as PrayerTimesData | undefined,
         })
         attachThinkingTrace(responseMessageId)
 
@@ -9130,6 +9133,10 @@ ${rows}
                       {/* ── WeatherTableCard — بطاقة الطقس ── */}
                       {msg.richType === 'weather-card' && msg.weatherCardData && (
                         <WeatherTableCard data={msg.weatherCardData} />
+                      )}
+                      {/* ── PrayerTimesCard — البطاقة الإسلامية لمواقيت الصلاة ── */}
+                      {msg.prayerData?.status === 'ok' && (
+                        <PrayerTimesCard data={msg.prayerData} />
                       )}
                       {/* ── CurrencyWidget — بطاقة أسعار الصرف ── */}
                       {msg.currencyData && (

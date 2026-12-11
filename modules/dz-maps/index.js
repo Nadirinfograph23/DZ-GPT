@@ -17,6 +17,7 @@ import { isMapQuery, detectPoiType, isRoutingQuery, parseRouting, extractLocatio
 import { buildPoiEmbedUrl, buildLocationEmbedUrl, buildRouteEmbedUrl } from './leaflet-builder.js'
 import { searchGeoLocation } from './algeria-geo-db.js'
 import { geocode, getRoute, searchPOI } from './geo.js'
+import { queryNearby } from './overpass.js'
 
 // ── GeoIntelligence Precision Layer ──────────────────────────────────────
 // Loaded lazily — if it fails for any reason, existing logic takes over.
@@ -304,15 +305,20 @@ export async function handleMapQuery(msg, _userLocation = null) {
   // 2. Fallback: Overpass API for nearby POIs of this type
   if (poiResults.length === 0) {
     try {
-      const overpassRes = await searchPOI(poiKey, center.lat, center.lng, 15000, 20)
+      const overpassRes = poiKey === 'mosque'
+        ? await queryNearby(center.lat, center.lng, 'mosque', 15000)
+        : await searchPOI(poiKey, center.lat, center.lng, 15000, 20)
       poiResults = overpassRes.map(r => ({
         name: r.nameAr || r.name,
         lat: r.lat,
         lng: r.lng,
-        address: r.address || '',
+        address: r.address || r.locality || '',
+        locality: r.locality || null,
         phone: r.phone || null,
         website: r.website || null,
-        distKm: r.distKm,
+        distKm: r.distanceM != null ? (Number(r.distanceM) / 1000).toFixed(2) : r.distKm,
+        distanceLabel: r.distanceM != null ? (Number(r.distanceM) < 1000 ? `${Math.round(Number(r.distanceM))}م` : `${(Number(r.distanceM) / 1000).toFixed(1)} كم`) : null,
+        source: r.source || null,
       }))
     } catch { /* non-fatal */ }
   }
@@ -341,6 +347,8 @@ export async function handleMapQuery(msg, _userLocation = null) {
   poiResults.slice(0, 12).forEach((p, i) => {
     textLines.push(`**${i + 1}. ${p.name}**`)
     if (p.address) textLines.push(`   📍 ${typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName)}`)
+    if (p.locality && p.locality !== p.address) textLines.push(`   🏘️ ${p.locality}`)
+    if (p.distanceLabel) textLines.push(`   📏 ${p.distanceLabel}`)
     if (p.phone)   textLines.push(`   📞 ${p.phone}`)
     textLines.push(`   🗺️ [فتح في الخريطة](https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}&zoom=17)`)
     textLines.push('')
@@ -353,7 +361,7 @@ export async function handleMapQuery(msg, _userLocation = null) {
     content: textLines.join('\n'),
     isMap:   true,
     mapHtml,
-    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 12).map(p => ({ name: p.name, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), phone: p.phone || null, website: p.website || null })) },
+    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 12).map(p => ({ name: p.name, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), locality: p.locality || null, distanceLabel: p.distanceLabel || null, source: p.source || null, phone: p.phone || null, website: p.website || null })) },
   }
 }
 

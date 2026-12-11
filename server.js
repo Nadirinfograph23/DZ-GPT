@@ -11851,6 +11851,44 @@ async function fetchPrayerByCoords(lat, lon, cityLabel) {
   }
 }
 
+// GPS reverse geocoding: resolve the actual locality hierarchy from OpenStreetMap.
+// Coordinates remain the source of truth; missing administrative levels stay null.
+async function reverseGeocodeGps(lat, lng) {
+  try {
+    const url = new URL('https://nominatim.openstreetmap.org/reverse')
+    url.searchParams.set('format', 'jsonv2')
+    url.searchParams.set('lat', String(lat))
+    url.searchParams.set('lon', String(lng))
+    url.searchParams.set('zoom', '18')
+    url.searchParams.set('addressdetails', '1')
+    url.searchParams.set('accept-language', 'ar,fr')
+    const response = await fetch(url, {
+      headers: { 'User-Agent': 'DZ-Agent/2.0 (https://dzagent.app)', Accept: 'application/json' },
+      signal: AbortSignal.timeout(6500),
+    })
+    if (!response.ok) return null
+    const data = await response.json()
+    const a = data?.address || {}
+    const pick = (...values) => values.find(value => typeof value === 'string' && value.trim()) || null
+    const wilaya = pick(a.state, a.province, a.region)
+    const municipality = pick(a.municipality, a.city, a.town, a.county)
+    const locality = pick(a.village, a.hamlet, a.suburb, a.city_district, a.neighbourhood, a.quarter, a.residential)
+    const street = pick(a.road, a.pedestrian, a.footway)
+    const hierarchy = [locality, municipality, wilaya].filter((value, index, all) => value && all.indexOf(value) === index)
+    return {
+      displayName: pick(locality, municipality, wilaya, data?.name, 'موقعك الحالي'),
+      locality, municipality, wilaya, street,
+      displayAddress: [street, ...hierarchy].filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).join('، '),
+      osmType: data?.type || null,
+      osmId: data?.osm_id || null,
+      source: 'OpenStreetMap Nominatim',
+    }
+  } catch (error) {
+    console.warn('[DZ-Maps/ReverseGeocode] unavailable:', error?.message || error)
+    return null
+  }
+}
+
 // GPS reverse-geocode: returns nearest wilaya by Euclidean distance (no external API)
 // ── DZ Maps: GPS Nearby endpoint (Overpass API) ───────────────────────────
 app.post('/api/dz-maps/nearby', async (req, res) => {
@@ -11863,7 +11901,7 @@ app.post('/api/dz-maps/nearby', async (req, res) => {
   const def      = poiKey ? POI_TYPES[poiKey] : null
   const enSearch = poiKey ? (POI_EN_SEARCH[poiKey] || def?.nameAr || '') : ''
 
-  const embedUrl = buildNearbyEmbedUrl(numLat, numLng)
+  const [embedUrl, geoContext] = await Promise.all([\n    Promise.resolve(buildNearbyEmbedUrl(numLat, numLng)),\n    reverseGeocodeGps(numLat, numLng),\n  ])
   const gmapsSearchLink = poiKey
     ? `https://www.google.com/maps/search/${encodeURIComponent(enSearch)}/@${numLat},${numLng},15z`
     : `https://www.google.com/maps/@${numLat},${numLng},15z`
@@ -11893,8 +11931,9 @@ app.post('/api/dz-maps/nearby', async (req, res) => {
       poiKey:       poiKey || null,
       poiIcon:      def?.icon  || '📍',
       poiNameAr:    def?.nameAr || 'موقعك',
-      locationName: 'موقعك الحالي',
-      locationFr:   'votre position',
+      locationName: geoContext?.displayName || 'موقعك الحالي',
+      locationFr:   geoContext?.displayAddress || 'votre position',
+      geoContext,
       lat:          numLat,
       lng:          numLng,
       fromGps:      true,
@@ -11902,13 +11941,18 @@ app.post('/api/dz-maps/nearby', async (req, res) => {
   })
 })
 
-app.get('/api/dz-agent/reverse-geocode', (req, res) => {
+app.get('/api/dz-agent/reverse-geocode', async (req, res) => {
   const lat = parseFloat(req.query.lat)
   const lon = parseFloat(req.query.lon)
   if (isNaN(lat) || isNaN(lon)) return res.status(400).json({ error: 'lat/lon required' })
-  const w = findNearestWilaya(lat, lon)
-  if (!w) return res.status(404).json({ error: 'no match' })
-  res.json({ en: w.en, ar: w.ar, lat: w.lat, lon: w.lon })
+  const [geo, w] = await Promise.all([reverseGeocodeGps(lat, lon), Promise.resolve(findNearestWilaya(lat, lon))])
+  if (!geo && !w) return res.status(404).json({ error: 'no match' })
+  res.json({
+    en: w?.en || null, ar: geo?.displayName || w?.ar || null,
+    lat, lon, locality: geo?.locality || null, municipality: geo?.municipality || null,
+    wilaya: geo?.wilaya || w?.ar || null, street: geo?.street || null,
+    displayAddress: geo?.displayAddress || null, source: geo?.source || 'nearest-wilaya-fallback',
+  })
 })
 
 app.get('/api/dz-agent/prayer', async (req, res) => {

@@ -3804,6 +3804,7 @@ interface NearbyResult {
   distanceLabel: string
   phone?: string
   opening?: string
+  locality?: string | null
   gmapsDir: string
   gmapsPlace: string
 }
@@ -3887,12 +3888,17 @@ function GpsNearbyCard({ meta }: { meta: Record<string, unknown> }) {
     return (
       <div className="dz-nearby-resolved">
         <MapPreview mapHtml="" mapMeta={resolvedMeta} />
+        {!!resolvedMeta.geoContext && (
+          <div className="dz-nearby-results-footer">
+            📍 المنطقة المحددة: {String((resolvedMeta.geoContext as Record<string, unknown>).displayAddress || resolvedMeta.locationName || 'موقعك الحالي')}
+          </div>
+        )}
 
         {nearbyResults.length > 0 && (
           <div className="dz-nearby-results">
             <div className="dz-nearby-results-header">
               <span>{poiIcon}</span>
-              <strong>أقرب {poiNameAr} — {nearbyResults.length} نتيجة</strong>
+              <strong>{poiKey === 'mosque' ? `أبرز المساجد المسجلة في المنطقة — ${nearbyResults.length} نتيجة` : `أقرب ${poiNameAr} — ${nearbyResults.length} نتيجة`}</strong>
             </div>
             <div className="dz-nearby-list">
               {nearbyResults.map((r, i) => (
@@ -3904,6 +3910,7 @@ function GpsNearbyCard({ meta }: { meta: Record<string, unknown> }) {
                       {r.nameAr && r.nameFr && r.nameAr !== r.nameFr && (
                         <span className="dz-nearby-item-name-fr"> ({r.nameFr})</span>
                       )}
+                      {r.locality && <div className="dz-nearby-item-meta">📍 {r.locality}</div>}
                     </div>
                     <div className="dz-nearby-item-meta">
                       <span className="dz-nearby-dist-badge">{r.distanceLabel}</span>
@@ -3933,7 +3940,7 @@ function GpsNearbyCard({ meta }: { meta: Record<string, unknown> }) {
               ))}
             </div>
             <div className="dz-nearby-results-footer">
-              بيانات حقيقية من OpenStreetMap · ضمن {nearbyResults[nearbyResults.length - 1]?.distanceLabel || '3 كم'}
+              بيانات حقيقية من OpenStreetMap · ترتيب المساجد حسب اكتمال بياناتها ثم القرب · ضمن {nearbyResults[nearbyResults.length - 1]?.distanceLabel || '3 كم'}
             </div>
           </div>
         )}

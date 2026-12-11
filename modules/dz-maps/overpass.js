@@ -4,6 +4,8 @@
  * Uses public Overpass API — no key required.
  */
 
+import { mergeMosqueResults } from './mosque-catalog.js'
+
 // OSM Overpass tag filters per POI type
 const OVERPASS_TAGS = {
   hospital:    [['amenity', '~"hospital|clinic|doctors"']],
@@ -59,7 +61,31 @@ export function formatDistance(meters) {
 function buildQuery(tagPairs, lat, lng, radiusM) {
   const filters = tagPairs.map(([k, v]) => `["${k}"=${v}]`).join('')
   const around  = `(around:${radiusM},${lat},${lng})`
-  return `[out:json][timeout:15];(\n  node${filters}${around};\n  way${filters}${around};\n);\nout center qt 10;`
+  return `[out:json][timeout:12];(\n  node${filters}${around};\n  way${filters}${around};\n  relation${filters}${around};\n);\nout center qt 50;`
+}
+
+function buildMosqueQuery(lat, lng, radiusM) {
+  const around = `(around:${radiusM},${lat},${lng})`
+  const selectors = [
+    '["amenity"="place_of_worship"]["religion"~"^(muslim|islam)$",i]',
+    '["amenity"="place_of_worship"]',
+    '["building"="mosque"]',
+    '["name"~"mosque|mosquée|masjid|مسجد|جامع|مصلى",i]',
+  ]
+  const statements = selectors.flatMap(selector =>
+    ['node', 'way', 'relation'].map(type => `  ${type}${selector}${around};`)
+  )
+  return `[out:json][timeout:12];(\n${statements.join('\n')}\n);\nout center tags qt 100;`
+}
+
+function isMosqueElement(tags) {
+  const religion = String(tags.religion || '').toLowerCase()
+  if (religion && !/(muslim|islam)/i.test(religion)) return false
+  if (String(tags.building || '').toLowerCase() === 'mosque') return true
+  const name = [tags['name:ar'], tags.name, tags['name:fr'], tags.brand].filter(Boolean).join(' ')
+  if (/(mosque|mosquée|masjid|مسجد|جامع|مصلى)/i.test(name)) return true
+  // In Algeria, OSM often omits the religion tag on a named place_of_worship.
+  return tags.amenity === 'place_of_worship' && !/(church|église|synagogue|كنيس)/i.test(name)
 }
 
 /**
@@ -71,67 +97,77 @@ function buildQuery(tagPairs, lat, lng, radiusM) {
  * @returns {Promise<Array>}     - ranked OSM results, max 20 results
  */
 export async function queryNearby(lat, lng, poiKey = null, radiusM = 3000) {
+  const radius = Math.max(100, Math.min(50000, Number(radiusM) || 3000))
+  const isMosque = poiKey === 'mosque' || poiKey === 'mosque_named'
   const tagPairs = (poiKey && OVERPASS_TAGS[poiKey]) || GENERIC_TAGS
-  const query    = buildQuery(tagPairs, lat, lng, radiusM)
+  const query = isMosque
+    ? buildMosqueQuery(lat, lng, radius)
+    : buildQuery(tagPairs, lat, lng, radius)
 
-  // Try multiple Overpass endpoints for reliability
+  // Public mirrors are tried in order; one overloaded endpoint must not empty the list.
   const ENDPOINTS = [
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.nchc.org.tw/api/interpreter',
   ]
 
-  let data = null
+  let elements = []
   for (const endpoint of ENDPOINTS) {
     try {
       const resp = await fetch(endpoint, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body:    `data=${encodeURIComponent(query)}`,
-        signal:  AbortSignal.timeout(12000),
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+        body: `data=${encodeURIComponent(query)}`,
+        signal: AbortSignal.timeout(10000),
       })
-      if (resp.ok) {
-        data = await resp.json()
-        break
+      if (!resp.ok) continue
+      const payload = await resp.json()
+      if (Array.isArray(payload?.elements)) {
+        elements = payload.elements
+        if (elements.length) break
       }
-    } catch { /* try next endpoint */ }
+    } catch { /* try the next public Overpass mirror */ }
   }
 
-  if (!data?.elements?.length) return []
-
-  const results = data.elements.map(el => {
-    // Ways have a "center" object; nodes have lat/lon directly
+  const results = elements.map(el => {
     const elLat = el.lat ?? el.center?.lat
     const elLng = el.lon ?? el.center?.lon
-    if (!elLat || !elLng) return null
+    if (!Number.isFinite(Number(elLat)) || !Number.isFinite(Number(elLng))) return null
 
     const tags = el.tags || {}
+    if (isMosque && !isMosqueElement(tags)) return null
     const name = tags['name:ar'] || tags.name || tags['name:fr'] || tags.brand || null
-    if (!name) return null   // skip unnamed POIs
+    if (!name) return null
 
     return {
-      osmId:     el.id,
+      osmId: el.id,
       name,
-      nameAr:    tags['name:ar'] || null,
-      nameFr:    tags['name:fr'] || tags.name || null,
-      lat:       elLat,
-      lng:       elLng,
-      distanceM: Math.round(haversine(lat, lng, elLat, elLng)),
-      phone:     tags.phone || tags['contact:phone'] || null,
-      opening:   tags.opening_hours || null,
-      locality:  tags['addr:suburb'] || tags.suburb || tags['addr:city'] || tags['addr:town'] || tags['addr:village'] || tags['addr:hamlet'] || null,
+      nameAr: tags['name:ar'] || null,
+      nameFr: tags['name:fr'] || tags.name || null,
+      lat: Number(elLat),
+      lng: Number(elLng),
+      distanceM: Math.round(haversine(lat, lng, Number(elLat), Number(elLng))),
+      phone: tags.phone || tags['contact:phone'] || null,
+      opening: tags.opening_hours || null,
+      locality: tags['addr:suburb'] || tags.suburb || tags['addr:city'] || tags['addr:town'] || tags['addr:village'] || tags['addr:hamlet'] || null,
       importance: (tags.wikipedia ? 5 : 0) + (tags.wikidata ? 4 : 0) + (tags.website || tags['contact:website'] ? 2 : 0) + (tags.capacity ? 2 : 0) + (tags['name:ar'] ? 2 : 0) + (tags.name ? 1 : 0),
+      source: 'openstreetmap',
     }
   }).filter(Boolean)
 
-  // Rank by available mapped significance, then distance; deduplicate by name and cap at 20
+  const unique = []
   const seen = new Set()
-  return results
-    .sort((a, b) => (b.importance - a.importance) || (a.distanceM - b.distanceM))
-    .filter(r => {
-      const key = r.name.toLowerCase().trim()
-      if (seen.has(key)) return false
-      seen.add(key)
-      return true
-    })
+  for (const place of results) {
+    const key = place.osmId ? String(place.osmId) : `${place.name.toLowerCase().trim()}:${place.lat.toFixed(5)}:${place.lng.toFixed(5)}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    unique.push(place)
+  }
+
+  const combined = isMosque ? mergeMosqueResults(unique, lat, lng, radius, 50) : unique
+  return combined
+    .sort((a, b) => isMosque
+      ? (Number(b.importance) - Number(a.importance)) || (a.distanceM - b.distanceM)
+      : (a.distanceM - b.distanceM))
     .slice(0, 20)
 }

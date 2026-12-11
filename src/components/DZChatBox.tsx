@@ -3805,6 +3805,7 @@ interface NearbyResult {
   phone?: string
   opening?: string
   locality?: string | null
+  source?: string
   gmapsDir: string
   gmapsPlace: string
 }
@@ -3940,14 +3941,14 @@ function GpsNearbyCard({ meta }: { meta: Record<string, unknown> }) {
               ))}
             </div>
             <div className="dz-nearby-results-footer">
-              بيانات حقيقية من OpenStreetMap · ترتيب المساجد حسب اكتمال بياناتها ثم القرب · ضمن {nearbyResults[nearbyResults.length - 1]?.distanceLabel || '3 كم'}
+              بيانات OpenStreetMap مع إدراج المساجد التاريخية المرجعية عند توفر إحداثياتها · ترتيب حسب الأهمية ثم القرب
             </div>
           </div>
         )}
 
         {nearbyResults.length === 0 && (
           <div className="dz-nearby-empty">
-            ℹ️ لم يتم العثور على {poiNameAr} في قاعدة بيانات OSM ضمن 3 كم. جرّب
+            ℹ️ لم نعثر على {poiNameAr} ضمن نطاق {radius >= 1000 ? `${radius / 1000} كم` : `${radius}م`} في بيانات OpenStreetMap والدليل المرجعي. جرّب
             {' '}
             <a href={(resolvedMeta.gmapsLink as string) || '#'} target="_blank" rel="noopener noreferrer">
               البحث في Google Maps
@@ -4149,6 +4150,8 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
                   <div className="dz-nearby-item-body">
                     <div className="dz-nearby-item-name">{s(place.name)}</div>
                     {!!place.address && <div className="dz-nearby-item-meta">📍 {s(place.address)}</div>}
+                    {!!place.locality && place.locality !== place.address && <div className="dz-nearby-item-meta">🏘️ {s(place.locality)}</div>}
+                    {!!place.distanceLabel && <div className="dz-nearby-item-meta">📏 {s(place.distanceLabel)}</div>}
                     {!!place.phone && <div className="dz-nearby-item-meta">☎ {s(place.phone)}</div>}
                   </div>
                   <div className="dz-nearby-item-actions">
@@ -4160,7 +4163,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
               )
             })}
           </div>
-          <div className="dz-nearby-results-footer">المواقع والبيانات من OpenStreetMap</div>
+          <div className="dz-nearby-results-footer">مصادر البيانات: OpenStreetMap + دليل مرجعي للمساجد التاريخية الجزائرية</div>
         </div>
       )}
 

@@ -1576,11 +1576,6 @@ const WORKER_WEATHER_CACHE = { data: null, ts: 0 }
 const WORKER_WEATHER_TTL = 10 * 60 * 1000 // 10 min
 
 const ALGERIA_WILAYAS = wilayaDirectory.wilayas || []
-const WILAYA_COORDS = Object.fromEntries(ALGERIA_WILAYAS.map(wilaya => [
-  wilaya.nameAr,
-  { lat: wilaya.lat, lon: wilaya.lon, label: wilaya.nameAr }
-]))
-
 function getWilayaCoords(city) {
   const query = String(city || '').trim().toLocaleLowerCase('ar')
   const match = ALGERIA_WILAYAS.find(wilaya => {
@@ -1680,14 +1675,6 @@ async function fetchWeatherDirect(request) {
 // ===== PRAYER DIRECT (Worker-native, no server.js) =====
 const WORKER_PRAYER_CACHE = { data: null, ts: 0 }
 const WORKER_PRAYER_TTL = 60 * 60 * 1000 // 1 hour
-
-const DZ_WILAYAS = [
-  'الجزائر','وهران','قسنطينة','عنابة','باتنة','بجاية','تلمسان','تيزي وزو',
-  'سطيف','سوق أهراس','البليدة','بومرداس','المسيلة','ميلة','أم البواقي','خنشلة',
-  'الأغواط','البيض','ورقلة','غرداية','ت撒ات','إليزي','برج بوعريريج','بسكرة',
-  'الوادي','تندوف','الجلفة','الأرزاوي','تيبازة','الشلف','تيارت','سيدي بلعباس',
-  'معسكر','غليزان','تيسمسيلت',' Médéa','Blida','Boumerdès','Tipaza','Chlef',
-]
 
 async function fetchPrayerDirect(request) {
   const requestUrl = new URL(request.url)

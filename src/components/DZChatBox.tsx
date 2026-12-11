@@ -50,6 +50,8 @@ import { trackFeatureUsage, withRetry } from '../utils/dzMemory'
 import AgentModeBar, { type AgentModeState } from './AgentModeBar'
 import { CurrencyWidget, type CurrencyWidgetData } from './CurrencyWidget'
 import PrayerTimesCard, { type PrayerTimesData } from './PrayerTimesCard'
+import { useRadioPlayer } from '../context/RadioPlayerContext'
+import { PRAYER_QUICK_SUGGESTIONS, resolvePrayerQuickAction } from '../lib/prayer-quick-actions.js'
 import { saveProject as saveToMyProjects } from '../pages/DZMyProjects'
 import { synthesizeNutqArabic } from '../lib/dz-browser-tts'
 import '../styles/dz-chatbox.css'
@@ -4511,6 +4513,7 @@ const TickerText = memo(function TickerText() {
 
 export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAgentModeChange, cerebrasKey, initialQuery }: DZChatBoxProps) {
   const navigate = useNavigate()
+  const { stations: radioStations, currentStation, playing: radioPlaying, playStation } = useRadioPlayer()
   const [messages, setMessages] = useState<DZMessage[]>(() => {
     if (!chatId) return []
     try {
@@ -8530,7 +8533,9 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
             return sourceItems.sort((a, b) => priority(a) - priority(b))
           })(),
           webReaderIntent: data.webReaderIntent as 'build' | 'reader' | 'update' | 'extract' | undefined,
-          quickSuggestions: autoSuggestions,
+          quickSuggestions: (data.prayerData as PrayerTimesData | undefined)?.status === 'ok'
+            ? PRAYER_QUICK_SUGGESTIONS
+            : autoSuggestions,
           thinkingTrace: thinkingTraceRoles ?? undefined,
           model: typeof data.model === 'string' ? data.model : (typeof data.fallbackModel === 'string' ? data.fallbackModel : undefined),
           responseTime: Math.round(Date.now() - _fetchT0),
@@ -10418,7 +10423,37 @@ ${rows}
                               <button
                                 key={i}
                                 className="dzc-qs-chip"
-                                onClick={() => sendMessage(s)}
+                                onClick={() => {
+                                  const action = msg.prayerData?.status === 'ok'
+                                    ? resolvePrayerQuickAction(s, msg.prayerData.city)
+                                    : null
+                                  if (!action) {
+                                    sendMessage(s)
+                                    return
+                                  }
+                                  if (action.type === 'navigate') {
+                                    navigate(action.path)
+                                  } else if (action.type === 'send-message') {
+                                    sendMessage(action.message)
+                                  } else if (action.type === 'play-radio') {
+                                    const station = radioStations.find(item =>
+                                      item.stationuuid === action.stationId
+                                    ) || radioStations.find(item =>
+                                      /القرآن الكريم|radio coran/i.test(item.name)
+                                    )
+                                    if (station) {
+                                      if (currentStation?.stationuuid !== station.stationuuid || !radioPlaying) {
+                                        playStation(station)
+                                      }
+                                    } else {
+                                      navigate('/radio')
+                                      addAssistantMessage({
+                                        content: 'لم أتمكن من العثور على إذاعة القرآن الكريم في قائمة الإذاعات المتاحة. افتح صفحة الراديو للتحقق من المحطات.',
+                                        richType: 'text',
+                                      })
+                                    }
+                                  }
+                                }}
                               >
                                 {s}
                               </button>

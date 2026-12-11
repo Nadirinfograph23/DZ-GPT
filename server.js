@@ -11964,14 +11964,17 @@ app.get('/api/dz-agent/prayer', async (req, res) => {
 
   // GPS mode: use coordinates directly
   if (!isNaN(lat) && !isNaN(lon)) {
-    const nearest = findNearestWilaya(lat, lon)
-    const label = nearest?.ar || 'موقعك الحالي'
+    const [nearest, geoContext] = await Promise.all([
+      Promise.resolve(findNearestWilaya(lat, lon)),
+      reverseGeocodeGps(lat, lon),
+    ])
+    const label = geoContext?.locality || geoContext?.municipality || geoContext?.displayName || nearest?.ar || 'موقعك الحالي'
     const data = await fetchPrayerByCoords(lat, lon, label)
-    if (data) return res.json({ ...data, gps: true })
+    if (data) return res.json({ ...data, gps: true, locationDetails: geoContext })
     // fallback to nearest city
     const fallbackCity = nearest?.en || 'Algiers'
     const fallback = await fetchPrayerTimesAladhan(fallbackCity)
-    if (fallback) return res.json({ ...fallback, gps: true })
+    if (fallback) return res.json({ ...fallback, gps: true, locationDetails: geoContext })
   }
 
   const city = String(req.query.city || 'Algiers').slice(0, 80)

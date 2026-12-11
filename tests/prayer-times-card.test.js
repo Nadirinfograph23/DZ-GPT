@@ -40,6 +40,7 @@ assert.match(styles, /\.dz-prayer-times__location-tools/, 'Location controls use
 const wilayaDirectory = JSON.parse(fs.readFileSync(path.join(root, 'data/algeria-wilayas.json'), 'utf8'))
 assert.equal(wilayaDirectory.wilayas.length, 69, 'Current wilaya selector includes all 69 wilayas')
 assert.equal(new Set(wilayaDirectory.wilayas.map(w => w.code)).size, 69, 'Wilaya codes are unique')
+assert.deepEqual(wilayaDirectory.wilayas.map(w => Number(w.code)), Array.from({ length: 69 }, (_, index) => index + 1), 'Wilaya codes are sequential from 01 to 69')
 const newWilayaCodes = Object.fromEntries(wilayaDirectory.wilayas.filter(w => Number(w.code) >= 59).map(w => [w.name, w.code]))
 assert.deepEqual(newWilayaCodes, { "Aflou": "59", "Barika": "60", "El Kantara": "61", "Bir El Ater": "62", "El Aricha": "63", "Ksar Chellala": "64", "Aïn Oussera": "65", "Messaad": "66", "Ksar El Boukhari": "67", "Bou Saâda": "68", "El Abiodh Sidi Cheikh": "69" }, 'New wilaya codes match Official Gazette decree 26-206')
 assert.match(styles, /prefers-reduced-motion/, 'Card respects reduced-motion preferences')

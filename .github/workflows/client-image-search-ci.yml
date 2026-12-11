@@ -5,6 +5,7 @@ on:
     branches:
       - feat/client-image-search-studio-20261201
       - feat/dz-agent-visual-search-pinterest-2026-12-10
+      - fix/dz-agent-direct-image-gallery-intent-2026-12-11
 
 permissions:
   contents: read

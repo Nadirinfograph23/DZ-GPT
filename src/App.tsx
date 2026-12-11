@@ -99,17 +99,6 @@ function generateId(): string {
   return Math.random().toString(36).substring(2, 15) + Date.now().toString(36)
 }
 
-/**
- * Only attach the client-side gallery after the existing DZ Agent has already
- * returned a recognizable image-search response. This preserves all existing
- * static/programmed replies and the normal server-side routing order.
- */
-function isConfirmedImageSearchResponse(query: string, response: string): boolean {
-  if (!isClientImageSearchQuery(query)) return false
-  return /!\[[^\]]*\]\(https?:\/\/[^)]+\)/i.test(response)
-    || /(?:نتائج البحث عن|لم أجد صوراً مطابقة|لم أجد صورا مطابقة|IMAGE_SEARCH_INTENT)/i.test(response)
-}
-
 // ===== API =====
 async function fetchAIResponse(
   messages: { role: string; content: string }[],
@@ -756,7 +745,7 @@ function App() {
         role: 'assistant',
         content: developerReply ? '' : response,
         showDevCard: developerReply,
-        imageSearchQuery: selectedModel === 'dz-agent' && isConfirmedImageSearchResponse(text, response) ? text : undefined,
+        imageSearchQuery: selectedModel === 'dz-agent' && isClientImageSearchQuery(text) ? text : undefined,
       }
 
       setChats(prev => prev.map(c => {

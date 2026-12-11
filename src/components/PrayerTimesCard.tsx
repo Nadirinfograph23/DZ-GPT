@@ -82,7 +82,7 @@ function formatRemaining(totalSeconds: number) {
 
 export default function PrayerTimesCard({ data, onAsk }: { data: PrayerTimesData; onAsk?: (text: string) => void }) {
   const navigate = useNavigate()
-  const { stations, currentStation, playing, playStation } = useRadioPlayer()
+  const { stations, currentStation, playing, loading: radioLoading, playStation } = useRadioPlayer()
   const [currentData, setCurrentData] = useState(data)
   const [now, setNow] = useState(() => new Date())
   const [selectedWilaya, setSelectedWilaya] = useState(() =>
@@ -144,9 +144,7 @@ export default function PrayerTimesCard({ data, onAsk }: { data: PrayerTimesData
     )
   }
 
-  const prayerArea = currentData.city && currentData.city !== 'موقعي الحالي'
-    ? currentData.city
-    : selectedWilaya || 'المنطقة المحددة'
+  const prayerArea = currentData.city || selectedWilaya || 'المنطقة المحددة'
 
   function playQuranRadio() {
     const station = stations.find(item => item.stationuuid === 'dz-coran')
@@ -156,7 +154,7 @@ export default function PrayerTimesCard({ data, onAsk }: { data: PrayerTimesData
       navigate('/radio')
       return
     }
-    if (currentStation?.stationuuid !== station.stationuuid || !playing) playStation(station)
+    if (currentStation?.stationuuid !== station.stationuuid || (!playing && !radioLoading)) playStation(station)
   }
 
   const nextPrayer = useMemo(() => getNextPrayer(now, currentData), [now, currentData])

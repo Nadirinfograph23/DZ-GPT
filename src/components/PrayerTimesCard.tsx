@@ -15,6 +15,7 @@ export interface PrayerTimesData {
   source?: string
   calculationMethod?: string
   status?: string
+  locationDetails?: { locality?: string | null; municipality?: string | null; wilaya?: string | null; street?: string | null; displayAddress?: string | null } | null
   times: Record<string, string>
 }
 

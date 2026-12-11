@@ -33,23 +33,13 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
     setError('')
     setProgress({ mode, phase: 'preparing', loaded: 0, total: null })
     try {
-      const preparedResponse = await fetch('/api/youtube-download', {
+      // Stream directly from the dedicated yt-dlp Vercel function.
+      // This avoids the external Cobalt hand-off and preserves in-page progress.
+      const mediaResponse = await fetch('/api/dz-tube/download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
         cache: 'no-store',
-        body: JSON.stringify({ url, mode, filename: title || 'youtube-' + mode }),
-      })
-      const prepared = await preparedResponse.json().catch(() => ({}))
-      if (!preparedResponse.ok || !prepared?.ok || typeof prepared.downloadUrl !== 'string') {
-        throw new Error(prepared?.error || 'تعذر تجهيز رابط التنزيل.')
-      }
-
-      // Fetch the same-origin Worker stream in this page so the UI can measure
-      // bytes received and never opens a new tab/window.
-      const mediaResponse = await fetch(prepared.downloadUrl, {
-        method: 'GET',
-        cache: 'no-store',
-        credentials: 'same-origin',
+        body: JSON.stringify({ url, format: mode === 'video' ? 'mp4' : 'm4a', quality: 'best' }),
       })
       if (!mediaResponse.ok || !mediaResponse.body) {
         const failure = await mediaResponse.json().catch(() => ({}))
@@ -78,12 +68,17 @@ export default function YouTubeDownloadCard({ url, title }: Props) {
 
       if (!loaded) throw new Error('وصل ملف فارغ من مزود التنزيل.')
       const contentType = mediaResponse.headers.get('content-type') || (mode === 'audio' ? 'audio/mp4' : 'video/mp4')
+      const disposition = mediaResponse.headers.get('content-disposition') || ''
+      const encodedName = disposition.match(/filename\\*=UTF-8''([^;]+)/i)?.[1]
+      const plainName = disposition.match(/filename="([^"]+)"/i)?.[1]
+      let suggestedName = ''
+      try { suggestedName = encodedName ? decodeURIComponent(encodedName) : (plainName || '') } catch { suggestedName = plainName || '' }
       const blob = new Blob(chunks, { type: contentType })
       const objectUrl = URL.createObjectURL(blob)
-      const extension = mode === 'audio' ? 'm4a' : 'mp4'
-      const safeName = String(prepared.filename || title || 'youtube-' + mode)
-        .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-')
-        .replace(/\.[a-z0-9]{2,5}$/i, '')
+      const extension = mode === 'audio' ? (suggestedName.match(/\\.(mp3|m4a)$/i)?.[1]?.toLowerCase() || 'm4a') : 'mp4'
+      const safeName = String(suggestedName || title || 'youtube-' + mode)
+        .replace(/[\\\\/:*?"<>|\\u0000-\\u001f]/g, '-')
+        .replace(/\\.[a-z0-9]{2,5}$/i, '')
         .slice(0, 100) || 'youtube-' + mode
       const link = document.createElement('a')
       link.href = objectUrl

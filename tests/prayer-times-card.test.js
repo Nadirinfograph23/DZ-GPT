@@ -27,7 +27,7 @@ assert.match(chat, /<PrayerTimesCard data=\{msg\.prayerData\} \/>/, 'Chat render
 
 assert.match(card, /الصلاة القادمة/, 'Card highlights the next prayer')
 assert.match(card, /formatRemaining/, 'Card displays a live countdown')
-assert.match(card, /\.join\(': '\)/, 'Countdown is formatted without seconds')
+assert.ok(card.includes(".join(':')"), 'Countdown is formatted without seconds')
 assert.match(card, /الوقت المتبقي/, 'Countdown is labelled')
 assert.match(card, /currentData\.timeZone/, 'Clock respects the API timezone')
 assert.match(card, /navigator\.geolocation\.getCurrentPosition/, 'Card offers browser-authorized current location')

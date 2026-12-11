@@ -224,3 +224,60 @@
 @media (prefers-reduced-motion: reduce) {
   .dz-prayer-times__item { transition: none; }
 }
+
+
+/* Compact location controls — keep the existing Islamic card palette and geometry. */
+.dz-prayer-times__location-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dz-prayer-times__select-wrap { flex: 1; min-width: 0; }
+.dz-prayer-times__select-wrap select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  color: #f4f5e9;
+  border: 1px solid rgba(217, 189, 120, .28);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(0, 0, 0, .18);
+  font: inherit;
+  font-size: 11px;
+}
+.dz-prayer-times__select-wrap select option {
+  color: #173127;
+  background: #f4f5e9;
+}
+.dz-prayer-times__locate {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 10px;
+  color: #f6df9d;
+  border: 1px solid rgba(217, 189, 120, .35);
+  border-radius: 10px;
+  background: rgba(217, 189, 120, .09);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.dz-prayer-times__locate:disabled,
+.dz-prayer-times__select-wrap select:disabled { opacity: .55; cursor: wait; }
+.dz-prayer-times__location-error {
+  margin: 7px 2px 0;
+  color: #f2c7a8;
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 360px) {
+  .dz-prayer-times__location-tools { flex-wrap: wrap; }
+  .dz-prayer-times__select-wrap { flex-basis: 100%; }
+  .dz-prayer-times__locate { width: 100%; }
+}

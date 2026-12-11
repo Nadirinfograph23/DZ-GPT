@@ -91,3 +91,8 @@ assert.match(studioSource, /zip\.generateAsync/)
 assert.match(studioCss, /\.dza-is-badge\.is-pinterest/)
 
 console.log('Client image search studio tests passed.')
+
+
+// Touch navigation is available in the full-screen image album.
+assert.ok(studioSource.includes('onTouchStart=') && studioSource.includes('onTouchEnd='), 'image lightbox supports touch swipes');
+assert.ok(studioSource.includes('deltaX < 0') && studioSource.includes('setZoom(1)'), 'swiping changes the active image and resets zoom');

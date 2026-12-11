@@ -10467,7 +10467,7 @@ ${rows}
                                 className="dzc-qs-chip"
                                 onClick={() => {
                                   const action = msg.prayerData?.status === 'ok'
-                                    ? resolvePrayerQuickAction(s, msg.prayerData.city)
+                                    ? resolvePrayerQuickAction(s, msg.prayerData.locationDetails?.locality || msg.prayerData.locationDetails?.municipality || msg.prayerData.city)
                                     : null
                                   if (!action) {
                                     sendMessage(s)

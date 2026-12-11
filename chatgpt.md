@@ -3271,3 +3271,5 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الاختبارات:** توسيع اختبار البحث البصري ليتحقق من المكوّن الفعلي `DZChatBox.tsx`، وتجاوز البث النصي، وإرفاق المعرض. يجب نجاح `npm run test:client-image-search` و`npm run build` قبل الدمج.
 - **الفرع:** `fix/dz-agent-chatbox-image-gallery-2026-12-11`، مبني على commit الدمج `59f77f29ba12e4f2fabd6efc64a4a5be63e549e7`.
 - **الحالة:** فرع إصلاح مستقل؛ لا دمج أو نشر قبل نجاح CI وموافقة المستخدم الصريحة.
+
+- **تصحيح CI:** تم تصحيح استيراد `ImageSearchStudio` كـ named export بعد أن كشف TypeScript خطأ default import؛ اختبار البحث المخصص نجح قبل ذلك، ويعاد الآن تشغيل البناء الكامل.

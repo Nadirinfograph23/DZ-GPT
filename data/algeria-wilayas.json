@@ -416,73 +416,73 @@
     },
     {
       "code": "60",
-      "name": "El Abiodh Sidi Cheikh",
-      "nameAr": "الأبيض سيدي الشيخ",
-      "lat": 32.8931,
-      "lon": 0.5486
-    },
-    {
-      "code": "61",
-      "name": "El Aricha",
-      "nameAr": "العريشة",
-      "lat": 34.2219,
-      "lon": -1.2597
-    },
-    {
-      "code": "62",
-      "name": "El Kantara",
-      "nameAr": "القنطرة",
-      "lat": 35.1833,
-      "lon": 5.7
-    },
-    {
-      "code": "63",
       "name": "Barika",
       "nameAr": "بريكة",
       "lat": 35.3833,
       "lon": 5.3667
     },
     {
-      "code": "64",
-      "name": "Bou Saâda",
-      "nameAr": "بوسعادة",
-      "lat": 35.2194,
-      "lon": 4.1861
+      "code": "61",
+      "name": "El Kantara",
+      "nameAr": "القنطرة",
+      "lat": 35.1833,
+      "lon": 5.7
     },
     {
-      "code": "65",
+      "code": "62",
       "name": "Bir El Ater",
       "nameAr": "بئر العاتر",
       "lat": 34.745,
       "lon": 8.0597
     },
     {
-      "code": "66",
-      "name": "Ksar El Boukhari",
-      "nameAr": "قصر البخاري",
-      "lat": 35.8889,
-      "lon": 2.7492
+      "code": "63",
+      "name": "El Aricha",
+      "nameAr": "العريشة",
+      "lat": 34.2219,
+      "lon": -1.2597
     },
     {
-      "code": "67",
+      "code": "64",
       "name": "Ksar Chellala",
       "nameAr": "قصر الشلالة",
       "lat": 35.2119,
       "lon": 2.3158
     },
     {
-      "code": "68",
+      "code": "65",
       "name": "Aïn Oussera",
       "nameAr": "عين وسارة",
       "lat": 35.4519,
       "lon": 2.9069
     },
     {
-      "code": "69",
+      "code": "66",
       "name": "Messaad",
       "nameAr": "مسعد",
       "lat": 34.1544,
       "lon": 3.5036
+    },
+    {
+      "code": "67",
+      "name": "Ksar El Boukhari",
+      "nameAr": "قصر البخاري",
+      "lat": 35.8889,
+      "lon": 2.7492
+    },
+    {
+      "code": "68",
+      "name": "Bou Saâda",
+      "nameAr": "بوسعادة",
+      "lat": 35.2194,
+      "lon": 4.1861
+    },
+    {
+      "code": "69",
+      "name": "El Abiodh Sidi Cheikh",
+      "nameAr": "الأبيض سيدي الشيخ",
+      "lat": 32.8931,
+      "lon": 0.5486
     }
   ]
 }

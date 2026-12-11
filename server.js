@@ -286,7 +286,7 @@ import { createFlightsRouter } from './routes/flights.js'
 import downloaderRouter from './routes/downloader.js'
 import { createAndroidAppsRouter } from './routes/android-apps.js'
 import { isAndroidAppSearchIntent, searchOrionApps } from './lib/skills/orion-android-app-skill.js'
-import { getCapabilityResponse, matchCapabilityQuery } from './lib/dz-agent-identity.js'
+import { getCapabilityResponse, matchCapabilityQuery, getAgentIdentityBlock, isModelProviderQuery } from './lib/dz-agent-identity.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const isProd = process.env.NODE_ENV === 'production'
@@ -27283,6 +27283,19 @@ app.post('/api/dz-agent-stream', async (req, res) => {
     console.log(`[DZ-Stream] 🛡️ static guard matched — bypassing LLM`)
     _streamSSEHeaders(res)
     res.write(`data: ${JSON.stringify({ token: _dzStreamGuard.content })}\n\n`)
+    res.write('data: [DONE]\n\n')
+    return res.end()
+  }
+
+  // 🔒 MODEL IDENTITY — deterministic approved answer; never expose the streaming provider.
+  // The normal AI Router sanitizer cannot protect this fast path because it streams
+  // provider tokens directly to the browser.
+  if (isModelProviderQuery(lastUserMessage)) {
+    const identity = getAgentIdentityBlock(lastUserMessage)
+    const approvedResponse = identity.full || identity.short
+    console.log('[DZ-Stream] 🔒 model/provider identity query — serving approved DZ Agent identity')
+    _streamSSEHeaders(res)
+    res.write(`data: ${JSON.stringify({ token: approvedResponse })}\n\n`)
     res.write('data: [DONE]\n\n')
     return res.end()
   }

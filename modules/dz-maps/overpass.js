@@ -68,7 +68,7 @@ function buildQuery(tagPairs, lat, lng, radiusM) {
  * @param {number} lng
  * @param {string|null} poiKey   - key from POI_TYPES (e.g. "pharmacy")
  * @param {number} radiusM       - search radius in metres (default 3000)
- * @returns {Promise<Array>}     - sorted by distance, max 7 results
+ * @returns {Promise<Array>}     - ranked OSM results, max 20 results
  */
 export async function queryNearby(lat, lng, poiKey = null, radiusM = 3000) {
   const tagPairs = (poiKey && OVERPASS_TAGS[poiKey]) || GENERIC_TAGS
@@ -118,18 +118,20 @@ export async function queryNearby(lat, lng, poiKey = null, radiusM = 3000) {
       distanceM: Math.round(haversine(lat, lng, elLat, elLng)),
       phone:     tags.phone || tags['contact:phone'] || null,
       opening:   tags.opening_hours || null,
+      locality:  tags['addr:suburb'] || tags.suburb || tags['addr:city'] || tags['addr:town'] || tags['addr:village'] || tags['addr:hamlet'] || null,
+      importance: (tags.wikipedia ? 5 : 0) + (tags.wikidata ? 4 : 0) + (tags.website || tags['contact:website'] ? 2 : 0) + (tags.capacity ? 2 : 0) + (tags['name:ar'] ? 2 : 0) + (tags.name ? 1 : 0),
     }
   }).filter(Boolean)
 
-  // Sort by distance ascending, deduplicate by name, take top 7
+  // Rank by available mapped significance, then distance; deduplicate by name and cap at 20
   const seen = new Set()
   return results
-    .sort((a, b) => a.distanceM - b.distanceM)
+    .sort((a, b) => (b.importance - a.importance) || (a.distanceM - b.distanceM))
     .filter(r => {
       const key = r.name.toLowerCase().trim()
       if (seen.has(key)) return false
       seen.add(key)
       return true
     })
-    .slice(0, 7)
+    .slice(0, 20)
 }

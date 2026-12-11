@@ -136,10 +136,14 @@ out center ${limit};`
       website: el.tags?.website || el.tags?.['contact:website'] || null,
       address: buildAddress(el.tags),
       distKm: dist,
+      locality: el.tags?.['addr:suburb'] || el.tags?.suburb || el.tags?.['addr:city'] || el.tags?.['addr:town'] || el.tags?.['addr:village'] || el.tags?.['addr:hamlet'] || null,
+      importance: (el.tags?.wikipedia ? 5 : 0) + (el.tags?.wikidata ? 4 : 0) + (el.tags?.website || el.tags?.['contact:website'] ? 2 : 0) + (el.tags?.capacity ? 2 : 0) + (el.tags?.['name:ar'] ? 2 : 0) + (el.tags?.name ? 1 : 0),
       tags: el.tags || {},
     }
   }).filter(p => p.lat && p.lng)
-    .sort((a, b) => (a.distKm || 999) - (b.distKm || 999))
+    .sort((a, b) => poiKey === 'mosque'
+      ? (b.importance - a.importance) || (Number(a.distKm) - Number(b.distKm))
+      : (Number(a.distKm) - Number(b.distKm)))
     .slice(0, limit)
 }
 

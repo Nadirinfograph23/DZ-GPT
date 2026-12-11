@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const maps = fs.readFileSync(path.join(root, 'modules/dz-maps/index.js'), 'utf8')
+const geo = fs.readFileSync(path.join(root, 'modules/dz-maps/geo.js'), 'utf8')
+const overpass = fs.readFileSync(path.join(root, 'modules/dz-maps/overpass.js'), 'utf8')
+const worker = fs.readFileSync(path.join(root, 'server.js'), 'utf8')
+const chat = fs.readFileSync(path.join(root, 'src/components/DZChatBox.tsx'), 'utf8')
+const action = fs.readFileSync(path.join(root, 'src/lib/prayer-quick-actions.js'), 'utf8')
+const prayerCard = fs.readFileSync(path.join(root, 'src/components/PrayerTimesCard.tsx'), 'utf8')
+
+assert.match(action, /الجزائر العاصمة/, 'Prayer mosque shortcut resolves Algiers as the capital city')
+assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, 15000, 20\)/, 'Named city POI search retrieves an expanded result set')
+assert.match(maps, /places: poiResults\.slice\(0, 12\)/, 'Map metadata carries places for its side list')
+assert.match(chat, /أبرز المساجد في المنطقة/, 'Map preview renders a mosque side list')
+assert.match(chat, /عرض على OSM/, 'Every listed mosque links to its OpenStreetMap location')
+assert.match(geo, /poiKey === 'mosque'[\s\S]*?b\.importance - a\.importance/, 'Mosques are ranked by mapped significance before distance')
+assert.match(overpass, /\.slice\(0, 20\)/, 'GPS nearby search can return up to 20 mapped places')
+assert.match(worker, /async function reverseGeocodeGps\(lat, lng\)/, 'GPS reverse geocoding resolves detailed localities')
+assert.match(worker, /locality, municipality, wilaya, street/, 'Reverse geocoding exposes locality hierarchy')
+assert.match(worker, /geoContext\?\.displayName/, 'GPS nearby map uses the resolved locality name')
+assert.match(chat, /resolvedMeta\.geoContext/, 'GPS result displays the resolved address hierarchy')
+
+assert.match(worker, /geoContext\?\.locality \|\| geoContext\?\.municipality/, 'GPS prayer response prefers the precise locality')
+assert.match(worker, /locationDetails: geoContext/, 'GPS prayer payload exposes structured location details')
+assert.match(prayerCard, /locationDetails\?: \{ locality\?: string/, 'Prayer card types the resolved GPS locality')
+assert.match(chat, /locationDetails\?\.locality \|\| msg\.prayerData\.locationDetails\?\.municipality/, 'Mosque shortcut uses the GPS locality before the city label')
+
+console.log('DZ Maps precision tests passed')

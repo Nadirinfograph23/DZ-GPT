@@ -3804,6 +3804,7 @@ interface NearbyResult {
   distanceLabel: string
   phone?: string
   opening?: string
+  locality?: string | null
   gmapsDir: string
   gmapsPlace: string
 }
@@ -3887,12 +3888,17 @@ function GpsNearbyCard({ meta }: { meta: Record<string, unknown> }) {
     return (
       <div className="dz-nearby-resolved">
         <MapPreview mapHtml="" mapMeta={resolvedMeta} />
+        {!!resolvedMeta.geoContext && (
+          <div className="dz-nearby-results-footer">
+            📍 المنطقة المحددة: {String((resolvedMeta.geoContext as Record<string, unknown>).displayAddress || resolvedMeta.locationName || 'موقعك الحالي')}
+          </div>
+        )}
 
         {nearbyResults.length > 0 && (
           <div className="dz-nearby-results">
             <div className="dz-nearby-results-header">
               <span>{poiIcon}</span>
-              <strong>أقرب {poiNameAr} — {nearbyResults.length} نتيجة</strong>
+              <strong>{poiKey === 'mosque' ? `أبرز المساجد المسجلة في المنطقة — ${nearbyResults.length} نتيجة` : `أقرب ${poiNameAr} — ${nearbyResults.length} نتيجة`}</strong>
             </div>
             <div className="dz-nearby-list">
               {nearbyResults.map((r, i) => (
@@ -3904,6 +3910,7 @@ function GpsNearbyCard({ meta }: { meta: Record<string, unknown> }) {
                       {r.nameAr && r.nameFr && r.nameAr !== r.nameFr && (
                         <span className="dz-nearby-item-name-fr"> ({r.nameFr})</span>
                       )}
+                      {r.locality && <div className="dz-nearby-item-meta">📍 {r.locality}</div>}
                     </div>
                     <div className="dz-nearby-item-meta">
                       <span className="dz-nearby-dist-badge">{r.distanceLabel}</span>
@@ -3933,7 +3940,7 @@ function GpsNearbyCard({ meta }: { meta: Record<string, unknown> }) {
               ))}
             </div>
             <div className="dz-nearby-results-footer">
-              بيانات حقيقية من OpenStreetMap · ضمن {nearbyResults[nearbyResults.length - 1]?.distanceLabel || '3 كم'}
+              بيانات حقيقية من OpenStreetMap · ترتيب المساجد حسب اكتمال بياناتها ثم القرب · ضمن {nearbyResults[nearbyResults.length - 1]?.distanceLabel || '3 كم'}
             </div>
           </div>
         )}
@@ -4046,6 +4053,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
 
   const isRoute = meta.type === 'route'
   const isPoi   = meta.type === 'poi'
+  const places = Array.isArray(meta.places) ? meta.places as Array<Record<string, unknown>> : []
 
   const title = isRoute
     ? `🗺️ مسار: ${s(meta.from)} → ${s(meta.to)}`
@@ -4093,7 +4101,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
           )}
         </div>
         <div className="dz-map-card-controls">
-          <span className="dz-map-badge dz-map-badge--subtle">Google Maps</span>
+          <span className="dz-map-badge dz-map-badge--subtle">{isPoi && !gmapsUrl ? 'OpenStreetMap' : 'Google Maps'}</span>
           <span className="dz-map-collapse-btn">{expanded ? '▲' : '▼'}</span>
         </div>
       </div>
@@ -4119,6 +4127,40 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
               title={title}
             />
           ) : null}
+        </div>
+      )}
+
+      {expanded && isPoi && places.length > 0 && (
+        <div className="dz-nearby-results">
+          <div className="dz-nearby-results-header">
+            <span>{s(meta.poiIcon) || '📍'}</span>
+            <strong>{meta.poiKey === 'mosque' ? 'أبرز المساجد في المنطقة' : `${s(meta.poiNameAr)} في المنطقة`} ({places.length})</strong>
+          </div>
+          <div className="dz-nearby-list">
+            {places.map((place, index) => {
+              const placeLat = Number(place.lat)
+              const placeLng = Number(place.lng)
+              const osmUrl = Number.isFinite(placeLat) && Number.isFinite(placeLng)
+                ? 'https://www.openstreetmap.org/?mlat=' + placeLat + '&mlon=' + placeLng + '#map=18/' + placeLat + '/' + placeLng
+                : 'https://www.openstreetmap.org'
+              return (
+                <div key={index} className="dz-nearby-item">
+                  <div className="dz-nearby-item-rank">#{index + 1}</div>
+                  <div className="dz-nearby-item-body">
+                    <div className="dz-nearby-item-name">{s(place.name)}</div>
+                    {!!place.address && <div className="dz-nearby-item-meta">📍 {s(place.address)}</div>}
+                    {!!place.phone && <div className="dz-nearby-item-meta">☎ {s(place.phone)}</div>}
+                  </div>
+                  <div className="dz-nearby-item-actions">
+                    <a href={osmUrl} target="_blank" rel="noopener noreferrer" className="dz-nearby-action-btn dz-nearby-action-btn--info">
+                      <ExternalLink size={11} /> عرض على OSM
+                    </a>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          <div className="dz-nearby-results-footer">المواقع والبيانات من OpenStreetMap</div>
         </div>
       )}
 
@@ -4148,7 +4190,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
         </a>
       </div>
       <div className="dz-map-card-footer">
-        Google Maps Embed · © <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · مجاني 🇩🇿
+        {isPoi && !gmapsUrl ? 'OpenStreetMap' : 'Google Maps Embed'} · © <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · مجاني 🇩🇿
       </div>
     </div>
   )
@@ -10425,7 +10467,7 @@ ${rows}
                                 className="dzc-qs-chip"
                                 onClick={() => {
                                   const action = msg.prayerData?.status === 'ok'
-                                    ? resolvePrayerQuickAction(s, msg.prayerData.city)
+                                    ? resolvePrayerQuickAction(s, msg.prayerData.locationDetails?.locality || msg.prayerData.locationDetails?.municipality || msg.prayerData.city)
                                     : null
                                   if (!action) {
                                     sendMessage(s)

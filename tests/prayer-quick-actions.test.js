@@ -12,6 +12,7 @@ assert.deepEqual(PRAYER_QUICK_SUGGESTIONS, [
 ])
 assert.deepEqual(resolvePrayerQuickAction('القرآن الكريم والتفسير', 'عنابة'), { type: 'navigate', path: '/quran' })
 assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', 'عنابة'), { type: 'send-message', message: 'مسجد في عنابة' })
+assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' })
 assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', ''), { type: 'send-message', message: 'مسجد في منطقتك' })
 assert.deepEqual(resolvePrayerQuickAction('استمع إلى إذاعة القرآن الكريم', 'عنابة'), { type: 'play-radio', stationId: 'dz-coran' })
 assert.deepEqual(resolvePrayerQuickAction('حساب الزكاة', 'عنابة'), { type: 'navigate', path: '/tools?tool=zakat' })

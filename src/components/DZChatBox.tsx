@@ -8533,7 +8533,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
             return sourceItems.sort((a, b) => priority(a) - priority(b))
           })(),
           webReaderIntent: data.webReaderIntent as 'build' | 'reader' | 'update' | 'extract' | undefined,
-          quickSuggestions: data.prayerData?.status === 'ok'
+          quickSuggestions: (data.prayerData as PrayerTimesData | undefined)?.status === 'ok'
             ? PRAYER_QUICK_SUGGESTIONS
             : autoSuggestions,
           thinkingTrace: thinkingTraceRoles ?? undefined,

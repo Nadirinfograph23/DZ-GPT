@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   CalendarDays, Clock3, CloudMoon, CloudSun, MapPin, Moon,
-  Sunrise, Sun, Sunset,
+  Sunrise, Sun, Sunset, Navigation,
 } from 'lucide-react'
+import wilayaDirectory from '../../data/algeria-wilayas.json'
 import './PrayerTimesCard.css'
 
 export interface PrayerTimesData {
@@ -17,6 +18,9 @@ export interface PrayerTimesData {
   times: Record<string, string>
 }
 
+type WilayaOption = { code: string; name: string; nameAr: string; lat: number; lon: number }
+const WILAYAS = (wilayaDirectory.wilayas || []) as WilayaOption[]
+
 const PRAYERS = [
   { name: 'الفجر', icon: Moon, tone: 'dawn' },
   { name: 'الشروق', icon: Sunrise, tone: 'sunrise' },
@@ -27,6 +31,12 @@ const PRAYERS = [
 ] as const
 
 const OBLIGATORY_PRAYERS = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']
+
+function formatClockTime(value?: string) {
+  const match = String(value || '').match(/(?:^|\\s)(\\d{1,2}):(\\d{2})/)
+  if (!match) return '--:--'
+  return `${match[1].padStart(2, '0')}:${match[2]}`
+}
 
 function getClockParts(now: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -64,27 +74,81 @@ function getNextPrayer(now: Date, data: PrayerTimesData) {
 function formatRemaining(totalSeconds: number) {
   const hours = Math.floor(totalSeconds / 3600)
   const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
-  return [hours, minutes, seconds].map(value => String(value).padStart(2, '0')).join(':')
+  return [hours, minutes].map(value => String(value).padStart(2, '0')).join(':')
 }
 
 export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
+  const [currentData, setCurrentData] = useState(data)
   const [now, setNow] = useState(() => new Date())
+  const [selectedWilaya, setSelectedWilaya] = useState(() =>
+    WILAYAS.find(w => w.nameAr === data.city || w.name === data.city)?.nameAr || 'الجزائر'
+  )
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false)
+  const [locationError, setLocationError] = useState('')
+
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000)
     return () => window.clearInterval(timer)
   }, [])
 
-  const nextPrayer = useMemo(() => getNextPrayer(now, data), [now, data])
+  async function loadPrayerTimes(url: string) {
+    setIsLoadingLocation(true)
+    setLocationError('')
+    try {
+      const response = await fetch(url, { headers: { accept: 'application/json' } })
+      if (!response.ok) throw new Error('تعذر الاتصال بمصدر المواقيت')
+      const result = await response.json() as PrayerTimesData
+      if (result.status !== 'ok' || !result.times) throw new Error('تعذر جلب مواقيت هذه المنطقة حالياً')
+      setCurrentData(result)
+    } catch (error) {
+      setLocationError(error instanceof Error ? error.message : 'تعذر تحديث مواقيت الصلاة')
+    } finally {
+      setIsLoadingLocation(false)
+    }
+  }
+
+  function handleWilayaChange(value: string) {
+    setSelectedWilaya(value)
+    if (value) void loadPrayerTimes(`/api/dz-agent/prayer?city=${encodeURIComponent(value)}`)
+  }
+
+  function useCurrentLocation() {
+    setLocationError('')
+    if (!navigator.geolocation) {
+      setLocationError('المتصفح لا يدعم تحديد الموقع؛ اختر ولايتك من القائمة.')
+      return
+    }
+    setIsLoadingLocation(true)
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        setSelectedWilaya('')
+        const { latitude, longitude } = position.coords
+        void loadPrayerTimes(`/api/dz-agent/prayer?city=${encodeURIComponent('موقعي الحالي')}&lat=${latitude}&lon=${longitude}`)
+      },
+      error => {
+        setIsLoadingLocation(false)
+        if (error.code === error.PERMISSION_DENIED) {
+          setLocationError('لم تسمح بالوصول للموقع. اختر ولايتك من القائمة بدلاً من ذلك.')
+        } else if (error.code === error.TIMEOUT) {
+          setLocationError('انتهت مهلة تحديد الموقع. حاول مجدداً أو اختر ولايتك.')
+        } else {
+          setLocationError('تعذر تحديد الموقع الحالي. يمكنك اختيار ولايتك يدوياً.')
+        }
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
+    )
+  }
+
+  const nextPrayer = useMemo(() => getNextPrayer(now, currentData), [now, currentData])
   const localClock = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat('ar-DZ', {
-        timeZone: data.timeZone || 'Africa/Algiers', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+      return new Intl.DateTimeFormat('en-GB', {
+        timeZone: currentData.timeZone || 'Africa/Algiers', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
       }).format(now)
     } catch {
-      return new Intl.DateTimeFormat('ar-DZ', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now)
+      return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now)
     }
-  }, [now, data.timeZone])
+  }, [now, currentData.timeZone])
 
   return (
     <section className="dz-prayer-times" dir="rtl" aria-label="بطاقة مواقيت الصلاة">
@@ -94,13 +158,40 @@ export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
         <div className="dz-prayer-times__heading">
           <span className="dz-prayer-times__eyebrow">DZ AGENT · أوقات العبادة</span>
           <h3>مواقيت الصلاة</h3>
-          <div className="dz-prayer-times__place"><MapPin size={12} /> {data.city}</div>
+          <div className="dz-prayer-times__place"><MapPin size={12} /> {currentData.city}</div>
         </div>
         <div className="dz-prayer-times__clock">
           <Clock3 size={13} />
           <span>{localClock}</span>
         </div>
       </header>
+
+      <div className="dz-prayer-times__location-tools">
+        <label className="dz-prayer-times__select-wrap">
+          <span className="sr-only">اختر الولاية</span>
+          <select
+            aria-label="اختر ولايتك"
+            value={selectedWilaya}
+            onChange={event => handleWilayaChange(event.target.value)}
+            disabled={isLoadingLocation}
+          >
+            <option value="">موقعي الحالي</option>
+            {WILAYAS.map(wilaya => (
+              <option key={wilaya.code} value={wilaya.nameAr}>{wilaya.code} — {wilaya.nameAr}</option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className="dz-prayer-times__locate"
+          onClick={useCurrentLocation}
+          disabled={isLoadingLocation}
+        >
+          <Navigation size={13} />
+          {isLoadingLocation ? 'جارٍ التحديث…' : 'استخدم موقعي'}
+        </button>
+      </div>
+      {locationError && <p className="dz-prayer-times__location-error" role="status">{locationError}</p>}
 
       <div className="dz-prayer-times__divider"><span>✦</span></div>
 
@@ -109,7 +200,7 @@ export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
           <div className="dz-prayer-times__next-copy">
             <span>الصلاة القادمة</span>
             <strong>{nextPrayer.name}</strong>
-            <small>{nextPrayer.time}</small>
+            <small>{formatClockTime(nextPrayer.time)}</small>
           </div>
           <div className="dz-prayer-times__countdown">
             <span>الوقت المتبقي</span>
@@ -126,7 +217,7 @@ export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
             <div key={name} className={`dz-prayer-times__item dz-prayer-times__item--${tone}${isNext ? ' is-next' : ''}`}>
               <span className="dz-prayer-times__item-icon"><Icon size={17} strokeWidth={1.7} /></span>
               <span className="dz-prayer-times__item-name">{name}</span>
-              <strong className="dz-prayer-times__item-time" dir="ltr">{data.times?.[name] || '--:--'}</strong>
+              <strong className="dz-prayer-times__item-time" dir="ltr">{formatClockTime(currentData.times?.[name])}</strong>
               {isNext && <span className="dz-prayer-times__item-tag">القادمة</span>}
             </div>
           )
@@ -136,11 +227,11 @@ export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
       <footer className="dz-prayer-times__footer">
         <div className="dz-prayer-times__date">
           <CalendarDays size={12} />
-          <span>{data.date}</span>
-          {data.hijri && <span className="dz-prayer-times__hijri">🌙 {data.hijri} {data.hijriMonth || ''}</span>}
+          <span>{currentData.date}</span>
+          {currentData.hijri && <span className="dz-prayer-times__hijri">🌙 {currentData.hijri} {currentData.hijriMonth || ''}</span>}
         </div>
         <div className="dz-prayer-times__source">
-          <span>{data.calculationMethod || 'الطريقة الجزائرية (AlAdhan #19)'}</span>
+          <span>{currentData.calculationMethod || 'الطريقة الجزائرية (AlAdhan #19)'}</span>
           <a href="https://aladhan.com/calculation-methods" target="_blank" rel="noreferrer">المصدر وطريقة الحساب</a>
         </div>
       </footer>

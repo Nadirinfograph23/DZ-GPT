@@ -1,8 +1,9 @@
-const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const path = require('node:path')
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = path.resolve(__dirname, '..')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const worker = fs.readFileSync(path.join(root, 'workers/entry.js'), 'utf8')
 const chat = fs.readFileSync(path.join(root, 'src/components/DZChatBox.tsx'), 'utf8')
 const card = fs.readFileSync(path.join(root, 'src/components/PrayerTimesCard.tsx'), 'utf8')

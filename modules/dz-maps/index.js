@@ -304,7 +304,7 @@ export async function handleMapQuery(msg, _userLocation = null) {
   // 2. Fallback: Overpass API for nearby POIs of this type
   if (poiResults.length === 0) {
     try {
-      const overpassRes = await searchPOI(poiKey, center.lat, center.lng, 15000, 10)
+      const overpassRes = await searchPOI(poiKey, center.lat, center.lng, 15000, 20)
       poiResults = overpassRes.map(r => ({
         name: r.nameAr || r.name,
         lat: r.lat,
@@ -338,7 +338,7 @@ export async function handleMapQuery(msg, _userLocation = null) {
     `${def.icon} **${specificName ? specificName + ' — ' : ''}${def.nameAr} في ${center.displayName}** 🇩🇿`,
     '',
   ]
-  poiResults.slice(0, 8).forEach((p, i) => {
+  poiResults.slice(0, 12).forEach((p, i) => {
     textLines.push(`**${i + 1}. ${p.name}**`)
     if (p.address) textLines.push(`   📍 ${typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName)}`)
     if (p.phone)   textLines.push(`   📞 ${p.phone}`)
@@ -347,13 +347,13 @@ export async function handleMapQuery(msg, _userLocation = null) {
   })
   textLines.push(`> المصدر: OpenStreetMap 🌍 | ${poiResults.length} نتيجة في ${center.displayName}`)
 
-  const mapHtml = _buildPoiLeafletMap(poiResults.slice(0, 8), def, center.displayName)
+  const mapHtml = _buildPoiLeafletMap(poiResults.slice(0, 12), def, center.displayName)
 
   return {
     content: textLines.join('\n'),
     isMap:   true,
     mapHtml,
-    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null },
+    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 12).map(p => ({ name: p.name, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), phone: p.phone || null, website: p.website || null })) },
   }
 }
 

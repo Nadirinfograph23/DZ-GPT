@@ -10,6 +10,7 @@ const overpass = fs.readFileSync(path.join(root, 'modules/dz-maps/overpass.js'),
 const worker = fs.readFileSync(path.join(root, 'server.js'), 'utf8')
 const chat = fs.readFileSync(path.join(root, 'src/components/DZChatBox.tsx'), 'utf8')
 const action = fs.readFileSync(path.join(root, 'src/lib/prayer-quick-actions.js'), 'utf8')
+const prayerCard = fs.readFileSync(path.join(root, 'src/components/PrayerTimesCard.tsx'), 'utf8')
 
 assert.match(action, /الجزائر العاصمة/, 'Prayer mosque shortcut resolves Algiers as the capital city')
 assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, 15000, 20\)/, 'Named city POI search retrieves an expanded result set')

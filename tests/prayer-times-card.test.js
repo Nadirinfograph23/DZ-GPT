@@ -23,7 +23,7 @@ assert.match(worker, /JSON\.stringify\(\{ content, model: 'prayer-api', prayerDa
 
 assert.match(chat, /import PrayerTimesCard, \{ type PrayerTimesData \}/, 'Chat imports the prayer card')
 assert.match(chat, /prayerData: data\.prayerData as PrayerTimesData/, 'Chat preserves structured prayer data')
-assert.match(chat, /<PrayerTimesCard data=\{msg\.prayerData\} \/>/, 'Chat renders the card')
+assert.match(chat, /<PrayerTimesCard data=\{msg\.prayerData\} onAsk=\{query => \{ void sendMessage\(query\) \}\} \/>/, 'Chat renders the prayer card and routes mosque searches through the existing message handler')
 
 assert.match(card, /الصلاة القادمة/, 'Card highlights the next prayer')
 assert.match(card, /formatRemaining/, 'Card displays a live countdown')

@@ -11901,7 +11901,10 @@ app.post('/api/dz-maps/nearby', async (req, res) => {
   const def      = poiKey ? POI_TYPES[poiKey] : null
   const enSearch = poiKey ? (POI_EN_SEARCH[poiKey] || def?.nameAr || '') : ''
 
-  const [embedUrl, geoContext] = await Promise.all([\n    Promise.resolve(buildNearbyEmbedUrl(numLat, numLng)),\n    reverseGeocodeGps(numLat, numLng),\n  ])
+  const [embedUrl, geoContext] = await Promise.all([
+    Promise.resolve(buildNearbyEmbedUrl(numLat, numLng)),
+    reverseGeocodeGps(numLat, numLng),
+  ])
   const gmapsSearchLink = poiKey
     ? `https://www.google.com/maps/search/${encodeURIComponent(enSearch)}/@${numLat},${numLng},15z`
     : `https://www.google.com/maps/@${numLat},${numLng},15z`

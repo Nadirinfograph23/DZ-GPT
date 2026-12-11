@@ -9136,7 +9136,7 @@ ${rows}
                       )}
                       {/* ── PrayerTimesCard — البطاقة الإسلامية لمواقيت الصلاة ── */}
                       {msg.prayerData?.status === 'ok' && (
-                        <PrayerTimesCard data={msg.prayerData} />
+                        <PrayerTimesCard data={msg.prayerData} onAsk={query => { void sendMessage(query) }} />
                       )}
                       {/* ── CurrencyWidget — بطاقة أسعار الصرف ── */}
                       {msg.currencyData && (

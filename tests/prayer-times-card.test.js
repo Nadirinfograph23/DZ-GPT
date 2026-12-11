@@ -23,7 +23,7 @@ assert.match(worker, /JSON\.stringify\(\{ content, model: 'prayer-api', prayerDa
 
 assert.match(chat, /import PrayerTimesCard, \{ type PrayerTimesData \}/, 'Chat imports the prayer card')
 assert.match(chat, /prayerData: data\.prayerData as PrayerTimesData/, 'Chat preserves structured prayer data')
-assert.match(chat, /<PrayerTimesCard data=\{msg\.prayerData\} \/>/, 'Chat renders the card')
+assert.match(chat, /<PrayerTimesCard data=\{msg\.prayerData\} onAsk=\{query => \{ void sendMessage\(query\) \}\} \/>/, 'Chat renders the prayer card and routes mosque searches through the existing message handler')
 
 assert.match(card, /الصلاة القادمة/, 'Card highlights the next prayer')
 assert.match(card, /formatRemaining/, 'Card displays a live countdown')
@@ -53,3 +53,17 @@ assert.match(styles, /prefers-reduced-motion/, 'Card respects reduced-motion pre
 assert.ok(wilayaDirectory.wilayas.every(w => Number.isFinite(w.lat) && Number.isFinite(w.lon) && w.lat >= -90 && w.lat <= 90 && w.lon >= -180 && w.lon <= 180), 'Every wilaya has valid capital coordinates')
 
 console.log('Prayer times card tests passed')
+
+
+assert.match(card, /اقتراحات إسلامية/, 'Prayer card exposes its contextual Islamic quick-action strip')
+assert.match(card, /navigate\('\/quran'\)/, 'Quran action opens the existing Quran page')
+assert.match(card, /onAsk\?\.\('مسجد في ' \+ prayerArea\)/, 'Mosque action asks DZ Agent about the prayer card area')
+assert.match(chat, /onAsk=\{query => \{ void sendMessage\(query\) \}\}/, 'Mosque action reuses the existing DZ Agent message pipeline')
+assert.match(card, /stationuuid === 'dz-coran'/, 'Quran radio action prefers the existing Algerian Quran station')
+assert.match(card, /playStation\(station\)/, 'Quran radio action uses the shared persistent radio player')
+assert.match(card, /navigate\('\/tools\?tool=zakat'\)/, 'Zakat action opens the existing zakat calculator deep link')
+assert.match(styles, /\.dz-prayer-times__actions/, 'Islamic quick actions have card-scoped responsive styling')
+
+assert.match(card, /currentData\.city \|\| selectedWilaya \|\| 'المنطقة المحددة'/, 'Mosque prompt preserves the location label shown in the prayer card, including current location')
+assert.match(card, /loading: radioLoading/, 'Radio quick action observes the shared player loading state')
+assert.match(card, /\(!playing && !radioLoading\)/, 'Repeated clicks do not cancel Quran radio playback while it is loading')

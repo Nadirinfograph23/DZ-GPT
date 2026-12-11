@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { BookOpen, Calculator, Radio as RadioIcon } from 'lucide-react'
+import { useRadioPlayer } from '../context/RadioPlayerContext'
 import {
   CalendarDays, Clock3, CloudMoon, CloudSun, MapPin, Moon,
   Sunrise, Sun, Sunset, Navigation,
@@ -77,7 +80,9 @@ function formatRemaining(totalSeconds: number) {
   return [hours, minutes].map(value => String(value).padStart(2, '0')).join(':')
 }
 
-export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
+export default function PrayerTimesCard({ data, onAsk }: { data: PrayerTimesData; onAsk?: (text: string) => void }) {
+  const navigate = useNavigate()
+  const { stations, currentStation, playing, loading: radioLoading, playStation } = useRadioPlayer()
   const [currentData, setCurrentData] = useState(data)
   const [now, setNow] = useState(() => new Date())
   const [selectedWilaya, setSelectedWilaya] = useState(() =>
@@ -137,6 +142,19 @@ export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
       },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
     )
+  }
+
+  const prayerArea = currentData.city || selectedWilaya || 'المنطقة المحددة'
+
+  function playQuranRadio() {
+    const station = stations.find(item => item.stationuuid === 'dz-coran')
+      || stations.find(item => item.stationuuid === 'dz-radiocoran')
+      || stations.find(item => /quran|قرآن/i.test(item.name + ' ' + item.tags))
+    if (!station) {
+      navigate('/radio')
+      return
+    }
+    if (currentStation?.stationuuid !== station.stationuuid || (!playing && !radioLoading)) playStation(station)
   }
 
   const nextPrayer = useMemo(() => getNextPrayer(now, currentData), [now, currentData])
@@ -235,6 +253,20 @@ export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
           <a href="https://aladhan.com/calculation-methods" target="_blank" rel="noreferrer">المصدر وطريقة الحساب</a>
         </div>
       </footer>
+      <nav className="dz-prayer-times__actions" aria-label="اقتراحات إسلامية">
+        <button type="button" onClick={() => navigate('/quran')}>
+          <BookOpen size={15} /> <span>القرآن الكريم والتفسير</span>
+        </button>
+        <button type="button" onClick={() => onAsk?.('مسجد في ' + prayerArea)}>
+          <MapPin size={15} /> <span>إبحث عن مسجد</span>
+        </button>
+        <button type="button" onClick={playQuranRadio}>
+          <RadioIcon size={15} /> <span>استمع إلى إذاعة القرآن الكريم</span>
+        </button>
+        <button type="button" onClick={() => navigate('/tools?tool=zakat')}>
+          <Calculator size={15} /> <span>حساب الزكاة والنصاب</span>
+        </button>
+      </nav>
       <div className="dz-prayer-times__bottom-ornament" aria-hidden="true">۞ · ۞ · ۞</div>
     </section>
   )

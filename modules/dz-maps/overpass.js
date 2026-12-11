@@ -75,7 +75,7 @@ function buildMosqueQuery(lat, lng, radiusM) {
   const statements = selectors.flatMap(selector =>
     ['node', 'way', 'relation'].map(type => `  ${type}${selector}${around};`)
   )
-  return `[out:json][timeout:12];(\\n${statements.join('\\n')}\\n);\\nout center tags qt 100;`
+  return `[out:json][timeout:12];(\n${statements.join('\n')}\n);\nout center tags qt 100;`
 }
 
 function isMosqueElement(tags) {

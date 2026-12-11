@@ -16,8 +16,8 @@ const prayerHandler = worker.slice(prayerHandlerStart, prayerHandlerEnd)
 assert.match(prayerHandler, /const method = 19/, 'AlAdhan Algeria calculation method is selected')
 assert.match(prayerHandler, /let coords[\s\S]*?const cacheKey/, 'Coordinates are resolved before cache lookup')
 assert.match(prayerHandler, /timeZone,/, 'Prayer payload includes its timezone')
-assert.match(worker, /import wilayaDirectory from '..\\/data\\/algeria-wilayas\\.json'/, 'Worker imports the shared wilaya directory')
-assert.match(worker, /ALGERIA_WILAYAS = wilayaDirectory\\.wilayas/, 'Worker resolves coordinates from the full wilaya directory')
+assert.ok(worker.includes("import wilayaDirectory from '../data/algeria-wilayas.json'"), 'Worker imports the shared wilaya directory')
+assert.ok(worker.includes('ALGERIA_WILAYAS = wilayaDirectory.wilayas'), 'Worker resolves coordinates from the full wilaya directory')
 assert.match(prayerHandler, /calculationMethod: 'الطريقة الجزائرية/, 'Prayer payload identifies the Algeria method')
 assert.match(worker, /JSON\.stringify\(\{ content, model: 'prayer-api', prayerData \}\)/, 'Worker chat response carries structured prayer data')
 
@@ -27,6 +27,7 @@ assert.match(chat, /<PrayerTimesCard data=\{msg\.prayerData\} \/>/, 'Chat render
 
 assert.match(card, /الصلاة القادمة/, 'Card highlights the next prayer')
 assert.match(card, /formatRemaining/, 'Card displays a live countdown')
+assert.match(card, /\.join\(': '\)/, 'Countdown is formatted without seconds')
 assert.match(card, /الوقت المتبقي/, 'Countdown is labelled')
 assert.match(card, /currentData\.timeZone/, 'Clock respects the API timezone')
 assert.match(card, /navigator\.geolocation\.getCurrentPosition/, 'Card offers browser-authorized current location')

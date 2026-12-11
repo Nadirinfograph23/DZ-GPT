@@ -141,7 +141,9 @@ out center ${limit};`
       tags: el.tags || {},
     }
   }).filter(p => p.lat && p.lng)
-    .sort((a, b) => poiKey === 'mosque'\n      ? (b.importance - a.importance) || (Number(a.distKm) - Number(b.distKm))\n      : (Number(a.distKm) - Number(b.distKm)))
+    .sort((a, b) => poiKey === 'mosque'
+      ? (b.importance - a.importance) || (Number(a.distKm) - Number(b.distKm))
+      : (Number(a.distKm) - Number(b.distKm)))
     .slice(0, limit)
 }
 

@@ -1,0 +1,226 @@
+.dz-prayer-times {
+  --dz-prayer-gold: #d9bd78;
+  --dz-prayer-muted: #b6c9bd;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  margin: 14px 0;
+  padding: 18px;
+  color: #f4f5e9;
+  border: 1px solid rgba(217, 189, 120, .38);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(45, 116, 86, .42), transparent 58%),
+    linear-gradient(145deg, #102b25 0%, #0c211e 55%, #102b25 100%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(255,255,255,.025);
+}
+.dz-prayer-times::before,
+.dz-prayer-times::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(217, 189, 120, .11);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.dz-prayer-times::before { top: -132px; right: -72px; }
+.dz-prayer-times::after { bottom: -142px; left: -82px; }
+.dz-prayer-times__ornament {
+  position: absolute;
+  top: 9px;
+  left: 14px;
+  color: rgba(217, 189, 120, .23);
+  font-size: 28px;
+}
+.dz-prayer-times__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.dz-prayer-times__emblem {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--dz-prayer-gold);
+  font-size: 30px;
+  border: 1px solid rgba(217, 189, 120, .45);
+  border-radius: 15px;
+  background: rgba(217, 189, 120, .08);
+  box-shadow: inset 0 0 18px rgba(217, 189, 120, .07);
+}
+.dz-prayer-times__heading { min-width: 0; flex: 1; }
+.dz-prayer-times__eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--dz-prayer-gold);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.dz-prayer-times__heading h3 {
+  margin: 0;
+  color: #fff8e8;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.dz-prayer-times__place {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  color: var(--dz-prayer-muted);
+  font-size: 11px;
+}
+.dz-prayer-times__clock {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 6px 8px;
+  color: #e8d8ad;
+  border: 1px solid rgba(217, 189, 120, .2);
+  border-radius: 999px;
+  background: rgba(0,0,0,.14);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.dz-prayer-times__divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0 12px;
+  color: var(--dz-prayer-gold);
+  opacity: .8;
+}
+.dz-prayer-times__divider::before,
+.dz-prayer-times__divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(217,189,120,.48), transparent);
+}
+.dz-prayer-times__divider span { font-size: 11px; }
+.dz-prayer-times__next {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(217, 189, 120, .38);
+  border-radius: 16px;
+  background: linear-gradient(110deg, rgba(217,189,120,.14), rgba(29,91,66,.3));
+}
+.dz-prayer-times__next-copy,
+.dz-prayer-times__countdown { display: flex; flex-direction: column; gap: 3px; }
+.dz-prayer-times__next-copy > span,
+.dz-prayer-times__countdown > span { color: var(--dz-prayer-muted); font-size: 10px; }
+.dz-prayer-times__next-copy strong { color: #f6df9d; font-size: 19px; font-weight: 900; }
+.dz-prayer-times__next-copy small { color: #e9e6d8; font-size: 11px; }
+.dz-prayer-times__countdown { align-items: flex-end; }
+.dz-prayer-times__countdown strong {
+  color: #fff4d4;
+  font-size: clamp(19px, 4vw, 25px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+.dz-prayer-times__next-star {
+  position: absolute;
+  bottom: -14px;
+  left: 9px;
+  color: rgba(217,189,120,.16);
+  font-size: 38px;
+}
+.dz-prayer-times__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.dz-prayer-times__item {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 88px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 5px;
+  border: 1px solid rgba(211, 230, 219, .11);
+  border-radius: 14px;
+  background: rgba(255,255,255,.045);
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.dz-prayer-times__item.is-next {
+  border-color: rgba(217,189,120,.7);
+  background: linear-gradient(155deg, rgba(217,189,120,.16), rgba(255,255,255,.055));
+  box-shadow: inset 0 0 0 1px rgba(217,189,120,.08);
+}
+.dz-prayer-times__item-icon { color: #d9c58e; line-height: 0; }
+.dz-prayer-times__item-name { color: #e1e9df; font-size: 11px; font-weight: 700; }
+.dz-prayer-times__item-time {
+  color: #fff9e9;
+  font-size: 16px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.dz-prayer-times__item-tag {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  padding: 2px 5px;
+  color: #17271e;
+  border-radius: 999px;
+  background: var(--dz-prayer-gold);
+  font-size: 8px;
+  font-weight: 900;
+}
+.dz-prayer-times__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(217,189,120,.2);
+}
+.dz-prayer-times__date,
+.dz-prayer-times__source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--dz-prayer-muted);
+  font-size: 9px;
+}
+.dz-prayer-times__hijri { color: #e6d4a5; }
+.dz-prayer-times__source a { color: #e6d4a5; text-decoration: underline; text-underline-offset: 2px; }
+.dz-prayer-times__bottom-ornament {
+  margin-top: 9px;
+  color: rgba(217,189,120,.35);
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: .5em;
+}
+@media (max-width: 420px) {
+  .dz-prayer-times { padding: 14px; border-radius: 18px; }
+  .dz-prayer-times__emblem { flex-basis: 38px; width: 38px; height: 38px; font-size: 25px; }
+  .dz-prayer-times__heading h3 { font-size: 17px; }
+  .dz-prayer-times__clock { font-size: 10px; padding: 5px 7px; }
+  .dz-prayer-times__grid { gap: 6px; }
+  .dz-prayer-times__item { min-height: 80px; }
+  .dz-prayer-times__item-time { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dz-prayer-times__item { transition: none; }
+}

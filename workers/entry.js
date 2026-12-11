@@ -1729,8 +1729,19 @@ async function fetchPrayerDirect(request) {
   const lat = parseFloat(requestUrl.searchParams.get('lat'))
   const lon = parseFloat(requestUrl.searchParams.get('lon'))
 
-  // Check cache first
-  const cacheKey = (!isNaN(lat) && !isNaN(lon)) ? `${lat},${lon}` : city
+  let coords
+  if (!isNaN(lat) && !isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+    coords = { lat, lon, label: 'موقعك الحالي' }
+  } else {
+    coords = getWilayaCoords(city)
+  }
+
+  // Cache by resolved coordinates and Algeria-local date. Resolve coords before
+  // reading the cache so repeat requests never reference an uninitialized value.
+  const localDateKey = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date())
+  const cacheKey = `${coords.lat},${coords.lon}:${localDateKey}`
   const now = Date.now()
   if (WORKER_PRAYER_CACHE.data && WORKER_PRAYER_CACHE.ts > now - WORKER_PRAYER_TTL && WORKER_PRAYER_CACHE.key === cacheKey) {
     const data = { ...WORKER_PRAYER_CACHE.data, city: coords.label || city }
@@ -1745,28 +1756,35 @@ async function fetchPrayerDirect(request) {
     })
   }
 
-  let coords
-  if (!isNaN(lat) && !isNaN(lon)) {
-    coords = { lat, lon, label: 'موقعك الحالي' }
-  } else {
-    coords = getWilayaCoords(city)
-  }
-
   try {
     // Use aladhan API (free, no key)
-    const method = 2 // Islamic Society of North America
-    const date = new Date().toISOString().slice(0, 10).replace(/-/g, '')
+    const method = 19 // AlAdhan's Algeria calculation method
+    const date = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Algiers', day: '2-digit', month: '2-digit', year: 'numeric'
+    }).format(new Date()).replace(/\//g, '-')
     const aladhanUrl = `https://api.aladhan.com/v1/timings/${date}?latitude=${coords.lat}&longitude=${coords.lon}&method=${method}&iso8601=true`
     const resp = await fetch(aladhanUrl, { headers: { 'User-Agent': 'DZ-Agent-Worker/1.0' }, signal: (() => { const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 8000); return ctrl.signal })() })
     if (!resp.ok) throw new Error(`aladhan ${resp.status}`)
     const json = await resp.json()
     const timings = json.data?.timings || {}
     const hijri = json.data?.date?.hijri || {}
+    const timeZone = json.data?.meta?.timezone || 'Africa/Algiers'
+    const gregorian = json.data?.date?.gregorian || {}
+    const year = Number(gregorian.year)
+    const month = Number(gregorian.month?.number)
+    const day = Number(gregorian.day)
+    const formattedDate = year > 0 && month > 0 && month <= 12 && day > 0
+      ? new Intl.DateTimeFormat('ar-DZ', {
+          calendar: 'gregory', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+        }).format(new Date(Date.UTC(year, month - 1, day)))
+      : new Intl.DateTimeFormat('ar-DZ', { timeZone }).format(new Date())
     const data = {
       city: coords.label || city,
       country: 'Algeria',
       source: 'aladhan.com',
-      date: new Date().toLocaleDateString('ar-DZ'),
+      calculationMethod: 'الطريقة الجزائرية (AlAdhan #19)',
+      timeZone,
+      date: formattedDate,
       hijri: hijri.date || '',
       hijriMonth: hijri.month?.ar || '',
       times: {

@@ -4101,7 +4101,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
           )}
         </div>
         <div className="dz-map-card-controls">
-          <span className="dz-map-badge dz-map-badge--subtle">Google Maps</span>
+          <span className="dz-map-badge dz-map-badge--subtle">{isPoi ? 'OpenStreetMap' : 'Google Maps'}</span>
           <span className="dz-map-collapse-btn">{expanded ? '▲' : '▼'}</span>
         </div>
       </div>
@@ -4190,7 +4190,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
         </a>
       </div>
       <div className="dz-map-card-footer">
-        Google Maps Embed · © <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · مجاني 🇩🇿
+        {isPoi ? 'OpenStreetMap' : 'Google Maps Embed'} · © <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · مجاني 🇩🇿
       </div>
     </div>
   )

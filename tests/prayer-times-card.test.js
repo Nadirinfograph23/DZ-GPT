@@ -63,3 +63,7 @@ assert.match(card, /stationuuid === 'dz-coran'/, 'Quran radio action prefers the
 assert.match(card, /playStation\(station\)/, 'Quran radio action uses the shared persistent radio player')
 assert.match(card, /navigate\('\/tools\?tool=zakat'\)/, 'Zakat action opens the existing zakat calculator deep link')
 assert.match(styles, /\.dz-prayer-times__actions/, 'Islamic quick actions have card-scoped responsive styling')
+
+assert.match(card, /currentData\.city \|\| selectedWilaya \|\| 'المنطقة المحددة'/, 'Mosque prompt preserves the location label shown in the prayer card, including current location')
+assert.match(card, /loading: radioLoading/, 'Radio quick action observes the shared player loading state')
+assert.match(card, /\(!playing && !radioLoading\)/, 'Repeated clicks do not cancel Quran radio playback while it is loading')

@@ -1726,11 +1726,15 @@ async function fetchPrayerDirect(request) {
     const date = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Africa/Algiers', day: '2-digit', month: '2-digit', year: 'numeric'
     }).format(new Date()).replace(/\//g, '-')
-    const aladhanUrl = `https://api.aladhan.com/v1/timings/${date}?latitude=${coords.lat}&longitude=${coords.lon}&method=${method}&iso8601=true`
+    const aladhanUrl = `https://api.aladhan.com/v1/timings/${date}?latitude=${coords.lat}&longitude=${coords.lon}&method=${method}`
     const resp = await fetch(aladhanUrl, { headers: { 'User-Agent': 'DZ-Agent-Worker/1.0' }, signal: (() => { const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 8000); return ctrl.signal })() })
     if (!resp.ok) throw new Error(`aladhan ${resp.status}`)
     const json = await resp.json()
     const timings = json.data?.timings || {}
+    const requiredTimings = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']
+    if (json.code !== 200 || requiredTimings.some(key => !timings[key])) {
+      throw new Error('AlAdhan response is missing required prayer timings')
+    }
     const hijri = json.data?.date?.hijri || {}
     const timeZone = json.data?.meta?.timezone || 'Africa/Algiers'
     const gregorian = json.data?.date?.gregorian || {}

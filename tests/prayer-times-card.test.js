@@ -35,7 +35,7 @@ assert.match(card, /WILAYAS\.map/, 'Card offers all wilayas in a selector')
 assert.match(card, /formatClockTime\(currentData\.times\?\.\[name\]\)/, 'Prayer times render in compact HH:MM format')
 assert.ok(card.includes("match(/(\\d{1,2}):(\\d{2})/)"), 'Prayer time parser accepts times embedded in ISO-8601 values')
 const iso8601Time = '2026-12-11T06:12:00+01:00'
-const iso8601Match = iso8601Time.match(/(\\d{1,2}):(\\d{2})/)
+const iso8601Match = iso8601Time.match(/(\d{1,2}):(\d{2})/)
 assert.deepEqual(iso8601Match?.slice(1), ['06', '12'], 'ISO-8601 prayer times resolve to HH:MM')
 assert.ok(!prayerHandler.includes('&iso8601=true'), 'Worker requests simple HH:MM values from AlAdhan')
 assert.match(prayerHandler, /requiredTimings\.some\(key => !timings\[key\]\)/, 'Worker rejects incomplete AlAdhan timing payloads')

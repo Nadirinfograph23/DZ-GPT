@@ -2,6 +2,8 @@ import { getLoadingPhases, IMAGE_REQUEST_RE } from '../lib/image-loading-phase.j
 import { isBookSearchIntent } from '../../lib/skills/book-search-skill.js'
 import BookAccessPanel from './BookAccessPanel'
 import { normalizeImageResults } from '../lib/image-results.js'
+import { isClientImageSearchQuery } from '../../lib/image-search/client.js'
+import ImageSearchStudio from './ImageSearchStudio'
 import { getToolRedirectIntent } from '../lib/tool-redirect-intents.js'
 import { getLiveTvIntent, LIVE_TV_CATEGORIES, LIVE_TV_CHANNELS } from '../lib/live-tv-catalog.js'
 import { useState, useRef, useEffect, useCallback, memo, useMemo } from 'react'
@@ -587,6 +589,7 @@ interface DZMessage {
   id: string
   role: 'user' | 'assistant'
   content: string
+  imageSearchQuery?: string
   richType?: RichType
   repos?: RepoItem[]
   files?: FileItem[]
@@ -8031,7 +8034,8 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
       // Structured doctor searches and YouTube direct operations must bypass the generic streaming endpoint.
     // It returns plain text only and can consume the request before Worker-specific rich responses
     // (doctor tables, YouTube previews, download actions, and video discussion controls) are returned.
-    const shouldBypassStructuredStream = _isYouTubeDirectOp || /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
+    const isExplicitImageSearch = isClientImageSearchQuery(text)
+    const shouldBypassStructuredStream = _isYouTubeDirectOp || isExplicitImageSearch || /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
 
     // ── Streaming fast-path (Vercel AI SDK) ──────────────────────────────
       // يُجرّب endpoint البث أولاً — المستخدم يرى أول كلمة خلال ~300ms.
@@ -8500,6 +8504,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
         const responseMessageId = addAssistantMessage({
           content: responseContent,
           richType: 'text',
+          imageSearchQuery: isExplicitImageSearch ? text : undefined,
           showDevCard: !!data.showDevCard,
           hasMoreNews: !!data.hasMoreNews,
           newsQuery: data.newsQuery as string | undefined,
@@ -9197,6 +9202,7 @@ ${rows}
                       {msg.richType === 'text' && msg.executionCode && (
                         <CodeExecutionPreview code={msg.executionCode} lang={msg.executionLang || 'python'} />
                       )}
+                      {msg.imageSearchQuery && <ImageSearchStudio query={msg.imageSearchQuery} />}
                       {msg.model && msg.responseTime && msg.responseTime > 0 && (
                         <div className="dz-msg-meta">
                           <span className="dz-response-time">

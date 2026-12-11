@@ -17,6 +17,8 @@ assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, 15000, 20\)/, '
 assert.match(maps, /places: poiResults\.slice\(0, 12\)/, 'Map metadata carries places for its side list')
 assert.match(chat, /أبرز المساجد في المنطقة/, 'Map preview renders a mosque side list')
 assert.match(chat, /عرض على OSM/, 'Every listed mosque links to its OpenStreetMap location')
+assert.match(chat, /الاتجاهات عبر Google Maps/, 'Every listed place offers optional Google Maps directions')
+assert.match(chat, /googleMapsUrl = hasCoordinates[\s\S]*?placeLat \+ ',' \+ placeLng/, 'Google Maps directions use the selected place coordinates when available')
 assert.match(geo, /poiKey === 'mosque'[\s\S]*?b\.importance - a\.importance/, 'Mosques are ranked by mapped significance before distance')
 assert.match(overpass, /\.slice\(0, 20\)/, 'GPS nearby search can return up to 20 mapped places')
 assert.match(worker, /async function reverseGeocodeGps\(lat, lng\)/, 'GPS reverse geocoding resolves detailed localities')

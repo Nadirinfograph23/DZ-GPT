@@ -19,8 +19,8 @@ assert.equal(resolvePrayerQuickAction('اقتراح آخر', 'عنابة'), null
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const chat = fs.readFileSync(path.join(root, 'src/components/DZChatBox.tsx'), 'utf8')
-assert.match(chat, /quickSuggestions: data\.prayerData\?\.status === 'ok'\s*\?\s*PRAYER_QUICK_SUGGESTIONS/, 'Islamic suggestions appear only with valid prayer data')
-assert.match(chat, /import \{ PRAYER_QUICK_SUGGESTIONS, resolvePrayerQuickAction \}/, 'Chat uses the shared prayer suggestion labels')
+assert.ok(chat.includes("quickSuggestions: (data.prayerData as PrayerTimesData | undefined)?.status === 'ok'"), 'Islamic suggestions appear only with valid prayer data')
+assert.ok(chat.includes("import { PRAYER_QUICK_SUGGESTIONS, resolvePrayerQuickAction }"), 'Chat uses the shared prayer suggestion labels')
 assert.match(chat, /useRadioPlayer\(\)/, 'Prayer action uses the existing shared radio player')
 assert.match(chat, /playStation\(station\)/, 'Prayer action starts the existing Quran station')
 assert.match(chat, /navigate\(action\.path\)/, 'Navigation actions use the app router')

@@ -3293,7 +3293,7 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **المسار:** Worker يعيد `prayerData` منظماً مع النص الحالي؛ `DZChatBox` يمرر البيانات إلى `PrayerTimesCard`. لا يتم استبدال نص الرد أو تغيير كاشف نية الصلاة.
 - **تصحيح مرتبط:** تم إصلاح ترتيب تهيئة الإحداثيات قبل فحص كاش مواقيت الصلاة في `fetchPrayerDirect`، حيث كان مسار cache hit يشير إلى `coords` قبل تعريفه. أصبح مفتاح الكاش يتضمن الإحداثيات وتاريخ الجزائر المحلي.
 - **الملفات:** `workers/entry.js`, `src/components/PrayerTimesCard.tsx`, `src/components/PrayerTimesCard.css`, `src/components/DZChatBox.tsx`, `tests/prayer-times-card.test.js`, `package.json`، وهذا السجل.
-- **اختبارات الانحدار:** أضيف `tests/prayer-times-card.test.js` إلى `npm run build) للتحقق من اختيار method 19، وحمل البيانات المنظمة، وربط المكوّن، والعدّاد، ومصدر الحساب والتصميم المتجاوب.
+- **اختبارات الانحدار:** أضيف `tests/prayer-times-card.test.js` إلى `npm run build` للتحقق من اختيار method 19، وحمل البيانات المنظمة، وربط المكوّن، والعدّاد، ومصدر الحساب والتصميم المتجاوب.
 - **حماية الوظائف القائمة:** لا تعديل على الأجوبة الثابتة أو مسارات الفيديو/الصور/الأطباء/الطقس/الرياضة أو وظائف لوحة المعلومات. لا تغيير على Vercel أو إعدادات Cloudflare.
 - **الفرع:** `feat/islamic-prayer-cards-2026-12-11`، مبني على commit الدمج `bf37178f418b3939c791926bc5bb36ea2f654437`.
 - **حالة الدمج والنشر:** لم يُفتح PR بعد، ولم يُدمج أو يُنشر. يجب فحص diff، وتشغيل الاختبار المخصص والبناء الكامل وفحوص CI قبل طلب موافقة مستقلة على الدمج.

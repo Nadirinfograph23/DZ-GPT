@@ -24,4 +24,9 @@ assert.match(worker, /locality, municipality, wilaya, street/, 'Reverse geocodin
 assert.match(worker, /geoContext\?\.displayName/, 'GPS nearby map uses the resolved locality name')
 assert.match(chat, /resolvedMeta\.geoContext/, 'GPS result displays the resolved address hierarchy')
 
+assert.match(worker, /geoContext\?\.locality \|\| geoContext\?\.municipality/, 'GPS prayer response prefers the precise locality')
+assert.match(worker, /locationDetails: geoContext/, 'GPS prayer payload exposes structured location details')
+assert.match(prayerCard, /locationDetails\?: \{ locality\?: string/, 'Prayer card types the resolved GPS locality')
+assert.match(chat, /locationDetails\?\.locality \|\| msg\.prayerData\.locationDetails\?\.municipality/, 'Mosque shortcut uses the GPS locality before the city label')
+
 console.log('DZ Maps precision tests passed')

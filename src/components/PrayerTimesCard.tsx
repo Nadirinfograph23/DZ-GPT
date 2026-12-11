@@ -33,7 +33,7 @@ const PRAYERS = [
 const OBLIGATORY_PRAYERS = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']
 
 function formatClockTime(value?: string) {
-  const match = String(value || '').match(/(?:^|\s)(\d{1,2}):(\d{2})/)
+  const match = String(value || '').match(/(\d{1,2}):(\d{2})/)
   if (!match) return '--:--'
   return `${match[1].padStart(2, '0')}:${match[2]}`
 }
@@ -47,7 +47,7 @@ function getClockParts(now: Date, timeZone: string) {
 }
 
 function parsePrayerTime(value?: string) {
-  const match = String(value || '').match(/(?:^|\s)(\d{1,2}):(\d{2})/)
+  const match = String(value || '').match(/(\d{1,2}):(\d{2})/)
   if (!match) return null
   const hour = Number(match[1])
   const minute = Number(match[2])

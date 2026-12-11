@@ -470,8 +470,8 @@ async function fetchChatDirect(request, env = {}) {
         const prayerData = await prayerResult.json()
         if (prayerData.status === 'ok') {
           const times = Object.entries(prayerData.times).map(([name, time]) => `- **${name}:** ${time}`).join('\n')
-          const content = `## 🕌 مواقيت الصلاة في ${prayerData.city}\n\n${times}\n\n> 📅 ${prayerData.date} | 🌙 ${prayerData.hijri} ${prayerData.hijriMonth}`
-          return new Response(JSON.stringify({ content, model: 'prayer-api' }), {
+          const content = `🕌 إليك مواقيت الصلاة لهذا اليوم في **${prayerData.city}**.\n\n📅 ${prayerData.date} · 🌙 ${prayerData.hijri} ${prayerData.hijriMonth}`
+          return new Response(JSON.stringify({ content, model: 'prayer-api', prayerData }), {
             headers: {
         'content-type': 'application/json',
         'Access-Control-Allow-Origin': '*',

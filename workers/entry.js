@@ -17,6 +17,7 @@ import { lookupStaticFact } from '../lib/static-facts.js'
 import { buildDynamicIntentContext, auditResearchEvidence, buildEvidencePolicy } from '../lib/dynamic-answer-guard.js'
 import { getOrionAppForDownload, isAllowedDownloadHost, isAllowedDownloadUrl, isAndroidAppSearchIntent, searchOrionApps } from '../lib/skills/orion-android-app-skill.js'
 import workerBuildInfoText from '../data/build-info.json'
+import wilayaDirectory from '../data/algeria-wilayas.json'
 import { buildNewsAnswer } from '../lib/news-answer.js'
 import { DZChatRoom } from './dz-chat-room.js'
 
@@ -1574,47 +1575,23 @@ async function fetchNationalTeamNewsDirect(request) {
 const WORKER_WEATHER_CACHE = { data: null, ts: 0 }
 const WORKER_WEATHER_TTL = 10 * 60 * 1000 // 10 min
 
-const WILAYA_COORDS = {
-  'الجزائر': { lat: 36.7538, lon: 3.0588 },
-  'وهران': { lat: 35.6969, lon: -0.6331 },
-  'قسنطينة': { lat: 36.365, lon: 6.6147 },
-  'عنابة': { lat: 36.9, lon: 7.7667 },
-  'باتنة': { lat: 35.55, lon: 6.1667 },
-  'بجاية': { lat: 36.75, lon: 5.0833 },
-  'تلمسان': { lat: 34.8783, lon: -1.3167 },
-  'تيزي وزو': { lat: 36.7167, lon: 4.05 },
-  'سطيف': { lat: 36.1911, lon: 5.4136 },
-  'سوق أهراس': { lat: 36.2833, lon: 7.95 },
-}
-
-const WILAYA_ALIASES = {
-  'oran': 'وهران', 'constantine': 'قسنطينة', 'annaba': 'عنابة',
-  'batna': 'باتنة', 'bejaia': 'بجاية', 'béjaïa': 'بجاية',
-  'tlemcen': 'تلمسان', 'tizi ouzou': 'تيزي وزو', 'setif': 'سطيف',
-  'skikda': 'سطيف', 'jijel': 'عنابة', 'algiers': 'الجزائر',
-  'alger': 'الجزائر', 'adrar': 'الأغواط', 'biskra': 'بسكرة',
-}
-
-const AR_CONDITIONS = {
-  0: 'سماء صافية', 1: 'صافية غالباً', 2: 'غيمة جزئية', 3: 'غائمة',
-  45: 'ضباب', 48: 'ضباب مع صقيع',
-  51: 'رذاذ خفيف', 53: 'رذاذ متوسط', 55: 'رذاذ كثيف',
-  61: 'مطر خفيف', 63: 'مطر متوسط', 65: 'مطر غزير',
-  71: 'ثلج خفيف', 73: 'ثلج متوسط', 75: 'ثلج غزير',
-  80: 'زخات مطر خفيفة', 81: 'زخات مطر متوسطة', 82: 'زخات مطر غزيرة',
-  95: 'عاصفة رعدية', 96: 'عاصفة رعدية مع برد', 99: 'عاصفة رعدية قوية',
-}
+const ALGERIA_WILAYAS = wilayaDirectory.wilayas || []
+const WILAYA_COORDS = Object.fromEntries(ALGERIA_WILAYAS.map(wilaya => [
+  wilaya.nameAr,
+  { lat: wilaya.lat, lon: wilaya.lon, label: wilaya.nameAr }
+]))
 
 function getWilayaCoords(city) {
-  const lower = city.toLowerCase()
-  const alias = WILAYA_ALIASES[lower] || WILAYA_ALIASES[lower.split(' ')[0]]
-  if (alias && WILAYA_COORDS[alias]) return { ...WILAYA_COORDS[alias], label: alias }
-  for (const [name, coords] of Object.entries(WILAYA_COORDS)) {
-    if (lower.includes(name.toLowerCase()) || name.toLowerCase().includes(lower)) {
-      return { ...coords, label: name }
-    }
-  }
-  return { lat: 36.7538, lon: 3.0588, label: 'الجزائر العاصمة' }
+  const query = String(city || '').trim().toLocaleLowerCase('ar')
+  const match = ALGERIA_WILAYAS.find(wilaya => {
+    const arabic = String(wilaya.nameAr || '').toLocaleLowerCase('ar')
+    const english = String(wilaya.name || '').toLocaleLowerCase('en')
+    const code = String(wilaya.code || '')
+    return query === arabic || query === english || query === code ||
+      (query.length > 2 && (query.includes(arabic) || arabic.includes(query) || query.includes(english) || english.includes(query)))
+  })
+  if (match) return { lat: match.lat, lon: match.lon, label: match.nameAr }
+  return { lat: 36.7538, lon: 3.0588, label: 'الجزائر' }
 }
 
 async function fetchWeatherDirect(request) {

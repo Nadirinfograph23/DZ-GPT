@@ -17,3 +17,7 @@
 .dza-is-download-album:disabled{opacity:.58;cursor:wait}
 .dza-is-album-message{margin:0 0 9px;padding:8px 10px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:rgba(255,255,255,.035);color:#b8c8dc;font-size:10px}
 @media(max-width:520px){.dza-is-results-toolbar{align-items:stretch;flex-direction:column}.dza-is-download-album{width:100%}}
+
+/* Mobile touch navigation in the image lightbox. */
+.dza-is-lightbox-stage{touch-action:pan-y; -webkit-user-select:none; user-select:none}
+.dza-is-lightbox-stage img{-webkit-user-drag:none; user-select:none}

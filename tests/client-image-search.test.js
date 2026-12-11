@@ -77,6 +77,7 @@ try {
 }
 
 const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const dzChatBoxSource = readFileSync(new URL('../src/components/DZChatBox.tsx', import.meta.url), 'utf8')
 const studioSource = readFileSync(new URL('../src/components/ImageSearchStudio.tsx', import.meta.url), 'utf8')
 const studioCss = readFileSync(new URL('../src/styles/image-search-studio.css', import.meta.url), 'utf8')
 assert.ok(appSource.indexOf('const response = await fetchAIResponse(apiMessages, selectedModel, abortRef.current.signal') < appSource.indexOf('imageSearchQuery: selectedModel ==='), 'the existing DZ Agent response must still be obtained before attaching the gallery')
@@ -90,3 +91,8 @@ assert.match(studioSource, /zip\.generateAsync/)
 assert.match(studioCss, /\.dza-is-badge\.is-pinterest/)
 
 console.log('Client image search studio tests passed.')
+
+
+// Touch navigation is available in the full-screen image album.
+assert.ok(studioSource.includes('onTouchStart=') && studioSource.includes('onTouchEnd='), 'image lightbox supports touch swipes');
+assert.ok(studioSource.includes('deltaX < 0') && studioSource.includes('setZoom(1)'), 'swiping changes the active image and resets zoom');

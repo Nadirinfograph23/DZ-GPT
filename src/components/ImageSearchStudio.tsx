@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import JSZip from 'jszip'
 import { buildImageSearchPlan, searchClientImages, downloadImageDirect } from '../../lib/image-search/client.js'
 import '../styles/image-search-studio.css'
@@ -11,6 +11,7 @@ export function ImageSearchStudio({ query }: { query: string }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
   const [zoom, setZoom] = useState(1)
   const [downloadState, setDownloadState] = useState('')
   const [albumLoading, setAlbumLoading] = useState(false)
@@ -169,7 +170,24 @@ export function ImageSearchStudio({ query }: { query: string }) {
             <button type="button" onClick={() => setZoom((v) => Math.max(0.5, +(v - 0.25).toFixed(2)))}>－</button>
             <button type="button" onClick={() => setZoom(1)}>إعادة</button>
           </div>
-          <div className="dza-is-lightbox-stage">
+          <div className="dza-is-lightbox-stage"
+            onTouchStart={(event) => {
+              if (event.touches.length !== 1) { touchStartRef.current = null; return }
+              const touch = event.touches[0]
+              touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+            }}
+            onTouchEnd={(event) => {
+              const start = touchStartRef.current
+              touchStartRef.current = null
+              if (!start || event.changedTouches.length !== 1 || results.length < 2) return
+              const touch = event.changedTouches[0]
+              const deltaX = touch.clientX - start.x
+              const deltaY = touch.clientY - start.y
+              if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return
+              setActiveIndex((i) => i === null ? null : (deltaX < 0 ? (i + 1) % results.length : (i - 1 + results.length) % results.length))
+              setZoom(1)
+            }}
+            onTouchCancel={() => { touchStartRef.current = null }}>
             <button type="button" className="dza-is-nav dza-is-prev" onClick={() => { setActiveIndex((i) => i === null ? null : (i - 1 + results.length) % results.length); setZoom(1) }} aria-label="السابق">‹</button>
             <img src={active.full_image_url} alt={active.title} style={{ transform: 'scale(' + zoom + ')' }} />
             <button type="button" className="dza-is-nav dza-is-next" onClick={() => { setActiveIndex((i) => i === null ? null : (i + 1) % results.length); setZoom(1) }} aria-label="التالي">›</button>

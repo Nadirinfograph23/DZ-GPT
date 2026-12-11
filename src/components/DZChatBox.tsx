@@ -4053,6 +4053,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
 
   const isRoute = meta.type === 'route'
   const isPoi   = meta.type === 'poi'
+  const places = Array.isArray(meta.places) ? meta.places as Array<Record<string, unknown>> : []
 
   const title = isRoute
     ? `🗺️ مسار: ${s(meta.from)} → ${s(meta.to)}`
@@ -4126,6 +4127,40 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
               title={title}
             />
           ) : null}
+        </div>
+      )}
+
+      {expanded && isPoi && places.length > 0 && (
+        <div className="dz-nearby-results">
+          <div className="dz-nearby-results-header">
+            <span>{s(meta.poiIcon) || '📍'}</span>
+            <strong>{meta.poiKey === 'mosque' ? 'أبرز المساجد في المنطقة' : `${s(meta.poiNameAr)} في المنطقة`} ({places.length})</strong>
+          </div>
+          <div className="dz-nearby-list">
+            {places.map((place, index) => {
+              const placeLat = Number(place.lat)
+              const placeLng = Number(place.lng)
+              const osmUrl = Number.isFinite(placeLat) && Number.isFinite(placeLng)
+                ? 'https://www.openstreetmap.org/?mlat=' + placeLat + '&mlon=' + placeLng + '#map=18/' + placeLat + '/' + placeLng
+                : 'https://www.openstreetmap.org'
+              return (
+                <div key={index} className="dz-nearby-item">
+                  <div className="dz-nearby-item-rank">#{index + 1}</div>
+                  <div className="dz-nearby-item-body">
+                    <div className="dz-nearby-item-name">{s(place.name)}</div>
+                    {!!place.address && <div className="dz-nearby-item-meta">📍 {s(place.address)}</div>}
+                    {!!place.phone && <div className="dz-nearby-item-meta">☎ {s(place.phone)}</div>}
+                  </div>
+                  <div className="dz-nearby-item-actions">
+                    <a href={osmUrl} target="_blank" rel="noopener noreferrer" className="dz-nearby-action-btn dz-nearby-action-btn--info">
+                      <ExternalLink size={11} /> عرض على OSM
+                    </a>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          <div className="dz-nearby-results-footer">المواقع والبيانات من OpenStreetMap</div>
         </div>
       )}
 

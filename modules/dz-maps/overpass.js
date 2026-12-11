@@ -123,7 +123,7 @@ export async function queryNearby(lat, lng, poiKey = null, radiusM = 3000) {
     }
   }).filter(Boolean)
 
-  // Sort by distance ascending, deduplicate by name, take top 7
+  // Rank by available mapped significance, then distance; deduplicate by name and cap at 20
   const seen = new Set()
   return results
     .sort((a, b) => (b.importance - a.importance) || (a.distanceM - b.distanceM))

@@ -51,7 +51,7 @@ import AgentModeBar, { type AgentModeState } from './AgentModeBar'
 import { CurrencyWidget, type CurrencyWidgetData } from './CurrencyWidget'
 import PrayerTimesCard, { type PrayerTimesData } from './PrayerTimesCard'
 import { useRadioPlayer } from '../context/RadioPlayerContext'
-import { resolvePrayerQuickAction } from '../lib/prayer-quick-actions.js'
+import { PRAYER_QUICK_SUGGESTIONS, resolvePrayerQuickAction } from '../lib/prayer-quick-actions.js'
 import { saveProject as saveToMyProjects } from '../pages/DZMyProjects'
 import { synthesizeNutqArabic } from '../lib/dz-browser-tts'
 import '../styles/dz-chatbox.css'
@@ -8534,7 +8534,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           })(),
           webReaderIntent: data.webReaderIntent as 'build' | 'reader' | 'update' | 'extract' | undefined,
           quickSuggestions: data.prayerData?.status === 'ok'
-            ? ['القرآن الكريم والتفسير', 'إبحث عن مسجد', 'استمع إلى إذاعة القرآن الكريم', 'حساب الزكاة']
+            ? PRAYER_QUICK_SUGGESTIONS
             : autoSuggestions,
           thinkingTrace: thinkingTraceRoles ?? undefined,
           model: typeof data.model === 'string' ? data.model : (typeof data.fallbackModel === 'string' ? data.fallbackModel : undefined),

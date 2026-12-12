@@ -14,8 +14,9 @@ const action = fs.readFileSync(path.join(root, 'src/lib/prayer-quick-actions.js'
 const prayerCard = fs.readFileSync(path.join(root, 'src/components/PrayerTimesCard.tsx'), 'utf8')
 
 assert.match(action, /الجزائر العاصمة/, 'Prayer mosque shortcut resolves Algiers as the capital city')
-assert.match(action, /normalizedLabel = String\(label \|\| ''\)\.trim\(\)\.replace\(\/\[أإآٱ\]\/g, 'ا'\)/, 'Mosque shortcut accepts Arabic hamza spelling variants')
-assert.match(action, /case 'ابحث عن مسجد'/, 'Normalized mosque shortcut dispatches the city-aware search action')
+assert.match(action, /const originalLabel = String\(label \|\| ''\)\.trim\(\)\.replace\(\/\\s\+\/g, ' '\)/, 'Prayer shortcut keeps the original label for unchanged non-mosque actions')
+assert.match(action, /const normalizedLabel = originalLabel\.replace\(\/\[أإآٱ\]\/g, 'ا'\)/, 'Mosque shortcut accepts Arabic hamza spelling variants without normalizing other actions')
+assert.match(action, /if \(normalizedLabel === 'ابحث عن مسجد'\)/, 'Normalized mosque shortcut dispatches the city-aware search action')
 assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The displayed hamza variant sends a city-aware mosque query')
 assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The existing suggestion spelling remains supported')
 assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', ''), { type: 'send-message', message: 'مسجد قريب مني' }, 'The mosque shortcut requests GPS when prayer data has no city')

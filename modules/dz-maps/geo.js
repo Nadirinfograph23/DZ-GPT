@@ -109,6 +109,7 @@ export async function searchPOI(poiKey, lat, lng, radiusM = 5000, limit = 15) {
   const def = POI_TYPES[poiKey]
   if (!def) return []
 
+  const safeLimit = Math.max(1, Math.min(60, Math.floor(Number(limit) || 15)))
   const osmFilter = def.osm
   // Mosques are inconsistently tagged in OSM: some have religion=muslim,
   // others only amenity=place_of_worship, building=mosque, or a mosque name.
@@ -126,14 +127,14 @@ export async function searchPOI(poiKey, lat, lng, radiusM = 5000, limit = 15) {
   way["amenity"="place_of_worship"]["name"~"مسجد|mosquée|mosque|masjid",i](around:${radiusM},${lat},${lng});
   relation["amenity"="place_of_worship"]["name"~"مسجد|mosquée|mosque|masjid",i](around:${radiusM},${lat},${lng});
 );
-out center ${limit};`
+out center ${safeLimit};`
     : `[out:json][timeout:15];
 (
   node[${osmFilter}](around:${radiusM},${lat},${lng});
   way[${osmFilter}](around:${radiusM},${lat},${lng});
   relation[${osmFilter}](around:${radiusM},${lat},${lng});
 );
-out center ${limit};`
+out center ${safeLimit};`
 
   const body = `data=${encodeURIComponent(query)}`
   const data = await postJson(body)
@@ -148,13 +149,18 @@ out center ${limit};`
       osmId: el.id,
       name: el.tags?.name || el.tags?.['name:ar'] || el.tags?.['name:fr'] || def.nameAr,
       nameAr: el.tags?.['name:ar'] || el.tags?.name || def.nameAr,
+      nameFr: el.tags?.['name:fr'] || null,
+      alternateName: el.tags?.alt_name || el.tags?.short_name || null,
       lat: elat,
       lng: elng,
       phone: el.tags?.phone || el.tags?.['contact:phone'] || null,
       website: el.tags?.website || el.tags?.['contact:website'] || null,
+      opening: el.tags?.opening_hours || null,
+      capacity: el.tags?.capacity || null,
       address: buildAddress(el.tags),
-      distKm: dist,
-      locality: el.tags?.['addr:suburb'] || el.tags?.suburb || el.tags?.['addr:city'] || el.tags?.['addr:town'] || el.tags?.['addr:village'] || el.tags?.['addr:hamlet'] || null,
+      locality: el.tags?.['addr:neighbourhood'] || el.tags?.['addr:suburb'] || el.tags?.suburb || el.tags?.['addr:city'] || el.tags?.['addr:town'] || el.tags?.['addr:village'] || el.tags?.['addr:hamlet'] || null,
+      municipality: el.tags?.['addr:municipality'] || el.tags?.['addr:city'] || el.tags?.['addr:town'] || null,
+      wilaya: el.tags?.['addr:state'] || null,
       importance: (el.tags?.wikipedia ? 5 : 0) + (el.tags?.wikidata ? 4 : 0) + (el.tags?.website || el.tags?.['contact:website'] ? 2 : 0) + (el.tags?.capacity ? 2 : 0) + (el.tags?.['name:ar'] ? 2 : 0) + (el.tags?.name ? 1 : 0),
       tags: el.tags || {},
     }
@@ -197,9 +203,10 @@ function buildAddress(tags) {
   if (!tags) return ''
   const parts = [
     tags['addr:housenumber'],
-    tags['addr:street'],
-    tags['addr:city'] || tags['addr:town'] || tags['addr:village'],
+    tags['addr:street'] || tags['addr:place'],
+    tags['addr:neighbourhood'] || tags['addr:suburb'] || tags['addr:quarter'],
+    tags['addr:city'] || tags['addr:town'] || tags['addr:village'] || tags['addr:municipality'],
     tags['addr:state'],
   ].filter(Boolean)
-  return parts.join('، ') || ''
+  return [...new Set(parts)].join('، ')
 }

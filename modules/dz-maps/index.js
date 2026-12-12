@@ -314,7 +314,23 @@ export async function handleMapQuery(msg, _userLocation = null) {
         website: r.website || null,
         distKm: r.distKm,
       }))
-    } catch { /* non-fatal */ }
+    } catch (error) {
+      console.warn('[DZ Maps] Overpass POI search failed:', error?.message || error)
+    }
+  }
+
+  // 2b. Mosque-only fallback: Nominatim can return indexed place_of_worship
+  // objects even when Overpass is throttled or temporarily unavailable.
+  // Keep only verified worship/mosque results; never relabel arbitrary places.
+  if (poiKey === 'mosque' && poiResults.length === 0) {
+    const mosqueQueries = [
+      `mosque near ${center.displayNameFr || center.displayName} Algeria`,
+      `مسجد ${center.displayName} الجزائر`,
+    ]
+    for (const query of mosqueQueries) {
+      poiResults = await _searchNominatimPoi(query, 50, center.lat, center.lng, 'mosque')
+      if (poiResults.length) break
+    }
   }
 
   // 3. Filter by distance from requested city (max 50km)
@@ -373,7 +389,7 @@ function _extractSpecificName(msg, poiKey) {
   return name.length >= 2 ? name : null
 }
 
-async function _searchNominatimPoi(query, maxDistKm, centerLat, centerLng) {
+async function _searchNominatimPoi(query, maxDistKm, centerLat, centerLng, poiKey = null) {
   const params = new URLSearchParams({
     q: query,
     format: 'json',
@@ -391,8 +407,14 @@ async function _searchNominatimPoi(query, maxDistKm, centerLat, centerLng) {
     const results = await res.json()
     if (!Array.isArray(results)) return []
     return results
+      .filter(r => {
+        if (poiKey !== 'mosque') return true
+        const verifiedWorship = r.class === 'amenity' && ['place_of_worship', 'mosque'].includes(r.type)
+        const mosqueName = /مسجد|mosquée|mosque|masjid/i.test(r.name || r.display_name || '')
+        return verifiedWorship || mosqueName
+      })
       .map(r => ({
-        name: r.display_name?.split(',')[0]?.trim() || '',
+        name: r.name || r.display_name?.split(',')[0]?.trim() || '',
         lat: parseFloat(r.lat),
         lng: parseFloat(r.lon),
         address: r.address || {},
@@ -400,6 +422,7 @@ async function _searchNominatimPoi(query, maxDistKm, centerLat, centerLng) {
         website: null,
       }))
       .filter(r => r.lat && r.lng && _haversineKm(centerLat, centerLng, r.lat, r.lng) <= maxDistKm)
+      .filter((r, i, all) => all.findIndex(x => Math.abs(x.lat - r.lat) < 0.00001 && Math.abs(x.lng - r.lng) < 0.00001) === i)
   } catch { return [] }
 }
 

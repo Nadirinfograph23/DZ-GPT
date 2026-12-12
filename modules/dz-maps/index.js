@@ -304,11 +304,12 @@ export async function handleMapQuery(msg, _userLocation = null) {
   // 2. Fallback: Overpass API for nearby POIs of this type
   if (poiResults.length === 0) {
     try {
-      const overpassRes = await searchPOI(poiKey, center.lat, center.lng, 15000, 20)
+      const overpassRes = await searchPOI(poiKey, center.lat, center.lng, poiKey === 'mosque' ? 20000 : 15000, poiKey === 'mosque' ? 60 : 20)
       poiResults = overpassRes.map(r => ({
         osmId: r.osmId || null,
         name: r.nameAr || r.name,
         nameFr: r.nameFr || null,
+        alternateName: r.alternateName || null,
         lat: r.lat,
         lng: r.lng,
         address: r.address || '',
@@ -316,6 +317,9 @@ export async function handleMapQuery(msg, _userLocation = null) {
         phone: r.phone || null,
         website: r.website || null,
         opening: r.opening || null,
+        capacity: r.capacity || null,
+        municipality: r.municipality || null,
+        wilaya: r.wilaya || null,
         distKm: r.distKm,
       }))
     } catch (error) {
@@ -358,7 +362,7 @@ export async function handleMapQuery(msg, _userLocation = null) {
     `${def.icon} **${specificName ? specificName + ' — ' : ''}${def.nameAr} في ${center.displayName}** 🇩🇿`,
     '',
   ]
-  poiResults.slice(0, 12).forEach((p, i) => {
+  poiResults.slice(0, 60).forEach((p, i) => {
     textLines.push(`**${i + 1}. ${p.name}**`)
     if (p.address) textLines.push(`   📍 ${typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName)}`)
     if (p.phone)   textLines.push(`   📞 ${p.phone}`)
@@ -367,13 +371,13 @@ export async function handleMapQuery(msg, _userLocation = null) {
   })
   textLines.push(`> المصدر: OpenStreetMap 🌍 | ${poiResults.length} نتيجة في ${center.displayName}`)
 
-  const mapHtml = _buildPoiLeafletMap(poiResults.slice(0, 12), def, center.displayName)
+  const mapHtml = _buildPoiLeafletMap(poiResults.slice(0, 60), def, center.displayName)
 
   return {
     content: textLines.join('\n'),
     isMap:   true,
     mapHtml,
-    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 12).map(p => ({ osmId: p.osmId || null, name: p.name, nameFr: p.nameFr || null, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), locality: p.locality || null, phone: p.phone || null, website: p.website || null, opening: p.opening || null, distKm: p.distKm != null && Number.isFinite(Number(p.distKm)) ? Number(p.distKm) : null })) },
+    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 60).map(p => ({ osmId: p.osmId || null, name: p.name, nameAr: p.nameAr || p.name, nameFr: p.nameFr || null, alternateName: p.alternateName || null, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), locality: p.locality || null, municipality: p.municipality || null, wilaya: p.wilaya || null, phone: p.phone || null, website: p.website || null, opening: p.opening || null, capacity: p.capacity || null, distKm: p.distKm != null && Number.isFinite(Number(p.distKm)) ? Number(p.distKm) : null })) },
   }
 }
 
@@ -397,7 +401,7 @@ async function _searchNominatimPoi(query, maxDistKm, centerLat, centerLng, poiKe
   const params = new URLSearchParams({
     q: query,
     format: 'json',
-    limit: '8',
+    limit: poiKey === 'mosque' ? '30' : '8',
     addressdetails: '1',
     extratags: '1',
     namedetails: '1',
@@ -422,6 +426,7 @@ async function _searchNominatimPoi(query, maxDistKm, centerLat, centerLng, poiKe
       .map(r => ({
         name: r.name || r.display_name?.split(',')[0]?.trim() || '',
         nameFr: r.namedetails?.['name:fr'] || null,
+        alternateName: r.namedetails?.['alt_name'] || r.namedetails?.['name:en'] || null,
         lat: parseFloat(r.lat),
         lng: parseFloat(r.lon),
         address: r.address || {},
@@ -429,6 +434,7 @@ async function _searchNominatimPoi(query, maxDistKm, centerLat, centerLng, poiKe
         phone: r.extratags?.phone || r.extratags?.['contact:phone'] || null,
         website: r.extratags?.website || r.extratags?.['contact:website'] || null,
         opening: r.extratags?.opening_hours || null,
+        capacity: r.extratags?.capacity || null,
         distKm: _haversineKm(centerLat, centerLng, parseFloat(r.lat), parseFloat(r.lon)),
       }))
       .filter(r => r.lat && r.lng && _haversineKm(centerLat, centerLng, r.lat, r.lng) <= maxDistKm)

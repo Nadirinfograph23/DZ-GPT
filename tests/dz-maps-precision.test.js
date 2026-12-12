@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { resolvePrayerQuickAction } from '../src/lib/prayer-quick-actions.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const maps = fs.readFileSync(path.join(root, 'modules/dz-maps/index.js'), 'utf8')
@@ -15,6 +16,8 @@ const prayerCard = fs.readFileSync(path.join(root, 'src/components/PrayerTimesCa
 assert.match(action, /الجزائر العاصمة/, 'Prayer mosque shortcut resolves Algiers as the capital city')
 assert.match(action, /normalizedLabel = String\(label \|\| ''\)\.trim\(\)\.replace\(\/\[أإآٱ\]\/g, 'ا'\)/, 'Mosque shortcut accepts Arabic hamza spelling variants')
 assert.match(action, /case 'ابحث عن مسجد'/, 'Normalized mosque shortcut dispatches the city-aware search action')
+assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The displayed hamza variant sends a city-aware mosque query')
+assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The existing suggestion spelling remains supported')
 assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, 15000, 20\)/, 'Named city POI search retrieves an expanded result set')
 assert.match(maps, /Mosque-only fallback: Nominatim can return indexed place_of_worship/, 'Mosque searches retry through Nominatim when Overpass returns no results')
 assert.match(maps, /verifiedWorship = r\.class === 'amenity' && \['place_of_worship', 'mosque'\]\.includes\(r\.type\)/, 'Nominatim fallback accepts only verified worship-place categories')

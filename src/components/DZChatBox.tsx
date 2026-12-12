@@ -4151,7 +4151,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
               const hasDistance = Number.isFinite(distanceKm) && distanceKm >= 0
               const website = s(place.website)
               return (
-                <article key={place.osmId || `${placeLat}-${placeLng}-${index}`} className="dz-nearby-item" dir="rtl">
+                <article key={String(place.osmId || `${placeLat}-${placeLng}-${index}`)} className="dz-nearby-item" dir="rtl">
                   <div className="dz-nearby-item-rank" aria-label={`المسجد رقم ${index + 1}`}>{index + 1}</div>
                   <div className="dz-nearby-item-body">
                     <div className="dz-nearby-item-name" dir="auto">{s(place.name) || 'مسجد بدون اسم مسجل'}</div>

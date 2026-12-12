@@ -16,7 +16,7 @@ export { buildPoiMapHtml, buildRouteMapHtml, buildLocationMapHtml, buildGeoCardH
 import { isMapQuery, detectPoiType, isRoutingQuery, parseRouting, extractLocationFromMsg, hasGpsIntent, POI_TYPES } from './intent.js'
 import { buildPoiEmbedUrl, buildLocationEmbedUrl, buildRouteEmbedUrl } from './leaflet-builder.js'
 import { searchGeoLocation } from './algeria-geo-db.js'
-import { geocode, getRoute, searchPOI } from './geo.js'
+import { geocode, reverseGeocode, getRoute, searchPOI } from './geo.js'
 
 // ── GeoIntelligence Precision Layer ──────────────────────────────────────
 // Loaded lazily — if it fails for any reason, existing logic takes over.
@@ -134,6 +134,11 @@ function formatSuggestions(suggestions) {
  */
 export async function handleMapQuery(msg, _userLocation = null) {
   if (!isMapQuery(msg)) return null
+  const gpsOrigin = _userLocation &&
+    Number.isFinite(Number(_userLocation.lat)) && Number.isFinite(Number(_userLocation.lng)) &&
+    Math.abs(Number(_userLocation.lat)) <= 90 && Math.abs(Number(_userLocation.lng)) <= 180
+    ? { lat: Number(_userLocation.lat), lng: Number(_userLocation.lng) }
+    : null
 
   const poiKey  = detectPoiType(msg)
   // Generic facilities request without a city: preserve the original
@@ -248,6 +253,17 @@ export async function handleMapQuery(msg, _userLocation = null) {
 
   if (locStr) {
     center = await resolveLocation(locStr)
+  } else if (poiKey === 'mosque' && gpsOrigin) {
+    let displayName = 'موقعك الحالي'
+    try { displayName = (await reverseGeocode(gpsOrigin.lat, gpsOrigin.lng)) || displayName } catch {}
+    center = {
+      ...gpsOrigin,
+      displayName,
+      displayNameFr: 'Current location',
+      type: 'gps',
+      confidence: 100,
+      fromLocalDB: false,
+    }
   }
 
   // GOLDEN RULE: No map without verified location
@@ -346,6 +362,19 @@ export async function handleMapQuery(msg, _userLocation = null) {
     r.lat && r.lng && _haversineKm(center.lat, center.lng, r.lat, r.lng) <= 50
   )
 
+  // For mosque searches, a distance is shown only when the browser supplied
+  // the user's real GPS coordinates. Without GPS, never reuse the city-centre
+  // distance that Overpass may have returned.
+  if (poiKey === 'mosque') {
+    poiResults = poiResults.map(r => ({
+      ...r,
+      distKm: gpsOrigin ? _haversineKm(gpsOrigin.lat, gpsOrigin.lng, r.lat, r.lng) : null,
+    }))
+    if (gpsOrigin) {
+      poiResults.sort((a, b) => Number(a.distKm) - Number(b.distKm))
+    }
+  }
+
   // 4. If no results, fallback to generic embed
   if (poiResults.length === 0) {
     const gmapsUrl = buildPoiEmbedUrl(poiKey, center.displayNameFr, center.lat, center.lng)
@@ -378,7 +407,7 @@ export async function handleMapQuery(msg, _userLocation = null) {
     content: textLines.join('\n'),
     isMap:   true,
     mapHtml,
-    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 60).map(p => ({ osmId: p.osmId || null, name: p.name, nameAr: p.nameAr || p.name, nameFr: p.nameFr || null, alternateName: p.alternateName || null, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), locality: p.locality || null, municipality: p.municipality || null, wilaya: p.wilaya || null, phone: p.phone || null, website: p.website || null, opening: p.opening || null, capacity: p.capacity || null, distKm: p.distKm != null && Number.isFinite(Number(p.distKm)) ? Number(p.distKm) : null })) },
+    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, userLocationUsed: !!gpsOrigin, distanceMethod: gpsOrigin && poiKey === 'mosque' ? 'straight-line' : null, specificName: specificName || null, places: poiResults.slice(0, 60).map(p => ({ osmId: p.osmId || null, name: p.name, nameAr: p.nameAr || p.name, nameFr: p.nameFr || null, alternateName: p.alternateName || null, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), locality: p.locality || null, municipality: p.municipality || null, wilaya: p.wilaya || null, phone: p.phone || null, website: p.website || null, opening: p.opening || null, capacity: p.capacity || null, distKm: p.distKm != null && Number.isFinite(Number(p.distKm)) ? Number(p.distKm) : null })) },
   }
 }
 

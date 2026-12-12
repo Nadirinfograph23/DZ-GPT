@@ -33,7 +33,7 @@ assert.match(chat, /googleMapsUrl = hasCoordinates[\s\S]*?placeLat \+ ',' \+ pla
 assert.match(maps, /nameFr: r\.nameFr \|\| null/, 'Map results preserve the French place name when available')
 assert.match(maps, /locality: r\.locality \|\| null/, 'Map results preserve the mosque locality')
 assert.match(maps, /opening: r\.opening \|\| null/, 'Map results preserve mapped opening hours')
-assert.match(maps, /distKm: Number\.isFinite\(Number\(p\.distKm\)\)/, 'Map results expose distance from the searched city')
+assert.match(maps, /distKm: p\.distKm != null && Number\.isFinite\(Number\(p\.distKm\)\)/, 'Map results expose distance from the searched city only when the source provides it')
 assert.match(chat, /dz-nearby-item-website/, 'Mosque cards display an available official website')
 assert.match(chat, /place\.opening/, 'Mosque cards display mapped opening hours when available')
 assert.match(chat, /place\.locality/, 'Mosque cards display the neighborhood or locality when available')

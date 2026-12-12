@@ -4048,12 +4048,22 @@ function MapPoiSuggestionsBar({
 
 function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<string, unknown> }) {
   const [expanded, setExpanded] = useState(true)
+  const [placeQuery, setPlaceQuery] = useState('')
+  const [placeSort, setPlaceSort] = useState<'relevance' | 'nearest' | 'name'>('relevance')
   const meta = mapMeta || {}
   const s = (v: unknown) => String(v ?? '')
 
   const isRoute = meta.type === 'route'
   const isPoi   = meta.type === 'poi'
   const places = Array.isArray(meta.places) ? meta.places as Array<Record<string, unknown>> : []
+  const normalizedPlaceQuery = placeQuery.trim().toLocaleLowerCase()
+  const visiblePlaces = places
+    .filter(place => !normalizedPlaceQuery || [place.name, place.nameAr, place.nameFr, place.alternateName, place.locality, place.municipality, place.wilaya, place.address].some(value => s(value).toLocaleLowerCase().includes(normalizedPlaceQuery)))
+    .sort((a, b) => placeSort === 'nearest'
+      ? Number(a.distKm ?? Number.POSITIVE_INFINITY) - Number(b.distKm ?? Number.POSITIVE_INFINITY)
+      : placeSort === 'name'
+        ? s(a.nameAr || a.name).localeCompare(s(b.nameAr || b.name), 'ar')
+        : 0)
 
   const title = isRoute
     ? `🗺️ مسار: ${s(meta.from)} → ${s(meta.to)}`
@@ -4134,10 +4144,24 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
         <div className="dz-nearby-results">
           <div className="dz-nearby-results-header">
             <span>{s(meta.poiIcon) || '📍'}</span>
-            <strong>{meta.poiKey === 'mosque' ? 'أبرز المساجد في المنطقة' : `${s(meta.poiNameAr)} في المنطقة`} ({places.length})</strong>
+            <strong>{meta.poiKey === 'mosque' ? 'دليل المساجد في المنطقة' : `${s(meta.poiNameAr)} في المنطقة`} ({visiblePlaces.length} من {places.length})</strong>
+          </div>
+          <div className="dz-nearby-directory-tools" dir="rtl">
+            <input
+              type="search"
+              value={placeQuery}
+              onChange={event => setPlaceQuery(event.target.value)}
+              placeholder="ابحث باسم المسجد أو الحي أو البلدية أو العنوان..."
+              aria-label="البحث داخل قائمة المساجد"
+            />
+            <select value={placeSort} onChange={event => setPlaceSort(event.target.value as 'relevance' | 'nearest' | 'name')} aria-label="ترتيب نتائج المساجد">
+              <option value="relevance">الأكثر اكتمالاً في البيانات</option>
+              <option value="nearest">الأقرب أولاً</option>
+              <option value="name">ترتيب أبجدي</option>
+            </select>
           </div>
           <div className="dz-nearby-list">
-            {places.map((place, index) => {
+            {visiblePlaces.map((place, index) => {
               const placeLat = Number(place.lat)
               const placeLng = Number(place.lng)
               const hasCoordinates = Number.isFinite(placeLat) && Number.isFinite(placeLng)
@@ -4150,7 +4174,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
               const distanceKm = Number(place.distKm)
               const hasDistance = Number.isFinite(distanceKm) && distanceKm >= 0
               const website = s(place.website)
-              const rawPlaceName = s(place.name).trim()
+              const rawPlaceName = s(place.nameAr || place.name).trim()
               const isGenericMosqueName = /^(مسجد|mosque|mosquée)$/i.test(rawPlaceName)
               return (
                 <article key={String(place.osmId || `${placeLat}-${placeLng}-${index}`)} className="dz-nearby-item" dir="rtl">
@@ -4161,12 +4185,16 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
                     {!!place.nameFr && place.nameFr !== place.name && (
                       <div className="dz-nearby-item-name-fr" dir="auto">{s(place.nameFr)}</div>
                     )}
-                    {!!place.locality && <div className="dz-nearby-item-meta" dir="auto">🏙️ {s(place.locality)}</div>}
-                    {!!place.address && <div className="dz-nearby-item-meta dz-nearby-item-address" dir="auto">📍 {s(place.address)}</div>}
+                    {!!place.locality && <div className="dz-nearby-item-meta" dir="auto">🏙️ الحي: {s(place.locality)}</div>}
+                    {!!place.municipality && <div className="dz-nearby-item-meta" dir="auto">🏘️ البلدية: {s(place.municipality)}</div>}
+                    {!!place.wilaya && <div className="dz-nearby-item-meta" dir="auto">🗺️ الولاية: {s(place.wilaya)}</div>}
+                    {!!place.address && <div className="dz-nearby-item-meta dz-nearby-item-address" dir="auto">📍 العنوان: {s(place.address)}</div>}
+                    {!!place.alternateName && <div className="dz-nearby-item-meta" dir="auto">اسم بديل: {s(place.alternateName)}</div>}
                     <div className="dz-nearby-item-facts">
                       {hasDistance && <span className="dz-nearby-dist-badge">يبعد {distanceKm.toFixed(1)} كم</span>}
                       {!!place.phone && <span className="dz-nearby-phone">☎ {s(place.phone)}</span>}
                       {!!place.opening && <span className="dz-nearby-opening" dir="auto">🕒 {s(place.opening)}</span>}
+                      {!!place.capacity && <span className="dz-nearby-opening">👥 السعة: {s(place.capacity)}</span>}
                     </div>
                     {!!website && (
                       <a className="dz-nearby-item-website" href={website} target="_blank" rel="noopener noreferrer" dir="ltr" onClick={e => e.stopPropagation()}>
@@ -4186,7 +4214,8 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
               )
             })}
           </div>
-          <div className="dz-nearby-results-footer">المواقع والبيانات من OpenStreetMap</div>
+          {visiblePlaces.length === 0 && <div className="dz-nearby-empty">لا توجد نتائج تطابق عبارة البحث. جرّب اسماً أو حياً أو بلدية أخرى.</div>}
+          <div className="dz-nearby-results-footer">المواقع والبيانات من OpenStreetMap · قد تختلف التفاصيل المتاحة من مسجد لآخر حسب بيانات المصدر</div>
         </div>
       )}
 

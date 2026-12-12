@@ -3440,3 +3440,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **Google Maps في قائمة المدينة:** كود MapPreview يحتوي بالفعل رابطاً اختيارياً لكل نتيجة باسم «الاتجاهات عبر Google Maps» ويحتفظ برابط OSM. لم يظهر الخيار للمستخدم لأن القائمة لم تستلم نتائج. بعد إصلاح تدفق البيانات يجب التحقق عملياً من ظهور القائمة والرابط لكل مسجد.
 - **بناء Preview:** Cloudflare أنشأ builds تلقائية للـcommits أعلاه؛ build UUIDs 449bacc5-1916-48ef-84d4-e702c0756d4d وdcc0508c-6b63-4a62-ad1b-87881f60cd99 كانا queued عند آخر فحص. لا تعتبر الإصلاح ناجحاً وظيفياً قبل نجاح build ثم اختبار واجهة/API فعلي.
 - **سلامة الإنتاج:** تحقق Cloudflare أن deployment الإنتاج ما زال يوجه 100% إلى version 1103 (44f8a18a-3ab2-412b-b1b4-93424007c15b). لم يتم تغيير إعدادات الإنتاج، ولم يتم دمج PR #241 أو نشر أي تعديل على dzagent.app.
+
+
+## 2026-12-12 — توسيع إصلاح قائمة المساجد حسب المدينة
+
+- **تأكيد مسار الطلب:** البحث بصيغة «مسجد في الجزائر العاصمة» يدخل إلى `handleMapQuery` في `modules/dz-maps/index.js` ويستعمل `searchPOI` من `modules/dz-maps/geo.js`؛ ولا يستعمل مسار GPS `/api/dz-maps/nearby`. لذلك لا يكفي إصلاح عميل Overpass الخاص بـGPS.
+- **تحسين الاعتمادية:** `geo.js` أصبح يجرب ثلاثة Overpass endpoints بالتتابع: `overpass-api.de` و`overpass.kumi.systems` و`overpass.private.coffee`، مع مهلة مستقلة 25 ثانية لكل endpoint، والتحول إلى التالي عند HTTP error أو timeout أو رد Overpass يحمل remark.
+- **تغطية وسوم المساجد:** أضيف استعلام خاص بالمساجد يلتقط وسوم OSM الشائعة: `amenity=place_of_worship + religion=muslim`، و`building=mosque`، وأماكن العبادة التي يحمل اسمها كلمات مسجد/mosquée/mosque/masjid. الهدف عدم استبعاد المساجد التي لا تملك وسم religion=muslim.
+- **الاختبارات:** أضيفت assertions لتغطية تعدد endpoints وتنوع وسوم المساجد في `tests/dz-maps-precision.test.js`. البناء القديم على commit `693c2c9` فشل فقط لأن assertion كان لا يزال ينتظر timeout القديم 20 ثانية؛ تم تحديث assertion في commit لاحق. يجب انتظار نتيجة البناء الأحدث قبل إعلان نجاح الاختبارات.
+- **Commits التطبيق/الاختبار:** `693c2c92a0cbcf2de1f1a345f5969016f4f5587e` (failover)، `0bfcc80ad18e28dc8a099f48ec6e7f994eb5dbe8` (وسوم المساجد)، مع تحديثات assertions اللاحقة على الفرع نفسه.
+- **الحالة:** جميع التغييرات في `feature/mosque-google-maps-option` ومعاينة Cloudflare فقط. لا دمج ولا نشر إنتاجي. تحقق آخر فحص أن الإنتاج ما زال على version 1103 بنسبة 100%. يلزم بعد نجاح أحدث build اختبار ظهور قائمة المساجد فعلياً في Preview؛ نجاح build وحده لا يكفي.

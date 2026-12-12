@@ -362,7 +362,8 @@ export async function handleMapQuery(msg, _userLocation = null) {
     `${def.icon} **${specificName ? specificName + ' — ' : ''}${def.nameAr} في ${center.displayName}** 🇩🇿`,
     '',
   ]
-  poiResults.slice(0, 60).forEach((p, i) => {
+  // Keep the plain-text fallback compact; the interactive directory carries up to 60 entries.
+  poiResults.slice(0, 12).forEach((p, i) => {
     textLines.push(`**${i + 1}. ${p.name}**`)
     if (p.address) textLines.push(`   📍 ${typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName)}`)
     if (p.phone)   textLines.push(`   📞 ${p.phone}`)

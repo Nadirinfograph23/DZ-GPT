@@ -15138,9 +15138,10 @@
 
 @media (max-width: 520px) {
   .dz-map-card {
-    width: 100%;
-    max-width: 100%;
+    width: calc(100% + 28px);
+    max-width: calc(100% + 28px);
     min-width: 0;
+    margin-inline: -14px;
   }
   .dz-map-card .dz-nearby-results-header {
     padding: 13px 14px;

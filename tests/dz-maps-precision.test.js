@@ -62,3 +62,15 @@ assert.match(prayerCard, /locationDetails\?: \{ locality\?: string/, 'Prayer car
 assert.match(chat, /locationDetails\?\.locality \|\| msg\.prayerData\.locationDetails\?\.municipality/, 'Mosque shortcut uses the GPS locality before the city label')
 
 console.log('DZ Maps precision tests passed')
+
+assert.match(geo, /Math\.min\(60, Math\.floor\(Number\(limit\) \|\| 15\)\)/, 'City mosque directory can request up to 60 real mapped places')
+assert.match(geo, /tags\['addr:neighbourhood'\][\s\S]*?tags\['addr:state'\]/, 'Mosque addresses include street, neighborhood, municipality and wilaya tags when mapped')
+assert.match(maps, /poiKey === 'mosque' \? 20000 : 15000, 'Mosque search expands to a 20km radius while preserving other POI search scope')
+assert.match(maps, /poiKey === 'mosque' \? 60 : 20, 'Mosque results request a wider list without changing other POI result limits')
+assert.match(maps, /places: poiResults\.slice\(0, 60\)/, 'Map metadata carries up to 60 mosque records for selection')
+assert.match(chat, /ابحث باسم المسجد أو الحي أو البلدية أو العنوان/, 'Mosque directory can be searched by name and address hierarchy')
+assert.match(chat, /الأقرب أولاً/, 'Mosque directory supports nearest-first sorting')
+assert.match(chat, /البلدية: \{s\(place\.municipality\)\}/, 'Mosque cards show municipality when source data exists')
+assert.match(chat, /الولاية: \{s\(place\.wilaya\)\}/, 'Mosque cards show wilaya when source data exists')
+assert.match(chat, /لا توجد نتائج تطابق عبارة البحث/, 'Mosque directory explains when a local filter has no matches')
+assert.match(mapStyles, /dz-nearby-directory-tools[\s\S]*?grid-template-columns/, 'Mosque directory search and sorting controls have responsive layout')

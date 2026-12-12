@@ -86,3 +86,14 @@ assert.match(chat, /لا توجد نتائج تطابق عبارة البحث/, 
 assert.match(mapStyles, /dz-nearby-directory-tools[\s\S]*?grid-template-columns/, 'Mosque directory search and sorting controls have responsive layout')
 
 console.log('DZ Maps precision tests passed')
+
+
+assert.match(chat, /isMosqueSearch = \/\(\?:مسجد\|مساجد\|mosque\|mosquée\|masjid\)\//, 'Only explicit mosque searches trigger the browser GPS permission request')
+assert.match(chat, /getCurrentPosition\([\s\S]*?enableHighAccuracy: true/, 'Mosque search requests high-accuracy browser geolocation')
+assert.match(chat, /userLocation: mosqueUserLocation \|\| undefined/, 'Mosque GPS coordinates are sent to the map backend')
+assert.match(chat, /_isMapDirectOp \|\| isMosqueSearch/, 'Map and mosque searches bypass the text-only streaming response')
+assert.match(maps, /const gpsOrigin = _userLocation[\s\S]*?Number\(_userLocation\.lng\)/, 'Map handler validates the actual user GPS coordinates')
+assert.match(maps, /reverseGeocode\(gpsOrigin\.lat, gpsOrigin\.lng\)/, 'A mosque search without a typed city can center on GPS and reverse-geocode the locality')
+assert.match(maps, /distKm: gpsOrigin \? _haversineKm\(gpsOrigin\.lat, gpsOrigin\.lng, r\.lat, r\.lng\) : null/, 'Mosque distances are computed from user GPS and omitted when permission is unavailable')
+assert.match(maps, /if \(gpsOrigin\) \{\s*poiResults\.sort\(\(a, b\) => Number\(a\.distKm\) - Number\(b\.distKm\)\)/, 'When GPS is available, mosque results sort by true user distance')
+assert.match(chat, /meta\.distanceMethod === 'straight-line' \? 'المسافة المباشرة'/, 'Mosque distance is explicitly labeled as straight-line distance')

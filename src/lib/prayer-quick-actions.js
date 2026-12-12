@@ -22,7 +22,8 @@ export function resolvePrayerQuickAction(label, city) {
     case 'القرآن الكريم والتفسير':
       return { type: 'navigate', path: '/quran' }
     case 'ابحث عن مسجد': {
-      const area = String(city || '').trim() || 'منطقتك'
+      const area = String(city || '').trim()
+      if (!area) return { type: 'send-message', message: 'مسجد قريب مني' }
       const target = /^(الجزائر|الجزائر العاصمة|algiers)$/i.test(area) ? 'الجزائر العاصمة' : area
       return { type: 'send-message', message: `مسجد في ${target}` }
     }

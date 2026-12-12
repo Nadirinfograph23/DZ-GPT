@@ -6,7 +6,11 @@
 import { POI_TYPES } from './intent.js'
 
 const NOMINATIM_BASE = 'https://nominatim.openstreetmap.org'
-const OVERPASS_BASE  = 'https://overpass-api.de/api/interpreter'
+const OVERPASS_ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+]
 const UA = 'DZ-Agent/2.0 (https://dzagent.app)'
 
 /**
@@ -25,19 +29,35 @@ async function fetchJson(url) {
 /**
  * Cloudflare Workers-compatible HTTPS POST returning parsed JSON (Overpass).
  */
-async function postJson(url, body) {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'User-Agent': UA,
-      'Accept': 'application/json',
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body,
-    signal: AbortSignal.timeout(20000),
-  })
-  if (!response.ok) throw new Error(`Overpass HTTP ${response.status}`)
-  return response.json()
+async function postJson(body) {
+  let lastError = null
+  for (const url of OVERPASS_ENDPOINTS) {
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'User-Agent': UA,
+          'Accept': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body,
+        signal: AbortSignal.timeout(25000),
+      })
+      if (!response.ok) {
+        lastError = new Error(`Overpass HTTP ${response.status} from ${new URL(url).hostname}`)
+        continue
+      }
+      const data = await response.json()
+      if (data?.remark) {
+        lastError = new Error(`Overpass response: ${data.remark}`)
+        continue
+      }
+      return data
+    } catch (error) {
+      lastError = error
+    }
+  }
+  throw lastError || new Error('All Overpass endpoints failed')
 }
 
 /**
@@ -100,7 +120,7 @@ export async function searchPOI(poiKey, lat, lng, radiusM = 5000, limit = 15) {
 out center ${limit};`
 
   const body = `data=${encodeURIComponent(query)}`
-  const data = await postJson(OVERPASS_BASE, body)
+  const data = await postJson(body)
 
   if (!data?.elements?.length) return []
 

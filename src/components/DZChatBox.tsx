@@ -8141,7 +8141,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     // Ask for GPS only on mosque searches. A denied/unavailable permission
     // does not block the search; it simply suppresses distance figures.
     const mosqueUserLocation: { lat: number; lng: number } | null = isMosqueSearch
-      ? await new Promise(resolve => {
+      ? await new Promise<{ lat: number; lng: number } | null>(resolve => {
           if (!navigator.geolocation) { resolve(null); return }
           navigator.geolocation.getCurrentPosition(
             position => resolve({

@@ -110,8 +110,24 @@ export async function searchPOI(poiKey, lat, lng, radiusM = 5000, limit = 15) {
   if (!def) return []
 
   const osmFilter = def.osm
-  // Build Overpass QL query
-  const query = `[out:json][timeout:15];
+  // Mosques are inconsistently tagged in OSM: some have religion=muslim,
+  // others only amenity=place_of_worship, building=mosque, or a mosque name.
+  // Search all common variants so a strict religion tag does not hide valid places.
+  const query = poiKey === 'mosque'
+    ? `[out:json][timeout:25];
+(
+  node["amenity"="place_of_worship"]["religion"="muslim"](around:${radiusM},${lat},${lng});
+  way["amenity"="place_of_worship"]["religion"="muslim"](around:${radiusM},${lat},${lng});
+  relation["amenity"="place_of_worship"]["religion"="muslim"](around:${radiusM},${lat},${lng});
+  node["building"="mosque"](around:${radiusM},${lat},${lng});
+  way["building"="mosque"](around:${radiusM},${lat},${lng});
+  relation["building"="mosque"](around:${radiusM},${lat},${lng});
+  node["amenity"="place_of_worship"]["name"~"مسجد|mosquée|mosque|masjid",i](around:${radiusM},${lat},${lng});
+  way["amenity"="place_of_worship"]["name"~"مسجد|mosquée|mosque|masjid",i](around:${radiusM},${lat},${lng});
+  relation["amenity"="place_of_worship"]["name"~"مسجد|mosquée|mosque|masjid",i](around:${radiusM},${lat},${lng});
+);
+out center ${limit};`
+    : `[out:json][timeout:15];
 (
   node[${osmFilter}](around:${radiusM},${lat},${lng});
   way[${osmFilter}](around:${radiusM},${lat},${lng});

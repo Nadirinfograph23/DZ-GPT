@@ -3,59 +3,41 @@
  * Uses Nominatim (geocoding) + Overpass API (POI search) — 100% free & open source
  */
 
-import https from 'https'
 import { POI_TYPES } from './intent.js'
 
 const NOMINATIM_BASE = 'https://nominatim.openstreetmap.org'
 const OVERPASS_BASE  = 'https://overpass-api.de/api/interpreter'
-const UA = 'DZ-Agent/1.0 (dz-gpt.vercel.app; contact@dzgpt.dz)'
+const UA = 'DZ-Agent/2.0 (https://dzagent.app)'
 
 /**
- * Simple HTTPS GET returning parsed JSON
+ * Cloudflare Workers-compatible HTTPS GET returning parsed JSON.
+ * Node's https.request/get transport is not available in the Workers runtime.
  */
-function fetchJson(url) {
-  return new Promise((resolve, reject) => {
-    const opts = {
-      headers: { 'User-Agent': UA, 'Accept': 'application/json' },
-    }
-    https.get(url, opts, (res) => {
-      let data = ''
-      res.on('data', d => data += d)
-      res.on('end', () => {
-        try { resolve(JSON.parse(data)) }
-        catch { reject(new Error('JSON parse error: ' + data.slice(0, 120))) }
-      })
-    }).on('error', reject)
+async function fetchJson(url) {
+  const response = await fetch(url, {
+    headers: { 'User-Agent': UA, 'Accept': 'application/json' },
+    signal: AbortSignal.timeout(12000),
   })
+  if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).hostname}`)
+  return response.json()
 }
 
 /**
- * Simple HTTPS POST returning parsed JSON (for Overpass)
+ * Cloudflare Workers-compatible HTTPS POST returning parsed JSON (Overpass).
  */
-function postJson(url, body) {
-  return new Promise((resolve, reject) => {
-    const buf = Buffer.from(body)
-    const opts = {
-      method: 'POST',
-      headers: {
-        'User-Agent': UA,
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Content-Length': buf.length,
-      },
-    }
-    const u = new URL(url)
-    const req = https.request({ hostname: u.hostname, path: u.pathname + u.search, ...opts }, (res) => {
-      let data = ''
-      res.on('data', d => data += d)
-      res.on('end', () => {
-        try { resolve(JSON.parse(data)) }
-        catch { reject(new Error('Overpass parse error')) }
-      })
-    })
-    req.on('error', reject)
-    req.write(buf)
-    req.end()
+async function postJson(url, body) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'User-Agent': UA,
+      'Accept': 'application/json',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body,
+    signal: AbortSignal.timeout(20000),
   })
+  if (!response.ok) throw new Error(`Overpass HTTP ${response.status}`)
+  return response.json()
 }
 
 /**

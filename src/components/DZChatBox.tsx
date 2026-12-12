@@ -4150,11 +4150,14 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
               const distanceKm = Number(place.distKm)
               const hasDistance = Number.isFinite(distanceKm) && distanceKm >= 0
               const website = s(place.website)
+              const rawPlaceName = s(place.name).trim()
+              const isGenericMosqueName = /^(مسجد|mosque|mosquée)$/i.test(rawPlaceName)
               return (
                 <article key={String(place.osmId || `${placeLat}-${placeLng}-${index}`)} className="dz-nearby-item" dir="rtl">
                   <div className="dz-nearby-item-rank" aria-label={`المسجد رقم ${index + 1}`}>{index + 1}</div>
                   <div className="dz-nearby-item-body">
-                    <div className="dz-nearby-item-name" dir="auto">{s(place.name) || 'مسجد بدون اسم مسجل'}</div>
+                    <div className="dz-nearby-item-name" dir="auto">{isGenericMosqueName ? 'مسجد بدون اسم مسجل' : rawPlaceName || 'مسجد بدون اسم مسجل'}</div>
+                    {isGenericMosqueName && <div className="dz-nearby-item-meta">ℹ️ اسم المسجد غير مدوّن في المصدر</div>}
                     {!!place.nameFr && place.nameFr !== place.name && (
                       <div className="dz-nearby-item-name-fr" dir="auto">{s(place.nameFr)}</div>
                     )}

@@ -158,6 +158,7 @@ out center ${safeLimit};`
       opening: el.tags?.opening_hours || null,
       capacity: el.tags?.capacity || null,
       address: buildAddress(el.tags),
+      distKm: dist,
       locality: el.tags?.['addr:neighbourhood'] || el.tags?.['addr:suburb'] || el.tags?.suburb || el.tags?.['addr:city'] || el.tags?.['addr:town'] || el.tags?.['addr:village'] || el.tags?.['addr:hamlet'] || null,
       municipality: el.tags?.['addr:municipality'] || el.tags?.['addr:city'] || el.tags?.['addr:town'] || null,
       wilaya: el.tags?.['addr:state'] || null,

@@ -64,6 +64,7 @@ assert.match(chat, /locationDetails\?\.locality \|\| msg\.prayerData\.locationDe
 console.log('DZ Maps precision tests passed')
 
 assert.match(geo, /Math\.min\(60, Math\.floor\(Number\(limit\) \|\| 15\)\)/, 'City mosque directory can request up to 60 real mapped places')
+assert.match(geo, /distKm: dist/, 'Expanded mosque results retain calculated distance for nearest-first sorting and display')
 assert.match(geo, /tags\['addr:neighbourhood'\][\s\S]*?tags\['addr:state'\]/, 'Mosque addresses include street, neighborhood, municipality and wilaya tags when mapped')
 assert.match(maps, /poiKey === 'mosque' \? 20000 : 15000, 'Mosque search expands to a 20km radius while preserving other POI search scope')
 assert.match(maps, /poiKey === 'mosque' \? 60 : 20, 'Mosque results request a wider list without changing other POI result limits')

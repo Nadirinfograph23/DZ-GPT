@@ -59,3 +59,13 @@ OPENROUTER_FREE_MODELS = "openrouter/free,google/gemma-4-26b-a4b-it:free,cohere/
 "youtube-sr" = "./workers/stubs/youtube-sr.js"
 "fast-xml-parser" = "./workers/stubs/fast-xml-parser.js"
 "ws" = "./workers/stubs/ws.js"
+# ── Isolated Cloudflare Worker Previews ──────────────────────────────────────
+# Preview runtime settings are deliberately separate from production.
+# Durable Objects receive a per-Preview namespace/storage automatically.
+# Do not copy production secrets, external data stores, or service bindings here.
+[previews.vars]
+NODE_ENV = "preview"
+ENVIRONMENT = "preview"
+
+[previews.ai]
+binding = "AI"

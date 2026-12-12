@@ -27,7 +27,7 @@ assert.match(maps, /verifiedWorship = r\.class === 'amenity' && \['place_of_wors
 assert.ok(maps.includes('mosque near ${center.displayNameFr || center.displayName} Algeria'), 'Mosque fallback searches using the resolved city name')
 assert.match(maps, /places: poiResults\.slice\(0, 12\)/, 'Map metadata carries places for its side list')
 assert.match(chat, /أبرز المساجد في المنطقة/, 'Map preview renders a mosque side list')
-assert.match(chat, /عرض على OSM/, 'Every listed mosque links to its OpenStreetMap location')
+assert.match(chat, /عرض على OpenStreetMap/, 'Every listed mosque links to its OpenStreetMap location')
 assert.match(chat, /الاتجاهات عبر Google Maps/, 'Every listed place offers optional Google Maps directions')
 assert.match(chat, /googleMapsUrl = hasCoordinates[\s\S]*?placeLat \+ ',' \+ placeLng/, 'Google Maps directions use the selected place coordinates when available')
 assert.match(maps, /nameFr: r\.nameFr \|\| null/, 'Map results preserve the French place name when available')

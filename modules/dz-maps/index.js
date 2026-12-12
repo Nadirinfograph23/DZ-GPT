@@ -251,7 +251,7 @@ export async function handleMapQuery(msg, _userLocation = null) {
   const locStr = extractLocationFromMsg(msg, poiKey)
   let center = null
 
-  if (locStr) {
+  if (locStr && !(poiKey === 'mosque' && gpsOrigin && hasGpsIntent(msg))) {
     center = await resolveLocation(locStr)
   } else if (poiKey === 'mosque' && gpsOrigin) {
     let displayName = 'موقعك الحالي'

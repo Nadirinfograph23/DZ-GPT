@@ -3509,3 +3509,5 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الاختبارات:** أضيفت assertions لاختلاف الهمزة ولمطابقة الإجراء بعد التطبيع في `tests/dz-maps-precision.test.js`. لم يتم بعد تشغيل بناء جديد أو نشر Preview لهذا التعديل.
 - **النطاق:** `src/lib/prayer-quick-actions.js` و`tests/dz-maps-precision.test.js` و`chatgpt.md` فقط. لا تغيير على DZTube أو الأخبار أو الرياضة أو بقية الوكلاء.
 - **النشر:** لا دمج لـPR #241 ولا نشر إلى Worker الإنتاج. يلزم إنشاء Preview جديد من commit الإصلاح واختبار النقر على الاقتراح وظهور القائمة وروابط كل مسجد قبل الدمج.
+
+- **تعزيز الاختبار:** أضيف اختبار تنفيذي يستورد `resolvePrayerQuickAction` ويتحقق فعلياً من أن صيغتي «أبحث عن مسجد» و«إبحث عن مسجد» تنتجان الرسالة نفسها «مسجد في الجزائر العاصمة» عند تمرير المدينة «الجزائر». commit الاختبار: `99af083e2d5b9bdd0bc113b3a2736b4799344d48`.

@@ -3480,3 +3480,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **رابط المعاينة الفريد لهذا البناء:** `https://3c8ca8f9-dzagent.nadirfortest44.workers.dev`. رابط الفرع الثابت: `https://feature-mosque-google-maps-option-dzagent.nadirfortest44.workers.dev`.
 - **التحقق الوظيفي المتبقي:** أدوات الفحص الخارجية لم تستطع الوصول إلى نطاق workers.dev، لذلك لم يتم تنفيذ POST حي إلى Overpass من داخل بيئة المعاينة ولم يتم تأكيد ظهور المساجد بصرياً. يجب أن يختبر المستخدم الرابط الفريد ويبحث عن «مسجد في الجزائر العاصمة»؛ لا يُعلن إغلاق العطل قبل مشاهدة النتائج فعلياً.
 - **تحقق الإنتاج بعد البناء:** أحدث deployment ما زال `1a2d31b5-efe5-423d-938c-aabf4770fa4f` ويحوّل 100% إلى version 1103. لا دمج PR #241 ولا نشر على الإنتاج.
+
+
+### متابعة إضافية — 2026-12-12: نجاح Preview وتفسير إشعار التحديث
+- **آخر بناء:** Cloudflare Workers Build `690ad43e-7cc7-410b-a501-12be3c06f2b7`، commit `12628aec893826edeae236ab57bf048f96da5d23`، `build_outcome=success`، واكتمل أمر `npx wrangler@4.135.0 preview` بنجاح.
+- **رابط Preview الثابت للفرع:** https://feature-mosque-google-maps-option-dzagent.nadirfortest44.workers.dev
+- **رابط النشر الفريد لهذا البناء:** https://96c1a93c-dzagent.nadirfortest44.workers.dev
+- **الاختبارات المؤكدة من سجل البناء:** DZ Maps precision tests passed؛ Version checker state tests passed (12 assertions)؛ release-announcement mapping/privacy/per-build identity tests passed؛ dashboard release-flow tests passed (19 assertions)، ثم Vite build ورفع 61 ملفاً واكتمال Preview.
+- **ملاحظة إشعار التحديث:** `startVersionChecker()` يعمل عند تحميل التطبيق ويعيد الفحص كل 20 ثانية. الشريط يتطلب اختلاف `deployedAt` أو SHA بين العميل والخادم. أول زيارة بلا سجل محلي تحفظ الإصدار بهدوء ولا تعرض إشعاراً؛ لذلك فتح الرابط الفريد الجديد لأول مرة لا يضمن ظهور الشريط. استخدم رابط Preview الثابت نفسه بعد أن سبق فتحه في إصدار أقدم لاختبار مقارنة الإصدارات. بناء Preview لا يحدّث نطاق الإنتاج، ولا ينبغي أن يرسل إشعار تحديث لمستخدمي الإنتاج قبل نشر إنتاجي.
+- **حالة الإنتاج:** لا دمج لـPR #241 ولا نشر Worker إنتاجي ولا تغيير Vercel/النطاق. لم يجرِ اختبار بصري فعلي للشريط في متصفح المستخدم أو تأكيد بيانات المساجد من endpoint حي.
+- **الخطوة التالية:** اختبار رابط Preview الثابت أعلاه على نفس المتصفح الذي فتح الإصدار السابق، ومراجعة قائمة المساجد وروابط كل مسجد. إذا لم يظهر الشريط رغم اختلاف نسخة الخادم والعميل، أضف اختباراً تكاملياً للتهيئة الأولى/تحديث Preview ثم أصلح السبب بأقل تغيير ممكن.

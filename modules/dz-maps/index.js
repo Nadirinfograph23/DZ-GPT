@@ -163,7 +163,7 @@ export async function handleMapQuery(msg, _userLocation = null) {
 
   // ── GPS NEARBY INTENT ────────────────────────────────────────────────────
   // When user says "قريب مني" / "من موقعي" — request GPS from browser
-  if (hasGpsIntent(msg)) {
+  if (hasGpsIntent(msg) && !(poiKey === 'mosque' && gpsOrigin)) {
     const def = poiKey ? POI_TYPES[poiKey] : null
     const poiLabel = def ? def.nameAr : 'مرفق'
     const poiIcon  = def ? def.icon  : '📍'

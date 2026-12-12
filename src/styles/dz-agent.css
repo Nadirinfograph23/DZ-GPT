@@ -15000,3 +15000,171 @@
     text-align: center;
   }
 }
+
+
+/* ===== Mosque results: readable full-width Arabic cards ===== */
+.dz-map-card .dz-nearby-results {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.dz-map-card .dz-nearby-list {
+  width: 100%;
+  min-width: 0;
+}
+.dz-map-card .dz-nearby-item {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px 12px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  direction: rtl;
+}
+.dz-map-card .dz-nearby-item-rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(0, 255, 144, .12);
+  border: 1px solid rgba(0, 255, 144, .28);
+  color: #00ff90;
+  font-size: 13px;
+}
+.dz-map-card .dz-nearby-item-body {
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+  direction: rtl;
+  unicode-bidi: plaintext;
+  gap: 7px;
+}
+.dz-map-card .dz-nearby-item-name {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: #f2f5f7;
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 800;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+.dz-map-card .dz-nearby-item-name-fr {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.dz-map-card .dz-nearby-item-meta {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: #b9c4cd;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.dz-map-card .dz-nearby-item-facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+  width: 100%;
+  min-width: 0;
+}
+.dz-map-card .dz-nearby-dist-badge {
+  font-size: 12px;
+  padding: 3px 9px;
+}
+.dz-map-card .dz-nearby-phone,
+.dz-map-card .dz-nearby-opening {
+  max-width: 100%;
+  color: #aeb9c3;
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dz-map-card .dz-nearby-item-website {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  color: #72c5ff;
+  font-size: 12px;
+  text-decoration: none;
+}
+.dz-map-card .dz-nearby-item-actions {
+  grid-column: 2;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.dz-map-card .dz-nearby-action-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 170px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+.dz-map-card .dz-nearby-results-footer {
+  color: #9aa6b2;
+  font-size: 11px;
+  line-height: 1.6;
+  padding: 10px 14px;
+}
+
+@media (max-width: 520px) {
+  .dz-map-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .dz-map-card .dz-nearby-results-header {
+    padding: 13px 14px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .dz-map-card .dz-nearby-item {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 9px 10px;
+    padding: 14px 12px;
+  }
+  .dz-map-card .dz-nearby-item-name {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .dz-map-card .dz-nearby-item-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .dz-map-card .dz-nearby-action-btn {
+    width: 100%;
+    min-height: 44px;
+    font-size: 13px;
+  }
+}

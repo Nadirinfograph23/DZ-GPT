@@ -93,6 +93,13 @@ export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
     return () => window.clearInterval(timer)
   }, [])
 
+  useEffect(() => {
+    try {
+      if (selectedWilaya) window.localStorage.setItem(SELECTED_PRAYER_WILAYA_KEY, selectedWilaya)
+      else window.localStorage.removeItem(SELECTED_PRAYER_WILAYA_KEY)
+    } catch { /* Storage may be unavailable; the prayer card remains usable. */ }
+  }, [selectedWilaya])
+
   async function loadPrayerTimes(url: string) {
     setIsLoadingLocation(true)
     setLocationError('')

@@ -28,3 +28,5 @@ assert.match(chat, /navigate\(action\.path\)/, 'Navigation actions use the app r
 assert.match(chat, /sendMessage\(action\.message\)/, 'Mosque search is sent to the existing DZ Agent flow')
 
 console.log('Prayer quick action tests passed')
+
+assert.deepEqual(resolvePrayerQuickAction('القرآن الكريم والتفسير', 'الجزائر'), { type: 'navigate', path: '/quran' }, 'Quran suggestion remains unchanged after mosque spelling normalization')

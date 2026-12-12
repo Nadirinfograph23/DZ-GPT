@@ -41,6 +41,8 @@ assert.match(chat, /dir="auto"/, 'Arabic and Latin mosque names use automatic te
 assert.match(mapStyles, /\.dz-map-card \.dz-nearby-item-name[\s\S]*?white-space: normal/, 'Mosque names wrap naturally instead of clipping into narrow vertical lines')
 assert.match(mapStyles, /\.dz-map-card \.dz-nearby-item-actions[\s\S]*?grid-column: 1 \/ -1/, 'Mobile map actions use a full-width row below the place details')
 assert.match(mapStyles, /overflow-wrap: anywhere/, 'Long Arabic and Latin address text cannot force narrow columns')
+assert.match(mapStyles, /width: calc\(100% \+ 28px\)[\s\S]*?margin-inline: -14px/, 'Mobile mosque cards expand through the chat bubble padding for a wider readable list')
+assert.match(chat, /مسجد بدون اسم مسجل/, 'Generic OSM category labels are clearly identified as unnamed mosques')
 assert.match(geo, /poiKey === 'mosque'[\s\S]*?b\.importance - a\.importance/, 'Mosques are ranked by mapped significance before distance')
 assert.doesNotMatch(geo, /import https from ['"]https['"]/, 'Map geocoding must not depend on Node https sockets in Cloudflare Workers')
 assert.ok(geo.includes('const response = await fetch(url,'), 'Nominatim requests use the Workers-compatible fetch API')

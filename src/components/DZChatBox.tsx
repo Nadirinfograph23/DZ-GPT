@@ -8137,7 +8137,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     // It returns plain text only and can consume the request before Worker-specific rich responses
     // (doctor tables, YouTube previews, download actions, and video discussion controls) are returned.
     const isExplicitImageSearch = isClientImageSearchQuery(text)
-    const isMosqueSearch = _isMapDirectOp && /(?:مسجد|مساجد|mosque|mosquée|masjid)/i.test(text)
+    const isMosqueSearch = /(?:مسجد|مساجد|mosque|mosquée|masjid)/i.test(text) && (_isMapDirectOp || /(?:ابحث|أبحث|نحوس|نقلب|search|find|أين|وين|قريب)/i.test(text))
     // Ask for GPS only on mosque searches. A denied/unavailable permission
     // does not block the search; it simply suppresses distance figures.
     const mosqueUserLocation: { lat: number; lng: number } | null = isMosqueSearch
@@ -8153,7 +8153,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           )
         })
       : null
-    const shouldBypassStructuredStream = _isYouTubeDirectOp || isExplicitImageSearch || _isMapDirectOp || /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
+    const shouldBypassStructuredStream = _isYouTubeDirectOp || isExplicitImageSearch || _isMapDirectOp || isMosqueSearch || /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
 
     // ── Streaming fast-path (Vercel AI SDK) ──────────────────────────────
       // يُجرّب endpoint البث أولاً — المستخدم يرى أول كلمة خلال ~300ms.

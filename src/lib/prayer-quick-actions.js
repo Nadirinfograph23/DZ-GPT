@@ -15,10 +15,13 @@ export const PRAYER_QUICK_SUGGESTIONS = [
  * @returns {{type: 'navigate', path: string} | {type: 'send-message', message: string} | {type: 'play-radio', stationId: string} | null}
  */
 export function resolvePrayerQuickAction(label, city) {
-  switch (label) {
+  // Treat Arabic hamza variants as the same suggestion label so both
+  // «أبحث عن مسجد» and «إبحث عن مسجد» keep the city-aware map action.
+  const normalizedLabel = String(label || '').trim().replace(/[أإآٱ]/g, 'ا').replace(/\s+/g, ' ')
+  switch (normalizedLabel) {
     case 'القرآن الكريم والتفسير':
       return { type: 'navigate', path: '/quran' }
-    case 'إبحث عن مسجد': {
+    case 'ابحث عن مسجد': {
       const area = String(city || '').trim() || 'منطقتك'
       const target = /^(الجزائر|الجزائر العاصمة|algiers)$/i.test(area) ? 'الجزائر العاصمة' : area
       return { type: 'send-message', message: `مسجد في ${target}` }

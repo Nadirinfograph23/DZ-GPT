@@ -13,7 +13,9 @@ assert.deepEqual(PRAYER_QUICK_SUGGESTIONS, [
 assert.deepEqual(resolvePrayerQuickAction('القرآن الكريم والتفسير', 'عنابة'), { type: 'navigate', path: '/quran' })
 assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', 'عنابة'), { type: 'send-message', message: 'مسجد في عنابة' })
 assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' })
-assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', ''), { type: 'send-message', message: 'مسجد في منطقتك' })
+assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', ''), { type: 'send-message', message: 'مسجد قريب مني' })
+assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', 'عنابة'), { type: 'send-message', message: 'مسجد في عنابة' })
+assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', ''), { type: 'send-message', message: 'مسجد قريب مني' })
 assert.deepEqual(resolvePrayerQuickAction('استمع إلى إذاعة القرآن الكريم', 'عنابة'), { type: 'play-radio', stationId: 'dz-coran' })
 assert.deepEqual(resolvePrayerQuickAction('حساب الزكاة', 'عنابة'), { type: 'navigate', path: '/tools?tool=zakat' })
 assert.equal(resolvePrayerQuickAction('اقتراح آخر', 'عنابة'), null)
@@ -28,3 +30,5 @@ assert.match(chat, /navigate\(action\.path\)/, 'Navigation actions use the app r
 assert.match(chat, /sendMessage\(action\.message\)/, 'Mosque search is sent to the existing DZ Agent flow')
 
 console.log('Prayer quick action tests passed')
+
+assert.deepEqual(resolvePrayerQuickAction('القرآن الكريم والتفسير', 'الجزائر'), { type: 'navigate', path: '/quran' }, 'Quran suggestion remains unchanged after mosque spelling normalization')

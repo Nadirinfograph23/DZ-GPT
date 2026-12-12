@@ -4140,9 +4140,13 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
             {places.map((place, index) => {
               const placeLat = Number(place.lat)
               const placeLng = Number(place.lng)
-              const osmUrl = Number.isFinite(placeLat) && Number.isFinite(placeLng)
+              const hasCoordinates = Number.isFinite(placeLat) && Number.isFinite(placeLng)
+              const osmUrl = hasCoordinates
                 ? 'https://www.openstreetmap.org/?mlat=' + placeLat + '&mlon=' + placeLng + '#map=18/' + placeLat + '/' + placeLng
                 : 'https://www.openstreetmap.org'
+              const googleMapsUrl = hasCoordinates
+                ? 'https://www.google.com/maps/search/?api=1&query=' + placeLat + ',' + placeLng
+                : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s(place.name) + ' ' + s(meta.locationName || ''))
               return (
                 <div key={index} className="dz-nearby-item">
                   <div className="dz-nearby-item-rank">#{index + 1}</div>
@@ -4154,6 +4158,9 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
                   <div className="dz-nearby-item-actions">
                     <a href={osmUrl} target="_blank" rel="noopener noreferrer" className="dz-nearby-action-btn dz-nearby-action-btn--info">
                       <ExternalLink size={11} /> عرض على OSM
+                    </a>
+                    <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="dz-nearby-action-btn dz-nearby-action-btn--gmaps" onClick={e => e.stopPropagation()}>
+                      <MapPin size={11} /> الاتجاهات عبر Google Maps
                     </a>
                   </div>
                 </div>

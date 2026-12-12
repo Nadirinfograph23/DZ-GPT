@@ -3,59 +3,61 @@
  * Uses Nominatim (geocoding) + Overpass API (POI search) — 100% free & open source
  */
 
-import https from 'https'
 import { POI_TYPES } from './intent.js'
 
 const NOMINATIM_BASE = 'https://nominatim.openstreetmap.org'
-const OVERPASS_BASE  = 'https://overpass-api.de/api/interpreter'
-const UA = 'DZ-Agent/1.0 (dz-gpt.vercel.app; contact@dzgpt.dz)'
+const OVERPASS_ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+]
+const UA = 'DZ-Agent/2.0 (https://dzagent.app)'
 
 /**
- * Simple HTTPS GET returning parsed JSON
+ * Cloudflare Workers-compatible HTTPS GET returning parsed JSON.
+ * Node's https.request/get transport is not available in the Workers runtime.
  */
-function fetchJson(url) {
-  return new Promise((resolve, reject) => {
-    const opts = {
-      headers: { 'User-Agent': UA, 'Accept': 'application/json' },
-    }
-    https.get(url, opts, (res) => {
-      let data = ''
-      res.on('data', d => data += d)
-      res.on('end', () => {
-        try { resolve(JSON.parse(data)) }
-        catch { reject(new Error('JSON parse error: ' + data.slice(0, 120))) }
-      })
-    }).on('error', reject)
+async function fetchJson(url) {
+  const response = await fetch(url, {
+    headers: { 'User-Agent': UA, 'Accept': 'application/json' },
+    signal: AbortSignal.timeout(12000),
   })
+  if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).hostname}`)
+  return response.json()
 }
 
 /**
- * Simple HTTPS POST returning parsed JSON (for Overpass)
+ * Cloudflare Workers-compatible HTTPS POST returning parsed JSON (Overpass).
  */
-function postJson(url, body) {
-  return new Promise((resolve, reject) => {
-    const buf = Buffer.from(body)
-    const opts = {
-      method: 'POST',
-      headers: {
-        'User-Agent': UA,
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Content-Length': buf.length,
-      },
-    }
-    const u = new URL(url)
-    const req = https.request({ hostname: u.hostname, path: u.pathname + u.search, ...opts }, (res) => {
-      let data = ''
-      res.on('data', d => data += d)
-      res.on('end', () => {
-        try { resolve(JSON.parse(data)) }
-        catch { reject(new Error('Overpass parse error')) }
+async function postJson(body) {
+  let lastError = null
+  for (const url of OVERPASS_ENDPOINTS) {
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'User-Agent': UA,
+          'Accept': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body,
+        signal: AbortSignal.timeout(25000),
       })
-    })
-    req.on('error', reject)
-    req.write(buf)
-    req.end()
-  })
+      if (!response.ok) {
+        lastError = new Error(`Overpass HTTP ${response.status} from ${new URL(url).hostname}`)
+        continue
+      }
+      const data = await response.json()
+      if (data?.remark) {
+        lastError = new Error(`Overpass response: ${data.remark}`)
+        continue
+      }
+      return data
+    } catch (error) {
+      lastError = error
+    }
+  }
+  throw lastError || new Error('All Overpass endpoints failed')
 }
 
 /**
@@ -108,8 +110,24 @@ export async function searchPOI(poiKey, lat, lng, radiusM = 5000, limit = 15) {
   if (!def) return []
 
   const osmFilter = def.osm
-  // Build Overpass QL query
-  const query = `[out:json][timeout:15];
+  // Mosques are inconsistently tagged in OSM: some have religion=muslim,
+  // others only amenity=place_of_worship, building=mosque, or a mosque name.
+  // Search all common variants so a strict religion tag does not hide valid places.
+  const query = poiKey === 'mosque'
+    ? `[out:json][timeout:25];
+(
+  node["amenity"="place_of_worship"]["religion"="muslim"](around:${radiusM},${lat},${lng});
+  way["amenity"="place_of_worship"]["religion"="muslim"](around:${radiusM},${lat},${lng});
+  relation["amenity"="place_of_worship"]["religion"="muslim"](around:${radiusM},${lat},${lng});
+  node["building"="mosque"](around:${radiusM},${lat},${lng});
+  way["building"="mosque"](around:${radiusM},${lat},${lng});
+  relation["building"="mosque"](around:${radiusM},${lat},${lng});
+  node["amenity"="place_of_worship"]["name"~"مسجد|mosquée|mosque|masjid",i](around:${radiusM},${lat},${lng});
+  way["amenity"="place_of_worship"]["name"~"مسجد|mosquée|mosque|masjid",i](around:${radiusM},${lat},${lng});
+  relation["amenity"="place_of_worship"]["name"~"مسجد|mosquée|mosque|masjid",i](around:${radiusM},${lat},${lng});
+);
+out center ${limit};`
+    : `[out:json][timeout:15];
 (
   node[${osmFilter}](around:${radiusM},${lat},${lng});
   way[${osmFilter}](around:${radiusM},${lat},${lng});
@@ -118,7 +136,7 @@ export async function searchPOI(poiKey, lat, lng, radiusM = 5000, limit = 15) {
 out center ${limit};`
 
   const body = `data=${encodeURIComponent(query)}`
-  const data = await postJson(OVERPASS_BASE, body)
+  const data = await postJson(body)
 
   if (!data?.elements?.length) return []
 

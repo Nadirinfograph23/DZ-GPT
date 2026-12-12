@@ -13,6 +13,8 @@ const action = fs.readFileSync(path.join(root, 'src/lib/prayer-quick-actions.js'
 const prayerCard = fs.readFileSync(path.join(root, 'src/components/PrayerTimesCard.tsx'), 'utf8')
 
 assert.match(action, /الجزائر العاصمة/, 'Prayer mosque shortcut resolves Algiers as the capital city')
+assert.match(action, /normalizedLabel = String\(label \|\| ''\)\.trim\(\)\.replace\(\/\[أإآٱ\]\/g, 'ا'\)/, 'Mosque shortcut accepts Arabic hamza spelling variants')
+assert.match(action, /case 'ابحث عن مسجد'/, 'Normalized mosque shortcut dispatches the city-aware search action')
 assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, 15000, 20\)/, 'Named city POI search retrieves an expanded result set')
 assert.match(maps, /Mosque-only fallback: Nominatim can return indexed place_of_worship/, 'Mosque searches retry through Nominatim when Overpass returns no results')
 assert.match(maps, /verifiedWorship = r\.class === 'amenity' && \['place_of_worship', 'mosque'\]\.includes\(r\.type\)/, 'Nominatim fallback accepts only verified worship-place categories')

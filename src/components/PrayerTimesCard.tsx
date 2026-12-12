@@ -21,6 +21,7 @@ export interface PrayerTimesData {
 
 type WilayaOption = { code: string; name: string; nameAr: string; lat: number; lon: number }
 const WILAYAS = (wilayaDirectory.wilayas || []) as WilayaOption[]
+const SELECTED_PRAYER_WILAYA_KEY = 'dz-agent-selected-prayer-wilaya'
 
 const PRAYERS = [
   { name: 'الفجر', icon: Moon, tone: 'dawn' },
@@ -110,6 +111,10 @@ export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
 
   function handleWilayaChange(value: string) {
     setSelectedWilaya(value)
+    try {
+      if (value) window.localStorage.setItem(SELECTED_PRAYER_WILAYA_KEY, value)
+      else window.localStorage.removeItem(SELECTED_PRAYER_WILAYA_KEY)
+    } catch { /* Storage may be unavailable; the prayer card remains usable. */ }
     if (value) void loadPrayerTimes(`/api/dz-agent/prayer?city=${encodeURIComponent(value)}`)
   }
 
@@ -123,6 +128,7 @@ export default function PrayerTimesCard({ data }: { data: PrayerTimesData }) {
     navigator.geolocation.getCurrentPosition(
       position => {
         setSelectedWilaya('')
+        try { window.localStorage.removeItem(SELECTED_PRAYER_WILAYA_KEY) } catch { /* Ignore unavailable storage. */ }
         const { latitude, longitude } = position.coords
         void loadPrayerTimes(`/api/dz-agent/prayer?city=${encodeURIComponent('موقعي الحالي')}&lat=${latitude}&lon=${longitude}`)
       },

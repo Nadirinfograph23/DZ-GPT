@@ -306,12 +306,16 @@ export async function handleMapQuery(msg, _userLocation = null) {
     try {
       const overpassRes = await searchPOI(poiKey, center.lat, center.lng, 15000, 20)
       poiResults = overpassRes.map(r => ({
+        osmId: r.osmId || null,
         name: r.nameAr || r.name,
+        nameFr: r.nameFr || null,
         lat: r.lat,
         lng: r.lng,
         address: r.address || '',
+        locality: r.locality || null,
         phone: r.phone || null,
         website: r.website || null,
+        opening: r.opening || null,
         distKm: r.distKm,
       }))
     } catch (error) {
@@ -369,7 +373,7 @@ export async function handleMapQuery(msg, _userLocation = null) {
     content: textLines.join('\n'),
     isMap:   true,
     mapHtml,
-    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 12).map(p => ({ name: p.name, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), phone: p.phone || null, website: p.website || null })) },
+    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 12).map(p => ({ osmId: p.osmId || null, name: p.name, nameFr: p.nameFr || null, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), locality: p.locality || null, phone: p.phone || null, website: p.website || null, opening: p.opening || null, distKm: Number.isFinite(Number(p.distKm)) ? Number(p.distKm) : null })) },
   }
 }
 
@@ -415,11 +419,15 @@ async function _searchNominatimPoi(query, maxDistKm, centerLat, centerLng, poiKe
       })
       .map(r => ({
         name: r.name || r.display_name?.split(',')[0]?.trim() || '',
+        nameFr: r.namedetails?.['name:fr'] || null,
         lat: parseFloat(r.lat),
         lng: parseFloat(r.lon),
         address: r.address || {},
-        phone: null,
-        website: null,
+        locality: r.address?.suburb || r.address?.neighbourhood || r.address?.city_district || r.address?.city || r.address?.town || r.address?.village || null,
+        phone: r.extratags?.phone || r.extratags?.['contact:phone'] || null,
+        website: r.extratags?.website || r.extratags?.['contact:website'] || null,
+        opening: r.extratags?.opening_hours || null,
+        distKm: _haversineKm(centerLat, centerLng, parseFloat(r.lat), parseFloat(r.lon)),
       }))
       .filter(r => r.lat && r.lng && _haversineKm(centerLat, centerLng, r.lat, r.lng) <= maxDistKm)
       .filter((r, i, all) => all.findIndex(x => Math.abs(x.lat - r.lat) < 0.00001 && Math.abs(x.lng - r.lng) < 0.00001) === i)
@@ -436,8 +444,15 @@ function _haversineKm(lat1, lon1, lat2, lon2) {
 
 function _formatAddr(addr, fallbackCity) {
   if (typeof addr === 'string') return addr
-  const parts = [addr.road || addr.pedestrian || addr.neighbourhood || addr.suburb, addr.city || addr.town || addr.village || fallbackCity].filter(Boolean)
-  return parts.join(', ')
+  if (!addr || typeof addr !== 'object') return fallbackCity || ''
+  const parts = [
+    addr.house_number,
+    addr.road || addr.pedestrian,
+    addr.neighbourhood || addr.suburb || addr.city_district,
+    addr.city || addr.town || addr.village || addr.municipality || fallbackCity,
+    addr.state,
+  ].filter(Boolean)
+  return [...new Set(parts)].join('، ')
 }
 
 function _buildPoiLeafletMap(places, def, locationLabel) {

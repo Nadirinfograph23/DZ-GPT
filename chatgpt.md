@@ -3527,3 +3527,5 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الاختبارات:** إضافة assertions للتحقق من تمرير البيانات الإضافية، اتجاه النص، التفاف الأسماء، وامتداد أزرار الهاتف بعرض البطاقة.
 - **النطاق:** `src/components/DZChatBox.tsx` و`src/styles/dz-agent.css` و`modules/dz-maps/index.js` و`tests/dz-maps-precision.test.js` و`chatgpt.md` فقط.
 - **النشر:** التغييرات على فرع `feature/mosque-list-mobile-layout` فقط. لا دمج ولا نشر إنتاجي قبل نجاح CI واختبار Preview على عرض هاتف فعلي. لم يتم تغيير Vercel أو DNS أو DZTube أو بقية الوكلاء.
+
+- **تحديث اختبار تسمية زر الخريطة:** بعد تغيير تسمية الزر من «عرض على OSM» إلى «عرض على OpenStreetMap» لتكون أوضح للمستخدم، كشف CI عن assertion ثابت ما زال يتوقع النص القديم. تم تحديث الاختبار ليتطابق مع التسمية الجديدة؛ لم يكن الفشل بسبب JSX أو بناء التطبيق. سيعاد تشغيل جميع الفحوص على commit الجديد.

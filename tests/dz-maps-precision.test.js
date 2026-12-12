@@ -18,6 +18,7 @@ assert.match(action, /normalizedLabel = String\(label \|\| ''\)\.trim\(\)\.repla
 assert.match(action, /case 'ابحث عن مسجد'/, 'Normalized mosque shortcut dispatches the city-aware search action')
 assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The displayed hamza variant sends a city-aware mosque query')
 assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The existing suggestion spelling remains supported')
+assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', ''), { type: 'send-message', message: 'مسجد قريب مني' }, 'The mosque shortcut requests GPS when prayer data has no city')
 assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, 15000, 20\)/, 'Named city POI search retrieves an expanded result set')
 assert.match(maps, /Mosque-only fallback: Nominatim can return indexed place_of_worship/, 'Mosque searches retry through Nominatim when Overpass returns no results')
 assert.match(maps, /verifiedWorship = r\.class === 'amenity' && \['place_of_worship', 'mosque'\]\.includes\(r\.type\)/, 'Nominatim fallback accepts only verified worship-place categories')

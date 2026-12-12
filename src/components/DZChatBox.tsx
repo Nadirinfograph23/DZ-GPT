@@ -4147,23 +4147,42 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
               const googleMapsUrl = hasCoordinates
                 ? 'https://www.google.com/maps/search/?api=1&query=' + placeLat + ',' + placeLng
                 : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s(place.name) + ' ' + s(meta.locationName || ''))
+              const distanceKm = Number(place.distKm)
+              const hasDistance = Number.isFinite(distanceKm) && distanceKm >= 0
+              const website = s(place.website)
+              const rawPlaceName = s(place.name).trim()
+              const isGenericMosqueName = /^(مسجد|mosque|mosquée)$/i.test(rawPlaceName)
               return (
-                <div key={index} className="dz-nearby-item">
-                  <div className="dz-nearby-item-rank">#{index + 1}</div>
+                <article key={String(place.osmId || `${placeLat}-${placeLng}-${index}`)} className="dz-nearby-item" dir="rtl">
+                  <div className="dz-nearby-item-rank" aria-label={`المسجد رقم ${index + 1}`}>{index + 1}</div>
                   <div className="dz-nearby-item-body">
-                    <div className="dz-nearby-item-name">{s(place.name)}</div>
-                    {!!place.address && <div className="dz-nearby-item-meta">📍 {s(place.address)}</div>}
-                    {!!place.phone && <div className="dz-nearby-item-meta">☎ {s(place.phone)}</div>}
+                    <div className="dz-nearby-item-name" dir="auto">{isGenericMosqueName ? 'مسجد بدون اسم مسجل' : rawPlaceName || 'مسجد بدون اسم مسجل'}</div>
+                    {isGenericMosqueName && <div className="dz-nearby-item-meta">ℹ️ اسم المسجد غير مدوّن في المصدر</div>}
+                    {!!place.nameFr && place.nameFr !== place.name && (
+                      <div className="dz-nearby-item-name-fr" dir="auto">{s(place.nameFr)}</div>
+                    )}
+                    {!!place.locality && <div className="dz-nearby-item-meta" dir="auto">🏙️ {s(place.locality)}</div>}
+                    {!!place.address && <div className="dz-nearby-item-meta dz-nearby-item-address" dir="auto">📍 {s(place.address)}</div>}
+                    <div className="dz-nearby-item-facts">
+                      {hasDistance && <span className="dz-nearby-dist-badge">يبعد {distanceKm.toFixed(1)} كم</span>}
+                      {!!place.phone && <span className="dz-nearby-phone">☎ {s(place.phone)}</span>}
+                      {!!place.opening && <span className="dz-nearby-opening" dir="auto">🕒 {s(place.opening)}</span>}
+                    </div>
+                    {!!website && (
+                      <a className="dz-nearby-item-website" href={website} target="_blank" rel="noopener noreferrer" dir="ltr" onClick={e => e.stopPropagation()}>
+                        <ExternalLink size={12} /> الموقع الإلكتروني
+                      </a>
+                    )}
                   </div>
                   <div className="dz-nearby-item-actions">
-                    <a href={osmUrl} target="_blank" rel="noopener noreferrer" className="dz-nearby-action-btn dz-nearby-action-btn--info">
-                      <ExternalLink size={11} /> عرض على OSM
-                    </a>
                     <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="dz-nearby-action-btn dz-nearby-action-btn--gmaps" onClick={e => e.stopPropagation()}>
-                      <MapPin size={11} /> الاتجاهات عبر Google Maps
+                      <MapPin size={13} /> الاتجاهات عبر Google Maps
+                    </a>
+                    <a href={osmUrl} target="_blank" rel="noopener noreferrer" className="dz-nearby-action-btn dz-nearby-action-btn--info" onClick={e => e.stopPropagation()}>
+                      <ExternalLink size={13} /> عرض على OpenStreetMap
                     </a>
                   </div>
-                </div>
+                </article>
               )
             })}
           </div>

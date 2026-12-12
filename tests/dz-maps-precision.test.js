@@ -25,7 +25,7 @@ assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, poiKey === 'mos
 assert.match(maps, /Mosque-only fallback: Nominatim can return indexed place_of_worship/, 'Mosque searches retry through Nominatim when Overpass returns no results')
 assert.match(maps, /verifiedWorship = r\.class === 'amenity' && \['place_of_worship', 'mosque'\]\.includes\(r\.type\)/, 'Nominatim fallback accepts only verified worship-place categories')
 assert.ok(maps.includes('mosque near ${center.displayNameFr || center.displayName} Algeria'), 'Mosque fallback searches using the resolved city name')
-assert.match(maps, /places: poiResults\.slice\(0, 12\)/, 'Map metadata carries places for its side list')
+assert.match(maps, /places: poiResults\.slice\(0, 60\)/, 'Map metadata carries the expanded mosque directory for its side list')
 assert.match(chat, /أبرز المساجد في المنطقة/, 'Map preview renders a mosque side list')
 assert.match(chat, /عرض على OpenStreetMap/, 'Every listed mosque links to its OpenStreetMap location')
 assert.match(chat, /الاتجاهات عبر Google Maps/, 'Every listed place offers optional Google Maps directions')

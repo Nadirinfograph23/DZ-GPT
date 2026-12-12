@@ -3411,3 +3411,13 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **GitHub CI على SHA `f051b0c943b855696e6e946202d386f0b3f1d222`:** نجحت 6 workflows: Programming Agent Regression (شمل complete test suite + TypeScript + production build)، Book Finder Regression، Football Matchday dry-run، Current Officeholder Verification، DZ Agent Live TV CI، وDashboard data validation. هذه لا تعوض عن نتيجة Cloudflare Preview.
 - **اختبارات الخرائط المتبقية:** بعد ظهور Preview URL، اختبر SPA والواجهة، ثم `POST /api/dz-maps/nearby` بإحداثيات اختبارية مع `poiKey=mosque`، واستجابة Nominatim/Overpass، قائمة المساجد، Google Maps directions بالإحداثيات، OSM، وعدم وجود redirect تلقائي. لا تستخدم إحداثيات المستخدم الفعلية دون إذن. اختبر أيضاً عدم وجود اتصال ببيانات Durable Object الإنتاجية.
 - **الحالة الآمنة:** أحدث deployment إنتاج مؤكد عند آخر فحص هو version 1103 بنسبة 100%. لا دمج لـPR #241 ولا نشر إلى `dzagent.app`. لا تغييرات على DZTube أو الأخبار أو الدوري أو بقية الوكلاء.
+
+
+## 2026-12-12 — ضبط متغيرات بيئة معاينة المساجد وتخفيف تشغيل الوثائق
+
+- **Node.js:** سجلات Cloudflare Preview أظهرت أن صورة البناء الافتراضية Node 24.22.1 بينما المشروع يحدد `engines.node=26.x`. أُلغي البناء الذي كان يعمل على Node 24، وضُبط `NODE_VERSION=26` في `previews_base_config.environment_variables` فقط. لم يتغير `production_settings`.
+- **استثناء سجل المشروع من builds:** أضيف `chatgpt.md` إلى `previews_base_config.path_excludes` مع تطبيق الإعداد على Preview الحالي، حتى لا تؤدي تحديثات سجل التسليم وحدها إلى بناء التطبيق مراراً. لا يتغير path_excludes في production_settings.
+- **Build queue:** البناء الأحدث المرتبط بcommit `46032fd6703c298e583e00eddbc8663e12f0c661` (build UUID `6da4d129-0f51-4394-8cd3-cc7407a06dd0`) كان queued عند آخر تحقق؛ لم يظهر Preview URL أو نجاح نشر Preview بعد. أُلغيت محاولات يدوية أقدم/مكررة، ولا يوجد دليل على فشل التطبيق نفسه حتى الآن.
+- **الإنتاج:** آخر deployment مقروء ما زال الاستعادة إلى version 1103 بنسبة 100%، deployment `1a2d31b5-efe5-423d-938c-aabf4770fa4f`. لم يتم نشر Preview إلى production، ولا دمج PR #241.
+- **التحقق الشبكي:** فتح `https://dzagent.app/dz-agent` عبر أداة الويب أعاد تعذر الوصول، لذلك لم يُثبت الفحص الخارجي للموقع في هذه الجلسة. لا تستنتج أن الموقع متوقف من فشل أداة الفحص وحدها.
+- **أول خطوة تالية:** متابعة build UUID أعلاه حتى ينتهي؛ عند النجاح، استخدم `preview_url` الناتج لاختبار الواجهة و`POST /api/dz-maps/nearby` بإحداثيات اختبارية، ثم اختبر قائمة المساجد وروابط الاتجاهات. إذا ظل queued/فشل، افحص build logs وسبب تعطل queue قبل أي إعداد آخر.

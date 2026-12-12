@@ -15169,3 +15169,38 @@
     font-size: 13px;
   }
 }
+
+
+/* ===== Mosque directory: search, sort and rich location details ===== */
+.dz-map-card .dz-nearby-directory-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 220px);
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.18);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.dz-map-card .dz-nearby-directory-tools input,
+.dz-map-card .dz-nearby-directory-tools select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid rgba(0,255,144,0.22);
+  border-radius: 9px;
+  background: #111827;
+  color: #f4f7f5;
+  font: inherit;
+  font-size: 13px;
+  direction: rtl;
+}
+.dz-map-card .dz-nearby-directory-tools input::placeholder { color: #9ca3af; }
+.dz-map-card .dz-nearby-directory-tools input:focus,
+.dz-map-card .dz-nearby-directory-tools select:focus {
+  outline: 2px solid rgba(0,255,144,0.45);
+  outline-offset: 1px;
+}
+.dz-map-card .dz-nearby-item-address { line-height: 1.7; }
+@media (max-width: 560px) {
+  .dz-map-card .dz-nearby-directory-tools { grid-template-columns: minmax(0, 1fr); }
+}

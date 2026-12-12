@@ -25,7 +25,7 @@ assert.ok(geo.includes('const response = await fetch(url,'), 'Nominatim requests
 assert.ok(geo.includes("method: 'POST'") && geo.includes('AbortSignal.timeout(25000)'), 'Overpass POST uses fetch with a bounded timeout')
 assert.match(geo, /OVERPASS_ENDPOINTS = \[[\s\S]*?overpass-api\.de[\s\S]*?overpass\.kumi\.systems[\s\S]*?overpass\.private\.coffee/, 'City POI search fails over across independent Overpass endpoints')
 assert.match(geo, /for \(const url of OVERPASS_ENDPOINTS\)/, 'Overpass endpoint failures are retried before returning an empty result')
-assert.match(geo, /building"="mosque"[\s\S]*?amenity"="place_of_worship"[\s\S]*?مسجد|mosquée|mosque|masjid/, 'Mosque search covers common OSM tagging variants instead of requiring religion=muslim')
+assert.match(geo, /building"="mosque"[\s\S]*?amenity"="place_of_worship"[\s\S]*?(?:مسجد|mosquée|mosque|masjid)/, 'Mosque search covers common OSM tagging variants instead of requiring religion=muslim')
 assert.match(overpass, /\.slice\(0, 20\)/, 'GPS nearby search can return up to 20 mapped places')
 assert.match(worker, /async function reverseGeocodeGps\(lat, lng\)/, 'GPS reverse geocoding resolves detailed localities')
 assert.match(worker, /locality, municipality, wilaya, street/, 'Reverse geocoding exposes locality hierarchy')

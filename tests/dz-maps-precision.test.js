@@ -21,6 +21,17 @@ assert.match(action, /if \(normalizedLabel === 'ابحث عن مسجد'\)/, 'Nor
 assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The displayed hamza variant sends a city-aware mosque query')
 assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The existing suggestion spelling remains supported')
 assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', ''), { type: 'send-message', message: 'مسجد قريب مني' }, 'The mosque shortcut requests GPS when prayer data has no city')
+
+const previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: { getItem: key => key === 'dz-agent-selected-prayer-wilaya' ? 'عنابة' : null },
+})
+assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في عنابة' }, 'The mosque shortcut prioritizes the wilaya selected in the prayer card over its original city')
+if (previousStorage) Object.defineProperty(globalThis, 'localStorage', previousStorage)
+else delete globalThis.localStorage
+assert.match(prayerCard, /localStorage\.setItem\(SELECTED_PRAYER_WILAYA_KEY, value\)/, 'Prayer card persists the manually selected wilaya for its quick suggestions')
+assert.match(prayerCard, /localStorage\.removeItem\(SELECTED_PRAYER_WILAYA_KEY\)/, 'Using GPS clears the manual wilaya so mosque search falls back to the GPS locality')
 assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, poiKey === 'mosque' \? 20000 : 15000, poiKey === 'mosque' \? 60 : 20\)/, 'Named city POI search expands mosque radius and count while preserving other POI limits')
 assert.match(maps, /Mosque-only fallback: Nominatim can return indexed place_of_worship/, 'Mosque searches retry through Nominatim when Overpass returns no results')
 assert.match(maps, /verifiedWorship = r\.class === 'amenity' && \['place_of_worship', 'mosque'\]\.includes\(r\.type\)/, 'Nominatim fallback accepts only verified worship-place categories')

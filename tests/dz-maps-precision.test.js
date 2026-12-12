@@ -21,12 +21,23 @@ assert.match(action, /if \(normalizedLabel === 'ابحث عن مسجد'\)/, 'Nor
 assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The displayed hamza variant sends a city-aware mosque query')
 assert.deepEqual(resolvePrayerQuickAction('إبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في الجزائر العاصمة' }, 'The existing suggestion spelling remains supported')
 assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', ''), { type: 'send-message', message: 'مسجد قريب مني' }, 'The mosque shortcut requests GPS when prayer data has no city')
-assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, 15000, 20\)/, 'Named city POI search retrieves an expanded result set')
+
+const previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: { getItem: key => key === 'dz-agent-selected-prayer-wilaya' ? 'عنابة' : null },
+})
+assert.deepEqual(resolvePrayerQuickAction('أبحث عن مسجد', 'الجزائر'), { type: 'send-message', message: 'مسجد في عنابة' }, 'The mosque shortcut prioritizes the wilaya selected in the prayer card over its original city')
+if (previousStorage) Object.defineProperty(globalThis, 'localStorage', previousStorage)
+else delete globalThis.localStorage
+assert.match(prayerCard, /localStorage\.setItem\(SELECTED_PRAYER_WILAYA_KEY, value\)/, 'Prayer card persists the manually selected wilaya for its quick suggestions')
+assert.match(prayerCard, /localStorage\.removeItem\(SELECTED_PRAYER_WILAYA_KEY\)/, 'Using GPS clears the manual wilaya so mosque search falls back to the GPS locality')
+assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, poiKey === 'mosque' \? 20000 : 15000, poiKey === 'mosque' \? 60 : 20\)/, 'Named city POI search expands mosque radius and count while preserving other POI limits')
 assert.match(maps, /Mosque-only fallback: Nominatim can return indexed place_of_worship/, 'Mosque searches retry through Nominatim when Overpass returns no results')
 assert.match(maps, /verifiedWorship = r\.class === 'amenity' && \['place_of_worship', 'mosque'\]\.includes\(r\.type\)/, 'Nominatim fallback accepts only verified worship-place categories')
 assert.ok(maps.includes('mosque near ${center.displayNameFr || center.displayName} Algeria'), 'Mosque fallback searches using the resolved city name')
-assert.match(maps, /places: poiResults\.slice\(0, 12\)/, 'Map metadata carries places for its side list')
-assert.match(chat, /أبرز المساجد في المنطقة/, 'Map preview renders a mosque side list')
+assert.match(maps, /places: poiResults\.slice\(0, 60\)/, 'Map metadata carries the expanded mosque directory for its side list')
+assert.match(chat, /أبرز المساجد المسجلة في المنطقة|دليل المساجد في المنطقة/, 'Map preview renders the expanded mosque directory')
 assert.match(chat, /عرض على OpenStreetMap/, 'Every listed mosque links to its OpenStreetMap location')
 assert.match(chat, /الاتجاهات عبر Google Maps/, 'Every listed place offers optional Google Maps directions')
 assert.match(chat, /googleMapsUrl = hasCoordinates[\s\S]*?placeLat \+ ',' \+ placeLng/, 'Google Maps directions use the selected place coordinates when available')
@@ -60,5 +71,18 @@ assert.match(worker, /geoContext\?\.locality \|\| geoContext\?\.municipality/, '
 assert.match(worker, /locationDetails: geoContext/, 'GPS prayer payload exposes structured location details')
 assert.match(prayerCard, /locationDetails\?: \{ locality\?: string/, 'Prayer card types the resolved GPS locality')
 assert.match(chat, /locationDetails\?\.locality \|\| msg\.prayerData\.locationDetails\?\.municipality/, 'Mosque shortcut uses the GPS locality before the city label')
+
+assert.match(geo, /Math\.min\(60, Math\.floor\(Number\(limit\) \|\| 15\)\)/, 'City mosque directory can request up to 60 real mapped places')
+assert.match(geo, /distKm: dist/, 'Expanded mosque results retain calculated distance for nearest-first sorting and display')
+assert.match(geo, /tags\['addr:neighbourhood'\][\s\S]*?tags\['addr:state'\]/, 'Mosque addresses include street, neighborhood, municipality and wilaya tags when mapped')
+assert.match(maps, /poiKey === 'mosque' \? 20000 : 15000/, 'Mosque search expands to a 20km radius while preserving other POI search scope')
+assert.match(maps, /poiKey === 'mosque' \? 60 : 20/, 'Mosque results request a wider list without changing other POI result limits')
+assert.match(maps, /places: poiResults\.slice\(0, 60\)/, 'Map metadata carries up to 60 mosque records for selection')
+assert.match(chat, /ابحث باسم المسجد أو الحي أو البلدية أو العنوان/, 'Mosque directory can be searched by name and address hierarchy')
+assert.match(chat, /الأقرب أولاً/, 'Mosque directory supports nearest-first sorting')
+assert.match(chat, /البلدية: \{s\(place\.municipality\)\}/, 'Mosque cards show municipality when source data exists')
+assert.match(chat, /الولاية: \{s\(place\.wilaya\)\}/, 'Mosque cards show wilaya when source data exists')
+assert.match(chat, /لا توجد نتائج تطابق عبارة البحث/, 'Mosque directory explains when a local filter has no matches')
+assert.match(mapStyles, /dz-nearby-directory-tools[\s\S]*?grid-template-columns/, 'Mosque directory search and sorting controls have responsive layout')
 
 console.log('DZ Maps precision tests passed')

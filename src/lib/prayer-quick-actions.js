@@ -20,7 +20,11 @@ export function resolvePrayerQuickAction(label, city) {
   // existing suggestion label byte-for-byte compatible with its switch case.
   const normalizedLabel = originalLabel.replace(/[أإآٱ]/g, 'ا')
   if (normalizedLabel === 'ابحث عن مسجد') {
-    const area = String(city || '').trim()
+    let selectedWilaya = ''
+    try {
+      selectedWilaya = String(globalThis.localStorage?.getItem('dz-agent-selected-prayer-wilaya') || '').trim()
+    } catch { /* Use the prayer message's location when storage is unavailable. */ }
+    const area = selectedWilaya || String(city || '').trim()
     if (!area) return { type: 'send-message', message: 'مسجد قريب مني' }
     const target = /^(الجزائر|الجزائر العاصمة|algiers)$/i.test(area) ? 'الجزائر العاصمة' : area
     return { type: 'send-message', message: `مسجد في ${target}` }

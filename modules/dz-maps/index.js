@@ -373,7 +373,7 @@ export async function handleMapQuery(msg, _userLocation = null) {
     content: textLines.join('\n'),
     isMap:   true,
     mapHtml,
-    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 12).map(p => ({ osmId: p.osmId || null, name: p.name, nameFr: p.nameFr || null, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), locality: p.locality || null, phone: p.phone || null, website: p.website || null, opening: p.opening || null, distKm: Number.isFinite(Number(p.distKm)) ? Number(p.distKm) : null })) },
+    mapMeta: { type: 'poi', poiKey, poiIcon: def.icon, poiNameAr: def.nameAr, locationName: center.displayName, locationFr: center.displayNameFr, lat: center.lat, lng: center.lng, specificName: specificName || null, places: poiResults.slice(0, 12).map(p => ({ osmId: p.osmId || null, name: p.name, nameFr: p.nameFr || null, lat: p.lat, lng: p.lng, address: typeof p.address === 'string' ? p.address : _formatAddr(p.address, center.displayName), locality: p.locality || null, phone: p.phone || null, website: p.website || null, opening: p.opening || null, distKm: p.distKm != null && Number.isFinite(Number(p.distKm)) ? Number(p.distKm) : null })) },
   }
 }
 
@@ -399,6 +399,8 @@ async function _searchNominatimPoi(query, maxDistKm, centerLat, centerLng, poiKe
     format: 'json',
     limit: '8',
     addressdetails: '1',
+    extratags: '1',
+    namedetails: '1',
     'accept-language': 'ar,fr',
     countrycodes: 'dz',
   })

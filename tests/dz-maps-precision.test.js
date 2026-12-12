@@ -14,6 +14,9 @@ const prayerCard = fs.readFileSync(path.join(root, 'src/components/PrayerTimesCa
 
 assert.match(action, /الجزائر العاصمة/, 'Prayer mosque shortcut resolves Algiers as the capital city')
 assert.match(maps, /searchPOI\(poiKey, center\.lat, center\.lng, 15000, 20\)/, 'Named city POI search retrieves an expanded result set')
+assert.match(maps, /Mosque-only fallback: Nominatim can return indexed place_of_worship/, 'Mosque searches retry through Nominatim when Overpass returns no results')
+assert.match(maps, /verifiedWorship = r\.class === 'amenity' && \['place_of_worship', 'mosque'\]\.includes\(r\.type\)/, 'Nominatim fallback accepts only verified worship-place categories')
+assert.match(maps, /mosque near \\$\{center\.displayNameFr/, 'Mosque fallback searches using the resolved city name')
 assert.match(maps, /places: poiResults\.slice\(0, 12\)/, 'Map metadata carries places for its side list')
 assert.match(chat, /أبرز المساجد في المنطقة/, 'Map preview renders a mosque side list')
 assert.match(chat, /عرض على OSM/, 'Every listed mosque links to its OpenStreetMap location')

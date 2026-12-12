@@ -3450,3 +3450,9 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **الاختبارات:** أضيفت assertions لتغطية تعدد endpoints وتنوع وسوم المساجد في `tests/dz-maps-precision.test.js`. البناء القديم على commit `693c2c9` فشل فقط لأن assertion كان لا يزال ينتظر timeout القديم 20 ثانية؛ تم تحديث assertion في commit لاحق. يجب انتظار نتيجة البناء الأحدث قبل إعلان نجاح الاختبارات.
 - **Commits التطبيق/الاختبار:** `693c2c92a0cbcf2de1f1a345f5969016f4f5587e` (failover)، `0bfcc80ad18e28dc8a099f48ec6e7f994eb5dbe8` (وسوم المساجد)، مع تحديثات assertions اللاحقة على الفرع نفسه.
 - **الحالة:** جميع التغييرات في `feature/mosque-google-maps-option` ومعاينة Cloudflare فقط. لا دمج ولا نشر إنتاجي. تحقق آخر فحص أن الإنتاج ما زال على version 1103 بنسبة 100%. يلزم بعد نجاح أحدث build اختبار ظهور قائمة المساجد فعلياً في Preview؛ نجاح build وحده لا يكفي.
+
+
+- **نتيجة البناء الأحدث:** Cloudflare Preview build `29473346-5d46-496c-a757-19e592be42ab` على commit `fb207eab6fded8bd744130645f8cab92cb016fc4` انتهى بحالة `success`. سجل البناء يؤكد `DZ Maps precision tests passed`، ثم TypeScript/Vite والبناء والنشر إلى Preview.
+- **رابط المعاينة الفريد لهذا البناء:** `https://3c8ca8f9-dzagent.nadirfortest44.workers.dev`. رابط الفرع الثابت: `https://feature-mosque-google-maps-option-dzagent.nadirfortest44.workers.dev`.
+- **التحقق الوظيفي المتبقي:** أدوات الفحص الخارجية لم تستطع الوصول إلى نطاق workers.dev، لذلك لم يتم تنفيذ POST حي إلى Overpass من داخل بيئة المعاينة ولم يتم تأكيد ظهور المساجد بصرياً. يجب أن يختبر المستخدم الرابط الفريد ويبحث عن «مسجد في الجزائر العاصمة»؛ لا يُعلن إغلاق العطل قبل مشاهدة النتائج فعلياً.
+- **تحقق الإنتاج بعد البناء:** أحدث deployment ما زال `1a2d31b5-efe5-423d-938c-aabf4770fa4f` ويحوّل 100% إلى version 1103. لا دمج PR #241 ولا نشر على الإنتاج.

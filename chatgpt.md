@@ -3428,3 +3428,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - تمت مطابقة version 1103 (`44f8a18a-3ab2-412b-b1b4-93424007c15b`) مع Cloudflare build الناجح `3333ffb6-0f55-46f0-b797-3ea2e3310ec4`، المرتبط بالـcommit `6897c2b697e76fe4e43c676becc9372c24c4a973`.
 - هذا الـcommit يأتي بعد commit التطبيق `108d4651d2893fc8546eb39009126a9e0f8d33d0` الذي أضاف خيار Google Maps، ويشمل اختبار الانحدار الخاص به. لذلك فإن الإصدار المستعاد لا يرجع إلى ما قبل ميزة Google Maps؛ بل يحتوي تعديل المساجد المطلوب أصلاً.
 - النسختان 1104 و1105 أحدث زمنياً لكنهما مبنيتان من تحديثات توثيق على نفس فرع الميزة، وقد احتُفظ بهما دون حذف. لم يُفقد كودها؛ الإصدار 1103 هو النسخة الآمنة الحالية حتى ينجح Preview منفصل.
+
+
+## 2026-12-12 — إصلاح عدم ظهور بيانات المساجد في Worker Preview
+
+- **ملاحظة المستخدم:** عند البحث عن مسجد في الجزائر العاصمة لم تظهر قائمة المساجد، ولم يظهر خيار فتح موقع المسجد في Google Maps.
+- **السبب الجذري في مسار البحث الجغرافي:** modules/dz-maps/geo.js كان يستخدم Node.js https.get وhttps.request لإجراء طلبات Nominatim وOverpass. واجهات sockets هذه غير متاحة كوسيلة HTTP صالحة في Cloudflare Workers؛ وفشل Overpass كان يُلتقط كخطأ غير قاتل، فتُرجع طبقة الخريطة قائمة فارغة دون كشف سبب المشكلة للمستخدم. اختبارات البناء السابقة كانت تفحص وجود نصوص وواجهة Google Maps، ولم تختبر توافق نقل HTTP مع بيئة Workers.
+- **الإصلاح على فرع الاختبار فقط:** استبدال نقل https.get/request بـ fetch القياسي المدعوم في Workers، مع رؤوس User-Agent/Accept، والتحقق من HTTP status، وtimeouts محددة (12 ثانية لـNominatim و20 ثانية لـOverpass). أزيل الاعتماد على Buffer في POST الخاص بـOverpass.
+- **تغييرات التطبيق:** commit ba969a8df492bfe5cfaeda6045c661b9d45ae47a في modules/dz-maps/geo.js.
+- **اختبارات الانحدار:** أضيفت assertions تمنع إعادة Node https sockets وتتحقق من استخدام fetch وtimeout في tests/dz-maps-precision.test.js. commits الاختبار e38c410bc69e4a97a20bb862be2c00baef9a5ad0 ثم تصحيح assertions 69611d99b2e0733dba559072c4d22b0cdf880e3b.
+- **Google Maps في قائمة المدينة:** كود MapPreview يحتوي بالفعل رابطاً اختيارياً لكل نتيجة باسم «الاتجاهات عبر Google Maps» ويحتفظ برابط OSM. لم يظهر الخيار للمستخدم لأن القائمة لم تستلم نتائج. بعد إصلاح تدفق البيانات يجب التحقق عملياً من ظهور القائمة والرابط لكل مسجد.
+- **بناء Preview:** Cloudflare أنشأ builds تلقائية للـcommits أعلاه؛ build UUIDs 449bacc5-1916-48ef-84d4-e702c0756d4d وdcc0508c-6b63-4a62-ad1b-87881f60cd99 كانا queued عند آخر فحص. لا تعتبر الإصلاح ناجحاً وظيفياً قبل نجاح build ثم اختبار واجهة/API فعلي.
+- **سلامة الإنتاج:** تحقق Cloudflare أن deployment الإنتاج ما زال يوجه 100% إلى version 1103 (44f8a18a-3ab2-412b-b1b4-93424007c15b). لم يتم تغيير إعدادات الإنتاج، ولم يتم دمج PR #241 أو نشر أي تعديل على dzagent.app.

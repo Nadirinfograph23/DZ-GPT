@@ -21,4 +21,7 @@ assert.ok(getCinemaSource('viz'), 'VIZ Media official source must be catalogued'
 for (const id of ['viz-death-note', 'viz-hunter-x-hunter', 'viz-inuyasha', 'viz-naruto']) {
   assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.sourceId === 'viz' && item.officialUrl), `${id} must link to its official VIZ playlist`);
 }
+for (const id of ['viz-bleach-movies', 'viz-rwby', 'viz-yashahime', 'viz-yaiba', 'viz-blue-dragon', 'viz-captain-tsubasa', 'viz-captain-tsubasa-junior', 'viz-bakuman', 'viz-genie-family', 'viz-zom-100', 'viz-sailor-moon', 'viz-ranma', 'viz-vampire-knight', 'viz-mr-osomatsu']) {
+  assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.sourceId === 'viz'), `${id} must be linked to the official VIZ source`);
+}
 console.log('DZ CINÉMA catalogue tests passed');

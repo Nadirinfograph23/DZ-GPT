@@ -17,4 +17,8 @@ assert.equal(searchCinemaItems('Cat').some((item) => item.id === 'cats-eye'), tr
 assert.equal(searchCinemaItems('Sprite Fright').some((item) => item.id === 'sprite-fright'), true);
 assert.equal(searchCinemaItems('غير موجود').length, 0);
 assert.equal(getCinemaSource('unknown'), null);
+assert.ok(getCinemaSource('viz'), 'VIZ Media official source must be catalogued');
+for (const id of ['viz-death-note', 'viz-hunter-x-hunter', 'viz-inuyasha', 'viz-naruto']) {
+  assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.sourceId === 'viz' && item.officialUrl), `${id} must link to its official VIZ playlist`);
+}
 console.log('DZ CINÉMA catalogue tests passed');

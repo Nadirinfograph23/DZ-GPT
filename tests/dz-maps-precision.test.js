@@ -92,6 +92,7 @@ assert.match(chat, /isGpsMosqueSearch = isMosqueSearch[\s\S]*?قريب\\s\+من�
 assert.match(chat, /كيف تريد البحث عن المساجد؟[\s\S]*?تحديد موقعي الحالي[\s\S]*?بحث يدوي/, 'Mosque shortcut asks the user to choose GPS or manual area search')
 assert.match(chat, /if \(area\) sendMessage\(`مسجد في \$\{area\}`\)/, 'Manual mosque mode searches the selected wilaya without injecting GPS')
 assert.match(chat, /sendMessage\('مسجد قريب مني'\)/, 'GPS mosque mode searches from the current location')
+assert.match(chat, /isGpsMosqueSearch && !mosqueUserLocation[\s\S]*?تعذر تحديد موقعك الحالي[\s\S]*?بحث يدوي/, 'When GPS is denied or unavailable, the choice remains available and the search does not silently switch modes')
 assert.match(chat, /userLocation: mosqueUserLocation \|\| undefined/, 'Mosque GPS coordinates are sent to the map backend')
 assert.match(chat, /shouldBypassStructuredStream = [^\\n]*isMosqueSearch/, 'Explicit mosque searches bypass the text-only streaming response')
 assert.match(maps, /const gpsOrigin = _userLocation[\s\S]*?Number\(_userLocation\.lng\)/, 'Map handler validates the actual user GPS coordinates')

@@ -3622,3 +3622,6 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **حدود ما يثبته الفحص:** استجابة صفحة الناشر لا تعني أن فيديو محدداً قابل للتشغيل، أو أن ترخيصه يسمح بإعادة عرضه، أو أنه متاح في الجزائر. لا تُعرض نتيجة الفحص كضمان تشغيل.
 - **الاختبارات:** يجب أن تنجح جميع اختبارات GitHub وTypeScript وVite وWorker dry-run قبل الدمج. لا نشر إنتاجي من هذا الفرع.
 - **ملاحظة:** لم يُبنَ المشغل الداخلي بعد؛ لا يزال يتطلب ربط فيديوهات محددة ذات تراخيص واضحة واختباراً منفصلاً لكل فيديو في الجزائر وAndroid Chrome.
+
+
+- **توسيع كتالوج الأنمي والرسوم:** أضيفت عناوين TMS الإضافية من صفحة الناشر الرسمية، ومنها Cat's Eye وSpace Adventure Cobra وThe Gutsy Frog وSherlock Hound وYowamushi Pedal وTreasure Island وغيرها. أضيفت أيضاً أعمال Blender Studio مثل Sprite Fright وCoffee Run وCosmos Laundromat وAgent 327 وCaminandes وGlass Half. هذه إضافات فهرسة واكتشاف فقط؛ لا تُعامل تلقائياً كمصادر تشغيل مرخصة. صفحة TMS الرسمية تسرد قوائم حلقات كاملة لعدد من العناوين: `https://tmsanime.com/anime-on-tms-official-channel`، وصفحة Blender Studio تعرض أفلامه ومشاريعه: `https://studio.blender.org/films/`.

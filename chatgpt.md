@@ -3628,3 +3628,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 
 - **روابط حلقات TMS المباشرة المؤكدة من صفحة الناشر:** أضيف رابط قائمة GOD MARS الرسمية على YouTube `https://www.youtube.com/playlist?list=PLj2Ugc-vxcWGDWFMIlD5i-gz3u2s4tMa-`، وقائمة The Gutsy Frog الرسمية `https://www.youtube.com/playlist?list=PLj2Ugc-vxcWG_zTnv_Bzlo_T9tG2xDmzD`. زر التفاصيل يفتح قائمة الناشر الرسمية لهذين العنوانين، ولا يدّعي تشغيلها داخل DZ CINÉMA. أضيفت كذلك عناوين أخرى من صفحة TMS الرسمية مثل ZINBA وGod Mazinger وTetsujin 28 وKnight Hunters Eternity وRequiem from the Darkness وWe Rent Tsukumogami وZ/X IGNITION وYowamushi Pedal Grande Road وAnisava وThe Journey Home.
+
+
+- **توسيع مصادر الكرتون والأطفال:** أضيفت WildBrain Kids وWildBrain Action Arena وWB Kids وSesame Street وPBS KIDS. تمت إضافة فهرسة أولية لأعمال مثل Caillou وInspector Gadget وTeletubbies وGrizzy and the Lemmings وTom and Jerry وLooney Tunes وScooby-Doo وDaniel Tiger وWild Kratts وClifford وWork It Out, Wombats!. المصادر الرسمية تؤكد وجود حلقات كاملة أو تجميعات لبعض هذه القنوات، لكن توفر كل عنوان في الجزائر لا يزال يتطلب اختباراً مستقلاً. الروابط الرسمية:
+  - WildBrain Kids: `https://www.youtube.com/@WildBrainKids`
+  - WildBrain Action Arena: `https://www.youtube.com/@WildBrainActionArena`
+  - WB Kids: `https://www.youtube.com/@wbkids`
+  - Sesame Street: `https://www.youtube.com/@SesameStreet`
+  - PBS KIDS: `https://pbskids.org/videos`

@@ -4191,7 +4191,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
                     {!!place.address && <div className="dz-nearby-item-meta dz-nearby-item-address" dir="auto">📍 العنوان: {s(place.address)}</div>}
                     {!!place.alternateName && <div className="dz-nearby-item-meta" dir="auto">اسم بديل: {s(place.alternateName)}</div>}
                     <div className="dz-nearby-item-facts">
-                      {hasDistance && <span className="dz-nearby-dist-badge">يبعد {distanceKm.toFixed(1)} كم</span>}
+                      {hasDistance && <span className="dz-nearby-dist-badge">{meta.distanceMethod === 'straight-line' ? 'المسافة المباشرة' : 'يبعد'} {distanceKm.toFixed(1)} كم</span>}
                       {!!place.phone && <span className="dz-nearby-phone">☎ {s(place.phone)}</span>}
                       {!!place.opening && <span className="dz-nearby-opening" dir="auto">🕒 {s(place.opening)}</span>}
                       {!!place.capacity && <span className="dz-nearby-opening">👥 السعة: {s(place.capacity)}</span>}
@@ -8137,7 +8137,23 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     // It returns plain text only and can consume the request before Worker-specific rich responses
     // (doctor tables, YouTube previews, download actions, and video discussion controls) are returned.
     const isExplicitImageSearch = isClientImageSearchQuery(text)
-    const shouldBypassStructuredStream = _isYouTubeDirectOp || isExplicitImageSearch || /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
+    const isMosqueSearch = /(?:مسجد|مساجد|mosque|mosquée|masjid)/i.test(text) && (_isMapDirectOp || /(?:ابحث|أبحث|نحوس|نقلب|search|find|أين|وين|قريب)/i.test(text))
+    // Ask for GPS only on mosque searches. A denied/unavailable permission
+    // does not block the search; it simply suppresses distance figures.
+    const mosqueUserLocation: { lat: number; lng: number } | null = isMosqueSearch
+      ? await new Promise<{ lat: number; lng: number } | null>(resolve => {
+          if (!navigator.geolocation) { resolve(null); return }
+          navigator.geolocation.getCurrentPosition(
+            position => resolve({
+              lat: Number(position.coords.latitude.toFixed(6)),
+              lng: Number(position.coords.longitude.toFixed(6)),
+            }),
+            () => resolve(null),
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+          )
+        })
+      : null
+    const shouldBypassStructuredStream = _isYouTubeDirectOp || isExplicitImageSearch || isMosqueSearch || /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
 
     // ── Streaming fast-path (Vercel AI SDK) ──────────────────────────────
       // يُجرّب endpoint البث أولاً — المستخدم يرى أول كلمة خلال ~300ms.
@@ -8221,6 +8237,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
             cache: 'no-store',
             body: JSON.stringify({
               messages: outboundMessages,
+              userLocation: mosqueUserLocation || undefined,
               githubToken: githubToken || undefined,
               currentRepo: currentRepo || undefined,
               agentActive: agentMode.active || undefined,

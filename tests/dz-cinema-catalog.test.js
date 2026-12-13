@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SOURCES, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.ok(CINEMA_ITEMS.length >= 10, 'catalog should include a useful initial set of titles');
+assert.ok(CINEMA_ITEMS.length >= 30, 'catalog should include a broad initial set of anime, animation, documentary and movie titles');
 assert.ok(CINEMA_SOURCES.length >= 8, 'source directory should include multiple official/open providers');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every catalogue item must point to a known source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -10,6 +10,8 @@ assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation'), 'animation 
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'documentary'), 'documentary section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'kids'), 'kids section must exist');
 assert.equal(searchCinemaItems('Sonic').some((item) => item.id === 'sonic-x'), true);
+assert.equal(searchCinemaItems('Cat').some((item) => item.id === 'cats-eye'), true);
+assert.equal(searchCinemaItems('Sprite Fright').some((item) => item.id === 'sprite-fright'), true);
 assert.equal(searchCinemaItems('غير موجود').length, 0);
 assert.equal(getCinemaSource('unknown'), null);
 console.log('DZ CINÉMA catalogue tests passed');

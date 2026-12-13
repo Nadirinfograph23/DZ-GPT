@@ -100,6 +100,8 @@ assert.match(maps, /reverseGeocode\(gpsOrigin\.lat, gpsOrigin\.lng\)/, 'A mosque
 assert.match(maps, /distKm: gpsOrigin \? _haversineKm\(gpsOrigin\.lat, gpsOrigin\.lng, r\.lat, r\.lng\) : null/, 'Mosque distances are computed from user GPS and omitted when permission is unavailable')
 assert.match(maps, /if \(gpsOrigin\) \{\s*poiResults\.sort\(\(a, b\) => Number\(a\.distKm\) - Number\(b\.distKm\)\)/, 'When GPS is available, mosque results sort by true user distance')
 assert.match(chat, /meta\.distanceMethod === 'straight-line' \? 'المسافة المباشرة'/, 'Mosque distance is explicitly labeled as straight-line distance')
+assert.match(chat, /place\.distKm != null && Number\.isFinite\(distanceKm\)[\s\S]*?meta\.poiKey !== 'mosque' \|\| meta\.userLocationUsed === true/, 'Mosque distance is hidden for manual searches and shown only when GPS was used')
+assert.doesNotMatch(chat, /const hasDistance = Number\.isFinite\(distanceKm\)/, 'Null manual-search distances must never be coerced into 0.0 km')
 
 
 console.log('DZ Maps precision tests passed')

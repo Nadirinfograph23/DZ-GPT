@@ -1,0 +1,29 @@
+name: SaveDock public MCP isolated probe
+
+on:
+  push:
+    branches:
+      - "test/newisty-public-api-smoke-2026-12-05"
+    paths:
+      - ".github/workflows/savedock-mcp-probe.yml"
+      - ".github/scripts/savedock_mcp_probe.py"
+  pull_request:
+    paths:
+      - ".github/workflows/savedock-mcp-probe.yml"
+      - ".github/scripts/savedock_mcp_probe.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe public MCP initialize and tool discovery (no download)
+        run: python .github/scripts/savedock_mcp_probe.py

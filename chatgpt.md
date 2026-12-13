@@ -3636,3 +3636,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
   - WB Kids: `https://www.youtube.com/@wbkids`
   - Sesame Street: `https://www.youtube.com/@SesameStreet`
   - PBS KIDS: `https://pbskids.org/videos`
+
+
+## 2026-12-13 — توسيع فهرس الأنمي بمصدر VIZ الرسمي
+
+- أضيف مصدر VIZ Media الرسمي إلى كتالوج DZ CINÉMA وإلى قائمة النطاقات المسموح بها في فاحص المصادر.
+- أضيفت أربعة عناوين: Death Note وHunter x Hunter وInuyasha وNaruto، مع روابط قوائم YouTube الرسمية التي تشير إليها صفحة VIZ.
+- مرجع الإثبات: صفحة VIZ الرسمية «Watch Anime for Free on YouTube!» بتاريخ 2024-11-06؛ تذكر الحلقات والقوائم لهذه الأعمال. الروابط ليست ضماناً لاستمرار القوائم أو إتاحتها في الجزائر.
+- تبقى العناوين عناصر فهرسة وروابط ناشر خارجي فقط؛ لا أضيف روابط تشغيل داخلية ولا أزعم توفرها في الجزائر أو خلو YouTube من الإعلانات.
+- التغيير على فرع `feat/dz-cinema-foundation-20261213` فقط. لا دمج ولا نشر إنتاجي ولا تعديل Cloudflare/Vercel/DNS أو DZTube.
+- Commit catalog: `1f9d3b9f095b161a46f12ffde066f3561db6f263`; source allowlist: `db1539768455a5073a8d6673738f4d0b58119d5b`; regression tests: `c5c33aed3e7b8df38f2cd0291f6d9b720c20c8b9`.
+- الخطوة التالية: تشغيل CI على أحدث SHA، ثم فحص قوائم VIZ من الجزائر قبل إظهار أي حالة «متاح للمشاهدة».

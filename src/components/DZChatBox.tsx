@@ -8155,6 +8155,19 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           )
         })
       : null
+    if (isGpsMosqueSearch && !mosqueUserLocation) {
+      let selectedArea = ''
+      try { selectedArea = String(localStorage.getItem('dz-agent-selected-prayer-wilaya') || '').trim() } catch {}
+      setMosqueSearchDialog({ area: selectedArea })
+      addAssistantMessage({
+        content: 'تعذر تحديد موقعك الحالي أو لم تسمح بالوصول إليه. يمكنك إعادة المحاولة أو اختيار «بحث يدوي» للبحث حسب الولاية المحددة.',
+        richType: 'text',
+      })
+      setIsLoading(false)
+      setThinkingStep(null)
+      return
+    }
+    if (isGpsMosqueSearch) setMosqueSearchDialog(null)
     const shouldBypassStructuredStream = _isYouTubeDirectOp || isExplicitImageSearch || isMosqueSearch || /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
 
     // ── Streaming fast-path (Vercel AI SDK) ──────────────────────────────
@@ -8996,7 +9009,7 @@ ${rows}
         <section role="dialog" aria-modal="true" aria-labelledby="mosque-search-title" dir="rtl" style={{ width: '100%', maxWidth: 420, borderRadius: 18, padding: 20, background: 'var(--dz-card, #171923)', color: 'var(--dz-text, #fff)', border: '1px solid var(--dz-border, rgba(255,255,255,.14))', boxShadow: '0 18px 60px rgba(0,0,0,.4)' }}>
           <h3 id="mosque-search-title" style={{ margin: '0 0 8px', fontSize: 18 }}>كيف تريد البحث عن المساجد؟</h3>
           <p style={{ margin: '0 0 16px', lineHeight: 1.7, opacity: .78 }}>اختر طريقة واحدة للبحث. لن نستخدم GPS عند اختيار البحث اليدوي.</p>
-          <button type="button" onClick={() => { setMosqueSearchDialog(null); sendMessage('مسجد قريب مني') }} style={{ width: '100%', padding: '13px 14px', borderRadius: 12, border: '1px solid #16a34a', background: 'rgba(22,163,74,.12)', color: 'inherit', textAlign: 'right', marginBottom: 10, cursor: 'pointer' }}>
+          <button type="button" onClick={() => sendMessage('مسجد قريب مني') }} style={{ width: '100%', padding: '13px 14px', borderRadius: 12, border: '1px solid #16a34a', background: 'rgba(22,163,74,.12)', color: 'inherit', textAlign: 'right', marginBottom: 10, cursor: 'pointer' }}>
             <strong style={{ display: 'block', marginBottom: 4 }}>📍 تحديد موقعي الحالي</strong>
             <span style={{ fontSize: 13, opacity: .8 }}>البحث حول موقعك وترتيب المساجد حسب قربها منك.</span>
           </button>

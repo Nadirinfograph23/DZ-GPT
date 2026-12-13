@@ -4172,7 +4172,7 @@ function MapPreview({ mapHtml, mapMeta }: { mapHtml: string; mapMeta?: Record<st
                 ? 'https://www.google.com/maps/search/?api=1&query=' + placeLat + ',' + placeLng
                 : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s(place.name) + ' ' + s(meta.locationName || ''))
               const distanceKm = Number(place.distKm)
-              const hasDistance = Number.isFinite(distanceKm) && distanceKm >= 0
+              const hasDistance = place.distKm != null && Number.isFinite(distanceKm) && distanceKm >= 0 && (meta.poiKey !== 'mosque' || meta.userLocationUsed === true)
               const website = s(place.website)
               const rawPlaceName = s(place.nameAr || place.name).trim()
               const isGenericMosqueName = /^(مسجد|mosque|mosquée)$/i.test(rawPlaceName)

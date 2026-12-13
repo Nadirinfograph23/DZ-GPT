@@ -4620,6 +4620,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
   })
   const [activeSourcePreview, setActiveSourcePreview] = useState<{ messageId: string; source: _SourceIcon } | null>(null)
   const [input, setInput] = useState('')
+  const [mosqueSearchDialog, setMosqueSearchDialog] = useState<{ area: string } | null>(null)
   const [showFindDialog, setShowFindDialog] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [screenshotLoading, setScreenshotLoading] = useState(false)
@@ -8138,9 +8139,10 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     // (doctor tables, YouTube previews, download actions, and video discussion controls) are returned.
     const isExplicitImageSearch = isClientImageSearchQuery(text)
     const isMosqueSearch = /(?:مسجد|مساجد|mosque|mosquée|masjid)/i.test(text) && (_isMapDirectOp || /(?:ابحث|أبحث|نحوس|نقلب|search|find|أين|وين|قريب)/i.test(text))
-    // Ask for GPS only on mosque searches. A denied/unavailable permission
-    // does not block the search; it simply suppresses distance figures.
-    const mosqueUserLocation: { lat: number; lng: number } | null = isMosqueSearch
+    // GPS is requested only for the explicit nearby/current-location choice.
+    // A manual query such as "مسجد في عنابة" never asks for browser location.
+    const isGpsMosqueSearch = isMosqueSearch && /(?:قريب\s+مني|من\s+موقعي|near\s+me)/i.test(text)
+    const mosqueUserLocation: { lat: number; lng: number } | null = isGpsMosqueSearch
       ? await new Promise<{ lat: number; lng: number } | null>(resolve => {
           if (!navigator.geolocation) { resolve(null); return }
           navigator.geolocation.getCurrentPosition(
@@ -8153,6 +8155,19 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
           )
         })
       : null
+    if (isGpsMosqueSearch && !mosqueUserLocation) {
+      let selectedArea = ''
+      try { selectedArea = String(localStorage.getItem('dz-agent-selected-prayer-wilaya') || '').trim() } catch {}
+      setMosqueSearchDialog({ area: selectedArea })
+      addAssistantMessage({
+        content: 'تعذر تحديد موقعك الحالي أو لم تسمح بالوصول إليه. يمكنك إعادة المحاولة أو اختيار «بحث يدوي» للبحث حسب الولاية المحددة.',
+        richType: 'text',
+      })
+      setIsLoading(false)
+      setThinkingStep(null)
+      return
+    }
+    if (isGpsMosqueSearch) setMosqueSearchDialog(null)
     const shouldBypassStructuredStream = _isYouTubeDirectOp || isExplicitImageSearch || isMosqueSearch || /(?:طبيب|أطباء|دكتور|دكاترة|dentiste|docteur|doctor|médecin).*(?:في|بـ|ب|بولاية|عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|عنابة|annaba|alger|oran|setif|constantine|batna|skikda|guelma)|(?:في|بـ|بولاية)\\s+(?:عنابة|الجزائر|قسنطينة|وهران|سطيف|باتنة|سكيكدة|قالمة|annaba|alger|oran|setif|constantine|batna|skikda|guelma).*?(?:طبيب|دكتور|dentiste|docteur|doctor|médecin)/i.test(text);
 
     // ── Streaming fast-path (Vercel AI SDK) ──────────────────────────────
@@ -8985,6 +9000,27 @@ ${rows}
   // ===== RENDER =====
   return (
     <>
+    {mosqueSearchDialog && (
+      <div
+        role="presentation"
+        onClick={event => { if (event.target === event.currentTarget) setMosqueSearchDialog(null) }}
+        style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.62)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}
+      >
+        <section role="dialog" aria-modal="true" aria-labelledby="mosque-search-title" dir="rtl" style={{ width: '100%', maxWidth: 420, borderRadius: 18, padding: 20, background: 'var(--dz-card, #171923)', color: 'var(--dz-text, #fff)', border: '1px solid var(--dz-border, rgba(255,255,255,.14))', boxShadow: '0 18px 60px rgba(0,0,0,.4)' }}>
+          <h3 id="mosque-search-title" style={{ margin: '0 0 8px', fontSize: 18 }}>كيف تريد البحث عن المساجد؟</h3>
+          <p style={{ margin: '0 0 16px', lineHeight: 1.7, opacity: .78 }}>اختر طريقة واحدة للبحث. لن نستخدم GPS عند اختيار البحث اليدوي.</p>
+          <button type="button" onClick={() => sendMessage('مسجد قريب مني') }} style={{ width: '100%', padding: '13px 14px', borderRadius: 12, border: '1px solid #16a34a', background: 'rgba(22,163,74,.12)', color: 'inherit', textAlign: 'right', marginBottom: 10, cursor: 'pointer' }}>
+            <strong style={{ display: 'block', marginBottom: 4 }}>📍 تحديد موقعي الحالي</strong>
+            <span style={{ fontSize: 13, opacity: .8 }}>البحث حول موقعك وترتيب المساجد حسب قربها منك.</span>
+          </button>
+          <button type="button" onClick={() => { const area = mosqueSearchDialog.area; setMosqueSearchDialog(null); if (area) sendMessage(`مسجد في ${area}`); else addAssistantMessage({ content: 'اختر الولاية أو المنطقة من قائمة بطاقة مواقيت الصلاة أولاً، ثم اضغط «أبحث عن مسجد» واختر «بحث يدوي».', richType: 'text' }) }} style={{ width: '100%', padding: '13px 14px', borderRadius: 12, border: '1px solid var(--dz-border, rgba(255,255,255,.18))', background: 'rgba(127,127,127,.10)', color: 'inherit', textAlign: 'right', cursor: 'pointer' }}>
+            <strong style={{ display: 'block', marginBottom: 4 }}>🗺️ بحث يدوي{mosqueSearchDialog.area ? ` — ${mosqueSearchDialog.area}` : ''}</strong>
+            <span style={{ fontSize: 13, opacity: .8 }}>استخدام الولاية أو المنطقة المختارة في البطاقة، دون طلب الموقع.</span>
+          </button>
+          <button type="button" onClick={() => setMosqueSearchDialog(null)} style={{ display: 'block', margin: '14px auto 0', border: 0, background: 'transparent', color: 'inherit', opacity: .7, padding: 8, cursor: 'pointer' }}>إلغاء</button>
+        </section>
+      </div>
+    )}
     <div className="dz-chatbox" dir="rtl">
       {/* Compact icon-only toolbar */}
       <div className="dz-gh-bar">
@@ -10548,7 +10584,12 @@ ${rows}
                                   if (action.type === 'navigate') {
                                     navigate(action.path)
                                   } else if (action.type === 'send-message') {
-                                    sendMessage(action.message)
+                                    if (/^مسجد(?:\s|$)/.test(action.message)) {
+                                      const areaMatch = action.message.match(/^مسجد\s+في\s+(.+?)(?:\s*\[[^\]]+\])?$/)
+                                      setMosqueSearchDialog({ area: areaMatch?.[1]?.trim() || '' })
+                                    } else {
+                                      sendMessage(action.message)
+                                    }
                                   } else if (action.type === 'play-radio') {
                                     const station = radioStations.find(item =>
                                       item.stationuuid === action.stationId

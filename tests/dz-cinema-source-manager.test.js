@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { checkCinemaSource } from '../lib/dz-cinema-source-manager.js';
+import { CINEMA_SOURCES } from '../src/lib/dz-cinema-catalog.js';
 
 const okFetch = async (_url, init) => {
   assert.equal(init.method, 'HEAD');
@@ -10,6 +11,10 @@ const reachable = await checkCinemaSource('blender', { fetchImpl: okFetch });
 assert.equal(reachable.status, 'reachable');
 assert.equal(reachable.httpStatus, 200);
 assert.match(reachable.message, /لم يتم اختبار تشغيل فيديو/);
+for (const source of CINEMA_SOURCES) {
+  const checked = await checkCinemaSource(source.id, { fetchImpl: okFetch });
+  assert.equal(checked.status, 'reachable', `source ${source.id} must have an explicit HTTPS host allowlist entry`);
+}
 
 let calls = 0;
 const restricted = await checkCinemaSource('tms', { fetchImpl: async () => { calls += 1; return new Response(null, { status: 403 }); } });

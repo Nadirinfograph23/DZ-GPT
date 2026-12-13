@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Bookmark, Check, ChevronRight, Film, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
+import type { CinemaItem } from '../lib/dz-cinema-catalog.js';
 import '../styles/dz-cinema.css';
 
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
 
-function readSavedItems() {
+function readSavedItems(): string[] {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     return Array.isArray(value) ? value.filter((id) => typeof id === 'string') : [];
@@ -15,8 +16,8 @@ function readSavedItems() {
   }
 }
 
-function itemTone(section, index) {
-  const tones = {
+function itemTone(section: string, index: number) {
+  const tones: Record<string, string[]> = {
     anime: ['violet', 'blue', 'rose', 'indigo'],
     animation: ['teal', 'orange', 'sky', 'lime'],
     documentary: ['slate', 'blue', 'amber', 'cyan'],
@@ -26,7 +27,7 @@ function itemTone(section, index) {
   return tones[section]?.[index % tones[section].length] || 'indigo';
 }
 
-function CinemaCard({ item, index, saved, onToggleSaved, onOpen }) {
+function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: CinemaItem; index: number; saved: boolean; onToggleSaved: (id: string) => void; onOpen: (item: CinemaItem) => void }) {
   return (
     <article className={`dzc-card dzc-tone-${itemTone(item.section, index)}`}>
       <button className="dzc-card-art" onClick={() => onOpen(item)} aria-label={`تفاصيل ${item.title}`}>
@@ -49,7 +50,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }) {
   );
 }
 
-function CinemaDetails({ item, onClose, saved, onToggleSaved }) {
+function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void }) {
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
   return (
@@ -83,11 +84,11 @@ export default function DZCinema() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('home');
   const [query, setQuery] = useState('');
-  const [savedIds, setSavedIds] = useState(readSavedItems);
-  const [selectedItem, setSelectedItem] = useState(null);
+  const [savedIds, setSavedIds] = useState<string[]>(readSavedItems);
+  const [selectedItem, setSelectedItem] = useState<CinemaItem | null>(null);
   const [showSources, setShowSources] = useState(false);
 
-  const toggleSaved = (id) => {
+  const toggleSaved = (id: string) => {
     setSavedIds((current) => {
       const next = current.includes(id) ? current.filter((value) => value !== id) : [...current, id];
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}

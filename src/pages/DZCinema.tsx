@@ -7,6 +7,9 @@ import '../styles/dz-cinema.css';
 
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
 
+type SourceCheck = { sourceId: string; sourceName?: string; status: string; httpStatus: number | null; checkedAt: string; message: string };
+const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
+
 function readSavedItems(): string[] {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -87,6 +90,23 @@ export default function DZCinema() {
   const [savedIds, setSavedIds] = useState<string[]>(readSavedItems);
   const [selectedItem, setSelectedItem] = useState<CinemaItem | null>(null);
   const [showSources, setShowSources] = useState(false);
+  const [sourceChecks, setSourceChecks] = useState<Record<string, SourceCheck>>({});
+  const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
+
+  const verifySource = async (sourceId: string) => {
+    if (checkingSourceId) return;
+    setCheckingSourceId(sourceId);
+    try {
+      const response = await fetch(`/api/dz-cinema/verify?sourceId=${encodeURIComponent(sourceId)}`, { cache: 'no-store', headers: { accept: 'application/json' } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.error || `HTTP ${response.status}`);
+      setSourceChecks((current) => ({ ...current, [sourceId]: result as SourceCheck }));
+    } catch {
+      setSourceChecks((current) => ({ ...current, [sourceId]: { sourceId, status: 'unreachable', httpStatus: null, checkedAt: new Date().toISOString(), message: 'تعذر الوصول إلى خدمة التحقق حالياً.' } }));
+    } finally {
+      setCheckingSourceId(null);
+    }
+  };
 
   const toggleSaved = (id: string) => {
     setSavedIds((current) => {
@@ -209,7 +229,20 @@ export default function DZCinema() {
             <button className="dzc-modal-close" onClick={() => setShowSources(false)} aria-label="إغلاق"><X size={20} /></button>
             <span className="dzc-section-kicker">SOURCE DIRECTORY</span><h2 id="dzc-sources-title">مصادر المكتبة</h2>
             <p>هذه قائمة اكتشاف لمصادر رسمية أو أرشيفية. لا تعني أن كل أعمالها مجانية أو متاحة في الجزائر.</p>
-            {CINEMA_SOURCES.map((source) => <a className="dzc-source-row" key={source.id} href={source.url} target="_blank" rel="noreferrer"><span><ShieldCheck size={18} /></span><div><strong>{source.name}</strong><small>{source.type} · {source.region} · {source.language}</small><p>{source.note}</p></div><ArrowLeft size={16} /></a>)}
+            <p className="dzc-source-warning">الفحص يقيس استجابة صفحة الناشر فقط. لا يثبت أن فيديو بعينه يعمل أو أن حقوق عرضه متاحة أو أنه غير محجوب في الجزائر.</p>
+            {CINEMA_SOURCES.map((source) => {
+              const check = sourceChecks[source.id];
+              return <div className="dzc-source-row" key={source.id}>
+                <span><ShieldCheck size={18} /></span>
+                <div className="dzc-source-row-copy">
+                  <a href={source.url} target="_blank" rel="noreferrer"><strong>{source.name}</strong><ArrowLeft size={13} /></a>
+                  <small>{source.type} · {source.region} · {source.language}</small>
+                  <p>{source.note}</p>
+                  {check && <div className={`dzc-source-result dzc-result-${check.status}`}><b>{SOURCE_STATUS_LABELS[check.status] || 'حالة غير معروفة'}</b><span>{check.message}</span><small>{check.httpStatus ? `HTTP ${check.httpStatus} · ` : ''}{new Date(check.checkedAt).toLocaleString('ar-DZ')}</small></div>}
+                </div>
+                <button className="dzc-source-check" onClick={() => verifySource(source.id)} disabled={Boolean(checkingSourceId)}>{checkingSourceId === source.id ? 'يفحص…' : check ? 'إعادة الفحص' : 'تحقق'}</button>
+              </div>;
+            })}
           </section>
         </div>
       )}

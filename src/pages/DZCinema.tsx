@@ -75,7 +75,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
           <div className="dzc-availability"><span className="dzc-status-dot" />هذا العنوان في الكتالوج. لم نتحقق بعد من رابط تشغيل مجاني مرخّص ومتاح في الجزائر.</div>
           <div className="dzc-details-actions">
             <button className="dzc-primary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
-            {source?.url && <a className="dzc-secondary-button" href={source.url} target="_blank" rel="noreferrer">استكشف المصدر الرسمي <ArrowLeft size={16} /></a>}
+            {(item.officialUrl || source?.url) && <a className="dzc-secondary-button" href={item.officialUrl || source?.url} target="_blank" rel="noreferrer">{item.officialUrl ? 'شاهد الحلقات على الناشر الرسمي' : 'استكشف المصدر الرسمي'} <ArrowLeft size={16} /></a>}
           </div>
         </div>
       </section>

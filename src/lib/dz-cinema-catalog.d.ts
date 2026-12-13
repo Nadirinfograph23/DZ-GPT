@@ -7,6 +7,7 @@ export interface CinemaItem {
   kind: string;
   language?: string;
   sourceId: string;
+  officialUrl?: string;
   license?: string;
   featured?: boolean;
   description: string;

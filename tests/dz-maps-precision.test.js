@@ -88,7 +88,7 @@ assert.match(mapStyles, /dz-nearby-directory-tools[\s\S]*?grid-template-columns/
 
 assert.match(chat, /isMosqueSearch = \/\(\?:مسجد\|مساجد\|mosque\|mosquée\|masjid\)\//, 'Only explicit mosque searches trigger the browser GPS permission request')
 assert.match(chat, /getCurrentPosition\([\s\S]*?enableHighAccuracy: true/, 'GPS mosque search requests high-accuracy browser geolocation')
-assert.match(chat, /isGpsMosqueSearch = isMosqueSearch[\s\S]*?قريب\\\\s\+مني/, 'Only the explicit nearby/current-location mosque choice requests GPS')
+assert.match(chat, /isGpsMosqueSearch = isMosqueSearch[\s\S]*?قريب\\s\+مني/, 'Only the explicit nearby/current-location mosque choice requests GPS')
 assert.match(chat, /كيف تريد البحث عن المساجد؟[\s\S]*?تحديد موقعي الحالي[\s\S]*?بحث يدوي/, 'Mosque shortcut asks the user to choose GPS or manual area search')
 assert.match(chat, /if \(area\) sendMessage\(`مسجد في \$\{area\}`\)/, 'Manual mosque mode searches the selected wilaya without injecting GPS')
 assert.match(chat, /sendMessage\('مسجد قريب مني'\)/, 'GPS mosque mode searches from the current location')

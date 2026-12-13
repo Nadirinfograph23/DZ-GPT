@@ -3647,3 +3647,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - التغيير على فرع `feat/dz-cinema-foundation-20261213` فقط. لا دمج ولا نشر إنتاجي ولا تعديل Cloudflare/Vercel/DNS أو DZTube.
 - Commit catalog: `1f9d3b9f095b161a46f12ffde066f3561db6f263`; source allowlist: `db1539768455a5073a8d6673738f4d0b58119d5b`; regression tests: `c5c33aed3e7b8df38f2cd0291f6d9b720c20c8b9`.
 - الخطوة التالية: تشغيل CI على أحدث SHA، ثم فحص قوائم VIZ من الجزائر قبل إظهار أي حالة «متاح للمشاهدة».
+
+
+## 2026-12-13 — توسعة إضافية من دليل VIZ الرسمي 2026
+
+- أضيفت 14 بطاقة اكتشاف من دليل VIZ المنشور في 25 أغسطس 2026: مجموعة أفلام BLEACH، RWBY، Yashahime، Yaiba، Blue Dragon، Captain Tsubasa، Captain Tsubasa: Junior Youth Arc، Bakuman، Genie Family 2020، Zom 100، Sailor Moon، Ranma 1/2، Vampire Knight، وMr. Osomatsu.
+- لم تُنشأ روابط قوائم مخمّنة لهذه العناوين؛ زر الناشر يوجه إلى قناة/قوائم VIZ الرسمية، وتظل حالة كل عنوان «فهرسة/تحقق مطلوب».
+- صفحة VIZ الرسمية تصف مجموعة متزايدة من الأعمال المجانية على YouTube، لكن لا تثبت أن كل عنوان متاح في الجزائر أو أن كل الحلقات كاملة. كما تنص صفحة شركاء البث لدى VIZ أن التوفر يختلف حسب البلد والنسخة.
+- المصدر: https://www.viz.com/blog/posts/your-anime-guide-on-youtube (25 Aug 2026) و https://www.viz.com/anime/streaming
+- لا تغيير في المشغل أو صلاحيات التشغيل أو Worker API. لا دمج ولا نشر إنتاجي.

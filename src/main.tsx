@@ -8,6 +8,7 @@ import './styles/mini-player.css'
 // ── Lazy-loaded pages — reduces initial bundle by ~60% ────────────────────────
 const App            = lazy(() => import('./App.tsx'))
 const DZHome         = lazy(() => import('./pages/DZHome.tsx'))
+const DZCinema       = lazy(() => import('./pages/DZCinema.tsx'))
 const DZAgent        = lazy(() => import('./pages/DZAgent.tsx'))
 const AIQuran        = lazy(() => import('./pages/AIQuran.tsx'))
 const DZChat         = lazy(() => import('./pages/DZChat.tsx'))
@@ -214,6 +215,7 @@ createRoot(document.getElementById('root')!).render(
           <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/"             element={pb('DZHome',        <DZHome />)} />
+            <Route path="/dz-cinema"    element={pb('DZ CINÉMA',     <DZCinema />)} />
             <Route path="/chat"         element={pb('DZ Chat',        <App />)} />
             <Route path="/dz-agent"     element={pb('DZ Agent',       <DZAgent />)} />
             <Route path="/quran"        element={pb('AI Quran',       <AIQuran />)} />

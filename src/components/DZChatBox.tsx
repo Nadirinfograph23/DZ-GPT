@@ -8141,7 +8141,7 @@ export default function DZChatBox({ chatId, language = 'ar', onTitleChange, onAg
     const isMosqueSearch = /(?:مسجد|مساجد|mosque|mosquée|masjid)/i.test(text) && (_isMapDirectOp || /(?:ابحث|أبحث|نحوس|نقلب|search|find|أين|وين|قريب)/i.test(text))
     // GPS is requested only for the explicit nearby/current-location choice.
     // A manual query such as "مسجد في عنابة" never asks for browser location.
-    const isGpsMosqueSearch = isMosqueSearch && /(?:قريب\\s+مني|من\\s+موقعي|near\\s+me)/i.test(text)
+    const isGpsMosqueSearch = isMosqueSearch && /(?:قريب\s+مني|من\s+موقعي|near\s+me)/i.test(text)
     const mosqueUserLocation: { lat: number; lng: number } | null = isGpsMosqueSearch
       ? await new Promise<{ lat: number; lng: number } | null>(resolve => {
           if (!navigator.geolocation) { resolve(null); return }
@@ -10571,8 +10571,8 @@ ${rows}
                                   if (action.type === 'navigate') {
                                     navigate(action.path)
                                   } else if (action.type === 'send-message') {
-                                    if (/^مسجد(?:\\s|$)/.test(action.message)) {
-                                      const areaMatch = action.message.match(/^مسجد\\s+في\\s+(.+?)(?:\\s*\\[[^\\]]+\\])?$/)
+                                    if (/^مسجد(?:\s|$)/.test(action.message)) {
+                                      const areaMatch = action.message.match(/^مسجد\s+في\s+(.+?)(?:\s*\[[^\]]+\])?$/)
                                       setMosqueSearchDialog({ area: areaMatch?.[1]?.trim() || '' })
                                     } else {
                                       sendMessage(action.message)

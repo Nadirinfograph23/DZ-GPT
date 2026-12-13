@@ -3625,3 +3625,6 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 
 - **توسيع كتالوج الأنمي والرسوم:** أضيفت عناوين TMS الإضافية من صفحة الناشر الرسمية، ومنها Cat's Eye وSpace Adventure Cobra وThe Gutsy Frog وSherlock Hound وYowamushi Pedal وTreasure Island وغيرها. أضيفت أيضاً أعمال Blender Studio مثل Sprite Fright وCoffee Run وCosmos Laundromat وAgent 327 وCaminandes وGlass Half. هذه إضافات فهرسة واكتشاف فقط؛ لا تُعامل تلقائياً كمصادر تشغيل مرخصة. صفحة TMS الرسمية تسرد قوائم حلقات كاملة لعدد من العناوين: `https://tmsanime.com/anime-on-tms-official-channel`، وصفحة Blender Studio تعرض أفلامه ومشاريعه: `https://studio.blender.org/films/`.
+
+
+- **روابط حلقات TMS المباشرة المؤكدة من صفحة الناشر:** أضيف رابط قائمة GOD MARS الرسمية على YouTube `https://www.youtube.com/playlist?list=PLj2Ugc-vxcWGDWFMIlD5i-gz3u2s4tMa-`، وقائمة The Gutsy Frog الرسمية `https://www.youtube.com/playlist?list=PLj2Ugc-vxcWG_zTnv_Bzlo_T9tG2xDmzD`. زر التفاصيل يفتح قائمة الناشر الرسمية لهذين العنوانين، ولا يدّعي تشغيلها داخل DZ CINÉMA. أضيفت كذلك عناوين أخرى من صفحة TMS الرسمية مثل ZINBA وGod Mazinger وTetsujin 28 وKnight Hunters Eternity وRequiem from the Darkness وWe Rent Tsukumogami وZ/X IGNITION وYowamushi Pedal Grande Road وAnisava وThe Journey Home.

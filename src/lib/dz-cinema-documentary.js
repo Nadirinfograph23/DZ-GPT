@@ -21,6 +21,8 @@ export const DOCUMENTARY_SOURCES = [
   { id: 'frontline', name: 'FRONTLINE PBS', language: 'الإنجليزية', url: 'https://www.youtube.com/@frontline', categories: ['history', 'facts', 'accidents', 'technology'] },
   { id: 'pbs-nova', name: 'PBS NOVA', language: 'الإنجليزية', url: 'https://www.youtube.com/@novapbs', categories: ['technology', 'facts', 'animals', 'engineering'] },
   { id: 'smithsonian', name: 'Smithsonian Channel', language: 'الإنجليزية', url: 'https://www.youtube.com/@SmithsonianChannel', categories: ['history', 'animals', 'facts', 'engineering'] },
+  { id: 'pbs-terra', name: 'PBS Terra', language: 'الإنجليزية', url: 'https://www.youtube.com/@pbsterra', categories: ['animals', 'technology', 'facts', 'accidents', 'engineering'] },
+  { id: 'free-documentary-history', name: 'Free Documentary — History', language: 'الإنجليزية', url: 'https://www.youtube.com/@FreeDocumentaryHistory', categories: ['history', 'facts'] },
 ];
 
 export const DOCUMENTARY_ITEMS = [

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
 
+assert.ok(DOCUMENTARY_ITEMS.length >= 7, 'documentary catalogue should include multiple title-specific entries');
 assert.equal(DOCUMENTARY_CATEGORIES.length, 6, 'documentary library must expose all six agreed categories');
 assert.ok(DOCUMENTARY_SOURCES.length >= 8, 'documentary directory must include multiple publisher sources');
 assert.ok(DOCUMENTARY_CATEGORIES.every((category) => category.id && category.label && Array.isArray(category.keywords)), 'each category must have an id, Arabic label and search keywords');

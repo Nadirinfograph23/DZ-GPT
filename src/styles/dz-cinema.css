@@ -52,3 +52,14 @@
 .dzc-card-art:has(.dzc-card-image) .dzc-card-orbit{display:none}
 .dzc-card-art:has(.dzc-card-image) .dzc-card-title,.dzc-card-art:has(.dzc-card-image) .dzc-card-kind,.dzc-card-art:has(.dzc-card-image) .dzc-card-original,.dzc-card-art:has(.dzc-card-image) .dzc-card-mark{z-index:2}
 @media(prefers-reduced-motion:reduce){.dzc-card-image{transition:none}.dzc-card-art:hover .dzc-card-image{transform:none}}
+
+/* Hero artwork uses the exact official thumbnail of the featured catalogue title. */
+.dzc-hero-feature{position:relative;display:block;width:min(100%,560px);height:100%;min-height:260px;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:0;background:#111827;color:#fff;text-align:right;cursor:pointer;box-shadow:0 28px 70px rgba(0,0,0,.42)}
+.dzc-hero-feature>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .45s ease}
+.dzc-hero-feature:hover>img{transform:scale(1.035)}
+.dzc-hero-feature-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,8,15,.92),rgba(5,8,15,.08) 72%)}
+.dzc-hero-feature-label{position:absolute;right:22px;bottom:20px;left:22px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.dzc-hero-feature-label b{font-size:clamp(17px,2vw,24px);text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.dzc-hero-feature-label small{font-size:11px;color:#d2d9e5}
+.dzc-hero-feature .dzc-hero-play{top:50%;left:50%;transform:translate(-50%,-50%)}
+@media(prefers-reduced-motion:reduce){.dzc-hero-feature>img{transition:none}.dzc-hero-feature:hover>img{transform:none}}

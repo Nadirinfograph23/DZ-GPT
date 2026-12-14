@@ -9,15 +9,26 @@ type Props = {
   licenseUrl?: string;
 };
 
+const PLAYER_ERROR = 'تعذّر تشغيل هذا المصدر داخل المشغّل. قد يكون الرابط غير متاح أو يمنع المصدر التشغيل المباشر؛ جرّب مشغّل الناشر إن توفر.';
+
 export default function DZCinemaPlayer({ src, type, title, attribution, licenseUrl }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    let active = true;
     let hls: InstanceType<typeof Hls> | null = null;
     setError('');
+    setLoading(true);
+
+    const fail = (message = PLAYER_ERROR) => {
+      if (!active) return;
+      setError(message);
+      setLoading(false);
+    };
 
     if (type === 'hls') {
       if (video.canPlayType('application/vnd.apple.mpegurl')) {
@@ -28,17 +39,19 @@ export default function DZCinemaPlayer({ src, type, title, attribution, licenseU
         hls.attachMedia(video);
         hls.on(Hls.Events.ERROR, (...args: unknown[]) => {
           const data = args[1] as { fatal?: boolean } | undefined;
-          if (data?.fatal) setError('تعذّر تحميل البث. تحقق من توفر المصدر أو استخدم رابط الناشر.');
+          if (data?.fatal) fail();
         });
       } else {
-        setError('هذا المتصفح لا يدعم صيغة HLS المطلوبة.');
+        fail('هذا المتصفح لا يدعم صيغة HLS المطلوبة. استخدم مشغّل الناشر إن توفر.');
       }
     } else {
       video.src = src;
     }
 
     return () => {
+      active = false;
       hls?.destroy();
+      video.pause();
       video.removeAttribute('src');
       video.load();
     };
@@ -46,7 +59,21 @@ export default function DZCinemaPlayer({ src, type, title, attribution, licenseU
 
   return (
     <section className="dzc-internal-player" aria-label={`مشغّل DZ CINÉMA: ${title}`}>
-      <video ref={videoRef} controls playsInline preload="metadata" controlsList="nodownload" aria-label={title} />
+      <video
+        ref={videoRef}
+        controls
+        playsInline
+        preload="metadata"
+        controlsList="nodownload"
+        aria-label={title}
+        onCanPlay={() => setLoading(false)}
+        onPlaying={() => setLoading(false)}
+        onError={() => {
+          setError(PLAYER_ERROR);
+          setLoading(false);
+        }}
+      />
+      {loading && !error && <p className="dzc-player-loading" role="status" aria-live="polite">جاري تجهيز الفيديو…</p>}
       {error && <p className="dzc-player-error" role="alert">{error}</p>}
       <div className="dzc-player-attribution">
         <span>{attribution}</span>

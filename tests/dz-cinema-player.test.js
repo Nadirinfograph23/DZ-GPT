@@ -15,3 +15,6 @@ assert.match(player, /جرّب مشغّل الناشر داخل DZ CINÉMA/, 'pu
 assert.doesNotMatch(player, /autoplay/, 'playback must remain user-initiated');
 assert.doesNotMatch(player, /fetch\s*\(/, 'video must not be proxied through the application worker');
 console.log('DZ CINÉMA internal player tests passed');
+
+const cinemaPage = readFileSync(new URL('../src/pages/DZCinema.tsx', import.meta.url), 'utf8');
+assert.match(cinemaPage, /setShowInternalPlayer\(false\);\s*setShowPublisherPlayer\(false\);\s*\}, \[item\?\.id\]\)/, 'changing selected title must reset both player states');

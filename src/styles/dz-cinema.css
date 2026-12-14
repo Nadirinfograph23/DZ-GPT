@@ -121,9 +121,9 @@
 .dzc-brand b,.dzc-brand-symbol{color:#fff}
 .dzc-brand b{color:#f04452}
 .dzc-hero{width:100%;max-width:none;min-height:clamp(460px,48vw,620px);padding:64px clamp(22px,7vw,112px) 58px;display:grid;grid-template-columns:minmax(0,1fr);align-items:end;isolation:isolate;overflow:hidden}
-.dzc-hero:before{inset:0;z-index:0;background:linear-gradient(90deg,rgba(8,8,8,.08) 0%,rgba(8,8,8,.18) 38%,rgba(8,8,8,.94) 100%),linear-gradient(0deg,#080808 0%,transparent 38%,rgba(0,0,0,.12) 100%)}
+.dzc-hero:before{inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,8,8,.08) 0%,rgba(8,8,8,.18) 38%,rgba(8,8,8,.94) 100%),linear-gradient(0deg,#080808 0%,transparent 38%,rgba(0,0,0,.12) 100%)}
 .dzc-hero-copy{position:relative;z-index:2;max-width:650px;margin-inline-start:auto;padding:0 0 10px}
-.dzc-hero-art{position:absolute;z-index:-1;inset:0;width:100%;height:100%;transform:none;display:block;perspective:none;pointer-events:none}
+.dzc-hero-art{position:absolute;z-index:0;inset:0;width:100%;height:100%;transform:none;display:block;perspective:none;pointer-events:none}
 .dzc-hero-feature{position:absolute;inset:0;width:100%;height:100%;min-height:100%;max-width:none;border:0;border-radius:0;box-shadow:none;pointer-events:auto}
 .dzc-hero-feature>img{object-position:center 35%}
 .dzc-hero-feature-shade{background:linear-gradient(90deg,rgba(8,8,8,.05),rgba(8,8,8,.22) 40%,rgba(8,8,8,.9) 100%),linear-gradient(0deg,rgba(8,8,8,.72),transparent 52%)}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
+import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include multiple title-specific entries');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg' && item.sourceId === 'free-documentary-nature'), 'Banda Sea documentary must use the exact verified publisher video and matching thumbnail');
@@ -23,6 +24,7 @@ assert.ok(DOCUMENTARY_ITEMS.every((item) => DOCUMENTARY_SOURCES.some((source) =>
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.categoryIds.every((id) => DOCUMENTARY_CATEGORIES.some((category) => category.id === id))), 'every documentary entry must map to known categories');
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.officialUrl && new URL(item.officialUrl).hostname === 'www.youtube.com'), 'specific documentary entries must use exact publisher video URLs');
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.videoId && item.thumbnailUrl?.includes(`/vi/${item.videoId}/`)), 'each documentary thumbnail must match its exact publisher video ID');
+assert.ok(DOCUMENTARY_ITEMS.every((item) => CINEMA_ITEMS.some((catalogueItem) => catalogueItem.id === item.id && catalogueItem.videoId === item.videoId && catalogueItem.officialUrl === item.officialUrl && catalogueItem.thumbnailUrl === item.thumbnailUrl)), 'every documentary taxonomy record must be mirrored by the main catalogue with the same video and artwork');
 assert.equal(searchDocumentaries('حيوانات').some((item) => item.id === 'aljazeera-animal-navigation'), true);
 assert.equal(searchDocumentaries('غير موجود').length, 0);
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-last-half-hour-syria' && item.videoId === '2J1aMpvqfrw' && item.duration === '49:07' && item.publishedAt === '2026-12-13' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/2J1aMpvqfrw/hqdefault.jpg'), 'latest Al Jazeera Syria documentary must preserve exact video, date, duration, language and thumbnail');

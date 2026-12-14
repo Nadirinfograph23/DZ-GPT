@@ -91,7 +91,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
           {showTrailerPlayer && item.trailerVideoId && (
             <div className="dzc-publisher-player">
               <iframe title={`${item.title} — الإعلان الرسمي`} src={`https://www.youtube-nocookie.com/embed/${item.trailerVideoId}?rel=0`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
-              <p>إعلان تشويقي من الناشر. قد تختلف الإتاحة الجغرافية وسياسات التضمين.</p>
+              <p>إعلان تشويقي من {item.trailerSource || 'الناشر الرسمي'}. قد تختلف الإتاحة الجغرافية وسياسات التضمين.</p>
             </div>
           )}
           {showPublisherPlayer && item.videoId && (

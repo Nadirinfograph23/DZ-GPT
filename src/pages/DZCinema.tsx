@@ -308,6 +308,11 @@ export default function DZCinema() {
                 <button className="dzc-source-check" onClick={() => verifySource(source.id)} disabled={Boolean(checkingSourceId)}>{checkingSourceId === source.id ? 'يفحص…' : check ? 'إعادة الفحص' : 'تحقق'}</button>
               </div>;
             })}
+            <div className="dzc-trailer-directory">
+              <h3>قنوات الإعلانات والتشويقات الرسمية</h3>
+              <div>{CINEMA_TRAILER_PUBLISHERS.map((publisher) => <a key={publisher.id} href={publisher.url} target="_blank" rel="noreferrer">{publisher.name} <ExternalLink size={12} /></a>)}</div>
+              <p>تُستخدم هذه القنوات للعثور على الإعلان المطابق لكل فيلم. لا نخلط الإعلان بالفيلم الكامل، ولا نعتمد مقاطع المعجبين على أنها إعلانات رسمية.</p>
+            </div>
           </section>
         </div>
       )}

@@ -3748,3 +3748,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - كشف أول فحص TypeScript أن تعريف متغير HLS استخدم قيمة الاستيراد كنوع (`Hls | null`). تم إصلاحه في `src/components/DZCinemaPlayer.tsx` باستخدام `InstanceType<typeof Hls>`، ما يسمح باستنتاج أنواع callback الخاصة بأحداث HLS.
 - commit الإصلاح: `c8a89fa7b51d5f57235c1c014b9b5d58950c59d8`.
 - نتائج CI السابقة تخص SHA الأسبق `985436b16705b20ab94bc86d25b512034535e22d`، وقد فشلت في خطوة TypeScript لهذا السبب. لا تعتبر الإصلاح ناجحاً حتى تعمل مجموعة الاختبارات والبناء على commit الإصلاح أو أحدث منه.
+
+
+### متابعة CI الثانية — ضبط callback لأخطاء HLS
+
+- كشف فحص TypeScript الثاني أن تعريف callback لأحداث HLS لا يمرر الأنواع السياقية في إصدار hls.js المستخدم. تم ضبط callback صراحةً باستقبال `unknown[]` ثم قراءة `fatal` عبر نوع ضيق آمن.
+- commit الإصلاح: `e71bbbabc2e17a480a974dc69d3c4fc226518a48`.
+- يجب إعادة تشغيل CI على HEAD الأحدث قبل اعتماد الإصلاح؛ لا تزال اختبارات البناء قيد التحقق.

@@ -26,8 +26,9 @@ export default function DZCinemaPlayer({ src, type, title, attribution, licenseU
         hls = new Hls({ enableWorker: true, lowLatencyMode: false });
         hls.loadSource(src);
         hls.attachMedia(video);
-        hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (data.fatal) setError('تعذّر تحميل البث. تحقق من توفر المصدر أو استخدم رابط الناشر.');
+        hls.on(Hls.Events.ERROR, (...args: unknown[]) => {
+          const data = args[1] as { fatal?: boolean } | undefined;
+          if (data?.fatal) setError('تعذّر تحميل البث. تحقق من توفر المصدر أو استخدم رابط الناشر.');
         });
       } else {
         setError('هذا المتصفح لا يدعم صيغة HLS المطلوبة.');

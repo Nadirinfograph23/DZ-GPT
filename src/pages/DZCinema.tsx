@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Bookmark, Check, ChevronRight, Film, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
+import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, PlayCircle, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
+import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES } from '../lib/dz-cinema-documentary.js';
 import type { CinemaItem } from '../lib/dz-cinema-catalog.js';
 import DZCinemaPlayer from '../components/DZCinemaPlayer';
@@ -57,13 +57,17 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
 
 function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void }) {
   const [showPublisherPlayer, setShowPublisherPlayer] = useState(false);
+  const [showTrailerPlayer, setShowTrailerPlayer] = useState(false);
   const [showInternalPlayer, setShowInternalPlayer] = useState(false);
   useEffect(() => {
     setShowInternalPlayer(false);
     setShowPublisherPlayer(false);
+    setShowTrailerPlayer(false);
   }, [item?.id]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
+  const isFilm = /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
+  const trailerSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${item.title} ${item.originalTitle || ''} official trailer`)}`;
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className={`dzc-details dzc-tone-${itemTone(item.section, 1)}`} role="dialog" aria-modal="true" aria-labelledby="dzc-details-title">
@@ -84,6 +88,12 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
           {showInternalPlayer && item.playbackUrl && item.playbackType && (
             <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مباشر مصرح به لهذا العنوان.'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />
           )}
+          {showTrailerPlayer && item.trailerVideoId && (
+            <div className="dzc-publisher-player">
+              <iframe title={`${item.title} — الإعلان الرسمي`} src={`https://www.youtube-nocookie.com/embed/${item.trailerVideoId}?rel=0`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+              <p>إعلان تشويقي من الناشر. قد تختلف الإتاحة الجغرافية وسياسات التضمين.</p>
+            </div>
+          )}
           {showPublisherPlayer && item.videoId && (
             <div className="dzc-publisher-player">
               <iframe title={`${item.title} — مشغّل YouTube الرسمي`} src={`https://www.youtube-nocookie.com/embed/${item.videoId}?rel=0`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
@@ -93,8 +103,9 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
           <div className="dzc-details-actions">
             <button className="dzc-primary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
             {item.playbackUrl && <button className="dzc-primary-button" onClick={() => { setShowInternalPlayer((current) => !current); setShowPublisherPlayer(false); }}>{showInternalPlayer ? 'إخفاء المشغّل الداخلي' : 'تشغيل داخل DZ CINÉMA'} <Tv size={16} /></button>}
-            {item.videoId && <button className="dzc-secondary-button" onClick={() => { setShowPublisherPlayer((current) => !current); setShowInternalPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل بمشغّل الناشر'} <Tv size={16} /></button>}
-            {(item.officialUrl || source?.url) && <a className="dzc-secondary-button" href={item.officialUrl || source?.url} target="_blank" rel="noreferrer">{item.officialUrl ? 'فتح الفيديو على YouTube' : 'استكشف المصدر الرسمي'} <ArrowLeft size={16} /></a>}
+            {isFilm && (item.trailerVideoId ? <button className="dzc-secondary-button" onClick={() => { setShowTrailerPlayer((current) => !current); setShowPublisherPlayer(false); setShowInternalPlayer(false); }}>{showTrailerPlayer ? 'إخفاء الإعلان' : 'مشاهدة الإعلان التشويقي'} <PlayCircle size={16} /></button> : <a className="dzc-secondary-button" href={item.trailerUrl || trailerSearchUrl} target="_blank" rel="noreferrer">البحث عن الإعلان الرسمي <PlayCircle size={16} /></a>)}
+            {item.videoId && <button className="dzc-secondary-button" onClick={() => { setShowPublisherPlayer((current) => !current); setShowInternalPlayer(false); setShowTrailerPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل العمل الكامل من الناشر'} <Tv size={16} /></button>}
+            {(item.officialUrl || source?.url) && <a className="dzc-secondary-button" href={item.officialUrl || source?.url} target="_blank" rel="noreferrer">{item.officialUrl ? 'فتح فيديو العمل الكامل' : 'استكشف المصدر الرسمي'} <ArrowLeft size={16} /></a>}
           </div>
         </div>
       </section>

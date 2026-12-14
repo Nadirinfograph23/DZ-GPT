@@ -1,5 +1,3 @@
-import React from 'react';
-
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 
 type Props = {

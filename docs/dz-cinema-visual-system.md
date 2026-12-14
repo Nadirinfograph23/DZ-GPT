@@ -1,0 +1,39 @@
+# DZ CINÉMA — Netflix-inspired visual system
+
+## Selected repository
+Primary compatible reference: https://github.com/deepanik/Netflix
+
+Why this was selected:
+- MIT license is explicitly declared by the repository.
+- React 18 + TypeScript + Vite + Tailwind CSS align with the current DZ-GPT frontend stack.
+- The reference documents responsive content rows, movie posters/backdrops, detail/trailer modals, search, hover states, and mobile navigation.
+- We are adapting the visual and interaction patterns; we are not importing the full project, its API assumptions, authentication, or deployment configuration.
+
+Secondary UX reference: https://github.com/jposn3r/tv-ui
+- Its mobile/web/TV modes, portrait poster tiles, touch-first horizontal rows, detail overlay, and performance-minded rendering are useful design references.
+- Its repository currently has no clearly surfaced license in the reviewed repository page, so do not copy or vendor its source files unless a compatible license is confirmed.
+
+## Artwork rules
+- Prefer official publisher video thumbnails for exact publisher video entries. YouTube video thumbnails use the publisher's video ID, e.g. `https://i.ytimg.com/vi/VIDEO_ID/hqdefault.jpg`; they are paired with the original publisher watch URL and must remain attributed.
+- Prefer official studio posters or explicitly reusable open-license artwork for open films. Keep attribution and license metadata with each title.
+- For commercial films/series without a verified poster source, integrate TMDB metadata/artwork only through a configured TMDB API key and follow TMDB attribution and image usage requirements. Do not guess poster paths or hotlink arbitrary image-search results.
+- Cards without a verified artwork URL retain the existing gradient fallback; never show a random image that misrepresents the title.
+- Lazy-load card artwork, use `object-fit: cover`, and keep readable gradient overlays for title legibility.
+
+## Artwork wired in this change
+- Big Buck Bunny — official Blender YouTube video thumbnail; official source video ID `YE7VzlLtp-4`.
+- Tears of Steel — official Blender YouTube video thumbnail; official source video ID `OHOpb2fS-cM`.
+- “حيوانات ترى المستقبل” — exact Al Jazeera Documentary publisher video thumbnail; source video ID `MU6_ZT5zo_s`.
+
+These are exact video-backed artwork entries, not generic channel thumbnails. Their thumbnails do not prove that the embedded video is available in Algeria.
+
+## UI changes
+- Title cards render verified title artwork when available, with a dark cinematic overlay.
+- Detail artwork uses the same title-specific image.
+- Existing mobile/desktop layout, catalog navigation, favorites, and source verification remain in place.
+
+## Not claimed complete
+- No full catalog-wide artwork mapping yet.
+- No new TMDB API key or server proxy is introduced.
+- No internal player or territory playback test is added by this visual-only change.
+- The hero/banner still needs a selected, verified title image and responsive art direction in the next visual pass.

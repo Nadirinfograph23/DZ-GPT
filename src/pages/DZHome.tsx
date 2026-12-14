@@ -150,21 +150,6 @@ const SECTIONS = [
     ),
   },
   {
-    id: 'dz-cinema',
-    label: 'DZ CINÉMA',
-    sublabel: 'أفلام وأنمي ورسوم ووثائقيات',
-    path: '/dz-cinema',
-    gradient: 'linear-gradient(145deg, #9b2341 0%, #4c246f 100%)',
-    bgGlow: 'rgba(155,35,65,0.14)',
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="6" y="10" width="36" height="28" rx="4" stroke="rgba(255,130,155,0.95)" strokeWidth="2.2"/>
-        <path d="M20 17.5l12 6.5-12 6.5v-13z" fill="rgba(255,130,155,0.95)"/>
-        <path d="M6 17h36M6 31h36" stroke="rgba(255,210,220,0.28)" strokeWidth="1.4"/>
-      </svg>
-    ),
-  },
-  {
     id: 'ocr-dz',
     label: 'OCR DZ',
     sublabel: 'استخراج النصوص',
@@ -270,6 +255,21 @@ const SECTIONS = [
         <path d="M14 26l1.5-3 1.5 3-3 0zM20 32l1-2 1 2-2 0z" fill="rgba(0,122,255,0.45)"/>
         <rect x="5" y="36" width="10" height="6" rx="1.5" stroke="rgba(191,90,242,0.5)" strokeWidth="1.5"/>
         <path d="M8 39l3 1.5-3 1.5V39z" fill="rgba(52,199,89,0.55)"/>
+      </svg>
+    ),
+  },
+  {
+    id: 'dz-cinema',
+    label: 'DZ CINÉMA',
+    sublabel: 'أفلام وأنمي ورسوم ووثائقيات',
+    path: '/dz-cinema',
+    gradient: 'linear-gradient(145deg, #9b2341 0%, #4c246f 100%)',
+    bgGlow: 'rgba(155,35,65,0.14)',
+    icon: (
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="10" width="36" height="28" rx="4" stroke="rgba(255,130,155,0.95)" strokeWidth="2.2"/>
+        <path d="M20 17.5l12 6.5-12 6.5v-13z" fill="rgba(255,130,155,0.95)"/>
+        <path d="M6 17h36M6 31h36" stroke="rgba(255,210,220,0.28)" strokeWidth="1.4"/>
       </svg>
     ),
   },

@@ -9,6 +9,7 @@ assert.ok(DOCUMENTARY_SOURCES.every((source) => source.url.startsWith('https://'
 assert.ok(DOCUMENTARY_ITEMS.every((item) => DOCUMENTARY_SOURCES.some((source) => source.id === item.sourceId)), 'every specific documentary entry must resolve to a known publisher');
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.categoryIds.every((id) => DOCUMENTARY_CATEGORIES.some((category) => category.id === id))), 'every documentary entry must map to known categories');
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.officialUrl && new URL(item.officialUrl).hostname === 'www.youtube.com'), 'specific documentary entries must use exact publisher video URLs');
+assert.ok(DOCUMENTARY_ITEMS.every((item) => item.videoId && item.thumbnailUrl?.includes(`/vi/${item.videoId}/`)), 'each documentary thumbnail must match its exact publisher video ID');
 assert.equal(searchDocumentaries('حيوانات').some((item) => item.id === 'aljazeera-animal-navigation'), true);
 assert.equal(searchDocumentaries('غير موجود').length, 0);
 console.log('DZ CINÉMA documentary taxonomy tests passed');

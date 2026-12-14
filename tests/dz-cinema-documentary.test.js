@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
 
-assert.ok(DOCUMENTARY_ITEMS.length >= 7, 'documentary catalogue should include multiple title-specific entries');
+assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include multiple title-specific entries');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg' && item.sourceId === 'free-documentary-nature'), 'Banda Sea documentary must use the exact verified publisher video and matching thumbnail');
 assert.equal(DOCUMENTARY_CATEGORIES.length, 6, 'documentary library must expose all six agreed categories');
 assert.ok(DOCUMENTARY_SOURCES.length >= 10, 'documentary directory must include an expanded set of publisher sources');
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'pbs-terra' && source.url === 'https://www.youtube.com/@pbsterra'), 'official PBS Terra source must be available for science and nature discovery');

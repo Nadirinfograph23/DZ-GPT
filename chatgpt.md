@@ -3664,3 +3664,9 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - The DZ CINÉMA home card is positioned immediately after DZ MEDIA in the homepage sections grid.
 - The global floating QuickNav drawer includes a dedicated DZ CINÉMA entry linking to `/dz-cinema` on every route where QuickNav is visible.
 - Keep the cinema navigation additive; do not alter DZTube, media, player, download, radio, or routing behavior.
+
+
+## 2026-12-14 — تحديث اسم بطاقة DZ VISION في التنقل العام
+- تم تحديث اسم بطاقة المنصة في الصفحة الرئيسية وقائمة QuickNav العائمة من DZ CINÉMA إلى DZ VISION، مع وصف يوضح أولوية الوثائقيات والرسوم العربية والأفلام.
+- بقي المسار /dz-cinema كما هو للحفاظ على التوافق مع الروابط الحالية؛ الاسم الظاهر للمستخدم فقط هو DZ VISION.
+- التعديل على فرع التنقل فقط؛ لا تغيير في المسارات أو المشغل أو DZTube أو Live TV أو Radio أو إعدادات Cloudflare/Vercel.

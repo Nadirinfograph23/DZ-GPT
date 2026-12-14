@@ -260,8 +260,8 @@ const SECTIONS = [
   },
   {
     id: 'dz-cinema',
-    label: 'DZ CINÉMA',
-    sublabel: 'أفلام وأنمي ورسوم ووثائقيات',
+    label: 'DZ VISION',
+    sublabel: 'وثائقيات ورسوم متحركة عربية وأنمي وأفلام',
     path: '/dz-cinema',
     gradient: 'linear-gradient(145deg, #9b2341 0%, #4c246f 100%)',
     bgGlow: 'rgba(155,35,65,0.14)',

@@ -221,7 +221,39 @@ export const DOCUMENTARY_ITEMS = [
     description: 'وثائقي من القناة الرسمية Free Documentary — Nature عن الحياة البحرية في بحر باندا قرب إندونيسيا، وأسماك القرش والشعاب والكائنات التي تعيش في الأعماق.',
     availability: 'فيديو محدد من القناة الرسمية؛ يجب اختبار الإتاحة والتضمين في الجزائر عند التشغيل.',
   },
-];
+  {
+    id: 'aljazeera-last-half-hour-syria',
+    title: 'آخر نصف ساعة | ماذا حدث في دمشق ليلة سقوط الأسد؟',
+    section: 'documentary',
+    categoryIds: ['history', 'facts'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '49:07',
+    publishedAt: '2026-12-13',
+    officialUrl: 'https://www.youtube.com/watch?v=2J1aMpvqfrw',
+    videoId: '2J1aMpvqfrw',
+    thumbnailUrl: 'https://i.ytimg.com/vi/2J1aMpvqfrw/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'فيلم من قناة الجزيرة الوثائقية يستعيد الشهادات والمشاهد الميدانية المرتبطة بالساعات الأخيرة قبل سقوط نظام بشار الأسد، ويفحص محطات من تاريخ سوريا الحديث.',
+    availability: 'فيديو منشور من القناة الرسمية؛ يلزم فحص التضمين والإتاحة الجغرافية قبل اعتباره قابلاً للتشغيل.',
+  },
+  {
+    id: 'aljazeera-normandy-landing',
+    title: 'أكبر إنزال بحري في التاريخ | لماذا عجز هتلر عن صده؟',
+    section: 'documentary',
+    categoryIds: ['history', 'facts', 'engineering'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '42:09',
+    publishedAt: '2026-12-09',
+    officialUrl: 'https://www.youtube.com/watch?v=CNEB6Xmwyzc',
+    videoId: 'CNEB6Xmwyzc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/CNEB6Xmwyzc/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة دبابات غيرت مجرى الحرب، تشرح إنزال نورماندي والتحديات العسكرية والتقنية التي واجهت قوات الحلفاء خلال الحرب العالمية الثانية.',
+    availability: 'فيديو منشور من القناة الرسمية؛ يلزم فحص التضمين والإتاحة الجغرافية قبل اعتباره قابلاً للتشغيل.',
+  },
+]; 
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {
   const normalized = String(query || '').trim().toLocaleLowerCase();

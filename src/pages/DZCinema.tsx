@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES } from '../lib/dz-cinema-documentary.js';
 import type { CinemaItem } from '../lib/dz-cinema-catalog.js';
+import DZCinemaPlayer from '../components/DZCinemaPlayer';
 import '../styles/dz-cinema.css';
 
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
@@ -56,6 +57,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
 
 function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void }) {
   const [showPublisherPlayer, setShowPublisherPlayer] = useState(false);
+  const [showInternalPlayer, setShowInternalPlayer] = useState(false);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
   return (
@@ -75,6 +77,9 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
             <div><strong>{source?.name || 'المصدر غير محدد'}</strong><span>{item.license || source?.type || 'مصدر رسمي يحتاج التحقق'}</span></div>
           </div>
           <div className="dzc-availability"><span className="dzc-status-dot" />هذا العنوان في الكتالوج. قد يختلف تشغيل الناشر حسب البلد وإعدادات الفيديو.</div>
+          {showInternalPlayer && item.playbackUrl && item.playbackType && (
+            <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مباشر مصرح به لهذا العنوان.'} licenseUrl={item.playbackLicenseUrl} />
+          )}
           {showPublisherPlayer && item.videoId && (
             <div className="dzc-publisher-player">
               <iframe title={`${item.title} — مشغّل YouTube الرسمي`} src={`https://www.youtube-nocookie.com/embed/${item.videoId}?rel=0`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
@@ -83,7 +88,8 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
           )}
           <div className="dzc-details-actions">
             <button className="dzc-primary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
-            {item.videoId && <button className="dzc-secondary-button" onClick={() => setShowPublisherPlayer((current) => !current)}>{showPublisherPlayer ? 'إخفاء المشغّل' : 'تشغيل بمشغّل الناشر'} <Tv size={16} /></button>}
+            {item.playbackUrl && <button className="dzc-primary-button" onClick={() => { setShowInternalPlayer((current) => !current); setShowPublisherPlayer(false); }}>{showInternalPlayer ? 'إخفاء المشغّل الداخلي' : 'تشغيل داخل DZ CINÉMA'} <Tv size={16} /></button>}
+            {item.videoId && <button className="dzc-secondary-button" onClick={() => { setShowPublisherPlayer((current) => !current); setShowInternalPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل بمشغّل الناشر'} <Tv size={16} /></button>}
             {(item.officialUrl || source?.url) && <a className="dzc-secondary-button" href={item.officialUrl || source?.url} target="_blank" rel="noreferrer">{item.officialUrl ? 'فتح الفيديو على YouTube' : 'استكشف المصدر الرسمي'} <ArrowLeft size={16} /></a>}
           </div>
         </div>

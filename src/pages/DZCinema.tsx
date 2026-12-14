@@ -78,7 +78,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
           </div>
           <div className="dzc-availability"><span className="dzc-status-dot" />هذا العنوان في الكتالوج. قد يختلف تشغيل الناشر حسب البلد وإعدادات الفيديو.</div>
           {showInternalPlayer && item.playbackUrl && item.playbackType && (
-            <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مباشر مصرح به لهذا العنوان.'} licenseUrl={item.playbackLicenseUrl} />
+            <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مباشر مصرح به لهذا العنوان.'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />
           )}
           {showPublisherPlayer && item.videoId && (
             <div className="dzc-publisher-player">

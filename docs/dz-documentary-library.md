@@ -96,3 +96,9 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - Added a verified National Geographic Abu Dhabi documentary on the lost worlds of the Mediterranean (IKfy_U2-b5Q).
 - Added a verified French-language ARTE documentary, Hackers : L’intimité violée (pmn3RGokZOM), with its publisher's stated replay window through 21 January 2027.
 - All four records carry exact publisher URLs, language metadata, and thumbnails derived from the matching video IDs. Playback remains on the publisher's embed; no regional availability is presumed.
+
+
+## Additional verified Al Jazeera documentaries — 14 December 2026
+- **آخر نصف ساعة | ماذا حدث في دمشق ليلة سقوط الأسد؟** — official publisher video: https://www.youtube.com/watch?v=2J1aMpvqfrw; published 13 December 2026; duration 49:07. Categories: history and facts.
+- **أكبر إنزال بحري في التاريخ | لماذا عجز هتلر عن صده؟** — official publisher video: https://www.youtube.com/watch?v=CNEB6Xmwyzc; published 9 December 2026; duration 42:09. Categories: history, facts and engineering.
+- Both titles were confirmed on the verified Al Jazeera Documentary channel. Each card uses the exact matching thumbnail `https://i.ytimg.com/vi/<videoId>/hqdefault.jpg` and the official publisher embed only. These are catalogue additions, not a claim that playback has been tested in Algeria or that redistribution is permitted.

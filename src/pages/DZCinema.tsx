@@ -55,6 +55,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
 }
 
 function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void }) {
+  const [showPublisherPlayer, setShowPublisherPlayer] = useState(false);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
   return (
@@ -73,10 +74,17 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
             <ShieldCheck size={18} />
             <div><strong>{source?.name || 'المصدر غير محدد'}</strong><span>{item.license || source?.type || 'مصدر رسمي يحتاج التحقق'}</span></div>
           </div>
-          <div className="dzc-availability"><span className="dzc-status-dot" />هذا العنوان في الكتالوج. لم نتحقق بعد من رابط تشغيل مجاني مرخّص ومتاح في الجزائر.</div>
+          <div className="dzc-availability"><span className="dzc-status-dot" />هذا العنوان في الكتالوج. قد يختلف تشغيل الناشر حسب البلد وإعدادات الفيديو.</div>
+          {showPublisherPlayer && item.videoId && (
+            <div className="dzc-publisher-player">
+              <iframe title={`${item.title} — مشغّل YouTube الرسمي`} src={`https://www.youtube-nocookie.com/embed/${item.videoId}?rel=0`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+              <p>هذا مشغّل YouTube الرسمي المضمّن؛ قد تظهر إعلانات أو قيود جغرافية، ولا يعني التضمين امتلاك DZ CINÉMA لحقوق إعادة البث.</p>
+            </div>
+          )}
           <div className="dzc-details-actions">
             <button className="dzc-primary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
-            {(item.officialUrl || source?.url) && <a className="dzc-secondary-button" href={item.officialUrl || source?.url} target="_blank" rel="noreferrer">{item.officialUrl ? 'شاهد الحلقات على الناشر الرسمي' : 'استكشف المصدر الرسمي'} <ArrowLeft size={16} /></a>}
+            {item.videoId && <button className="dzc-secondary-button" onClick={() => setShowPublisherPlayer((current) => !current)}>{showPublisherPlayer ? 'إخفاء المشغّل' : 'تشغيل بمشغّل الناشر'} <Tv size={16} /></button>}
+            {(item.officialUrl || source?.url) && <a className="dzc-secondary-button" href={item.officialUrl || source?.url} target="_blank" rel="noreferrer">{item.officialUrl ? 'فتح الفيديو على YouTube' : 'استكشف المصدر الرسمي'} <ArrowLeft size={16} /></a>}
           </div>
         </div>
       </section>

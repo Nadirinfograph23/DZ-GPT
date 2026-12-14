@@ -7,7 +7,9 @@ assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every c
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
 const internalTitles = CINEMA_ITEMS.filter((item) => item.playbackUrl);
 assert.ok(internalTitles.length >= 1, 'at least one explicitly licensed title should demonstrate internal playback');
-assert.ok(internalTitles.every((item) => item.playbackUrl.startsWith('https://download.blender.org/') && item.playbackType === 'mp4' && item.playbackAttribution && item.playbackLicenseUrl === 'https://creativecommons.org/licenses/by/3.0/'), 'internal playback must use the verified Blender MP4 host and carry explicit CC BY 3.0 attribution');
+assert.ok(internalTitles.every((item) => item.playbackUrl.startsWith('https://download.blender.org/') && ['mp4', 'mov', 'hls'].includes(item.playbackType) && item.playbackAttribution && item.playbackLicenseUrl), 'internal playback must use the official Blender host and carry explicit attribution and license metadata');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'big-buck-bunny' && item.playbackType === 'mp4' && item.playbackLicenseUrl === 'https://creativecommons.org/licenses/by/3.0/'), 'Big Buck Bunny must retain its verified MP4 and CC BY 3.0 metadata');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tears-of-steel' && item.playbackType === 'mov' && item.playbackUrl === 'https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov' && item.playbackLicenseUrl === 'https://creativecommons.org/licenses/by/3.0/' && item.videoId === 'R6MlUcmOul8'), 'Tears of Steel must expose its official MOV stream, exact publisher fallback and CC BY 3.0 attribution');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'big-buck-bunny' && item.playbackUrl), 'Big Buck Bunny must use the internal player as the first licensed example');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'anime'), 'anime section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation'), 'animation section must exist');

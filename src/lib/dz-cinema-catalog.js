@@ -87,6 +87,8 @@ export const CINEMA_ITEMS = [
   { id: 'wb-kids-tom-jerry-looney-full-episodes', title: 'توم وجيري وغوكو لوني تونز | حلقات كاملة', originalTitle: 'Tom & Jerry Gokko + Looney Tunes Gokko — Full Episodes', section: 'animation', year: 2026, kind: 'تجميعة حلقات كاملة', language: 'الإنجليزية', sourceId: 'wb-kids', officialUrl: 'https://www.youtube.com/watch?v=Yijgc5ShFws', videoId: 'Yijgc5ShFws', thumbnailUrl: 'https://i.ytimg.com/vi/Yijgc5ShFws/hqdefault.jpg', description: 'تجميعة حلقات كاملة من Tom & Jerry Gokko وLooney Tunes Gokko منشورة على قناة WB Kids الرسمية.' },
   { id: 'dw-human-mystery', title: 'لغز الإنسان | ما الذي يميز الإنسان عن الحيوان؟', originalTitle: 'وثائقي | لغز الإنسان - ما الذي يميز الإنسان عن الحيوان؟', section: 'documentary', year: 2026, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'dw-doc-ar', officialUrl: 'https://www.youtube.com/watch?v=R3hXx-OveYI', videoId: 'R3hXx-OveYI', thumbnailUrl: 'https://i.ytimg.com/vi/R3hXx-OveYI/hqdefault.jpg', description: 'وثائقي من DW Documentary العربية عن تطور القدرات الإدراكية لدى الإنسان مقارنة بالحيوانات.' },
 
+  { id: 'aljazeera-patagonia-desert-coast', title: 'باتاغونيا | الحياة عند حافة العالم — الساحل الصحراوي', originalTitle: 'باتاغونيا.. الحياة عند حافة العالم - الساحل الصحراوي', section: 'documentary', year: 2026, kind: 'فيلم وثائقي عن الطبيعة والحياة البرية', language: 'العربية', sourceId: 'aljazeera-doc', officialUrl: 'https://www.youtube.com/watch?v=HZDhfJavoJo', videoId: 'HZDhfJavoJo', thumbnailUrl: 'https://i.ytimg.com/vi/HZDhfJavoJo/hqdefault.jpg', description: 'وثائقي من الجزيرة الوثائقية عن الحياة البرية على ساحل باتاغونيا وحماية الأنواع البحرية.' },
+
 ]; 
 
 export function getCinemaSource(sourceId) {

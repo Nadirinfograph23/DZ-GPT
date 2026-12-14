@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 28, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 32, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -25,4 +25,8 @@ assert.equal(searchCinemaItems('غير موجود').length, 0);
 assert.equal(getCinemaSource('unknown'), null);
 assert.ok(CINEMA_TRAILER_PUBLISHERS.length >= 10);
 assert.ok(CINEMA_SOURCES.length >= 8);
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-tiktok-rise' && item.videoId === '3DuMaOvjKOc' && item.sourceId === 'aljazeera-doc'), 'aljazeera-tiktok-rise must be in the main catalogue');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-sakiet-sidi-youssef' && item.videoId === 'E9yj7pCIdY0' && item.sourceId === 'aljazeera-doc'), 'aljazeera-sakiet-sidi-youssef must be in the main catalogue');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-photographer-algerian-revolution' && item.videoId === 'rmXwduNTh_E' && item.sourceId === 'aljazeera-doc'), 'aljazeera-photographer-algerian-revolution must be in the main catalogue');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'dw-sudan-war-displacement' && item.videoId === 'A5tSj1BJVvA' && item.sourceId === 'dw-doc-ar'), 'dw-sudan-war-displacement must be in the main catalogue');
 console.log('DZ VISION verified media catalogue tests passed');

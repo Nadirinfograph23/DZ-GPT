@@ -3795,3 +3795,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - التوثيق يوضح أن هذه قنوات اكتشاف وليست عناوين فيديو قابلة للتشغيل تلقائياً؛ يجب إضافة فيديو محدد من الناشر وصورته المطابقة بعد التحقق من الإتاحة في الجزائر.
 - مصادر التحقق: PBS Digital Studios الرسمية تصف PBS Terra بأنها وجهة العلوم والطبيعة؛ وقناة YouTube الرسمية PBS Terra تعرض محتوى الطبيعة والعلوم والتقنية. قناة Free Documentary — History تعرض محتوى تاريخياً وتذكر بيانات الناشر Quintus Studios.
 - لا تغييرات في المشغّل أو Worker أو DZTube أو Live TV أو Radio أو التنزيلات. لا دمج ولا نشر إنتاجي.
+
+
+### DZ CINÉMA — توسيع التشغيل الداخلي لأفلام Blender المفتوحة (14 ديسمبر 2026)
+
+- أضيف تشغيل داخلي لعنوان **Tears of Steel** عبر رابط MOV مباشر على خادم Blender الرسمي: `https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov`.
+- تم توسيع نوع المشغّل لدعم حاوية MOV عبر عنصر HTML video نفسه، دون proxy أو تحويل ملفات.
+- بيانات النسب: `(CC) Blender Foundation | mango.blender.org`، والرخصة CC BY 3.0 مع إبقاء شارة النهاية الأصلية كاملة.
+- تم ربط صورة مصغرة وفيديو الناشر الرسمي المطابق `R6MlUcmOul8` كخيار بديل داخل DZ CINÉMA.
+- تم تحديث اختبار الكتالوج ليتحقق من عنوان Tears of Steel والرابط ونوع MOV والرخصة، مع الحفاظ على تحقق Big Buck Bunny بصيغة MP4.
+- أضيف تحقق ثابت لقبول MOV في المشغّل.
+- ملاحظة توافق: MOV لا يعمل بالضرورة في كل متصفح/جهاز؛ عند فشل التشغيل يظهر خيار مشغّل الناشر. يلزم اختبار فعلي على Android وPC.

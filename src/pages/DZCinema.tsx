@@ -44,7 +44,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
         {item.videoId && <span className="dzc-card-source">YouTube</span>}
         <span className="dzc-card-title">{item.title}</span>
         <span className="dzc-card-original">{item.originalTitle}</span>
-        <span className="dzc-card-mark"><Film size={19} /></span>
+        <span className="dzc-card-mark"><PlayCircle size={22} /></span>
       </button>
       <div className="dzc-card-meta">
         <div>

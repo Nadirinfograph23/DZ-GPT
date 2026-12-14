@@ -18,4 +18,4 @@ assert.doesNotMatch(player, /fetch\s*\(/, 'video must not be proxied through the
 console.log('DZ CINÉMA internal player tests passed');
 
 const cinemaPage = readFileSync(new URL('../src/pages/DZCinema.tsx', import.meta.url), 'utf8');
-assert.match(cinemaPage, /setShowInternalPlayer\(false\);\s*setShowPublisherPlayer\(false\);\s*\}, \[item\?\.id\]\)/, 'changing selected title must reset both player states');
+assert.match(cinemaPage, /setShowInternalPlayer\(false\);\s*setShowPublisherPlayer\(false\);\s*setShowTrailerPlayer\(false\);\s*\}, \[item\?\.id\]\)/, 'changing selected title must reset internal, publisher and trailer player states');

@@ -5,6 +5,10 @@ assert.ok(CINEMA_ITEMS.length >= 30, 'catalog should include a broad initial set
 assert.ok(CINEMA_SOURCES.length >= 8, 'source directory should include multiple official/open providers');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every catalogue item must point to a known source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
+const internalTitles = CINEMA_ITEMS.filter((item) => item.playbackUrl);
+assert.ok(internalTitles.length >= 1, 'at least one explicitly licensed title should demonstrate internal playback');
+assert.ok(internalTitles.every((item) => item.playbackUrl.startsWith('https://download.blender.org/') && item.playbackType === 'mp4' && item.playbackAttribution && item.playbackLicenseUrl === 'https://creativecommons.org/licenses/by/3.0/'), 'internal playback must use the verified Blender MP4 host and carry explicit CC BY 3.0 attribution');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'big-buck-bunny' && item.playbackUrl), 'Big Buck Bunny must use the internal player as the first licensed example');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'anime'), 'anime section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation'), 'animation section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'documentary'), 'documentary section must exist');

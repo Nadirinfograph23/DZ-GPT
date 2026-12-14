@@ -56,4 +56,6 @@ for (const id of ['viz-death-note', 'viz-hunter-x-hunter', 'viz-inuyasha', 'viz-
 for (const id of ['viz-bleach-movies', 'viz-rwby', 'viz-yashahime', 'viz-yaiba', 'viz-blue-dragon', 'viz-captain-tsubasa', 'viz-captain-tsubasa-junior', 'viz-bakuman', 'viz-genie-family', 'viz-zom-100', 'viz-sailor-moon', 'viz-ranma', 'viz-vampire-knight', 'viz-mr-osomatsu']) {
   assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.sourceId === 'viz'), `${id} must be linked to the official VIZ source`);
 }
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-last-half-hour-syria' && item.videoId === '2J1aMpvqfrw' && item.officialUrl === 'https://www.youtube.com/watch?v=2J1aMpvqfrw' && item.thumbnailUrl === 'https://i.ytimg.com/vi/2J1aMpvqfrw/hqdefault.jpg' && item.sourceId === 'aljazeera-doc'), 'latest Al Jazeera Syria documentary must have exact publisher video and matching thumbnail');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-normandy-landing' && item.videoId === 'CNEB6Xmwyzc' && item.officialUrl === 'https://www.youtube.com/watch?v=CNEB6Xmwyzc' && item.thumbnailUrl === 'https://i.ytimg.com/vi/CNEB6Xmwyzc/hqdefault.jpg' && item.sourceId === 'aljazeera-doc'), 'Al Jazeera Normandy documentary must have exact publisher video and matching thumbnail');
 console.log('DZ VISION catalogue tests passed');

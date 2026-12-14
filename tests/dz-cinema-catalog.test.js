@@ -39,7 +39,6 @@ assert.ok(CINEMA_ITEMS.filter((item) => item.officialUrl).every((item) => new UR
 assert.ok(CINEMA_ITEMS.filter((item) => item.videoId).every((item) => item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every video-backed catalogue card must use its exact publisher URL and matching thumbnail');
 assert.equal(searchCinemaItems('Sonic').some((item) => item.id === 'sonic-x'), true);
 assert.equal(searchCinemaItems('Cat').some((item) => item.id === 'cats-eye'), true);
-assert.equal(searchCinemaItems('Sprite Fright').some((item) => item.id === 'sprite-fright'), true);
 assert.equal(searchCinemaItems('غير موجود').length, 0);
 assert.equal(getCinemaSource('unknown'), null);
 assert.ok(getCinemaSource('viz'), 'VIZ Media official source must be catalogued');

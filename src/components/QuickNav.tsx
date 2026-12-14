@@ -31,6 +31,7 @@ const NAV_ITEMS: NavItem[] = [
   { path: '/github-agent', label: 'DZ GitHub',    labelEn: 'Git Deploy',   icon: <Github size={18} />,          color: '#60a5fa' },
   { path: '/radio',        label: 'DZ Radio',     labelEn: 'Live Radio',   icon: <Radio size={18} />,           color: '#38bdf8' },
   { path: '/media',        label: 'DZ Media',     labelEn: 'صور وفيديو AI', icon: <Clapperboard size={18} />,   color: '#e879f9' },
+  { path: '/dz-cinema',    label: 'DZ VISION',    labelEn: 'وثائقيات ورسوم وأفلام', icon: <Clapperboard size={18} />, color: '#fb7185' },
   { path: '/my-projects',  label: 'مشاريعي',      labelEn: 'My Projects',  icon: <FolderOpen size={18} />,      color: '#34d399' },
   {
     path: '/dz-agent-certificate.html',

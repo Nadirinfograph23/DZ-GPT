@@ -352,6 +352,39 @@ export const DOCUMENTARY_ITEMS = [
     availability: 'فيديو من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
   },
 
+  {
+    id: 'aljazeera-storms-young-wildlife',
+    title: 'من رحم العواصف | كيف تتعلّم صغار الحيوانات الاعتماد على نفسها؟',
+    section: 'documentary',
+    categoryIds: ["animals","nature"],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '48:01',
+    publishedAt: '2026-10-12',
+    officialUrl: 'https://www.youtube.com/watch?v=gZJEKGXrgPI',
+    videoId: 'gZJEKGXrgPI',
+    thumbnailUrl: 'https://i.ytimg.com/vi/gZJEKGXrgPI/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة من رحم العواصف ترصد تعلم صغار الثعالب القطبية والقضاعة والطيور والرنة مهارات البقاء في بيئات الشمال.',
+    availability: 'من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+  {
+    id: 'aljazeera-normandy-landing',
+    title: 'أكبر إنزال بحري في التاريخ | لماذا عجز هتلر عن صده؟',
+    section: 'documentary',
+    categoryIds: ["history","facts"],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '42:09',
+    publishedAt: '2026-12-09',
+    officialUrl: 'https://www.youtube.com/watch?v=CNEB6Xmwyzc',
+    videoId: 'CNEB6Xmwyzc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/CNEB6Xmwyzc/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة دبابات غيرت مجرى الحرب عن إنزال نورماندي والتحديات العسكرية والتقنيات التي أثرت في مسار الحرب العالمية الثانية.',
+    availability: 'من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+
 ]; 
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

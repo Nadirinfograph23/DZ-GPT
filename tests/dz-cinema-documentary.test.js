@@ -6,6 +6,9 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && i
 assert.equal(DOCUMENTARY_CATEGORIES.length, 6, 'documentary library must expose all six agreed categories');
 assert.ok(DOCUMENTARY_SOURCES.length >= 10, 'documentary directory must include an expanded set of publisher sources');
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'arte' && source.url === 'https://www.youtube.com/@arte'), 'official ARTE French documentary source must be available');
+assert.equal(DOCUMENTARY_ITEMS.find((item) => item.id === 'dw-arabic-journalism-intelligence')?.publishedAt, '2026-04-26');
+assert.equal(DOCUMENTARY_ITEMS.find((item) => item.id === 'natgeo-mediterranean-lost-worlds')?.publishedAt, '2026-07-21');
+assert.equal(DOCUMENTARY_ITEMS.find((item) => item.id === 'arte-hackers-privacy')?.publishedAt, '2026-10-27');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-space-power' && item.videoId === 'GC7w_HFW64I' && item.language === 'الإنجليزية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/GC7w_HFW64I/hqdefault.jpg'), 'dw-space-power must include exact publisher video, language and matching thumbnail');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-arabic-journalism-intelligence' && item.videoId === 'sT82OsL0OlQ' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/sT82OsL0OlQ/hqdefault.jpg'), 'dw-arabic-journalism-intelligence must include exact publisher video, language and matching thumbnail');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-mediterranean-lost-worlds' && item.videoId === 'IKfy_U2-b5Q' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/IKfy_U2-b5Q/hqdefault.jpg'), 'natgeo-mediterranean-lost-worlds must include exact publisher video, language and matching thumbnail');

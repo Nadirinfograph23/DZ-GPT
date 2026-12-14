@@ -38,6 +38,22 @@ export const CINEMA_SOURCES = [
   { id: 'viz', name: 'VIZ Media', type: 'ناشر / صاحب حقوق رسمي', region: 'حسب الفيديو؛ يلزم فحص الجزائر', language: 'ياباني / ترجمة إنجليزية حسب العمل', url: 'https://www.youtube.com/@vizmedia/playlists', sections: ['anime'], note: 'VIZ أعلن عن قوائم حلقات وأفلام رسمية على YouTube لعناوين منها Naruto وDeath Note وHunter x Hunter وInuyasha. التوفر يختلف حسب البلد؛ تقارير 2023 وثّقت حجب بعض القوائم خارج الولايات المتحدة، لذلك لا تُعرض كمتاحة في الجزائر قبل اختبار التشغيل.' },
 ];
 
+/**
+ * Official trailer publishers; discovery links only, not a guarantee of title availability.
+ */
+export const CINEMA_TRAILER_PUBLISHERS = [
+  { id: 'warner', name: 'Warner Bros.', url: 'https://www.youtube.com/@WarnerBros' },
+  { id: 'universal', name: 'Universal Pictures', url: 'https://www.youtube.com/@UniversalPictures' },
+  { id: 'sony', name: 'Sony Pictures Entertainment', url: 'https://www.youtube.com/@SonyPictures' },
+  { id: 'paramount', name: 'Paramount Pictures', url: 'https://www.youtube.com/@ParamountPictures' },
+  { id: 'disney', name: 'Disney', url: 'https://www.youtube.com/@Disney' },
+  { id: 'lionsgate', name: 'Lionsgate Movies', url: 'https://www.youtube.com/@LionsgateMovies' },
+  { id: 'a24', name: 'A24', url: 'https://www.youtube.com/@A24' },
+  { id: 'netflix', name: 'Netflix', url: 'https://www.youtube.com/@Netflix' },
+  { id: 'prime-video', name: 'Prime Video', url: 'https://www.youtube.com/@PrimeVideo' },
+  { id: 'apple-tv', name: 'Apple TV', url: 'https://www.youtube.com/@AppleTV' },
+  { id: 'blender-studio', name: 'Blender Studio', url: 'https://www.youtube.com/@BlenderStudio' },
+];
 export const CINEMA_ITEMS = [
   { id: 'free-doc-banda-sea', title: 'بحر باندا | الحياة في أعمق بحار العالم', originalTitle: 'The Banda Sea: Life in the Deepest Sea on Earth', section: 'documentary', year: 2026, kind: 'فيلم وثائقي عن الطبيعة والبحار', language: 'الإنجليزية', sourceId: 'free-documentary-nature', officialUrl: 'https://www.youtube.com/watch?v=aHuLeiTBR_U', videoId: 'aHuLeiTBR_U', thumbnailUrl: 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg', description: 'وثائقي من القناة الرسمية Free Documentary — Nature عن الحياة البحرية في بحر باندا قرب إندونيسيا، وأسماك القرش والشعاب والكائنات التي تعيش في الأعماق.' },
   { id: 'aljazeera-al-jazari-candle-clock', title: 'ساعة الجزري | كيف تعمل ساعة الشمع؟', originalTitle: 'آلات صنعها المسلمون | الجزيرة الوثائقية', section: 'documentary', year: 2026, kind: 'فيلم وثائقي قصير', language: 'العربية', sourceId: 'aljazeera-doc', officialUrl: 'https://www.youtube.com/watch?v=hTH0oaSkOEQ', videoId: 'hTH0oaSkOEQ', thumbnailUrl: 'https://i.ytimg.com/vi/hTH0oaSkOEQ/hqdefault.jpg', description: 'حلقة تشرح آلية ساعة الشمع التي صممها بديع الزمان الجزري، ودور الثقل والحبل ومؤشر الدقائق في قياس الزمن.' },

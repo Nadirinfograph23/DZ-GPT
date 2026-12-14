@@ -125,6 +125,7 @@ export default function DZCinema() {
   }, [activeSection, matchingItems]);
 
   const title = CINEMA_SECTIONS.find((section) => section.id === activeSection)?.label || 'الرئيسية';
+  const heroItem = CINEMA_ITEMS.find((item) => item.featured && item.thumbnailUrl) || null;
   const shelves = activeSection === 'home'
     ? [
         { id: 'anime', title: 'عالم الأنمي', items: matchingItems.filter((item) => item.section === 'anime') },
@@ -170,12 +171,22 @@ export default function DZCinema() {
             </div>
             <div className="dzc-hero-trust"><span><Check size={14} /> بدون إعلانات يضيفها DZ CINÉMA</span><span><ShieldCheck size={14} /> تشغيل وفق الترخيص</span></div>
           </div>
-          <div className="dzc-hero-art" aria-hidden="true">
-            <div className="dzc-hero-ring dzc-ring-one" /><div className="dzc-hero-ring dzc-ring-two" />
-            <div className="dzc-hero-poster dzc-poster-a"><span>ANIME</span><b>قصص<br />لا تنتهي</b></div>
-            <div className="dzc-hero-poster dzc-poster-b"><span>ANIMATION</span><b>خيال<br />بلا حدود</b></div>
-            <div className="dzc-hero-poster dzc-poster-c"><span>DOCUMENTARY</span><b>اكتشف<br />الحقيقة</b></div>
-            <div className="dzc-hero-play"><Tv size={28} /></div>
+          <div className="dzc-hero-art">
+            {heroItem ? (
+              <button className="dzc-hero-feature" onClick={() => setSelectedItem(heroItem)} aria-label={`تفاصيل ${heroItem.title}`}>
+                <img src={heroItem.thumbnailUrl} alt={`صورة ${heroItem.title}`} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" />
+                <span className="dzc-hero-feature-shade" />
+                <span className="dzc-hero-feature-label"><b>{heroItem.title}</b><small>عمل مفتوح من Blender · صورة من الفيديو الرسمي</small></span>
+                <span className="dzc-hero-play"><Tv size={25} /></span>
+              </button>
+            ) : (
+              <>
+                <div className="dzc-hero-ring dzc-ring-one" /><div className="dzc-hero-ring dzc-ring-two" />
+                <div className="dzc-hero-poster dzc-poster-a"><span>ANIME</span><b>قصص<br />لا تنتهي</b></div>
+                <div className="dzc-hero-poster dzc-poster-b"><span>ANIMATION</span><b>خيال<br />بلا حدود</b></div>
+                <div className="dzc-hero-poster dzc-poster-c"><span>DOCUMENTARY</span><b>اكتشف<br />الحقيقة</b></div>
+              </>
+            )}
           </div>
         </section>
       )}

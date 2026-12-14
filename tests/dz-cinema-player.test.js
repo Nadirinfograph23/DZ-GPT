@@ -23,6 +23,7 @@ assert.match(cinemaPage, /setShowInternalPlayer\(false\);\s*setShowPublisherPlay
 const youtubePlayer = readFileSync(new URL('../src/components/DZYouTubePlayer.tsx', import.meta.url), 'utf8');
 assert.match(youtubePlayer, /youtube-nocookie\.com\/embed/);
 assert.match(youtubePlayer, /dzv-watermark/);
+assert.match(youtubePlayer, /dzv-player-brandbar/);
 assert.match(youtubePlayer, /VIDEO_ID_PATTERN/);
 assert.match(cinemaPage, /DZYouTubePlayer/);
 assert.match(cinemaPage, /تشغيل داخل DZ VISION/);

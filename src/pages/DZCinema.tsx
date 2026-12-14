@@ -40,6 +40,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
       <button className="dzc-card-art" onClick={() => onOpen(item)} aria-label={`تفاصيل ${item.title}`}>
         {(item.thumbnailUrl || item.posterUrl) && <img className="dzc-card-image" src={item.thumbnailUrl || item.posterUrl} alt={`ملصق ${item.title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}<span className="dzc-card-orbit" />
         <span className="dzc-card-kind">{item.kind}</span>
+        {item.videoId && <span className="dzc-card-source">YouTube</span>}
         <span className="dzc-card-title">{item.title}</span>
         <span className="dzc-card-original">{item.originalTitle}</span>
         <span className="dzc-card-mark"><Film size={19} /></span>
@@ -174,7 +175,7 @@ export default function DZCinema() {
           <span className="dzc-brand-symbol">DZ</span><span>DZ <b>VISION</b></span>
         </button>
         <nav className="dzc-desktop-nav" aria-label="أقسام DZ VISION">
-          {CINEMA_SECTIONS.filter((section) => section.id !== 'home').map((section) => (
+          {CINEMA_SECTIONS.filter((section) => section.id !== 'home' && CINEMA_ITEMS.some((item) => item.section === section.id)).map((section) => (
             <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>{section.shortLabel}</button>
           ))}
         </nav>

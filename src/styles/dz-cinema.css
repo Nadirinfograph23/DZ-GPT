@@ -94,3 +94,7 @@
 .dzc-player-attribution a{color:#9dd9ff;text-decoration:underline}
 .dzc-player-error{margin:9px 2px 0;color:#f3bd91;font-size:11px;line-height:1.7}
 @media(max-width:560px){.dzc-internal-player{padding:8px}.dzc-player-attribution{font-size:9px}}
+
+
+/* Internal player loading state. */
+.dzc-player-loading{margin:9px 2px 0;color:#b7c9e2;font-size:11px;line-height:1.7}

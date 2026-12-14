@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { CINEMA_ITEMS, CINEMA_SOURCES, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
+import { CINEMA_ITEMS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
 assert.ok(CINEMA_ITEMS.length >= 30, 'catalog should include a broad initial set of anime, animation, documentary and movie titles');
+assert.ok(CINEMA_TRAILER_PUBLISHERS.length >= 10, 'official trailer publisher directory should cover major studios and streaming publishers');
+assert.ok(CINEMA_TRAILER_PUBLISHERS.every((publisher) => publisher.url.startsWith('https://www.youtube.com/@')), 'trailer publishers must link to specific YouTube channels');
+assert.ok(CINEMA_ITEMS.every((item) => !item.trailerVideoId || (item.trailerUrl || item.trailerSource)), 'embedded trailer IDs must carry a source URL or source label');
 assert.ok(CINEMA_SOURCES.length >= 8, 'source directory should include multiple official/open providers');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every catalogue item must point to a known source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');

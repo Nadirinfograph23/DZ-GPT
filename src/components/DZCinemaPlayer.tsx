@@ -3,7 +3,7 @@ import Hls from 'hls.js';
 
 type Props = {
   src: string;
-  type: 'mp4' | 'hls';
+  type: 'mp4' | 'hls' | 'mov';
   title: string;
   attribution: string;
   licenseUrl?: string;

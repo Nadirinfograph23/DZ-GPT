@@ -3730,3 +3730,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أضيف تضمين YouTube privacy-enhanced بعد ضغط المستخدم في نافذة تفاصيل العمل، مع رابط فتح خارجي كخيار احتياطي وتنبيه أن الإعلان/القيود والحقوق تبقى لدى الناشر. هذا ليس مشغلاً داخلياً مستقلاً.
 - **حالة الفرع:** PR #251 ما زال Draft/Open وغير مدموج. لم يحدث نشر Cloudflare أو Vercel. لا يوجد فحص بصري حقيقي أو اختبار تشغيل من الجزائر بعد.
 - **الخطوة التالية:** معاينة الواجهة على Android والكمبيوتر واختبار كل فيديو مضمّن من الجزائر؛ بعدها فقط يُبحث في مشغل MP4/HLS داخلي للمصادر المرخصة والمصرح بها.
+
+
+## 2026-12-14 — DZ CINÉMA internal MP4/HLS player foundation
+
+- Added isolated `src/components/DZCinemaPlayer.tsx`; it supports native MP4 playback and HLS via the already-installed `hls.js`, with native HLS fallback, cleanup, fatal-error feedback, browser controls, inline mobile playback, and visible attribution/license link.
+- Connected the player to title details through explicit `playbackUrl`, `playbackType`, `playbackAttribution`, and `playbackLicenseUrl` fields. No generic catalogue item is treated as playable merely because it has a publisher URL or YouTube ID.
+- Enabled internal playback for Big Buck Bunny using Blender's official direct MP4 release URL. The title is CC BY 3.0; its attribution is shown and the original end credits must remain intact. Official source: https://peach.blender.org/download/ and https://download.blender.org/demo/movies/BBB/.
+- Kept the official YouTube embed as an optional publisher-player fallback for the same title. Other YouTube-only titles continue to use publisher embeds; no rights are inferred from the embed.
+- Added catalog regression assertions for the internal-player allowlist and attribution metadata. Player is route-local to DZ CINÉMA and does not import or modify DZTube, Live TV, Radio, or shared media contexts.
+- This branch is not a production deployment branch: `.github/workflows/deploy-cloudflare-worker.yml` deploys only on pushes to `devin/1774405518-init-dz-gpt` and `main`; this feature branch does not trigger production deployment. Do not merge or deploy without explicit approval.
+- CI/build and actual playback from Algeria still need to be run/verified. A configured direct URL and successful compilation do not prove that the source responds with browser-compatible range requests in the user's network.

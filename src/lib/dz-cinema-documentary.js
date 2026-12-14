@@ -253,6 +253,23 @@ export const DOCUMENTARY_ITEMS = [
     description: 'حلقة من سلسلة دبابات غيرت مجرى الحرب، تشرح إنزال نورماندي والتحديات العسكرية والتقنية التي واجهت قوات الحلفاء خلال الحرب العالمية الثانية.',
     availability: 'فيديو منشور من القناة الرسمية؛ يلزم فحص التضمين والإتاحة الجغرافية قبل اعتباره قابلاً للتشغيل.',
   },
+  {
+    id: 'dw-human-mystery',
+    title: 'لغز الإنسان | ما الذي يميز الإنسان عن الحيوان؟',
+    section: 'documentary',
+    categoryIds: ['animals', 'facts'],
+    sourceId: 'dw-doc-ar',
+    language: 'العربية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2026-02-20',
+    officialUrl: 'https://www.youtube.com/watch?v=R3hXx-OveYI',
+    videoId: 'R3hXx-OveYI',
+    thumbnailUrl: 'https://i.ytimg.com/vi/R3hXx-OveYI/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من DW Documentary العربية يستعرض النظريات العلمية حول تطور القدرات الإدراكية لدى الإنسان مقارنة بالحيوانات، مع أمثلة على الحواس والذاكرة والتواصل والسلوك.',
+    availability: 'فيديو من القناة العربية الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+
 ]; 
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

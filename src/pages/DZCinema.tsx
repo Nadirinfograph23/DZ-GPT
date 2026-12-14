@@ -34,7 +34,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
   return (
     <article className={`dzc-card dzc-tone-${itemTone(item.section, index)}`}>
       <button className="dzc-card-art" onClick={() => onOpen(item)} aria-label={`تفاصيل ${item.title}`}>
-        <span className="dzc-card-orbit" />
+        {(item.thumbnailUrl || item.posterUrl) && <img className="dzc-card-image" src={item.thumbnailUrl || item.posterUrl} alt={`ملصق ${item.title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}<span className="dzc-card-orbit" />
         <span className="dzc-card-kind">{item.kind}</span>
         <span className="dzc-card-title">{item.title}</span>
         <span className="dzc-card-original">{item.originalTitle}</span>
@@ -60,7 +60,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className={`dzc-details dzc-tone-${itemTone(item.section, 1)}`} role="dialog" aria-modal="true" aria-labelledby="dzc-details-title">
         <button className="dzc-modal-close" onClick={onClose} aria-label="إغلاق"><X size={20} /></button>
-        <div className="dzc-details-art">
+        <div className="dzc-details-art" style={(item.thumbnailUrl || item.posterUrl) ? { backgroundImage: `linear-gradient(0deg, rgba(8,10,16,.96), rgba(8,10,16,.16)), url("${item.thumbnailUrl || item.posterUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
           <span className="dzc-details-kicker">DZ CINÉMA ORIGINAL CATALOGUE</span>
           <h2 id="dzc-details-title">{item.title}</h2>
           <p>{item.originalTitle}</p>

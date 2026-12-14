@@ -7,6 +7,7 @@ const okFetch = async (_url, init) => {
   assert.equal(init.redirect, 'manual');
   return new Response(null, { status: 200 });
 };
+const reachable = await checkCinemaSource('spacetoon', { fetchImpl: okFetch });
 assert.equal(reachable.status, 'reachable');
 assert.equal(reachable.httpStatus, 200);
 assert.match(reachable.message, /لم يتم اختبار تشغيل فيديو/);

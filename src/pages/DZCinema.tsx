@@ -5,6 +5,7 @@ import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHER
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES } from '../lib/dz-cinema-documentary.js';
 import type { CinemaItem } from '../lib/dz-cinema-catalog.js';
 import DZCinemaPlayer from '../components/DZCinemaPlayer';
+import DZYouTubePlayer from '../components/DZYouTubePlayer';
 import '../styles/dz-cinema.css';
 
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
@@ -90,22 +91,16 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
             <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مباشر مصرح به لهذا العنوان.'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />
           )}
           {showTrailerPlayer && item.trailerVideoId && (
-            <div className="dzc-publisher-player">
-              <iframe title={`${item.title} — الإعلان الرسمي`} src={`https://www.youtube-nocookie.com/embed/${item.trailerVideoId}?rel=0`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
-              <p>إعلان تشويقي من {item.trailerSource || 'الناشر الرسمي'}. قد تختلف الإتاحة الجغرافية وسياسات التضمين.</p>
-            </div>
+            <DZYouTubePlayer videoId={item.trailerVideoId} title={`${item.title} — الإعلان الرسمي`} attribution={`إعلان تشويقي من ${item.trailerSource || "الناشر الرسمي"}؛ يخضع لإتاحة الناشر وسياسة التضمين.`} />
           )}
           {showPublisherPlayer && item.videoId && (
-            <div className="dzc-publisher-player">
-              <iframe title={`${item.title} — مشغّل YouTube الرسمي`} src={`https://www.youtube-nocookie.com/embed/${item.videoId}?rel=0`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
-              <p>هذا مشغّل YouTube الرسمي المضمّن؛ قد تظهر إعلانات أو قيود جغرافية، ولا يعني التضمين امتلاك DZ VISION لحقوق إعادة البث.</p>
-            </div>
+            <DZYouTubePlayer videoId={item.videoId} title={`${item.title} — مشغّل DZ VISION`} attribution="فيديو الناشر الرسمي داخل DZ VISION؛ تظل إعلانات الناشر وقيود التضمين والإتاحة سارية." />
           )}
           <div className="dzc-details-actions">
             <button className="dzc-primary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
             {item.playbackUrl && <button className="dzc-primary-button" onClick={() => { setShowInternalPlayer((current) => !current); setShowPublisherPlayer(false); }}>{showInternalPlayer ? 'إخفاء المشغّل الداخلي' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
             {isFilm && (item.trailerVideoId ? <button className="dzc-secondary-button" onClick={() => { setShowTrailerPlayer((current) => !current); setShowPublisherPlayer(false); setShowInternalPlayer(false); }}>{showTrailerPlayer ? 'إخفاء الإعلان' : 'مشاهدة الإعلان التشويقي'} <PlayCircle size={16} /></button> : <a className="dzc-secondary-button" href={item.trailerUrl || trailerSearchUrl} target="_blank" rel="noreferrer">البحث عن الإعلان الرسمي <PlayCircle size={16} /></a>)}
-            {item.videoId && <button className="dzc-secondary-button" onClick={() => { setShowPublisherPlayer((current) => !current); setShowInternalPlayer(false); setShowTrailerPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل فيديو الناشر الرسمي'} <Tv size={16} /></button>}
+            {item.videoId && <button className="dzc-secondary-button" onClick={() => { setShowPublisherPlayer((current) => !current); setShowInternalPlayer(false); setShowTrailerPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
             {(item.officialUrl || source?.url) && <a className="dzc-secondary-button" href={item.officialUrl || source?.url} target="_blank" rel="noreferrer">{item.officialUrl ? 'فتح فيديو العمل الكامل' : 'استكشف المصدر الرسمي'} <ArrowLeft size={16} /></a>}
           </div>
         </div>
@@ -160,7 +155,7 @@ export default function DZCinema() {
   }, [activeSection, activeDocumentaryCategory, documentaryCategoryById, matchingItems]);
 
   const title = CINEMA_SECTIONS.find((section) => section.id === activeSection)?.label || 'الرئيسية';
-  const heroItem = CINEMA_ITEMS.find((item) => item.featured && item.thumbnailUrl) || null;
+  const heroItem = CINEMA_ITEMS.find((item) => item.featured && item.thumbnailUrl) || CINEMA_ITEMS.find((item) => item.section === 'documentary' && item.thumbnailUrl) || CINEMA_ITEMS.find((item) => item.videoId && item.thumbnailUrl) || null;
   const shelves = activeSection === 'home'
     ? [
         { id: 'anime', title: 'عالم الأنمي', items: matchingItems.filter((item) => item.section === 'anime') },

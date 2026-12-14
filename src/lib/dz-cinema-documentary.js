@@ -385,6 +385,39 @@ export const DOCUMENTARY_ITEMS = [
     availability: 'من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
   },
 
+  {
+    id: 'aljazeera-tanks-eastern-front',
+    title: 'لماذا أخفق هتلر في غزو الاتحاد السوفيتي مع تفوق جيشه؟',
+    section: 'documentary',
+    categoryIds: ["history","facts"],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '43:54',
+    publishedAt: '2026-12-02',
+    officialUrl: 'https://www.youtube.com/watch?v=OQRN9oeF6pk',
+    videoId: 'OQRN9oeF6pk',
+    thumbnailUrl: 'https://i.ytimg.com/vi/OQRN9oeF6pk/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'الحلقة السابعة من سلسلة دبابات غيرت مجرى الحرب، وتتناول الغزو الألماني للاتحاد السوفيتي وتحول الحملة إلى حرب استنزاف.',
+    availability: 'من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+  {
+    id: 'aljazeera-bashir-ibrahimi-part-one',
+    title: 'البشير الإبراهيمي | كيف أفشل مخططات فرنسا لطمس الهوية في الجزائر؟',
+    section: 'documentary',
+    categoryIds: ["history","facts"],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '48:26',
+    publishedAt: '2026-11-26',
+    officialUrl: 'https://www.youtube.com/watch?v=1kcsp88gvh4',
+    videoId: '1kcsp88gvh4',
+    thumbnailUrl: 'https://i.ytimg.com/vi/1kcsp88gvh4/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'جزء من وثائقي عن الشيخ محمد البشير الإبراهيمي، وقانون الأهالي، ومقاومة الاستعمار الفرنسي ومشروع الحفاظ على الهوية الجزائرية.',
+    availability: 'من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+
 ]; 
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

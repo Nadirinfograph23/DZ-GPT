@@ -3658,3 +3658,9 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - لا تغيير في المشغل أو صلاحيات التشغيل أو Worker API. لا دمج ولا نشر إنتاجي.
 
 - تنبيه توفر جغرافي: VIZ نفسها تقول إن توفر السلاسل يختلف حسب المنصة والبلد والنسخة، وتقارير منشورة عام 2023 وثّقت حجب بعض قوائم YouTube خارج الولايات المتحدة. لذلك يظل فحص الجزائر شرطاً قبل وسم أي عنوان بأنه متاح. لا يعني هذا أن الحجب الحالي مؤكد لكل عنوان.
+
+
+## DZ CINÉMA — navigation
+- The DZ CINÉMA home card is positioned immediately after DZ MEDIA in the homepage sections grid.
+- The global floating QuickNav drawer includes a dedicated DZ CINÉMA entry linking to `/dz-cinema` on every route where QuickNav is visible.
+- Keep the cinema navigation additive; do not alter DZTube, media, player, download, radio, or routing behavior.

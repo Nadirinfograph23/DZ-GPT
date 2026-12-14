@@ -8,6 +8,9 @@ export interface CinemaItem {
   language?: string;
   sourceId: string;
   officialUrl?: string;
+  videoId?: string;
+  thumbnailUrl?: string;
+  posterUrl?: string;
   license?: string;
   featured?: boolean;
   description: string;

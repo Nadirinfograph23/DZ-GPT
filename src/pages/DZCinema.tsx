@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Bookmark, Check, ChevronRight, Film, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
+import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES } from '../lib/dz-cinema-documentary.js';
 import type { CinemaItem } from '../lib/dz-cinema-catalog.js';
 import '../styles/dz-cinema.css';
 
@@ -86,6 +87,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
 export default function DZCinema() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('home');
+  const [activeDocumentaryCategory, setActiveDocumentaryCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>(readSavedItems);
   const [selectedItem, setSelectedItem] = useState<CinemaItem | null>(null);
@@ -117,12 +119,15 @@ export default function DZCinema() {
   };
 
   const matchingItems = useMemo(() => searchCinemaItems(query), [query]);
+  const documentaryCategoryById = useMemo(() => new Map(DOCUMENTARY_ITEMS.map((item) => [item.id, item.categoryIds || []])), []);
   const sectionItems = useMemo(() => {
     if (activeSection === 'home') return matchingItems;
     if (activeSection === 'open') return matchingItems.filter((item) => Boolean(item.license));
     if (activeSection === 'kids') return matchingItems.filter((item) => item.section === 'kids' || (item.section === 'animation' && item.kind.includes('أطفال')));
-    return matchingItems.filter((item) => item.section === activeSection);
-  }, [activeSection, matchingItems]);
+    const items = matchingItems.filter((item) => item.section === activeSection);
+    if (activeSection !== 'documentary' || activeDocumentaryCategory === 'all') return items;
+    return items.filter((item) => (documentaryCategoryById.get(item.id) || []).includes(activeDocumentaryCategory));
+  }, [activeSection, activeDocumentaryCategory, documentaryCategoryById, matchingItems]);
 
   const title = CINEMA_SECTIONS.find((section) => section.id === activeSection)?.label || 'الرئيسية';
   const heroItem = CINEMA_ITEMS.find((item) => item.featured && item.thumbnailUrl) || null;
@@ -196,6 +201,26 @@ export default function DZCinema() {
           <div><span className="dzc-section-kicker">DZ CINÉMA</span><h2>{activeSection === 'home' ? 'اكتشف مكتبتنا' : title}</h2></div>
           <span className="dzc-count">{sectionItems.length} عنواناً في الفهرس</span>
         </div>
+
+        {activeSection === 'documentary' && (
+          <>
+            <div className="dzc-doc-category-bar" role="group" aria-label="تصنيف الوثائقيات">
+              <button className={activeDocumentaryCategory === 'all' ? 'active' : ''} onClick={() => setActiveDocumentaryCategory('all')}>الكل</button>
+              {DOCUMENTARY_CATEGORIES.map((category) => (
+                <button key={category.id} className={activeDocumentaryCategory === category.id ? 'active' : ''} onClick={() => setActiveDocumentaryCategory(category.id)}>{category.label}</button>
+              ))}
+            </div>
+            <section className="dzc-doc-source-panel">
+              <div className="dzc-shelf-heading"><h3>قنوات وثائقية موثوقة</h3><span>{DOCUMENTARY_SOURCES.length} مصادر</span></div>
+              <div className="dzc-doc-source-grid">
+                {DOCUMENTARY_SOURCES.filter((source) => activeDocumentaryCategory === 'all' || source.categories.includes(activeDocumentaryCategory)).map((source) => (
+                  <a key={source.id} href={source.url} target="_blank" rel="noreferrer"><strong>{source.name}</strong><span>{source.language}</span><small>استكشف القناة الرسمية ↗</small></a>
+                ))}
+              </div>
+              <p className="dzc-doc-source-note">روابط القنوات للاكتشاف فقط؛ لا تعني أن كل فيديو مجاني أو متاح في الجزائر أو مرخّص لإعادة البث. تُعرض العناوين المحددة بعد التحقق من رابط الناشر.</p>
+            </section>
+          </>
+        )}
 
         {activeSection === 'home' ? shelves.map((shelf) => shelf.items.length > 0 && (
           <section className="dzc-shelf" key={shelf.id}>

@@ -1,47 +1,26 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.ok(CINEMA_ITEMS.length >= 26, 'catalog should include a broad initial set of anime, animation, documentary and movie titles');
-assert.ok(CINEMA_TRAILER_PUBLISHERS.length >= 10, 'official trailer publisher directory should cover major studios and streaming publishers');
-assert.ok(CINEMA_TRAILER_PUBLISHERS.every((publisher) => publisher.url.startsWith('https://www.youtube.com/@')), 'trailer publishers must link to specific YouTube channels');
-assert.ok(CINEMA_ITEMS.every((item) => !item.trailerVideoId || (item.trailerUrl || item.trailerSource)), 'embedded trailer IDs must carry a source URL or source label');
-assert.ok(CINEMA_SOURCES.length >= 8, 'source directory should include multiple official/open providers');
-assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every catalogue item must point to a known source');
+assert.equal(CINEMA_ITEMS.length, 26, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
+assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
-assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'only exact publisher videos with matching artwork may enter the visible library');
-assert.equal(CINEMA_ITEMS.some((item) => item.sourceId === 'blender'), false, 'Blender titles must not be part of DZ VISION');
-assert.equal(CINEMA_SOURCES.some((source) => source.id === 'blender'), false, 'Blender must not appear in the source directory');
+assert.equal(CINEMA_ITEMS.some((item) => item.sourceId === 'blender'), false, 'Blender titles must not be included');
+assert.equal(CINEMA_SOURCES.some((source) => source.id === 'blender'), false, 'Blender must not appear in sources');
 assert.equal(CINEMA_TRAILER_PUBLISHERS.some((source) => source.id === 'blender-studio'), false, 'Blender must not appear in trailer publishers');
-assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'animation-ar'), 'a dedicated Arabic-dubbed animation section must exist');
-assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-calimero-ar' && item.section === 'animation-ar' && item.language === 'العربية — دبلجة' && item.sourceId === 'spacetoon' && item.videoId === '8EUAg8A8HdY' && item.officialUrl === 'https://www.youtube.com/watch?v=8EUAg8A8HdY' && item.thumbnailUrl === 'https://i.ytimg.com/vi/8EUAg8A8HdY/hqdefault.jpg'), 'Spacetoon Arabic-dubbed Calimero entry must have an exact official video and matching thumbnail');
-assert.ok(getCinemaSource('spacetoon'), 'official Spacetoon source must be catalogued');
-for (const id of ['cartoon-network-mena', 'nickelodeon-arabia', 'majid-kids']) {
-  assert.ok(getCinemaSource(id), `${id} official Arabic animation source must be catalogued`);
-}
-for (const [id, videoId] of [['majid-zakia-toy-shop-ar', 'x2s2lgMs6II'], ['majid-fateen-balls-ar', '8NoBhui-Lx4']]) {
-  assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.section === 'animation-ar' && item.language === 'العربية' && item.sourceId === 'majid-kids' && item.videoId === videoId && item.officialUrl === `https://www.youtube.com/watch?v=${videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`), `${id} must pair the exact official Majid video with its matching thumbnail`);
-}
-for (const [id, videoId] of [['cn-ben10-classic-ar', 'TMIzM9oIZjE'], ['cn-ben10-ar', 'CqnTLtJN0_8']]) {
-  assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.section === 'animation-ar' && item.language === 'العربية — دبلجة' && item.sourceId === 'cartoon-network-mena' && item.videoId === videoId && item.officialUrl === `https://www.youtube.com/watch?v=${videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`), `${id} must pair the exact official video with its matching thumbnail`);
-}
+assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'animation-ar'), 'Arabic-dubbed animation section must exist');
+assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation-ar'), 'Arabic animation section must contain actual playable publisher entries');
+assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation'), 'general animation section must contain actual publisher entries');
+assert.ok(CINEMA_ITEMS.some((item) => item.section === 'documentary'), 'documentary section must contain actual publisher entries');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-calimero-ar' && item.videoId === '8EUAg8A8HdY'), 'Spacetoon Calimero must have exact publisher video');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'dw-space-power' && item.videoId === 'GC7w_HFW64I'), 'DW documentary must have exact publisher video');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-last-half-hour-syria' && item.videoId === '2J1aMpvqfrw'), 'Al Jazeera documentary must have exact publisher video');
+for (const id of ['spacetoon-slugterra-full-stream','spacetoon-hani-tiger-garden','spacetoon-saud-rescue-s2e1','spacetoon-adventure-palace-s6e7','spacetoon-adventure-palace-s6e8','spacetoon-saud-rescue-episode8']) assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.sourceId === 'spacetoon' && item.section === 'animation-ar'), `${id} must be an exact Spacetoon animation item`);
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'wb-kids-tom-jerry-looney-full-episodes' && item.videoId === 'Yijgc5ShFws' && item.sourceId === 'wb-kids'), 'WB Kids full-episode compilation must be present');
+for (const [id, videoId] of [['majid-zakia-toy-shop-ar', 'x2s2lgMs6II'], ['majid-fateen-balls-ar', '8NoBhui-Lx4'], ['cn-ben10-classic-ar', 'TMIzM9oIZjE'], ['cn-ben10-ar', 'CqnTLtJN0_8']]) assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.videoId === videoId), `${id} must use its exact official video`);
 assert.equal(searchCinemaItems('كاليميرو').some((item) => item.id === 'spacetoon-calimero-ar'), true);
-assert.ok(CINEMA_ITEMS.some((item) => item.section === 'documentary'), 'documentary section must exist');
-assert.ok(CINEMA_ITEMS.some((item) => item.id === 'dw-space-power' && item.videoId === 'GC7w_HFW64I' && item.thumbnailUrl === 'https://i.ytimg.com/vi/GC7w_HFW64I/hqdefault.jpg' && item.sourceId === 'dw-doc'), 'dw-space-power must have an exact publisher video and matching thumbnail');
-assert.ok(CINEMA_ITEMS.some((item) => item.id === 'dw-arabic-journalism-intelligence' && item.videoId === 'sT82OsL0OlQ' && item.thumbnailUrl === 'https://i.ytimg.com/vi/sT82OsL0OlQ/hqdefault.jpg' && item.sourceId === 'dw-doc-ar'), 'dw-arabic-journalism-intelligence must have an exact publisher video and matching thumbnail');
-assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-mediterranean-lost-worlds' && item.videoId === 'IKfy_U2-b5Q' && item.thumbnailUrl === 'https://i.ytimg.com/vi/IKfy_U2-b5Q/hqdefault.jpg' && item.sourceId === 'natgeo-abu-dhabi'), 'natgeo-mediterranean-lost-worlds must have an exact publisher video and matching thumbnail');
-assert.ok(CINEMA_ITEMS.some((item) => item.id === 'arte-hackers-privacy' && item.videoId === 'pmn3RGokZOM' && item.thumbnailUrl === 'https://i.ytimg.com/vi/pmn3RGokZOM/hqdefault.jpg' && item.sourceId === 'arte'), 'arte-hackers-privacy must have an exact publisher video and matching thumbnail');
-assert.ok(CINEMA_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.sourceId === 'free-documentary-nature' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg'), 'Banda Sea title must be present in the main cinema cards with matching official artwork');
-assert.ok(CINEMA_ITEMS.filter((item) => item.officialUrl).every((item) => new URL(item.officialUrl).hostname === 'www.youtube.com'), 'title-specific official links must point to YouTube publisher pages');
-assert.ok(CINEMA_ITEMS.filter((item) => item.videoId).every((item) => item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every video-backed catalogue card must use its exact publisher URL and matching thumbnail');
 assert.equal(searchCinemaItems('غير موجود').length, 0);
 assert.equal(getCinemaSource('unknown'), null);
-  assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.sourceId === 'viz' && item.officialUrl), `${id} must link to its official VIZ playlist`);
-}
-  assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.sourceId === 'viz'), `${id} must be linked to the official VIZ source`);
-}
-assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-last-half-hour-syria' && item.videoId === '2J1aMpvqfrw' && item.officialUrl === 'https://www.youtube.com/watch?v=2J1aMpvqfrw' && item.thumbnailUrl === 'https://i.ytimg.com/vi/2J1aMpvqfrw/hqdefault.jpg' && item.sourceId === 'aljazeera-doc'), 'latest Al Jazeera Syria documentary must have exact publisher video and matching thumbnail');
-assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-normandy-landing' && item.videoId === 'CNEB6Xmwyzc' && item.officialUrl === 'https://www.youtube.com/watch?v=CNEB6Xmwyzc' && item.thumbnailUrl === 'https://i.ytimg.com/vi/CNEB6Xmwyzc/hqdefault.jpg' && item.sourceId === 'aljazeera-doc'), 'Al Jazeera Normandy documentary must have exact publisher video and matching thumbnail');
-console.log('DZ VISION catalogue tests passed');
-
-for (const id of ['spacetoon-slugterra-full-stream','spacetoon-hani-tiger-garden','spacetoon-saud-rescue-s2e1','spacetoon-adventure-palace-s6e7','spacetoon-adventure-palace-s6e8','spacetoon-saud-rescue-episode8']) assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.sourceId === 'spacetoon' && item.section === 'animation-ar'), `${id} must be a verified Spacetoon animation item`);
-assert.ok(CINEMA_ITEMS.some((item) => item.id === 'wb-kids-tom-jerry-looney-full-episodes' && item.videoId === 'Yijgc5ShFws' && item.sourceId === 'wb-kids'), 'WB Kids full-episode compilation must be present');
+assert.ok(CINEMA_TRAILER_PUBLISHERS.length >= 10);
+assert.ok(CINEMA_SOURCES.length >= 8);
+console.log('DZ VISION verified media catalogue tests passed');

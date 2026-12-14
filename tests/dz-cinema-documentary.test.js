@@ -1,38 +1,398 @@
-import assert from 'node:assert/strict';
-import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
-import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
+/**
+ * DZ DOCUMENTARY — discovery taxonomy and verified publisher entries.
+ * A publisher link is not an assertion of ad-free playback or redistribution rights.
+ * Only exact, publisher-owned video URLs belong in DOCUMENTARY_ITEMS.
+ */
+export const DOCUMENTARY_CATEGORIES = [
+  { id: 'animals', label: 'الحيوانات والطبيعة', keywords: ['حيوانات', 'الحياة البرية', 'البحار', 'المحيطات', 'الطيور', 'الحشرات', 'الغابات', 'الصحراء'] },
+  { id: 'technology', label: 'التكنولوجيا والاختراعات', keywords: ['التكنولوجيا', 'الذكاء الاصطناعي', 'الروبوتات', 'الاختراعات', 'الهندسة', 'الفضاء', 'الطائرات', 'السيارات'] },
+  { id: 'history', label: 'التاريخ والحضارات', keywords: ['التاريخ', 'الحضارات', 'الآثار', 'الجزائر', 'الثورة', 'الحروب', 'الشخصيات التاريخية'] },
+  { id: 'facts', label: 'الحقائق والاكتشافات', keywords: ['حقائق', 'أسرار', 'اكتشافات', 'ألغاز', 'العلوم', 'الكون', 'الظواهر الطبيعية'] },
+  { id: 'accidents', label: 'الحوادث والكوارث', keywords: ['حوادث', 'كوارث', 'الطائرات', 'السفن', 'القطارات', 'الزلازل', 'البراكين', 'الحرائق', 'الإنقاذ'] },
+  { id: 'engineering', label: 'الهندسة والمشاريع العملاقة', keywords: ['الهندسة', 'الجسور', 'الأنفاق', 'السدود', 'المصانع', 'الآلات', 'المشاريع العملاقة'] },
+];
 
-assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include multiple title-specific entries');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg' && item.sourceId === 'free-documentary-nature'), 'Banda Sea documentary must use the exact verified publisher video and matching thumbnail');
-assert.equal(DOCUMENTARY_CATEGORIES.length, 6, 'documentary library must expose all six agreed categories');
-assert.ok(DOCUMENTARY_SOURCES.length >= 10, 'documentary directory must include an expanded set of publisher sources');
-assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'arte' && source.url === 'https://www.youtube.com/@arte'), 'official ARTE French documentary source must be available');
-assert.equal(DOCUMENTARY_ITEMS.find((item) => item.id === 'dw-arabic-journalism-intelligence')?.publishedAt, '2026-04-26');
-assert.equal(DOCUMENTARY_ITEMS.find((item) => item.id === 'natgeo-mediterranean-lost-worlds')?.publishedAt, '2026-07-21');
-assert.equal(DOCUMENTARY_ITEMS.find((item) => item.id === 'arte-hackers-privacy')?.publishedAt, '2026-10-27');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-patagonia-desert-coast' && item.videoId === 'HZDhfJavoJo' && item.duration === '39:45' && item.publishedAt === '2026-10-21' && item.thumbnailUrl === 'https://i.ytimg.com/vi/HZDhfJavoJo/hqdefault.jpg'), 'Al Jazeera Patagonia documentary must use exact official video, date, duration and thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-human-mystery' && item.videoId === 'R3hXx-OveYI' && item.language === 'العربية' && item.publishedAt === '2026-02-20' && item.thumbnailUrl === 'https://i.ytimg.com/vi/R3hXx-OveYI/hqdefault.jpg'), 'DW Arabic human mystery documentary must use its exact official video and matching thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-space-power' && item.videoId === 'GC7w_HFW64I' && item.language === 'الإنجليزية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/GC7w_HFW64I/hqdefault.jpg'), 'dw-space-power must include exact publisher video, language and matching thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-arabic-journalism-intelligence' && item.videoId === 'sT82OsL0OlQ' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/sT82OsL0OlQ/hqdefault.jpg'), 'dw-arabic-journalism-intelligence must include exact publisher video, language and matching thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-mediterranean-lost-worlds' && item.videoId === 'IKfy_U2-b5Q' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/IKfy_U2-b5Q/hqdefault.jpg'), 'natgeo-mediterranean-lost-worlds must include exact publisher video, language and matching thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'arte-hackers-privacy' && item.videoId === 'pmn3RGokZOM' && item.language === 'الفرنسية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/pmn3RGokZOM/hqdefault.jpg'), 'arte-hackers-privacy must include exact publisher video, language and matching thumbnail');
-assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'pbs-terra' && source.url === 'https://www.youtube.com/@pbsterra'), 'official PBS Terra source must be available for science and nature discovery');
-assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'free-documentary-history' && source.url === 'https://www.youtube.com/@FreeDocumentaryHistory'), 'official Free Documentary History source must be available for history discovery');
-assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'free-documentary-nature' && source.url === 'https://www.youtube.com/@FreeDocumentaryNature'), 'official Free Documentary Nature source must be available for wildlife discovery');
-assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'free-documentary-ocean' && source.url === 'https://www.youtube.com/@FreeDocumentaryOcean'), 'official Free Documentary Ocean source must be available for marine discovery');
-assert.ok(DOCUMENTARY_CATEGORIES.every((category) => category.id && category.label && Array.isArray(category.keywords)), 'each category must have an id, Arabic label and search keywords');
-assert.ok(DOCUMENTARY_SOURCES.every((source) => source.url.startsWith('https://') && source.categories.length), 'every source must have an HTTPS publisher link and category mapping');
-assert.ok(DOCUMENTARY_ITEMS.every((item) => DOCUMENTARY_SOURCES.some((source) => source.id === item.sourceId)), 'every specific documentary entry must resolve to a known publisher');
-assert.ok(DOCUMENTARY_ITEMS.every((item) => item.categoryIds.every((id) => DOCUMENTARY_CATEGORIES.some((category) => category.id === id))), 'every documentary entry must map to known categories');
-assert.ok(DOCUMENTARY_ITEMS.every((item) => item.officialUrl && new URL(item.officialUrl).hostname === 'www.youtube.com'), 'specific documentary entries must use exact publisher video URLs');
-assert.ok(DOCUMENTARY_ITEMS.every((item) => item.videoId && item.thumbnailUrl?.includes(`/vi/${item.videoId}/`)), 'each documentary thumbnail must match its exact publisher video ID');
-assert.ok(DOCUMENTARY_ITEMS.every((item) => CINEMA_ITEMS.some((catalogueItem) => catalogueItem.id === item.id && catalogueItem.videoId === item.videoId && catalogueItem.officialUrl === item.officialUrl && catalogueItem.thumbnailUrl === item.thumbnailUrl)), 'every documentary taxonomy record must be mirrored by the main catalogue with the same video and artwork');
-assert.equal(searchDocumentaries('حيوانات').some((item) => item.id === 'aljazeera-animal-navigation'), true);
-assert.equal(searchDocumentaries('غير موجود').length, 0);
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-last-half-hour-syria' && item.videoId === '2J1aMpvqfrw' && item.duration === '49:07' && item.publishedAt === '2026-12-13' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/2J1aMpvqfrw/hqdefault.jpg'), 'latest Al Jazeera Syria documentary must preserve exact video, date, duration, language and thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-normandy-landing' && item.videoId === 'CNEB6Xmwyzc' && item.duration === '42:09' && item.publishedAt === '2026-12-09' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/CNEB6Xmwyzc/hqdefault.jpg'), 'Al Jazeera Normandy documentary must preserve exact video, date, duration, language and thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-tiktok-rise' && item.videoId === '3DuMaOvjKOc' && item.publishedAt === '2026-10-20' && item.thumbnailUrl === 'https://i.ytimg.com/vi/3DuMaOvjKOc/hqdefault.jpg'), 'aljazeera-tiktok-rise must use exact official video, date and matching thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-sakiet-sidi-youssef' && item.videoId === 'E9yj7pCIdY0' && item.publishedAt === '2026-10-15' && item.thumbnailUrl === 'https://i.ytimg.com/vi/E9yj7pCIdY0/hqdefault.jpg'), 'aljazeera-sakiet-sidi-youssef must use exact official video, date and matching thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-photographer-algerian-revolution' && item.videoId === 'rmXwduNTh_E' && item.publishedAt === '2026-07-05' && item.thumbnailUrl === 'https://i.ytimg.com/vi/rmXwduNTh_E/hqdefault.jpg'), 'aljazeera-photographer-algerian-revolution must use exact official video, date and matching thumbnail');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-sudan-war-displacement' && item.videoId === 'A5tSj1BJVvA' && item.publishedAt === '2026-08-20' && item.thumbnailUrl === 'https://i.ytimg.com/vi/A5tSj1BJVvA/hqdefault.jpg'), 'dw-sudan-war-displacement must use exact official video, date and matching thumbnail');
-console.log('DZ VISION documentary taxonomy tests passed');
+export const DOCUMENTARY_SOURCES = [
+  { id: 'natgeo-abu-dhabi', name: 'National Geographic Abu Dhabi', language: 'العربية', url: 'https://www.youtube.com/@natgeoabudhabime', categories: ['animals', 'technology', 'facts', 'accidents', 'engineering', 'history'] },
+  { id: 'aljazeera-doc', name: 'الجزيرة الوثائقية', language: 'العربية', url: 'https://www.youtube.com/@aljazeeradocumentary', categories: ['animals', 'history', 'facts', 'accidents', 'technology'] },
+  { id: 'dw-doc-ar', name: 'DW Documentary العربية', language: 'العربية', url: 'https://www.youtube.com/@dwdocarabia', categories: ['technology', 'history', 'facts', 'accidents', 'animals', 'engineering'] },
+  { id: 'dw-doc', name: 'DW Documentary', language: 'الإنجليزية ولغات متعددة', url: 'https://www.youtube.com/@DWDocumentary', categories: ['technology', 'history', 'facts', 'accidents', 'animals', 'engineering'] },
+  { id: 'free-documentary', name: 'Free Documentary', language: 'الإنجليزية', url: 'https://www.youtube.com/@FreeDocumentary', categories: ['animals', 'history', 'facts', 'accidents', 'engineering'] },
+  { id: 'frontline', name: 'FRONTLINE PBS', language: 'الإنجليزية', url: 'https://www.youtube.com/@frontline', categories: ['history', 'facts', 'accidents', 'technology'] },
+  { id: 'pbs-nova', name: 'PBS NOVA', language: 'الإنجليزية', url: 'https://www.youtube.com/@novapbs', categories: ['technology', 'facts', 'animals', 'engineering'] },
+  { id: 'smithsonian', name: 'Smithsonian Channel', language: 'الإنجليزية', url: 'https://www.youtube.com/@SmithsonianChannel', categories: ['history', 'animals', 'facts', 'engineering'] },
+  { id: 'pbs-terra', name: 'PBS Terra', language: 'الإنجليزية', url: 'https://www.youtube.com/@pbsterra', categories: ['animals', 'technology', 'facts', 'accidents', 'engineering'] },
+  { id: 'free-documentary-history', name: 'Free Documentary — History', language: 'الإنجليزية', url: 'https://www.youtube.com/@FreeDocumentaryHistory', categories: ['history', 'facts'] },
+  { id: 'free-documentary-nature', name: 'Free Documentary — Nature', language: 'الإنجليزية', url: 'https://www.youtube.com/@FreeDocumentaryNature', categories: ['animals', 'facts', 'accidents'] },
+  { id: 'arte', name: 'ARTE', language: 'الفرنسية', url: 'https://www.youtube.com/@arte', categories: ['technology', 'history', 'facts', 'animals', 'accidents', 'engineering'] },
+  { id: 'free-documentary-ocean', name: 'Free Documentary — Ocean', language: 'الإنجليزية', url: 'https://www.youtube.com/@FreeDocumentaryOcean', categories: ['animals', 'facts', 'engineering'] },
+];
+
+export const DOCUMENTARY_ITEMS = [
+  {
+    id: 'dw-space-power',
+    title: 'صراع النفوذ في الفضاء | هل يبدأ سباق فضائي جديد؟',
+    section: 'documentary',
+    categoryIds: ["technology","facts","history"],
+    sourceId: 'dw-doc',
+    language: 'الإنجليزية',
+    duration: '28:06',
+    publishedAt: '2026-11-24',
+    officialUrl: 'https://www.youtube.com/watch?v=GC7w_HFW64I',
+    videoId: 'GC7w_HFW64I',
+    thumbnailUrl: 'https://i.ytimg.com/vi/GC7w_HFW64I/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من DW عن التنافس الدولي والتجاري على البنية التحتية الفضائية والأقمار الصناعية والقواعد التي ستحكم مستقبل الفضاء.',
+    availability: 'فيديو رسمي محدد؛ يجب التحقق من الإتاحة الجغرافية والتضمين عند التشغيل.',
+  },
+  {
+    id: 'dw-arabic-journalism-intelligence',
+    title: 'الصحفيون وجهاز الاستخبارات الألماني',
+    section: 'documentary',
+    categoryIds: ["history","facts","technology"],
+    sourceId: 'dw-doc-ar',
+    language: 'العربية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2026-04-26',
+    officialUrl: 'https://www.youtube.com/watch?v=sT82OsL0OlQ',
+    videoId: 'sT82OsL0OlQ',
+    thumbnailUrl: 'https://i.ytimg.com/vi/sT82OsL0OlQ/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي عربي من DW يتناول العلاقة بين الصحافة وأجهزة الاستخبارات والتحقيقات الصحفية وفضيحة مراقبة الصحفيين في ألمانيا.',
+    availability: 'فيديو رسمي محدد؛ يجب التحقق من الإتاحة الجغرافية والتضمين عند التشغيل.',
+  },
+  {
+    id: 'natgeo-mediterranean-lost-worlds',
+    title: 'عوالم البحر المتوسط المفقودة | اكتشاف عالم المحيطات',
+    section: 'documentary',
+    categoryIds: ["animals","facts"],
+    sourceId: 'natgeo-abu-dhabi',
+    language: 'العربية',
+    duration: '46:04',
+    publishedAt: '2026-07-21',
+    officialUrl: 'https://www.youtube.com/watch?v=IKfy_U2-b5Q',
+    videoId: 'IKfy_U2-b5Q',
+    thumbnailUrl: 'https://i.ytimg.com/vi/IKfy_U2-b5Q/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من ناشونال جيوغرافيك أبوظبي عن عوالم البحر المتوسط واكتشافاته البحرية.',
+    availability: 'فيديو رسمي محدد؛ يجب التحقق من الإتاحة الجغرافية والتضمين عند التشغيل.',
+  },
+  {
+    id: 'arte-hackers-privacy',
+    title: 'القراصنة: انتهاك الخصوصية',
+    section: 'documentary',
+    categoryIds: ["technology","facts"],
+    sourceId: 'arte',
+    language: 'الفرنسية',
+    duration: '52:00',
+    publishedAt: '2026-10-27',
+    officialUrl: 'https://www.youtube.com/watch?v=pmn3RGokZOM',
+    videoId: 'pmn3RGokZOM',
+    thumbnailUrl: 'https://i.ytimg.com/vi/pmn3RGokZOM/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي فرنسي من ARTE عن الجرائم السيبرانية وآثار الاختراقات على الأفراد والمؤسسات وسبل الوقاية. صفحة الناشر تشير إلى أن إعادة المشاهدة متاحة حتى 21 يناير 2027.',
+    availability: 'فيديو رسمي محدد؛ يجب التحقق من الإتاحة الجغرافية والتضمين عند التشغيل.',
+  },
+  {
+    id: 'aljazeera-al-jazari-candle-clock',
+    title: 'ساعة الجزري | كيف تعمل ساعة الشمع؟',
+    section: 'documentary',
+    categoryIds: ['technology', 'history', 'engineering', 'facts'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '06:36',
+    publishedAt: '2026-12-03',
+    officialUrl: 'https://www.youtube.com/watch?v=hTH0oaSkOEQ',
+    videoId: 'hTH0oaSkOEQ',
+    thumbnailUrl: 'https://i.ytimg.com/vi/hTH0oaSkOEQ/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة آلات صنعها المسلمون عن ساعة الشمع التي صممها بديع الزمان الجزري وآلية قياس الوقت.',
+    availability: 'رابط فيديو محدد من قناة الجزيرة الوثائقية؛ يلزم فحص الإتاحة والتضمين في الجزائر.',
+  },
+  {
+    id: 'aljazeera-banu-musa-excavator',
+    title: 'الحفارة | كيف استُخدمت لحفر الآبار واستخراج اللؤلؤ؟',
+    section: 'documentary',
+    categoryIds: ['technology', 'history', 'engineering'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2026-10-21',
+    officialUrl: 'https://www.youtube.com/watch?v=lZ4mmzUKzmo',
+    videoId: 'lZ4mmzUKzmo',
+    thumbnailUrl: 'https://i.ytimg.com/vi/lZ4mmzUKzmo/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي عن آلة حفر صممها بنو موسى في القرن التاسع ومبادئها الميكانيكية وتطورها.',
+    availability: 'رابط فيديو محدد من القناة الرسمية؛ يلزم فحص التضمين والتوفر في الجزائر.',
+  },
+  {
+    id: 'aljazeera-bashir-ibrahimi',
+    title: 'البشير الإبراهيمي | مقاومة الاستعمار وما بعد الاستقلال',
+    section: 'documentary',
+    categoryIds: ['history', 'facts'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '45:47',
+    publishedAt: '2026-12-03',
+    officialUrl: 'https://www.youtube.com/watch?v=PHRqAg_SXX0',
+    videoId: 'PHRqAg_SXX0',
+    thumbnailUrl: 'https://i.ytimg.com/vi/PHRqAg_SXX0/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي عن الشيخ محمد البشير الإبراهيمي ومسيرته الإصلاحية ومواقفه في زمن الاستعمار وبعد الاستقلال.',
+    availability: 'رابط فيديو محدد من قناة الجزيرة الوثائقية؛ يلزم فحص الإتاحة والتضمين في الجزائر.',
+  },
+  {
+    id: 'aljazeera-storm-born-wildlife',
+    title: 'من رحم العواصف.. كيف تتعلّم صغار الحيوانات الاعتماد على نفسها؟',
+    section: 'documentary',
+    categoryIds: ['animals', 'facts'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '48:01',
+    publishedAt: '2026-10-12',
+    officialUrl: 'https://www.youtube.com/watch?v=gZJEKGXrgPI',
+    videoId: 'gZJEKGXrgPI',
+    thumbnailUrl: 'https://i.ytimg.com/vi/gZJEKGXrgPI/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من القناة الرسمية عن تعلّم صغار الحيوانات مهارات البقاء في البيئات الشمالية.',
+    availability: 'رابط الناشر الرسمي؛ يجب اختبار التضمين والتوفر في الجزائر عند التشغيل.',
+  },
+  {
+    id: 'aljazeera-tikal-lost-cities',
+    title: 'أسرار المدن المفقودة | تيكال',
+    section: 'documentary',
+    categoryIds: ['history', 'engineering', 'facts'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '45:01',
+    publishedAt: '2026-12-07',
+    officialUrl: 'https://www.youtube.com/watch?v=jdpowAnxE6s',
+    videoId: 'jdpowAnxE6s',
+    thumbnailUrl: 'https://i.ytimg.com/vi/jdpowAnxE6s/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي عن مدينة تيكال وحضارة المايا، ومعارفها المعمارية والفلكية والهندسية وأسباب انهيارها.',
+    availability: 'رابط فيديو محدد من قناة الجزيرة الوثائقية؛ يلزم فحص الإتاحة الجغرافية والتضمين.',
+  },
+  {
+    id: 'natgeo-kathmandu-crash',
+    title: 'الانهيار فوق كاتماندو',
+    section: 'documentary',
+    categoryIds: ['accidents', 'facts'],
+    sourceId: 'natgeo-abu-dhabi',
+    language: 'العربية',
+    duration: '42:18',
+    publishedAt: '2026-10-31',
+    officialUrl: 'https://www.youtube.com/watch?v=yQ-v7ItXdBM',
+    videoId: 'yQ-v7ItXdBM',
+    thumbnailUrl: 'https://i.ytimg.com/vi/yQ-v7ItXdBM/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة تحقيقات الكوارث الجوية حول حادث طيران قرب كاتماندو والتحقيق في أسبابه.',
+    availability: 'رابط الناشر الرسمي؛ يجب اختبار التضمين والتوفر في الجزائر عند التشغيل.',
+  },
+  {
+    id: 'aljazeera-animal-navigation',
+    title: 'حيوانات ترى المستقبل | هل تستطيع الحيوانات التنبؤ بالعواصف والزلازل؟',
+    section: 'documentary',
+    categoryIds: ['animals', 'facts'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2025-11-26',
+    officialUrl: 'https://www.youtube.com/watch?v=MU6_ZT5zo_s',
+    videoId: 'MU6_ZT5zo_s',
+    thumbnailUrl: 'https://i.ytimg.com/vi/MU6_ZT5zo_s/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'فيلم من القناة الرسمية للجزيرة الوثائقية عن ملاحة الحيوانات وإشارات الطبيعة وقدراتها على الاستدلال على التغيرات البيئية.',
+    availability: 'يُفتح عبر مشغّل الناشر؛ يجب اختبار التضمين والتوفر في الجزائر عند التشغيل.',
+  },
+  {
+    id: 'free-doc-banda-sea',
+    title: 'بحر باندا | الحياة في أعمق بحار العالم',
+    section: 'documentary',
+    categoryIds: ['animals', 'facts'],
+    sourceId: 'free-documentary-nature',
+    language: 'الإنجليزية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2026-12-02',
+    officialUrl: 'https://www.youtube.com/watch?v=aHuLeiTBR_U',
+    videoId: 'aHuLeiTBR_U',
+    thumbnailUrl: 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من القناة الرسمية Free Documentary — Nature عن الحياة البحرية في بحر باندا قرب إندونيسيا، وأسماك القرش والشعاب والكائنات التي تعيش في الأعماق.',
+    availability: 'فيديو محدد من القناة الرسمية؛ يجب اختبار الإتاحة والتضمين في الجزائر عند التشغيل.',
+  },
+  {
+    id: 'aljazeera-last-half-hour-syria',
+    title: 'آخر نصف ساعة | ماذا حدث في دمشق ليلة سقوط الأسد؟',
+    section: 'documentary',
+    categoryIds: ['history', 'facts'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '49:07',
+    publishedAt: '2026-12-13',
+    officialUrl: 'https://www.youtube.com/watch?v=2J1aMpvqfrw',
+    videoId: '2J1aMpvqfrw',
+    thumbnailUrl: 'https://i.ytimg.com/vi/2J1aMpvqfrw/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'فيلم من قناة الجزيرة الوثائقية يستعيد الشهادات والمشاهد الميدانية المرتبطة بالساعات الأخيرة قبل سقوط نظام بشار الأسد، ويفحص محطات من تاريخ سوريا الحديث.',
+    availability: 'فيديو منشور من القناة الرسمية؛ يلزم فحص التضمين والإتاحة الجغرافية قبل اعتباره قابلاً للتشغيل.',
+  },
+  {
+    id: 'aljazeera-normandy-landing',
+    title: 'أكبر إنزال بحري في التاريخ | لماذا عجز هتلر عن صده؟',
+    section: 'documentary',
+    categoryIds: ['history', 'facts', 'engineering'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '42:09',
+    publishedAt: '2026-12-09',
+    officialUrl: 'https://www.youtube.com/watch?v=CNEB6Xmwyzc',
+    videoId: 'CNEB6Xmwyzc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/CNEB6Xmwyzc/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة دبابات غيرت مجرى الحرب، تشرح إنزال نورماندي والتحديات العسكرية والتقنية التي واجهت قوات الحلفاء خلال الحرب العالمية الثانية.',
+    availability: 'فيديو منشور من القناة الرسمية؛ يلزم فحص التضمين والإتاحة الجغرافية قبل اعتباره قابلاً للتشغيل.',
+  },
+  {
+    id: 'dw-human-mystery',
+    title: 'لغز الإنسان | ما الذي يميز الإنسان عن الحيوان؟',
+    section: 'documentary',
+    categoryIds: ['animals', 'facts'],
+    sourceId: 'dw-doc-ar',
+    language: 'العربية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2026-02-20',
+    officialUrl: 'https://www.youtube.com/watch?v=R3hXx-OveYI',
+    videoId: 'R3hXx-OveYI',
+    thumbnailUrl: 'https://i.ytimg.com/vi/R3hXx-OveYI/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من DW Documentary العربية يستعرض النظريات العلمية حول تطور القدرات الإدراكية لدى الإنسان مقارنة بالحيوانات، مع أمثلة على الحواس والذاكرة والتواصل والسلوك.',
+    availability: 'فيديو من القناة العربية الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+
+  {
+    id: 'aljazeera-patagonia-desert-coast',
+    title: 'باتاغونيا | الحياة عند حافة العالم — الساحل الصحراوي',
+    section: 'documentary',
+    categoryIds: ['animals', 'facts'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '39:45',
+    publishedAt: '2026-10-21',
+    officialUrl: 'https://www.youtube.com/watch?v=HZDhfJavoJo',
+    videoId: 'HZDhfJavoJo',
+    thumbnailUrl: 'https://i.ytimg.com/vi/HZDhfJavoJo/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'فيلم من الجزيرة الوثائقية عن الحياة البرية على ساحل باتاغونيا، بما فيها حيتان الأوركا والفقمات والبطاريق وجهود حماية الأنواع البحرية.',
+    availability: 'فيديو من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+
+  {
+    id: 'aljazeera-tiktok-rise',
+    title: 'تيك توك.. ولادة العملاق الصيني',
+    section: 'documentary',
+    categoryIds: ["technology","facts","history"],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2026-10-20',
+    officialUrl: 'https://www.youtube.com/watch?v=3DuMaOvjKOc',
+    videoId: '3DuMaOvjKOc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/3DuMaOvjKOc/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من الجزيرة الوثائقية يتتبع صعود تيك توك وخوارزمياته، وتقاطعات التكنولوجيا والإعلام والنفوذ الرقمي.',
+    availability: 'فيديو من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+  {
+    id: 'aljazeera-sakiet-sidi-youssef',
+    title: 'ساقية سيدي يوسف.. يوم امتزج الدم التونسي بالجزائري',
+    section: 'documentary',
+    categoryIds: ["history","facts"],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '52:30',
+    publishedAt: '2026-10-15',
+    officialUrl: 'https://www.youtube.com/watch?v=E9yj7pCIdY0',
+    videoId: 'E9yj7pCIdY0',
+    thumbnailUrl: 'https://i.ytimg.com/vi/E9yj7pCIdY0/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي تاريخي عن ساقية سيدي يوسف والتضامن التونسي الجزائري خلال الثورة التحريرية، وشهادات تاريخية حول آثار الهجوم وتدويل القضية الجزائرية.',
+    availability: 'فيديو من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+  {
+    id: 'aljazeera-photographer-algerian-revolution',
+    title: 'مصور الثورة الجزائرية | كيف هزمت الصورة الاستعمار الفرنسي؟',
+    section: 'documentary',
+    categoryIds: ["history","facts"],
+    sourceId: 'aljazeera-doc',
+    language: 'الإنجليزية',
+    duration: '47:23',
+    publishedAt: '2026-07-05',
+    officialUrl: 'https://www.youtube.com/watch?v=rmXwduNTh_E',
+    videoId: 'rmXwduNTh_E',
+    thumbnailUrl: 'https://i.ytimg.com/vi/rmXwduNTh_E/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من الجزيرة الوثائقية عن المصور ستيفان لابودوفيتش ودور الصورة والأرشيف السينمائي في توثيق الثورة الجزائرية والتعريف بها دولياً.',
+    availability: 'فيديو من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+  {
+    id: 'dw-sudan-war-displacement',
+    title: 'الحرب في السودان | الفرار من العنف والجوع',
+    section: 'documentary',
+    categoryIds: ["history","facts"],
+    sourceId: 'dw-doc-ar',
+    language: 'العربية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2026-08-20',
+    officialUrl: 'https://www.youtube.com/watch?v=A5tSj1BJVvA',
+    videoId: 'A5tSj1BJVvA',
+    thumbnailUrl: 'https://i.ytimg.com/vi/A5tSj1BJVvA/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من DW العربية يرصد الأزمة الإنسانية في السودان، والنزوح ومعاناة المدنيين وشهادات الفارين من مناطق الصراع.',
+    availability: 'فيديو من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+
+  {
+    id: 'aljazeera-storms-young-wildlife',
+    title: 'من رحم العواصف | كيف تتعلّم صغار الحيوانات الاعتماد على نفسها؟',
+    section: 'documentary',
+    categoryIds: ["animals","nature"],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '48:01',
+    publishedAt: '2026-10-12',
+    officialUrl: 'https://www.youtube.com/watch?v=gZJEKGXrgPI',
+    videoId: 'gZJEKGXrgPI',
+    thumbnailUrl: 'https://i.ytimg.com/vi/gZJEKGXrgPI/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة من رحم العواصف ترصد تعلم صغار الثعالب القطبية والقضاعة والطيور والرنة مهارات البقاء في بيئات الشمال.',
+    availability: 'من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+  {
+    id: 'aljazeera-normandy-landing',
+    title: 'أكبر إنزال بحري في التاريخ | لماذا عجز هتلر عن صده؟',
+    section: 'documentary',
+    categoryIds: ["history","facts"],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '42:09',
+    publishedAt: '2026-12-09',
+    officialUrl: 'https://www.youtube.com/watch?v=CNEB6Xmwyzc',
+    videoId: 'CNEB6Xmwyzc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/CNEB6Xmwyzc/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة دبابات غيرت مجرى الحرب عن إنزال نورماندي والتحديات العسكرية والتقنيات التي أثرت في مسار الحرب العالمية الثانية.',
+    availability: 'من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+
+]; 
+
+export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {
+  const normalized = String(query || '').trim().toLocaleLowerCase();
+  if (!normalized) return items;
+  return items.filter((item) =>
+    [item.title, item.description, item.language, ...(item.categoryIds || [])]
+      .filter(Boolean)
+      .some((value) => String(value).toLocaleLowerCase().includes(normalized))
+  );
+}

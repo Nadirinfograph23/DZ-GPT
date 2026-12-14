@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 36, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 40, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -33,4 +33,8 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-storms-young-wildli
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-normandy-landing' && item.videoId === 'CNEB6Xmwyzc' && item.sourceId === 'aljazeera-doc'), 'aljazeera-normandy-landing in main catalogue');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-tanks-eastern-front' && item.videoId === 'OQRN9oeF6pk' && item.sourceId === 'aljazeera-doc'), 'aljazeera-tanks-eastern-front in main catalogue');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-bashir-ibrahimi-part-one' && item.videoId === '1kcsp88gvh4' && item.sourceId === 'aljazeera-doc'), 'aljazeera-bashir-ibrahimi-part-one in main catalogue');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-river-jaguar' && item.videoId === 'UtWvmuBaaP4' && item.sourceId === 'natgeo-abu-dhabi'), 'natgeo-river-jaguar in main catalogue');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-ghost-snake-hunt' && item.videoId === 'O3DuNvUD2wA' && item.sourceId === 'natgeo-abu-dhabi'), 'natgeo-ghost-snake-hunt in main catalogue');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-desert-lions' && item.videoId === 'PMKSYo9dk6c' && item.sourceId === 'natgeo-abu-dhabi'), 'natgeo-desert-lions in main catalogue');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-submarine-raiders' && item.videoId === 'aR8PCZpeoaA' && item.sourceId === 'natgeo-abu-dhabi'), 'natgeo-submarine-raiders in main catalogue');
 console.log('DZ VISION verified media catalogue tests passed');

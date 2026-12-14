@@ -14,6 +14,7 @@ export default function DZYouTubePlayer({ videoId, title, attribution }: Props) 
 
   return (
     <section className="dzv-youtube-player" aria-label={`مشغّل DZ VISION: ${title}`}>
+      <div className="dzv-player-brandbar"><span className="dzv-watermark"><b>DZ</b> VISION</span><span className="dzv-youtube-source">مصدر الفيديو: YouTube</span></div>
       <div className="dzv-youtube-frame">
         <iframe
           title={title}
@@ -23,7 +24,6 @@ export default function DZYouTubePlayer({ videoId, title, attribution }: Props) 
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
         />
-        <span className="dzv-watermark" aria-hidden="true"><b>DZ</b> VISION</span>
       </div>
       <p className="dzv-youtube-attribution">{attribution}</p>
     </section>

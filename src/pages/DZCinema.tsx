@@ -119,7 +119,7 @@ export default function DZCinema() {
   };
 
   const matchingItems = useMemo(() => searchCinemaItems(query), [query]);
-  const documentaryCategoryById = useMemo(() => new Map(DOCUMENTARY_ITEMS.map((item) => [item.id, item.categoryIds || []])), []);
+  const documentaryCategoryById = useMemo(() => new Map<string, string[]>(DOCUMENTARY_ITEMS.map((item) => [item.id, item.categoryIds || []] as [string, string[]])), []);
   const sectionItems = useMemo(() => {
     if (activeSection === 'home') return matchingItems;
     if (activeSection === 'open') return matchingItems.filter((item) => Boolean(item.license));

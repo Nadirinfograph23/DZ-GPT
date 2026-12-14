@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Bookmark, Check, ChevronRight, Film, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
@@ -58,6 +58,10 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
 function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void }) {
   const [showPublisherPlayer, setShowPublisherPlayer] = useState(false);
   const [showInternalPlayer, setShowInternalPlayer] = useState(false);
+  useEffect(() => {
+    setShowInternalPlayer(false);
+    setShowPublisherPlayer(false);
+  }, [item?.id]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
   return (

@@ -142,6 +142,23 @@ export const DOCUMENTARY_ITEMS = [
   },
 ];
 
+  {
+    id: 'free-doc-banda-sea',
+    title: 'بحر باندا | الحياة في أعمق بحار العالم',
+    section: 'documentary',
+    categoryIds: ['animals', 'facts'],
+    sourceId: 'free-documentary-nature',
+    language: 'الإنجليزية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2026-12-02',
+    officialUrl: 'https://www.youtube.com/watch?v=aHuLeiTBR_U',
+    videoId: 'aHuLeiTBR_U',
+    thumbnailUrl: 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من القناة الرسمية Free Documentary — Nature عن الحياة البحرية في بحر باندا قرب إندونيسيا، وأسماك القرش والشعاب والكائنات التي تعيش في الأعماق.',
+    availability: 'فيديو محدد من القناة الرسمية؛ يجب اختبار الإتاحة والتضمين في الجزائر عند التشغيل.',
+  },
+
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {
   const normalized = String(query || '').trim().toLocaleLowerCase();
   if (!normalized) return items;

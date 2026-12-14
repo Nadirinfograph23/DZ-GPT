@@ -17,6 +17,7 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spring' && item.videoId === '
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'anime'), 'anime section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation'), 'animation section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'documentary'), 'documentary section must exist');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.sourceId === 'free-documentary-nature' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg'), 'Banda Sea title must be present in the main cinema cards with matching official artwork');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'kids'), 'kids section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'sesame-street'), 'official Sesame Street content must be catalogued');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry'), 'classic cartoon catalogue must include Tom and Jerry');

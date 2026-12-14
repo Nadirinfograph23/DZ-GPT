@@ -102,3 +102,9 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - **آخر نصف ساعة | ماذا حدث في دمشق ليلة سقوط الأسد؟** — official publisher video: https://www.youtube.com/watch?v=2J1aMpvqfrw; published 13 December 2026; duration 49:07. Categories: history and facts.
 - **أكبر إنزال بحري في التاريخ | لماذا عجز هتلر عن صده؟** — official publisher video: https://www.youtube.com/watch?v=CNEB6Xmwyzc; published 9 December 2026; duration 42:09. Categories: history, facts and engineering.
 - Both titles were confirmed on the verified Al Jazeera Documentary channel. Each card uses the exact matching thumbnail `https://i.ytimg.com/vi/<videoId>/hqdefault.jpg` and the official publisher embed only. These are catalogue additions, not a claim that playback has been tested in Algeria or that redistribution is permitted.
+
+## Playback and animation update
+- Official YouTube documentaries, cartoons, anime and trailers use the shared DZ VISION YouTube player component with a non-interactive DZ VISION watermark overlay.
+- The watermark is part of the player interface only; original publisher video, YouTube ads/branding, embed permissions and regional availability remain unchanged.
+- Animation discovery must produce exact publisher-owned video records with matching thumbnails. Channel directory links alone are not catalogued as episodes.
+- Blender Studio and Blender Open Movies are excluded from the library and source directory by product scope.

@@ -270,6 +270,23 @@ export const DOCUMENTARY_ITEMS = [
     availability: 'فيديو من القناة العربية الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
   },
 
+  {
+    id: 'aljazeera-patagonia-desert-coast',
+    title: 'باتاغونيا | الحياة عند حافة العالم — الساحل الصحراوي',
+    section: 'documentary',
+    categoryIds: ['animals', 'facts'],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '39:45',
+    publishedAt: '2026-10-21',
+    officialUrl: 'https://www.youtube.com/watch?v=HZDhfJavoJo',
+    videoId: 'HZDhfJavoJo',
+    thumbnailUrl: 'https://i.ytimg.com/vi/HZDhfJavoJo/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'فيلم من الجزيرة الوثائقية عن الحياة البرية على ساحل باتاغونيا، بما فيها حيتان الأوركا والفقمات والبطاريق وجهود حماية الأنواع البحرية.',
+    availability: 'فيديو من القناة الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+
 ]; 
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

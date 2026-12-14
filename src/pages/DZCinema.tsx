@@ -9,10 +9,20 @@ import DZYouTubePlayer from '../components/DZYouTubePlayer';
 import '../styles/dz-cinema.css';
 
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
+const RECENT_KEY = 'dz-vision-recently-opened-v1';
 const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && CINEMA_ITEMS.some((item) => item.section === section.id));
 
 type SourceCheck = { sourceId: string; sourceName?: string; status: string; httpStatus: number | null; checkedAt: string; message: string };
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
+
+function readRecentItems(): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(value) ? value.filter((id) => typeof id === 'string').slice(0, 12) : [];
+  } catch {
+    return [];
+  }
+}
 
 function readSavedItems(): string[] {
   try {
@@ -59,7 +69,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
   );
 }
 
-function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void }) {
+function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpened }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void; onMarkRecentlyOpened: (id: string) => void }) {
   const [showPublisherPlayer, setShowPublisherPlayer] = useState(false);
   const [showTrailerPlayer, setShowTrailerPlayer] = useState(false);
   const [showInternalPlayer, setShowInternalPlayer] = useState(false);
@@ -102,7 +112,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved }: { item: CinemaIt
             <button className="dzc-primary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
             {item.playbackUrl && <button className="dzc-primary-button" onClick={() => { setShowInternalPlayer((current) => !current); setShowPublisherPlayer(false); }}>{showInternalPlayer ? 'إخفاء المشغّل الداخلي' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
             {isFilm && (item.trailerVideoId ? <button className="dzc-secondary-button" onClick={() => { setShowTrailerPlayer((current) => !current); setShowPublisherPlayer(false); setShowInternalPlayer(false); }}>{showTrailerPlayer ? 'إخفاء الإعلان' : 'مشاهدة الإعلان التشويقي'} <PlayCircle size={16} /></button> : <a className="dzc-secondary-button" href={item.trailerUrl || trailerSearchUrl} target="_blank" rel="noreferrer">البحث عن الإعلان الرسمي <PlayCircle size={16} /></a>)}
-            {item.videoId && <button className="dzc-secondary-button" onClick={() => { setShowPublisherPlayer((current) => !current); setShowInternalPlayer(false); setShowTrailerPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
+            {item.videoId && <button className="dzc-secondary-button" onClick={() => { const next = !showPublisherPlayer; setShowPublisherPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowInternalPlayer(false); setShowTrailerPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
             {(item.officialUrl || source?.url) && <a className="dzc-secondary-button" href={item.officialUrl || source?.url} target="_blank" rel="noreferrer">{item.officialUrl ? 'فتح فيديو العمل الكامل' : 'استكشف المصدر الرسمي'} <ArrowLeft size={16} /></a>}
           </div>
         </div>
@@ -117,6 +127,7 @@ export default function DZCinema() {
   const [activeDocumentaryCategory, setActiveDocumentaryCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>(readSavedItems);
+  const [recentIds, setRecentIds] = useState<string[]>(readRecentItems);
   const [selectedItem, setSelectedItem] = useState<CinemaItem | null>(null);
   const [showSources, setShowSources] = useState(false);
   const [sourceChecks, setSourceChecks] = useState<Record<string, SourceCheck>>({});
@@ -135,6 +146,14 @@ export default function DZCinema() {
     } finally {
       setCheckingSourceId(null);
     }
+  };
+
+  const markRecentlyOpened = (id: string) => {
+    setRecentIds((current) => {
+      const next = [id, ...current.filter((value) => value !== id)].slice(0, 12);
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch {}
+      return next;
+    });
   };
 
   const toggleSaved = (id: string) => {
@@ -158,8 +177,10 @@ export default function DZCinema() {
 
   const title = CINEMA_SECTIONS.find((section) => section.id === activeSection)?.label || 'الرئيسية';
   const heroItem = CINEMA_ITEMS.find((item) => item.featured && item.thumbnailUrl) || CINEMA_ITEMS.find((item) => item.section === 'documentary' && item.thumbnailUrl) || CINEMA_ITEMS.find((item) => item.videoId && item.thumbnailUrl) || null;
+  const recentItems = recentIds.map((id) => CINEMA_ITEMS.find((item) => item.id === id)).filter((item): item is CinemaItem => Boolean(item));
   const shelves = activeSection === 'home'
     ? [
+        { id: 'recent', title: 'آخر ما فتحته', items: recentItems.filter((item) => matchingItems.some((match) => match.id === item.id)) },
         { id: 'anime', title: 'عالم الأنمي', items: matchingItems.filter((item) => item.section === 'anime') },
         { id: 'animation-ar', title: 'رسوم متحركة مدبلجة بالعربية', items: matchingItems.filter((item) => item.section === 'animation-ar') },
         { id: 'animation', title: 'الرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
@@ -300,7 +321,7 @@ export default function DZCinema() {
         ))}
       </nav>
 
-      {selectedItem && <CinemaDetails item={selectedItem} onClose={() => setSelectedItem(null)} saved={savedIds.includes(selectedItem.id)} onToggleSaved={toggleSaved} />}
+      {selectedItem && <CinemaDetails item={selectedItem} onClose={() => setSelectedItem(null)} saved={savedIds.includes(selectedItem.id)} onToggleSaved={toggleSaved} onMarkRecentlyOpened={markRecentlyOpened} />}
       {showSources && (
         <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowSources(false); }}>
           <section className="dzc-sources-modal" role="dialog" aria-modal="true" aria-labelledby="dzc-sources-title">

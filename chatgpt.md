@@ -3658,3 +3658,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - لا تغيير في المشغل أو صلاحيات التشغيل أو Worker API. لا دمج ولا نشر إنتاجي.
 
 - تنبيه توفر جغرافي: VIZ نفسها تقول إن توفر السلاسل يختلف حسب المنصة والبلد والنسخة، وتقارير منشورة عام 2023 وثّقت حجب بعض قوائم YouTube خارج الولايات المتحدة. لذلك يظل فحص الجزائر شرطاً قبل وسم أي عنوان بأنه متاح. لا يعني هذا أن الحجب الحالي مؤكد لكل عنوان.
+
+
+## 2026-12-14 — DZ CINÉMA: إصلاح أنواع الصور وإضافة صورة Hero موثقة
+
+- **فرع العمل:** `feat/dz-cinema-image-first-20261214`، PR [#251](https://github.com/Nadirinfograph23/DZ-GPT/pull/251). لا دمج ولا نشر إنتاجي.
+- **سبب الإصلاح:** CI على commit `d6e34df67324b06853259d1f84f416f7ea826b25` كشف أخطاء TypeScript لأن `CinemaItem` لا يعرّف حقول الصور المستخدمة في الواجهة.
+- **الإصلاح:** أضيفت الحقول الاختيارية `videoId` و`thumbnailUrl` و`posterUrl` إلى `src/lib/dz-cinema-catalog.d.ts`، commit `2a258ec34c63ee3368a48cf4a72de26402fd5f70`. نجحت فحوص CI الثلاثة لهذا commit: Validate dashboard data fix وDZ Agent Live TV CI وCurrent Officeholder Verification CI.
+- **تطوير Hero:** استُبدلت الملصقات الزخرفية بصورة العنوان المميز الموثقة من فيديو Blender الرسمي؛ النقر يفتح تفاصيل Big Buck Bunny ولا يطلق تشغيل فيديو وهمياً. الصورة تُحمّل بأولوية عالية لأنها أعلى الصفحة، بينما صور البطاقات تبقى lazy-loaded. التغييرات في `src/pages/DZCinema.tsx` و`src/styles/dz-cinema.css` و`docs/dz-cinema-visual-system.md`، وآخر SHA لهذه المجموعة `1044b331fa3ab08da66eac926792e8160a812cd3`.
+- **CI على SHA الأخير:** نجحت فحوص Validate dashboard data fix وDZ Agent Live TV CI وCurrent Officeholder Verification CI (Actions runs: [49238523097](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/49238523097)، [49238523105](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/49238523105)، [49238523132](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/49238523132)).
+- **المتبقي:** لم تُغطَّ الصور جميع عناصر الكتالوج الـ81؛ لم يُدمج بعد تصنيف الوثائقيات في واجهة الصفحة؛ لا يوجد مشغل فيديو داخلي أو تحقق تشغيل فعلي من الجزائر؛ ولم يتم فحص بصري حقيقي على Android والكمبيوتر.
+- **الحماية:** لا تغييرات في Worker أو DZTube أو Live TV أو Radio أو التنزيلات أو DNS. لا نشر Vercel. لا تعتبر CI نجاحاً بصرياً أو إثبات تشغيل المحتوى.
+- **الخطوة التالية:** توصيل تصنيفات الوثائقيات ومصادرها بالواجهة، ثم توسيع سجلات الفيديوهات المحددة ذات روابط الناشرين والصور الدقيقة، مع إبقاء أي عنوان غير متحقق كعنصر فهرسة فقط.

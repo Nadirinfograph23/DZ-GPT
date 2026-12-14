@@ -48,3 +48,10 @@ Arabic labels, keyword tags, publisher directory, and exact publisher-owned vide
 
 ## Next implementation stage
 Integrate the documentary taxonomy and publisher records into the DZ CINÉMA page, add category chips and search over category keywords, then implement the publisher iframe/player path with strict YouTube host validation. Add more exact video records only after gathering exact publisher video IDs and checking availability in Algeria.
+
+
+## مصادر وثائقية إضافية موثقة — 14 ديسمبر 2026
+
+- أضيفت قناة PBS Terra الرسمية (`https://www.youtube.com/@pbsterra`) إلى تصنيفات الطبيعة والعلوم والتكنولوجيا والحقائق والكوارث والهندسة، بالاستناد إلى صفحة PBS Digital Studios الرسمية التي تصفها بأنها قناة العلوم والطبيعة التابعة لها، وإلى بيانات قناة YouTube الموثقة.
+- أضيفت Free Documentary — History (`https://www.youtube.com/@FreeDocumentaryHistory`) إلى تصنيفي التاريخ والحقائق؛ القناة تعرض نفسها كجزء من شبكة Free Documentary التابعة لـ Quintus Studios. لا تُضاف فيديوهاتها إلى كتالوج التشغيل قبل تثبيت رابط الفيديو الكامل من القناة المالكة.
+- هذه إضافات لمصادر اكتشاف فقط؛ لا تعني أن كل فيديو متاح في الجزائر أو قابل للتضمين، ولا تمنح حق إعادة البث أو إزالة الإعلانات.

@@ -110,7 +110,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           )}
           <div className="dzc-details-actions">
             <button className="dzc-primary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
-            {item.playbackUrl && <button className="dzc-primary-button" onClick={() => { setShowInternalPlayer((current) => !current); setShowPublisherPlayer(false); }}>{showInternalPlayer ? 'إخفاء المشغّل الداخلي' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
+            {item.playbackUrl && <button className="dzc-primary-button" onClick={() => { const next = !showInternalPlayer; setShowInternalPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowPublisherPlayer(false); }}>{showInternalPlayer ? 'إخفاء المشغّل الداخلي' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
             {isFilm && (item.trailerVideoId ? <button className="dzc-secondary-button" onClick={() => { setShowTrailerPlayer((current) => !current); setShowPublisherPlayer(false); setShowInternalPlayer(false); }}>{showTrailerPlayer ? 'إخفاء الإعلان' : 'مشاهدة الإعلان التشويقي'} <PlayCircle size={16} /></button> : <a className="dzc-secondary-button" href={item.trailerUrl || trailerSearchUrl} target="_blank" rel="noreferrer">البحث عن الإعلان الرسمي <PlayCircle size={16} /></a>)}
             {item.videoId && <button className="dzc-secondary-button" onClick={() => { const next = !showPublisherPlayer; setShowPublisherPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowInternalPlayer(false); setShowTrailerPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
             {(item.officialUrl || source?.url) && <a className="dzc-secondary-button" href={item.officialUrl || source?.url} target="_blank" rel="noreferrer">{item.officialUrl ? 'فتح فيديو العمل الكامل' : 'استكشف المصدر الرسمي'} <ArrowLeft size={16} /></a>}
@@ -285,7 +285,7 @@ export default function DZCinema() {
 
         {activeSection === 'home' ? shelves.map((shelf) => shelf.items.length > 0 && (
           <section className="dzc-shelf" key={shelf.id}>
-            <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><button onClick={() => setActiveSection(shelf.id)}>عرض الكل <ChevronRight size={16} /></button></div>
+            <div className="dzc-shelf-heading"><h3>{shelf.title}</h3>{shelf.id !== 'recent' && <button onClick={() => setActiveSection(shelf.id)}>عرض الكل <ChevronRight size={16} /></button>}</div>
             <div className="dzc-card-row">{shelf.items.map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
           </section>
         )) : (

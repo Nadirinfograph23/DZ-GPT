@@ -3702,3 +3702,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - **حدود التشغيل:** جميع الأعمال السبعة روابط ناشر/تضمين خارجي فقط؛ لا مشغل داخلي مضاف، ولا اختبار فيديو فعلي من الجزائر، ولا اختبار بصري Android/PC.
 - **الحماية:** لا تغييرات في Worker أو DZTube أو Live TV أو Radio أو التنزيلات أو DNS؛ لا نشر Vercel أو Cloudflare.
 - **الخطوة التالية:** مراقبة CI على SHA `64118a1cf130a457ecbee67a3b7e04553eedd961` وإصلاح أي فشل قبل متابعة تطوير المشغل، ثم اختبار فيديوهات محددة من الجزائر على Android والكمبيوتر.
+
+
+### متابعة CI النهائية — 2026-12-14
+- اكتملت وظائف CI الثماني على SHA البرمجي `64118a1cf130a457ecbee67a3b7e04553eedd961` بنتيجة `success`: Current Officeholder Verification، Book Finder Regression، Dynamic Router and Evidence Guard، DZ Agent Live TV، DZ Tube Free Download Verification، Programming Agent Regression، Validate Football Matchday Feature، وValidate dashboard data fix.
+- تم فحص سجل وظيفة Programming Agent Regression: ظهر سطر نجاح اختبار `DZ CINÉMA documentary taxonomy tests passed`، ثم `tsc -b` و`vite build`، واكتمل البناء دون أخطاء TypeScript.
+- أخطاء البناء السابقة على SHA `6302e28` كانت بسبب غياب تعريفات TypeScript لموديول الوثائقيات؛ تمت معالجتها بإضافة `dz-cinema-documentary.d.ts` وتحديد نوع Map، ثم نجح البناء على SHA `64118a1`.
+- آخر HEAD للفرع بعد تحديث سجل التسليم فقط: `5e93aa6f2e089578c838ae4e3999a9e67f9f6589`. هذا commit توثيقي لا يغيّر التطبيق؛ لذلك نتيجة CI البرمجية أعلاه تنطبق على الكود في `64118a1`.
+- PR #251 ما زال Draft/Open وغير مدموج. لا نشر إنتاجي ولا اختبار بصري حقيقي بعد.

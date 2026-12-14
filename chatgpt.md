@@ -3741,3 +3741,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Added catalog regression assertions for the internal-player allowlist and attribution metadata. Player is route-local to DZ CINÉMA and does not import or modify DZTube, Live TV, Radio, or shared media contexts.
 - This branch is not a production deployment branch: `.github/workflows/deploy-cloudflare-worker.yml` deploys only on pushes to `devin/1774405518-init-dz-gpt` and `main`; this feature branch does not trigger production deployment. Do not merge or deploy without explicit approval.
 - CI/build and actual playback from Algeria still need to be run/verified. A configured direct URL and successful compilation do not prove that the source responds with browser-compatible range requests in the user's network.
+
+
+### متابعة CI — إصلاح نوع HLS
+
+- كشف أول فحص TypeScript أن تعريف متغير HLS استخدم قيمة الاستيراد كنوع (`Hls | null`). تم إصلاحه في `src/components/DZCinemaPlayer.tsx` باستخدام `InstanceType<typeof Hls>`، ما يسمح باستنتاج أنواع callback الخاصة بأحداث HLS.
+- commit الإصلاح: `c8a89fa7b51d5f57235c1c014b9b5d58950c59d8`.
+- نتائج CI السابقة تخص SHA الأسبق `985436b16705b20ab94bc86d25b512034535e22d`، وقد فشلت في خطوة TypeScript لهذا السبب. لا تعتبر الإصلاح ناجحاً حتى تعمل مجموعة الاختبارات والبناء على commit الإصلاح أو أحدث منه.

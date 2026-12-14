@@ -3840,3 +3840,10 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - أضيفت المضيفات الدقيقة `www.youtube.com` و`youtube.com` إلى allowlist لكل مصدر، مع اختبارات تتأكد من ظهور المصادر الجديدة.
 - القناتان تابعتان لشبكة Quintus Studios بحسب صفحات YouTube الموثقة؛ إدراجهما يضيف مسارات اكتشاف فقط، ولا يثبت أن كل فيديو متاح أو قابل للتضمين في الجزائر.
 - لا دمج ولا نشر إنتاجي، ولا تغيير في Worker أو DZTube أو Live TV أو Radio.
+
+
+### DZ CINÉMA — أول عنوان محدد من Free Documentary Nature
+- أضيف فيلم «بحر باندا | الحياة في أعمق بحار العالم» إلى `DOCUMENTARY_ITEMS` وإلى `CINEMA_ITEMS` حتى يظهر فعلياً في بطاقات المكتبة ومرشحات التصنيف.
+- رابط الناشر المحدد: `https://www.youtube.com/watch?v=aHuLeiTBR_U`، والصورة مشتقة من نفس Video ID. التصنيف: الحيوانات والحقائق؛ المصدر: Free Documentary — Nature.
+- اختبارات الوثائقيات والكتالوج تتحقق من تطابق Video ID والصورة والمصدر في الملفين.
+- التحقق من الفيديو جاء من صفحة قناة Free Documentary Nature الموثقة التي تعرض العنوان والوصف؛ التشغيل يبقى عبر تضمين الناشر ويتطلب فحص التوفر الجغرافي.

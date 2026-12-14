@@ -25,6 +25,9 @@ assert.ok(getCinemaSource('spacetoon'), 'official Spacetoon source must be catal
 for (const id of ['cartoon-network-mena', 'nickelodeon-arabia', 'majid-kids']) {
   assert.ok(getCinemaSource(id), `${id} official Arabic animation source must be catalogued`);
 }
+for (const [id, videoId] of [['majid-zakia-toy-shop-ar', 'x2s2lgMs6II'], ['majid-fateen-balls-ar', '8NoBhui-Lx4']]) {
+  assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.section === 'animation-ar' && item.language === 'العربية' && item.sourceId === 'majid-kids' && item.videoId === videoId && item.officialUrl === `https://www.youtube.com/watch?v=${videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`), `${id} must pair the exact official Majid video with its matching thumbnail`);
+}
 for (const [id, videoId] of [['cn-ben10-classic-ar', 'TMIzM9oIZjE'], ['cn-ben10-ar', 'CqnTLtJN0_8']]) {
   assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.section === 'animation-ar' && item.language === 'العربية — دبلجة' && item.sourceId === 'cartoon-network-mena' && item.videoId === videoId && item.officialUrl === `https://www.youtube.com/watch?v=${videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`), `${id} must pair the exact official video with its matching thumbnail`);
 }

@@ -87,3 +87,5 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - Exact video entries: Spacetoon Calimero collection (8EUAg8A8HdY); Cartoon Network MENA Ben 10 classic compilation (TMIzM9oIZjE); Cartoon Network MENA Ben 10 season-start/end compilation (CqnTLtJN0_8).
 - Each title card uses the thumbnail derived from its exact official video ID. The Ben 10 videos are compilations of selected episodes, not a claim that every episode is available.
 - All entries use the official publisher embed. Do not proxy video data, bypass DRM/region restrictions, or treat channel membership/availability as a redistribution license.
+
+- Added two exact full-episode records from the verified Majid Kids channel: زكية الذكية | محل الألعاب (x2s2lgMs6II) and فطين | كرات فطين (8NoBhui-Lx4). Each uses the thumbnail generated from its own official video ID.

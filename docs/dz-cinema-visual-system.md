@@ -54,3 +54,5 @@ These are exact video-backed artwork entries, not generic channel thumbnails. Th
 
 - The Arabic animation source shelf also includes the verified official channels Cartoon Network MENA, Nickelodeon Arabia, and Majid Kids. Only exact publisher videos with matching video-ID thumbnails are promoted to title cards; the channel links remain discovery sources.
 - Added two Cartoon Network MENA Ben 10 compilation entries with exact official video IDs and matching thumbnail URLs. Their descriptions explicitly identify them as selected episode compilations, not full-series availability.
+
+- Added two exact Majid Kids Arabic full-episode records (Zakia the Smart and Fateen) with publisher video IDs and matching YouTube thumbnails. Their publisher channel is verified; playback remains via the publisher's own player.

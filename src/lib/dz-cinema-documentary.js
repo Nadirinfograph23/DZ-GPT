@@ -130,6 +130,8 @@ export const DOCUMENTARY_ITEMS = [
     duration: 'غير مثبتة في بيانات الفهرس',
     publishedAt: '2025-11-26',
     officialUrl: 'https://www.youtube.com/watch?v=MU6_ZT5zo_s',
+    videoId: 'MU6_ZT5zo_s',
+    thumbnailUrl: 'https://i.ytimg.com/vi/MU6_ZT5zo_s/hqdefault.jpg',
     playback: 'publisher-embed',
     description: 'فيلم من القناة الرسمية للجزيرة الوثائقية عن ملاحة الحيوانات وإشارات الطبيعة وقدراتها على الاستدلال على التغيرات البيئية.',
     availability: 'يُفتح عبر مشغّل الناشر؛ يجب اختبار التضمين والتوفر في الجزائر عند التشغيل.',

@@ -19,3 +19,10 @@ console.log('DZ CINÉMA internal player tests passed');
 
 const cinemaPage = readFileSync(new URL('../src/pages/DZCinema.tsx', import.meta.url), 'utf8');
 assert.match(cinemaPage, /setShowInternalPlayer\(false\);\s*setShowPublisherPlayer\(false\);\s*setShowTrailerPlayer\(false\);\s*\}, \[item\?\.id\]\)/, 'changing selected title must reset internal, publisher and trailer player states');
+
+const youtubePlayer = readFileSync(new URL('../src/components/DZYouTubePlayer.tsx', import.meta.url), 'utf8');
+assert.match(youtubePlayer, /youtube-nocookie\.com\/embed/);
+assert.match(youtubePlayer, /dzv-watermark/);
+assert.match(youtubePlayer, /VIDEO_ID_PATTERN/);
+assert.match(cinemaPage, /DZYouTubePlayer/);
+assert.match(cinemaPage, /تشغيل داخل DZ VISION/);

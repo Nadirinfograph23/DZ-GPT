@@ -1,0 +1,30 @@
+export interface CinemaItem {
+  id: string;
+  title: string;
+  originalTitle: string;
+  section: string;
+  year?: number;
+  kind: string;
+  language?: string;
+  sourceId: string;
+  officialUrl?: string;
+  license?: string;
+  featured?: boolean;
+  description: string;
+}
+export interface CinemaSource {
+  id: string;
+  name: string;
+  type: string;
+  region: string;
+  language: string;
+  url: string;
+  sections: string[];
+  note: string;
+}
+export interface CinemaSection { id: string; label: string; shortLabel: string }
+export const CINEMA_SECTIONS: CinemaSection[];
+export const CINEMA_SOURCES: CinemaSource[];
+export const CINEMA_ITEMS: CinemaItem[];
+export function getCinemaSource(sourceId: string): CinemaSource | null;
+export function searchCinemaItems(query: string, items?: CinemaItem[]): CinemaItem[];

@@ -20,6 +20,7 @@ import workerBuildInfoText from '../data/build-info.json'
 import wilayaDirectory from '../data/algeria-wilayas.json'
 import { buildNewsAnswer } from '../lib/news-answer.js'
 import { DZChatRoom } from './dz-chat-room.js'
+import { checkCinemaSource } from '../lib/dz-cinema-source-manager.js'
 
 export { DZChatRoom }
 import { parseWorkerRss, dedupeWorkerNews } from '../lib/worker-news-rss.js'
@@ -3119,6 +3120,14 @@ export default {
       if (url.pathname.startsWith(radioStreamPrefix) && request.method === 'GET') {
         const stationKey = decodeURIComponent(url.pathname.slice(radioStreamPrefix.length)).toLowerCase()
         return fetchWorkerRadioStream(request, stationKey)
+      }
+
+      // DZ CINÉMA source checks use curated IDs only; no arbitrary URL or media proxy.
+      if (url.pathname === '/api/dz-cinema/verify' && request.method === 'GET') {
+        const sourceId = String(url.searchParams.get('sourceId') || '').trim().slice(0, 80)
+        if (!sourceId) return Response.json({ error: 'sourceId is required' }, { status: 400, headers: { 'cache-control': 'no-store' } })
+        const result = await checkCinemaSource(sourceId)
+        return Response.json(result, { headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } })
       }
 
       if (url.pathname === '/api/dz-agent/weather' && request.method === 'GET') {

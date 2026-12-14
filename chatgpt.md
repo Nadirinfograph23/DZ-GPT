@@ -3584,3 +3584,77 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - في البحث اليدوي تُخفى شارة المسافة بالكامل، مع الإبقاء على بيانات المسجد وترتيب النتائج ومعلومات المنطقة. لا تغيير في مسافات أنواع الأماكن الأخرى.
 - أضيف اختبار انحدار يؤكد إخفاء المسافة عند البحث اليدوي وعدم تحويل null إلى 0.0 كم.
 - **الحالة:** فرع إصلاح مستقل؛ لم يتم الدمج أو النشر بعد.
+
+
+---
+
+## 2026-12-13 — DZ CINÉMA: المرحلة الأولى (الهيكل والكتالوج والواجهة)
+
+- **طلب المستخدم:** بدء تنفيذ DZ CINÉMA بعد اعتماد تجربة Netflix-style للهاتف والكمبيوتر، مع الأفلام والمسلسلات والأنمي والرسوم المتحركة والوثائقيات وDZ KIDS.
+- **فرع العمل المعزول:** `feat/dz-cinema-foundation-20261213`، انطلاقاً من الفرع النشط `devin/1774405518-init-dz-gpt`.
+- **الملفات المضافة:**
+  - `src/pages/DZCinema.tsx`: صفحة سينمائية مستقلة، مع تنقل للأقسام، بحث، صفوف أفقية، بطاقات، تفاصيل، قائمة محفوظات محلية، ودليل للمصادر.
+  - `src/styles/dz-cinema.css`: تصميم مستقل متجاوب Mobile-first مستوحى من تجربة منصات البث، دون نسخ شعار Netflix أو أصوله.
+  - `src/lib/dz-cinema-catalog.js` و`src/lib/dz-cinema-catalog.d.ts`: فهرس أولي ومصادر رسمية/مفتوحة وأنواع البيانات.
+  - `tests/dz-cinema-catalog.test.js`: اختبارات أساسية تمنع اعتبار عنصر الكتالوج مصدراً قابلاً للتشغيل دون تحقق.
+- **الربط:** إضافة مسار lazy-loaded باسم `/dz-cinema` في `src/main.tsx` وإضافة بطاقة دخول إلى المشغّل الرئيسي في `src/pages/DZHome.tsx`.
+- **البناء:** إضافة اختبار الكتالوج إلى بداية سلسلة `npm run build` في `package.json`. لم تتغير dependencies أو lockfile.
+- **حدود المرحلة:** العناصر الحالية بيانات فهرسة/اكتشاف، وليست تأكيداً بأن كل عمل متاح مجاناً في الجزائر. لا يوجد زر تشغيل مباشر زائف؛ صفحة التفاصيل تشرح حالة عدم التحقق وتفتح صفحة المصدر الرسمي فقط. لم تتم إضافة سحب فيديو أو تجاوز DRM أو محتوى مدفوع.
+- **الحماية من النشر:** تم إنشاء فرع منفصل لأن Workflow `deploy-cloudflare-worker.yml` ينشر إنتاج Cloudflare عند الدفع إلى `devin/1774405518-init-dz-gpt` أو `main`. لا يوجد دفع إلى هذين الفرعين، ولا تغيير Worker أو DZTube أو Vercel أو DNS.
+- **التحقق المتبقي:** لم يتسن تشغيل `npm run build` أو فحص الواجهة في متصفح حقيقي من هذه الجلسة؛ استنساخ المستودع تعذر بسبب عدم توفر اتصال الشبكة في بيئة الفحص. يجب إجراء build وTypeScript وفحص Android/desktop Preview قبل الدمج.
+- **آخر commit برمجي للمرحلة الأولى:** `905cb2c75abb76c7661db092c6e7d64127faf347` (تدقيق روابط المصادر وإضافة عناوين TMS الرسمية).
+- **حالة الإنتاج:** لم يتم الدمج أو النشر؛ الموقع الحي لم يتغير.
+- **تدقيق المصادر بعد الإضافة:** تم تصحيح TMS إلى صفحة الناشر الرسمية التي تعرض قوائم حلقات كاملة لـ Sonic X وMonster Rancher وLupin وغيرها؛ وتم التحقق من قناتي الجزيرة الوثائقية وNat Geo Abu Dhabi الرسميتين، وقناة DW Documentary الإنجليزية والعربية. روابط القنوات ليست ضماناً للإتاحة في الجزائر.
+- **الخطوة التالية:** فتح Draft PR معزول، وتشغيل فحوص البناء والـTypeScript في بيئة Preview/CI إن توفرت، ثم إضافة طبقة تحقق مصدر لكل عنوان قبل بناء المشغل الداخلي.
+
+
+
+### 2026-12-13 — DZ CINÉMA: المرحلة الثانية (مدير فحص المصادر)
+
+- **البنية المؤكدة:** تطبيق الواجهة وملفاتها تُبنى داخل المستودع، وCloudflare Worker `dzagent` هو الـBackend الفعلي؛ `dzagent.app` نطاق مخصص للـWorker. Vercel ليس مستضيف التطبيق أو الـBackend، لذلك Vercel Preview ليس معيار نشر DZ CINÉMA.
+- **التحقق من Cloudflare:** تم فحص Worker `dzagent` قراءةً فقط. ظهرت إعدادات Worker Previews مفعلة، كما أن نسخة الإنتاج الحالية تخدم النطاق `dzagent.app`. لم تُغيّر أي إعدادات أو نسخ منشورة.
+- **الملفات المضافة/المعدلة:**
+  - `lib/dz-cinema-source-manager.js`: فاحص مصادر يعتمد على sourceId من الكتالوج فقط، مع allowlist لنطاقات الناشرين، HTTPS حصراً، HEAD أولاً وGET محدود بـRange عند رفض HEAD، ومنع اتباع التحويلات تلقائياً.
+  - `workers/entry.js`: مسار Worker مستقل `GET /api/dz-cinema/verify?sourceId=...`؛ لا يقبل URL من المستخدم ولا يمرر أو ينقل ملفات فيديو.
+  - `src/pages/DZCinema.tsx` و`src/styles/dz-cinema.css`: زر تحقق لكل ناشر، مع عرض حالة HTTP وتوقيت الفحص ورسالة عربية.
+  - `tests/dz-cinema-source-manager.test.js`: اختبارات الوصول، المنع، fallback محدود، ورفض URL خارجي/معرّف غير معروف.
+  - `package.json`: إدراج اختبار مدير المصادر في سلسلة البناء.
+- **حدود ما يثبته الفحص:** استجابة صفحة الناشر لا تعني أن فيديو محدداً قابل للتشغيل، أو أن ترخيصه يسمح بإعادة عرضه، أو أنه متاح في الجزائر. لا تُعرض نتيجة الفحص كضمان تشغيل.
+- **الاختبارات:** يجب أن تنجح جميع اختبارات GitHub وTypeScript وVite وWorker dry-run قبل الدمج. لا نشر إنتاجي من هذا الفرع.
+- **ملاحظة:** لم يُبنَ المشغل الداخلي بعد؛ لا يزال يتطلب ربط فيديوهات محددة ذات تراخيص واضحة واختباراً منفصلاً لكل فيديو في الجزائر وAndroid Chrome.
+
+
+- **توسيع كتالوج الأنمي والرسوم:** أضيفت عناوين TMS الإضافية من صفحة الناشر الرسمية، ومنها Cat's Eye وSpace Adventure Cobra وThe Gutsy Frog وSherlock Hound وYowamushi Pedal وTreasure Island وغيرها. أضيفت أيضاً أعمال Blender Studio مثل Sprite Fright وCoffee Run وCosmos Laundromat وAgent 327 وCaminandes وGlass Half. هذه إضافات فهرسة واكتشاف فقط؛ لا تُعامل تلقائياً كمصادر تشغيل مرخصة. صفحة TMS الرسمية تسرد قوائم حلقات كاملة لعدد من العناوين: `https://tmsanime.com/anime-on-tms-official-channel`، وصفحة Blender Studio تعرض أفلامه ومشاريعه: `https://studio.blender.org/films/`.
+
+
+- **روابط حلقات TMS المباشرة المؤكدة من صفحة الناشر:** أضيف رابط قائمة GOD MARS الرسمية على YouTube `https://www.youtube.com/playlist?list=PLj2Ugc-vxcWGDWFMIlD5i-gz3u2s4tMa-`، وقائمة The Gutsy Frog الرسمية `https://www.youtube.com/playlist?list=PLj2Ugc-vxcWG_zTnv_Bzlo_T9tG2xDmzD`. زر التفاصيل يفتح قائمة الناشر الرسمية لهذين العنوانين، ولا يدّعي تشغيلها داخل DZ CINÉMA. أضيفت كذلك عناوين أخرى من صفحة TMS الرسمية مثل ZINBA وGod Mazinger وTetsujin 28 وKnight Hunters Eternity وRequiem from the Darkness وWe Rent Tsukumogami وZ/X IGNITION وYowamushi Pedal Grande Road وAnisava وThe Journey Home.
+
+
+- **توسيع مصادر الكرتون والأطفال:** أضيفت WildBrain Kids وWildBrain Action Arena وWB Kids وSesame Street وPBS KIDS. تمت إضافة فهرسة أولية لأعمال مثل Caillou وInspector Gadget وTeletubbies وGrizzy and the Lemmings وTom and Jerry وLooney Tunes وScooby-Doo وDaniel Tiger وWild Kratts وClifford وWork It Out, Wombats!. المصادر الرسمية تؤكد وجود حلقات كاملة أو تجميعات لبعض هذه القنوات، لكن توفر كل عنوان في الجزائر لا يزال يتطلب اختباراً مستقلاً. الروابط الرسمية:
+  - WildBrain Kids: `https://www.youtube.com/@WildBrainKids`
+  - WildBrain Action Arena: `https://www.youtube.com/@WildBrainActionArena`
+  - WB Kids: `https://www.youtube.com/@wbkids`
+  - Sesame Street: `https://www.youtube.com/@SesameStreet`
+  - PBS KIDS: `https://pbskids.org/videos`
+
+
+## 2026-12-13 — توسيع فهرس الأنمي بمصدر VIZ الرسمي
+
+- أضيف مصدر VIZ Media الرسمي إلى كتالوج DZ CINÉMA وإلى قائمة النطاقات المسموح بها في فاحص المصادر.
+- أضيفت أربعة عناوين: Death Note وHunter x Hunter وInuyasha وNaruto، مع روابط قوائم YouTube الرسمية التي تشير إليها صفحة VIZ.
+- مرجع الإثبات: صفحة VIZ الرسمية «Watch Anime for Free on YouTube!» بتاريخ 2024-11-06؛ تذكر الحلقات والقوائم لهذه الأعمال. الروابط ليست ضماناً لاستمرار القوائم أو إتاحتها في الجزائر.
+- تبقى العناوين عناصر فهرسة وروابط ناشر خارجي فقط؛ لا أضيف روابط تشغيل داخلية ولا أزعم توفرها في الجزائر أو خلو YouTube من الإعلانات.
+- التغيير على فرع `feat/dz-cinema-foundation-20261213` فقط. لا دمج ولا نشر إنتاجي ولا تعديل Cloudflare/Vercel/DNS أو DZTube.
+- Commit catalog: `1f9d3b9f095b161a46f12ffde066f3561db6f263`; source allowlist: `db1539768455a5073a8d6673738f4d0b58119d5b`; regression tests: `c5c33aed3e7b8df38f2cd0291f6d9b720c20c8b9`.
+- الخطوة التالية: تشغيل CI على أحدث SHA، ثم فحص قوائم VIZ من الجزائر قبل إظهار أي حالة «متاح للمشاهدة».
+
+
+## 2026-12-13 — توسعة إضافية من دليل VIZ الرسمي 2026
+
+- أضيفت 14 بطاقة اكتشاف من دليل VIZ المنشور في 25 أغسطس 2026: مجموعة أفلام BLEACH، RWBY، Yashahime، Yaiba، Blue Dragon، Captain Tsubasa، Captain Tsubasa: Junior Youth Arc، Bakuman، Genie Family 2020، Zom 100، Sailor Moon، Ranma 1/2، Vampire Knight، وMr. Osomatsu.
+- لم تُنشأ روابط قوائم مخمّنة لهذه العناوين؛ زر الناشر يوجه إلى قناة/قوائم VIZ الرسمية، وتظل حالة كل عنوان «فهرسة/تحقق مطلوب».
+- صفحة VIZ الرسمية تصف مجموعة متزايدة من الأعمال المجانية على YouTube، لكن لا تثبت أن كل عنوان متاح في الجزائر أو أن كل الحلقات كاملة. كما تنص صفحة شركاء البث لدى VIZ أن التوفر يختلف حسب البلد والنسخة.
+- المصدر: https://www.viz.com/blog/posts/your-anime-guide-on-youtube (25 Aug 2026) و https://www.viz.com/anime/streaming
+- لا تغيير في المشغل أو صلاحيات التشغيل أو Worker API. لا دمج ولا نشر إنتاجي.
+
+- تنبيه توفر جغرافي: VIZ نفسها تقول إن توفر السلاسل يختلف حسب المنصة والبلد والنسخة، وتقارير منشورة عام 2023 وثّقت حجب بعض قوائم YouTube خارج الولايات المتحدة. لذلك يظل فحص الجزائر شرطاً قبل وسم أي عنوان بأنه متاح. لا يعني هذا أن الحجب الحالي مؤكد لكل عنوان.

@@ -5,6 +5,11 @@ assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include m
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg' && item.sourceId === 'free-documentary-nature'), 'Banda Sea documentary must use the exact verified publisher video and matching thumbnail');
 assert.equal(DOCUMENTARY_CATEGORIES.length, 6, 'documentary library must expose all six agreed categories');
 assert.ok(DOCUMENTARY_SOURCES.length >= 10, 'documentary directory must include an expanded set of publisher sources');
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'arte' && source.url === 'https://www.youtube.com/@arte'), 'official ARTE French documentary source must be available');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-space-power' && item.videoId === 'GC7w_HFW64I' && item.language === 'الإنجليزية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/GC7w_HFW64I/hqdefault.jpg'), 'dw-space-power must include exact publisher video, language and matching thumbnail');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-arabic-journalism-intelligence' && item.videoId === 'sT82OsL0OlQ' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/sT82OsL0OlQ/hqdefault.jpg'), 'dw-arabic-journalism-intelligence must include exact publisher video, language and matching thumbnail');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-mediterranean-lost-worlds' && item.videoId === 'IKfy_U2-b5Q' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/IKfy_U2-b5Q/hqdefault.jpg'), 'natgeo-mediterranean-lost-worlds must include exact publisher video, language and matching thumbnail');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'arte-hackers-privacy' && item.videoId === 'pmn3RGokZOM' && item.language === 'الفرنسية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/pmn3RGokZOM/hqdefault.jpg'), 'arte-hackers-privacy must include exact publisher video, language and matching thumbnail');
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'pbs-terra' && source.url === 'https://www.youtube.com/@pbsterra'), 'official PBS Terra source must be available for science and nature discovery');
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'free-documentary-history' && source.url === 'https://www.youtube.com/@FreeDocumentaryHistory'), 'official Free Documentary History source must be available for history discovery');
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'free-documentary-nature' && source.url === 'https://www.youtube.com/@FreeDocumentaryNature'), 'official Free Documentary Nature source must be available for wildlife discovery');
@@ -17,4 +22,4 @@ assert.ok(DOCUMENTARY_ITEMS.every((item) => item.officialUrl && new URL(item.off
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.videoId && item.thumbnailUrl?.includes(`/vi/${item.videoId}/`)), 'each documentary thumbnail must match its exact publisher video ID');
 assert.equal(searchDocumentaries('حيوانات').some((item) => item.id === 'aljazeera-animal-navigation'), true);
 assert.equal(searchDocumentaries('غير موجود').length, 0);
-console.log('DZ CINÉMA documentary taxonomy tests passed');
+console.log('DZ VISION documentary taxonomy tests passed');

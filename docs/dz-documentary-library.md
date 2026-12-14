@@ -89,3 +89,10 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - All entries use the official publisher embed. Do not proxy video data, bypass DRM/region restrictions, or treat channel membership/availability as a redistribution license.
 
 - Added two exact full-episode records from the verified Majid Kids channel: زكية الذكية | محل الألعاب (x2s2lgMs6II) and فطين | كرات فطين (8NoBhui-Lx4). Each uses the thumbnail generated from its own official video ID.
+
+
+## Documentary language expansion — 14 December 2026
+- Added two verified DW publisher videos: one English documentary on the emerging space-power competition (GC7w_HFW64I) and one Arabic documentary on journalists and German intelligence (sT82OsL0OlQ).
+- Added a verified National Geographic Abu Dhabi documentary on the lost worlds of the Mediterranean (IKfy_U2-b5Q).
+- Added a verified French-language ARTE documentary, Hackers : L’intimité violée (pmn3RGokZOM), with its publisher's stated replay window through 21 January 2027.
+- All four records carry exact publisher URLs, language metadata, and thumbnails derived from the matching video IDs. Playback remains on the publisher's embed; no regional availability is presumed.

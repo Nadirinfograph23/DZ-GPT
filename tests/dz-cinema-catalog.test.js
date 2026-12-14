@@ -35,6 +35,10 @@ assert.equal(searchCinemaItems('كاليميرو').some((item) => item.id === 's
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'anime'), 'anime section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation'), 'animation section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'documentary'), 'documentary section must exist');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'dw-space-power' && item.videoId === 'GC7w_HFW64I' && item.thumbnailUrl === 'https://i.ytimg.com/vi/GC7w_HFW64I/hqdefault.jpg' && item.sourceId === 'dw-doc'), 'dw-space-power must have an exact publisher video and matching thumbnail');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'dw-arabic-journalism-intelligence' && item.videoId === 'sT82OsL0OlQ' && item.thumbnailUrl === 'https://i.ytimg.com/vi/sT82OsL0OlQ/hqdefault.jpg' && item.sourceId === 'dw-doc-ar'), 'dw-arabic-journalism-intelligence must have an exact publisher video and matching thumbnail');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-mediterranean-lost-worlds' && item.videoId === 'IKfy_U2-b5Q' && item.thumbnailUrl === 'https://i.ytimg.com/vi/IKfy_U2-b5Q/hqdefault.jpg' && item.sourceId === 'natgeo-abu-dhabi'), 'natgeo-mediterranean-lost-worlds must have an exact publisher video and matching thumbnail');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'arte-hackers-privacy' && item.videoId === 'pmn3RGokZOM' && item.thumbnailUrl === 'https://i.ytimg.com/vi/pmn3RGokZOM/hqdefault.jpg' && item.sourceId === 'arte'), 'arte-hackers-privacy must have an exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.sourceId === 'free-documentary-nature' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg'), 'Banda Sea title must be present in the main cinema cards with matching official artwork');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'kids'), 'kids section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'sesame-street'), 'official Sesame Street content must be catalogued');

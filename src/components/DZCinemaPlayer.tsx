@@ -7,11 +7,12 @@ type Props = {
   title: string;
   attribution: string;
   licenseUrl?: string;
+  onPublisherFallback?: () => void;
 };
 
 const PLAYER_ERROR = 'تعذّر تشغيل هذا المصدر داخل المشغّل. قد يكون الرابط غير متاح أو يمنع المصدر التشغيل المباشر؛ جرّب مشغّل الناشر إن توفر.';
 
-export default function DZCinemaPlayer({ src, type, title, attribution, licenseUrl }: Props) {
+export default function DZCinemaPlayer({ src, type, title, attribution, licenseUrl, onPublisherFallback }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -74,7 +75,7 @@ export default function DZCinemaPlayer({ src, type, title, attribution, licenseU
         }}
       />
       {loading && !error && <p className="dzc-player-loading" role="status" aria-live="polite">جاري تجهيز الفيديو…</p>}
-      {error && <p className="dzc-player-error" role="alert">{error}</p>}
+      {error && <><p className="dzc-player-error" role="alert">{error}</p>{onPublisherFallback && <button type="button" className="dzc-secondary-button dzc-player-fallback" onClick={onPublisherFallback}>جرّب مشغّل الناشر داخل DZ CINÉMA</button>}</>}
       <div className="dzc-player-attribution">
         <span>{attribution}</span>
         {licenseUrl && <a href={licenseUrl} target="_blank" rel="noreferrer">تفاصيل الرخصة</a>}

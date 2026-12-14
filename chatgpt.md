@@ -3755,3 +3755,15 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - كشف فحص TypeScript الثاني أن تعريف callback لأحداث HLS لا يمرر الأنواع السياقية في إصدار hls.js المستخدم. تم ضبط callback صراحةً باستقبال `unknown[]` ثم قراءة `fatal` عبر نوع ضيق آمن.
 - commit الإصلاح: `e71bbbabc2e17a480a974dc69d3c4fc226518a48`.
 - يجب إعادة تشغيل CI على HEAD الأحدث قبل اعتماد الإصلاح؛ لا تزال اختبارات البناء قيد التحقق.
+
+
+### DZ CINÉMA — تقوية التشغيل الداخلي (14 ديسمبر 2026)
+
+- تم تحسين `src/components/DZCinemaPlayer.tsx` لإظهار حالة تجهيز الفيديو، وإظهار رسالة واضحة عند فشل MP4 أو HLS أو عند حدوث خطأ HLS قاتل.
+- يظل التشغيل بمبادرة المستخدم فقط؛ لا يوجد autoplay، ولا تمرير للفيديو عبر Cloudflare Worker.
+- تم الحفاظ على HLS.js مع دعم HLS الأصلي في المتصفحات التي توفره، ودعم MP4 عبر عنصر الفيديو الأصلي.
+- تبقى نسبة المصدر والرخصة ظاهرة أسفل المشغّل.
+- أضيف اختبار `tests/dz-cinema-player.test.js` إلى أمر build للتحقق من controls وplaysInline وHLS وظهور الأخطاء وعدم استخدام proxy.
+- أضيفت حالة تحميل بسيطة ومتوافقة مع الهاتف في `src/styles/dz-cinema.css`.
+- لا يثبت اختبار الشيفرة أن روابط البث تعمل فعلياً من الجزائر؛ يلزم اختبار تشغيل حقيقي على Android وPC لكل مصدر قبل توسيع قائمة روابط MP4/HLS.
+- لا يزال PR #251 مسودة مفتوحة ولم يتم دمجه أو نشره. لا تغييرات على Worker أو Vercel أو DZTube أو Live TV أو Radio.

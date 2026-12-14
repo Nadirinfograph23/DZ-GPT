@@ -81,3 +81,9 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - Its thumbnail is the matching publisher image https://i.ytimg.com/vi/8EUAg8A8HdY/hqdefault.jpg; do not replace it with a generic cartoon image.
 - This is an official publisher embed, not a redistributed stream. Availability, embedding and ads remain under the publisher's policies and may vary by territory.
 - Expand this shelf only with exact official Arabic-dubbed episode/video URLs and matching artwork; channel pages are discovery sources, not title records.
+
+## Expanded Arabic animation publishers — 14 December 2026
+- Official discovery channels: Spacetoon (@spacetoonyoutube), Cartoon Network MENA (@CartoonNetworkMENA), Nickelodeon Arabia (@NickelodeonArabia), and Majid Kids (@MajidKids).
+- Exact video entries: Spacetoon Calimero collection (8EUAg8A8HdY); Cartoon Network MENA Ben 10 classic compilation (TMIzM9oIZjE); Cartoon Network MENA Ben 10 season-start/end compilation (CqnTLtJN0_8).
+- Each title card uses the thumbnail derived from its exact official video ID. The Ben 10 videos are compilations of selected episodes, not a claim that every episode is available.
+- All entries use the official publisher embed. Do not proxy video data, bypass DRM/region restrictions, or treat channel membership/availability as a redistribution license.

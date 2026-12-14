@@ -51,3 +51,6 @@ These are exact video-backed artwork entries, not generic channel thumbnails. Th
 - A dedicated Arabic-dubbed animation shelf/section is added. The first exact entry is Spacetoon's official Calimero episode collection.
 - Its card and details use the exact YouTube publisher thumbnail derived from video ID 8EUAg8A8HdY; the player remains the official publisher embed.
 - Never substitute a channel avatar, unrelated poster, or guessed artwork for a title-specific thumbnail. Keep the existing neutral gradient fallback until matching official/reusable art is found.
+
+- The Arabic animation source shelf also includes the verified official channels Cartoon Network MENA, Nickelodeon Arabia, and Majid Kids. Only exact publisher videos with matching video-ID thumbnails are promoted to title cards; the channel links remain discovery sources.
+- Added two Cartoon Network MENA Ben 10 compilation entries with exact official video IDs and matching thumbnail URLs. Their descriptions explicitly identify them as selected episode compilations, not full-series availability.

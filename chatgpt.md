@@ -3871,3 +3871,12 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - Architecture: Cloudflare Worker remains the runtime; Vercel is domain-only. Existing /dz-cinema path and all DZ Agent, DZTube, Live TV, Radio, media and download contexts remain untouched.
 - Deployment: feature-branch changes only; no production merge, Cloudflare deployment, Vercel configuration or DNS changes performed.
 - Verification still required: run the full build/CI on the new HEAD, then test the Spacetoon embed and responsive artwork on Android and desktop from Algeria. A successful source-page check does not prove the exact video can play.
+
+
+## 2026-12-14 — توسعة مصادر الرسوم العربية والمصغرات المطابقة
+- أضيفت مصادر رسمية إضافية لقسم animation-ar: Cartoon Network MENA، Nickelodeon Arabia، وMajid Kids، إلى جانب Spacetoon.
+- أضيفت بطاقتا بن 10 من قناة Cartoon Network MENA: الفيديو الرسمي TMIzM9oIZjE (الكلاسيكي) والفيديو CqnTLtJN0_8 (نسخة بن 10)، مع مصغرة مشتقة من معرّف الفيديو نفسه لكل بطاقة.
+- وصف البطاقتين يوضح أنهما تجميعات لحلقات مختارة/بدايات ونهايات مواسم، وليس إتاحة كل حلقات المسلسل.
+- أضيفت مصادر القنوات إلى قائمة النطاقات الدقيقة في فاحص المصدر، وأضيفت اختبارات تتأكد من مطابقة videoId وofficialUrl وthumbnailUrl.
+- أضيفت لوحة مصادر رسمية داخل قسم الرسوم العربية. لم تتغير صلاحيات التشغيل أو مسارات Worker أو DZTube/Live TV/Radio.
+- لا دمج ولا نشر إنتاجي؛ يلزم إكمال CI واختبار التضمين الفعلي من الجزائر وعلى Android/PC.

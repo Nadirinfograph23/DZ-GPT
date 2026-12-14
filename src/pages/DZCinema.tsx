@@ -253,6 +253,18 @@ export default function DZCinema() {
           </>
         )}
 
+        {activeSection === 'animation-ar' && (
+          <section className="dzc-doc-source-panel">
+            <div className="dzc-shelf-heading"><h3>قنوات الرسوم المتحركة العربية</h3><span>{CINEMA_SOURCES.filter((source) => source.sections?.includes('animation-ar')).length} مصادر</span></div>
+            <div className="dzc-doc-source-grid">
+              {CINEMA_SOURCES.filter((source) => source.sections?.includes('animation-ar')).map((source) => (
+                <a key={source.id} href={source.url} target="_blank" rel="noreferrer"><strong>{source.name}</strong><span>{source.language}</span><small>استكشف القناة الرسمية ↗</small></a>
+              ))}
+            </div>
+            <p className="dzc-doc-source-note">المصادر الرسمية للاكتشاف؛ لا نعرض فيديو كحلقة كاملة إلا إذا كان رابط الناشر وصورته مطابقين. الإتاحة والإعلانات والتضمين تخضع لسياسة كل ناشر.</p>
+          </section>
+        )}
+
         {activeSection === 'home' ? shelves.map((shelf) => shelf.items.length > 0 && (
           <section className="dzc-shelf" key={shelf.id}>
             <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><button onClick={() => setActiveSection(shelf.id)}>عرض الكل <ChevronRight size={16} /></button></div>

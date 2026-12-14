@@ -22,6 +22,12 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spring' && item.videoId === '
 assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'animation-ar'), 'a dedicated Arabic-dubbed animation section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-calimero-ar' && item.section === 'animation-ar' && item.language === 'العربية — دبلجة' && item.sourceId === 'spacetoon' && item.videoId === '8EUAg8A8HdY' && item.officialUrl === 'https://www.youtube.com/watch?v=8EUAg8A8HdY' && item.thumbnailUrl === 'https://i.ytimg.com/vi/8EUAg8A8HdY/hqdefault.jpg'), 'Spacetoon Arabic-dubbed Calimero entry must have an exact official video and matching thumbnail');
 assert.ok(getCinemaSource('spacetoon'), 'official Spacetoon source must be catalogued');
+for (const id of ['cartoon-network-mena', 'nickelodeon-arabia', 'majid-kids']) {
+  assert.ok(getCinemaSource(id), `${id} official Arabic animation source must be catalogued`);
+}
+for (const [id, videoId] of [['cn-ben10-classic-ar', 'TMIzM9oIZjE'], ['cn-ben10-ar', 'CqnTLtJN0_8']]) {
+  assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.section === 'animation-ar' && item.language === 'العربية — دبلجة' && item.sourceId === 'cartoon-network-mena' && item.videoId === videoId && item.officialUrl === `https://www.youtube.com/watch?v=${videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`), `${id} must pair the exact official video with its matching thumbnail`);
+}
 assert.equal(searchCinemaItems('كاليميرو').some((item) => item.id === 'spacetoon-calimero-ar'), true);
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'anime'), 'anime section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation'), 'animation section must exist');

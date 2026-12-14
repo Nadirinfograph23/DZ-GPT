@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const player = readFileSync(new URL('../src/components/DZCinemaPlayer.tsx', import.meta.url), 'utf8');
 assert.match(player, /controls\s/,'internal player must expose native playback controls');
+assert.match(player, /'mp4' \| 'hls' \| 'mov'/, 'internal player must accept the verified Blender MOV container as well as MP4 and HLS');
 assert.match(player, /playsInline/, 'player must support inline playback on mobile');
 assert.match(player, /preload="metadata"/, 'player must avoid eagerly downloading full media');
 assert.match(player, /Hls\.isSupported\(\)/, 'HLS.js fallback must be available');

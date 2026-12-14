@@ -44,6 +44,7 @@ assert.ok(CINEMA_ITEMS.some((item) => item.section === 'kids'), 'kids section mu
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'sesame-street'), 'official Sesame Street content must be catalogued');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry'), 'classic cartoon catalogue must include Tom and Jerry');
 assert.ok(CINEMA_ITEMS.filter((item) => item.officialUrl).every((item) => new URL(item.officialUrl).hostname === 'www.youtube.com'), 'title-specific official links must point to YouTube publisher pages');
+assert.ok(CINEMA_ITEMS.filter((item) => item.videoId).every((item) => item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every video-backed catalogue card must use its exact publisher URL and matching thumbnail');
 assert.equal(searchCinemaItems('Sonic').some((item) => item.id === 'sonic-x'), true);
 assert.equal(searchCinemaItems('Cat').some((item) => item.id === 'cats-eye'), true);
 assert.equal(searchCinemaItems('Sprite Fright').some((item) => item.id === 'sprite-fright'), true);

@@ -55,3 +55,10 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - أضيفت قناة PBS Terra الرسمية (`https://www.youtube.com/@pbsterra`) إلى تصنيفات الطبيعة والعلوم والتكنولوجيا والحقائق والكوارث والهندسة، بالاستناد إلى صفحة PBS Digital Studios الرسمية التي تصفها بأنها قناة العلوم والطبيعة التابعة لها، وإلى بيانات قناة YouTube الموثقة.
 - أضيفت Free Documentary — History (`https://www.youtube.com/@FreeDocumentaryHistory`) إلى تصنيفي التاريخ والحقائق؛ القناة تعرض نفسها كجزء من شبكة Free Documentary التابعة لـ Quintus Studios. لا تُضاف فيديوهاتها إلى كتالوج التشغيل قبل تثبيت رابط الفيديو الكامل من القناة المالكة.
 - هذه إضافات لمصادر اكتشاف فقط؛ لا تعني أن كل فيديو متاح في الجزائر أو قابل للتضمين، ولا تمنح حق إعادة البث أو إزالة الإعلانات.
+
+
+## قنوات الطبيعة والمحيطات — Free Documentary
+
+- **Free Documentary — Nature**: `https://www.youtube.com/@FreeDocumentaryNature` — أفلام عن الحياة البرية والأنظمة البيئية والحيوانات، ضمن شبكة Quintus Studios.
+- **Free Documentary — Ocean**: `https://www.youtube.com/@FreeDocumentaryOcean` — وثائقيات المحيطات والحياة البحرية والبيئات العميقة، ضمن الشبكة نفسها.
+- أضيف المصدران إلى فئات الوثائقيات وإلى allowlist فاحص المصادر. تظل روابط القنوات للفهرسة والاكتشاف؛ يجب تسجيل رابط فيديو محدد وصورته من القناة المالكة قبل إدراج أي عنوان كمحتوى قابل للتشغيل.

@@ -10,7 +10,7 @@ export interface CinemaItem {
   officialUrl?: string;
   videoId?: string;
   playbackUrl?: string;
-  playbackType?: 'mp4' | 'hls';
+  playbackType?: 'mp4' | 'hls' | 'mov';
   playbackAttribution?: string;
   playbackLicenseUrl?: string;
   thumbnailUrl?: string;

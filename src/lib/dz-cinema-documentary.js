@@ -23,6 +23,8 @@ export const DOCUMENTARY_SOURCES = [
   { id: 'smithsonian', name: 'Smithsonian Channel', language: 'الإنجليزية', url: 'https://www.youtube.com/@SmithsonianChannel', categories: ['history', 'animals', 'facts', 'engineering'] },
   { id: 'pbs-terra', name: 'PBS Terra', language: 'الإنجليزية', url: 'https://www.youtube.com/@pbsterra', categories: ['animals', 'technology', 'facts', 'accidents', 'engineering'] },
   { id: 'free-documentary-history', name: 'Free Documentary — History', language: 'الإنجليزية', url: 'https://www.youtube.com/@FreeDocumentaryHistory', categories: ['history', 'facts'] },
+  { id: 'free-documentary-nature', name: 'Free Documentary — Nature', language: 'الإنجليزية', url: 'https://www.youtube.com/@FreeDocumentaryNature', categories: ['animals', 'facts', 'accidents'] },
+  { id: 'free-documentary-ocean', name: 'Free Documentary — Ocean', language: 'الإنجليزية', url: 'https://www.youtube.com/@FreeDocumentaryOcean', categories: ['animals', 'facts', 'engineering'] },
 ];
 
 export const DOCUMENTARY_ITEMS = [

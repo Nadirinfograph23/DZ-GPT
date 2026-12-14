@@ -9,6 +9,7 @@ import DZYouTubePlayer from '../components/DZYouTubePlayer';
 import '../styles/dz-cinema.css';
 
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
+const VISIBLE_CINEMA_SECTIONS = VISIBLE_CINEMA_SECTIONS;
 
 type SourceCheck = { sourceId: string; sourceName?: string; status: string; httpStatus: number | null; checkedAt: string; message: string };
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
@@ -175,7 +176,7 @@ export default function DZCinema() {
           <span className="dzc-brand-symbol">DZ</span><span>DZ <b>VISION</b></span>
         </button>
         <nav className="dzc-desktop-nav" aria-label="أقسام DZ VISION">
-          {CINEMA_SECTIONS.filter((section) => section.id !== 'home' && CINEMA_ITEMS.some((item) => item.section === section.id)).map((section) => (
+          {VISIBLE_CINEMA_SECTIONS.map((section) => (
             <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>{section.shortLabel}</button>
           ))}
         </nav>
@@ -186,7 +187,7 @@ export default function DZCinema() {
       </header>
 
       <div className="dzc-mobile-tabs">
-        {CINEMA_SECTIONS.filter((section) => section.id !== 'home').map((section) => (
+        {VISIBLE_CINEMA_SECTIONS.map((section) => (
           <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>{section.shortLabel}</button>
         ))}
       </div>
@@ -291,11 +292,12 @@ export default function DZCinema() {
 
       <nav className="dzc-bottom-nav" aria-label="التنقل السفلي">
         <button className={activeSection === 'home' ? 'active' : ''} onClick={() => setActiveSection('home')}><Tv size={18} /><span>الرئيسية</span></button>
-        <button className={activeSection === 'anime' ? 'active' : ''} onClick={() => setActiveSection('anime')}><Sparkles size={18} /><span>أنمي</span></button>
-        <button className={activeSection === 'animation' ? 'active' : ''} onClick={() => setActiveSection('animation')}><Film size={18} /><span>رسوم</span></button>
-        <button className={activeSection === 'animation-ar' ? 'active' : ''} onClick={() => setActiveSection('animation-ar')}><Sparkles size={18} /><span>كرتون عربي</span></button>
-        <button className={activeSection === 'documentary' ? 'active' : ''} onClick={() => setActiveSection('documentary')}><ShieldCheck size={18} /><span>وثائقيات</span></button>
-        <button className={activeSection === 'kids' ? 'active' : ''} onClick={() => setActiveSection('kids')}><Bookmark size={18} /><span>أطفال</span></button>
+        {VISIBLE_CINEMA_SECTIONS.map((section) => (
+          <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>
+            {section.id === 'documentary' ? <ShieldCheck size={18} /> : section.id === 'animation-ar' ? <Sparkles size={18} /> : <Film size={18} />}
+            <span>{section.shortLabel}</span>
+          </button>
+        ))}
       </nav>
 
       {selectedItem && <CinemaDetails item={selectedItem} onClose={() => setSelectedItem(null)} saved={savedIds.includes(selectedItem.id)} onToggleSaved={toggleSaved} />}

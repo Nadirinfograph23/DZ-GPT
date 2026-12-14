@@ -62,3 +62,13 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - **Free Documentary — Nature**: `https://www.youtube.com/@FreeDocumentaryNature` — أفلام عن الحياة البرية والأنظمة البيئية والحيوانات، ضمن شبكة Quintus Studios.
 - **Free Documentary — Ocean**: `https://www.youtube.com/@FreeDocumentaryOcean` — وثائقيات المحيطات والحياة البحرية والبيئات العميقة، ضمن الشبكة نفسها.
 - أضيف المصدران إلى فئات الوثائقيات وإلى allowlist فاحص المصادر. تظل روابط القنوات للفهرسة والاكتشاف؛ يجب تسجيل رابط فيديو محدد وصورته من القناة المالكة قبل إدراج أي عنوان كمحتوى قابل للتشغيل.
+
+
+## عنوان محدد — Free Documentary Nature: بحر باندا
+
+- العنوان: **The Banda Sea: Life in the Deepest Sea on Earth** / «بحر باندا | الحياة في أعمق بحار العالم».
+- الناشر: Free Documentary — Nature، قناة موثقة تابعة لشبكة Quintus Studios.
+- الفيديو الرسمي: `https://www.youtube.com/watch?v=aHuLeiTBR_U`.
+- الصورة المصغرة: `https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg`، مشتقة من معرّف الفيديو نفسه.
+- التصنيفات: الحيوانات والطبيعة، الحقائق والاكتشافات. الوصف المنشور يتناول بحر باندا في إندونيسيا والحياة البحرية والشعاب وأسماك القرش.
+- التشغيل عبر مشغّل الناشر؛ لا يوجد `playbackUrl` داخلي، ولا ادعاء بأن الفيديو متاح في الجزائر قبل اختباره.

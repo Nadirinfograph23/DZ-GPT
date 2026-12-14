@@ -25,4 +25,6 @@ assert.ok(DOCUMENTARY_ITEMS.every((item) => item.officialUrl && new URL(item.off
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.videoId && item.thumbnailUrl?.includes(`/vi/${item.videoId}/`)), 'each documentary thumbnail must match its exact publisher video ID');
 assert.equal(searchDocumentaries('حيوانات').some((item) => item.id === 'aljazeera-animal-navigation'), true);
 assert.equal(searchDocumentaries('غير موجود').length, 0);
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-last-half-hour-syria' && item.videoId === '2J1aMpvqfrw' && item.duration === '49:07' && item.publishedAt === '2026-12-13' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/2J1aMpvqfrw/hqdefault.jpg'), 'latest Al Jazeera Syria documentary must preserve exact video, date, duration, language and thumbnail');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-normandy-landing' && item.videoId === 'CNEB6Xmwyzc' && item.duration === '42:09' && item.publishedAt === '2026-12-09' && item.language === 'العربية' && item.thumbnailUrl === 'https://i.ytimg.com/vi/CNEB6Xmwyzc/hqdefault.jpg'), 'Al Jazeera Normandy documentary must preserve exact video, date, duration, language and thumbnail');
 console.log('DZ VISION documentary taxonomy tests passed');

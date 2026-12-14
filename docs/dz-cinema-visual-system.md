@@ -21,8 +21,6 @@ Secondary UX reference: https://github.com/jposn3r/tv-ui
 - Lazy-load card artwork, use `object-fit: cover`, and keep readable gradient overlays for title legibility.
 
 ## Artwork wired in this change
-- Big Buck Bunny — official Blender YouTube video thumbnail; official source video ID `YE7VzlLtp-4`.
-- Tears of Steel — official Blender YouTube video thumbnail; official source video ID `OHOpb2fS-cM`.
 - “حيوانات ترى المستقبل” — exact Al Jazeera Documentary publisher video thumbnail; source video ID `MU6_ZT5zo_s`.
 
 These are exact video-backed artwork entries, not generic channel thumbnails. Their thumbnails do not prove that the embedded video is available in Algeria.
@@ -40,7 +38,6 @@ These are exact video-backed artwork entries, not generic channel thumbnails. Th
 
 
 ## Hero artwork
-- The home hero uses the exact publisher thumbnail attached to the featured Blender title, rather than invented decorative poster art.
 - Selecting the hero opens that same catalogue title's detail panel; no playback claim is implied.
 - The image is eagerly loaded because it is above the fold; card artwork remains lazy-loaded.
 
@@ -56,3 +53,9 @@ These are exact video-backed artwork entries, not generic channel thumbnails. Th
 - Added two Cartoon Network MENA Ben 10 compilation entries with exact official video IDs and matching thumbnail URLs. Their descriptions explicitly identify them as selected episode compilations, not full-series availability.
 
 - Added two exact Majid Kids Arabic full-episode records (Zakia the Smart and Fateen) with publisher video IDs and matching YouTube thumbnails. Their publisher channel is verified; playback remains via the publisher's own player.
+
+## Updated playback decision — YouTube inside DZ VISION
+- YouTube-backed documentaries, animation and trailers play inside the DZ VISION detail/player experience through the official YouTube privacy-enhanced embed (youtube-nocookie.com).
+- A small non-interactive DZ VISION watermark is rendered as an interface overlay; it does not modify the publisher video, hide YouTube branding/controls, remove ads, or bypass territory and embed restrictions.
+- The same player component is used for official trailers and full publisher videos. Direct MP4/HLS remains a separate path only for sources with explicit playback permission.
+- The hero uses an exact verified documentary thumbnail. No Blender content is included in the catalogue.

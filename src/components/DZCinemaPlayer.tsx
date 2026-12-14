@@ -16,7 +16,7 @@ export default function DZCinemaPlayer({ src, type, title, attribution, licenseU
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    let hls: Hls | null = null;
+    let hls: InstanceType<typeof Hls> | null = null;
     setError('');
 
     if (type === 'hls') {

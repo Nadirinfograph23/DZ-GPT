@@ -207,7 +207,7 @@ export default function DZCinema() {
               <button className="dzc-hero-feature" onClick={() => setSelectedItem(heroItem)} aria-label={`تفاصيل ${heroItem.title}`}>
                 <img src={heroItem.thumbnailUrl} alt={`صورة ${heroItem.title}`} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" />
                 <span className="dzc-hero-feature-shade" />
-                <span className="dzc-hero-feature-label"><b>{heroItem.title}</b><small>عمل مفتوح من Blender · صورة من الفيديو الرسمي</small></span>
+                <span className="dzc-hero-feature-label"><b>{heroItem.title}</b><small>صورة من الناشر الرسمي</small></span>
                 <span className="dzc-hero-play"><Tv size={25} /></span>
               </button>
             ) : (

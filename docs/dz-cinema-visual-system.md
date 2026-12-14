@@ -1,4 +1,4 @@
-# DZ CINÉMA — Netflix-inspired visual system
+# DZ VISION — Netflix-inspired visual system
 
 ## Selected repository
 Primary compatible reference: https://github.com/deepanik/Netflix
@@ -43,3 +43,11 @@ These are exact video-backed artwork entries, not generic channel thumbnails. Th
 - The home hero uses the exact publisher thumbnail attached to the featured Blender title, rather than invented decorative poster art.
 - Selecting the hero opens that same catalogue title's detail panel; no playback claim is implied.
 - The image is eagerly loaded because it is above the fold; card artwork remains lazy-loaded.
+
+
+## DZ VISION brand and Arabic animation
+- The user-facing product name is DZ VISION. Keep the existing /dz-cinema route and dzc-* CSS identifiers for compatibility; they are internal implementation names, not visible branding.
+- The home experience prioritizes documentaries while retaining anime, animation, children's programming, films, and trailers.
+- A dedicated Arabic-dubbed animation shelf/section is added. The first exact entry is Spacetoon's official Calimero episode collection.
+- Its card and details use the exact YouTube publisher thumbnail derived from video ID 8EUAg8A8HdY; the player remains the official publisher embed.
+- Never substitute a channel avatar, unrelated poster, or guessed artwork for a title-specific thumbnail. Keep the existing neutral gradient fallback until matching official/reusable art is found.

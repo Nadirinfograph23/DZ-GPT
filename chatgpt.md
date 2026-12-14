@@ -3860,3 +3860,14 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 
 - أضيف إعلانان/تشويقان رسميان محددان إلى كتالوج Blender: `Cosmos Laundromat: First Cycle` عبر `u8Y6S6ev-Vg`، و`Elephants Dream` عبر teaser `9hadPkDuTrE`. كلاهما من قناة Blender الموثقة، وحُفظت بيانات الإعلان في حقول مستقلة عن `videoId` الخاص بالعمل الكامل.
 - اختبارات الكتالوج تتحقق من أن معرّف الإعلان والرابط والمصدر منفصلة ومطابقة؛ لا يُعامل teaser غير رسمي أو الفيلم الكامل كإعلان.
+
+## 2026-12-14 — DZ VISION rename and Arabic animation shelf
+- User decision: rename the user-facing streaming library from DZ CINÉMA to DZ VISION. Preserve the existing /dz-cinema route and internal dzc-* selectors/classes to avoid breaking navigation, CSS, or saved-list compatibility.
+- UI updates on feature branch feat/dz-cinema-image-first-20261214: visible page branding, detail labels, search text, hero copy, section kicker and footer now say DZ VISION. Home shelves include a dedicated animation-ar section named «رسوم متحركة مدبلجة بالعربية».
+- Verified Arabic animation source: official Spacetoon YouTube channel https://www.youtube.com/@spacetoonyoutube. Added the official Calimero episode collection 8EUAg8A8HdY with its exact matching thumbnail https://i.ytimg.com/vi/8EUAg8A8HdY/hqdefault.jpg. It uses the publisher embed; no redistribution or guaranteed Algeria availability is claimed.
+- Source checker: added the exact Spacetoon YouTube host allowlist entry; no arbitrary URL checking was introduced.
+- Regression coverage: catalogue tests assert the dedicated Arabic section, source, exact video ID, matching thumbnail, and Arabic-language metadata. Source-manager tests automatically cover all catalogued sources.
+- Artwork policy: continue using exact publisher thumbnails or properly licensed title artwork. Do not fabricate poster URLs or use unrelated images; keep the designed gradient fallback only when verified artwork is unavailable.
+- Architecture: Cloudflare Worker remains the runtime; Vercel is domain-only. Existing /dz-cinema path and all DZ Agent, DZTube, Live TV, Radio, media and download contexts remain untouched.
+- Deployment: feature-branch changes only; no production merge, Cloudflare deployment, Vercel configuration or DNS changes performed.
+- Verification still required: run the full build/CI on the new HEAD, then test the Spacetoon embed and responsive artwork on Android and desktop from Algeria. A successful source-page check does not prove the exact video can play.

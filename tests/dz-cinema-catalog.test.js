@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { CINEMA_ITEMS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
+import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
 assert.ok(CINEMA_ITEMS.length >= 30, 'catalog should include a broad initial set of anime, animation, documentary and movie titles');
 assert.ok(CINEMA_TRAILER_PUBLISHERS.length >= 10, 'official trailer publisher directory should cover major studios and streaming publishers');
@@ -19,6 +19,10 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'cosmos-laundromat' && item.tr
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'elephants-dream' && item.trailerVideoId === '9hadPkDuTrE' && item.trailerUrl === 'https://www.youtube.com/watch?v=9hadPkDuTrE' && item.trailerSource.includes('Blender')), 'Elephants Dream must use its exact Blender teaser separately from the full film');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'sintel' && item.videoId === 'eRsGyueVLvQ' && item.license.includes('CC BY 3.0') && item.thumbnailUrl === 'https://i.ytimg.com/vi/eRsGyueVLvQ/hqdefault.jpg' && !item.playbackUrl), 'Sintel must use its official Blender video and matching artwork without implying direct playback');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spring' && item.videoId === 'WhWc3b3KhnY' && item.license.includes('CC BY 4.0') && item.thumbnailUrl === 'https://i.ytimg.com/vi/WhWc3b3KhnY/hqdefault.jpg' && !item.playbackUrl), 'Spring must use its official Blender Studio video and matching artwork without implying direct playback');
+assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'animation-ar'), 'a dedicated Arabic-dubbed animation section must exist');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-calimero-ar' && item.section === 'animation-ar' && item.language === 'العربية — دبلجة' && item.sourceId === 'spacetoon' && item.videoId === '8EUAg8A8HdY' && item.officialUrl === 'https://www.youtube.com/watch?v=8EUAg8A8HdY' && item.thumbnailUrl === 'https://i.ytimg.com/vi/8EUAg8A8HdY/hqdefault.jpg'), 'Spacetoon Arabic-dubbed Calimero entry must have an exact official video and matching thumbnail');
+assert.ok(getCinemaSource('spacetoon'), 'official Spacetoon source must be catalogued');
+assert.equal(searchCinemaItems('كاليميرو').some((item) => item.id === 'spacetoon-calimero-ar'), true);
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'anime'), 'anime section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation'), 'animation section must exist');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'documentary'), 'documentary section must exist');
@@ -39,4 +43,4 @@ for (const id of ['viz-death-note', 'viz-hunter-x-hunter', 'viz-inuyasha', 'viz-
 for (const id of ['viz-bleach-movies', 'viz-rwby', 'viz-yashahime', 'viz-yaiba', 'viz-blue-dragon', 'viz-captain-tsubasa', 'viz-captain-tsubasa-junior', 'viz-bakuman', 'viz-genie-family', 'viz-zom-100', 'viz-sailor-moon', 'viz-ranma', 'viz-vampire-knight', 'viz-mr-osomatsu']) {
   assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.sourceId === 'viz'), `${id} must be linked to the official VIZ source`);
 }
-console.log('DZ CINÉMA catalogue tests passed');
+console.log('DZ VISION catalogue tests passed');

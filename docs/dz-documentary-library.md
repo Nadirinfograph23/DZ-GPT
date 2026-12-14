@@ -1,4 +1,4 @@
-# DZ DOCUMENTARY — Library expansion
+# DZ VISION — Documentary library expansion
 
 ## Agreed editorial taxonomy
 The documentary area is organized into six primary categories:
@@ -72,3 +72,12 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - الصورة المصغرة: `https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg`، مشتقة من معرّف الفيديو نفسه.
 - التصنيفات: الحيوانات والطبيعة، الحقائق والاكتشافات. الوصف المنشور يتناول بحر باندا في إندونيسيا والحياة البحرية والشعاب وأسماك القرش.
 - التشغيل عبر مشغّل الناشر؛ لا يوجد `playbackUrl` داخلي، ولا ادعاء بأن الفيديو متاح في الجزائر قبل اختباره.
+
+
+## Arabic-dubbed animation — 14 December 2026
+- Added a dedicated animation-ar section for Arabic-dubbed cartoons, separate from general animation and Japanese anime.
+- Added the official Spacetoon source: https://www.youtube.com/@spacetoonyoutube.
+- Added one exact publisher title: كاليميرو | مغامرات الصداقة, official video https://www.youtube.com/watch?v=8EUAg8A8HdY.
+- Its thumbnail is the matching publisher image https://i.ytimg.com/vi/8EUAg8A8HdY/hqdefault.jpg; do not replace it with a generic cartoon image.
+- This is an official publisher embed, not a redistributed stream. Availability, embedding and ads remain under the publisher's policies and may vary by territory.
+- Expand this shelf only with exact official Arabic-dubbed episode/video URLs and matching artwork; channel pages are discovery sources, not title records.

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const player = readFileSync(new URL('../src/components/DZCinemaPlayer.tsx', import.meta.url), 'utf8');
 assert.match(player, /controls\s/,'internal player must expose native playback controls');
-assert.match(player, /'mp4' \| 'hls' \| 'mov'/, 'internal player must accept the verified Blender MOV container as well as MP4 and HLS');
+assert.match(player, /'mp4' \| 'hls' \| 'mov'/, 'direct player must support approved MP4, HLS and MOV media types');
 assert.match(player, /playsInline/, 'player must support inline playback on mobile');
 assert.match(player, /preload="metadata"/, 'player must avoid eagerly downloading full media');
 assert.match(player, /Hls\.isSupported\(\)/, 'HLS.js fallback must be available');
@@ -12,7 +12,7 @@ assert.match(player, /onError=\{\(\) =>/, 'MP4 and native media errors must be s
 assert.match(player, /data\?\.fatal/, 'fatal HLS errors must be surfaced');
 assert.match(player, /تفاصيل الرخصة/, 'license attribution must remain visible');
 assert.match(player, /onPublisherFallback/, 'failed internal playback must offer the embedded publisher player when available');
-assert.match(player, /جرّب مشغّل الناشر داخل DZ CINÉMA/, 'publisher fallback must stay inside the cinema experience');
+assert.match(player, /جرّب مشغّل الناشر داخل DZ VISION/, 'publisher fallback must stay inside the cinema experience');
 assert.doesNotMatch(player, /autoplay/, 'playback must remain user-initiated');
 assert.doesNotMatch(player, /fetch\s*\(/, 'video must not be proxied through the application worker');
 console.log('DZ CINÉMA internal player tests passed');

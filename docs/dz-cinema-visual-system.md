@@ -37,3 +37,9 @@ These are exact video-backed artwork entries, not generic channel thumbnails. Th
 - No new TMDB API key or server proxy is introduced.
 - No internal player or territory playback test is added by this visual-only change.
 - The hero/banner still needs a selected, verified title image and responsive art direction in the next visual pass.
+
+
+## Hero artwork
+- The home hero uses the exact publisher thumbnail attached to the featured Blender title, rather than invented decorative poster art.
+- Selecting the hero opens that same catalogue title's detail panel; no playback claim is implied.
+- The image is eagerly loaded because it is above the fold; card artwork remains lazy-loaded.

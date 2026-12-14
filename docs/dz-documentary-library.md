@@ -108,3 +108,8 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - The watermark is part of the player interface only; original publisher video, YouTube ads/branding, embed permissions and regional availability remain unchanged.
 - Animation discovery must produce exact publisher-owned video records with matching thumbnails. Channel directory links alone are not catalogued as episodes.
 - Blender Studio and Blender Open Movies are excluded from the library and source directory by product scope.
+## Verified YouTube animation expansion — 14 December 2026
+- The visible catalogue now excludes title placeholders that do not have an exact publisher video ID and matching video thumbnail. This prevents source-directory entries from masquerading as playable library items.
+- Added official Spacetoon items: Slugterra full-episode stream (CawP1UFWjlI), Hani the Tiger clip (TdbUh7Lu4cU), Saud Rescue Center Part 2 Episode 1 (C8QwGxIwaU4), Adventures Palace Season 6 Episodes 7 and 8 (5VOmTAg4w5c; s6hxR_h5mRY), and Saud Rescue Center Episode 8 (EPkhIJktJYQ).
+- Added WB Kids full-episode compilation for Tom & Jerry Gokko and Looney Tunes Gokko (Yijgc5ShFws).
+- Each card uses the exact thumbnail derived from its own publisher video ID and opens in the unified DZ VISION YouTube player. Publisher availability and embed permission still need real-device testing in Algeria.

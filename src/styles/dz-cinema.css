@@ -78,3 +78,10 @@
 .dzc-doc-source-grid span,.dzc-doc-source-grid small{font-size:11px;color:#aab7ca}
 .dzc-doc-source-note{margin:13px 0 0;color:#aab7ca;font-size:11px;line-height:1.8}
 @media(max-width:600px){.dzc-doc-source-panel{padding:13px}.dzc-doc-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dzc-doc-category-bar{margin-inline:-2px}}
+
+
+/* Publisher-hosted video player: no video proxying or DRM circumvention. */
+.dzc-publisher-player{margin:18px 0 4px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(0,0,0,.28)}
+.dzc-publisher-player iframe{display:block;width:100%;aspect-ratio:16/9;min-height:190px;border:0;border-radius:10px;background:#000}
+.dzc-publisher-player p{margin:9px 2px 0;color:#aebbd0;font-size:11px;line-height:1.8}
+@media(max-width:560px){.dzc-publisher-player{padding:8px}.dzc-publisher-player iframe{min-height:170px}}

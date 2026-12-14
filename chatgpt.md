@@ -3832,3 +3832,11 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - كشف CI أن عنوان PBS Terra الرسمي يستخدم المضيف `youtube.com` دون بادئة `www`، بينما كانت قائمة السماح تحتوي `www.youtube.com` فقط.
 - أضيف المضيف الدقيق `youtube.com` إلى allowlist الخاصة بالمصدر `pbs-terra` فقط؛ لم تتم إضافة wildcard أو توسيع السماح العام.
 - اختبار فاحص المصادر الحالي يمر على كل مصدر في الكتالوج ويتأكد من أن المضيف معتمد؛ يعاد تشغيله ضمن CI بعد التصحيح.
+
+
+### DZ CINÉMA — إضافة قناتي الطبيعة والمحيطات من Free Documentary
+- أضيف المصدران الرسميان `Free Documentary — Nature` (`@FreeDocumentaryNature`) و`Free Documentary — Ocean` (`@FreeDocumentaryOcean`) إلى دليل الوثائقيات والكتالوج العام.
+- التصنيفات: Nature للحيوانات والطبيعة والحقائق والكوارث؛ Ocean للحيوانات والحقائق والهندسة البحرية.
+- أضيفت المضيفات الدقيقة `www.youtube.com` و`youtube.com` إلى allowlist لكل مصدر، مع اختبارات تتأكد من ظهور المصادر الجديدة.
+- القناتان تابعتان لشبكة Quintus Studios بحسب صفحات YouTube الموثقة؛ إدراجهما يضيف مسارات اكتشاف فقط، ولا يثبت أن كل فيديو متاح أو قابل للتضمين في الجزائر.
+- لا دمج ولا نشر إنتاجي، ولا تغيير في Worker أو DZTube أو Live TV أو Radio.

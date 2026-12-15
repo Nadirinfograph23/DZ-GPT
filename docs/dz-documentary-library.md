@@ -202,3 +202,11 @@ The official publisher's metadata identifies the channel as Cartoon Network MENA
 ## Sami the Amateur Scientist — 15 December 2026
 
 Added **سامي هاوي التجارب العلمية** to the Arabic animation/classic-program discovery shelf. Search results include archival uploads from accounts that are not verified rights holders; therefore the entry is search-only and is not added to the playable catalogue. No third-party embed or outbound viewing link is exposed in the app. Add an episode to the internal DZ VISION player only after confirming an authorized publisher and an embed-compatible exact video.
+
+## Expanded documentary publisher shelves — 15 December 2026
+
+Added requested source coverage for the Egyptian AlWathaeqya channel, Quest Arabiya, Animal Planet, HISTORY, Asharq Documentary, Al Jazeera 360, Discovery, RT Arabic, and Shahid's documentary catalogue. Verified YouTube playlist directories are registered for AlWathaeqya, Quest Arabiya, Animal Planet, HISTORY, Asharq Documentary, and Al Jazeera 360; DW Arabic remains a separate verified publisher source. Discovery and RT Arabic are represented as publisher discovery sources pending confirmation of a suitable current official YouTube playlist; Shahid remains a platform catalogue and is not treated as a public YouTube playlist.
+
+Three exact publisher uploads were added to the playable index: AlWathaeqya's **السادات والمعركة** (`4NbeDiJ6hyM`) and **آخر أيام الجماعة** (`V11-QEIHww8`), plus DW Arabic's **المخاوف من الذكاء الاصطناعي** (`lXobxamMTk8`). Each uses its matching YouTube thumbnail URL and the existing in-app publisher embed. Availability in Algeria and embed permission must still be tested at playback time. No outbound viewing links are exposed in the documentary source panel; source cards are informational and playback remains inside DZ VISION.
+
+Artwork rule: use the exact video thumbnail associated with each video ID; request `maxresdefault` only where the publisher supplies it, with `hqdefault` as the reliable fallback. Never use unrelated poster art or a playlist thumbnail as if it represented an individual film.

@@ -263,7 +263,12 @@ export default function DZCinema() {
               <div className="dzc-shelf-heading"><h3>قنوات وثائقية موثوقة</h3><span>{DOCUMENTARY_SOURCES.length} مصادر</span></div>
               <div className="dzc-doc-source-grid">
                 {DOCUMENTARY_SOURCES.filter((source) => activeDocumentaryCategory === 'all' || source.categories.includes(activeDocumentaryCategory)).map((source) => (
-                  <a key={source.id} href={source.url} target="_blank" rel="noreferrer"><strong>{source.name}</strong><span>{source.language}</span><small>استكشف القناة الرسمية ↗</small></a>
+                  <article key={source.id}>
+                    <strong>{source.name}</strong>
+                    <span>{source.language}</span>
+                    <small>{source.status || 'مصدر موثق للاكتشاف؛ لا يعني أن كل فيديو متاح للتضمين أو المشاهدة في الجزائر.'}</small>
+                    <span className="dzc-internal-only-label">المشاهدة داخل DZ VISION فقط</span>
+                  </article>
                 ))}
               </div>
               <p className="dzc-doc-source-note">روابط القنوات للاكتشاف فقط؛ لا تعني أن كل فيديو مجاني أو متاح في الجزائر أو مرخّص لإعادة البث. تُعرض العناوين المحددة بعد التحقق من رابط الناشر.</p>

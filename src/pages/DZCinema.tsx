@@ -280,7 +280,7 @@ export default function DZCinema() {
             <h1>اكتشف عالماً<br /><em>من الحكايات.</em></h1>
             <p>وثائقيات بالعربية والفرنسية والإنجليزية، ورسوم متحركة عربية، وأنمي وأفلام — في مكتبة واحدة بتجربة مرئية على الهاتف والكمبيوتر.</p>
             <div className="dzc-hero-actions">
-              <button className="dzc-primary-button" onClick={() => setActiveSection('home')}><Film size={18} /> تصفح المكتبة</button>
+              <button className="dzc-primary-button" onClick={() => document.getElementById('dzc-library-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Film size={18} /> تصفح المكتبة</button>
               <button className="dzc-secondary-button" onClick={() => setShowSources(true)}><ShieldCheck size={17} /> مصادر المحتوى</button>
             </div>
             <div className="dzc-hero-trust"><span><Check size={14} /> بدون إعلانات يضيفها DZ VISION</span><span><ShieldCheck size={14} /> تشغيل وفق الترخيص</span></div>
@@ -312,7 +312,7 @@ export default function DZCinema() {
         </div>
 
         {activeSection === 'home' && !query && (
-          <section className="dzc-library-categories" aria-label="أقسام مكتبة DZ VISION">
+          <section id="dzc-library-categories" className="dzc-library-categories" aria-label="أقسام مكتبة DZ VISION">
             {libraryCategoryCards.map((category) => {
               const imageUrl = category.item?.thumbnailUrl || category.item?.posterUrl || (category.item?.videoId ? `https://i.ytimg.com/vi/${category.item.videoId}/hqdefault.jpg` : '');
               return (

@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import {
   LayoutGrid, Home, Bot, MessageCircle, BookOpen,
   Video, BarChart2, Wrench, Globe, ScanText, X, ChevronRight,
-  FileSpreadsheet, Gamepad2, Github, Radio, Award, Clapperboard, FolderOpen
+  FileSpreadsheet, Gamepad2, Github, Radio, Award, Clapperboard, FolderOpen, Image
 } from 'lucide-react'
 import '../styles/quick-nav.css'
 
@@ -22,6 +22,7 @@ const NAV_ITEMS: NavItem[] = [
   { path: '/dzchat',       label: 'DZ Chat',      labelEn: 'Live Chat',    icon: <MessageCircle size={18} />,   color: '#38bdf8' },
   { path: '/quran',        label: 'القرآن AI',    labelEn: 'AI Quran',     icon: <BookOpen size={18} />,        color: '#fbbf24' },
   { path: '/dz-tube',      label: 'DZ Tube',      labelEn: 'Video AI',     icon: <Video size={18} />,           color: '#f87171' },
+  { path: '/dz-cinema',    label: 'DZ VISION',    labelEn: 'Cinema & Docs', icon: <Clapperboard size={18} />,     color: '#c084fc' },
   { path: '/stats',        label: 'الإحصائيات',   labelEn: 'Stats',        icon: <BarChart2 size={18} />,       color: '#34d399' },
   { path: '/tools',        label: 'الأدوات',      labelEn: 'Tools',        icon: <Wrench size={18} />,          color: '#fb923c' },
   { path: '/web-builder',  label: 'Web Builder',  labelEn: 'Site Builder', icon: <Globe size={18} />,           color: '#a78bfa' },
@@ -30,7 +31,7 @@ const NAV_ITEMS: NavItem[] = [
   { path: '/le3ba',        label: 'DZ Le3ba',     labelEn: 'Word Games',   icon: <Gamepad2 size={18} />,        color: '#fb7185' },
   { path: '/github-agent', label: 'DZ GitHub',    labelEn: 'Git Deploy',   icon: <Github size={18} />,          color: '#60a5fa' },
   { path: '/radio',        label: 'DZ Radio',     labelEn: 'Live Radio',   icon: <Radio size={18} />,           color: '#38bdf8' },
-  { path: '/media',        label: 'DZ Media',     labelEn: 'صور وفيديو AI', icon: <Clapperboard size={18} />,   color: '#e879f9' },
+  { path: '/media',        label: 'DZ Media',     labelEn: 'صور وفيديو AI', icon: <Image size={18} />,           color: '#e879f9' },
   { path: '/my-projects',  label: 'مشاريعي',      labelEn: 'My Projects',  icon: <FolderOpen size={18} />,      color: '#34d399' },
   {
     path: '/dz-agent-certificate.html',

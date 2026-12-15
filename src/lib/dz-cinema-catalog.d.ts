@@ -4,10 +4,25 @@ export interface CinemaItem {
   originalTitle: string;
   section: string;
   year?: number;
+  duration?: string;
   kind: string;
   language?: string;
   sourceId: string;
   officialUrl?: string;
+  videoId?: string;
+  trailerVideoId?: string;
+  trailerUrl?: string;
+  trailerSource?: string;
+  publishedAt?: string;
+  reviewStatus?: 'pending' | 'approved';
+  sourceName?: string;
+  sourceChannelUrl?: string;
+  playbackUrl?: string;
+  playbackType?: 'mp4' | 'hls' | 'mov';
+  playbackAttribution?: string;
+  playbackLicenseUrl?: string;
+  thumbnailUrl?: string;
+  posterUrl?: string;
   license?: string;
   featured?: boolean;
   description: string;
@@ -25,6 +40,7 @@ export interface CinemaSource {
 export interface CinemaSection { id: string; label: string; shortLabel: string }
 export const CINEMA_SECTIONS: CinemaSection[];
 export const CINEMA_SOURCES: CinemaSource[];
+export const CINEMA_TRAILER_PUBLISHERS: Array<{ id: string; name: string; url: string }>;
 export const CINEMA_ITEMS: CinemaItem[];
 export function getCinemaSource(sourceId: string): CinemaSource | null;
 export function searchCinemaItems(query: string, items?: CinemaItem[]): CinemaItem[];

@@ -1,0 +1,46 @@
+name: DZ VISION — publisher feed discovery
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dz-vision-feed-discovery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    name: Discover new official publisher uploads
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Discover recent channel uploads
+        run: node scripts/sync-dz-cinema-feed.js
+      - name: Propose feed updates for review
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: ${{ github.ref_name }}
+          branch: automation/dz-vision-feed-${{ github.ref_name }}
+          delete-branch: false
+          commit-message: 'chore(dz-vision): refresh official publisher feed'
+          title: 'DZ VISION: new official publisher uploads'
+          body: |
+            Automated discovery of recent uploads from curated official YouTube publisher RSS feeds.
+
+            Every discovered item is marked `pending` and remains non-playable in DZ VISION until a human verifies the exact publisher, content completeness, matching thumbnail, embedding permission and Algeria availability. This PR does not alter the approved playback catalogue.
+          add-paths: |
+            public/dz-cinema-feed.json

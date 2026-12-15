@@ -3658,3 +3658,254 @@ Make DZ Agent understand and speak natural Algerian Darija, including Arabic-scr
 - لا تغيير في المشغل أو صلاحيات التشغيل أو Worker API. لا دمج ولا نشر إنتاجي.
 
 - تنبيه توفر جغرافي: VIZ نفسها تقول إن توفر السلاسل يختلف حسب المنصة والبلد والنسخة، وتقارير منشورة عام 2023 وثّقت حجب بعض قوائم YouTube خارج الولايات المتحدة. لذلك يظل فحص الجزائر شرطاً قبل وسم أي عنوان بأنه متاح. لا يعني هذا أن الحجب الحالي مؤكد لكل عنوان.
+
+
+## 2026-12-14 — DZ CINÉMA: إصلاح أنواع الصور وإضافة صورة Hero موثقة
+
+- **فرع العمل:** `feat/dz-cinema-image-first-20261214`، PR [#251](https://github.com/Nadirinfograph23/DZ-GPT/pull/251). لا دمج ولا نشر إنتاجي.
+- **سبب الإصلاح:** CI على commit `d6e34df67324b06853259d1f84f416f7ea826b25` كشف أخطاء TypeScript لأن `CinemaItem` لا يعرّف حقول الصور المستخدمة في الواجهة.
+- **الإصلاح:** أضيفت الحقول الاختيارية `videoId` و`thumbnailUrl` و`posterUrl` إلى `src/lib/dz-cinema-catalog.d.ts`، commit `2a258ec34c63ee3368a48cf4a72de26402fd5f70`. نجحت فحوص CI الثلاثة لهذا commit: Validate dashboard data fix وDZ Agent Live TV CI وCurrent Officeholder Verification CI.
+- **تطوير Hero:** استُبدلت الملصقات الزخرفية بصورة العنوان المميز الموثقة من فيديو Blender الرسمي؛ النقر يفتح تفاصيل Big Buck Bunny ولا يطلق تشغيل فيديو وهمياً. الصورة تُحمّل بأولوية عالية لأنها أعلى الصفحة، بينما صور البطاقات تبقى lazy-loaded. التغييرات في `src/pages/DZCinema.tsx` و`src/styles/dz-cinema.css` و`docs/dz-cinema-visual-system.md`، وآخر SHA لهذه المجموعة `1044b331fa3ab08da66eac926792e8160a812cd3`.
+- **CI على SHA الأخير:** نجحت فحوص Validate dashboard data fix وDZ Agent Live TV CI وCurrent Officeholder Verification CI (Actions runs: [49238523097](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/49238523097)، [49238523105](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/49238523105)، [49238523132](https://github.com/Nadirinfograph23/DZ-GPT/actions/runs/49238523132)).
+- **المتبقي:** لم تُغطَّ الصور جميع عناصر الكتالوج الـ81؛ لم يُدمج بعد تصنيف الوثائقيات في واجهة الصفحة؛ لا يوجد مشغل فيديو داخلي أو تحقق تشغيل فعلي من الجزائر؛ ولم يتم فحص بصري حقيقي على Android والكمبيوتر.
+- **الحماية:** لا تغييرات في Worker أو DZTube أو Live TV أو Radio أو التنزيلات أو DNS. لا نشر Vercel. لا تعتبر CI نجاحاً بصرياً أو إثبات تشغيل المحتوى.
+- **الخطوة التالية:** توصيل تصنيفات الوثائقيات ومصادرها بالواجهة، ثم توسيع سجلات الفيديوهات المحددة ذات روابط الناشرين والصور الدقيقة، مع إبقاء أي عنوان غير متحقق كعنصر فهرسة فقط.
+
+
+## 2026-12-14 — DZ CINÉMA: ربط تصنيفات الوثائقيات ومصادرها بالواجهة
+
+- **الفرع:** `feat/dz-cinema-image-first-20261214`، PR #251 (مسودة مفتوحة؛ لا دمج ولا نشر).
+- **التغيير:** تم توصيل `DOCUMENTARY_CATEGORIES` و`DOCUMENTARY_SOURCES` من `src/lib/dz-cinema-documentary.js` بصفحة `src/pages/DZCinema.tsx`.
+- **واجهة الوثائقيات:** ستظهر أزرار تصنيف «الحيوانات والطبيعة»، «التكنولوجيا والاختراعات»، «التاريخ والحضارات»، «الحقائق والاكتشافات»، «الحوادث والكوارث»، و«الهندسة والمشاريع العملاقة»، إضافة إلى «الكل». اختيار التصنيف يفلتر عناوين الوثائقيات التي لها ربط تصنيفي موثق.
+- **دليل المصادر:** تظهر القنوات الوثائقية الثمانية بحسب التصنيف المختار، مع اللغة ورابط القناة الرسمية. أضيف تنبيه واضح بأن رابط القناة لا يثبت مجانية كل فيديو أو توفره في الجزائر أو حق إعادة بثه.
+- **التنسيق:** تصميم متجاوب للهواتف والكمبيوتر، مع أزرار تصنيف قابلة للتمرير أفقياً على الشاشات الصغيرة وبطاقات مصادر متجاوبة.
+- **الاختبار:** أضيف `tests/dz-cinema-documentary.test.js` للتحقق من وجود التصنيفات الستة، مصادر HTTPS، ربط كل عمل بمصدر وتصنيف معروف، وروابط فيديوهات محددة من الناشر. أُدرج الاختبار في بداية `npm run build` عبر `package.json`.
+- **Commits:** واجهة `aab9a78173d6e1991718ea0ea1e9fe6673a2ecfb`؛ CSS `65c153ba15aa2b238426418d027cab0b62babb0a`؛ build test hook `9bc45786f16f64ef8c6d53892339c72e26ebd100`؛ اختبار الوحدة `0bd648433f02e9d60bfcb938fcebdb28611aa604`.
+- **CI:** GitHub Actions بدأت على SHA `0bd648433f02e9d60bfcb938fcebdb28611aa604`؛ وقت تدوين السجل كانت عدة وظائف ما تزال قيد التنفيذ. لا يوجد حتى الآن إثبات نجاح `npm run build` أو فحص مرئي للهاتف/الكمبيوتر.
+- **حدود البيانات الحالية:** يوجد حالياً عنوان وثائقي محدد واحد مربوط بتصنيفاته في بيانات الوثائقيات؛ بقية المصادر تظهر كقنوات اكتشاف ولا تُعرض كعناوين قابلة للتشغيل. لا مشغل جديد ولا روابط بث مخمّنة.
+- **الحماية:** لا تعديل Worker أو DZTube أو Live TV أو Radio أو download contexts أو DNS، ولا نشر Vercel/Cloudflare.
+- **الخطوة التالية:** توسيع مجموعة العناوين الوثائقية المحددة من فيديوهات الناشرين الرسمية مع روابط وصور مطابقة لكل فيديو، ثم استكمال اختبار البناء والواجهة قبل أي دمج.
+
+
+## 2026-12-14 — DZ CINÉMA: توسيع العناوين الوثائقية الموثقة ومعالجة أنواع TypeScript
+
+- **فرع العمل:** `feat/dz-cinema-image-first-20261214`، PR #251 مسودة مفتوحة، غير مدموج وغير منشور.
+- **توسعة العناوين:** أصبح في فهرس الوثائقيات 7 أعمال محددة بروابط فيديو دقيقة وصور مصغرة مبنية على Video ID:
+  - الجزيرة الوثائقية: «حيوانات ترى المستقبل»، «من رحم العواصف»، «أسرار المدن المفقودة | تيكال»، «ساعة الجزري»، «الحفارة»، «البشير الإبراهيمي».
+  - ناشونال جيوغرافيك أبوظبي: «الانهيار فوق كاتماندو».
+- **التصنيف:** رُبطت العناوين بتصنيفات الحيوانات والطبيعة، التكنولوجيا والاختراعات، التاريخ والحضارات، الحقائق والاكتشافات، الحوادث والكوارث، والهندسة والمشاريع العملاقة. لم تُنشأ روابط تشغيل أو صور تخمينية.
+- **مصادر التحقق:** قنوات الناشرين الرسمية على YouTube، مع بحث عن الفيديوهات المحددة والعناوين والوصف؛ مثال رابط فيديو مباشر من قناة الجزيرة الوثائقية للحفارة: `https://www.youtube.com/watch?v=lZ4mmzUKzmo`، وفيديو Nat Geo: `https://www.youtube.com/watch?v=yQ-v7ItXdBM`. thumbnails مشتقة من معرفات الفيديو المطابقة. هذا لا يثبت توفر التشغيل في الجزائر أو الإذن بإعادة البث.
+- **فشل CI الذي عولج:** TypeScript لم يجد تعريفات للموديول `dz-cinema-documentary.js` وأظهر implicit-any. أضيف `src/lib/dz-cinema-documentary.d.ts` لتعريف الفئات والمصادر والعناوين ودالة البحث، وتم تضييق نوع Map في صفحة DZCinema.
+- **الاختبارات:** أضيف `tests/dz-cinema-documentary.test.js` إلى بداية `npm run build`، ويتحقق من 7 عناوين على الأقل، والتصنيفات الستة، وروابط HTTPS، ووجود مصدر وتصنيف صالحين لكل عنوان.
+- **Commits الأخيرة:** توسيع الكتالوج `ef3daf29c7405f67e0eabed55478b1f051239984`؛ تصنيفات البيانات `2355ebfa17934281cc9de19aa50029fd19c08fcc`؛ اختبار التوسعة `e5c9551a3d31d620ff9bc37572dba4ba90370d17`؛ تعريفات TypeScript `81910c022d969180ce6fd79b6058829299f2d6f3`؛ ضبط نوع Map `64118a1cf130a457ecbee67a3b7e04553eedd961`.
+- **CI:** بعد إضافة تعريفات TypeScript نجحت 8 وظائف CI على SHA `81910c022d969180ce6fd79b6058829299f2d6f3`، منها DZ Agent Live TV وBook Finder وDynamic Router وFootball Matchday وDZ Tube verification. على SHA الأحدث `64118a1cf130a457ecbee67a3b7e04553eedd961` ما زالت بعض وظائف البناء قيد التنفيذ وقت آخر فحص؛ لا تعلن اكتمال البناء حتى تنتهي.
+- **حدود التشغيل:** جميع الأعمال السبعة روابط ناشر/تضمين خارجي فقط؛ لا مشغل داخلي مضاف، ولا اختبار فيديو فعلي من الجزائر، ولا اختبار بصري Android/PC.
+- **الحماية:** لا تغييرات في Worker أو DZTube أو Live TV أو Radio أو التنزيلات أو DNS؛ لا نشر Vercel أو Cloudflare.
+- **الخطوة التالية:** مراقبة CI على SHA `64118a1cf130a457ecbee67a3b7e04553eedd961` وإصلاح أي فشل قبل متابعة تطوير المشغل، ثم اختبار فيديوهات محددة من الجزائر على Android والكمبيوتر.
+
+
+### متابعة CI النهائية — 2026-12-14
+- اكتملت وظائف CI الثماني على SHA البرمجي `64118a1cf130a457ecbee67a3b7e04553eedd961` بنتيجة `success`: Current Officeholder Verification، Book Finder Regression، Dynamic Router and Evidence Guard، DZ Agent Live TV، DZ Tube Free Download Verification، Programming Agent Regression، Validate Football Matchday Feature، وValidate dashboard data fix.
+- تم فحص سجل وظيفة Programming Agent Regression: ظهر سطر نجاح اختبار `DZ CINÉMA documentary taxonomy tests passed`، ثم `tsc -b` و`vite build`، واكتمل البناء دون أخطاء TypeScript.
+- أخطاء البناء السابقة على SHA `6302e28` كانت بسبب غياب تعريفات TypeScript لموديول الوثائقيات؛ تمت معالجتها بإضافة `dz-cinema-documentary.d.ts` وتحديد نوع Map، ثم نجح البناء على SHA `64118a1`.
+- آخر HEAD للفرع بعد تحديث سجل التسليم فقط: `5e93aa6f2e089578c838ae4e3999a9e67f9f6589`. هذا commit توثيقي لا يغيّر التطبيق؛ لذلك نتيجة CI البرمجية أعلاه تنطبق على الكود في `64118a1`.
+- PR #251 ما زال Draft/Open وغير مدموج. لا نشر إنتاجي ولا اختبار بصري حقيقي بعد.
+
+
+## 2026-12-14 — DZ CINÉMA: تضمين مشغّل الناشر الرسمي داخل تفاصيل العمل
+
+- **التغيير:** أضيف زر «تشغيل بمشغّل الناشر» داخل نافذة تفاصيل العنوان عندما يحتوي الكتالوج على `videoId` موثّق. يفتح مشغّل YouTube الرسمي عبر نطاق الخصوصية `youtube-nocookie.com/embed/<videoId>` بعد ضغط المستخدم، دون autoplay.
+- **التجربة:** يحتفظ المستخدم برابط فتح الفيديو على YouTube كخيار احتياطي إذا منع الناشر التضمين أو لم يعمل الفيديو في منطقته. تظهر ملاحظة أن الفيديو يخضع لسياسات الناشر والإعلانات والقيود الجغرافية، وأن التضمين لا يمنح DZ CINÉMA حقوق إعادة البث.
+- **الحدود التقنية:** هذا تضمين لمشغّل الناشر، وليس مشغلاً داخلياً مستقلاً ولا Proxy للفيديو. لم تتم إضافة تجاوز DRM أو geo-block، ولا نقل بايتات الفيديو عبر Cloudflare Worker.
+- **الملفات:** `src/pages/DZCinema.tsx` و`src/styles/dz-cinema.css`. أضيف اختبار يضمن أن صورة كل عنوان وثائقي تطابق Video ID الدقيق في `tests/dz-cinema-documentary.test.js`.
+- **Commits:** واجهة المشغّل `06c713b86ef8c68d1b862909693e58d7fa7d42e4`؛ CSS `5752c43509b750f93fcf739e2ab8c534d7a1bdd2`؛ اختبار تطابق thumbnail/video ID `9840ed753724cdc3587798eaf7b15e21ae8cd94b`.
+- **CI:** فحوص جديدة بدأت على SHA `5752c43509b750f93fcf739e2ab8c534d7a1bdd2`، والاختبار الإضافي دفع commit أحدث؛ يلزم انتظار فحوص آخر HEAD قبل إعلان نجاح هذه المرحلة.
+- **ما لم يُثبت:** لم يتم اختبار الفيديوهات فعلياً من الجزائر أو على Android/PC، وقد يمنع الناشر التضمين لفيديو محدد. لا يزال المشغل الداخلي MP4/HLS للمصادر المرخصة مرحلة مستقلة لاحقة.
+- **الحماية:** لا تغيير Worker أو DZTube أو Live TV أو Radio أو التنزيلات أو DNS؛ لا دمج ولا نشر إنتاجي.
+
+
+### متابعة نهائية — مشغّل الناشر وفحص تطابق الصور — 2026-12-14
+- كشف اختبار تطابق thumbnails أن أول عنصر وثائقي في ملف التصنيفات كان يفتقد نسختي `videoId` و`thumbnailUrl` رغم وجودهما في الكتالوج الرئيسي؛ أضيفت القيم المطابقة للفيديو الرسمي `MU6_ZT5zo_s` في commit `08c53d36dedddaa1dcd1c795ed5af9b818d39c14`.
+- على SHA `08c53d36dedddaa1dcd1c795ed5af9b818d39c14` نجحت جميع وظائف CI الثماني، ومنها Programming Agent Regression. سجل الوظيفة يؤكد نجاح اختبار `DZ CINÉMA documentary taxonomy tests passed` ثم `tsc -b` و`vite build` دون أخطاء TypeScript.
+- أضيف تضمين YouTube privacy-enhanced بعد ضغط المستخدم في نافذة تفاصيل العمل، مع رابط فتح خارجي كخيار احتياطي وتنبيه أن الإعلان/القيود والحقوق تبقى لدى الناشر. هذا ليس مشغلاً داخلياً مستقلاً.
+- **حالة الفرع:** PR #251 ما زال Draft/Open وغير مدموج. لم يحدث نشر Cloudflare أو Vercel. لا يوجد فحص بصري حقيقي أو اختبار تشغيل من الجزائر بعد.
+- **الخطوة التالية:** معاينة الواجهة على Android والكمبيوتر واختبار كل فيديو مضمّن من الجزائر؛ بعدها فقط يُبحث في مشغل MP4/HLS داخلي للمصادر المرخصة والمصرح بها.
+
+
+## 2026-12-14 — DZ CINÉMA internal MP4/HLS player foundation
+
+- Added isolated `src/components/DZCinemaPlayer.tsx`; it supports native MP4 playback and HLS via the already-installed `hls.js`, with native HLS fallback, cleanup, fatal-error feedback, browser controls, inline mobile playback, and visible attribution/license link.
+- Connected the player to title details through explicit `playbackUrl`, `playbackType`, `playbackAttribution`, and `playbackLicenseUrl` fields. No generic catalogue item is treated as playable merely because it has a publisher URL or YouTube ID.
+- Enabled internal playback for Big Buck Bunny using Blender's official direct MP4 release URL. The title is CC BY 3.0; its attribution is shown and the original end credits must remain intact. Official source: https://peach.blender.org/download/ and https://download.blender.org/demo/movies/BBB/.
+- Kept the official YouTube embed as an optional publisher-player fallback for the same title. Other YouTube-only titles continue to use publisher embeds; no rights are inferred from the embed.
+- Added catalog regression assertions for the internal-player allowlist and attribution metadata. Player is route-local to DZ CINÉMA and does not import or modify DZTube, Live TV, Radio, or shared media contexts.
+- This branch is not a production deployment branch: `.github/workflows/deploy-cloudflare-worker.yml` deploys only on pushes to `devin/1774405518-init-dz-gpt` and `main`; this feature branch does not trigger production deployment. Do not merge or deploy without explicit approval.
+- CI/build and actual playback from Algeria still need to be run/verified. A configured direct URL and successful compilation do not prove that the source responds with browser-compatible range requests in the user's network.
+
+
+### متابعة CI — إصلاح نوع HLS
+
+- كشف أول فحص TypeScript أن تعريف متغير HLS استخدم قيمة الاستيراد كنوع (`Hls | null`). تم إصلاحه في `src/components/DZCinemaPlayer.tsx` باستخدام `InstanceType<typeof Hls>`، ما يسمح باستنتاج أنواع callback الخاصة بأحداث HLS.
+- commit الإصلاح: `c8a89fa7b51d5f57235c1c014b9b5d58950c59d8`.
+- نتائج CI السابقة تخص SHA الأسبق `985436b16705b20ab94bc86d25b512034535e22d`، وقد فشلت في خطوة TypeScript لهذا السبب. لا تعتبر الإصلاح ناجحاً حتى تعمل مجموعة الاختبارات والبناء على commit الإصلاح أو أحدث منه.
+
+
+### متابعة CI الثانية — ضبط callback لأخطاء HLS
+
+- كشف فحص TypeScript الثاني أن تعريف callback لأحداث HLS لا يمرر الأنواع السياقية في إصدار hls.js المستخدم. تم ضبط callback صراحةً باستقبال `unknown[]` ثم قراءة `fatal` عبر نوع ضيق آمن.
+- commit الإصلاح: `e71bbbabc2e17a480a974dc69d3c4fc226518a48`.
+- يجب إعادة تشغيل CI على HEAD الأحدث قبل اعتماد الإصلاح؛ لا تزال اختبارات البناء قيد التحقق.
+
+
+### DZ CINÉMA — تقوية التشغيل الداخلي (14 ديسمبر 2026)
+
+- تم تحسين `src/components/DZCinemaPlayer.tsx` لإظهار حالة تجهيز الفيديو، وإظهار رسالة واضحة عند فشل MP4 أو HLS أو عند حدوث خطأ HLS قاتل.
+- يظل التشغيل بمبادرة المستخدم فقط؛ لا يوجد autoplay، ولا تمرير للفيديو عبر Cloudflare Worker.
+- تم الحفاظ على HLS.js مع دعم HLS الأصلي في المتصفحات التي توفره، ودعم MP4 عبر عنصر الفيديو الأصلي.
+- تبقى نسبة المصدر والرخصة ظاهرة أسفل المشغّل.
+- أضيف اختبار `tests/dz-cinema-player.test.js` إلى أمر build للتحقق من controls وplaysInline وHLS وظهور الأخطاء وعدم استخدام proxy.
+- أضيفت حالة تحميل بسيطة ومتوافقة مع الهاتف في `src/styles/dz-cinema.css`.
+- لا يثبت اختبار الشيفرة أن روابط البث تعمل فعلياً من الجزائر؛ يلزم اختبار تشغيل حقيقي على Android وPC لكل مصدر قبل توسيع قائمة روابط MP4/HLS.
+- لا يزال PR #251 مسودة مفتوحة ولم يتم دمجه أو نشره. لا تغييرات على Worker أو Vercel أو DZTube أو Live TV أو Radio.
+
+
+### DZ CINÉMA — مسار احتياطي داخل المشغّل (14 ديسمبر 2026)
+
+- أضيف إلى `DZCinemaPlayer` خيار `onPublisherFallback` الاختياري.
+- عند فشل MP4 أو HLS، تظهر رسالة الخطأ وزر «جرّب مشغّل الناشر داخل DZ CINÉMA» إذا كان للعمل `videoId` رسمي متاح.
+- الزر يغلق المشغّل الداخلي ويفتح تضمين YouTube privacy-enhanced داخل نافذة تفاصيل العمل نفسها؛ لا يفتح صفحة خارجية تلقائياً.
+- إذا لم يوجد `videoId`، لا يظهر زر احتياطي وهمي.
+- أضيفت اختبارات تغطي وجود callback ورسالة الانتقال إلى مشغّل الناشر.
+- ما زال يلزم اختبار تشغيل فعلي لكل عنوان من الجزائر؛ نجاح الاختبارات لا يثبت إتاحة الفيديو أو السماح بالتضمين.
+- التغييرات محصورة في DZ CINÉMA، ولم يتم تعديل Worker أو إعدادات Vercel أو DZTube أو Live TV أو Radio.
+
+### DZ CINÉMA — إعادة ضبط حالة المشغّل بين العناوين (14 ديسمبر 2026)
+
+- تمت إضافة effect في تفاصيل العمل لإغلاق المشغّل الداخلي ومشغّل الناشر عند تغيّر `item.id`.
+- يمنع ذلك انتقال حالة تشغيل عنوان سابق إلى العنوان التالي عند التنقل بين بطاقات المكتبة.
+- أضيف assertion إلى اختبار `dz-cinema-player.test.js` للتحقق من إعادة الضبط.
+- هذا اختبار ثابت لمصدر الواجهة؛ يلزم لاحقاً اختبار تفاعلي على الهاتف والكمبيوتر.
+
+
+## 2026-12-14 — DZ CINÉMA: توسيع دليل مصادر الوثائقيات
+
+- أضيف مصدران رسميان/ناشران إلى دليل الوثائقيات: PBS Terra للعلوم والطبيعة والتكنولوجيا، وFree Documentary — History للتاريخ والحقائق.
+- أضيف المصدران إلى كل من `DOCUMENTARY_SOURCES` و`CINEMA_SOURCES` حتى تتطابق واجهة الاكتشاف مع دليل المصادر العام.
+- تم توسيع اختبار الوثائقيات ليتحقق من وجود المصدرين وروابط القنوات المحددة.
+- التوثيق يوضح أن هذه قنوات اكتشاف وليست عناوين فيديو قابلة للتشغيل تلقائياً؛ يجب إضافة فيديو محدد من الناشر وصورته المطابقة بعد التحقق من الإتاحة في الجزائر.
+- مصادر التحقق: PBS Digital Studios الرسمية تصف PBS Terra بأنها وجهة العلوم والطبيعة؛ وقناة YouTube الرسمية PBS Terra تعرض محتوى الطبيعة والعلوم والتقنية. قناة Free Documentary — History تعرض محتوى تاريخياً وتذكر بيانات الناشر Quintus Studios.
+- لا تغييرات في المشغّل أو Worker أو DZTube أو Live TV أو Radio أو التنزيلات. لا دمج ولا نشر إنتاجي.
+
+
+### DZ CINÉMA — توسيع التشغيل الداخلي لأفلام Blender المفتوحة (14 ديسمبر 2026)
+
+- أضيف تشغيل داخلي لعنوان **Tears of Steel** عبر رابط MOV مباشر على خادم Blender الرسمي: `https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov`.
+- تم توسيع نوع المشغّل لدعم حاوية MOV عبر عنصر HTML video نفسه، دون proxy أو تحويل ملفات.
+- بيانات النسب: `(CC) Blender Foundation | mango.blender.org`، والرخصة CC BY 3.0 مع إبقاء شارة النهاية الأصلية كاملة.
+- تم ربط صورة مصغرة وفيديو الناشر الرسمي المطابق `R6MlUcmOul8` كخيار بديل داخل DZ CINÉMA.
+- تم تحديث اختبار الكتالوج ليتحقق من عنوان Tears of Steel والرابط ونوع MOV والرخصة، مع الحفاظ على تحقق Big Buck Bunny بصيغة MP4.
+- أضيف تحقق ثابت لقبول MOV في المشغّل.
+- ملاحظة توافق: MOV لا يعمل بالضرورة في كل متصفح/جهاز؛ عند فشل التشغيل يظهر خيار مشغّل الناشر. يلزم اختبار فعلي على Android وPC.
+
+
+### DZ CINÉMA — ربط Cosmos Laundromat بالناشر الرسمي (14 ديسمبر 2026)
+
+- تم تحديث بطاقة **Cosmos Laundromat: First Cycle** إلى عنوان العمل المحدد بدلاً من اسم عام.
+- أضيف رابط الفيديو الرسمي من قناة Blender Foundation: `https://www.youtube.com/watch?v=Y-rmzh0PI3c` وصورته المصغرة المطابقة من نفس معرّف الفيديو.
+- يفتح العنوان عبر مشغّل YouTube الرسمي المضمّن داخل تفاصيل DZ CINÉMA.
+- لم تتم إضافة `playbackUrl`؛ لا ندّعي وجود رابط بث مباشر مرخص أو تشغيل داخلي لهذا العمل.
+- أضيف اختبار يضمن تطابق رابط الفيديو والصورة وعدم إظهار تشغيل داخلي غير متحقق.
+- مرجع التحقق: قناة Blender الرسمية تصف العمل بأنه الفيلم المفتوح «Cosmos Laundromat: First Cycle»؛ وصف الناشر يذكر إتاحة الفيلم وإعادة المزج وفق ترخيصه. يبقى التشغيل تابعاً لسياسات YouTube وإتاحة الجزائر.
+
+
+### DZ CINÉMA — ربط Sintel وSpring بالمصادر الرسمية (14 ديسمبر 2026)
+
+- أضيفت روابط فيديوهات Blender / Blender Studio الرسمية إلى بطاقتي **Sintel** و**Spring** مع صور مصغرة من معرّفات الفيديو نفسها.
+- بيانات الرخصة: Sintel — CC BY 3.0؛ Spring — CC BY 4.0 وفق صفحة الترخيص الخاصة بمشروع Spring.
+- التشغيل عبر تضمين مشغّل الناشر الرسمي داخل صفحة التفاصيل. لم تتم إضافة روابط MP4 مباشرة، لذلك لا يُعرض أي ادعاء بتشغيل داخلي لهذين العنوانين.
+- أضيفت اختبارات تؤكد تطابق معرّفات الفيديو والصور والرخصة وعدم وجود `playbackUrl` غير متحقق.
+- التحقق المرجعي: قناة Blender الرسمية لفيلم Sintel، وقناة Blender Studio الرسمية لفيلم Spring، وصفحة Spring Licensing.
+
+
+### DZ CINÉMA — تصحيح نطاق PBS Terra في فاحص المصادر
+
+- كشف CI أن عنوان PBS Terra الرسمي يستخدم المضيف `youtube.com` دون بادئة `www`، بينما كانت قائمة السماح تحتوي `www.youtube.com` فقط.
+- أضيف المضيف الدقيق `youtube.com` إلى allowlist الخاصة بالمصدر `pbs-terra` فقط؛ لم تتم إضافة wildcard أو توسيع السماح العام.
+- اختبار فاحص المصادر الحالي يمر على كل مصدر في الكتالوج ويتأكد من أن المضيف معتمد؛ يعاد تشغيله ضمن CI بعد التصحيح.
+
+
+### DZ CINÉMA — إضافة قناتي الطبيعة والمحيطات من Free Documentary
+- أضيف المصدران الرسميان `Free Documentary — Nature` (`@FreeDocumentaryNature`) و`Free Documentary — Ocean` (`@FreeDocumentaryOcean`) إلى دليل الوثائقيات والكتالوج العام.
+- التصنيفات: Nature للحيوانات والطبيعة والحقائق والكوارث؛ Ocean للحيوانات والحقائق والهندسة البحرية.
+- أضيفت المضيفات الدقيقة `www.youtube.com` و`youtube.com` إلى allowlist لكل مصدر، مع اختبارات تتأكد من ظهور المصادر الجديدة.
+- القناتان تابعتان لشبكة Quintus Studios بحسب صفحات YouTube الموثقة؛ إدراجهما يضيف مسارات اكتشاف فقط، ولا يثبت أن كل فيديو متاح أو قابل للتضمين في الجزائر.
+- لا دمج ولا نشر إنتاجي، ولا تغيير في Worker أو DZTube أو Live TV أو Radio.
+
+
+### DZ CINÉMA — أول عنوان محدد من Free Documentary Nature
+- أضيف فيلم «بحر باندا | الحياة في أعمق بحار العالم» إلى `DOCUMENTARY_ITEMS` وإلى `CINEMA_ITEMS` حتى يظهر فعلياً في بطاقات المكتبة ومرشحات التصنيف.
+- رابط الناشر المحدد: `https://www.youtube.com/watch?v=aHuLeiTBR_U`، والصورة مشتقة من نفس Video ID. التصنيف: الحيوانات والحقائق؛ المصدر: Free Documentary — Nature.
+- اختبارات الوثائقيات والكتالوج تتحقق من تطابق Video ID والصورة والمصدر في الملفين.
+- التحقق من الفيديو جاء من صفحة قناة Free Documentary Nature الموثقة التي تعرض العنوان والوصف؛ التشغيل يبقى عبر تضمين الناشر ويتطلب فحص التوفر الجغرافي.
+
+### DZ CINÉMA — دليل الإعلانات التشويقية للأفلام (14 ديسمبر 2026)
+
+- أضيف دليل لقنوات ناشري الإعلانات الرسمية: Warner Bros. وUniversal Pictures وSony Pictures Entertainment وParamount وDisney وLionsgate وA24 وNetflix وPrime Video وApple TV وBlender Studio.
+- أضيف إلى تفاصيل كل عمل سينمائي زر مستقل للبحث عن الإعلان الرسمي المطابق بعنوان الفيلم؛ لا يعاد استخدام معرّف فيديو الفيلم الكامل كأنه إعلان.
+- تدعم بنية بيانات العنوان حقولاً مستقلة للإعلان (`trailerVideoId` و`trailerUrl` و`trailerSource`) حتى يمكن تضمين إعلان رسمي محدد داخل DZ CINÉMA بعد التحقق من القناة والعنوان.
+- إذا لم يتوفر معرّف إعلان رسمي موثوق، يفتح الزر بحث YouTube بعنوان العمل وعبارة Official Trailer بدلاً من عرض مشغّل أو صورة مصطنعة.
+- يظل زر تشغيل الفيلم الكامل منفصلاً وواضح التسمية عن زر الإعلان التشويقي.
+- لم تتم إضافة معرّفات Trailer إلا بعد التحقق من تطابقها مع العمل وناشره الرسمي. أضيف لاحقاً إعلانان/تشويقان محددان لـ Blender كما هو موثق أدناه؛ بقية العناوين تستخدم بحثاً دقيقاً عن الإعلان ولا تعرض فيديو غير مؤكد.
+- التغييرات ضمن PR #251 فقط؛ لا دمج ولا نشر، ولا تعديل لـ Cloudflare Worker أو Vercel أو DZTube أو Live TV أو Radio.
+
+- أضيف إعلانان/تشويقان رسميان محددان إلى كتالوج Blender: `Cosmos Laundromat: First Cycle` عبر `u8Y6S6ev-Vg`، و`Elephants Dream` عبر teaser `9hadPkDuTrE`. كلاهما من قناة Blender الموثقة، وحُفظت بيانات الإعلان في حقول مستقلة عن `videoId` الخاص بالعمل الكامل.
+- اختبارات الكتالوج تتحقق من أن معرّف الإعلان والرابط والمصدر منفصلة ومطابقة؛ لا يُعامل teaser غير رسمي أو الفيلم الكامل كإعلان.
+
+## 2026-12-14 — DZ VISION rename and Arabic animation shelf
+- User decision: rename the user-facing streaming library from DZ CINÉMA to DZ VISION. Preserve the existing /dz-cinema route and internal dzc-* selectors/classes to avoid breaking navigation, CSS, or saved-list compatibility.
+- UI updates on feature branch feat/dz-cinema-image-first-20261214: visible page branding, detail labels, search text, hero copy, section kicker and footer now say DZ VISION. Home shelves include a dedicated animation-ar section named «رسوم متحركة مدبلجة بالعربية».
+- Verified Arabic animation source: official Spacetoon YouTube channel https://www.youtube.com/@spacetoonyoutube. Added the official Calimero episode collection 8EUAg8A8HdY with its exact matching thumbnail https://i.ytimg.com/vi/8EUAg8A8HdY/hqdefault.jpg. It uses the publisher embed; no redistribution or guaranteed Algeria availability is claimed.
+- Source checker: added the exact Spacetoon YouTube host allowlist entry; no arbitrary URL checking was introduced.
+- Regression coverage: catalogue tests assert the dedicated Arabic section, source, exact video ID, matching thumbnail, and Arabic-language metadata. Source-manager tests automatically cover all catalogued sources.
+- Artwork policy: continue using exact publisher thumbnails or properly licensed title artwork. Do not fabricate poster URLs or use unrelated images; keep the designed gradient fallback only when verified artwork is unavailable.
+- Architecture: Cloudflare Worker remains the runtime; Vercel is domain-only. Existing /dz-cinema path and all DZ Agent, DZTube, Live TV, Radio, media and download contexts remain untouched.
+- Deployment: feature-branch changes only; no production merge, Cloudflare deployment, Vercel configuration or DNS changes performed.
+- Verification still required: run the full build/CI on the new HEAD, then test the Spacetoon embed and responsive artwork on Android and desktop from Algeria. A successful source-page check does not prove the exact video can play.
+
+
+## 2026-12-14 — توسعة مصادر الرسوم العربية والمصغرات المطابقة
+- أضيفت مصادر رسمية إضافية لقسم animation-ar: Cartoon Network MENA، Nickelodeon Arabia، وMajid Kids، إلى جانب Spacetoon.
+- أضيفت بطاقتا بن 10 من قناة Cartoon Network MENA: الفيديو الرسمي TMIzM9oIZjE (الكلاسيكي) والفيديو CqnTLtJN0_8 (نسخة بن 10)، مع مصغرة مشتقة من معرّف الفيديو نفسه لكل بطاقة.
+- وصف البطاقتين يوضح أنهما تجميعات لحلقات مختارة/بدايات ونهايات مواسم، وليس إتاحة كل حلقات المسلسل.
+- أضيفت مصادر القنوات إلى قائمة النطاقات الدقيقة في فاحص المصدر، وأضيفت اختبارات تتأكد من مطابقة videoId وofficialUrl وthumbnailUrl.
+- أضيفت لوحة مصادر رسمية داخل قسم الرسوم العربية. لم تتغير صلاحيات التشغيل أو مسارات Worker أو DZTube/Live TV/Radio.
+- لا دمج ولا نشر إنتاجي؛ يلزم إكمال CI واختبار التضمين الفعلي من الجزائر وعلى Android/PC.
+
+
+## 2026-12-14 — إضافة حلقات عربية كاملة من قناة ماجد
+- أضيفت حلقتان رسميتان إلى قسم الرسوم العربية من قناة Majid Kids الموثقة: «زكية الذكية | محل الألعاب» (x2s2lgMs6II) و«فطين | كرات فطين» (8NoBhui-Lx4).
+- لكل حلقة رابط فيديو رسمي ومصغرة مطابقة مشتقة من Video ID، مع اللغة العربية وتصنيف الحلقة الكاملة. التشغيل عبر مشغّل الناشر فقط.
+- أضيفت assertions لاختبار تطابق رابط الفيديو والصورة والناشر واللغة. لم يتم نشر أو دمج التغيير.
+
+
+## 2026-12-14 — توسيع الوثائقيات بثلاث لغات
+- أضيفت قناة ARTE الرسمية إلى دليل المصادر لتغطية الوثائقيات الفرنسية.
+- أضيفت أربعة عناوين موثقة: DW الإنجليزية عن التنافس على الفضاء (GC7w_HFW64I)، DW العربية عن الصحفيين والاستخبارات الألمانية (sT82OsL0OlQ)، ناشونال جيوغرافيك أبوظبي عن عوالم البحر المتوسط (IKfy_U2-b5Q)، وARTE الفرنسية عن الجرائم السيبرانية والخصوصية (pmn3RGokZOM).
+- أضيفت كل العناوين إلى كتالوج العرض وقائمة DOCUMENTARY_ITEMS مع التصنيفات واللغة والرابط الرسمي والصورة المطابقة لمعرّف الفيديو.
+- أضيف مصدر ARTE إلى allowlist الدقيق واختبارات التغطية؛ لا تجاوز جغرافي أو إعادة استضافة للفيديو.
+- أصبح الفهرس يحتوي على 12 وثائقياً محدداً بفيديو رسمي ومصغرة مطابقة، مع ضرورة استمرار التوسع واختبار الإتاحة الفعلية في الجزائر.
+
+
+## 2026-12-14 — إضافة وثائقيين جديدين وتدقيق أعداد الكتالوج
+- أضيف إلى الكتالوج الرئيسي وقائمة DOCUMENTARY_ITEMS في PR #251 فيلما الجزيرة الوثائقية: «آخر نصف ساعة | ماذا حدث في دمشق ليلة سقوط الأسد؟» (2J1aMpvqfrw، 49:07، نشر 2026-12-13) و«أكبر إنزال بحري في التاريخ | لماذا عجز هتلر عن صده؟» (CNEB6Xmwyzc، 42:09، نشر 2026-12-09).
+- لكل عنوان رابط فيديو رسمي ومصغرة مشتقة من Video ID المطابق، مع اللغة العربية والتصنيف والتاريخ والمدة.
+- **تصحيح عدّ سابق:** تدقيق مصفوفة `CINEMA_ITEMS` على الفرع وجد 98 عنواناً قبل الإضافة، لا 144؛ أصبح العدد 100 عنوان بعد الإضافة. بطاقات الوثائقيات في الكتالوج الرئيسي 18، وسجلات الوثائقيات ذات الفيديو المحدد في `DOCUMENTARY_ITEMS` أصبحت 14، ومجموع بطاقات الفيديو ذات المصغرات المطابقة في الكتالوج 24. قسم الرسوم العربية ما زال 5 بطاقات.
+- الرقم 144 الوارد في ملاحظة PR سابقة كان غير دقيق ولا ينبغي تكراره. لا يزال فحص التشغيل الفعلي من الجزائر واختبار العرض على Android والكمبيوتر مطلوبين.
+- لم يحدث دمج أو نشر إنتاجي، ولم تتغير إعدادات Worker أو DNS أو Vercel أو سياقات DZTube وLive TV وRadio والتنزيلات.
+
+
+## 2026-12-14 — ربط DZ VISION بالتنقل العام
+- PR #249 يضيف بطاقة DZ VISION إلى الصفحة الرئيسية بعد DZ MEDIA، ويضيف مدخلاً مستقلاً في QuickNav العائمة، مع الإبقاء على المسار الحالي `/dz-cinema`.
+- التعديل محصور في `src/pages/DZHome.tsx` و`src/components/QuickNav.tsx`، ولا يغيّر مشغل DZ VISION أو DZTube أو Live TV أو Radio أو التنزيلات أو Worker API.
+- تم إبقاء `chatgpt.md` خارج PR #249 لتفادي تعارض توثيق مشترك؛ هذا السجل هو المرجع الموحد للتغيير.
+- لا دمج ولا نشر إنتاجي حتى انتهاء مراجعة المعاينة واختبار Android والكمبيوتر.

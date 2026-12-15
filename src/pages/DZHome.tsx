@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ShieldCheck, X, MessageSquare } from 'lucide-react'
+import { ShieldCheck, X, MessageSquare, Clapperboard } from 'lucide-react'
 import PwaInstallBanner from '../PwaInstallBanner'
 import DZOnboarding from '../components/DZOnboarding'
 import '../styles/dz-home.css'
@@ -151,18 +151,12 @@ const SECTIONS = [
   },
   {
     id: 'dz-cinema',
-    label: 'DZ CINÉMA',
-    sublabel: 'أفلام وأنمي ورسوم ووثائقيات',
+    label: 'DZ VISION',
+    sublabel: 'وثائقيات • أفلام • أنمي • رسوم متحركة',
     path: '/dz-cinema',
-    gradient: 'linear-gradient(145deg, #9b2341 0%, #4c246f 100%)',
-    bgGlow: 'rgba(155,35,65,0.14)',
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="6" y="10" width="36" height="28" rx="4" stroke="rgba(255,130,155,0.95)" strokeWidth="2.2"/>
-        <path d="M20 17.5l12 6.5-12 6.5v-13z" fill="rgba(255,130,155,0.95)"/>
-        <path d="M6 17h36M6 31h36" stroke="rgba(255,210,220,0.28)" strokeWidth="1.4"/>
-      </svg>
-    ),
+    gradient: 'linear-gradient(145deg, #172554 0%, #5b21b6 58%, #0e7490 100%)',
+    bgGlow: 'rgba(124,58,237,0.18)',
+    icon: <Clapperboard size={25} strokeWidth={1.8} color="#e9d5ff" />,
   },
   {
     id: 'ocr-dz',

@@ -215,7 +215,7 @@ createRoot(document.getElementById('root')!).render(
           <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/"             element={pb('DZHome',        <DZHome />)} />
-            <Route path="/dz-cinema"    element={pb('DZ CINÉMA',     <DZCinema />)} />
+            <Route path="/dz-cinema"    element={pb('DZ VISION',      <DZCinema />)} />
             <Route path="/chat"         element={pb('DZ Chat',        <App />)} />
             <Route path="/dz-agent"     element={pb('DZ Agent',       <DZAgent />)} />
             <Route path="/quran"        element={pb('AI Quran',       <AIQuran />)} />

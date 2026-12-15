@@ -76,7 +76,7 @@ assert.ok(cinemaPage.includes('alt={`شعار ${publisher.name}`}'), 'publisher 
 assert.ok(cinemaPage.includes('publisher.shortName'), 'publisher artwork must retain a readable fallback when an image fails');
 assert.match(cinemaCss, /\.dzc-publisher-art img\{[\s\S]*?object-fit:contain/, 'company logos must fit without cropping');
 assert.match(cinemaCss, /\.dzc-publisher-netflix\{--dzc-publisher-glow:rgba\(229,9,20/, 'publisher tiles must carry brand-matched cinematic accent lighting');
-assert.match(cinemaCss, /@media\(max-width:600px\)[\s\S]*?\.dzc-publisher-art\{min-height:102px\}/, 'publisher artwork cards must remain compact on mobile');
+assert.match(cinemaCss, /\.dzc-publisher-art\{[\s\S]*?border-radius:50%/, 'publisher artwork must render as circular company buttons');\nassert.match(cinemaCss, /@media\(max-width:600px\)[\s\S]*?\.dzc-publisher-art\{flex-basis:94px;width:94px;height:94px;min-height:94px\}/, 'circular publisher buttons must remain compact on mobile');
 const sectionArtworkIds = ['documentary', 'animation-ar', 'animation', 'anime', 'movies', 'trailers', 'kids', 'creators-ar'];
 for (const sectionId of sectionArtworkIds) {
   assert.ok(cinemaPage.includes(`${sectionId}: { imageUrl:`) || cinemaPage.includes(`'${sectionId}': { imageUrl:`), `section ${sectionId} must have a curated hero image fallback`);
@@ -96,7 +96,7 @@ assert.match(cinemaPage, /CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK\.map/, 'publish
 assert.match(cinemaPage, /dzc-doc-category-card/, 'documentary subcategories must use image-led category cards');
 assert.match(cinemaPage, /categoryItem\?\.thumbnailUrl/, 'documentary category cards must prefer matching programme thumbnails');
 assert.match(cinemaPage, /alt=\{`صورة \$\{category\.label\}`\}/, 'documentary category artwork must have descriptive alt text');
-assert.match(cinemaCss, /\.dzc-doc-category-card img\{[\s\S]*?object-fit:cover/, 'documentary category images must fill their cards');
+assert.match(cinemaCss, /\.dzc-doc-category-card\{[\s\S]*?border-radius:50%/, 'documentary category shortcuts must use circular image buttons');\nassert.match(cinemaCss, /\.dzc-doc-category-card img\{[\s\S]*?object-fit:cover/, 'documentary category images must fill their circular buttons');
 assert.match(cinemaCss, /\.dzc-doc-category-card\.active\{[\s\S]*?e50914/, 'selected documentary category must retain the red active state');
 assert.match(cinemaCss, /\.dzc-page\{--dzc-bg:#000;[\s\S]*?background:#000;/, 'the main DZ VISION canvas must remain pure black');
 

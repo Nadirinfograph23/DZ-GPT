@@ -57,3 +57,7 @@ assert.match(cinemaPage, /<div className="dzc-source-note"><strong>/, 'source at
 assert.doesNotMatch(cinemaPage, /هذا العنوان في الكتالوج\. قد يختلف تشغيل الناشر/, 'detail page must avoid lengthy source availability copy');
 assert.match(cinemaCss, /background:#050505/);
 assert.match(cinemaCss, /scroll-snap-type:x proximity/);
+assert.match(cinemaCss, /\.dzc-page\{[\s\S]*?touch-action:auto/, 'the page root must not restrict Android touch gestures to one axis');
+assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pan-y/, 'horizontal shelves must allow both horizontal shelf swipes and vertical page gestures');
+assert.match(cinemaCss, /overscroll-behavior-y:auto/, 'vertical gestures must be allowed to chain from shelves to the page');
+assert.match(cinemaCss, /-webkit-overflow-scrolling:touch/, 'mobile scroll containers must use native momentum scrolling');

@@ -51,6 +51,8 @@ assert.match(cinemaPage, /dzc-details-player/, 'detail pages must place the play
 assert.ok(cinemaPage.indexOf('dzc-details-player') < cinemaPage.indexOf('dzc-details-art'), 'player must render above the title artwork and details');
 assert.match(cinemaPage, /maxresdefault\.jpg/, 'YouTube cards must prefer the original high-resolution thumbnail');
 assert.match(cinemaPage, /hqFallbackApplied/, 'high-resolution YouTube thumbnails must fall back to the publisher thumbnail');
+assert.match(cinemaPage, /dzc-details-image/, 'detail hero must use a real image element for resilient image fallback');
+assert.match(cinemaPage, /ملصق \$\{item\.title\}/, 'detail artwork must retain title-specific accessible alt text');
 assert.match(cinemaPage, /<div className="dzc-source-note"><strong>/, 'source attribution must be reduced to the source name only');
 assert.doesNotMatch(cinemaPage, /هذا العنوان في الكتالوج\. قد يختلف تشغيل الناشر/, 'detail page must avoid lengthy source availability copy');
 assert.match(cinemaCss, /background:#050505/);

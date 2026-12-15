@@ -449,12 +449,10 @@ export default function DZCinema() {
             <section className="dzc-doc-source-panel">
               <div className="dzc-shelf-heading"><h3>قنوات وثائقية موثوقة</h3><span>{DOCUMENTARY_SOURCES.length} مصادر</span></div>
               <div className="dzc-doc-source-grid">
-                {DOCUMENTARY_SOURCES.filter((source) => activeDocumentaryCategory === 'all' || source.categories.includes(activeDocumentaryCategory)).map((source) => (
+                {DOCUMENTARY_SOURCES.filter((source) => Boolean(source.logoUrl) && (activeDocumentaryCategory === 'all' || source.categories.includes(activeDocumentaryCategory))).map((source) => (
                   <article className="dzc-doc-channel-card" key={source.id}>
                     <div className="dzc-doc-channel-logo">{source.logoUrl && <img src={source.logoUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}</div>
                     <strong>{source.name}</strong>
-                    <span>{source.language}</span>
-                    <small>{source.status || 'قناة موثوقة — قد تختلف إتاحة الفيديوهات حسب البلد والناشر.'}</small>
                     
                   </article>
                 ))}

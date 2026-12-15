@@ -7,7 +7,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS } from '../src/lib/dz-cinema-catalog.js';
-import { DOCUMENTARY_SOURCES } from '../src/lib/dz-cinema-documentary.js';
+import { DOCUMENTARY_SOURCES, ARAB_CREATOR_DIRECTORIES, ARAB_ANIMATION_PLAYLIST_DIRECTORIES } from '../src/lib/dz-cinema-documentary.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = path.join(ROOT, 'public', 'dz-cinema-feed.json');
@@ -98,6 +98,16 @@ export function buildPublisherDirectory() {
       id: source.id, name: source.name, url, section: 'documentary',
       language: source.language || 'غير محدد', kind: 'publisher',
     });
+  }
+  for (const creator of ARAB_CREATOR_DIRECTORIES) {
+    const url = youtubeChannelUrl(creator.channelUrl);
+    if (!url || sources.has(creator.id)) continue;
+    sources.set(creator.id, { id: creator.id, name: creator.name, url, section: 'creators-ar', language: creator.language || 'العربية', kind: 'creator' });
+  }
+  for (const directory of ARAB_ANIMATION_PLAYLIST_DIRECTORIES) {
+    const url = youtubeChannelUrl(directory.channelUrl);
+    if (!url || directory.searchOnly || [...sources.values()].some((source) => source.url === url)) continue;
+    sources.set(directory.id, { id: directory.id, name: directory.name, url, section: 'animation-ar', language: 'العربية', kind: 'animation-publisher' });
   }
   for (const publisher of CINEMA_TRAILER_PUBLISHERS) {
     const url = youtubeChannelUrl(publisher.url);

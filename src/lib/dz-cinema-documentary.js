@@ -566,6 +566,39 @@ export const DOCUMENTARY_ITEMS = [
     availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
   },
 
+
+  {
+    id: 'natgeo-aircraft-flew-too-high',
+    title: 'الطائرة التي حلّقت عالياً جداً | تحقيقات الكوارث الجوية',
+    section: 'documentary',
+    categoryIds: ["accidents","technology","facts"],
+    sourceId: 'natgeo-abu-dhabi',
+    language: 'العربية',
+    duration: '45:11',
+    publishedAt: '2025-08-29',
+    officialUrl: 'https://www.youtube.com/watch?v=k-Mf4_R4tmE',
+    videoId: 'k-Mf4_R4tmE',
+    thumbnailUrl: 'https://i.ytimg.com/vi/k-Mf4_R4tmE/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة تحقيقات الكوارث الجوية حول حادث طيران بدأ بظروف جوية قاسية ومشكلات في أداء الطائرة.',
+    availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+  {
+    id: 'natgeo-ufo-witnesses',
+    title: 'الذين مروا بالتجربة | الأجسام الطائرة المجهولة: التحقيق في المجهول',
+    section: 'documentary',
+    categoryIds: ["facts","science"],
+    sourceId: 'natgeo-abu-dhabi',
+    language: 'العربية',
+    duration: '42:19',
+    publishedAt: '2026-10-20',
+    officialUrl: 'https://www.youtube.com/watch?v=BsKEcV7cFOc',
+    videoId: 'BsKEcV7cFOc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/BsKEcV7cFOc/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة الأجسام الطائرة المجهولة تعرض شهادات أشخاص يقولون إنهم مروا بتجارب مرتبطة بالظاهرة.',
+    availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
 ]; 
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

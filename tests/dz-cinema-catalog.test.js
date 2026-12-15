@@ -154,3 +154,5 @@ assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'daheeh-new-media-a
 for (const id of ['natgeo-abu-dhabi-playlists','dw-arabic-documentary-playlists','aljazeera-doc-playlists','asharq-documentary-playlists','rt-arabic-documentary-playlists','al-arabiya-doc-playlists','bbc-news-arabic-documentaries','daheeh-documentary-playlists']) {
   assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === id), `documentary playlist directory ${id} must be indexed`);
 }
+
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-72-hours-succession' && item.videoId === 'jSs9kCSIbwc' && item.sourceId === 'asharq-documentary' && item.duration === '33:47'), 'Asharq Khaddam 72-hour succession documentary must use exact publisher video and confirmed duration');

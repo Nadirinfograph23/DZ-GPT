@@ -76,6 +76,12 @@
 .dzc-doc-source-grid a:hover{border-color:rgba(100,157,255,.55);background:rgba(255,255,255,.07)}
 .dzc-doc-source-grid strong{font-size:13px;line-height:1.5}
 .dzc-doc-source-grid span,.dzc-doc-source-grid small{font-size:11px;color:#aab7ca}
+.dzc-doc-source-grid article{display:flex;flex-direction:column;gap:7px;min-width:0;padding:13px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.035);color:#f4f7fc}
+.dzc-doc-source-grid article strong{font-size:13px;line-height:1.5}
+.dzc-doc-source-grid article span,.dzc-doc-source-grid article small{font-size:11px;color:#aab7ca;line-height:1.7}
+.dzc-animation-source-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
+.dzc-animation-source-links a{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#eaf1ff;text-decoration:none;font-size:11px}
+.dzc-animation-source-links a:hover{border-color:rgba(100,157,255,.55);background:rgba(255,255,255,.07)}
 .dzc-doc-source-note{margin:13px 0 0;color:#aab7ca;font-size:11px;line-height:1.8}
 @media(max-width:600px){.dzc-doc-source-panel{padding:13px}.dzc-doc-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dzc-doc-category-bar{margin-inline:-2px}}
 

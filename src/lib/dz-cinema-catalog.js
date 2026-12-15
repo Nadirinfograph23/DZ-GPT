@@ -52,17 +52,17 @@ export const CINEMA_SOURCES = [
  * Official trailer publishers; discovery links only, not a guarantee of title availability.
  */
 export const CINEMA_TRAILER_PUBLISHERS = [
-  { id: 'warner', name: 'Warner Bros.', url: 'https://www.youtube.com/@WarnerBros' },
-  { id: 'universal', name: 'Universal Pictures', url: 'https://www.youtube.com/@UniversalPictures' },
-  { id: 'sony', name: 'Sony Pictures Entertainment', url: 'https://www.youtube.com/@SonyPictures' },
-  { id: 'paramount', name: 'Paramount Pictures', url: 'https://www.youtube.com/@ParamountPictures' },
-  { id: 'disney', name: 'Disney', url: 'https://www.youtube.com/@Disney' },
-  { id: 'lionsgate', name: 'Lionsgate Movies', url: 'https://www.youtube.com/@LionsgateMovies' },
-  { id: 'a24', name: 'A24', url: 'https://www.youtube.com/@A24' },
-  { id: 'netflix', name: 'Netflix', url: 'https://www.youtube.com/@Netflix' },
-  { id: 'prime-video', name: 'Prime Video', url: 'https://www.youtube.com/@PrimeVideo' },
-  { id: 'apple-tv', name: 'Apple TV', url: 'https://www.youtube.com/@AppleTV' },
-  { id: 'studiocanal', name: 'STUDIOCANAL', url: 'https://www.youtube.com/@studiocanalinternational' },
+  { id: 'warner', name: 'Warner Bros.', shortName: 'WB', logoUrl: 'https://www.warnerbros.com/assets/images/home/wb/logo.png', url: 'https://www.youtube.com/@WarnerBros' },
+  { id: 'universal', name: 'Universal Pictures', shortName: 'UNIVERSAL', logoUrl: 'https://image.tmdb.org/t/p/w500/8lvHyhjr8oUKOOy2dKXoALWKdp0.png', url: 'https://www.youtube.com/@UniversalPictures' },
+  { id: 'sony', name: 'Sony Pictures Entertainment', shortName: 'SONY', logoUrl: 'https://toppng.com/uploads/preview/sony-pictures-entertainment-vector-logo-11574039107zxdxtsgrni.png', url: 'https://www.youtube.com/@SonyPictures' },
+  { id: 'paramount', name: 'Paramount Pictures', shortName: 'PARAMOUNT', logoUrl: 'https://image.tmdb.org/t/p/w500/jay6WcMgagAklUt7i9Euwj1pzTF.png', url: 'https://www.youtube.com/@ParamountPictures' },
+  { id: 'disney', name: 'Disney', shortName: 'DISNEY', logoUrl: 'https://image.tmdb.org/t/p/w500/wdrCwmRnLFJhEoH8GSfymY85KHT.png', url: 'https://www.youtube.com/@Disney' },
+  { id: 'lionsgate', name: 'Lionsgate Movies', shortName: 'LIONSGATE', logoUrl: 'https://download.logo.wine/logo/Lionsgate_Films/Lionsgate_Films-Logo.wine.png', url: 'https://www.youtube.com/@LionsgateMovies' },
+  { id: 'a24', name: 'A24', shortName: 'A24', logoUrl: 'https://image.tmdb.org/t/p/w500/1ZXsGaFPgrgS6ZZGS37AqD5uU12.png', url: 'https://www.youtube.com/@A24' },
+  { id: 'netflix', name: 'Netflix', shortName: 'NETFLIX', logoUrl: 'https://image.tmdb.org/t/p/original/wwemzKWzjKYJFfCeiB57q3r4Bcm.svg', url: 'https://www.youtube.com/@Netflix' },
+  { id: 'prime-video', name: 'Prime Video', shortName: 'prime video', logoUrl: 'https://www.citypng.com/public/uploads/preview/amazon-prime-video-logo-701751694791996ao7e8c1nk5.png?v=2026030116', url: 'https://www.youtube.com/@PrimeVideo' },
+  { id: 'apple-tv', name: 'Apple TV', shortName: 'Apple TV+', logoUrl: 'https://image.tmdb.org/t/p/w500/9icYBfYFcwgCbky5VdGUIKJ4C5i.png', url: 'https://www.youtube.com/@AppleTV' },
+  { id: 'studiocanal', name: 'STUDIOCANAL', shortName: 'STUDIOCANAL', logoUrl: 'https://s3.amazonaws.com/cdn.designcrowd.com/blog/40-Famous-Film-Company-Logos/StudioCanal.png', url: 'https://www.youtube.com/@studiocanalinternational' },
 ];
 export const CINEMA_ITEMS = [
   { id: 'spacetoon-romeo-ep1', title: 'كنوز سبيستون | عهد الأصدقاء | الحلقة الأولى كاملة', originalTitle: 'Romeo and the Black Brothers — Episode 1', section: 'animation-ar', year: 2024, kind: 'حلقة كاملة', language: 'العربية — دبلجة', sourceId: 'spacetoon', officialUrl: 'https://www.youtube.com/watch?v=3eS7JevK3Dk', videoId: '3eS7JevK3Dk', thumbnailUrl: 'https://i.ytimg.com/vi/3eS7JevK3Dk/hqdefault.jpg', description: 'الحلقة الأولى من عهد الأصدقاء ضمن فقرة كنوز سبيستون، منشورة على قناة Spacetoon الموثقة. تشغيل الناشر المضمن؛ الإتاحة في الجزائر تُختبر عند الفتح.' },

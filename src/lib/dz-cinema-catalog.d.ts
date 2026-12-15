@@ -4,6 +4,7 @@ export interface CinemaItem {
   originalTitle: string;
   section: string;
   year?: number;
+  duration?: string;
   kind: string;
   language?: string;
   sourceId: string;

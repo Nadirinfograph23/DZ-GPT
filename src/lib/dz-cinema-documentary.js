@@ -15,6 +15,7 @@ export const DOCUMENTARY_CATEGORIES = [
 export const DOCUMENTARY_SOURCES = [
   { id: 'natgeo-abu-dhabi', name: 'National Geographic Abu Dhabi', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@natgeoabudhabime', url: 'https://www.youtube.com/@natgeoabudhabime', categories: ['animals', 'technology', 'facts', 'accidents', 'engineering', 'history'] },
   { id: 'aljazeera-doc', name: 'الجزيرة الوثائقية', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary', url: 'https://www.youtube.com/@aljazeeradocumentary', categories: ['animals', 'history', 'facts', 'accidents', 'technology'] },
+  { id: 'our-planet-hd-arabic-playlist', name: 'OUR PLANET HD | حلقات كاملة | الترجمة العربية', language: 'العربية', logoUrl: 'https://www.youtube.com/favicon.ico', url: 'https://www.youtube.com/playlist?list=PL-RGV0tjvaHuir3GYoRRISteypul4aKnN', categories: ['animals', 'facts'], status: 'قائمة تشغيل عامة وليست قناة ناشرة مؤكدة؛ تُفهرس كمدخل اكتشاف فقط، ولا تُضاف حلقاتها للمشغل إلا بعد التحقق من الناشر الأصلي ومدة الفيديو وإمكانية التضمين.' },
   { id: 'dw-doc-ar', name: 'DW Documentary العربية', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@dwdocarabia', url: 'https://www.youtube.com/@dwdocarabia', categories: ['technology', 'history', 'facts', 'accidents', 'animals', 'engineering'] },
   { id: 'dw-doc', name: 'DW Documentary', language: 'الإنجليزية ولغات متعددة', logoUrl: 'https://unavatar.io/youtube/@DWDocumentary', url: 'https://www.youtube.com/@DWDocumentary', categories: ['technology', 'history', 'facts', 'accidents', 'animals', 'engineering'] },
   { id: 'free-documentary', name: 'Free Documentary', language: 'الإنجليزية', logoUrl: 'https://unavatar.io/youtube/@FreeDocumentary', url: 'https://www.youtube.com/@FreeDocumentary', categories: ['animals', 'history', 'facts', 'accidents', 'engineering'] },
@@ -54,6 +55,15 @@ export const DOCUMENTARY_PLAYLIST_DIRECTORIES = [
     grouping: ['التاريخ', 'العلوم والتكنولوجيا', 'البيئة والطبيعة', 'المجتمع', 'التحقيقات'],
   },
 
+  {
+    id: 'our-planet-hd-arabic-playlist',
+    title: 'OUR PLANET HD | حلقات كاملة | الترجمة العربية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PL-RGV0tjvaHuir3GYoRRISteypul4aKnN',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PL-RGV0tjvaHuir3GYoRRISteypul4aKnN',
+    sort: 'playlist-order',
+    grouping: ['الحياة البرية', 'الطبيعة', 'البيئة'],
+    status: 'قائمة تشغيل عامة؛ لم يتم اعتماد مالكها كناشر رسمي. تُستخدم للاكتشاف فقط، وتُراجع ملكية كل فيديو وإمكانية تضمينه قبل إدراجه كمادة قابلة للتشغيل.',
+  },
   {
     id: 'aljazeera-doc-playlists',
     sourceId: 'aljazeera-doc',

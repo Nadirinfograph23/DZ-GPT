@@ -327,3 +327,19 @@
 .dzc-library-category:hover>img{transform:scale(1.045)}
 .dzc-library-category:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:680px){.dzc-library-categories{grid-template-columns:1fr;gap:12px;margin-bottom:26px}.dzc-library-category{aspect-ratio:16/7;min-height:132px}.dzc-library-category-copy{inset:auto 14px 12px}.dzc-library-category-copy strong{font-size:20px}.dzc-library-category-copy small{font-size:10px}}
+
+
+/* Reliable image fallback and consistent black Netflix surfaces on category gateways. */
+.dzc-page .dzc-library-category{background:#141414}
+.dzc-page .dzc-library-category-fallback{background:linear-gradient(135deg,#202020 0%,#090909 72%)}
+.dzc-page .dzc-library-category-shade{background:linear-gradient(90deg,rgba(0,0,0,.86),rgba(0,0,0,.12)),linear-gradient(0deg,rgba(0,0,0,.78),transparent 72%)}
+.dzc-page .dzc-shelf-heading h3{color:#f5f5f1}
+.dzc-page .dzc-count,.dzc-page .dzc-shelf-heading>span{color:#a3a3a3}
+.dzc-page .dzc-card-meta strong{color:#f5f5f1}
+.dzc-page .dzc-card-meta span{color:#a3a3a3}
+.dzc-page .dzc-card-row{scroll-snap-type:x proximity}
+.dzc-page .dzc-card-row>.dzc-card{scroll-snap-align:start}
+@media(max-width:680px){
+  .dzc-page .dzc-card-row{grid-auto-columns:min(78vw,290px);gap:10px}
+  .dzc-page .dzc-shelf{margin-bottom:30px}
+}

@@ -45,6 +45,16 @@ export const DOCUMENTARY_SOURCES = [
  */
 export const DOCUMENTARY_PLAYLIST_DIRECTORIES = [
   {
+    id: 'dw-arabic-documentary-playlists',
+    sourceId: 'dw-doc-ar',
+    title: 'قوائم تشغيل وثائقية دي دبليو العربية',
+    channelUrl: 'https://www.youtube.com/@dwdocarabia',
+    playlistsUrl: 'https://www.youtube.com/@dwdocarabia/playlists',
+    sort: 'newest-first',
+    grouping: ['التاريخ', 'العلوم والتكنولوجيا', 'البيئة والطبيعة', 'المجتمع', 'التحقيقات'],
+  },
+
+  {
     id: 'aljazeera-doc-playlists',
     sourceId: 'aljazeera-doc',
     title: 'قوائم تشغيل الجزيرة الوثائقية',

@@ -77,3 +77,17 @@ assert.ok(cinemaPage.includes('publisher.shortName'), 'publisher artwork must re
 assert.match(cinemaCss, /\.dzc-publisher-art img\{[\s\S]*?object-fit:contain/, 'company logos must fit without cropping');
 assert.match(cinemaCss, /\.dzc-publisher-netflix\{--dzc-publisher-glow:rgba\(229,9,20/, 'publisher tiles must carry brand-matched cinematic accent lighting');
 assert.match(cinemaCss, /@media\(max-width:600px\)[\s\S]*?\.dzc-publisher-art\{min-height:102px\}/, 'publisher artwork cards must remain compact on mobile');
+const sectionArtworkIds = ['documentary', 'animation-ar', 'animation', 'anime', 'movies', 'trailers', 'kids', 'creators-ar'];
+for (const sectionId of sectionArtworkIds) {
+  assert.ok(cinemaPage.includes(`${sectionId}: { imageUrl:`) || cinemaPage.includes(`'${sectionId}': { imageUrl:`), `section ${sectionId} must have a curated hero image fallback`);
+  assert.ok(cinemaPage.includes(`id: '${sectionId}'`), `home library must expose the ${sectionId} visual category`);
+}
+assert.match(cinemaPage, /dzc-section-hero dzc-section-hero-\$\{activeSection\}/, 'every section page must render its own image-led hero');
+assert.match(cinemaPage, /sectionHeroItem \? sectionHeroItem\.thumbnailUrl/, 'section heroes must prefer artwork from the actual catalogue item');
+assert.match(cinemaPage, /SECTION_ARTWORK\[activeSection\]\?\.imageUrl/, 'empty sections must use a matching curated visual fallback');
+assert.match(cinemaPage, /className="dzc-section-hero-image" src=\{sectionHeroImage\}/, 'section hero artwork must render as an image');
+assert.match(cinemaCss, /\.dzc-section-hero-image\{[\s\S]*?object-fit:cover/, 'section hero artwork must fill the cinematic banner');
+assert.match(cinemaCss, /\.dzc-section-hero-shade\{[\s\S]*?linear-gradient/, 'hero artwork must have dark readability overlays');
+assert.match(cinemaCss, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/, 'home library categories must be image-led desktop cards');
+assert.match(cinemaCss, /\.dzc-library-categories\{[\s\S]*?overflow-x:auto/, 'mobile category cards must scroll horizontally like streaming shelves');
+assert.match(cinemaCss, /background:linear-gradient\(180deg,rgba\(18,18,18/, 'supporting section surfaces must stay within the black cinematic theme');

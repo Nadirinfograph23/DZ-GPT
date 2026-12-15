@@ -244,6 +244,28 @@ export default function DZCinema() {
         { id: 'kids', title: 'مساحة الأطفال', items: matchingItems.filter((item) => item.section === 'kids') },
       ]
     : [{ id: activeSection, title, items: sectionItems }];
+
+  // Section pages use Netflix-style horizontal shelves instead of a flat poster grid.
+  const browseShelves = activeSection === 'documentary'
+    ? DOCUMENTARY_CATEGORIES.map((category) => ({
+        id: category.id,
+        title: category.label,
+        items: sectionItems.filter((item) => {
+          const assigned = documentaryCategoryById.get(item.id) || [];
+          const searchable = [item.title, item.originalTitle, item.description, item.kind].filter(Boolean).join(' ').toLocaleLowerCase();
+          return assigned.includes(category.id) || category.keywords.some((keyword) => searchable.includes(keyword.toLocaleLowerCase()));
+        }),
+      })).filter((shelf) => shelf.items.length > 0)
+    : ['animation-ar', 'animation', 'anime'].includes(activeSection)
+      ? Array.from(new Set(sectionItems.map((item) => item.sourceId).filter(Boolean))).map((sourceId) => ({
+          id: sourceId,
+          title: CINEMA_SOURCES.find((source) => source.id === sourceId)?.name
+            || DOCUMENTARY_SOURCES.find((source) => source.id === sourceId)?.name
+            || sourceId,
+          items: sectionItems.filter((item) => item.sourceId === sourceId),
+        })).filter((shelf) => shelf.items.length > 0).sort((a, b) => b.items.length - a.items.length)
+      : [];
+
   const libraryCategoryCards = [
     { id: 'documentary', title: 'الوثائقيات', subtitle: 'اكتشف العالم والتاريخ والطبيعة والتكنولوجيا', item: matchingItems.find((item) => item.section === 'documentary') },
     { id: 'animation-ar', title: 'الكرتون', subtitle: 'رسوم متحركة عربية وكلاسيكيات للأطفال', item: matchingItems.find((item) => item.section === 'animation-ar') || matchingItems.find((item) => item.section === 'animation') || matchingItems.find((item) => item.section === 'kids') },
@@ -317,7 +339,18 @@ export default function DZCinema() {
               const imageUrl = category.item?.thumbnailUrl || category.item?.posterUrl || (category.item?.videoId ? `https://i.ytimg.com/vi/${category.item.videoId}/hqdefault.jpg` : '');
               return (
                 <button key={category.id} className={`dzc-library-category dzc-library-category-${category.id}`} onClick={() => setActiveSection(category.id)} aria-label={`تصفح قسم ${category.title}`}>
-                  {imageUrl ? <img src={imageUrl} alt={`صور قسم ${category.title}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span className="dzc-library-category-fallback" />}
+                  <span className="dzc-library-category-fallback" />{imageUrl && <img src={imageUrl} alt={`صور قسم ${category.title}`} loading="lazy" decoding="async" onError={(event) => {
+                    const image = event.currentTarget;
+                    if (category.item?.posterUrl && image.dataset.posterFallbackApplied !== 'true') {
+                      image.dataset.posterFallbackApplied = 'true';
+                      image.src = category.item.posterUrl;
+                    } else if (category.item?.videoId && image.dataset.thumbnailFallbackApplied !== 'true') {
+                      image.dataset.thumbnailFallbackApplied = 'true';
+                      image.src = `https://img.youtube.com/vi/${category.item.videoId}/mqdefault.jpg`;
+                    } else {
+                      image.style.display = 'none';
+                    }
+                  }} />}
                   <span className="dzc-library-category-shade" />
                   <span className="dzc-library-category-copy"><strong>{category.title}</strong><small>{category.subtitle}</small><b>استكشف القسم <ChevronRight size={15} /></b></span>
                 </button>
@@ -420,7 +453,14 @@ export default function DZCinema() {
             <div className="dzc-shelf-heading"><h3>{shelf.title}</h3>{shelf.id !== 'recent' && <button onClick={() => setActiveSection(shelf.id)}>عرض الكل <ChevronRight size={16} /></button>}</div>
             <div className="dzc-card-row">{shelf.items.map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
           </section>
-        )) : (
+        )) : browseShelves.length > 0 ? (
+          browseShelves.map((shelf) => (
+            <section className="dzc-shelf" key={shelf.id}>
+              <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><span>{shelf.items.length} عنواناً</span></div>
+              <div className="dzc-card-row">{shelf.items.map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
+            </section>
+          ))
+        ) : (
           <div className="dzc-card-grid">{sectionItems.map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
         )}
 

@@ -24,6 +24,8 @@ const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !
 
 type SourceCheck = { sourceId: string; sourceName?: string; status: string; httpStatus: number | null; checkedAt: string; message: string };
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
+type CinemaTrailerPublisherArtwork = { id: string; name: string; url: string; shortName: string; logoUrl: string };
+const CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK = CINEMA_TRAILER_PUBLISHERS as unknown as CinemaTrailerPublisherArtwork[];
 
 function readRecentItems(): string[] {
   try {
@@ -392,7 +394,7 @@ export default function DZCinema() {
           <section className="dzc-doc-source-panel">
             <div className="dzc-shelf-heading"><h3>مصادر إعلانات الأفلام والمسلسلات</h3><span>{CINEMA_TRAILER_PUBLISHERS.length} ناشراً</span></div>
             <div className="dzc-doc-source-grid">
-              {CINEMA_TRAILER_PUBLISHERS.map((publisher) => (
+              {CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK.map((publisher) => (
                 <article className={`dzc-publisher-card dzc-publisher-${publisher.id}`} key={publisher.id}>
                   <div className="dzc-publisher-art" aria-label={`هوية ${publisher.name}`}>
                     <span className="dzc-publisher-art-fallback" aria-hidden="true">{publisher.shortName}</span>

@@ -423,97 +423,17 @@
   }
 }
 
-/* CINÉMA — official publisher artwork, styled as dark Netflix-like studio tiles. */
-.dzc-doc-source-grid .dzc-publisher-card{
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  gap:0;
-  min-width:0;
-  overflow:hidden;
-  padding:0;
-  border:1px solid rgba(255,255,255,.09);
-  border-radius:15px;
-  background:linear-gradient(155deg,rgba(29,32,43,.96),rgba(9,11,17,.98) 72%);
-  box-shadow:0 10px 28px rgba(0,0,0,.2);
-  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
-}
-.dzc-doc-source-grid .dzc-publisher-card:hover{
-  transform:translateY(-3px);
-  border-color:rgba(229,9,20,.5);
-  box-shadow:0 14px 34px rgba(0,0,0,.34),0 0 24px rgba(229,9,20,.08);
-}
-.dzc-publisher-art{
-  position:relative;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  min-height:126px;
-  overflow:hidden;
-  isolation:isolate;
-  border-bottom:1px solid rgba(255,255,255,.07);
-  background:
-    radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.11),transparent 58%),
-    linear-gradient(135deg,rgba(255,255,255,.045),transparent 55%),
-    #090b11;
-}
-.dzc-publisher-art:before{
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  content:"";
-  opacity:.75;
-  background:radial-gradient(ellipse at 50% 110%,var(--dzc-publisher-glow,rgba(229,9,20,.2)),transparent 66%);
-}
-.dzc-publisher-art-fallback{
-  position:absolute;
-  inset:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:12px;
-  color:#fff;
-  font-size:clamp(17px,2.2vw,25px);
-  font-weight:900;
-  letter-spacing:.045em;
-  text-align:center;
-  text-shadow:0 3px 18px rgba(0,0,0,.6);
-}
-.dzc-publisher-art img{
-  position:relative;
-  z-index:1;
-  display:block;
-  width:78%;
-  max-width:240px;
-  max-height:82px;
-  object-fit:contain;
-  filter:grayscale(1) brightness(0) invert(1);
-  opacity:.96;
-}
-.dzc-publisher-copy{
-  display:flex;
-  flex:1;
-  flex-direction:column;
-  gap:6px;
-  padding:12px 13px 14px;
-}
-.dzc-publisher-copy strong{
-  color:#fff;
-  font-size:13px;
-  font-weight:800;
-  line-height:1.45;
-}
-.dzc-publisher-copy span{
-  color:#c2c7d1;
-  font-size:11px;
-  line-height:1.6;
-}
-.dzc-publisher-copy small{
-  margin-top:2px;
-  color:#8f98a8;
-  font-size:10px;
-  line-height:1.65;
-}
+/* CINÉMA — circular studio/company buttons with original logo artwork. */
+.dzc-doc-source-grid .dzc-publisher-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;min-width:0;overflow:hidden;padding:12px 8px 14px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.2);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.dzc-doc-source-grid .dzc-publisher-card:hover{transform:translateY(-3px);border-color:rgba(229,9,20,.55);box-shadow:0 14px 34px rgba(0,0,0,.34),0 0 24px rgba(229,9,20,.08)}
+.dzc-publisher-art{position:relative;display:flex;flex:0 0 116px;align-items:center;justify-content:center;width:116px;height:116px;min-height:116px;margin:2px auto 9px;overflow:hidden;isolation:isolate;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:#080808;box-shadow:inset 0 0 0 5px rgba(255,255,255,.025),0 8px 22px rgba(0,0,0,.45)}
+.dzc-publisher-art:before{position:absolute;inset:0;z-index:-1;content:"";opacity:.75;border-radius:inherit;background:radial-gradient(circle at 50% 50%,var(--dzc-publisher-glow,rgba(229,9,20,.2)),transparent 72%)}
+.dzc-publisher-art-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;color:#fff;font-size:clamp(13px,1.8vw,19px);font-weight:900;letter-spacing:.035em;text-align:center;overflow-wrap:anywhere;text-shadow:0 3px 18px rgba(0,0,0,.6)}
+.dzc-publisher-art img{position:relative;z-index:1;display:block;width:72%;max-width:84px;max-height:68px;object-fit:contain;filter:grayscale(1) brightness(0) invert(1);opacity:.96}
+.dzc-publisher-copy{display:flex;flex:1;flex-direction:column;align-items:center;gap:5px;padding:0 5px;text-align:center}
+.dzc-publisher-copy strong{color:#fff;font-size:13px;font-weight:800;line-height:1.45}
+.dzc-publisher-copy span{color:#c2c7d1;font-size:10px;line-height:1.6}
+.dzc-publisher-copy small{margin-top:2px;color:#8f98a8;font-size:9px;line-height:1.55}
 .dzc-publisher-warner{--dzc-publisher-glow:rgba(28,111,205,.28)}
 .dzc-publisher-universal{--dzc-publisher-glow:rgba(34,102,180,.28)}
 .dzc-publisher-sony{--dzc-publisher-glow:rgba(170,170,170,.2)}
@@ -525,14 +445,7 @@
 .dzc-publisher-prime-video{--dzc-publisher-glow:rgba(0,155,210,.28)}
 .dzc-publisher-apple-tv{--dzc-publisher-glow:rgba(160,160,170,.22)}
 .dzc-publisher-studiocanal{--dzc-publisher-glow:rgba(205,205,205,.2)}
-@media(max-width:600px){
-  .dzc-publisher-art{min-height:102px}
-  .dzc-publisher-art img{width:82%;max-height:66px}
-  .dzc-publisher-copy{padding:10px}
-  .dzc-publisher-copy strong{font-size:12px}
-  .dzc-publisher-copy span{font-size:10px}
-  .dzc-publisher-copy small{font-size:9px}
-}
+@media(max-width:600px){.dzc-publisher-art{flex-basis:94px;width:94px;height:94px;min-height:94px}.dzc-publisher-art img{width:72%;max-width:70px;max-height:56px}.dzc-publisher-copy strong{font-size:11px}.dzc-publisher-copy span{font-size:9px}.dzc-publisher-copy small{font-size:8px}}
 
 /* Image-led Netflix-style section landings. Black remains the canvas; artwork
    supplies the color and identity of each section. */
@@ -713,26 +626,7 @@
   scrollbar-width:thin;
   scrollbar-color:#393939 transparent;
 }
-.dzc-doc-category-card{
-  position:relative;
-  display:flex;
-  flex:0 0 clamp(190px,22vw,260px);
-  flex-direction:column;
-  justify-content:flex-end;
-  align-items:flex-start;
-  min-height:116px;
-  padding:13px;
-  overflow:hidden;
-  border:1px solid rgba(255,255,255,.13);
-  border-radius:5px;
-  background:#050505;
-  color:#fff;
-  text-align:right;
-  cursor:pointer;
-  isolation:isolate;
-  scroll-snap-align:start;
-  transition:border-color .2s,transform .2s;
-}
+.dzc-doc-category-card{position:relative;display:flex;flex:0 0 142px;flex-direction:column;justify-content:center;align-items:center;width:142px;height:142px;min-height:142px;margin:0;padding:16px 12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:#050505;color:#fff;text-align:center;cursor:pointer;isolation:isolate;scroll-snap-align:start;transition:border-color .2s,transform .2s,box-shadow .2s}
 .dzc-doc-category-card img{
   position:absolute;
   inset:0;

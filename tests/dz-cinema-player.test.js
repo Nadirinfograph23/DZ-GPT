@@ -34,3 +34,10 @@ const cinemaCss = readFileSync(new URL('../src/styles/dz-cinema.css', import.met
 assert.match(cinemaCss, /overflow-y:visible/);
 assert.match(cinemaCss, /#e50914/);
 assert.match(cinemaCss, /dzc-play-button/);
+assert.match(cinemaPage, /تصفح المكتبة<\/button>/);
+assert.match(cinemaPage, /onClick=\{\(\) => setActiveSection\('home'\)\}[^>]*>\s*<Film size=\{18\} \/> تصفح المكتبة/, 'browse library must stay on the library landing page instead of opening the empty movies filter');
+assert.match(cinemaPage, /dzc-library-categories/, 'library landing page must show visual category cards');
+assert.match(cinemaPage, /title: 'الوثائقيات'/);
+assert.match(cinemaPage, /title: 'الكرتون'/);
+assert.match(cinemaPage, /title: 'CINÉMA TRAILERS'/);
+assert.match(cinemaPage, /onClick=\{\(\) => setActiveSection\(category\.id\)\}/, 'category cards must open their matching library section');

@@ -82,6 +82,7 @@
 .dzc-animation-source-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
 .dzc-animation-source-links a{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#eaf1ff;text-decoration:none;font-size:11px}
 .dzc-animation-source-links a:hover{border-color:rgba(100,157,255,.55);background:rgba(255,255,255,.07)}
+.dzc-internal-only-label{display:inline-flex;align-items:center;padding:6px 8px;border:1px solid rgba(90,180,145,.28);border-radius:8px;color:#a9e6ca;font-size:11px;line-height:1.4}
 .dzc-doc-source-note{margin:13px 0 0;color:#aab7ca;font-size:11px;line-height:1.8}
 @media(max-width:600px){.dzc-doc-source-panel{padding:13px}.dzc-doc-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dzc-doc-category-bar{margin-inline:-2px}}
 

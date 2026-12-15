@@ -12,6 +12,7 @@ export interface CinemaItem {
   trailerVideoId?: string;
   trailerUrl?: string;
   trailerSource?: string;
+  publishedAt?: string;
   playbackUrl?: string;
   playbackType?: 'mp4' | 'hls' | 'mov';
   playbackAttribution?: string;

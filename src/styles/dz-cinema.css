@@ -407,3 +407,114 @@
     scroll-behavior:smooth;
   }
 }
+
+/* CINÉMA — official publisher artwork, styled as dark Netflix-like studio tiles. */
+.dzc-doc-source-grid .dzc-publisher-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  min-width:0;
+  overflow:hidden;
+  padding:0;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:15px;
+  background:linear-gradient(155deg,rgba(29,32,43,.96),rgba(9,11,17,.98) 72%);
+  box-shadow:0 10px 28px rgba(0,0,0,.2);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.dzc-doc-source-grid .dzc-publisher-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(229,9,20,.5);
+  box-shadow:0 14px 34px rgba(0,0,0,.34),0 0 24px rgba(229,9,20,.08);
+}
+.dzc-publisher-art{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:126px;
+  overflow:hidden;
+  isolation:isolate;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  background:
+    radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.11),transparent 58%),
+    linear-gradient(135deg,rgba(255,255,255,.045),transparent 55%),
+    #090b11;
+}
+.dzc-publisher-art:before{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  content:"";
+  opacity:.75;
+  background:radial-gradient(ellipse at 50% 110%,var(--dzc-publisher-glow,rgba(229,9,20,.2)),transparent 66%);
+}
+.dzc-publisher-art-fallback{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  color:#fff;
+  font-size:clamp(17px,2.2vw,25px);
+  font-weight:900;
+  letter-spacing:.045em;
+  text-align:center;
+  text-shadow:0 3px 18px rgba(0,0,0,.6);
+}
+.dzc-publisher-art img{
+  position:relative;
+  z-index:1;
+  display:block;
+  width:78%;
+  max-width:240px;
+  max-height:82px;
+  object-fit:contain;
+  filter:grayscale(1) brightness(0) invert(1);
+  opacity:.96;
+}
+.dzc-publisher-copy{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  gap:6px;
+  padding:12px 13px 14px;
+}
+.dzc-publisher-copy strong{
+  color:#fff;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.45;
+}
+.dzc-publisher-copy span{
+  color:#c2c7d1;
+  font-size:11px;
+  line-height:1.6;
+}
+.dzc-publisher-copy small{
+  margin-top:2px;
+  color:#8f98a8;
+  font-size:10px;
+  line-height:1.65;
+}
+.dzc-publisher-warner{--dzc-publisher-glow:rgba(28,111,205,.28)}
+.dzc-publisher-universal{--dzc-publisher-glow:rgba(34,102,180,.28)}
+.dzc-publisher-sony{--dzc-publisher-glow:rgba(170,170,170,.2)}
+.dzc-publisher-paramount{--dzc-publisher-glow:rgba(57,122,220,.3)}
+.dzc-publisher-disney{--dzc-publisher-glow:rgba(48,104,205,.28)}
+.dzc-publisher-lionsgate{--dzc-publisher-glow:rgba(194,151,72,.22)}
+.dzc-publisher-a24{--dzc-publisher-glow:rgba(190,190,190,.18)}
+.dzc-publisher-netflix{--dzc-publisher-glow:rgba(229,9,20,.3)}
+.dzc-publisher-prime-video{--dzc-publisher-glow:rgba(0,155,210,.28)}
+.dzc-publisher-apple-tv{--dzc-publisher-glow:rgba(160,160,170,.22)}
+.dzc-publisher-studiocanal{--dzc-publisher-glow:rgba(205,205,205,.2)}
+@media(max-width:600px){
+  .dzc-publisher-art{min-height:102px}
+  .dzc-publisher-art img{width:82%;max-height:66px}
+  .dzc-publisher-copy{padding:10px}
+  .dzc-publisher-copy strong{font-size:12px}
+  .dzc-publisher-copy span{font-size:10px}
+  .dzc-publisher-copy small{font-size:9px}
+}

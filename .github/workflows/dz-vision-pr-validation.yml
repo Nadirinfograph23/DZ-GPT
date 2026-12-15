@@ -1,6 +1,10 @@
 name: DZ VISION PR Validation
 
-on:\n  push:\n    branches:\n      - 'feat/dz-vision-cinema-publisher-artwork-20261215'\n
+on:
+  push:
+    branches:
+      - 'feat/dz-vision-cinema-publisher-artwork-20261215'
+
   pull_request:
     paths:
       - 'src/pages/DZCinema.tsx'

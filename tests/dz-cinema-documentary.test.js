@@ -93,7 +93,7 @@ assert.ok(samiScience?.searchOnly && samiScience.name.includes('سامي هاو�
 for (const id of ['alwathaeqya-egypt','quest-arabiya','animal-planet','history-channel','asharq-documentary','aljazeera-360','discovery-channel','rt-arabic-docs','shahid-docs']) {
   assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === id), 'requested documentary publisher ' + id + ' must be represented in the source directory');
 }
-for (const id of ['alwathaeqya-playlists','quest-arabiya-playlists','animal-planet-playlists','history-channel-playlists','asharq-documentary-playlists','aljazeera-360-playlists']) {
+for (const id of ['alwathaeqya-playlists','quest-arabiya-playlists','animal-planet-playlists','history-channel-playlists','asharq-documentary-playlists','aljazeera-360-playlists','dw-arabic-documentary-playlists']) {
   assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((playlist) => playlist.id === id && playlist.playlistsUrl.endsWith('/playlists') && playlist.sort === 'newest-first'), 'verified publisher playlist directory ' + id + ' must be available');
 }
 for (const pair of [['alwathaeqya-sadat-and-the-battle','4NbeDiJ6hyM'],['dw-arabic-ai-fears','lXobxamMTk8'],['alwathaeqya-last-days-group','V11-QEIHww8']]) {

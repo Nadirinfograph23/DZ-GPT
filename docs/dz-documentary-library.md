@@ -181,3 +181,11 @@ User requirement: viewers must watch inside DZ VISION only. The UI must not expo
 Both have exact YouTube publisher thumbnails and are catalogued for the existing embedded DZ VISION player. Regional playback and embed availability still require testing in Algeria. No external viewing link is presented in the app.
 
 - **Katuri (كاتوري)** — Spacetoon verified channel, video ID `IY7cSDUluSY`, Arabic-dubbed compilation published 2026-06-07. The publisher description points to full Katuri episode collections, but this exact video is treated only as a compilation/highlight, not the complete series.
+
+## Further verified WB Kids additions — 15 December 2026
+
+Two additional publisher-confirmed Tom & Jerry videos were added to the main DZ VISION catalogue:
+- **The Tom and Jerry Show MARATHON — Seasons 1–4** — video ID `m1juNRRnU2o`, WB Kids verified channel, published 12 September 2026. Publisher description says it covers seasons 1–4; duration reported by a video index is 1:00:53. English audio.
+- **Pumpkin Spice — Tom and Jerry Gokko FULL EPISODES** — video ID `NFPo9SRS5hI`, WB Kids publisher, published 30 October 2026, duration 19:16. English audio.
+
+Both use the exact YouTube video thumbnail and the existing DZ VISION embedded player. Neither is represented as Arabic-dubbed. These are separate from the previously added 85-years retrospective compilation and must not be confused with the complete original classic series.

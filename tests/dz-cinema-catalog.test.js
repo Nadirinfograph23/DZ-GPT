@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 61, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 63, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -67,3 +67,6 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-red-haired-anne-ep1
 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-how-to-train-dragon-2-2027' && item.videoId === 'M34P44nuRRc' && item.trailerVideoId === item.videoId), 'Universal official trailer must satisfy the exact video URL invariant');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-dune-part-three-2026' && item.videoId === 'uJqaGLmZpGo' && item.trailerVideoId === item.videoId), 'Warner official trailer must satisfy the exact video URL invariant');
+
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-godzilla-x-kong-supernova-2027' && item.videoId === '7-H5jiGZeTM' && item.trailerVideoId === item.videoId && item.publishedAt === '2026-12-08'), 'Warner official Godzilla x Kong teaser must be catalogued exactly');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-spider-man-beyond-spider-verse-2027' && item.videoId === 'pDFKv81BxFU' && item.trailerVideoId === item.videoId && item.publishedAt === '2026-12-07'), 'Sony official Spider-Verse trailer must be catalogued exactly');

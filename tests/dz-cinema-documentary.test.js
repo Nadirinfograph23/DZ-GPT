@@ -100,3 +100,5 @@ for (const pair of [['alwathaeqya-sadat-and-the-battle','4NbeDiJ6hyM'],['dw-arab
   const item = DOCUMENTARY_ITEMS.find((entry) => entry.id === pair[0]);
   assert.ok(item && item.videoId === pair[1] && item.thumbnailUrl === 'https://i.ytimg.com/vi/' + pair[1] + '/hqdefault.jpg' && item.playback === 'publisher-embed', pair[0] + ' must use its exact publisher video and matching thumbnail');
 }
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'alwathaeqya-june-hours-deliverance' && item.videoId === 'AU8tFYc8Ioc' && item.sourceId === 'alwathaeqya-egypt' && item.thumbnailUrl === 'https://i.ytimg.com/vi/AU8tFYc8Ioc/hqdefault.jpg' && item.playback === 'publisher-embed'), 'AlWathaeqya June documentary must use its exact official video and matching thumbnail');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-stalins-daughter' && item.videoId === 'aXjHZw8SfEY' && item.sourceId === 'asharq-documentary' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aXjHZw8SfEY/hqdefault.jpg' && item.playback === 'publisher-embed'), 'Asharq Stalin documentary must use its exact verified publisher video and matching thumbnail');

@@ -33,6 +33,13 @@ function readSavedItems(): string[] {
   }
 }
 
+function isRecentlyPublished(publishedAt?: string) {
+  if (!publishedAt || !/^\\d{4}-\\d{2}-\\d{2}$/.test(publishedAt)) return false;
+  const published = new Date(`${publishedAt}T00:00:00Z`).getTime();
+  const age = Date.now() - published;
+  return Number.isFinite(published) && age >= 0 && age <= 14 * 24 * 60 * 60 * 1000;
+}
+
 function itemTone(section: string, index: number) {
   const tones: Record<string, string[]> = {
     anime: ['violet', 'blue', 'rose', 'indigo'],
@@ -51,6 +58,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
       <button className="dzc-card-art" onClick={() => onOpen(item)} aria-label={`تفاصيل ${item.title}`}>
         {(item.thumbnailUrl || item.posterUrl) && <img className="dzc-card-image" src={item.thumbnailUrl || item.posterUrl} alt={`ملصق ${item.title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}<span className="dzc-card-orbit" />
         <span className="dzc-card-kind">{item.kind}</span>
+        {isRecentlyPublished(item.publishedAt) && <span className="dzc-new-badge" aria-label="أضيف حديثاً">جديد</span>}
         {item.videoId && <span className="dzc-card-source">YouTube</span>}
         <span className="dzc-card-title">{item.title}</span>
         <span className="dzc-card-original">{item.originalTitle}</span>
@@ -184,7 +192,9 @@ export default function DZCinema() {
         { id: 'animation-ar', title: 'رسوم متحركة مدبلجة بالعربية', items: matchingItems.filter((item) => item.section === 'animation-ar') },
         { id: 'animation', title: 'الرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
         { id: 'documentary', title: 'الوثائقيات', items: matchingItems.filter((item) => item.section === 'documentary') },
+        { id: 'trailers', title: 'CINÉMA — إعلانات جديدة', items: matchingItems.filter((item) => item.section === 'trailers') },
         { id: 'movies', title: 'الأفلام', items: matchingItems.filter((item) => item.section === 'movies') },
+        { id: 'trailers', title: 'CINÉMA — أحدث الإعلانات الرسمية', items: matchingItems.filter((item) => item.section === 'trailers') },
         { id: 'kids', title: 'مساحة الأطفال', items: matchingItems.filter((item) => item.section === 'kids') },
       ]
     : [{ id: activeSection, title, items: sectionItems }];
@@ -249,6 +259,23 @@ export default function DZCinema() {
           <div><span className="dzc-section-kicker">DZ VISION</span><h2>{activeSection === 'home' ? 'اكتشف مكتبتنا' : title}</h2></div>
           <span className="dzc-count">{sectionItems.length} عنواناً في الفهرس</span>
         </div>
+
+        {activeSection === 'trailers' && (
+          <section className="dzc-doc-source-panel">
+            <div className="dzc-shelf-heading"><h3>مصادر إعلانات الأفلام والمسلسلات</h3><span>{CINEMA_TRAILER_PUBLISHERS.length} ناشراً</span></div>
+            <div className="dzc-doc-source-grid">
+              {CINEMA_TRAILER_PUBLISHERS.map((publisher) => (
+                <article key={publisher.id}>
+                  <strong>{publisher.name}</strong>
+                  <span>قناة ناشر رسمية — أفلام ومسلسلات</span>
+                  <small>تُفهرس الإعلانات المحددة بعد التحقق من الفيديو والصورة وتاريخ النشر.</small>
+                  <span className="dzc-internal-only-label">المشاهدة داخل DZ VISION فقط</span>
+                </article>
+              ))}
+            </div>
+            <p className="dzc-doc-source-note">هذه بطاقات مصادر وليست روابط مشاهدة خارجية. تُعرض الإعلانات الرسمية فقط، ولا تُعامل الإعلانات كأفلام كاملة.</p>
+          </section>
+        )}
 
         {activeSection === 'documentary' && (
           <>

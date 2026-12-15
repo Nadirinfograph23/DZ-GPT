@@ -357,11 +357,22 @@ export default function DZCinema() {
             <div className="dzc-shelf-heading"><h3>مصادر إعلانات الأفلام والمسلسلات</h3><span>{CINEMA_TRAILER_PUBLISHERS.length} ناشراً</span></div>
             <div className="dzc-doc-source-grid">
               {CINEMA_TRAILER_PUBLISHERS.map((publisher) => (
-                <article key={publisher.id}>
-                  <strong>{publisher.name}</strong>
-                  <span>قناة ناشر رسمية — أفلام ومسلسلات</span>
-                  <small>تُفهرس الإعلانات المحددة بعد التحقق من الفيديو والصورة وتاريخ النشر.</small>
-                  
+                <article className={`dzc-publisher-card dzc-publisher-${publisher.id}`} key={publisher.id}>
+                  <div className="dzc-publisher-art" aria-label={`هوية ${publisher.name}`}>
+                    <span className="dzc-publisher-art-fallback" aria-hidden="true">{publisher.shortName}</span>
+                    <img
+                      src={publisher.logoUrl}
+                      alt={`شعار ${publisher.name}`}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                    />
+                  </div>
+                  <div className="dzc-publisher-copy">
+                    <strong>{publisher.name}</strong>
+                    <span>قناة رسمية — إعلانات الأفلام والمسلسلات</span>
+                    <small>الإعلانات الرسمية فقط؛ التوفر والتشغيل يخضعان للناشر.</small>
+                  </div>
                 </article>
               ))}
             </div>

@@ -817,6 +817,15 @@ export const DOCUMENTARY_ITEMS = [
     description: 'حلقة كاملة من ناشونال جيوغرافيك أبوظبي ضمن سلسلة تحقيقات الكوارث الجوية.',
     availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
   },
+  {
+    id: 'sami-amateur-scientist-ar',
+    name: 'سامي هاوي التجارب العلمية | Sami the Amateur Scientist',
+    channelUrl: 'https://www.youtube.com/results?search_query=سامي+هاوي+التجارب+العلمية',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=Sami+the+Amateur+Scientist+episodes+playlist',
+    focus: ['التجارب العلمية للأطفال', 'الفيزياء والكيمياء المبسطة', 'برنامج ذكريات الطفولة الجزائرية'],
+    status: 'دليل بحث فقط؛ التسجيلات المتداولة منشورة من حسابات غير مثبتة الحقوق. لا توجد حلقة قابلة للتشغيل داخل DZ VISION حتى التحقق من ناشر مخوّل.',
+    searchOnly: true,
+  },
 ];
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

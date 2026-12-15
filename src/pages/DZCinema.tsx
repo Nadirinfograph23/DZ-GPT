@@ -277,7 +277,7 @@ export default function DZCinema() {
 
   const libraryCategoryCards = [
     { id: 'documentary', title: 'الوثائقيات', subtitle: 'الطبيعة والحيوانات والتاريخ والتكنولوجيا', item: matchingItems.find((item) => item.section === 'documentary') },
-    { id: 'animation-ar', title: 'الكرتون العربي', subtitle: 'سبيستون والكلاسيكيات المدبلجة', item: matchingItems.find((item) => item.section === 'animation-ar'), imageUrl: SECTION_ARTWORK['animation-ar'].imageUrl },
+    { id: 'animation-ar', title: 'الكرتون', subtitle: 'سبيستون والكلاسيكيات المدبلجة', item: matchingItems.find((item) => item.section === 'animation-ar'), imageUrl: SECTION_ARTWORK['animation-ar'].imageUrl },
     { id: 'anime', title: 'عالم الأنمي', subtitle: 'أنمي ومغامرات وغموض', item: matchingItems.find((item) => item.section === 'anime'), imageUrl: SECTION_ARTWORK.anime.imageUrl },
     { id: 'animation', title: 'الرسوم المتحركة', subtitle: 'كلاسيكيات ومغامرات عائلية', item: matchingItems.find((item) => item.section === 'animation'), imageUrl: SECTION_ARTWORK.animation.imageUrl },
     { id: 'kids', title: 'عالم الأطفال', subtitle: 'محتوى مرئي للصغار والعائلة', item: matchingItems.find((item) => item.section === 'kids'), imageUrl: SECTION_ARTWORK.kids.imageUrl },

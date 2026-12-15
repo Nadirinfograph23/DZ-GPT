@@ -283,6 +283,7 @@ export default function DZCinema() {
                   <div className="dzc-animation-source-links">
                     <a href={source.channelUrl} target="_blank" rel="noreferrer">{source.searchOnly ? 'ابحث عن القنوات' : 'صفحة القناة'} <ExternalLink size={12} /></a>
                     <a href={source.playlistsUrl} target="_blank" rel="noreferrer">قوائم التشغيل <ExternalLink size={12} /></a>
+                    {source.referenceUrl && <a href={source.referenceUrl} target="_blank" rel="noreferrer">منصة / مرجع إضافي <ExternalLink size={12} /></a>}
                   </div>
                 </article>
               ))}

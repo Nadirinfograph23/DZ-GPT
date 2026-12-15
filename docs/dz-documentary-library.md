@@ -170,3 +170,12 @@ The Arabic animation discovery shelf now includes five additional requested clas
 - **Uncle Wahid (العم وحيد)** — discovery-only until the exact series identity and authorized publisher are resolved. No video IDs or thumbnails were guessed.
 
 The directory UI now shows an optional secondary platform/reference link. Search-only sources remain separate from playable catalogue items. Official YouTube channel discovery does not imply that all content is Arabic, free, embed-enabled, or available in Algeria.
+
+## DZ VISION internal-only playback rule — 15 December 2026
+
+User requirement: viewers must watch inside DZ VISION only. The UI must not expose outbound channel, playlist, or third-party streaming links as viewing alternatives. Discovery-only titles may be shown as "in preparation" / "internal playback only" records, but must not be represented as playable. A catalogue item becomes playable only when it has an exact publisher video ID and matching thumbnail, and the existing DZ VISION player embeds it in-app. Never redirect a viewer to YouTube, STARZPLAY, or another website to watch.
+
+### Newly added official animation videos
+- **Tom & Jerry — 85 Years of Tom and Jerry!** — WB Kids verified publisher, video ID `695GrfOHN6o`, English compilation. This is a retrospective compilation, not an Arabic-dubbed episode.
+- **Pink Panther — Pink is in Season** — Official Pink Panther verified publisher, video ID `C_IwmjYZnnk`, English compilation of short stories. Not Arabic-dubbed.
+Both have exact YouTube publisher thumbnails and are catalogued for the existing embedded DZ VISION player. Regional playback and embed availability still require testing in Algeria. No external viewing link is presented in the app.

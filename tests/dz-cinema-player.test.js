@@ -77,3 +77,5 @@ assert.ok(cinemaPage.includes('publisher.shortName'), 'publisher artwork must re
 assert.match(cinemaCss, /\.dzc-publisher-art img\{[\s\S]*?object-fit:contain/, 'company logos must fit without cropping');
 assert.match(cinemaCss, /\.dzc-publisher-netflix\{--dzc-publisher-glow:rgba\(229,9,20/, 'publisher tiles must carry brand-matched cinematic accent lighting');
 assert.match(cinemaCss, /@media\(max-width:600px\)[\s\S]*?\.dzc-publisher-art\{min-height:102px\}/, 'publisher artwork cards must remain compact on mobile');
+assert.match(cinemaPage, /type CinemaTrailerPublisherArtwork = \{ id: string; name: string; url: string; shortName: string; logoUrl: string \}/, 'trailer publisher artwork fields must have an explicit TypeScript shape');
+assert.match(cinemaPage, /CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK\.map/, 'publisher cards must render through the typed artwork collection');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, DOCUMENTARY_PLAYLIST_DIRECTORIES, ARAB_CREATOR_DIRECTORIES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
+import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, DOCUMENTARY_PLAYLIST_DIRECTORIES, ARAB_CREATOR_DIRECTORIES, ARAB_ANIMATION_PLAYLIST_DIRECTORIES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
 import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include multiple title-specific entries');
@@ -64,3 +64,12 @@ assert.ok(ARAB_CREATOR_DIRECTORIES.some((creator) => creator.id === 'mehdi-chett
 assert.ok(ARAB_CREATOR_DIRECTORIES.every((creator) => creator.channelUrl.startsWith('https://www.youtube.com/@') && creator.playlistsUrl.endsWith('/playlists') && creator.focus.length), 'creator directories must use channel and playlist discovery URLs');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-kathmandu-crash-investigation' && item.videoId === 'yQ-v7ItXdBM' && item.duration === '42:18' && item.publishedAt === '2026-10-31' && item.thumbnailUrl === 'https://i.ytimg.com/vi/yQ-v7ItXdBM/hqdefault.jpg'), 'Nat Geo Kathmandu investigation must have exact metadata and matching thumbnail');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-flight-corridor-turbulence' && item.videoId === 'qjrP6A5qvLw' && item.duration === '42:23' && item.publishedAt === '2026-09-29' && item.thumbnailUrl === 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg'), 'Nat Geo flight corridor episode must have exact metadata and matching thumbnail');
+
+
+assert.equal(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length, 5, 'Arabic animation discovery shelf must include the requested classic series');
+assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'captain-majid-ar' && item.playlistsUrl === 'https://www.youtube.com/@CaptainMajidArabic/playlists'), 'Captain Majid playlist directory must use the discovered channel playlist index');
+for (const id of ['detective-conan-ar', 'tiger-mask-ar', 'senan-ar', 'maruko-ar']) {
+  const item = ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((entry) => entry.id === id);
+  assert.ok(item?.searchOnly && item.channelUrl.includes('youtube.com/results?search_query=') && item.playlistsUrl.includes('playlist'), `${id} must remain a search directory until an authorized channel is verified`);
+}
+assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.every((item) => item.status && item.focus.length), 'animation directories must disclose verification status and content focus');

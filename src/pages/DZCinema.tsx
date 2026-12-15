@@ -89,7 +89,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
   );
 }
 
-function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpened }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void; onMarkRecentlyOpened: (id: string) => void }) {
+function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpened, relatedItems, onSelectRelated }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void; onMarkRecentlyOpened: (id: string) => void; relatedItems: CinemaItem[]; onSelectRelated: (item: CinemaItem) => void }) {
   const [showPublisherPlayer, setShowPublisherPlayer] = useState(false);
   const [showTrailerPlayer, setShowTrailerPlayer] = useState(false);
   const [showInternalPlayer, setShowInternalPlayer] = useState(false);
@@ -100,6 +100,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   }, [item?.id]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
+  const seriesItems = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId).sort((a, b) => (a.seasonNumber || 1) - (b.seasonNumber || 1) || (a.episodeNumber || 0) - (b.episodeNumber || 0)) : [];
   const isFilm = item.section === 'trailers' || /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -148,6 +149,12 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             )}
             <button className="dzc-secondary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
           </div>
+          {seriesItems.length > 0 && <section className="dzc-series-playlist" aria-label={`قائمة حلقات ${item.originalTitle || item.title}`}>
+            <div className="dzc-series-playlist-heading"><div><span>PLAYLIST</span><h3>{item.originalTitle || item.title}</h3></div><small>{seriesItems.length} حلقات</small></div>
+            <div className="dzc-series-episodes">{seriesItems.map((episode) => <button key={episode.id} className={`dzc-series-episode ${episode.id === item.id ? 'active' : ''}`} onClick={() => onSelectRelated(episode)} aria-current={episode.id === item.id ? 'true' : undefined}>
+              <span className="dzc-series-episode-number">{episode.episodeNumber || '•'}</span><span className="dzc-series-episode-copy"><strong>{episode.title}</strong><small>{episode.seasonNumber ? `الموسم ${episode.seasonNumber} · ` : ''}الحلقة ${episode.episodeNumber || ''}</small></span><PlayCircle size={18} />
+            </button>)}</div>
+          </section>}
         </div>
       </section>
     </div>
@@ -443,10 +450,11 @@ export default function DZCinema() {
               <div className="dzc-shelf-heading"><h3>قنوات وثائقية موثوقة</h3><span>{DOCUMENTARY_SOURCES.length} مصادر</span></div>
               <div className="dzc-doc-source-grid">
                 {DOCUMENTARY_SOURCES.filter((source) => activeDocumentaryCategory === 'all' || source.categories.includes(activeDocumentaryCategory)).map((source) => (
-                  <article key={source.id}>
+                  <article className="dzc-doc-channel-card" key={source.id}>
+                    <div className="dzc-doc-channel-logo">{source.logoUrl && <img src={source.logoUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}</div>
                     <strong>{source.name}</strong>
                     <span>{source.language}</span>
-                    <small>{source.status || 'مصدر موثق للاكتشاف؛ لا يعني أن كل فيديو متاح للتضمين أو المشاهدة في الجزائر.'}</small>
+                    <small>{source.status || 'قناة موثوقة — قد تختلف إتاحة الفيديوهات حسب البلد والناشر.'}</small>
                     
                   </article>
                 ))}
@@ -548,7 +556,7 @@ export default function DZCinema() {
         ))}
       </nav>
 
-      {selectedItem && <CinemaDetails item={selectedItem} onClose={() => setSelectedItem(null)} saved={savedIds.includes(selectedItem.id)} onToggleSaved={toggleSaved} onMarkRecentlyOpened={markRecentlyOpened} />}
+      {selectedItem && <CinemaDetails item={selectedItem} onClose={() => setSelectedItem(null)} saved={savedIds.includes(selectedItem.id)} onToggleSaved={toggleSaved} onMarkRecentlyOpened={markRecentlyOpened} relatedItems={allItems} onSelectRelated={setSelectedItem} />}
       {showSources && (
         <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowSources(false); }}>
           <section className="dzc-sources-modal" role="dialog" aria-modal="true" aria-labelledby="dzc-sources-title">

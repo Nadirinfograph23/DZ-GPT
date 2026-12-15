@@ -114,7 +114,10 @@ export const CINEMA_ITEMS = [
   { id: 'aljazeera-tanks-french-doctrine', title: 'الاستعداد للحرب العالمية الثانية | كيف أصبحت الدبابة سيدة المعارك البرية؟', originalTitle: 'الاستعداد للحرب العالمية الثانية | كيف أصبحت الدبابة سيدة المعارك البرية؟', section: 'documentary', year: 2026, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'aljazeera-doc', officialUrl: 'https://www.youtube.com/watch?v=0MAqmiMfFNA', videoId: '0MAqmiMfFNA', thumbnailUrl: 'https://i.ytimg.com/vi/0MAqmiMfFNA/hqdefault.jpg', description: 'حلقة من سلسلة دبابات غيرت مجرى الحرب عن تطور الدبابات الفرنسية والعقيدة العسكرية بين الحربين.' },
   { id: 'natgeo-ufo-scientists-edge', title: 'علماء على حافة الاكتشاف | الأجسام الطائرة المجهولة: التحقيق في المجهول', originalTitle: 'علماء على حافة الاكتشاف | الأجسام الطائرة المجهولة: التحقيق في المجهول', section: 'documentary', year: 2026, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'natgeo-abu-dhabi', officialUrl: 'https://www.youtube.com/watch?v=gf7xFPZSrVE', videoId: 'gf7xFPZSrVE', thumbnailUrl: 'https://i.ytimg.com/vi/gf7xFPZSrVE/hqdefault.jpg', description: 'حلقة من ناشونال جيوغرافيك أبوظبي تستعرض تحقيقات العلماء في ظاهرة الأجسام الطائرة المجهولة.' },
 
-]; 
+
+  { id: 'natgeo-kathmandu-crash-investigation', title: 'الانهيار فوق كاتماندو | تحقيقات الكوارث الجوية', originalTitle: 'الإنهيار فوق كاتماندو | تحقيقات الكوارث الجويّة', section: 'documentary', year: 2026, kind: 'حلقة وثائقية', language: 'العربية', sourceId: 'natgeo-abu-dhabi', officialUrl: 'https://www.youtube.com/watch?v=yQ-v7ItXdBM', videoId: 'yQ-v7ItXdBM', thumbnailUrl: 'https://i.ytimg.com/vi/yQ-v7ItXdBM/hqdefault.jpg', description: 'حلقة كاملة من سلسلة تحقيقات الكوارث الجوية حول حادث الانهيار فوق كاتماندو.' },
+  { id: 'natgeo-flight-corridor-turbulence', title: 'اضطرابات في ممر الطائرات | تحقيقات الكوارث الجوية', originalTitle: 'اضطرابات في ممر الطائرات | تحقيقات الكوارث الجويّة', section: 'documentary', year: 2026, kind: 'حلقة وثائقية', language: 'العربية', sourceId: 'natgeo-abu-dhabi', officialUrl: 'https://www.youtube.com/watch?v=qjrP6A5qvLw', videoId: 'qjrP6A5qvLw', thumbnailUrl: 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg', description: 'حلقة كاملة من سلسلة تحقيقات الكوارث الجوية عن اضطرابات في ممر الطائرات.' },
+];
 
 export function getCinemaSource(sourceId) {
   return CINEMA_SOURCES.find((source) => source.id === sourceId) || null;

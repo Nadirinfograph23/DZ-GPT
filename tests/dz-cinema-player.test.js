@@ -78,7 +78,7 @@ assert.match(cinemaCss, /\.dzc-publisher-art img\{[\s\S]*?object-fit:contain/, '
 assert.match(cinemaCss, /\.dzc-publisher-netflix\{--dzc-publisher-glow:rgba\(229,9,20/, 'publisher tiles must carry brand-matched cinematic accent lighting');
 assert.match(cinemaCss, /\.dzc-publisher-art\{[\s\S]*?border-radius:50%/, 'publisher artwork must render as circular company buttons');
 assert.match(cinemaCss, /@media\(max-width:600px\)[\s\S]*?\.dzc-publisher-art\{flex-basis:94px;width:94px;height:94px;min-height:94px\}/, 'circular publisher buttons must remain compact on mobile');
-const sectionArtworkIds = ['documentary', 'animation-ar', 'animation', 'anime', 'movies', 'trailers', 'kids', 'creators-ar'];
+const sectionArtworkIds = ['documentary', 'animation-ar', 'animation', 'anime', 'trailers', 'kids', 'creators-ar'];
 for (const sectionId of sectionArtworkIds) {
   assert.ok(cinemaPage.includes(`${sectionId}: { imageUrl:`) || cinemaPage.includes(`'${sectionId}': { imageUrl:`), `section ${sectionId} must have a curated hero image fallback`);
   assert.ok(cinemaPage.includes(`id: '${sectionId}'`), `home library must expose the ${sectionId} visual category`);

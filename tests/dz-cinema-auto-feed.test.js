@@ -30,6 +30,7 @@ assert.equal(isRecentPublication('2026-11-01T12:00:00Z', Date.parse('2026-12-15T
 assert.ok(buildPublisherDirectory().some((source) => source.section === 'trailers' && source.id === 'universal'));
 assert.ok(buildPublisherDirectory().some((source) => source.section === 'documentary'));
 assert.ok(buildPublisherDirectory().some((source) => source.section === 'animation-ar' || source.section === 'animation'));
+assert.ok(buildPublisherDirectory().some((source) => source.section === 'creators-ar'), 'official Arabic creator channels must be monitored when they expose a channel feed');
 
 const mockSources = [
   { id: 'studio', name: 'Studio', url: 'https://www.youtube.com/@studio', section: 'trailers', language: 'English' },

@@ -116,3 +116,5 @@ assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((source) => source.id === 'sa
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.sourceId && item.categoryIds?.length), 'every documentary item must have a publisher and documentary category metadata');
 
 assert.equal(new Set(DOCUMENTARY_ITEMS.map((item) => item.id)).size, DOCUMENTARY_ITEMS.length, 'documentary item IDs must be unique');
+
+assert.ok(DOCUMENTARY_ITEMS.every((item) => item.categoryIds.every((id) => DOCUMENTARY_CATEGORIES.some((category) => category.id === id))), 'all documentary category tags must map to the six visible categories');

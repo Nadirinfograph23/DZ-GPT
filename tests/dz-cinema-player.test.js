@@ -91,3 +91,5 @@ assert.match(cinemaCss, /\.dzc-section-hero-shade\{[\s\S]*?linear-gradient/, 'he
 assert.match(cinemaCss, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/, 'home library categories must be image-led desktop cards');
 assert.match(cinemaCss, /\.dzc-library-categories\{[\s\S]*?overflow-x:auto/, 'mobile category cards must scroll horizontally like streaming shelves');
 assert.match(cinemaCss, /background:linear-gradient\(180deg,rgba\(18,18,18/, 'supporting section surfaces must stay within the black cinematic theme');
+assert.match(cinemaPage, /type CinemaTrailerPublisherArtwork = \{ id: string; name: string; url: string; shortName: string; logoUrl: string \}/, 'trailer publisher artwork fields must have an explicit TypeScript shape');
+assert.match(cinemaPage, /CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK\.map/, 'publisher cards must render through the typed artwork collection');

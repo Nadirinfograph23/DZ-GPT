@@ -15,12 +15,11 @@ const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; descr
   'animation-ar': { imageUrl: 'https://i.ytimg.com/vi/-DH8UAlS5io/hqdefault.jpg', eyebrow: 'ARABIC ANIMATION', description: 'ذكريات الطفولة وأجمل الرسوم المتحركة المدبلجة إلى العربية.' },
   animation: { imageUrl: 'https://i.ytimg.com/vi/t0Q2otsqC4I/hqdefault.jpg', eyebrow: 'ANIMATION CLASSICS', description: 'كلاسيكيات الرسوم المتحركة ومغامرات الشخصيات المحبوبة.' },
   anime: { imageUrl: 'https://cdn.spacetoongo.com/images/ec7f2-18-stgo-detective-conan-poster-s7-.jpg', eyebrow: 'ANIME WORLD', description: 'عالم الأنمي والغموض والمغامرة والخيال.' },
-  movies: { imageUrl: 'https://detector.media/doc/images/news/archive/2021/214535/ArticleImage_214535.webp', eyebrow: 'CINEMA', description: 'اكتشف عوالم السينما وملصقات الأفلام والإصدارات المتاحة قانونياً.' },
   trailers: { imageUrl: 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg', eyebrow: 'OFFICIAL TRAILERS', description: 'إعلانات سينمائية رسمية من القنوات والناشرين المعتمدين.' },
   kids: { imageUrl: 'https://i.ytimg.com/vi/gRVIuMe8AXE/hqdefault.jpg', eyebrow: 'KIDS ZONE', description: 'مساحة مرئية للعائلة والصغار، مليئة بالخيال والاكتشاف.' },
   'creators-ar': { imageUrl: 'https://rocketpages.io/images/cef1084a-9ec5-46d4-8bfc-1f7c0c37cab4_best-locations-for-travel-photography-2026.jpg', eyebrow: 'ARAB CREATORS', description: 'رحلات وقصص إنسانية وثقافات ومغامرات من صناع محتوى عرب.' },
 };
-const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && (section.id === 'creators-ar' || ['anime', 'movies', 'kids'].includes(section.id) || CINEMA_ITEMS.some((item) => item.section === section.id)));
+const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && (section.id === 'creators-ar' || ['anime', 'kids'].includes(section.id) || CINEMA_ITEMS.some((item) => item.section === section.id)));
 
 type SourceCheck = { sourceId: string; sourceName?: string; status: string; httpStatus: number | null; checkedAt: string; message: string };
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
@@ -221,7 +220,7 @@ export default function DZCinema() {
     });
   };
 
-  const allItems = useMemo(() => [...CINEMA_ITEMS, ...autoFeedItems.filter((item) => !CINEMA_ITEMS.some((curated) => curated.videoId === item.videoId))], [autoFeedItems]);
+  const allItems = useMemo(() => [...CINEMA_ITEMS.filter((item) => item.section !== 'movies'), ...autoFeedItems.filter((item) => item.section !== 'movies' && !CINEMA_ITEMS.some((curated) => curated.videoId === item.videoId))], [autoFeedItems]);
   const matchingItems = useMemo(() => searchCinemaItems(query, allItems), [query, allItems]);
   const documentaryCategoryById = useMemo(() => new Map<string, string[]>(DOCUMENTARY_ITEMS.map((item) => [item.id, item.categoryIds || []] as [string, string[]])), []);
   const sectionItems = useMemo(() => {
@@ -238,7 +237,8 @@ export default function DZCinema() {
   const sectionHeroImage = sectionHeroItem
     ? sectionHeroItem.thumbnailUrl || sectionHeroItem.posterUrl || (sectionHeroItem.videoId ? `https://i.ytimg.com/vi/${sectionHeroItem.videoId}/hqdefault.jpg` : '')
     : SECTION_ARTWORK[activeSection]?.imageUrl || '';
-  const heroItem = CINEMA_ITEMS.find((item) => item.featured && item.thumbnailUrl) || CINEMA_ITEMS.find((item) => item.section === 'documentary' && item.thumbnailUrl) || CINEMA_ITEMS.find((item) => item.videoId && item.thumbnailUrl) || null;
+  const heroItems = CINEMA_ITEMS.filter((item) => item.section !== 'movies');
+  const heroItem = heroItems.find((item) => item.featured && item.thumbnailUrl) || heroItems.find((item) => item.section === 'documentary' && item.thumbnailUrl) || heroItems.find((item) => item.videoId && item.thumbnailUrl) || null;
   const recentItems = recentIds.map((id) => allItems.find((item) => item.id === id)).filter((item): item is CinemaItem => Boolean(item));
   const shelves = activeSection === 'home'
     ? [
@@ -248,7 +248,6 @@ export default function DZCinema() {
         { id: 'animation', title: 'الرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
         { id: 'documentary', title: 'الوثائقيات', items: matchingItems.filter((item) => item.section === 'documentary') },
         { id: 'creators-ar', title: 'وثائقيات وصناع محتوى عرب', items: matchingItems.filter((item) => item.section === 'creators-ar') },
-        { id: 'movies', title: 'الأفلام', items: matchingItems.filter((item) => item.section === 'movies') },
         { id: 'trailers', title: 'CINÉMA — أحدث الإعلانات الرسمية', items: matchingItems.filter((item) => item.section === 'trailers') },
         { id: 'kids', title: 'مساحة الأطفال', items: matchingItems.filter((item) => item.section === 'kids') },
       ]
@@ -281,7 +280,6 @@ export default function DZCinema() {
     { id: 'anime', title: 'عالم الأنمي', subtitle: 'أنمي ومغامرات وغموض', item: matchingItems.find((item) => item.section === 'anime'), imageUrl: SECTION_ARTWORK.anime.imageUrl },
     { id: 'animation', title: 'الرسوم المتحركة', subtitle: 'كلاسيكيات ومغامرات عائلية', item: matchingItems.find((item) => item.section === 'animation'), imageUrl: SECTION_ARTWORK.animation.imageUrl },
     { id: 'kids', title: 'عالم الأطفال', subtitle: 'محتوى مرئي للصغار والعائلة', item: matchingItems.find((item) => item.section === 'kids'), imageUrl: SECTION_ARTWORK.kids.imageUrl },
-    { id: 'movies', title: 'الأفلام', subtitle: 'سينما وأعمال متاحة وفق الترخيص', item: matchingItems.find((item) => item.section === 'movies'), imageUrl: SECTION_ARTWORK.movies.imageUrl },
     { id: 'trailers', title: 'CINÉMA TRAILERS', subtitle: 'إعلانات الأفلام والمسلسلات الرسمية', item: matchingItems.find((item) => item.section === 'trailers') },
     { id: 'creators-ar', title: 'صناع محتوى عرب', subtitle: 'رحلات وثقافات وقصص إنسانية', item: matchingItems.find((item) => item.section === 'creators-ar'), imageUrl: SECTION_ARTWORK['creators-ar'].imageUrl },
   ];
@@ -298,7 +296,7 @@ export default function DZCinema() {
           ))}
         </nav>
         <div className="dzc-header-actions">
-          <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن وثائقي أو كرتون أو فيلم..." aria-label="بحث في DZ VISION" /></label>
+          <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن وثائقي أو كرتون أو أنمي..." aria-label="بحث في DZ VISION" /></label>
           <button className="dzc-back" onClick={() => navigate(-1)}><ArrowLeft size={17} /><span>رجوع</span></button>
         </div>
       </header>
@@ -314,7 +312,7 @@ export default function DZCinema() {
           <div className="dzc-hero-copy">
             <span className="dzc-eyebrow"><Sparkles size={14} /> عالم ترفيه واحد، ومصادر موثوقة</span>
             <h1>اكتشف عالماً<br /><em>من الحكايات.</em></h1>
-            <p>وثائقيات بالعربية والفرنسية والإنجليزية، ورسوم متحركة عربية، وأنمي وأفلام — في مكتبة واحدة بتجربة مرئية على الهاتف والكمبيوتر.</p>
+            <p>وثائقيات بالعربية والفرنسية والإنجليزية، ورسوم متحركة عربية وأنمي — في مكتبة واحدة بتجربة مرئية على الهاتف والكمبيوتر.</p>
             <div className="dzc-hero-actions">
               <button className="dzc-primary-button" onClick={() => document.getElementById('dzc-library-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Film size={18} /> تصفح المكتبة</button>
               <button className="dzc-secondary-button" onClick={() => setShowSources(true)}><ShieldCheck size={17} /> مصادر المحتوى</button>

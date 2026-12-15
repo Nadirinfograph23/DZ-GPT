@@ -78,7 +78,7 @@ assert.match(cinemaCss, /\.dzc-publisher-art img\{[\s\S]*?object-fit:contain/, '
 assert.match(cinemaCss, /\.dzc-publisher-netflix\{--dzc-publisher-glow:rgba\(229,9,20/, 'publisher tiles must carry brand-matched cinematic accent lighting');
 assert.match(cinemaCss, /\.dzc-publisher-art\{[\s\S]*?border-radius:50%/, 'publisher artwork must render as circular company buttons');
 assert.match(cinemaCss, /@media\(max-width:600px\)[\s\S]*?\.dzc-publisher-art\{flex-basis:94px;width:94px;height:94px;min-height:94px\}/, 'circular publisher buttons must remain compact on mobile');
-const sectionArtworkIds = ['documentary', 'animation-ar', 'animation', 'anime', 'movies', 'trailers', 'kids', 'creators-ar'];
+const sectionArtworkIds = ['documentary', 'animation-ar', 'animation', 'anime', 'trailers', 'kids', 'creators-ar'];
 for (const sectionId of sectionArtworkIds) {
   assert.ok(cinemaPage.includes(`${sectionId}: { imageUrl:`) || cinemaPage.includes(`'${sectionId}': { imageUrl:`), `section ${sectionId} must have a curated hero image fallback`);
   assert.ok(cinemaPage.includes(`id: '${sectionId}'`), `home library must expose the ${sectionId} visual category`);
@@ -108,3 +108,8 @@ assert.match(cinemaCss, /\.dzc-page \.dzc-mobile-tabs,[\s\S]*?touch-action:pan-x
 assert.match(cinemaCss, /\.dzc-page\{[\s\S]*?background:#000 !important;[\s\S]*?background-image:none !important;/, 'all DZ VISION screens must use a pure black page canvas');
 assert.match(cinemaCss, /\.dzc-page \.dzc-header,[\s\S]*?background:#000 !important/, 'header and structural page surfaces must stay pure black');
 assert.match(cinemaCss, /\.dzc-page \.dzc-details,[\s\S]*?background:#000 !important/, 'detail and modal surfaces must stay pure black');
+
+assert.doesNotMatch(cinemaPage, /id: 'movies'|SECTION_ARTWORK\.movies|section === 'movies'\)\s*\}\s*,?\s*\{ id: 'movies'/, 'the standalone movies and series corner must be removed from DZ VISION navigation and shelves');
+assert.match(cinemaPage, /CINEMA_ITEMS\.filter\(\(item\) => item\.section !== 'movies'\)/, 'movie-corner entries must not leak into search or the main catalogue');
+assert.match(cinemaCss, /height:100dvh;[\s\S]*?overflow-y:auto !important;[\s\S]*?overflow-x:hidden !important/, 'DZ VISION must own a vertically scrollable viewport on mobile');
+assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pan-y/, 'horizontal shelves must keep native touch gestures without blocking page scrolling');

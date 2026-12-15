@@ -7,7 +7,6 @@ import { DOCUMENTARY_SOURCES } from './dz-cinema-documentary.js';
  */
 export const CINEMA_SECTIONS = [
   { id: 'home', label: 'الرئيسية', shortLabel: 'الرئيسية' },
-  { id: 'movies', label: 'الأفلام والمسلسلات', shortLabel: 'أفلام' },
   { id: 'trailers', label: 'CINÉMA — الإعلانات الرسمية', shortLabel: 'CINÉMA' },
   { id: 'anime', label: 'الأنمي', shortLabel: 'أنمي' },
   { id: 'animation-ar', label: 'الرسوم المتحركة بالعربية', shortLabel: 'كرتون عربي' },
@@ -19,7 +18,7 @@ export const CINEMA_SECTIONS = [
 ];
 
 export const CINEMA_SOURCES = [
-  { id: 'archive', name: 'Internet Archive — Animation', type: 'أرشيف — يلزم فحص الحقوق لكل عنوان', region: 'عالمي', language: 'متعدد', url: 'https://archive.org/details/animationandcartoons', sections: ['animation', 'movies', 'open'], note: 'مجموعة أرشيفية كبيرة، لكن وجود العمل في الأرشيف لا يثبت وحده حق إعادة عرضه.' },
+  { id: 'archive', name: 'Internet Archive — Animation', type: 'أرشيف — يلزم فحص الحقوق لكل عنوان', region: 'عالمي', language: 'متعدد', url: 'https://archive.org/details/animationandcartoons', sections: ['animation', 'open'], note: 'مجموعة أرشيفية كبيرة، لكن وجود العمل في الأرشيف لا يثبت وحده حق إعادة عرضه.' },
   { id: 'tms', name: 'TMS Anime', type: 'قناة رسمية', region: 'حسب الفيديو', language: 'ياباني / إنجليزي', url: 'https://tmsanime.com/anime-on-tms-official-channel', sections: ['anime', 'animation'], note: 'صفحة TMS الرسمية تعرض قوائم حلقات كاملة لعناوين مثل Sonic X وMonster Rancher وLupin؛ يلزم اختبار الإتاحة في الجزائر لكل فيديو.' },
   { id: 'muse', name: 'Muse Asia', type: 'ناشر مرخّص', region: 'آسيا أساساً', language: 'ياباني / ترجمة إنجليزية', url: 'https://www.youtube.com/@MuseAsia', sections: ['anime'], note: 'بعض الأعمال مقيدة جغرافياً؛ لا يظهر زر التشغيل قبل اختبار الجزائر.' },
   { id: 'anione', name: 'Ani-One Asia', type: 'ناشر مرخّص', region: 'آسيا أساساً', language: 'ياباني / ترجمة متعددة حسب العمل', url: 'https://www.youtube.com/@AniOneAsia', sections: ['anime'], note: 'قد يتطلب بعض المحتوى عضوية، وتختلف الحقوق حسب البلد والعنوان.' },

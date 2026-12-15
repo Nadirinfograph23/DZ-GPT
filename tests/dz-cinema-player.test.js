@@ -93,3 +93,8 @@ assert.match(cinemaCss, /\.dzc-library-categories\{[\s\S]*?overflow-x:auto/, 'mo
 assert.match(cinemaCss, /background:linear-gradient\(180deg,rgba\(18,18,18/, 'supporting section surfaces must stay within the black cinematic theme');
 assert.match(cinemaPage, /type CinemaTrailerPublisherArtwork = \{ id: string; name: string; url: string; shortName: string; logoUrl: string \}/, 'trailer publisher artwork fields must have an explicit TypeScript shape');
 assert.match(cinemaPage, /CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK\.map/, 'publisher cards must render through the typed artwork collection');
+assert.match(cinemaPage, /dzc-doc-category-card/, 'documentary subcategories must use image-led category cards');
+assert.match(cinemaPage, /categoryItem\?\.thumbnailUrl/, 'documentary category cards must prefer matching programme thumbnails');
+assert.match(cinemaPage, /alt=\{`صورة \$\{category\.label\}`\}/, 'documentary category artwork must have descriptive alt text');
+assert.match(cinemaCss, /\.dzc-doc-category-card img\{[\s\S]*?object-fit:cover/, 'documentary category images must fill their cards');
+assert.match(cinemaCss, /\.dzc-doc-category-card\.active\{[\s\S]*?e50914/, 'selected documentary category must retain the red active state');

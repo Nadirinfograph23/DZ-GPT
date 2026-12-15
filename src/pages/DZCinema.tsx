@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, PlayCircle, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
-import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, ARAB_CREATOR_DIRECTORIES } from '../lib/dz-cinema-documentary.js';
+import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, ARAB_CREATOR_DIRECTORIES, ARAB_ANIMATION_PLAYLIST_DIRECTORIES } from '../lib/dz-cinema-documentary.js';
 import type { CinemaItem } from '../lib/dz-cinema-catalog.js';
 import DZCinemaPlayer from '../components/DZCinemaPlayer';
 import DZYouTubePlayer from '../components/DZYouTubePlayer';
@@ -269,6 +269,26 @@ export default function DZCinema() {
               <p className="dzc-doc-source-note">روابط القنوات للاكتشاف فقط؛ لا تعني أن كل فيديو مجاني أو متاح في الجزائر أو مرخّص لإعادة البث. تُعرض العناوين المحددة بعد التحقق من رابط الناشر.</p>
             </section>
           </>
+        )}
+
+        {activeSection === 'animation-ar' && (
+          <section className="dzc-doc-source-panel">
+            <div className="dzc-shelf-heading"><h3>قنوات وقوائم تشغيل الرسوم المتحركة العربية</h3><span>{ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length} عناوين</span></div>
+            <div className="dzc-doc-source-grid">
+              {ARAB_ANIMATION_PLAYLIST_DIRECTORIES.map((source) => (
+                <article key={source.id}>
+                  <strong>{source.name}</strong>
+                  <span>{source.focus.join(' • ')}</span>
+                  <small>{source.status}</small>
+                  <div className="dzc-animation-source-links">
+                    <a href={source.channelUrl} target="_blank" rel="noreferrer">{source.searchOnly ? 'ابحث عن القنوات' : 'صفحة القناة'} <ExternalLink size={12} /></a>
+                    <a href={source.playlistsUrl} target="_blank" rel="noreferrer">قوائم التشغيل <ExternalLink size={12} /></a>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p className="dzc-doc-source-note">القائمة تجمع مداخل اكتشاف ولا تدّعي أن كل قناة مالكة للحقوق. لا تتحول أي نتيجة إلى بطاقة تشغيل إلا بعد التحقق من الفيديو المحدد والناشر والصورة المصغرة وإمكانية التضمين في الجزائر.</p>
+          </section>
         )}
 
         {activeSection === 'creators-ar' && (

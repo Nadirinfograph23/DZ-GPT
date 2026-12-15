@@ -1,5 +1,6 @@
 /* DZ CINÉMA — isolated Netflix-inspired responsive experience */
-.dzc-page{--dzc-bg:#000;--dzc-panel:#0a0a0a;--dzc-line:rgba(255,255,255,.1);--dzc-muted:#9aa4b5;min-height:100dvh;background:#000;color:#f7f8fc;font-family:'Segoe UI','Tajawal',Arial,sans-serif;padding-bottom:76px;overflow:hidden}
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&display=swap');
+.dzc-page{--dzc-bg:#000;--dzc-panel:#0a0a0a;--dzc-line:rgba(255,255,255,.1);--dzc-muted:#9aa4b5;min-height:100dvh;background:#000;color:#f7f8fc;font-family:'Alexandria','Tajawal','Segoe UI',Arial,sans-serif;padding-bottom:76px;overflow:hidden}
 .dzc-page *{box-sizing:border-box}
 .dzc-header{height:72px;display:flex;align-items:center;gap:28px;padding:0 clamp(16px,4vw,64px);border-bottom:1px solid var(--dzc-line);background:rgba(8,10,16,.82);backdrop-filter:blur(18px);position:sticky;top:0;z-index:30}
 .dzc-brand{display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;font-size:19px;font-weight:800;white-space:nowrap;cursor:pointer}.dzc-brand b{color:#f04452}.dzc-brand-symbol{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:linear-gradient(140deg,#ed263d,#7b1fa2);font-size:13px;letter-spacing:-1px}
@@ -753,3 +754,8 @@
   .dzc-page .dzc-header{position:sticky;top:0;z-index:30}
   .dzc-page .dzc-mobile-tabs{position:sticky;top:61px;z-index:29}
 }
+
+/* Arabic-first premium typography for DZ VISION. */
+.dzc-page{font-family:'Alexandria','Tajawal','Segoe UI',Arial,sans-serif;font-optical-sizing:auto;text-rendering:optimizeLegibility}
+.dzc-page :is(button,input,textarea,select){font-family:inherit}
+.dzc-page .dzc-hero h1{letter-spacing:normal}

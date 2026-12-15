@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 79, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 80, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -90,6 +90,8 @@ const manahilPlaylist = CINEMA_ITEMS.find((item) => item.id === 'al-manahil-comm
 assert.equal(manahilPlaylist?.playlistId, 'PL7IOjT4VB-I6dObd-KXvagIAdb5N9XYd5', 'Manahil community playlist must retain the discovered playlist ID');
 assert.equal(manahilPlaylist?.sourceId, 'youtube-community-playlists', 'Manahil playlist must be disclosed as community-curated, not official');
 assert.equal(manahilPlaylist?.thumbnailUrl, 'https://i.ytimg.com/vi/MD6__vdZ6Ms/hqdefault.jpg', 'Manahil playlist card must show matching video artwork');
+
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tiger-mask-ar-episode-33-community' && item.videoId === 'BYFt6GwVvNs' && item.seriesId === 'tiger-mask-ar' && item.episodeNumber === 33 && item.sourceId === 'youtube-community-playlists'), 'Tiger Mask episode 33 must be included as a community video');
 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'nils-ar-episode-1-community' && item.videoId === 'ObuDHdqEnWw' && item.seriesId === 'nils-ar' && item.episodeNumber === 1 && item.sourceId === 'youtube-community-playlists'), 'Nils episode 1 must be included as a community video');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'nils-ar-episode-3-community' && item.videoId === 'AKMZBDsUHGw' && item.seriesId === 'nils-ar' && item.episodeNumber === 3 && item.sourceId === 'youtube-community-playlists'), 'Nils episode 3 must be included as a community video');

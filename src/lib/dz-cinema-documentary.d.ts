@@ -10,6 +10,7 @@ export interface DocumentarySource {
   language: string;
   url: string;
   categories: string[];
+  status?: string;
 }
 
 export interface DocumentaryItem {
@@ -29,6 +30,21 @@ export interface DocumentaryItem {
   availability?: string;
 }
 
+export interface MediaDirectoryEntry {
+  id: string;
+  name: string;
+  channelUrl: string;
+  playlistsUrl?: string;
+  focus: string[];
+  language?: string;
+  region?: string;
+  status?: string;
+  searchOnly?: boolean;
+  referenceUrl?: string;
+}
+
+export const ARAB_CREATOR_DIRECTORIES: MediaDirectoryEntry[];
+export const ARAB_ANIMATION_PLAYLIST_DIRECTORIES: MediaDirectoryEntry[];
 export const DOCUMENTARY_CATEGORIES: DocumentaryCategory[];
 export const DOCUMENTARY_SOURCES: DocumentarySource[];
 export const DOCUMENTARY_ITEMS: DocumentaryItem[];

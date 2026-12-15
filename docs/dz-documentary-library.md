@@ -132,3 +132,18 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 - Added official Spacetoon items: Slugterra full-episode stream (CawP1UFWjlI), Hani the Tiger clip (TdbUh7Lu4cU), Saud Rescue Center Part 2 Episode 1 (C8QwGxIwaU4), Adventures Palace Season 6 Episodes 7 and 8 (5VOmTAg4w5c; s6hxR_h5mRY), and Saud Rescue Center Episode 8 (EPkhIJktJYQ).
 - Added WB Kids full-episode compilation for Tom & Jerry Gokko and Looney Tunes Gokko (Yijgc5ShFws).
 - Each card uses the exact thumbnail derived from its own publisher video ID and opens in the unified DZ VISION YouTube player. Publisher availability and embed permission still need real-device testing in Algeria.
+
+## National Geographic Abu Dhabi — إضافات موثقة
+أضيفت حلقتان كاملتان من قناة ناشونال جيوغرافيك أبوظبي الرسمية ضمن «تحقيقات الكوارث الجوية»:
+- **الانهيار فوق كاتماندو** — https://www.youtube.com/watch?v=yQ-v7ItXdBM — 42:18 — نُشرت 31 أكتوبر 2026.
+- **اضطرابات في ممر الطائرات** — https://www.youtube.com/watch?v=qjrP6A5qvLw — 42:23 — نُشرت 29 سبتمبر 2026.
+لكل حلقة معرّف فيديو وصورة مصغرة مشتقة من المعرّف نفسه. الإضافة لا تعني ضمان التضمين أو الإتاحة داخل الجزائر قبل الاختبار.
+
+## دليل صنّاع المحتوى العرب
+يصدر الملف `src/lib/dz-cinema-documentary.js` قائمة `ARAB_CREATOR_DIRECTORIES` كدليل اكتشاف منفصل عن ناشري الوثائقيات:
+- **Joe HaTTab | جو حطاب** — وثائقيات السفر والشعوب والقصص الإنسانية: https://www.youtube.com/@JoeHattab
+- **Khoubai | خُبيب** — صانع محتوى جزائري، رحلات ومغامرات واستكشاف الجزائر وإفريقيا: https://www.youtube.com/@Khoubai
+- **Mehdi Chettah | مهدي شطاح** — وثائقيات ميدانية وبلدان وثقافات نادرة الزيارة: https://www.youtube.com/@mehdi_chettah
+
+روابط القنوات وقوائم التشغيل مداخل اكتشاف فقط، وليست بطاقات تشغيل أو تصريحاً بإعادة نشر المحتوى. عند انتقاء فيديو من أحد المبدعين، يجب التأكد من أنه فيديو طويل محدد، ومن عنوانه ومدته وصورته ورابطه الأصلي، ثم إدراجه في الكتالوج بصفته تضميناً من الناشر. لا تُنشأ بطاقات تلقائية من كل فيديو أو Shorts.
+

@@ -114,3 +114,5 @@ assert.ok(CINEMA_ITEMS.filter((item) => item.section === 'trailers').every((item
 
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((source) => source.id === 'sami-amateur-scientist-ar' && source.searchOnly === true), 'Sami search-only directory must remain in the animation directory, not the playable documentary catalogue');
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.sourceId && item.categoryIds?.length), 'every documentary item must have a publisher and documentary category metadata');
+
+assert.equal(new Set(DOCUMENTARY_ITEMS.map((item) => item.id)).size, DOCUMENTARY_ITEMS.length, 'documentary item IDs must be unique');

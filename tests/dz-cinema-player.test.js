@@ -61,3 +61,19 @@ assert.match(cinemaCss, /\.dzc-page\{[\s\S]*?touch-action:auto/, 'the page root 
 assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pan-y/, 'horizontal shelves must allow both horizontal shelf swipes and vertical page gestures');
 assert.match(cinemaCss, /overscroll-behavior-y:auto/, 'vertical gestures must be allowed to chain from shelves to the page');
 assert.match(cinemaCss, /-webkit-overflow-scrolling:touch/, 'mobile scroll containers must use native momentum scrolling');
+const cinemaCatalog = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import.meta.url), 'utf8');
+const publisherDirectory = cinemaCatalog.slice(cinemaCatalog.indexOf('export const CINEMA_TRAILER_PUBLISHERS'), cinemaCatalog.indexOf('export const CINEMA_ITEMS'));
+const publisherEntries = publisherDirectory.split('\n  { id:');
+for (const publisherId of ['warner', 'universal', 'sony', 'paramount', 'disney', 'lionsgate', 'a24', 'netflix', 'prime-video', 'apple-tv', 'studiocanal']) {
+  const publisherEntry = publisherEntries.find((entry) => entry.includes(`'${publisherId}'`));
+  assert.ok(publisherEntry, `official trailer publisher ${publisherId} must remain in the directory`);
+  assert.ok(publisherEntry.includes("logoUrl: 'https://"), `publisher ${publisherId} must have researched image artwork`);
+  assert.ok(publisherEntry.includes('shortName:'), `publisher ${publisherId} must have an accessible visual fallback`);
+}
+assert.ok(cinemaPage.includes('dzc-publisher-art'), 'official trailer publishers must render a dedicated artwork area');
+assert.ok(cinemaPage.includes('src={publisher.logoUrl}'), 'publisher artwork must use the curated image URL');
+assert.ok(cinemaPage.includes('alt={`شعار ${publisher.name}`}'), 'publisher artwork must have a company-specific accessible alt label');
+assert.ok(cinemaPage.includes('publisher.shortName'), 'publisher artwork must retain a readable fallback when an image fails');
+assert.match(cinemaCss, /\.dzc-publisher-art img\{[\s\S]*?object-fit:contain/, 'company logos must fit without cropping');
+assert.match(cinemaCss, /\.dzc-publisher-netflix\{--dzc-publisher-glow:rgba\(229,9,20/, 'publisher tiles must carry brand-matched cinematic accent lighting');
+assert.match(cinemaCss, /@media\(max-width:600px\)[\s\S]*?\.dzc-publisher-art\{min-height:102px\}/, 'publisher artwork cards must remain compact on mobile');

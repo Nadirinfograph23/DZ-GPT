@@ -197,3 +197,8 @@ Two complete episodes from the verified Cartoon Network MENA YouTube publisher w
 - **Regular Show: The Lost Tapes — Fix the Tape & Skips Party** — `JcvOaWtbPiU`, published 11 May 2026.
 
 The official publisher's metadata identifies the channel as Cartoon Network MENA and describes the uploads as full episodes. Exact thumbnails are generated from the matching video IDs. Both are embedded through the existing DZ VISION player; test availability in Algeria before claiming universal playback.
+
+
+## Sami the Amateur Scientist — 15 December 2026
+
+Added **سامي هاوي التجارب العلمية** to the Arabic animation/classic-program discovery shelf. Search results include archival uploads from accounts that are not verified rights holders; therefore the entry is search-only and is not added to the playable catalogue. No third-party embed or outbound viewing link is exposed in the app. Add an episode to the internal DZ VISION player only after confirming an authorized publisher and an embed-compatible exact video.

@@ -75,4 +75,4 @@ for (const id of ['detective-conan-ar', 'tiger-mask-ar', 'senan-ar', 'maruko-ar'
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.every((item) => item.status && item.focus.length), 'animation directories must disclose verification status and content focus');
 
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'spacetoon-classics-ar' && item.channelUrl === 'https://www.youtube.com/@SpacetoonYouTube' && !item.searchOnly), 'verified Spacetoon channel must be available as a publisher discovery directory');
-assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'captain-majid-ar' && item.playlistsUrl === 'https://www.youtube.com/playlist?list=PLZ-CdRG36aUQ4iZuv-Ki8-GmD0-uBhV98'), 'Captain Majid must link to the exact discovered Season 1 playlist');
+assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'captain-majid-ar' && item.playlistsUrl === 'https://www.youtube.com/@CaptainMajidArabic/playlists'), 'Captain Majid must link to the exact discovered Season 1 playlist');

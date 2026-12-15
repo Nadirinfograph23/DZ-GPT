@@ -73,6 +73,40 @@ export const DOCUMENTARY_PLAYLIST_DIRECTORIES = [
   },
 ];
 
+/**
+ * Curated Arab creator channels for long-form travel, culture and field storytelling.
+ * Channel and playlist URLs are discovery links only; they are not playable-title records.
+ */
+export const ARAB_CREATOR_DIRECTORIES = [
+  {
+    id: 'joe-hattab',
+    name: 'Joe HaTTab | جو حطاب',
+    channelUrl: 'https://www.youtube.com/@JoeHattab',
+    playlistsUrl: 'https://www.youtube.com/@JoeHattab/playlists',
+    focus: ['وثائقيات السفر', 'الشعوب والثقافات', 'قصص إنسانية', 'الاستكشاف'],
+    language: 'العربية',
+    region: 'عربي',
+  },
+  {
+    id: 'khoubai',
+    name: 'Khoubai | خُبيب',
+    channelUrl: 'https://www.youtube.com/@Khoubai',
+    playlistsUrl: 'https://www.youtube.com/@Khoubai/playlists',
+    focus: ['مغامرات ورحلات', 'الجزائر وإفريقيا', 'القبائل والثقافات', 'الطبيعة'],
+    language: 'العربية',
+    region: 'الجزائر',
+  },
+  {
+    id: 'mehdi-chettah',
+    name: 'Mehdi Chettah | مهدي شطاح',
+    channelUrl: 'https://www.youtube.com/@mehdi_chettah',
+    playlistsUrl: 'https://www.youtube.com/@mehdi_chettah/playlists',
+    focus: ['وثائقيات ميدانية', 'بلدان نادرة الزيارة', 'ثقافات وشعوب', 'قصص الجزائريين في المهجر'],
+    language: 'العربية',
+    region: 'الجزائر',
+  },
+];
+
 export const DOCUMENTARY_ITEMS = [
   {
     id: 'dw-space-power',
@@ -644,7 +678,40 @@ export const DOCUMENTARY_ITEMS = [
     description: 'حلقة من سلسلة الأجسام الطائرة المجهولة تعرض شهادات أشخاص يقولون إنهم مروا بتجارب مرتبطة بالظاهرة.',
     availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
   },
-]; 
+
+  {
+    id: 'natgeo-kathmandu-crash-investigation',
+    title: 'الانهيار فوق كاتماندو | تحقيقات الكوارث الجوية',
+    section: 'documentary',
+    categoryIds: ['accidents', 'technology', 'facts'],
+    sourceId: 'natgeo-abu-dhabi',
+    language: 'العربية',
+    duration: '42:18',
+    publishedAt: '2026-10-31',
+    officialUrl: 'https://www.youtube.com/watch?v=yQ-v7ItXdBM',
+    videoId: 'yQ-v7ItXdBM',
+    thumbnailUrl: 'https://i.ytimg.com/vi/yQ-v7ItXdBM/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة كاملة من ناشونال جيوغرافيك أبوظبي ضمن سلسلة تحقيقات الكوارث الجوية.',
+    availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+  {
+    id: 'natgeo-flight-corridor-turbulence',
+    title: 'اضطرابات في ممر الطائرات | تحقيقات الكوارث الجوية',
+    section: 'documentary',
+    categoryIds: ['accidents', 'technology', 'facts'],
+    sourceId: 'natgeo-abu-dhabi',
+    language: 'العربية',
+    duration: '42:23',
+    publishedAt: '2026-09-29',
+    officialUrl: 'https://www.youtube.com/watch?v=qjrP6A5qvLw',
+    videoId: 'qjrP6A5qvLw',
+    thumbnailUrl: 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة كاملة من ناشونال جيوغرافيك أبوظبي ضمن سلسلة تحقيقات الكوارث الجوية.',
+    availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+];
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {
   const normalized = String(query || '').trim().toLocaleLowerCase();

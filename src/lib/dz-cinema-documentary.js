@@ -532,6 +532,40 @@ export const DOCUMENTARY_ITEMS = [
     availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
   },
 
+
+  {
+    id: 'aljazeera-crime-forest-episode-4',
+    title: 'جريمة في الغابة | الحلقة الرابعة: خرج للاحتفال بعيد ميلاده ولم يعد',
+    section: 'documentary',
+    categoryIds: ["facts","history"],
+    sourceId: 'aljazeera-doc',
+    language: 'العربية',
+    duration: '44:49',
+    publishedAt: '2026-12-08',
+    officialUrl: 'https://www.youtube.com/watch?v=v4K23QYuC-E',
+    videoId: 'v4K23QYuC-E',
+    thumbnailUrl: 'https://i.ytimg.com/vi/v4K23QYuC-E/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من سلسلة الجزيرة الوثائقية «جريمة في الغابة» تعيد بناء قضية جنائية عبر التحقيقات والشهادات والأدلة.',
+    availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+  {
+    id: 'natgeo-night-of-living-dead',
+    title: 'ليلة الموتى الأحياء | الموت قبل بزوغ الفجر',
+    section: 'documentary',
+    categoryIds: ["facts","animals"],
+    sourceId: 'natgeo-abu-dhabi',
+    language: 'العربية',
+    duration: '43:04',
+    publishedAt: '2026-12-03',
+    officialUrl: 'https://www.youtube.com/watch?v=Ja4bpdR1Luo',
+    videoId: 'Ja4bpdR1Luo',
+    thumbnailUrl: 'https://i.ytimg.com/vi/Ja4bpdR1Luo/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة كاملة من ناشونال جيوغرافيك أبوظبي ضمن وثائقيات التحقيقات الليلية.',
+    availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+
 ]; 
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

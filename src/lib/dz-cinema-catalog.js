@@ -1,3 +1,5 @@
+import { DOCUMENTARY_SOURCES } from './dz-cinema-documentary.js';
+
 /**
  * DZ VISION — curated source directory.
  * Items are catalogue entries, not claims that a stream is currently playable.
@@ -133,6 +135,15 @@ export const CINEMA_ITEMS = [
   { id: 'pink-panther-in-season-compilation', title: 'الفهد الوردي | حكايات الموسم الوردي — تجميعة', originalTitle: 'Pink Panther | Pink is in Season | Episode Compilation', section: 'animation', year: 2026, kind: 'تجميعة حلقات قصيرة', language: 'الإنجليزية', sourceId: 'pink-panther', officialUrl: 'https://www.youtube.com/watch?v=C_IwmjYZnnk', videoId: 'C_IwmjYZnnk', thumbnailUrl: 'https://i.ytimg.com/vi/C_IwmjYZnnk/hqdefault.jpg', description: 'تجميعة رسمية من قناة Official Pink Panther تضم قصصاً قصيرة متعددة. ليست دبلجة عربية؛ التشغيل داخل مشغل DZ VISION فقط.' },
   { id: 'natgeo-flight-corridor-turbulence', title: 'اضطرابات في ممر الطائرات | تحقيقات الكوارث الجوية', originalTitle: 'اضطرابات في ممر الطائرات | تحقيقات الكوارث الجويّة', section: 'documentary', year: 2026, kind: 'حلقة وثائقية', language: 'العربية', sourceId: 'natgeo-abu-dhabi', officialUrl: 'https://www.youtube.com/watch?v=qjrP6A5qvLw', videoId: 'qjrP6A5qvLw', thumbnailUrl: 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg', description: 'حلقة كاملة من سلسلة تحقيقات الكوارث الجوية عن اضطرابات في ممر الطائرات.' },
 
+
+  { id: 'dw-arabic-forensic-science-ai', title: 'علم الأدلة الجنائية الحديث في عصر الذكاء الاصطناعي', originalTitle: 'علم الأدلة الجنائية الحديث في عصر الذكاء الاصطناعي', section: 'documentary', year: 2026, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'dw-doc-ar', officialUrl: 'https://www.youtube.com/watch?v=b4xHD81Iolw', videoId: 'b4xHD81Iolw', duration: 'غير مثبتة في بيانات الفهرس', publishedAt: '2026-07-12', thumbnailUrl: 'https://i.ytimg.com/vi/b4xHD81Iolw/hqdefault.jpg', description: 'وثائقي من DW Documentary العربية عن تطور الأدلة الجنائية، ومسح مسارح الجريمة رقمياً، ودور الذكاء الاصطناعي في كشف التلاعب بالأدلة.' },
+  { id: 'dw-arabic-living-with-grief', title: 'التعايش مع الحزن.. كيف نعيش بعد فقدان من نحب؟', originalTitle: 'التعايش مع الحزن.. كيف نعيش بعد فقدان من نحب؟', section: 'documentary', year: 2026, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'dw-doc-ar', officialUrl: 'https://www.youtube.com/watch?v=Fh9LqnSDPdo', videoId: 'Fh9LqnSDPdo', duration: 'غير مثبتة في بيانات الفهرس', publishedAt: '2026-11-15', thumbnailUrl: 'https://i.ytimg.com/vi/Fh9LqnSDPdo/hqdefault.jpg', description: 'فيلم وثائقي من DW Documentary العربية يتناول تجارب الفقد وطرق التعامل مع الحزن والطقوس الاجتماعية والعائلية لمواجهة الرحيل.' },
+  { id: 'alwathaeqya-june-hours-deliverance', title: 'يونيو.. ساعات الخلاص | الوثائقية المصرية', originalTitle: 'يونيو.. ساعات الخلاص', section: 'documentary', year: 2026, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'alwathaeqya-egypt', officialUrl: 'https://www.youtube.com/watch?v=AU8tFYc8Ioc', videoId: 'AU8tFYc8Ioc', duration: 'غير مثبتة في بيانات الفهرس', publishedAt: '2026-06-24', thumbnailUrl: 'https://i.ytimg.com/vi/AU8tFYc8Ioc/hqdefault.jpg', description: 'فيلم وثائقي من القناة الوثائقية المصرية الرسمية يستعيد أحداث يونيو ومحطاتها السياسية والاجتماعية من خلال السرد والمواد الأرشيفية.' },
+  { id: 'asharq-stalins-daughter', title: 'أنا ابنة ستالين | الشرق الوثائقية', originalTitle: 'أنا ابنة ستالين', section: 'documentary', year: 2026, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'asharq-documentary', officialUrl: 'https://www.youtube.com/watch?v=aXjHZw8SfEY', videoId: 'aXjHZw8SfEY', duration: '52:58', thumbnailUrl: 'https://i.ytimg.com/vi/aXjHZw8SfEY/hqdefault.jpg', description: 'وثائقي من قناة الشرق الوثائقية عن سفيتلانا، ابنة جوزيف ستالين، وحياتها تحت ظل والدها وفرارها من الاتحاد السوفييتي.' },
+  { id: 'alwathaeqya-sadat-and-the-battle', title: 'السادات والمعركة | الوثائقي', originalTitle: 'السادات والمعركة', section: 'documentary', year: 2025, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'alwathaeqya-egypt', officialUrl: 'https://www.youtube.com/watch?v=4NbeDiJ6hyM', videoId: '4NbeDiJ6hyM', duration: '41:25', publishedAt: '2025-10-21', thumbnailUrl: 'https://i.ytimg.com/vi/4NbeDiJ6hyM/hqdefault.jpg', description: 'فيلم وثائقي من القناة الوثائقية المصرية يتناول السنوات الأولى من حكم أنور السادات وصولاً إلى حرب أكتوبر.' },
+  { id: 'dw-arabic-ai-fears', title: 'المخاوف من الذكاء الاصطناعي | وثائقية دي دبليو', originalTitle: 'المخاوف من الذكاء الاصطناعي', section: 'documentary', year: 2026, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'dw-doc-ar', officialUrl: 'https://www.youtube.com/watch?v=lXobxamMTk8', videoId: 'lXobxamMTk8', duration: 'غير مثبتة في بيانات الفهرس', publishedAt: '2026-11-21', thumbnailUrl: 'https://i.ytimg.com/vi/lXobxamMTk8/hqdefault.jpg', description: 'وثائقي عربي من DW يناقش توسع استخدام الذكاء الاصطناعي والمخاوف المرتبطة بتأثيره على المجتمع.' },
+  { id: 'alwathaeqya-last-days-group', title: 'آخر أيام الجماعة | الوثائقي', originalTitle: 'آخر أيام الجماعة', section: 'documentary', year: 2024, kind: 'فيلم وثائقي', language: 'العربية', sourceId: 'alwathaeqya-egypt', officialUrl: 'https://www.youtube.com/watch?v=V11-QEIHww8', videoId: 'V11-QEIHww8', duration: '31:04', publishedAt: '2024-07-09', thumbnailUrl: 'https://i.ytimg.com/vi/V11-QEIHww8/hqdefault.jpg', description: 'فيلم وثائقي منشور على قناة الوثائقية المصرية الرسمية.' },
+
   // Official trailers are catalogued separately from full films and play in the DZ VISION player.
   { id: 'trailer-how-to-train-dragon-2-2027', title: 'كيف تدرّب تنينك 2 | الإعلان الرسمي', originalTitle: 'How To Train Your Dragon 2 | Official Trailer', section: 'trailers', year: 2027, kind: 'إعلان فيلم رسمي', language: 'الإنجليزية', sourceId: 'universal', officialUrl: 'https://www.youtube.com/watch?v=M34P44nuRRc', videoId: 'M34P44nuRRc', trailerVideoId: 'M34P44nuRRc', trailerSource: 'Universal Pictures', publishedAt: '2026-12-10', thumbnailUrl: 'https://i.ytimg.com/vi/M34P44nuRRc/hqdefault.jpg', description: 'الإعلان الرسمي من قناة Universal Pictures الموثقة؛ موعد العرض المعلن مايو 2027. تشغيل الإعلان داخل مشغل DZ VISION، مع مراعاة قيود الناشر والبلد.' },
   { id: 'trailer-dune-part-three-2026', title: 'Dune: Part Three | الإعلان النهائي', originalTitle: 'Dune: Part Three | Final Trailer', section: 'trailers', year: 2026, kind: 'إعلان فيلم رسمي', language: 'الإنجليزية', sourceId: 'warner', officialUrl: 'https://www.youtube.com/watch?v=uJqaGLmZpGo', videoId: 'uJqaGLmZpGo', trailerVideoId: 'uJqaGLmZpGo', trailerSource: 'Warner Bros.', publishedAt: '2026-10-27', thumbnailUrl: 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg', description: 'الإعلان النهائي الرسمي من قناة Warner Bros. لفيلم Dune: Part Three؛ ليس الفيلم الكامل. تشغيل الإعلان داخل DZ VISION.' },
@@ -144,8 +155,7 @@ export function getCinemaSource(sourceId) {
   const source = CINEMA_SOURCES.find((item) => item.id === sourceId);
   if (source) return source;
   const trailerPublisher = CINEMA_TRAILER_PUBLISHERS.find((item) => item.id === sourceId);
-  if (!trailerPublisher) return null;
-  return {
+  if (trailerPublisher) return {
     id: trailerPublisher.id,
     name: trailerPublisher.name,
     type: 'قناة ناشر رسمية للإعلانات',
@@ -154,6 +164,18 @@ export function getCinemaSource(sourceId) {
     url: trailerPublisher.url,
     sections: ['trailers'],
     note: 'قناة ناشر رسمية؛ تُعرض الإعلانات داخل DZ VISION بعد التحقق من الفيديو وإتاحته.',
+  };
+  const documentarySource = DOCUMENTARY_SOURCES.find((item) => item.id === sourceId);
+  if (!documentarySource) return null;
+  return {
+    id: documentarySource.id,
+    name: documentarySource.name,
+    type: 'قناة وثائقية رسمية أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: documentarySource.language,
+    url: documentarySource.url,
+    sections: ['documentary'],
+    note: documentarySource.status || 'مصدر وثائقي؛ يلزم التحقق من كل فيديو وحقوق تضمينه وإتاحته.',
   };
 }
 

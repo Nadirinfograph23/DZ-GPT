@@ -100,7 +100,7 @@ assert.match(cinemaCss, /\.dzc-doc-category-card img\{[\s\S]*?object-fit:cover/,
 assert.match(cinemaCss, /\.dzc-doc-category-card\.active\{[\s\S]*?e50914/, 'selected documentary category must retain the red active state');
 assert.match(cinemaCss, /\.dzc-page\{--dzc-bg:#000;[\s\S]*?background:#000;/, 'the main DZ VISION canvas must remain pure black');
 
-assert.match(cinemaCss, /overflow-x:clip;\s*overflow-y:visible;\s*touch-action:pan-y;/, 'the page must keep native vertical touch scrolling');
+assert.match(cinemaCss, /overflow-x:clip;\s*overflow-y:visible;\s*touch-action:auto;/, 'the page must keep native vertical scrolling while allowing horizontal shelf gestures');
 assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pan-y;[\s\S]*?overflow-y:hidden;[\s\S]*?overscroll-behavior-x:auto;/, 'horizontal shelves must respond to sideways swipes and yield vertical gestures');
 assert.match(cinemaCss, /\.dzc-page \.dzc-mobile-tabs,[\s\S]*?touch-action:pan-x pan-y/, 'mobile navigation tabs must remain swipeable');
 assert.match(cinemaCss, /\.dzc-page\{[\s\S]*?background:#000 !important;[\s\S]*?background-image:none !important;/, 'all DZ VISION screens must use a pure black page canvas');

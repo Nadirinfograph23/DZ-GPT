@@ -149,3 +149,10 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 
 
 واجهة DZ VISION تعرض الآن قسم تنقّل مستقل «المدوّنون العرب» ببطاقات روابط القنوات وقوائم التشغيل، بينما تبقى فيديوهاتهم الفردية خارج كتالوج التشغيل حتى التحقق من كل عنوان. هذا القسم لا ينسخ الفيديوهات ولا يدّعي تشغيلها داخلياً.
+
+
+## Arabic animation and classic anime discovery — 15 December 2026
+- Added a dedicated discovery shelf inside «الرسوم المتحركة بالعربية» for Captain Majid, Detective Conan, Tiger Mask, Senan and Chibi Maruko-chan.
+- Captain Majid links to the discovered YouTube channel playlist index: https://www.youtube.com/@CaptainMajidArabic/playlists. Its channel description claims Arabic full episodes and includes copyright attribution; each title still requires publisher/rights and Algeria embed checks.
+- For Conan, Tiger Mask, Senan and Maruko, the shelf currently opens targeted YouTube channel/playlist search results rather than inventing channel handles or playlist IDs. No channel is presented as an authorized rights holder until verified.
+- This is a discovery directory, not an episode catalogue. A title becomes playable only after its exact video URL, publisher, matching thumbnail, language, duration where available, and embed availability are checked. No unauthorized mirrors, downloads, video proxying, or DRM/region bypass.

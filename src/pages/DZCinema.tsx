@@ -34,7 +34,7 @@ function readSavedItems(): string[] {
 }
 
 function isRecentlyPublished(publishedAt?: string) {
-  if (!publishedAt || !/^\\d{4}-\\d{2}-\\d{2}$/.test(publishedAt)) return false;
+  if (!publishedAt || !/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)) return false;
   const published = new Date(`${publishedAt}T00:00:00Z`).getTime();
   const age = Date.now() - published;
   return Number.isFinite(published) && age >= 0 && age <= 14 * 24 * 60 * 60 * 1000;

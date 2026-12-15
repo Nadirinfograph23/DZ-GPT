@@ -189,3 +189,6 @@
 /* Publication freshness marker, shared by every DZ VISION section. */
 .dzc-new-badge{position:absolute;top:11px;right:11px;z-index:4;display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:#e63955;color:#fff;font-size:10px;font-weight:900;line-height:1.2;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .dzc-trailer-directory>div article{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid var(--dzc-line);border-radius:8px;color:#dce4f0;font-size:11px}.dzc-trailer-directory>div article span{color:#9aa6b7;font-size:9px;line-height:1.5}
+
+.dzc-review-badge{position:absolute;right:11px;bottom:11px;z-index:5;padding:5px 8px;border:1px solid rgba(255,255,255,.22);border-radius:6px;background:rgba(17,24,39,.94);color:#f5d58b;font-size:9px;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.dzc-card-art:disabled{cursor:not-allowed;filter:saturate(.78)}.dzc-save:disabled{opacity:.35;cursor:not-allowed}

@@ -179,3 +179,5 @@ User requirement: viewers must watch inside DZ VISION only. The UI must not expo
 - **Tom & Jerry — 85 Years of Tom and Jerry!** — WB Kids verified publisher, video ID `695GrfOHN6o`, English compilation. This is a retrospective compilation, not an Arabic-dubbed episode.
 - **Pink Panther — Pink is in Season** — Official Pink Panther verified publisher, video ID `C_IwmjYZnnk`, English compilation of short stories. Not Arabic-dubbed.
 Both have exact YouTube publisher thumbnails and are catalogued for the existing embedded DZ VISION player. Regional playback and embed availability still require testing in Algeria. No external viewing link is presented in the app.
+
+- **Katuri (كاتوري)** — Spacetoon verified channel, video ID `IY7cSDUluSY`, Arabic-dubbed compilation published 2026-06-07. The publisher description points to full Katuri episode collections, but this exact video is treated only as a compilation/highlight, not the complete series.

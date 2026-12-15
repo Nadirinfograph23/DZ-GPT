@@ -206,7 +206,7 @@
   max-height:none;
   overflow-x:clip;
   overflow-y:visible;
-  touch-action:pan-y;
+  touch-action:auto;
   background:#050505;
   color:#f5f5f1;
 }
@@ -379,7 +379,7 @@
   max-height:none;
   overflow-x:clip;
   overflow-y:visible;
-  touch-action:pan-y;
+  touch-action:auto;
   overscroll-behavior-y:auto;
   -webkit-overflow-scrolling:touch;
 }
@@ -414,7 +414,7 @@
     max-height:none;
     overflow-x:clip;
     overflow-y:visible;
-    touch-action:pan-y;
+    touch-action:auto;
   }
   .dzc-page .dzc-card-row{
     grid-auto-columns:min(78vw,290px);

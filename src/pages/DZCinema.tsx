@@ -396,14 +396,14 @@ export default function DZCinema() {
                   </article>
                 ))}
               </div>
-              <p className="dzc-doc-source-note">هذه بطاقات تعريف بالمصادر وليست روابط مشاهدة خارجية. لا يظهر أي عنوان كقابل للتشغيل إلا بعد التحقق من فيديو الناشر ومطابقة صورته؛ </p>
+              <p className="dzc-doc-source-note">هذه بطاقات تعريف بالمصادر وليست روابط مشاهدة خارجية. لا يظهر زر التشغيل إلا للعناوين التي تم التحقق من فيديو الناشر وصورته وإمكانية تضمينها؛ </p>
             </section>
           </>
         )}
 
         {activeSection === 'animation-ar' && (
           <section className="dzc-doc-source-panel">
-            <div className="dzc-shelf-heading"><h3>قنوات وقوائم تشغيل الرسوم المتحركة العربية</h3><span>{ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length} عناوين</span></div>
+            <div className="dzc-shelf-heading"><h3>قنوات وقوائم تشغيل الرسوم المتحركة العربية</h3><span>{ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length} قائمة</span></div>
             <div className="dzc-doc-source-grid">
               {ARAB_ANIMATION_PLAYLIST_DIRECTORIES.map((source) => (
                 <article key={source.id}>
@@ -516,7 +516,7 @@ export default function DZCinema() {
             })}
             <div className="dzc-trailer-directory">
               <h3>قنوات الإعلانات والتشويقات الرسمية</h3>
-              <div>{CINEMA_TRAILER_PUBLISHERS.map((publisher) => <article key={publisher.id}><strong>{publisher.name}</strong><span>مصدر رسمي لاكتشاف الإعلانات؛ التشغيل فقط</span></article>)}</div>
+              <div>{CINEMA_TRAILER_PUBLISHERS.map((publisher) => <article key={publisher.id}><strong>{publisher.name}</strong><span>إعلانات رسمية تُعرض داخل مشغّل DZ VISION وفق إتاحة الناشر</span></article>)}</div>
               <p>تُستخدم هذه القنوات للعثور على الإعلان المطابق لكل فيلم. لا نخلط الإعلان بالفيلم الكامل، ولا نعتمد مقاطع المعجبين على أنها إعلانات رسمية.</p>
             </div>
           </section>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, DOCUMENTARY_PLAYLIST_DIRECTORIES, ARAB_CREATOR_DIRECTORIES, ARAB_ANIMATION_PLAYLIST_DIRECTORIES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
-import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
+import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_TRAILER_PUBLISHERS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include multiple title-specific entries');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg' && item.sourceId === 'free-documentary-nature'), 'Banda Sea documentary must use the exact verified publisher video and matching thumbnail');
@@ -105,3 +105,9 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-stalins-daughter'
 
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-arabic-forensic-science-ai' && item.videoId === 'b4xHD81Iolw' && item.sourceId === 'dw-doc-ar' && item.thumbnailUrl === 'https://i.ytimg.com/vi/b4xHD81Iolw/hqdefault.jpg' && item.playback === 'publisher-embed'), 'DW forensic science documentary must use its exact verified video and matching thumbnail');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'dw-arabic-living-with-grief' && item.videoId === 'Fh9LqnSDPdo' && item.sourceId === 'dw-doc-ar' && item.thumbnailUrl === 'https://i.ytimg.com/vi/Fh9LqnSDPdo/hqdefault.jpg' && item.playback === 'publisher-embed'), 'DW grief documentary must use its exact verified video and matching thumbnail');
+
+assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'trailers' && section.shortLabel === 'CINÉMA'), 'CINÉMA trailers section must be available in the navigation');
+assert.ok(CINEMA_TRAILER_PUBLISHERS.some((publisher) => publisher.id === 'studiocanal' && publisher.url === 'https://www.youtube.com/@studiocanalinternational'), 'official STUDIOCANAL trailer publisher must be listed');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-how-to-train-dragon-2-2027' && item.section === 'trailers' && item.trailerVideoId === 'M34P44nuRRc' && item.publishedAt === '2026-12-10' && item.thumbnailUrl === 'https://i.ytimg.com/vi/M34P44nuRRc/hqdefault.jpg'), 'new Universal trailer must have exact video ID, publication date and matching thumbnail');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-dune-part-three-2026' && item.section === 'trailers' && item.trailerVideoId === 'uJqaGLmZpGo' && item.publishedAt === '2026-10-27' && item.thumbnailUrl === 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg'), 'Warner Bros. trailer must have exact video ID, publication date and matching thumbnail');
+assert.ok(CINEMA_ITEMS.filter((item) => item.section === 'trailers').every((item) => item.trailerVideoId && item.thumbnailUrl?.includes(`/vi/${item.trailerVideoId}/`) && item.publishedAt), 'every trailer item must have a verified video, matching thumbnail and publication date');

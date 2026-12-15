@@ -50,3 +50,5 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-ufo-witnesses' && item
 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-kathmandu-crash-investigation' && item.videoId === 'yQ-v7ItXdBM' && item.thumbnailUrl === 'https://i.ytimg.com/vi/yQ-v7ItXdBM/hqdefault.jpg'), 'Nat Geo Kathmandu investigation must use exact official video and thumbnail');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-flight-corridor-turbulence' && item.videoId === 'qjrP6A5qvLw' && item.thumbnailUrl === 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg'), 'Nat Geo flight corridor episode must use exact official video and thumbnail');
+
+assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'creators-ar' && section.label === 'المدوّنون العرب'), 'Arab creators must have a dedicated navigation section');

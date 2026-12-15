@@ -1,0 +1,51 @@
+name: DZ VISION PR Validation
+
+on:
+  push:
+    branches:
+      - 'feat/dz-vision-cinema-publisher-artwork-20261215'
+
+  pull_request:
+    paths:
+      - 'src/pages/DZCinema.tsx'
+      - 'src/styles/dz-cinema.css'
+      - 'src/lib/dz-cinema-catalog.js'
+      - 'src/lib/dz-cinema-documentary.js'
+      - 'src/components/DZCinemaPlayer.tsx'
+      - 'src/components/DZYouTubePlayer.tsx'
+      - 'tests/dz-cinema-*.test.js'
+      - 'wrangler.toml'
+      - 'workers/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dz-vision-pr-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: DZ VISION regression, app build and Worker dry-run
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Apply Cloudflare compatibility patches
+        run: npm run postinstall
+
+      - name: Run complete regression suite, type-check and production asset build
+        run: npm run build
+
+      - name: Build Cloudflare Worker bundle without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml

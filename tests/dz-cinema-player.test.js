@@ -61,3 +61,50 @@ assert.match(cinemaCss, /\.dzc-page\{[\s\S]*?touch-action:auto/, 'the page root 
 assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pan-y/, 'horizontal shelves must allow both horizontal shelf swipes and vertical page gestures');
 assert.match(cinemaCss, /overscroll-behavior-y:auto/, 'vertical gestures must be allowed to chain from shelves to the page');
 assert.match(cinemaCss, /-webkit-overflow-scrolling:touch/, 'mobile scroll containers must use native momentum scrolling');
+const cinemaCatalog = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import.meta.url), 'utf8');
+const publisherDirectory = cinemaCatalog.slice(cinemaCatalog.indexOf('export const CINEMA_TRAILER_PUBLISHERS'), cinemaCatalog.indexOf('export const CINEMA_ITEMS'));
+const publisherEntries = publisherDirectory.split('\n  { id:');
+for (const publisherId of ['warner', 'universal', 'sony', 'paramount', 'disney', 'lionsgate', 'a24', 'netflix', 'prime-video', 'apple-tv', 'studiocanal']) {
+  const publisherEntry = publisherEntries.find((entry) => entry.includes(`'${publisherId}'`));
+  assert.ok(publisherEntry, `official trailer publisher ${publisherId} must remain in the directory`);
+  assert.ok(publisherEntry.includes("logoUrl: 'https://"), `publisher ${publisherId} must have researched image artwork`);
+  assert.ok(publisherEntry.includes('shortName:'), `publisher ${publisherId} must have an accessible visual fallback`);
+}
+assert.ok(cinemaPage.includes('dzc-publisher-art'), 'official trailer publishers must render a dedicated artwork area');
+assert.ok(cinemaPage.includes('src={publisher.logoUrl}'), 'publisher artwork must use the curated image URL');
+assert.ok(cinemaPage.includes('alt={`شعار ${publisher.name}`}'), 'publisher artwork must have a company-specific accessible alt label');
+assert.ok(cinemaPage.includes('publisher.shortName'), 'publisher artwork must retain a readable fallback when an image fails');
+assert.match(cinemaCss, /\.dzc-publisher-art img\{[\s\S]*?object-fit:contain/, 'company logos must fit without cropping');
+assert.match(cinemaCss, /\.dzc-publisher-netflix\{--dzc-publisher-glow:rgba\(229,9,20/, 'publisher tiles must carry brand-matched cinematic accent lighting');
+assert.match(cinemaCss, /\.dzc-publisher-art\{[\s\S]*?border-radius:50%/, 'publisher artwork must render as circular company buttons');
+assert.match(cinemaCss, /@media\(max-width:600px\)[\s\S]*?\.dzc-publisher-art\{flex-basis:94px;width:94px;height:94px;min-height:94px\}/, 'circular publisher buttons must remain compact on mobile');
+const sectionArtworkIds = ['documentary', 'animation-ar', 'animation', 'anime', 'movies', 'trailers', 'kids', 'creators-ar'];
+for (const sectionId of sectionArtworkIds) {
+  assert.ok(cinemaPage.includes(`${sectionId}: { imageUrl:`) || cinemaPage.includes(`'${sectionId}': { imageUrl:`), `section ${sectionId} must have a curated hero image fallback`);
+  assert.ok(cinemaPage.includes(`id: '${sectionId}'`), `home library must expose the ${sectionId} visual category`);
+}
+assert.match(cinemaPage, /dzc-section-hero dzc-section-hero-\$\{activeSection\}/, 'every section page must render its own image-led hero');
+assert.match(cinemaPage, /sectionHeroItem\s*\? sectionHeroItem\.thumbnailUrl/, 'section heroes must prefer artwork from the actual catalogue item');
+assert.match(cinemaPage, /SECTION_ARTWORK\[activeSection\]\?\.imageUrl/, 'empty sections must use a matching curated visual fallback');
+assert.match(cinemaPage, /className="dzc-section-hero-image" src=\{sectionHeroImage\}/, 'section hero artwork must render as an image');
+assert.match(cinemaCss, /\.dzc-section-hero-image\{[\s\S]*?object-fit:cover/, 'section hero artwork must fill the cinematic banner');
+assert.match(cinemaCss, /\.dzc-section-hero-shade\{[\s\S]*?linear-gradient/, 'hero artwork must have dark readability overlays');
+assert.match(cinemaCss, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/, 'home library categories must be image-led desktop cards');
+assert.match(cinemaCss, /\.dzc-library-categories\{[\s\S]*?overflow-x:auto/, 'mobile category cards must scroll horizontally like streaming shelves');
+assert.match(cinemaCss, /background:linear-gradient\(180deg,rgba\(18,18,18/, 'supporting section surfaces must stay within the black cinematic theme');
+assert.match(cinemaPage, /type CinemaTrailerPublisherArtwork = \{ id: string; name: string; url: string; shortName: string; logoUrl: string \}/, 'trailer publisher artwork fields must have an explicit TypeScript shape');
+assert.match(cinemaPage, /CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK\.map/, 'publisher cards must render through the typed artwork collection');
+assert.match(cinemaPage, /dzc-doc-category-card/, 'documentary subcategories must use image-led category cards');
+assert.match(cinemaPage, /categoryItem\?\.thumbnailUrl/, 'documentary category cards must prefer matching programme thumbnails');
+assert.match(cinemaPage, /alt=\{`صورة \$\{category\.label\}`\}/, 'documentary category artwork must have descriptive alt text');
+assert.match(cinemaCss, /\.dzc-doc-category-card\{[\s\S]*?border-radius:50%/, 'documentary category shortcuts must use circular image buttons');
+assert.match(cinemaCss, /\.dzc-doc-category-card img\{[\s\S]*?object-fit:cover/, 'documentary category images must fill their circular buttons');
+assert.match(cinemaCss, /\.dzc-doc-category-card\.active\{[\s\S]*?e50914/, 'selected documentary category must retain the red active state');
+assert.match(cinemaCss, /\.dzc-page\{--dzc-bg:#000;[\s\S]*?background:#000;/, 'the main DZ VISION canvas must remain pure black');
+
+assert.match(cinemaCss, /overflow-x:clip;\s*overflow-y:visible;\s*touch-action:auto;/, 'the page must keep native vertical scrolling while allowing horizontal shelf gestures');
+assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pan-y;[\s\S]*?overflow-y:hidden;[\s\S]*?overscroll-behavior-x:auto;/, 'horizontal shelves must respond to sideways swipes and yield vertical gestures');
+assert.match(cinemaCss, /\.dzc-page \.dzc-mobile-tabs,[\s\S]*?touch-action:pan-x pan-y/, 'mobile navigation tabs must remain swipeable');
+assert.match(cinemaCss, /\.dzc-page\{[\s\S]*?background:#000 !important;[\s\S]*?background-image:none !important;/, 'all DZ VISION screens must use a pure black page canvas');
+assert.match(cinemaCss, /\.dzc-page \.dzc-header,[\s\S]*?background:#000 !important/, 'header and structural page surfaces must stay pure black');
+assert.match(cinemaCss, /\.dzc-page \.dzc-details,[\s\S]*?background:#000 !important/, 'detail and modal surfaces must stay pure black');

@@ -8,6 +8,7 @@ export interface DocumentarySource {
   id: string;
   name: string;
   language: string;
+  logoUrl?: string;
   url: string;
   categories: string[];
   status?: string;

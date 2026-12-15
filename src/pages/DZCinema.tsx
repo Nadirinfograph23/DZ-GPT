@@ -14,12 +14,11 @@ const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; descr
   documentary: { imageUrl: 'https://media.topdocumentaryfilms.com/uploads/2026/06/netflix-documentaries.jpg', eyebrow: 'DOCUMENTARIES', description: 'رحلة بصرية بين الطبيعة والحياة البرية والتاريخ والعلوم والتكنولوجيا.' },
   'animation-ar': { imageUrl: 'https://i.ytimg.com/vi/-DH8UAlS5io/hqdefault.jpg', eyebrow: 'ARABIC ANIMATION', description: 'ذكريات الطفولة وأجمل الرسوم المتحركة المدبلجة إلى العربية.' },
   animation: { imageUrl: 'https://i.ytimg.com/vi/t0Q2otsqC4I/hqdefault.jpg', eyebrow: 'ANIMATION CLASSICS', description: 'كلاسيكيات الرسوم المتحركة ومغامرات الشخصيات المحبوبة.' },
-  anime: { imageUrl: 'https://cdn.spacetoongo.com/images/ec7f2-18-stgo-detective-conan-poster-s7-.jpg', eyebrow: 'ANIME WORLD', description: 'عالم الأنمي والغموض والمغامرة والخيال.' },
   trailers: { imageUrl: 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg', eyebrow: 'OFFICIAL TRAILERS', description: 'إعلانات سينمائية رسمية من القنوات والناشرين المعتمدين.' },
   kids: { imageUrl: 'https://i.ytimg.com/vi/gRVIuMe8AXE/hqdefault.jpg', eyebrow: 'KIDS ZONE', description: 'مساحة مرئية للعائلة والصغار، مليئة بالخيال والاكتشاف.' },
   'creators-ar': { imageUrl: 'https://rocketpages.io/images/cef1084a-9ec5-46d4-8bfc-1f7c0c37cab4_best-locations-for-travel-photography-2026.jpg', eyebrow: 'ARAB CREATORS', description: 'رحلات وقصص إنسانية وثقافات ومغامرات من صناع محتوى عرب.' },
 };
-const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && (section.id === 'creators-ar' || ['anime', 'kids'].includes(section.id) || CINEMA_ITEMS.some((item) => item.section === section.id)));
+const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && section.id !== 'anime' && (section.id === 'creators-ar' || section.id === 'kids' || CINEMA_ITEMS.some((item) => item.section === section.id)));
 
 type SourceCheck = { sourceId: string; sourceName?: string; status: string; httpStatus: number | null; checkedAt: string; message: string };
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
@@ -243,7 +242,6 @@ export default function DZCinema() {
   const shelves = activeSection === 'home'
     ? [
         { id: 'recent', title: 'آخر ما فتحته', items: recentItems.filter((item) => matchingItems.some((match) => match.id === item.id)) },
-        { id: 'anime', title: 'عالم الأنمي', items: matchingItems.filter((item) => item.section === 'anime') },
         { id: 'animation-ar', title: 'رسوم متحركة مدبلجة بالعربية', items: matchingItems.filter((item) => item.section === 'animation-ar') },
         { id: 'animation', title: 'الرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
         { id: 'documentary', title: 'الوثائقيات', items: matchingItems.filter((item) => item.section === 'documentary') },
@@ -264,7 +262,7 @@ export default function DZCinema() {
           return assigned.includes(category.id) || category.keywords.some((keyword) => searchable.includes(keyword.toLocaleLowerCase()));
         }),
       })).filter((shelf) => shelf.items.length > 0)
-    : ['animation-ar', 'animation', 'anime'].includes(activeSection)
+    : ['animation-ar', 'animation'].includes(activeSection)
       ? Array.from(new Set(sectionItems.map((item) => item.sourceId).filter(Boolean))).map((sourceId) => ({
           id: sourceId,
           title: CINEMA_SOURCES.find((source) => source.id === sourceId)?.name
@@ -277,7 +275,6 @@ export default function DZCinema() {
   const libraryCategoryCards = [
     { id: 'documentary', title: 'الوثائقيات', subtitle: 'الطبيعة والحيوانات والتاريخ والتكنولوجيا', item: matchingItems.find((item) => item.section === 'documentary') },
     { id: 'animation-ar', title: 'الكرتون', subtitle: 'سبيستون والكلاسيكيات المدبلجة', item: matchingItems.find((item) => item.section === 'animation-ar'), imageUrl: SECTION_ARTWORK['animation-ar'].imageUrl },
-    { id: 'anime', title: 'عالم الأنمي', subtitle: 'أنمي ومغامرات وغموض', item: matchingItems.find((item) => item.section === 'anime'), imageUrl: SECTION_ARTWORK.anime.imageUrl },
     { id: 'animation', title: 'الرسوم المتحركة', subtitle: 'كلاسيكيات ومغامرات عائلية', item: matchingItems.find((item) => item.section === 'animation'), imageUrl: SECTION_ARTWORK.animation.imageUrl },
     { id: 'kids', title: 'عالم الأطفال', subtitle: 'محتوى مرئي للصغار والعائلة', item: matchingItems.find((item) => item.section === 'kids'), imageUrl: SECTION_ARTWORK.kids.imageUrl },
     { id: 'trailers', title: 'CINÉMA TRAILERS', subtitle: 'إعلانات الأفلام والمسلسلات الرسمية', item: matchingItems.find((item) => item.section === 'trailers') },
@@ -296,7 +293,7 @@ export default function DZCinema() {
           ))}
         </nav>
         <div className="dzc-header-actions">
-          <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن وثائقي أو كرتون أو أنمي..." aria-label="بحث في DZ VISION" /></label>
+          <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن وثائقي أو كرتون عربي..." aria-label="بحث في DZ VISION" /></label>
           <button className="dzc-back" onClick={() => navigate(-1)}><ArrowLeft size={17} /><span>رجوع</span></button>
         </div>
       </header>
@@ -312,7 +309,7 @@ export default function DZCinema() {
           <div className="dzc-hero-copy">
             <span className="dzc-eyebrow"><Sparkles size={14} /> عالم ترفيه واحد، ومصادر موثوقة</span>
             <h1>اكتشف عالماً<br /><em>من الحكايات.</em></h1>
-            <p>وثائقيات بالعربية والفرنسية والإنجليزية، ورسوم متحركة عربية وأنمي — في مكتبة واحدة بتجربة مرئية على الهاتف والكمبيوتر.</p>
+            <p>وثائقيات بالعربية والفرنسية والإنجليزية، وكرتون عربي كلاسيكي وحديث — في مكتبة واحدة بتجربة مرئية على الهاتف والكمبيوتر.</p>
             <div className="dzc-hero-actions">
               <button className="dzc-primary-button" onClick={() => document.getElementById('dzc-library-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Film size={18} /> تصفح المكتبة</button>
               <button className="dzc-secondary-button" onClick={() => setShowSources(true)}><ShieldCheck size={17} /> مصادر المحتوى</button>

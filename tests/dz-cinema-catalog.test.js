@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 70, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 72, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -63,6 +63,10 @@ assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'creators-ar' && sect
 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-romeo-ep1' && item.videoId === '3eS7JevK3Dk' && item.sourceId === 'spacetoon' && item.section === 'animation-ar'), 'Spacetoon Romeo episode 1 must use the verified official video');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-romeo-ep2' && item.videoId === 'Iont5G3Yv6o' && item.sourceId === 'spacetoon' && item.section === 'animation-ar'), 'Spacetoon Romeo episode 2 must use the verified official video');
+const romeoEpisodes = CINEMA_ITEMS.filter((item) => item.seriesId === 'romeo-and-black-brothers').sort((a, b) => a.episodeNumber - b.episodeNumber);
+assert.deepEqual(romeoEpisodes.map((item) => item.episodeNumber), [1, 2], 'series episodes must carry stable playlist order metadata');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-adventure-palace-s6e7' && item.seriesId === 'adventure-palace' && item.episodeNumber === 7 && item.seasonNumber === 6), 'Adventure Palace season six episodes must be grouped and numbered');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-adventure-palace-s6e8' && item.seriesId === 'adventure-palace' && item.episodeNumber === 8 && item.seasonNumber === 6), 'Adventure Palace season six episodes must be grouped and numbered');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-red-haired-anne-ep1' && item.videoId === 'JMW6ks3HA40' && item.sourceId === 'spacetoon' && item.section === 'animation-ar'), 'Spacetoon Anne episode 1 must use the verified official video');
 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-how-to-train-dragon-2-2027' && item.videoId === 'M34P44nuRRc' && item.trailerVideoId === item.videoId), 'Universal official trailer must satisfy the exact video URL invariant');

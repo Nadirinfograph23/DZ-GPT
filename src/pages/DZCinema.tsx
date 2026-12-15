@@ -57,7 +57,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
   return (
     <article className={`dzc-card dzc-tone-${itemTone(item.section, index)}`}>
       <button className="dzc-card-art" onClick={() => onOpen(item)} disabled={pendingReview} aria-label={pendingReview ? `${item.title} — قيد المراجعة` : `تفاصيل ${item.title}`}>
-        {(item.thumbnailUrl || item.posterUrl) && <img className="dzc-card-image" src={item.thumbnailUrl || item.posterUrl} alt={`ملصق ${item.title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}<span className="dzc-card-orbit" />
+        {(item.thumbnailUrl || item.posterUrl || item.videoId) && <img className="dzc-card-image" src={item.thumbnailUrl || item.posterUrl || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`} alt={`صورة ${item.title}`} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" onError={(event) => { const image = event.currentTarget; if (item.videoId && image.dataset.fallbackApplied !== 'true') { image.dataset.fallbackApplied = 'true'; image.src = `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`; } else { image.style.display = 'none'; } }} />}<span className="dzc-card-orbit" />
         <span className="dzc-card-kind">{item.kind}</span>
         {isRecentlyPublished(item.publishedAt) && <span className="dzc-new-badge" aria-label="أضيف حديثاً">جديد</span>}
         {pendingReview && <span className="dzc-review-badge">قيد المراجعة</span>}
@@ -118,11 +118,32 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             <DZYouTubePlayer videoId={item.videoId} title={`${item.title} — مشغّل DZ VISION`} attribution="فيديو الناشر الرسمي داخل DZ VISION؛ تظل إعلانات الناشر وقيود التضمين والإتاحة سارية." />
           )}
           <div className="dzc-details-actions">
-            <button className="dzc-primary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
-            {item.playbackUrl && <button className="dzc-primary-button" onClick={() => { const next = !showInternalPlayer; setShowInternalPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowPublisherPlayer(false); }}>{showInternalPlayer ? 'إخفاء المشغّل الداخلي' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
-            {isFilm && (item.trailerVideoId ? <button className="dzc-secondary-button" onClick={() => { const next = !showTrailerPlayer; setShowTrailerPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowPublisherPlayer(false); setShowInternalPlayer(false); }}>{showTrailerPlayer ? 'إخفاء الإعلان' : 'مشاهدة الإعلان التشويقي'} <PlayCircle size={16} /></button> : <span className="dzc-internal-only-label">الإعلان غير متاح داخل مشغل DZ VISION حالياً</span>)}
-            {item.videoId && item.section !== 'trailers' && <button className="dzc-secondary-button" onClick={() => { const next = !showPublisherPlayer; setShowPublisherPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowInternalPlayer(false); setShowTrailerPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
-            {(item.officialUrl || source?.url) && <span className="dzc-internal-only-label">المصدر موثق · المشاهدة داخل DZ VISION فقط</span>}
+            {(item.playbackUrl && item.playbackType || item.trailerVideoId || (item.videoId && item.section !== 'trailers')) && (
+              <button className="dzc-play-button" onClick={() => {
+                if (item.playbackUrl && item.playbackType) {
+                  const next = !showInternalPlayer;
+                  setShowInternalPlayer(next);
+                  setShowPublisherPlayer(false);
+                  setShowTrailerPlayer(false);
+                  if (next) onMarkRecentlyOpened(item.id);
+                } else if (item.section === 'trailers' && item.trailerVideoId) {
+                  const next = !showTrailerPlayer;
+                  setShowTrailerPlayer(next);
+                  setShowInternalPlayer(false);
+                  setShowPublisherPlayer(false);
+                  if (next) onMarkRecentlyOpened(item.id);
+                } else if (item.videoId) {
+                  const next = !showPublisherPlayer;
+                  setShowPublisherPlayer(next);
+                  setShowInternalPlayer(false);
+                  setShowTrailerPlayer(false);
+                  if (next) onMarkRecentlyOpened(item.id);
+                }
+              }}>
+                {(showInternalPlayer || showPublisherPlayer || showTrailerPlayer) ? 'إيقاف العرض' : 'تشغيل'} <PlayCircle size={17} />
+              </button>
+            )}
+            <button className="dzc-secondary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
           </div>
         </div>
       </section>
@@ -294,7 +315,7 @@ export default function DZCinema() {
                   <strong>{publisher.name}</strong>
                   <span>قناة ناشر رسمية — أفلام ومسلسلات</span>
                   <small>تُفهرس الإعلانات المحددة بعد التحقق من الفيديو والصورة وتاريخ النشر.</small>
-                  <span className="dzc-internal-only-label">المشاهدة داخل DZ VISION فقط</span>
+                  
                 </article>
               ))}
             </div>
@@ -318,11 +339,11 @@ export default function DZCinema() {
                     <strong>{source.name}</strong>
                     <span>{source.language}</span>
                     <small>{source.status || 'مصدر موثق للاكتشاف؛ لا يعني أن كل فيديو متاح للتضمين أو المشاهدة في الجزائر.'}</small>
-                    <span className="dzc-internal-only-label">المشاهدة داخل DZ VISION فقط</span>
+                    
                   </article>
                 ))}
               </div>
-              <p className="dzc-doc-source-note">هذه بطاقات تعريف بالمصادر وليست روابط مشاهدة خارجية. لا يظهر أي عنوان كقابل للتشغيل إلا بعد التحقق من فيديو الناشر ومطابقة صورته؛ المشاهدة تبقى داخل DZ VISION.</p>
+              <p className="dzc-doc-source-note">هذه بطاقات تعريف بالمصادر وليست روابط مشاهدة خارجية. لا يظهر أي عنوان كقابل للتشغيل إلا بعد التحقق من فيديو الناشر ومطابقة صورته؛ </p>
             </section>
           </>
         )}
@@ -337,12 +358,12 @@ export default function DZCinema() {
                   <span>{source.focus.join(' • ')}</span>
                   <small>{source.status}</small>
                   <div className="dzc-animation-source-links">
-                    <span className="dzc-internal-only-label">المشاهدة داخل DZ VISION فقط</span>
+                    
                   </div>
                 </article>
               ))}
             </div>
-            <p className="dzc-doc-source-note">هذه قائمة متابعة للمحتوى المطلوب وليست روابط مشاهدة خارجية. لا يظهر زر تشغيل إلا للعناوين التي أضيفت إلى المكتبة بعد التحقق من فيديو الناشر وإمكانية تضمينه؛ جميع المشاهدات تتم داخل DZ VISION.</p>
+            <p className="dzc-doc-source-note">هذه قائمة متابعة للمحتوى المطلوب وليست روابط مشاهدة خارجية. لا يظهر زر تشغيل إلا للعناوين التي أضيفت إلى المكتبة بعد التحقق من فيديو الناشر وإمكانية تضمينه.</p>
           </section>
         )}
 
@@ -435,7 +456,7 @@ export default function DZCinema() {
             })}
             <div className="dzc-trailer-directory">
               <h3>قنوات الإعلانات والتشويقات الرسمية</h3>
-              <div>{CINEMA_TRAILER_PUBLISHERS.map((publisher) => <article key={publisher.id}><strong>{publisher.name}</strong><span>مصدر رسمي لاكتشاف الإعلانات؛ التشغيل داخل DZ VISION فقط</span></article>)}</div>
+              <div>{CINEMA_TRAILER_PUBLISHERS.map((publisher) => <article key={publisher.id}><strong>{publisher.name}</strong><span>مصدر رسمي لاكتشاف الإعلانات؛ التشغيل فقط</span></article>)}</div>
               <p>تُستخدم هذه القنوات للعثور على الإعلان المطابق لكل فيلم. لا نخلط الإعلان بالفيلم الكامل، ولا نعتمد مقاطع المعجبين على أنها إعلانات رسمية.</p>
             </div>
           </section>

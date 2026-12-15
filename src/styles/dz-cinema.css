@@ -1,5 +1,5 @@
 /* DZ CINÉMA — isolated Netflix-inspired responsive experience */
-.dzc-page{--dzc-bg:#080a10;--dzc-panel:#111622;--dzc-line:rgba(255,255,255,.09);--dzc-muted:#9aa4b5;min-height:100dvh;background:radial-gradient(ellipse at 78% -12%,rgba(110,57,180,.2),transparent 36%),radial-gradient(ellipse at 8% 28%,rgba(21,111,132,.12),transparent 34%),var(--dzc-bg);color:#f7f8fc;font-family:'Segoe UI','Tajawal',Arial,sans-serif;padding-bottom:76px;overflow:hidden}
+.dzc-page{--dzc-bg:#000;--dzc-panel:#0a0a0a;--dzc-line:rgba(255,255,255,.1);--dzc-muted:#9aa4b5;min-height:100dvh;background:#000;color:#f7f8fc;font-family:'Segoe UI','Tajawal',Arial,sans-serif;padding-bottom:76px;overflow:hidden}
 .dzc-page *{box-sizing:border-box}
 .dzc-header{height:72px;display:flex;align-items:center;gap:28px;padding:0 clamp(16px,4vw,64px);border-bottom:1px solid var(--dzc-line);background:rgba(8,10,16,.82);backdrop-filter:blur(18px);position:sticky;top:0;z-index:30}
 .dzc-brand{display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;font-size:19px;font-weight:800;white-space:nowrap;cursor:pointer}.dzc-brand b{color:#f04452}.dzc-brand-symbol{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:linear-gradient(140deg,#ed263d,#7b1fa2);font-size:13px;letter-spacing:-1px}

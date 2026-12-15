@@ -10,6 +10,7 @@ export const CINEMA_SECTIONS = [
   { id: 'animation-ar', label: 'الرسوم المتحركة بالعربية', shortLabel: 'كرتون عربي' },
   { id: 'animation', label: 'الرسوم المتحركة', shortLabel: 'كرتون' },
   { id: 'documentary', label: 'الوثائقيات', shortLabel: 'وثائقيات' },
+  { id: 'creators-ar', label: 'المدوّنون العرب', shortLabel: 'مدوّنون' },
   { id: 'kids', label: 'الأطفال', shortLabel: 'أطفال' },
   { id: 'open', label: 'المكتبة المفتوحة', shortLabel: 'مفتوح' },
 ];

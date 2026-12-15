@@ -370,27 +370,41 @@
 .dzc-page .dzc-details-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%}
 .dzc-page .dzc-details-art>*:not(.dzc-details-image){z-index:1}
 
-/* Android touch-scroll fix: keep the document vertically scrollable while
-   allowing horizontal shelves to respond to sideways swipes without trapping
-   vertical gestures. */
+/* Android/iOS native gesture handling: the document owns vertical scrolling;
+   horizontal shelves scroll on sideways swipes and still yield vertical swipes. */
 .dzc-page{
-  touch-action:auto;
+  min-height:100vh;
+  min-height:100dvh;
+  height:auto;
+  max-height:none;
+  overflow-x:clip;
+  overflow-y:visible;
+  touch-action:pan-y;
   overscroll-behavior-y:auto;
   -webkit-overflow-scrolling:touch;
 }
 .dzc-page .dzc-card-row,
 .dzc-page .dzc-mobile-tabs,
-.dzc-page .dzc-doc-category-bar{
+.dzc-page .dzc-doc-category-bar,
+.dzc-page .dzc-library-categories{
   touch-action:pan-x pan-y;
-  overscroll-behavior-x:contain;
+  overflow-y:hidden;
+  overscroll-behavior-x:auto;
   overscroll-behavior-y:auto;
   -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
 }
 .dzc-page .dzc-details,
 .dzc-page .dzc-sources-modal{
-  touch-action:auto;
-  overscroll-behavior:contain;
+  touch-action:pan-y;
+  overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
+}
+.dzc-page .dzc-details-player,
+.dzc-page .dzc-details-art,
+.dzc-page .dzc-section-hero-image,
+.dzc-page .dzc-library-category>img{
+  touch-action:pan-y;
 }
 @media(max-width:680px){
   .dzc-page{
@@ -400,11 +414,12 @@
     max-height:none;
     overflow-x:clip;
     overflow-y:visible;
-    touch-action:auto;
+    touch-action:pan-y;
   }
   .dzc-page .dzc-card-row{
+    grid-auto-columns:min(78vw,290px);
+    scroll-snap-type:x proximity;
     touch-action:pan-x pan-y;
-    scroll-behavior:smooth;
   }
 }
 

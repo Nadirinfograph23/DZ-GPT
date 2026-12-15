@@ -20,6 +20,25 @@ Arabic labels, keyword tags, publisher directory, and exact publisher-owned vide
 - PBS NOVA — science and technology.
 - Smithsonian Channel — history, nature, and science.
 
+## Channel → playlist discovery workflow
+
+The documentary discovery directory exports `DOCUMENTARY_PLAYLIST_DIRECTORIES` from `src/lib/dz-cinema-documentary.js`. It starts from the official channel and opens that channel's own Playlists tab for:
+- Al Jazeera Documentary
+- National Geographic Abu Dhabi
+- DW Documentary
+- PBS Terra
+
+Editorial workflow:
+1. Open the official publisher channel.
+2. Review its Playlists tab and choose a topic/series playlist.
+3. Prefer complete episodes and full-length films; exclude trailers, promos, Shorts, and duplicate uploads.
+4. Sort a playlist by newest when discovering new material, then preserve series/episode order when curating a season.
+5. Verify each candidate's exact watch URL, video ID, title, language, duration, publication date when available, and matching YouTube thumbnail.
+6. Add only exact title records to both the main catalogue and documentary taxonomy; never treat a playlist index as a playable video.
+7. Check embed availability in Algeria before presenting an item as playable.
+
+The current playlist directory stores official channel playlist-index URLs, not guessed playlist IDs. The current workflow is a curated discovery path; it does not claim automatic background playlist synchronization.
+
 ## Playback and rights rules
 - Only exact videos published by the rights holder or authorized publisher may be added as title entries.
 - Channel pages and playlists are discovery sources, not playable-title records.

@@ -13,6 +13,9 @@ export interface CinemaItem {
   trailerUrl?: string;
   trailerSource?: string;
   publishedAt?: string;
+  reviewStatus?: 'pending' | 'approved';
+  sourceName?: string;
+  sourceChannelUrl?: string;
   playbackUrl?: string;
   playbackType?: 'mp4' | 'hls' | 'mov';
   playbackAttribution?: string;

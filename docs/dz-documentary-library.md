@@ -228,3 +228,13 @@ Two more long-form documentary records from the verified DW Documentary Arabic p
 - **التعايش مع الحزن.. كيف نعيش بعد فقدان من نحب؟** — video `Fh9LqnSDPdo`, published 15 November 2026. It follows personal and social approaches to bereavement and grief.
 
 Both use exact publisher video IDs and matching `hqdefault` thumbnails, and are routed through the existing in-app publisher embed. Durations were left unspecified because they were not confirmed. Playback and regional availability still require runtime verification in Algeria.
+
+
+## 2026-12-15 — CINÉMA: إعلانات الأفلام والمسلسلات وعلامة «جديد»
+
+- أضيف قسم مستقل `CINÉMA` إلى التنقل والصفحة الرئيسية، منفصل عن قسم الأفلام الكاملة.
+- أضيفت إعلانات ناشرين رسمية محددة بمعرّف فيديو وصورة مطابقة وتاريخ نشر: `How To Train Your Dragon 2` من Universal Pictures (10 ديسمبر 2026)، و`Dune: Part Three` من Warner Bros. (27 أكتوبر 2026). الإعلان لا يُقدّم على أنه الفيلم الكامل.
+- أضيف STUDIOCANAL إلى دليل ناشري الإعلانات. دليل المصادر داخل DZ VISION معلوماتي ولا يفتح صفحات مشاهدة خارجية.
+- أضيفت علامة «جديد» موحدة إلى بطاقات كل الأقسام للعناوين التي تحمل `publishedAt` ضمن آخر 14 يوماً. عند إضافة فيديو جديد لأي قسم، يمرر تاريخ نشره فتظهر العلامة تلقائياً.
+- هذا التحديث يطبق العلامة على البيانات المفهرسة ولا ينفذ مراقبة دورية تلقائية لقنوات YouTube؛ ذلك يتطلب جدولة/مصدر تغذية على Worker، وهو خارج هذا التغيير المعزول.
+- التشغيل عبر مشغل DZ VISION المضمّن الرسمي؛ لا تنزيل أو إعادة استضافة أو تجاوز قيود الناشر. إتاحة التشغيل في الجزائر تحتاج اختباراً فعلياً.

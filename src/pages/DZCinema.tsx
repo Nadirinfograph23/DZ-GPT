@@ -53,12 +53,14 @@ function itemTone(section: string, index: number) {
 }
 
 function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: CinemaItem; index: number; saved: boolean; onToggleSaved: (id: string) => void; onOpen: (item: CinemaItem) => void }) {
+  const pendingReview = item.reviewStatus === 'pending';
   return (
     <article className={`dzc-card dzc-tone-${itemTone(item.section, index)}`}>
-      <button className="dzc-card-art" onClick={() => onOpen(item)} aria-label={`تفاصيل ${item.title}`}>
+      <button className="dzc-card-art" onClick={() => onOpen(item)} disabled={pendingReview} aria-label={pendingReview ? `${item.title} — قيد المراجعة` : `تفاصيل ${item.title}`}>
         {(item.thumbnailUrl || item.posterUrl) && <img className="dzc-card-image" src={item.thumbnailUrl || item.posterUrl} alt={`ملصق ${item.title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />}<span className="dzc-card-orbit" />
         <span className="dzc-card-kind">{item.kind}</span>
         {isRecentlyPublished(item.publishedAt) && <span className="dzc-new-badge" aria-label="أضيف حديثاً">جديد</span>}
+        {pendingReview && <span className="dzc-review-badge">قيد المراجعة</span>}
         {item.videoId && <span className="dzc-card-source">YouTube</span>}
         <span className="dzc-card-title">{item.title}</span>
         <span className="dzc-card-original">{item.originalTitle}</span>
@@ -69,7 +71,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
           <strong>{item.title}</strong>
           <span>{[item.year, item.language].filter(Boolean).join(' · ')}</span>
         </div>
-        <button className={`dzc-save ${saved ? 'is-saved' : ''}`} onClick={() => onToggleSaved(item.id)} aria-label={saved ? 'إزالة من قائمتي' : 'إضافة إلى قائمتي'} title={saved ? 'إزالة من قائمتي' : 'إضافة إلى قائمتي'}>
+        <button className={`dzc-save ${saved ? 'is-saved' : ''}`} onClick={() => onToggleSaved(item.id)} disabled={pendingReview} aria-label={saved ? 'إزالة من قائمتي' : 'إضافة إلى قائمتي'} title={saved ? 'إزالة من قائمتي' : 'إضافة إلى قائمتي'}>
           {saved ? <Check size={16} /> : <Bookmark size={16} />}
         </button>
       </div>
@@ -139,6 +141,28 @@ export default function DZCinema() {
   const [showSources, setShowSources] = useState(false);
   const [sourceChecks, setSourceChecks] = useState<Record<string, SourceCheck>>({});
   const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
+  const [autoFeedItems, setAutoFeedItems] = useState<CinemaItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/dz-cinema-feed.json', { cache: 'no-store', headers: { accept: 'application/json' } })
+      .then((response) => response.ok ? response.json() : null)
+      .then((payload) => {
+        if (!active || !Array.isArray(payload?.items)) return;
+        const allowedSections = new Set(CINEMA_SECTIONS.map((section) => section.id).filter((id) => id !== 'home'));
+        const safeItems = payload.items.filter((item: any) => {
+          const videoId = String(item?.videoId || '');
+          return item?.reviewStatus === 'pending' && /^[A-Za-z0-9_-]{11}$/.test(videoId) &&
+            item?.officialUrl === `https://www.youtube.com/watch?v=${videoId}` &&
+            item?.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` &&
+            allowedSections.has(item?.section) && typeof item?.title === 'string' && item.title.length > 2 &&
+            typeof item?.publishedAt === 'string' && Number.isFinite(Date.parse(item.publishedAt));
+        }).slice(0, 300);
+        setAutoFeedItems(safeItems as CinemaItem[]);
+      })
+      .catch(() => { if (active) setAutoFeedItems([]); });
+    return () => { active = false; };
+  }, []);
 
   const verifySource = async (sourceId: string) => {
     if (checkingSourceId) return;
@@ -171,7 +195,8 @@ export default function DZCinema() {
     });
   };
 
-  const matchingItems = useMemo(() => searchCinemaItems(query), [query]);
+  const allItems = useMemo(() => [...CINEMA_ITEMS, ...autoFeedItems.filter((item) => !CINEMA_ITEMS.some((curated) => curated.videoId === item.videoId))], [autoFeedItems]);
+  const matchingItems = useMemo(() => searchCinemaItems(query, allItems), [query, allItems]);
   const documentaryCategoryById = useMemo(() => new Map<string, string[]>(DOCUMENTARY_ITEMS.map((item) => [item.id, item.categoryIds || []] as [string, string[]])), []);
   const sectionItems = useMemo(() => {
     if (activeSection === 'home') return matchingItems;
@@ -184,7 +209,7 @@ export default function DZCinema() {
 
   const title = CINEMA_SECTIONS.find((section) => section.id === activeSection)?.label || 'الرئيسية';
   const heroItem = CINEMA_ITEMS.find((item) => item.featured && item.thumbnailUrl) || CINEMA_ITEMS.find((item) => item.section === 'documentary' && item.thumbnailUrl) || CINEMA_ITEMS.find((item) => item.videoId && item.thumbnailUrl) || null;
-  const recentItems = recentIds.map((id) => CINEMA_ITEMS.find((item) => item.id === id)).filter((item): item is CinemaItem => Boolean(item));
+  const recentItems = recentIds.map((id) => allItems.find((item) => item.id === id)).filter((item): item is CinemaItem => Boolean(item));
   const shelves = activeSection === 'home'
     ? [
         { id: 'recent', title: 'آخر ما فتحته', items: recentItems.filter((item) => matchingItems.some((match) => match.id === item.id)) },
@@ -367,7 +392,7 @@ export default function DZCinema() {
         {activeSection === 'home' && (
           <section className="dzc-shelf dzc-saved-shelf">
             <div className="dzc-shelf-heading"><h3>قائمتي</h3><span>{savedIds.length} محفوظ</span></div>
-            {savedIds.length ? <div className="dzc-card-row">{CINEMA_ITEMS.filter((item) => savedIds.includes(item.id)).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div> : <p className="dzc-empty">أضف العناوين التي تهمك لتجدها هنا لاحقاً.</p>}
+            {savedIds.length ? <div className="dzc-card-row">{allItems.filter((item) => savedIds.includes(item.id)).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div> : <p className="dzc-empty">أضف العناوين التي تهمك لتجدها هنا لاحقاً.</p>}
           </section>
         )}
 

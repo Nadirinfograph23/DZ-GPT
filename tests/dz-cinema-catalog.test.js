@@ -70,3 +70,6 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-dune-part-three-2026'
 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-godzilla-x-kong-supernova-2027' && item.videoId === '7-H5jiGZeTM' && item.trailerVideoId === item.videoId && item.publishedAt === '2026-12-08'), 'Warner official Godzilla x Kong teaser must be catalogued exactly');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'trailer-spider-man-beyond-spider-verse-2027' && item.videoId === 'pDFKv81BxFU' && item.trailerVideoId === item.videoId && item.publishedAt === '2026-12-07'), 'Sony official Spider-Verse trailer must be catalogued exactly');
+
+assert.equal(getCinemaSource('sony')?.name, 'Sony Pictures Entertainment', 'official trailer publishers must resolve as known cinema sources');
+assert.equal(getCinemaSource('warner')?.sections.includes('trailers'), true, 'Warner trailer publisher must be typed as a trailer source');

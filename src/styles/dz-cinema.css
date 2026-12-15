@@ -722,3 +722,34 @@
   .dzc-page .dzc-mobile-tabs{background:#000 !important}
   .dzc-page .dzc-bottom-nav{background:#000 !important}
 }
+
+
+/* DZ VISION mobile scroll ownership: keep vertical gestures on the page itself. */
+.dzc-page{
+  position:relative;
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  max-height:none;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:auto;
+  scrollbar-gutter:stable;
+}
+.dzc-page .dzc-content{overflow:visible;max-height:none}
+.dzc-page .dzc-card-row,
+.dzc-page .dzc-mobile-tabs,
+.dzc-page .dzc-doc-category-bar,
+.dzc-page .dzc-library-categories{
+  touch-action:pan-x pan-y;
+  overscroll-behavior-x:contain;
+  overscroll-behavior-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+@media(max-width:680px){
+  .dzc-page{height:100dvh;min-height:0;overflow-y:auto !important;overflow-x:hidden !important}
+  .dzc-page .dzc-header{position:sticky;top:0;z-index:30}
+  .dzc-page .dzc-mobile-tabs{position:sticky;top:61px;z-index:29}
+}

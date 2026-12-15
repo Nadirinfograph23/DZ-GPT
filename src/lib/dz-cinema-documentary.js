@@ -1084,6 +1084,24 @@ export const DOCUMENTARY_ITEMS = [
     description: 'حلقة كاملة من ناشونال جيوغرافيك أبوظبي ضمن سلسلة تحقيقات الكوارث الجوية.',
     availability: 'من القناة الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
   },
+
+  {
+    id: 'asharq-khaddam-72-hours-succession',
+    title: 'مذكرات عبد الحليم خدام: 72 ساعة صنعت التوريث',
+    section: 'documentary',
+    categoryIds: ['history', 'facts'],
+    sourceId: 'asharq-documentary',
+    language: 'العربية',
+    duration: '33:47',
+    publishedAt: '2026-09-24',
+    officialUrl: 'https://www.youtube.com/watch?v=jSs9kCSIbwc',
+    videoId: 'jSs9kCSIbwc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/jSs9kCSIbwc/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة من مذكرات عبد الحليم خدام توثق الساعات التي سبقت انتقال الرئاسة في سوريا إلى بشار الأسد، وما رافقها من تحركات سياسية ودستورية.',
+    availability: 'من القناة الرسمية للشرق الوثائقية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+
 ];
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

@@ -219,3 +219,12 @@ Two further publisher uploads have been added to the in-app catalogue:
 - **أنا ابنة ستالين** — Asharq Documentary verified publisher video `aXjHZw8SfEY`; the official channel upload and its matching thumbnail were verified. The indexed episode duration is 52:58.
 
 Both records use `publisher-embed` and remain subject to embed and regional availability checks at playback time. No external viewing destination is shown to users.
+
+
+## Additional DW Arabic documentary additions — 15 December 2026
+
+Two more long-form documentary records from the verified DW Documentary Arabic publisher were added:
+- **علم الأدلة الجنائية الحديث في عصر الذكاء الاصطناعي** — video `b4xHD81Iolw`, published 12 July 2026. It covers modern forensic investigation, digital crime-scene reconstruction, and AI-assisted evidence manipulation detection.
+- **التعايش مع الحزن.. كيف نعيش بعد فقدان من نحب؟** — video `Fh9LqnSDPdo`, published 15 November 2026. It follows personal and social approaches to bereavement and grief.
+
+Both use exact publisher video IDs and matching `hqdefault` thumbnails, and are routed through the existing in-app publisher embed. Durations were left unspecified because they were not confirmed. Playback and regional availability still require runtime verification in Algeria.

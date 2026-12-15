@@ -28,6 +28,51 @@ export const DOCUMENTARY_SOURCES = [
   { id: 'free-documentary-ocean', name: 'Free Documentary — Ocean', language: 'الإنجليزية', url: 'https://www.youtube.com/@FreeDocumentaryOcean', categories: ['animals', 'facts', 'engineering'] },
 ];
 
+/**
+ * Official channel playlist indexes.
+ * These are discovery entry points, not fabricated playlist IDs.
+ * Individual videos are promoted into the catalogue only after exact video ID,
+ * title, duration/language and matching thumbnail have been checked.
+ */
+export const DOCUMENTARY_PLAYLIST_DIRECTORIES = [
+  {
+    id: 'aljazeera-doc-playlists',
+    sourceId: 'aljazeera-doc',
+    title: 'قوائم تشغيل الجزيرة الوثائقية',
+    channelUrl: 'https://www.youtube.com/@aljazeeradocumentary',
+    playlistsUrl: 'https://www.youtube.com/@aljazeeradocumentary/playlists',
+    sort: 'newest-first',
+    grouping: ['بلدان', 'سلاسل تاريخية', 'الحروب', 'الطبيعة', 'العلوم', 'التحقيقات'],
+  },
+  {
+    id: 'natgeo-abu-dhabi-playlists',
+    sourceId: 'natgeo-abu-dhabi',
+    title: 'قوائم تشغيل ناشونال جيوغرافيك أبوظبي',
+    channelUrl: 'https://www.youtube.com/@natgeoabudhabime',
+    playlistsUrl: 'https://www.youtube.com/@natgeoabudhabime/playlists',
+    sort: 'newest-first',
+    grouping: ['الحياة البرية', 'تحقيقات الكوارث الجوية', 'العلوم', 'الهندسة', 'الاستكشاف'],
+  },
+  {
+    id: 'dw-documentary-playlists',
+    sourceId: 'dw-doc',
+    title: 'قوائم تشغيل DW Documentary',
+    channelUrl: 'https://www.youtube.com/@DWDocumentary',
+    playlistsUrl: 'https://www.youtube.com/@DWDocumentary/playlists',
+    sort: 'newest-first',
+    grouping: ['الطبيعة والبيئة', 'التاريخ', 'الجريمة والفساد', 'التكنولوجيا والعلوم', 'السياسة والاقتصاد'],
+  },
+  {
+    id: 'pbs-terra-playlists',
+    sourceId: 'pbs-terra',
+    title: 'قوائم تشغيل PBS Terra',
+    channelUrl: 'https://www.youtube.com/@pbsterra',
+    playlistsUrl: 'https://www.youtube.com/@pbsterra/playlists',
+    sort: 'newest-first',
+    grouping: ['علوم الأرض', 'الحيوانات', 'المناخ', 'الفضاء', 'التكنولوجيا'],
+  },
+];
+
 export const DOCUMENTARY_ITEMS = [
   {
     id: 'dw-space-power',

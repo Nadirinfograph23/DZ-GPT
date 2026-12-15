@@ -108,3 +108,8 @@ assert.match(cinemaCss, /\.dzc-page \.dzc-mobile-tabs,[\s\S]*?touch-action:pan-x
 assert.match(cinemaCss, /\.dzc-page\{[\s\S]*?background:#000 !important;[\s\S]*?background-image:none !important;/, 'all DZ VISION screens must use a pure black page canvas');
 assert.match(cinemaCss, /\.dzc-page \.dzc-header,[\s\S]*?background:#000 !important/, 'header and structural page surfaces must stay pure black');
 assert.match(cinemaCss, /\.dzc-page \.dzc-details,[\s\S]*?background:#000 !important/, 'detail and modal surfaces must stay pure black');
+
+assert.doesNotMatch(cinemaPage, /id: 'movies'|SECTION_ARTWORK\.movies|section === 'movies'\)\s*\}\s*,?\s*\{ id: 'movies'/, 'the standalone movies and series corner must be removed from DZ VISION navigation and shelves');
+assert.match(cinemaPage, /CINEMA_ITEMS\.filter\(\(item\) => item\.section !== 'movies'\)/, 'movie-corner entries must not leak into search or the main catalogue');
+assert.match(cinemaCss, /height:100dvh;[\s\S]*?overflow-y:auto !important;[\s\S]*?overflow-x:hidden !important/, 'DZ VISION must own a vertically scrollable viewport on mobile');
+assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pan-y/, 'horizontal shelves must keep native touch gestures without blocking page scrolling');

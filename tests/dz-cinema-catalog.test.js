@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 54, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 55, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -13,6 +13,7 @@ assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation-ar'), 'Arabic 
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'animation'), 'general animation section must contain actual publisher entries');
 assert.ok(CINEMA_ITEMS.some((item) => item.section === 'documentary'), 'documentary section must contain actual publisher entries');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-calimero-ar' && item.videoId === '8EUAg8A8HdY'), 'Spacetoon Calimero must have exact publisher video');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-katuri-compilation' && item.videoId === 'IY7cSDUluSY' && item.sourceId === 'spacetoon' && item.language === 'العربية — دبلجة'), 'Katuri compilation must use the exact official Spacetoon Arabic video');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-85-years-compilation' && item.videoId === '695GrfOHN6o' && item.sourceId === 'wb-kids' && item.language === 'الإنجليزية'), 'Tom and Jerry compilation must use the exact WB Kids publisher video');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'pink-panther-in-season-compilation' && item.videoId === 'C_IwmjYZnnk' && item.sourceId === 'pink-panther'), 'Pink Panther compilation must use the exact official publisher video');
 

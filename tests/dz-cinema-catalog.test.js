@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 98, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 100, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -122,3 +122,7 @@ assert.equal(getCinemaSource('arasale-channel')?.url, 'https://www.youtube.com/@
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'dania-uncle-waheed-ep1-community' && item.videoId === '-nFpzuAcDLM' && item.seriesId === 'dania-uncle-waheed' && item.episodeNumber === 1 && item.sourceId === 'youtube-community-playlists'), 'Dania and Uncle Waheed episode 1 must be included as a community video');
 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'ask-lebiba-ep1-community' && item.videoId === 'VHpPJj4XS1Y' && item.seriesId === 'ask-lebiba' && item.episodeNumber === 1 && item.sourceId === 'youtube-community-playlists'), 'Ask Labiba episode 1 must be included as a community video');
+
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-classic-nibbles-dec2026' && item.videoId === '7YgGngG2aBQ' && item.seriesId === 'tom-and-jerry-classic' && item.sourceId === 'warner-classics' && item.thumbnailUrl === 'https://i.ytimg.com/vi/7YgGngG2aBQ/hqdefault.jpg'), 'Classic Nibbles compilation must use its exact official Warner Classics video and matching thumbnail');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-holiday-classics-2026' && item.videoId === '5u52v31YnKU' && item.seriesId === 'tom-and-jerry-classic' && item.sourceId === 'wb-kids' && item.thumbnailUrl === 'https://i.ytimg.com/vi/5u52v31YnKU/hqdefault.jpg'), 'Holiday Classics compilation must use its exact official WB Kids video and matching thumbnail');
+assert.ok(CINEMA_ITEMS.filter((item) => item.id.startsWith('tom-jerry-') || item.id.startsWith('wb-kids-tom-jerry-')).every((item) => item.seriesId === 'tom-and-jerry-classic'), 'all Tom and Jerry items from different official publishers must share one stable seriesId');

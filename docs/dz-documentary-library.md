@@ -210,3 +210,12 @@ Added requested source coverage for the Egyptian AlWathaeqya channel, Quest Arab
 Three exact publisher uploads were added to the playable index: AlWathaeqya's **السادات والمعركة** (`4NbeDiJ6hyM`) and **آخر أيام الجماعة** (`V11-QEIHww8`), plus DW Arabic's **المخاوف من الذكاء الاصطناعي** (`lXobxamMTk8`). Each uses its matching YouTube thumbnail URL and the existing in-app publisher embed. Availability in Algeria and embed permission must still be tested at playback time. No outbound viewing links are exposed in the documentary source panel; source cards are informational and playback remains inside DZ VISION.
 
 Artwork rule: use the exact video thumbnail associated with each video ID; request `maxresdefault` only where the publisher supplies it, with `hqdefault` as the reliable fallback. Never use unrelated poster art or a playlist thumbnail as if it represented an individual film.
+
+
+## Additional verified Arabic documentary films — 15 December 2026
+
+Two further publisher uploads have been added to the in-app catalogue:
+- **يونيو.. ساعات الخلاص** — AlWathaeqya verified publisher video `AU8tFYc8Ioc`, published 24 June 2026. Its exact video thumbnail is used; the duration is left unspecified because it was not confirmed in the indexed metadata.
+- **أنا ابنة ستالين** — Asharq Documentary verified publisher video `aXjHZw8SfEY`; the official channel upload and its matching thumbnail were verified. The indexed episode duration is 52:58.
+
+Both records use `publisher-embed` and remain subject to embed and regional availability checks at playback time. No external viewing destination is shown to users.

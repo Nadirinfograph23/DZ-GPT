@@ -288,6 +288,38 @@ export const ARAB_ANIMATION_PLAYLIST_DIRECTORIES = [
 
 export const DOCUMENTARY_ITEMS = [
   {
+    id: 'alwathaeqya-june-hours-deliverance',
+    title: 'يونيو.. ساعات الخلاص | الوثائقية المصرية',
+    section: 'documentary',
+    categoryIds: ['history', 'facts'],
+    sourceId: 'alwathaeqya-egypt',
+    language: 'العربية',
+    duration: 'غير مثبتة في بيانات الفهرس',
+    publishedAt: '2026-06-24',
+    officialUrl: 'https://www.youtube.com/watch?v=AU8tFYc8Ioc',
+    videoId: 'AU8tFYc8Ioc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/AU8tFYc8Ioc/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'فيلم وثائقي من القناة الوثائقية المصرية الرسمية يستعيد أحداث يونيو ومحطاتها السياسية والاجتماعية من خلال السرد والمواد الأرشيفية.',
+    availability: 'منشور من القناة الرسمية الموثقة؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+  {
+    id: 'asharq-stalins-daughter',
+    title: 'أنا ابنة ستالين | الشرق الوثائقية',
+    section: 'documentary',
+    categoryIds: ['history', 'facts'],
+    sourceId: 'asharq-documentary',
+    language: 'العربية',
+    duration: '52:58',
+    officialUrl: 'https://www.youtube.com/watch?v=aXjHZw8SfEY',
+    videoId: 'aXjHZw8SfEY',
+    thumbnailUrl: 'https://i.ytimg.com/vi/aXjHZw8SfEY/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من قناة الشرق الوثائقية عن سفيتلانا، ابنة جوزيف ستالين، وحياتها تحت ظل والدها وفرارها من الاتحاد السوفييتي.',
+    availability: 'الفيديو منشور من القناة الرسمية الموثقة؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+
+  {
     id: 'alwathaeqya-sadat-and-the-battle',
     title: 'السادات والمعركة | الوثائقي',
     section: 'documentary',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 73, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 74, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -85,3 +85,8 @@ const captainMajidPlaylist = CINEMA_ITEMS.find((item) => item.id === 'captain-ma
 assert.equal(captainMajidPlaylist?.playlistId, 'PLZ-CdRG36aUQ4iZuv-Ki8-GmD0-uBhV98', 'Captain Majid must use the official season-one playlist');
 assert.equal(captainMajidPlaylist?.sourceId, 'captain-majid-ar', 'Captain Majid playlist must resolve to its publisher channel');
 assert.equal(captainMajidPlaylist?.thumbnailUrl, 'https://i.ytimg.com/vi/KsRSEMu6ljY/hqdefault.jpg', 'Captain Majid playlist must show the matching episode artwork');
+
+const manahilPlaylist = CINEMA_ITEMS.find((item) => item.id === 'al-manahil-community-playlist');
+assert.equal(manahilPlaylist?.playlistId, 'PL7IOjT4VB-I6dObd-KXvagIAdb5N9XYd5', 'Manahil community playlist must retain the discovered playlist ID');
+assert.equal(manahilPlaylist?.sourceId, 'youtube-community-playlists', 'Manahil playlist must be disclosed as community-curated, not official');
+assert.equal(manahilPlaylist?.thumbnailUrl, 'https://i.ytimg.com/vi/MD6__vdZ6Ms/hqdefault.jpg', 'Manahil playlist card must show matching video artwork');

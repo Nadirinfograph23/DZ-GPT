@@ -192,7 +192,6 @@ export default function DZCinema() {
         { id: 'animation-ar', title: 'رسوم متحركة مدبلجة بالعربية', items: matchingItems.filter((item) => item.section === 'animation-ar') },
         { id: 'animation', title: 'الرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
         { id: 'documentary', title: 'الوثائقيات', items: matchingItems.filter((item) => item.section === 'documentary') },
-        { id: 'trailers', title: 'CINÉMA — إعلانات جديدة', items: matchingItems.filter((item) => item.section === 'trailers') },
         { id: 'movies', title: 'الأفلام', items: matchingItems.filter((item) => item.section === 'movies') },
         { id: 'trailers', title: 'CINÉMA — أحدث الإعلانات الرسمية', items: matchingItems.filter((item) => item.section === 'trailers') },
         { id: 'kids', title: 'مساحة الأطفال', items: matchingItems.filter((item) => item.section === 'kids') },
@@ -410,7 +409,7 @@ export default function DZCinema() {
             })}
             <div className="dzc-trailer-directory">
               <h3>قنوات الإعلانات والتشويقات الرسمية</h3>
-              <div>{CINEMA_TRAILER_PUBLISHERS.map((publisher) => <a key={publisher.id} href={publisher.url} target="_blank" rel="noreferrer">{publisher.name} <ExternalLink size={12} /></a>)}</div>
+              <div>{CINEMA_TRAILER_PUBLISHERS.map((publisher) => <article key={publisher.id}><strong>{publisher.name}</strong><span>مصدر رسمي لاكتشاف الإعلانات؛ التشغيل داخل DZ VISION فقط</span></article>)}</div>
               <p>تُستخدم هذه القنوات للعثور على الإعلان المطابق لكل فيلم. لا نخلط الإعلان بالفيلم الكامل، ولا نعتمد مقاطع المعجبين على أنها إعلانات رسمية.</p>
             </div>
           </section>

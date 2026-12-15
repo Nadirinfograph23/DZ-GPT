@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 43, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 45, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -41,3 +41,5 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-moriscos-roots' && 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-tanks-french-doctrine' && item.videoId === '0MAqmiMfFNA'), 'aljazeera-tanks-french-doctrine in main catalogue');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-ufo-scientists-edge' && item.videoId === 'gf7xFPZSrVE'), 'natgeo-ufo-scientists-edge in main catalogue');
 console.log('DZ VISION verified media catalogue tests passed');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-crime-forest-episode-4' && item.videoId === 'v4K23QYuC-E' && item.thumbnailUrl === 'https://i.ytimg.com/vi/v4K23QYuC-E/hqdefault.jpg'), 'Al Jazeera forest crime documentary must use exact publisher video and thumbnail');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-night-of-living-dead' && item.videoId === 'Ja4bpdR1Luo' && item.thumbnailUrl === 'https://i.ytimg.com/vi/Ja4bpdR1Luo/hqdefault.jpg'), 'Nat Geo night documentary must use exact publisher video and thumbnail');

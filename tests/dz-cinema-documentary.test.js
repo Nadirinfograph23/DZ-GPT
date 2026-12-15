@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
+import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, DOCUMENTARY_PLAYLIST_DIRECTORIES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
 import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include multiple title-specific entries');
@@ -50,3 +50,9 @@ console.log('DZ VISION documentary taxonomy tests passed');
 
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-crime-forest-episode-4' && item.videoId === 'v4K23QYuC-E' && item.duration === '44:49' && item.publishedAt === '2026-12-08' && item.thumbnailUrl === 'https://i.ytimg.com/vi/v4K23QYuC-E/hqdefault.jpg'), 'Al Jazeera forest crime episode must preserve exact publisher metadata and artwork');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-night-of-living-dead' && item.videoId === 'Ja4bpdR1Luo' && item.duration === '43:04' && item.publishedAt === '2026-12-03' && item.thumbnailUrl === 'https://i.ytimg.com/vi/Ja4bpdR1Luo/hqdefault.jpg'), 'Nat Geo night documentary must preserve exact publisher metadata and artwork');
+
+assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((item) => item.id === 'aljazeera-doc-playlists' && item.playlistsUrl === 'https://www.youtube.com/@aljazeeradocumentary/playlists'), 'Al Jazeera official playlist directory must be available');
+assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((item) => item.id === 'natgeo-abu-dhabi-playlists' && item.playlistsUrl === 'https://www.youtube.com/@natgeoabudhabime/playlists'), 'Nat Geo official playlist directory must be available');
+assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.every((item) => item.channelUrl.startsWith('https://www.youtube.com/@') && item.playlistsUrl === item.channelUrl + '/playlists' && item.sort === 'newest-first'), 'playlist discovery must use official channel playlist indexes, not fabricated playlist IDs');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-aircraft-flew-too-high' && item.videoId === 'k-Mf4_R4tmE' && item.duration === '45:11' && item.publishedAt === '2025-08-29'), 'Nat Geo aircraft documentary exact metadata');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-ufo-witnesses' && item.videoId === 'BsKEcV7cFOc' && item.duration === '42:19' && item.publishedAt === '2026-10-20'), 'Nat Geo UFO witnesses documentary exact metadata');

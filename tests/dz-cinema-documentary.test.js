@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, DOCUMENTARY_PLAYLIST_DIRECTORIES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
+import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, DOCUMENTARY_PLAYLIST_DIRECTORIES, ARAB_CREATOR_DIRECTORIES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
 import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include multiple title-specific entries');
@@ -56,3 +56,11 @@ assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((item) => item.id === 'natgeo-ab
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.every((item) => item.channelUrl.startsWith('https://www.youtube.com/@') && item.playlistsUrl === item.channelUrl + '/playlists' && item.sort === 'newest-first'), 'playlist discovery must use official channel playlist indexes, not fabricated playlist IDs');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-aircraft-flew-too-high' && item.videoId === 'k-Mf4_R4tmE' && item.duration === '45:11' && item.publishedAt === '2025-08-29'), 'Nat Geo aircraft documentary exact metadata');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-ufo-witnesses' && item.videoId === 'BsKEcV7cFOc' && item.duration === '42:19' && item.publishedAt === '2026-10-20'), 'Nat Geo UFO witnesses documentary exact metadata');
+
+
+assert.ok(ARAB_CREATOR_DIRECTORIES.some((creator) => creator.id === 'joe-hattab' && creator.channelUrl === 'https://www.youtube.com/@JoeHattab'), 'Joe Hattab official channel should be listed for travel documentaries');
+assert.ok(ARAB_CREATOR_DIRECTORIES.some((creator) => creator.id === 'khoubai' && creator.region === 'الجزائر' && creator.channelUrl === 'https://www.youtube.com/@Khoubai'), 'Algerian creator Khoubai official channel should be listed');
+assert.ok(ARAB_CREATOR_DIRECTORIES.some((creator) => creator.id === 'mehdi-chettah' && creator.channelUrl === 'https://www.youtube.com/@mehdi_chettah'), 'Mehdi Chettah official channel should be listed');
+assert.ok(ARAB_CREATOR_DIRECTORIES.every((creator) => creator.channelUrl.startsWith('https://www.youtube.com/@') && creator.playlistsUrl.endsWith('/playlists') && creator.focus.length), 'creator directories must use channel and playlist discovery URLs');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-kathmandu-crash-investigation' && item.videoId === 'yQ-v7ItXdBM' && item.duration === '42:18' && item.publishedAt === '2026-10-31' && item.thumbnailUrl === 'https://i.ytimg.com/vi/yQ-v7ItXdBM/hqdefault.jpg'), 'Nat Geo Kathmandu investigation must have exact metadata and matching thumbnail');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-flight-corridor-turbulence' && item.videoId === 'qjrP6A5qvLw' && item.duration === '42:23' && item.publishedAt === '2026-09-29' && item.thumbnailUrl === 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg'), 'Nat Geo flight corridor episode must have exact metadata and matching thumbnail');

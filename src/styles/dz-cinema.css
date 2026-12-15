@@ -683,3 +683,80 @@
   .dzc-library-category-copy strong{font-size:19px}
   .dzc-library-category-copy small{font-size:10px}
 }
+
+/* Documentary subcategories become image-first Netflix-style shelves. */
+.dzc-doc-category-bar{
+  display:flex;
+  gap:12px;
+  margin:0 0 23px;
+  padding:2px 1px 11px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#393939 transparent;
+}
+.dzc-doc-category-card{
+  position:relative;
+  display:flex;
+  flex:0 0 clamp(190px,22vw,260px);
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:flex-start;
+  min-height:116px;
+  padding:13px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:5px;
+  background:#050505;
+  color:#fff;
+  text-align:right;
+  cursor:pointer;
+  isolation:isolate;
+  scroll-snap-align:start;
+  transition:border-color .2s,transform .2s;
+}
+.dzc-doc-category-card img{
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .35s ease;
+}
+.dzc-doc-category-shade{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(0deg,rgba(0,0,0,.96),rgba(0,0,0,.22) 82%);
+}
+.dzc-doc-category-card strong{
+  font-size:14px;
+  font-weight:900;
+  line-height:1.4;
+  text-shadow:0 2px 8px #000;
+}
+.dzc-doc-category-card small{
+  max-width:100%;
+  margin-top:4px;
+  overflow:hidden;
+  color:rgba(255,255,255,.76);
+  font-size:9px;
+  line-height:1.5;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.dzc-doc-category-card.active{
+  border-color:#e50914;
+  box-shadow:inset 0 -3px 0 #e50914;
+}
+.dzc-doc-category-card:hover img{transform:scale(1.05)}
+.dzc-doc-category-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:680px){
+  .dzc-doc-category-bar{gap:9px;margin-bottom:18px}
+  .dzc-doc-category-card{flex-basis:68%;min-height:104px;padding:11px}
+  .dzc-doc-category-card strong{font-size:13px}
+}

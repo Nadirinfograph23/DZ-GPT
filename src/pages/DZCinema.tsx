@@ -244,6 +244,11 @@ export default function DZCinema() {
         { id: 'kids', title: 'مساحة الأطفال', items: matchingItems.filter((item) => item.section === 'kids') },
       ]
     : [{ id: activeSection, title, items: sectionItems }];
+  const libraryCategoryCards = [
+    { id: 'documentary', title: 'الوثائقيات', subtitle: 'اكتشف العالم والتاريخ والطبيعة والتكنولوجيا', item: matchingItems.find((item) => item.section === 'documentary') },
+    { id: 'animation-ar', title: 'الكرتون', subtitle: 'رسوم متحركة عربية وكلاسيكيات للأطفال', item: matchingItems.find((item) => item.section === 'animation-ar') || matchingItems.find((item) => item.section === 'animation') || matchingItems.find((item) => item.section === 'kids') },
+    { id: 'trailers', title: 'CINÉMA TRAILERS', subtitle: 'أحدث الإعلانات الرسمية للأفلام والمسلسلات', item: matchingItems.find((item) => item.section === 'trailers') },
+  ];
 
   return (
     <main className="dzc-page" dir="rtl">
@@ -275,7 +280,7 @@ export default function DZCinema() {
             <h1>اكتشف عالماً<br /><em>من الحكايات.</em></h1>
             <p>وثائقيات بالعربية والفرنسية والإنجليزية، ورسوم متحركة عربية، وأنمي وأفلام — في مكتبة واحدة بتجربة مرئية على الهاتف والكمبيوتر.</p>
             <div className="dzc-hero-actions">
-              <button className="dzc-primary-button" onClick={() => setActiveSection('movies')}><Film size={18} /> تصفح المكتبة</button>
+              <button className="dzc-primary-button" onClick={() => setActiveSection('home')}><Film size={18} /> تصفح المكتبة</button>
               <button className="dzc-secondary-button" onClick={() => setShowSources(true)}><ShieldCheck size={17} /> مصادر المحتوى</button>
             </div>
             <div className="dzc-hero-trust"><span><Check size={14} /> بدون إعلانات يضيفها DZ VISION</span><span><ShieldCheck size={14} /> تشغيل وفق الترخيص</span></div>
@@ -305,6 +310,21 @@ export default function DZCinema() {
           <div><span className="dzc-section-kicker">DZ VISION</span><h2>{activeSection === 'home' ? 'اكتشف مكتبتنا' : title}</h2></div>
           <span className="dzc-count">{sectionItems.length} عنواناً في الفهرس</span>
         </div>
+
+        {activeSection === 'home' && !query && (
+          <section className="dzc-library-categories" aria-label="أقسام مكتبة DZ VISION">
+            {libraryCategoryCards.map((category) => {
+              const imageUrl = category.item?.thumbnailUrl || category.item?.posterUrl || (category.item?.videoId ? `https://i.ytimg.com/vi/${category.item.videoId}/hqdefault.jpg` : '');
+              return (
+                <button key={category.id} className={`dzc-library-category dzc-library-category-${category.id}`} onClick={() => setActiveSection(category.id)} aria-label={`تصفح قسم ${category.title}`}>
+                  {imageUrl ? <img src={imageUrl} alt={`صور قسم ${category.title}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span className="dzc-library-category-fallback" />}
+                  <span className="dzc-library-category-shade" />
+                  <span className="dzc-library-category-copy"><strong>{category.title}</strong><small>{category.subtitle}</small><b>استكشف القسم <ChevronRight size={15} /></b></span>
+                </button>
+              );
+            })}
+          </section>
+        )}
 
         {activeSection === 'trailers' && (
           <section className="dzc-doc-source-panel">

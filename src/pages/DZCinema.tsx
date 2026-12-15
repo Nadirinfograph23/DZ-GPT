@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, PlayCircle, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
-import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES } from '../lib/dz-cinema-documentary.js';
+import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, ARAB_CREATOR_DIRECTORIES } from '../lib/dz-cinema-documentary.js';
 import type { CinemaItem } from '../lib/dz-cinema-catalog.js';
 import DZCinemaPlayer from '../components/DZCinemaPlayer';
 import DZYouTubePlayer from '../components/DZYouTubePlayer';
@@ -10,7 +10,7 @@ import '../styles/dz-cinema.css';
 
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
 const RECENT_KEY = 'dz-vision-recently-opened-v1';
-const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && CINEMA_ITEMS.some((item) => item.section === section.id));
+const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && (section.id === 'creators-ar' || CINEMA_ITEMS.some((item) => item.section === section.id)));
 
 type SourceCheck = { sourceId: string; sourceName?: string; status: string; httpStatus: number | null; checkedAt: string; message: string };
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
@@ -269,6 +269,22 @@ export default function DZCinema() {
               <p className="dzc-doc-source-note">روابط القنوات للاكتشاف فقط؛ لا تعني أن كل فيديو مجاني أو متاح في الجزائر أو مرخّص لإعادة البث. تُعرض العناوين المحددة بعد التحقق من رابط الناشر.</p>
             </section>
           </>
+        )}
+
+        {activeSection === 'creators-ar' && (
+          <section className="dzc-doc-source-panel">
+            <div className="dzc-shelf-heading"><h3>صنّاع محتوى عرب — رحلات وقصص وثقافية</h3><span>{ARAB_CREATOR_DIRECTORIES.length} قنوات</span></div>
+            <div className="dzc-doc-source-grid">
+              {ARAB_CREATOR_DIRECTORIES.map((creator) => (
+                <a key={creator.id} href={creator.channelUrl} target="_blank" rel="noreferrer">
+                  <strong>{creator.name}</strong>
+                  <span>{creator.focus.join(' • ')}</span>
+                  <small>القناة الرسمية · قوائم التشغيل <ExternalLink size={12} /></small>
+                </a>
+              ))}
+            </div>
+            <p className="dzc-doc-source-note">هذه روابط اكتشاف للقنوات وقوائم التشغيل. تُضاف الفيديوهات كعناوين مستقلة بعد التحقق من رابط الفيديو ومدته وصورته الأصلية؛ لا تُعرض القناة على أنها بث داخلي ولا تُنسخ فيديوهات أصحابها.</p>
+          </section>
         )}
 
         {activeSection === 'animation-ar' && (

@@ -66,7 +66,7 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-kathmandu-crash-i
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-flight-corridor-turbulence' && item.videoId === 'qjrP6A5qvLw' && item.duration === '42:23' && item.publishedAt === '2026-09-29' && item.thumbnailUrl === 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg'), 'Nat Geo flight corridor episode must have exact metadata and matching thumbnail');
 
 
-assert.equal(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length, 6, 'Arabic animation discovery shelf must include the requested classic series');
+assert.equal(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length, 11, 'Arabic animation discovery shelf must include the requested classic series');
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'captain-majid-ar' && item.playlistsUrl === 'https://www.youtube.com/@CaptainMajidArabic/playlists'), 'Captain Majid playlist directory must use the discovered channel playlist index');
 for (const id of ['detective-conan-ar', 'tiger-mask-ar', 'senan-ar', 'maruko-ar']) {
   const item = ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((entry) => entry.id === id);
@@ -76,3 +76,12 @@ assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.every((item) => item.status && ite
 
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'spacetoon-classics-ar' && item.channelUrl === 'https://www.youtube.com/@SpacetoonYouTube' && !item.searchOnly), 'verified Spacetoon channel must be available as a publisher discovery directory');
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'captain-majid-ar' && item.playlistsUrl === 'https://www.youtube.com/@CaptainMajidArabic/playlists'), 'Captain Majid must link to the exact discovered Season 1 playlist');
+
+assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'tom-and-jerry-ar' && item.channelUrl === 'https://www.youtube.com/@wbkids' && !item.searchOnly), 'Tom and Jerry must link to WB Kids official channel');
+assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'pink-panther-ar' && item.channelUrl === 'https://www.youtube.com/@pinkpanther' && !item.searchOnly), 'Pink Panther must link to its official channel');
+for (const id of ['al-manahil-ar', 'labiba-ar', 'uncle-wahid-ar']) {
+  const item = ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((entry) => entry.id === id);
+  assert.ok(item?.searchOnly, `${id} must remain discovery-only until official publisher/video rights are verified`);
+}
+assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((item) => item.id === 'al-manahil-ar')?.referenceUrl?.includes('starzplay.com'), 'Al Manahil should expose the official streaming listing as a reference');
+assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((item) => item.id === 'labiba-ar')?.referenceUrl?.includes('arabiccartoon.org'), 'Labiba should expose its episode index as a reference');

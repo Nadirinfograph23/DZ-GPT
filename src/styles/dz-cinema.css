@@ -369,3 +369,41 @@
 .dzc-page .dzc-details-art{overflow:hidden;background-image:linear-gradient(0deg,rgba(0,0,0,.96),rgba(0,0,0,.08))}
 .dzc-page .dzc-details-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%}
 .dzc-page .dzc-details-art>*:not(.dzc-details-image){z-index:1}
+
+/* Android touch-scroll fix: keep the document vertically scrollable while
+   allowing horizontal shelves to respond to sideways swipes without trapping
+   vertical gestures. */
+.dzc-page{
+  touch-action:auto;
+  overscroll-behavior-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.dzc-page .dzc-card-row,
+.dzc-page .dzc-mobile-tabs,
+.dzc-page .dzc-doc-category-bar{
+  touch-action:pan-x pan-y;
+  overscroll-behavior-x:contain;
+  overscroll-behavior-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.dzc-page .dzc-details,
+.dzc-page .dzc-sources-modal{
+  touch-action:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+@media(max-width:680px){
+  .dzc-page{
+    min-height:100vh;
+    min-height:100dvh;
+    height:auto;
+    max-height:none;
+    overflow-x:clip;
+    overflow-y:visible;
+    touch-action:auto;
+  }
+  .dzc-page .dzc-card-row{
+    touch-action:pan-x pan-y;
+    scroll-behavior:smooth;
+  }
+}

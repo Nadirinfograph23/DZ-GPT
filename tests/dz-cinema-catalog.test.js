@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 49, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 52, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -52,3 +52,7 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-kathmandu-crash-invest
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-flight-corridor-turbulence' && item.videoId === 'qjrP6A5qvLw' && item.thumbnailUrl === 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg'), 'Nat Geo flight corridor episode must use exact official video and thumbnail');
 
 assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'creators-ar' && section.label === 'المدوّنون العرب'), 'Arab creators must have a dedicated navigation section');
+
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-romeo-ep1' && item.videoId === '3eS7JevK3Dk' && item.sourceId === 'spacetoon' && item.section === 'animation-ar'), 'Spacetoon Romeo episode 1 must use the verified official video');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-romeo-ep2' && item.videoId === 'Iont5G3Yv6o' && item.sourceId === 'spacetoon' && item.section === 'animation-ar'), 'Spacetoon Romeo episode 2 must use the verified official video');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-red-haired-anne-ep1' && item.videoId === 'JMW6ks3HA40' && item.sourceId === 'spacetoon' && item.section === 'animation-ar'), 'Spacetoon Anne episode 1 must use the verified official video');

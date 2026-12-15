@@ -15,7 +15,7 @@ const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; descr
   'animation-ar': { imageUrl: 'https://i.ytimg.com/vi/-DH8UAlS5io/hqdefault.jpg', eyebrow: 'ARABIC ANIMATION', description: 'ذكريات الطفولة وأجمل الرسوم المتحركة المدبلجة إلى العربية.' },
   animation: { imageUrl: 'https://i.ytimg.com/vi/t0Q2otsqC4I/hqdefault.jpg', eyebrow: 'ANIMATION CLASSICS', description: 'كلاسيكيات الرسوم المتحركة ومغامرات الشخصيات المحبوبة.' },
   anime: { imageUrl: 'https://cdn.spacetoongo.com/images/ec7f2-18-stgo-detective-conan-poster-s7-.jpg', eyebrow: 'ANIME WORLD', description: 'عالم الأنمي والغموض والمغامرة والخيال.' },
-  movies: { imageUrl: 'https://getwallpapers.com/wallpaper/full/0/c/5/283740.jpg', eyebrow: 'CINEMA', description: 'اكتشف عوالم السينما وملصقات الأفلام والإصدارات المتاحة قانونياً.' },
+  movies: { imageUrl: 'https://detector.media/doc/images/news/archive/2021/214535/ArticleImage_214535.webp', eyebrow: 'CINEMA', description: 'اكتشف عوالم السينما وملصقات الأفلام والإصدارات المتاحة قانونياً.' },
   trailers: { imageUrl: 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg', eyebrow: 'OFFICIAL TRAILERS', description: 'إعلانات سينمائية رسمية من القنوات والناشرين المعتمدين.' },
   kids: { imageUrl: 'https://i.ytimg.com/vi/gRVIuMe8AXE/hqdefault.jpg', eyebrow: 'KIDS ZONE', description: 'مساحة مرئية للعائلة والصغار، مليئة بالخيال والاكتشاف.' },
   'creators-ar': { imageUrl: 'https://rocketpages.io/images/cef1084a-9ec5-46d4-8bfc-1f7c0c37cab4_best-locations-for-travel-photography-2026.jpg', eyebrow: 'ARAB CREATORS', description: 'رحلات وقصص إنسانية وثقافات ومغامرات من صناع محتوى عرب.' },
@@ -421,10 +421,28 @@ export default function DZCinema() {
         {activeSection === 'documentary' && (
           <>
             <div className="dzc-doc-category-bar" role="group" aria-label="تصنيف الوثائقيات">
-              <button className={activeDocumentaryCategory === 'all' ? 'active' : ''} onClick={() => setActiveDocumentaryCategory('all')}>الكل</button>
-              {DOCUMENTARY_CATEGORIES.map((category) => (
-                <button key={category.id} className={activeDocumentaryCategory === category.id ? 'active' : ''} onClick={() => setActiveDocumentaryCategory(category.id)}>{category.label}</button>
-              ))}
+              <button className={`dzc-doc-category-card dzc-doc-category-card-all ${activeDocumentaryCategory === 'all' ? 'active' : ''}`} onClick={() => setActiveDocumentaryCategory('all')} aria-pressed={activeDocumentaryCategory === 'all'}>
+                <img src={SECTION_ARTWORK.documentary.imageUrl} alt="مختارات وثائقية" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
+                <span className="dzc-doc-category-shade" />
+                <strong>كل الوثائقيات</strong>
+                <small>اكتشف جميع التصنيفات</small>
+              </button>
+              {DOCUMENTARY_CATEGORIES.map((category) => {
+                const categoryItem = sectionItems.find((item) => {
+                  const assigned = documentaryCategoryById.get(item.id) || [];
+                  const searchable = [item.title, item.originalTitle, item.description, item.kind].filter(Boolean).join(' ').toLocaleLowerCase();
+                  return assigned.includes(category.id) || category.keywords.some((keyword) => searchable.includes(keyword.toLocaleLowerCase()));
+                });
+                const categoryImageUrl = categoryItem?.thumbnailUrl || categoryItem?.posterUrl || (categoryItem?.videoId ? `https://i.ytimg.com/vi/${categoryItem.videoId}/hqdefault.jpg` : SECTION_ARTWORK.documentary.imageUrl);
+                return (
+                  <button key={category.id} className={`dzc-doc-category-card ${activeDocumentaryCategory === category.id ? 'active' : ''}`} onClick={() => setActiveDocumentaryCategory(category.id)} aria-pressed={activeDocumentaryCategory === category.id}>
+                    <img src={categoryImageUrl} alt={`صورة ${category.label}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
+                    <span className="dzc-doc-category-shade" />
+                    <strong>{category.label}</strong>
+                    <small>{categoryItem?.title || 'مختارات من المكتبة الوثائقية'}</small>
+                  </button>
+                );
+              })}
             </div>
             <section className="dzc-doc-source-panel">
               <div className="dzc-shelf-heading"><h3>قنوات وثائقية موثوقة</h3><span>{DOCUMENTARY_SOURCES.length} مصادر</span></div>

@@ -66,10 +66,13 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-kathmandu-crash-i
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-flight-corridor-turbulence' && item.videoId === 'qjrP6A5qvLw' && item.duration === '42:23' && item.publishedAt === '2026-09-29' && item.thumbnailUrl === 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg'), 'Nat Geo flight corridor episode must have exact metadata and matching thumbnail');
 
 
-assert.equal(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length, 5, 'Arabic animation discovery shelf must include the requested classic series');
+assert.equal(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length, 6, 'Arabic animation discovery shelf must include the requested classic series');
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'captain-majid-ar' && item.playlistsUrl === 'https://www.youtube.com/@CaptainMajidArabic/playlists'), 'Captain Majid playlist directory must use the discovered channel playlist index');
 for (const id of ['detective-conan-ar', 'tiger-mask-ar', 'senan-ar', 'maruko-ar']) {
   const item = ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((entry) => entry.id === id);
   assert.ok(item?.searchOnly && item.channelUrl.includes('youtube.com/results?search_query=') && item.playlistsUrl.includes('playlist'), `${id} must remain a search directory until an authorized channel is verified`);
 }
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.every((item) => item.status && item.focus.length), 'animation directories must disclose verification status and content focus');
+
+assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'spacetoon-classics-ar' && item.channelUrl === 'https://www.youtube.com/@SpacetoonYouTube' && !item.searchOnly), 'verified Spacetoon channel must be available as a publisher discovery directory');
+assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'captain-majid-ar' && item.playlistsUrl === 'https://www.youtube.com/playlist?list=PLZ-CdRG36aUQ4iZuv-Ki8-GmD0-uBhV98'), 'Captain Majid must link to the exact discovered Season 1 playlist');

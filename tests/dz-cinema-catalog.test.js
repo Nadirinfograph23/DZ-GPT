@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 82, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 86, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -100,6 +100,11 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'nils-ar-episode-1-community' 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'nils-ar-episode-3-community' && item.videoId === 'AKMZBDsUHGw' && item.seriesId === 'nils-ar' && item.episodeNumber === 3 && item.sourceId === 'youtube-community-playlists'), 'Nils episode 3 must be included as a community video');
 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tomtom-green-garden-ep1-community' && item.videoId === 'v-d4Zk-zDSI' && item.seriesId === 'tomtom-green-garden' && item.episodeNumber === 1 && item.sourceId === 'youtube-community-playlists'), 'Tomtom episode 1 must be included as a community video');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tomtom-green-garden-ep3-arasale' && item.videoId === 'G5yhxSQP7vw' && item.seriesId === 'tomtom-green-garden' && item.episodeNumber === 3 && item.sourceId === 'arasale-channel'), 'Tomtom episode 3 from Arasale must be catalogued and numbered');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tomtom-green-garden-ep6-arasale' && item.videoId === 'LCl3U4PaBbU' && item.seriesId === 'tomtom-green-garden' && item.episodeNumber === 6 && item.sourceId === 'arasale-channel'), 'Tomtom episode 6 from Arasale must be catalogued and numbered');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tomtom-green-garden-ep10-arasale' && item.videoId === 'WNAKPHHJ7qc' && item.seriesId === 'tomtom-green-garden' && item.episodeNumber === 10 && item.sourceId === 'arasale-channel'), 'Tomtom episode 10 from Arasale must be catalogued and numbered');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tomtom-green-garden-ep33-arasale' && item.videoId === 'EeVz791R4z8' && item.seriesId === 'tomtom-green-garden' && item.episodeNumber === 33 && item.sourceId === 'arasale-channel'), 'Tomtom episode 33 from Arasale must be catalogued and numbered');
+assert.equal(getCinemaSource('arasale-channel')?.url, 'https://www.youtube.com/@ArasaleChannel/playlists');
 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'dania-uncle-waheed-ep1-community' && item.videoId === '-nFpzuAcDLM' && item.seriesId === 'dania-uncle-waheed' && item.episodeNumber === 1 && item.sourceId === 'youtube-community-playlists'), 'Dania and Uncle Waheed episode 1 must be included as a community video');
 

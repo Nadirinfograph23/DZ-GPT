@@ -26,4 +26,4 @@ assert.match(youtubePlayer, /dzv-watermark/);
 assert.match(youtubePlayer, /dzv-player-brandbar/);
 assert.match(youtubePlayer, /VIDEO_ID_PATTERN/);
 assert.match(cinemaPage, /DZYouTubePlayer/);
-assert.match(cinemaPage, /تشغيل داخل DZ VISION/);
+assert.match(cinemaPage, /'تشغيل'/);\nassert.doesNotMatch(cinemaPage, /المشاهدة داخل DZ VISION فقط|تشغيل داخل DZ VISION/);\nassert.match(cinemaPage, /fallbackApplied/);\n\nconst cinemaCss = readFileSync(new URL('../src/styles/dz-cinema.css', import.meta.url), 'utf8');\nassert.match(cinemaCss, /overflow-y:visible/);\nassert.match(cinemaCss, /#e50914/);\nassert.match(cinemaCss, /dzc-play-button/);

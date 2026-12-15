@@ -95,28 +95,20 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className={`dzc-details dzc-tone-${itemTone(item.section, 1)}`} role="dialog" aria-modal="true" aria-labelledby="dzc-details-title">
         <button className="dzc-modal-close" onClick={onClose} aria-label="إغلاق"><X size={20} /></button>
-        <div className="dzc-details-art" style={(item.thumbnailUrl || item.posterUrl) ? { backgroundImage: `linear-gradient(0deg, rgba(8,10,16,.96), rgba(8,10,16,.16)), url("${item.thumbnailUrl || item.posterUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
-          <span className="dzc-details-kicker">DZ VISION ORIGINAL LIBRARY</span>
+        {(showInternalPlayer || showTrailerPlayer || showPublisherPlayer) && <div className="dzc-details-player" aria-label="مشغّل DZ VISION">
+          {showInternalPlayer && item.playbackUrl && item.playbackType && <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مرخّص'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />}
+          {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} />}
+          {showPublisherPlayer && item.videoId && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} />}
+        </div>}
+        <div className="dzc-details-art" style={(item.thumbnailUrl || item.posterUrl || item.videoId) ? { backgroundImage: `linear-gradient(0deg, rgba(0,0,0,.96), rgba(0,0,0,.12)), url("${item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || item.posterUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+          <span className="dzc-details-kicker">DZ VISION</span>
           <h2 id="dzc-details-title">{item.title}</h2>
           <p>{item.originalTitle}</p>
         </div>
         <div className="dzc-details-body">
           <div className="dzc-details-facts">{[item.year, item.kind, item.language].filter(Boolean).map((fact) => <span key={fact}>{fact}</span>)}</div>
           <p>{item.description}</p>
-          <div className="dzc-source-note">
-            <ShieldCheck size={18} />
-            <div><strong>{source?.name || item.trailerSource || item.sourceName || 'المصدر غير محدد'}</strong><span>{item.license || source?.type || 'مصدر رسمي يحتاج التحقق'}</span></div>
-          </div>
-          <div className="dzc-availability"><span className="dzc-status-dot" />هذا العنوان في الكتالوج. قد يختلف تشغيل الناشر حسب البلد وإعدادات الفيديو.</div>
-          {showInternalPlayer && item.playbackUrl && item.playbackType && (
-            <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مباشر مصرح به لهذا العنوان.'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />
-          )}
-          {showTrailerPlayer && item.trailerVideoId && (
-            <DZYouTubePlayer videoId={item.trailerVideoId} title={`${item.title} — الإعلان الرسمي`} attribution={`إعلان تشويقي من ${item.trailerSource || "الناشر الرسمي"}؛ يخضع لإتاحة الناشر وسياسة التضمين.`} />
-          )}
-          {showPublisherPlayer && item.videoId && item.section !== 'trailers' && (
-            <DZYouTubePlayer videoId={item.videoId} title={`${item.title} — مشغّل DZ VISION`} attribution="فيديو الناشر الرسمي داخل DZ VISION؛ تظل إعلانات الناشر وقيود التضمين والإتاحة سارية." />
-          )}
+          <div className="dzc-source-note"><strong>{source?.name || item.trailerSource || item.sourceName || 'المصدر غير محدد'}</strong></div>
           <div className="dzc-details-actions">
             {(item.playbackUrl && item.playbackType || item.trailerVideoId || (item.videoId && item.section !== 'trailers')) && (
               <button className="dzc-play-button" onClick={() => {

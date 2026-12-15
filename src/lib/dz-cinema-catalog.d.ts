@@ -14,6 +14,8 @@ export interface CinemaItem {
   seasonNumber?: number;
   officialUrl?: string;
   videoId?: string;
+  /** Official YouTube playlist ID; embedded as a playlist inside DZ VISION. */
+  playlistId?: string;
   trailerVideoId?: string;
   trailerUrl?: string;
   trailerSource?: string;

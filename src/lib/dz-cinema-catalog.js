@@ -6,6 +6,7 @@
 export const CINEMA_SECTIONS = [
   { id: 'home', label: 'الرئيسية', shortLabel: 'الرئيسية' },
   { id: 'movies', label: 'الأفلام والمسلسلات', shortLabel: 'أفلام' },
+  { id: 'trailers', label: 'CINÉMA — الإعلانات الرسمية', shortLabel: 'CINÉMA' },
   { id: 'anime', label: 'الأنمي', shortLabel: 'أنمي' },
   { id: 'animation-ar', label: 'الرسوم المتحركة بالعربية', shortLabel: 'كرتون عربي' },
   { id: 'animation', label: 'الرسوم المتحركة', shortLabel: 'كرتون' },
@@ -59,6 +60,7 @@ export const CINEMA_TRAILER_PUBLISHERS = [
   { id: 'netflix', name: 'Netflix', url: 'https://www.youtube.com/@Netflix' },
   { id: 'prime-video', name: 'Prime Video', url: 'https://www.youtube.com/@PrimeVideo' },
   { id: 'apple-tv', name: 'Apple TV', url: 'https://www.youtube.com/@AppleTV' },
+  { id: 'studiocanal', name: 'STUDIOCANAL', url: 'https://www.youtube.com/@studiocanalinternational' },
 ];
 export const CINEMA_ITEMS = [
   { id: 'spacetoon-romeo-ep1', title: 'كنوز سبيستون | عهد الأصدقاء | الحلقة الأولى كاملة', originalTitle: 'Romeo and the Black Brothers — Episode 1', section: 'animation-ar', year: 2024, kind: 'حلقة كاملة', language: 'العربية — دبلجة', sourceId: 'spacetoon', officialUrl: 'https://www.youtube.com/watch?v=3eS7JevK3Dk', videoId: '3eS7JevK3Dk', thumbnailUrl: 'https://i.ytimg.com/vi/3eS7JevK3Dk/hqdefault.jpg', description: 'الحلقة الأولى من عهد الأصدقاء ضمن فقرة كنوز سبيستون، منشورة على قناة Spacetoon الموثقة. تشغيل الناشر المضمن؛ الإتاحة في الجزائر تُختبر عند الفتح.' },
@@ -130,6 +132,10 @@ export const CINEMA_ITEMS = [
   { id: 'tom-jerry-85-years-compilation', title: 'توم وجيري | 85 عاماً من المطاردات — تجميعة كلاسيكية', originalTitle: 'Tom & Jerry | 85 Years of Tom and Jerry! | Classic Cartoon Compilation', section: 'animation', year: 2025, kind: 'تجميعة كرتونية', language: 'الإنجليزية', sourceId: 'wb-kids', officialUrl: 'https://www.youtube.com/watch?v=695GrfOHN6o', videoId: '695GrfOHN6o', thumbnailUrl: 'https://i.ytimg.com/vi/695GrfOHN6o/hqdefault.jpg', description: 'تجميعة رسمية من WB Kids تستعرض مراحل توم وجيري عبر أجيال مختلفة. ليست دبلجة عربية؛ التشغيل داخل مشغل DZ VISION فقط.' },
   { id: 'pink-panther-in-season-compilation', title: 'الفهد الوردي | حكايات الموسم الوردي — تجميعة', originalTitle: 'Pink Panther | Pink is in Season | Episode Compilation', section: 'animation', year: 2026, kind: 'تجميعة حلقات قصيرة', language: 'الإنجليزية', sourceId: 'pink-panther', officialUrl: 'https://www.youtube.com/watch?v=C_IwmjYZnnk', videoId: 'C_IwmjYZnnk', thumbnailUrl: 'https://i.ytimg.com/vi/C_IwmjYZnnk/hqdefault.jpg', description: 'تجميعة رسمية من قناة Official Pink Panther تضم قصصاً قصيرة متعددة. ليست دبلجة عربية؛ التشغيل داخل مشغل DZ VISION فقط.' },
   { id: 'natgeo-flight-corridor-turbulence', title: 'اضطرابات في ممر الطائرات | تحقيقات الكوارث الجوية', originalTitle: 'اضطرابات في ممر الطائرات | تحقيقات الكوارث الجويّة', section: 'documentary', year: 2026, kind: 'حلقة وثائقية', language: 'العربية', sourceId: 'natgeo-abu-dhabi', officialUrl: 'https://www.youtube.com/watch?v=qjrP6A5qvLw', videoId: 'qjrP6A5qvLw', thumbnailUrl: 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg', description: 'حلقة كاملة من سلسلة تحقيقات الكوارث الجوية عن اضطرابات في ممر الطائرات.' },
+
+  // Official trailers are catalogued separately from full films and play in the DZ VISION player.
+  { id: 'trailer-how-to-train-dragon-2-2027', title: 'كيف تدرّب تنينك 2 | الإعلان الرسمي', originalTitle: 'How To Train Your Dragon 2 | Official Trailer', section: 'trailers', year: 2027, kind: 'إعلان فيلم رسمي', language: 'الإنجليزية', sourceId: 'universal', officialUrl: 'https://www.youtube.com/watch?v=M34P44nuRRc', trailerVideoId: 'M34P44nuRRc', trailerSource: 'Universal Pictures', publishedAt: '2026-12-10', thumbnailUrl: 'https://i.ytimg.com/vi/M34P44nuRRc/hqdefault.jpg', description: 'الإعلان الرسمي من قناة Universal Pictures الموثقة؛ موعد العرض المعلن مايو 2027. تشغيل الإعلان داخل مشغل DZ VISION، مع مراعاة قيود الناشر والبلد.' },
+  { id: 'trailer-dune-part-three-2026', title: 'Dune: Part Three | الإعلان النهائي', originalTitle: 'Dune: Part Three | Final Trailer', section: 'trailers', year: 2026, kind: 'إعلان فيلم رسمي', language: 'الإنجليزية', sourceId: 'warner', officialUrl: 'https://www.youtube.com/watch?v=uJqaGLmZpGo', trailerVideoId: 'uJqaGLmZpGo', trailerSource: 'Warner Bros.', publishedAt: '2026-10-27', thumbnailUrl: 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg', description: 'الإعلان النهائي الرسمي من قناة Warner Bros. لفيلم Dune: Part Three؛ ليس الفيلم الكامل. تشغيل الإعلان داخل DZ VISION.' },
 ];
 
 export function getCinemaSource(sourceId) {

@@ -159,3 +159,14 @@ Integrate the documentary taxonomy and publisher records into the DZ CINÉMA pag
 
 - Added three exact Spacetoon publisher videos to the Arabic animation catalogue: Romeo and the Black Brothers episodes 1 and 2, plus Anne of Green Gables (ذات الشعر الأحمر) episode 1. Each has the exact YouTube video ID and matching YouTube thumbnail URL; none has a guessed duration.
 - Source evidence: Spacetoon verified publisher uploads at https://www.youtube.com/watch?v=3eS7JevK3Dk, https://www.youtube.com/watch?v=Iont5G3Yv6o, and https://www.youtube.com/watch?v=JMW6ks3HA40. These are publisher-hosted embeds, not redistributed media.
+
+## Classic animation source expansion — 15 December 2026
+
+The Arabic animation discovery shelf now includes five additional requested classics:
+- **Tom & Jerry** — WB Kids official channel and playlists. An exact WB Kids compilation was verified: https://www.youtube.com/watch?v=t0Q2otsqC4I. It is a compilation of classic moments, not a claim that every episode is available as an individual full episode.
+- **The Pink Panther** — official channel https://www.youtube.com/@pinkpanther and its playlists. The channel description identifies it as the official Pink Panther channel; video language must be checked individually.
+- **Al-Manahil (المناهل)** — discovery-only search links plus STARZPLAY's official series listing https://starzplay.com/ar/series/al-manahel/708132904350. A YouTube upload of episode 1 was found on a channel not established as the rights holder, so it was deliberately not made playable.
+- **Ask Labiba (اسألوا لبيبة)** — discovery-only search links plus an ArabicCartoon episode index https://arabiccartoon.org/tvshows/إسألوا-لبيبة/. Availability there may require subscription/rental; it is not treated as a free YouTube source.
+- **Uncle Wahid (العم وحيد)** — discovery-only until the exact series identity and authorized publisher are resolved. No video IDs or thumbnails were guessed.
+
+The directory UI now shows an optional secondary platform/reference link. Search-only sources remain separate from playable catalogue items. Official YouTube channel discovery does not imply that all content is Arabic, free, embed-enabled, or available in Algeria.

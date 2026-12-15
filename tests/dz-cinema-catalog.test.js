@@ -1,3 +1,4 @@
+import { DOCUMENTARY_ITEMS, DOCUMENTARY_PLAYLIST_DIRECTORIES, DOCUMENTARY_SOURCES } from '../src/lib/dz-cinema-documentary.js';
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
@@ -134,3 +135,12 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-warner-vol47' && it
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-warner-vol46' && item.videoId === 'IeMA6HpU7HQ' && item.seriesId === 'tom-and-jerry-classic' && item.sourceId === 'warner-classics'), 'Warner Classics Vol. 46 must use its exact official video');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-tall-in-the-trap-full' && item.videoId === 'NAjaOUbfCDs' && item.seriesId === 'tom-and-jerry-classic' && item.sourceId === 'warner-classics'), 'Tall in the Trap must use its exact official full episode');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-quiet-please-full' && item.videoId === 'Gkysb_8N9os' && item.seriesId === 'tom-and-jerry-classic' && item.sourceId === 'warner-classics'), 'Quiet Please must use its exact official full episode');
+
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'aljazeera-doc' && source.url === 'https://www.youtube.com/@aljazeeradocumentary'), 'Al Jazeera Documentary official source must be present');
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'asharq-documentary' && source.url === 'https://www.youtube.com/@AsharqDoc'), 'Asharq Documentary official source must be present');
+assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'our-planet-hd-arabic-playlist' && entry.playlistsUrl === 'https://www.youtube.com/playlist?list=PL-RGV0tjvaHuir3GYoRRISteypul4aKnN'), 'the supplied Our Planet Arabic playlist must be indexed as a discovery directory');
+assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'aljazeera-doc-playlists'), 'Al Jazeera Documentary playlists must be indexed');
+assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'asharq-documentary-playlists'), 'Asharq Documentary playlists must be indexed');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-hariri-memoirs' && item.videoId === 'Iakolpptiek' && item.sourceId === 'asharq-documentary' && item.duration === '47:01'), 'Asharq Khaddam episode must use exact publisher video and confirmed duration');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-baath-power' && item.videoId === 'lgfO_9NDif4' && item.sourceId === 'asharq-documentary' && item.duration === '47:01'), 'Asharq Baath documentary must use exact publisher video and confirmed duration');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-last-half-hour-syria' && item.videoId === '2J1aMpvqfrw'), 'Al Jazeera last-half-hour documentary must remain catalogued');

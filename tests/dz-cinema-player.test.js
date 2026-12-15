@@ -98,3 +98,4 @@ assert.match(cinemaPage, /categoryItem\?\.thumbnailUrl/, 'documentary category c
 assert.match(cinemaPage, /alt=\{`صورة \$\{category\.label\}`\}/, 'documentary category artwork must have descriptive alt text');
 assert.match(cinemaCss, /\.dzc-doc-category-card img\{[\s\S]*?object-fit:cover/, 'documentary category images must fill their cards');
 assert.match(cinemaCss, /\.dzc-doc-category-card\.active\{[\s\S]*?e50914/, 'selected documentary category must retain the red active state');
+assert.match(cinemaCss, /\.dzc-page\{--dzc-bg:#000;[\s\S]*?background:#000;/, 'the main DZ VISION canvas must remain pure black');

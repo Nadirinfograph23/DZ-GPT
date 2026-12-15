@@ -144,3 +144,13 @@ assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'asharq-
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-hariri-memoirs' && item.videoId === 'Iakolpptiek' && item.sourceId === 'asharq-documentary' && item.duration === '47:01'), 'Asharq Khaddam episode must use exact publisher video and confirmed duration');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-baath-power' && item.videoId === 'lgfO_9NDif4' && item.sourceId === 'asharq-documentary' && item.duration === '47:01'), 'Asharq Baath documentary must use exact publisher video and confirmed duration');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'aljazeera-last-half-hour-syria' && item.videoId === '2J1aMpvqfrw'), 'Al Jazeera last-half-hour documentary must remain catalogued');
+
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'natgeo-abu-dhabi' && source.url === 'https://www.youtube.com/@natgeoabudhabime'), 'Nat Geo Abu Dhabi source must be present');
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'dw-doc-ar' && source.url === 'https://www.youtube.com/@dwdocarabia'), 'DW Arabic documentary source must be present');
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'rt-arabic-docs' && source.url === 'https://www.youtube.com/@RTArabicDoc'), 'RT Arabic documentary directory must use the supplied YouTube channel');
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'al-arabiya-doc' && source.url === 'https://www.youtube.com/@AlArabiyaDoc'), 'Al Arabiya documentary directory must be present');
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'bbc-news-arabic-docs' && source.url === 'https://www.youtube.com/@BBCNewsArabic'), 'BBC News Arabic documentary directory must be present');
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'daheeh-new-media-academy' && source.url === 'https://www.youtube.com/@NewMediaAcademyLife'), 'Al Daheeh science and knowledge directory must be present');
+for (const id of ['natgeo-abu-dhabi-playlists','dw-arabic-documentary-playlists','aljazeera-doc-playlists','asharq-documentary-playlists','rt-arabic-documentary-playlists','al-arabiya-doc-playlists','bbc-news-arabic-documentaries','daheeh-documentary-playlists']) {
+  assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === id), `documentary playlist directory ${id} must be indexed`);
+}

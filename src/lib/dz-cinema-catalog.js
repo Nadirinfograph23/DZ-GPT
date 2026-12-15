@@ -141,7 +141,20 @@ export const CINEMA_ITEMS = [
 ];
 
 export function getCinemaSource(sourceId) {
-  return CINEMA_SOURCES.find((source) => source.id === sourceId) || null;
+  const source = CINEMA_SOURCES.find((item) => item.id === sourceId);
+  if (source) return source;
+  const trailerPublisher = CINEMA_TRAILER_PUBLISHERS.find((item) => item.id === sourceId);
+  if (!trailerPublisher) return null;
+  return {
+    id: trailerPublisher.id,
+    name: trailerPublisher.name,
+    type: 'قناة ناشر رسمية للإعلانات',
+    region: 'حسب الفيديو',
+    language: 'متعدد',
+    url: trailerPublisher.url,
+    sections: ['trailers'],
+    note: 'قناة ناشر رسمية؛ تُعرض الإعلانات داخل DZ VISION بعد التحقق من الفيديو وإتاحته.',
+  };
 }
 
 export function searchCinemaItems(query, items = CINEMA_ITEMS) {

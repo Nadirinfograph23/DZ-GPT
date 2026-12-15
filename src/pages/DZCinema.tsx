@@ -281,14 +281,12 @@ export default function DZCinema() {
                   <span>{source.focus.join(' • ')}</span>
                   <small>{source.status}</small>
                   <div className="dzc-animation-source-links">
-                    <a href={source.channelUrl} target="_blank" rel="noreferrer">{source.searchOnly ? 'ابحث عن القنوات' : 'صفحة القناة'} <ExternalLink size={12} /></a>
-                    <a href={source.playlistsUrl} target="_blank" rel="noreferrer">قوائم التشغيل <ExternalLink size={12} /></a>
-                    {source.referenceUrl && <a href={source.referenceUrl} target="_blank" rel="noreferrer">منصة / مرجع إضافي <ExternalLink size={12} /></a>}
+                    <span className="dzc-internal-only-label">المشاهدة داخل DZ VISION فقط</span>
                   </div>
                 </article>
               ))}
             </div>
-            <p className="dzc-doc-source-note">القائمة تجمع مداخل اكتشاف ولا تدّعي أن كل قناة مالكة للحقوق. لا تتحول أي نتيجة إلى بطاقة تشغيل إلا بعد التحقق من الفيديو المحدد والناشر والصورة المصغرة وإمكانية التضمين في الجزائر.</p>
+            <p className="dzc-doc-source-note">هذه قائمة متابعة للمحتوى المطلوب وليست روابط مشاهدة خارجية. لا يظهر زر تشغيل إلا للعناوين التي أضيفت إلى المكتبة بعد التحقق من فيديو الناشر وإمكانية تضمينه؛ جميع المشاهدات تتم داخل DZ VISION.</p>
           </section>
         )}
 

@@ -107,6 +107,54 @@ export const ARAB_CREATOR_DIRECTORIES = [
   },
 ];
 
+export const ARAB_ANIMATION_PLAYLIST_DIRECTORIES = [
+  {
+    id: 'captain-majid-ar',
+    name: 'الكابتن ماجد | Captain Majid Arabic',
+    channelUrl: 'https://www.youtube.com/@CaptainMajidArabic',
+    playlistsUrl: 'https://www.youtube.com/@CaptainMajidArabic/playlists',
+    focus: ['حلقات عربية طويلة', 'كرة القدم والأنمي الرياضي'],
+    status: 'قناة تعرض حلقات عربية؛ تحقق من حقوق كل عنوان وإتاحته قبل إدراجه.',
+    searchOnly: false,
+  },
+  {
+    id: 'detective-conan-ar',
+    name: 'المحقق كونان',
+    channelUrl: 'https://www.youtube.com/results?search_query=المحقق+كونان+قناة+يوتيوب',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=المحقق+كونان+حلقات+كاملة+playlist',
+    focus: ['البحث عن قنوات وقوائم تشغيل عربية'],
+    status: 'دليل بحث؛ لم يتم اعتماد قناة بعينها كناشر رسمي.',
+    searchOnly: true,
+  },
+  {
+    id: 'tiger-mask-ar',
+    name: 'النمر المقنع',
+    channelUrl: 'https://www.youtube.com/results?search_query=النمر+المقنع+كرتون+عربي+قناة',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=النمر+المقنع+حلقات+كاملة+playlist',
+    focus: ['البحث عن الحلقات والقوائم العربية'],
+    status: 'دليل بحث؛ يلزم التحقق من الناشر والحقوق.',
+    searchOnly: true,
+  },
+  {
+    id: 'senan-ar',
+    name: 'سنان',
+    channelUrl: 'https://www.youtube.com/results?search_query=سنان+كرتون+عربي+قناة+يوتيوب',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=سنان+كرتون+حلقات+كاملة+playlist',
+    focus: ['الرسوم المتحركة الكلاسيكية'],
+    status: 'دليل بحث؛ يلزم التحقق من الناشر والحقوق.',
+    searchOnly: true,
+  },
+  {
+    id: 'maruko-ar',
+    name: 'ماروكو',
+    channelUrl: 'https://www.youtube.com/results?search_query=ماروكو+كرتون+عربي+قناة+يوتيوب',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=ماروكو+حلقات+كاملة+playlist',
+    focus: ['الرسوم المتحركة اليابانية المدبلجة'],
+    status: 'دليل بحث؛ يلزم التحقق من الناشر والحقوق.',
+    searchOnly: true,
+  },
+];
+
 export const DOCUMENTARY_ITEMS = [
   {
     id: 'dw-space-power',

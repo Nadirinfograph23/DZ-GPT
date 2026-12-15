@@ -90,7 +90,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   }, [item?.id]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
-  const isFilm = /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
+  const isFilm = item.section === 'trailers' || /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className={`dzc-details dzc-tone-${itemTone(item.section, 1)}`} role="dialog" aria-modal="true" aria-labelledby="dzc-details-title">
@@ -105,7 +105,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           <p>{item.description}</p>
           <div className="dzc-source-note">
             <ShieldCheck size={18} />
-            <div><strong>{source?.name || 'المصدر غير محدد'}</strong><span>{item.license || source?.type || 'مصدر رسمي يحتاج التحقق'}</span></div>
+            <div><strong>{source?.name || item.trailerSource || item.sourceName || 'المصدر غير محدد'}</strong><span>{item.license || source?.type || 'مصدر رسمي يحتاج التحقق'}</span></div>
           </div>
           <div className="dzc-availability"><span className="dzc-status-dot" />هذا العنوان في الكتالوج. قد يختلف تشغيل الناشر حسب البلد وإعدادات الفيديو.</div>
           {showInternalPlayer && item.playbackUrl && item.playbackType && (
@@ -114,14 +114,14 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           {showTrailerPlayer && item.trailerVideoId && (
             <DZYouTubePlayer videoId={item.trailerVideoId} title={`${item.title} — الإعلان الرسمي`} attribution={`إعلان تشويقي من ${item.trailerSource || "الناشر الرسمي"}؛ يخضع لإتاحة الناشر وسياسة التضمين.`} />
           )}
-          {showPublisherPlayer && item.videoId && (
+          {showPublisherPlayer && item.videoId && item.section !== 'trailers' && (
             <DZYouTubePlayer videoId={item.videoId} title={`${item.title} — مشغّل DZ VISION`} attribution="فيديو الناشر الرسمي داخل DZ VISION؛ تظل إعلانات الناشر وقيود التضمين والإتاحة سارية." />
           )}
           <div className="dzc-details-actions">
             <button className="dzc-primary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
             {item.playbackUrl && <button className="dzc-primary-button" onClick={() => { const next = !showInternalPlayer; setShowInternalPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowPublisherPlayer(false); }}>{showInternalPlayer ? 'إخفاء المشغّل الداخلي' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
-            {isFilm && (item.trailerVideoId ? <button className="dzc-secondary-button" onClick={() => { setShowTrailerPlayer((current) => !current); setShowPublisherPlayer(false); setShowInternalPlayer(false); }}>{showTrailerPlayer ? 'إخفاء الإعلان' : 'مشاهدة الإعلان التشويقي'} <PlayCircle size={16} /></button> : <span className="dzc-internal-only-label">الإعلان غير متاح داخل مشغل DZ VISION حالياً</span>)}
-            {item.videoId && <button className="dzc-secondary-button" onClick={() => { const next = !showPublisherPlayer; setShowPublisherPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowInternalPlayer(false); setShowTrailerPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
+            {isFilm && (item.trailerVideoId ? <button className="dzc-secondary-button" onClick={() => { const next = !showTrailerPlayer; setShowTrailerPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowPublisherPlayer(false); setShowInternalPlayer(false); }}>{showTrailerPlayer ? 'إخفاء الإعلان' : 'مشاهدة الإعلان التشويقي'} <PlayCircle size={16} /></button> : <span className="dzc-internal-only-label">الإعلان غير متاح داخل مشغل DZ VISION حالياً</span>)}
+            {item.videoId && item.section !== 'trailers' && <button className="dzc-secondary-button" onClick={() => { const next = !showPublisherPlayer; setShowPublisherPlayer(next); if (next) onMarkRecentlyOpened(item.id); setShowInternalPlayer(false); setShowTrailerPlayer(false); }}>{showPublisherPlayer ? 'إخفاء مشغّل الناشر' : 'تشغيل داخل DZ VISION'} <Tv size={16} /></button>}
             {(item.officialUrl || source?.url) && <span className="dzc-internal-only-label">المصدر موثق · المشاهدة داخل DZ VISION فقط</span>}
           </div>
         </div>

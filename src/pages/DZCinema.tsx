@@ -109,7 +109,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
         {(showInternalPlayer || showTrailerPlayer || showPublisherPlayer) && <div className="dzc-details-player" aria-label="مشغّل DZ VISION">
           {showInternalPlayer && item.playbackUrl && item.playbackType && <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مرخّص'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />}
           {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} />}
-          {showPublisherPlayer && item.videoId && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} />}
+          {showPublisherPlayer && (item.videoId || item.playlistId) && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} playlistId={item.playlistId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} />}
         </div>}
           {seriesItems.length > 0 && <section className="dzc-series-playlist" aria-label={`قائمة حلقات ${item.originalTitle || item.title}`}>
             <div className="dzc-series-playlist-heading"><div><span>PLAYLIST</span><h3>{item.originalTitle || item.title}</h3></div><small>{seriesItems.length} حلقات</small></div>
@@ -128,7 +128,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           <p>{item.description}</p>
           <div className="dzc-source-note"><strong>{source?.name || item.trailerSource || item.sourceName || 'المصدر غير محدد'}</strong></div>
           <div className="dzc-details-actions">
-            {(item.playbackUrl && item.playbackType || item.trailerVideoId || (item.videoId && item.section !== 'trailers')) && (
+            {(item.playbackUrl && item.playbackType || item.trailerVideoId || ((item.videoId || item.playlistId) && item.section !== 'trailers')) && (
               <button className="dzc-play-button" onClick={() => {
                 if (item.playbackUrl && item.playbackType) {
                   const next = !showInternalPlayer;
@@ -142,7 +142,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
                   setShowInternalPlayer(false);
                   setShowPublisherPlayer(false);
                   if (next) onMarkRecentlyOpened(item.id);
-                } else if (item.videoId) {
+                } else if (item.videoId || item.playlistId) {
                   const next = !showPublisherPlayer;
                   setShowPublisherPlayer(next);
                   setShowInternalPlayer(false);

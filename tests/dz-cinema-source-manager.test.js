@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { checkCinemaSource } from '../lib/dz-cinema-source-manager.js';
 import { CINEMA_SOURCES } from '../src/lib/dz-cinema-catalog.js';
+import { DOCUMENTARY_SOURCES } from '../src/lib/dz-cinema-documentary.js';
 
 const okFetch = async (_url, init) => {
   assert.equal(init.method, 'HEAD');
@@ -11,7 +12,7 @@ const reachable = await checkCinemaSource('spacetoon', { fetchImpl: okFetch });
 assert.equal(reachable.status, 'reachable');
 assert.equal(reachable.httpStatus, 200);
 assert.match(reachable.message, /لم يتم اختبار تشغيل فيديو/);
-for (const source of CINEMA_SOURCES) {
+for (const source of [...CINEMA_SOURCES, ...DOCUMENTARY_SOURCES]) {
   const checked = await checkCinemaSource(source.id, { fetchImpl: okFetch });
   assert.equal(checked.status, 'reachable', `source ${source.id} must have an explicit HTTPS host allowlist entry`);
 }
@@ -46,3 +47,6 @@ const missing = await checkCinemaSource('not-in-catalog', { fetchImpl: async () 
 assert.equal(missing.status, 'invalid_source');
 
 console.log('DZ CINÉMA source-manager checks passed');
+
+const documentaryReachable = await checkCinemaSource('alwathaeqya-egypt', { fetchImpl: okFetch });
+assert.equal(documentaryReachable.status, 'reachable', 'new documentary sources must use the same exact host verification');

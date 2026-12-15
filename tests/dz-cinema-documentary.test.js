@@ -66,7 +66,7 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-kathmandu-crash-i
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-flight-corridor-turbulence' && item.videoId === 'qjrP6A5qvLw' && item.duration === '42:23' && item.publishedAt === '2026-09-29' && item.thumbnailUrl === 'https://i.ytimg.com/vi/qjrP6A5qvLw/hqdefault.jpg'), 'Nat Geo flight corridor episode must have exact metadata and matching thumbnail');
 
 
-assert.equal(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length, 11, 'Arabic animation discovery shelf must include the requested classic series');
+assert.equal(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length, 12, 'Arabic animation discovery shelf must include the requested classic series');
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((item) => item.id === 'captain-majid-ar' && item.playlistsUrl === 'https://www.youtube.com/@CaptainMajidArabic/playlists'), 'Captain Majid playlist directory must use the discovered channel playlist index');
 for (const id of ['detective-conan-ar', 'tiger-mask-ar', 'senan-ar', 'maruko-ar']) {
   const item = ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((entry) => entry.id === id);
@@ -85,3 +85,7 @@ for (const id of ['al-manahil-ar', 'labiba-ar', 'uncle-wahid-ar']) {
 }
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((item) => item.id === 'al-manahil-ar')?.referenceUrl?.includes('starzplay.com'), 'Al Manahil should expose the official streaming listing as a reference');
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((item) => item.id === 'labiba-ar')?.referenceUrl?.includes('arabiccartoon.org'), 'Labiba should expose its episode index as a reference');
+
+
+const samiScience = ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((item) => item.id === 'sami-amateur-scientist-ar');
+assert.ok(samiScience?.searchOnly && samiScience.name.includes('سامي هاوي التجارب العلمية') && samiScience.status.includes('غير مثبتة الحقوق'), 'Sami amateur scientist must remain discovery-only until an authorized internal-playback source is verified');

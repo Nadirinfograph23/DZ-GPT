@@ -100,7 +100,8 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} />}
           {showPublisherPlayer && item.videoId && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} />}
         </div>}
-        <div className="dzc-details-art" style={(item.thumbnailUrl || item.posterUrl || item.videoId) ? { backgroundImage: `linear-gradient(0deg, rgba(0,0,0,.96), rgba(0,0,0,.12)), url("${item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || item.posterUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+        <div className="dzc-details-art">
+          {(item.videoId || item.thumbnailUrl || item.posterUrl) && <img className="dzc-details-image" src={item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || item.posterUrl} alt={`ملصق ${item.title}`} loading="eager" decoding="async" onError={(event) => { const image = event.currentTarget; if (item.videoId && image.dataset.hqFallbackApplied !== 'true') { image.dataset.hqFallbackApplied = 'true'; image.src = item.thumbnailUrl || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; } else if (item.posterUrl && image.dataset.posterFallbackApplied !== 'true') { image.dataset.posterFallbackApplied = 'true'; image.src = item.posterUrl; } else if (item.videoId && image.dataset.fallbackApplied !== 'true') { image.dataset.fallbackApplied = 'true'; image.src = `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`; } else { image.style.display = 'none'; } }} />}
           <span className="dzc-details-kicker">DZ VISION</span>
           <h2 id="dzc-details-title">{item.title}</h2>
           <p>{item.originalTitle}</p>

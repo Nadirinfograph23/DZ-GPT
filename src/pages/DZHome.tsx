@@ -152,7 +152,7 @@ const SECTIONS = [
   {
     id: 'dz-cinema',
     label: 'DZ VISION',
-    sublabel: 'وثائقيات • أفلام • أنمي • رسوم متحركة',
+    sublabel: 'وثائقيات • أفلام • كرتون عربي',
     path: '/dz-cinema',
     gradient: 'linear-gradient(145deg, #172554 0%, #5b21b6 58%, #0e7490 100%)',
     bgGlow: 'rgba(124,58,237,0.18)',

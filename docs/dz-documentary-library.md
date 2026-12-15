@@ -189,3 +189,11 @@ Two additional publisher-confirmed Tom & Jerry videos were added to the main DZ 
 - **Pumpkin Spice — Tom and Jerry Gokko FULL EPISODES** — video ID `NFPo9SRS5hI`, WB Kids publisher, published 30 October 2026, duration 19:16. English audio.
 
 Both use the exact YouTube video thumbnail and the existing DZ VISION embedded player. Neither is represented as Arabic-dubbed. These are separate from the previously added 85-years retrospective compilation and must not be confused with the complete original classic series.
+
+## Cartoon Network MENA Arabic full episodes — 15 December 2026
+
+Two complete episodes from the verified Cartoon Network MENA YouTube publisher were added to the Arabic animation catalogue:
+- **Regular Show: The Lost Tapes — Cleaning House** — `DTmvQFVw68I`, published 25 September 2026.
+- **Regular Show: The Lost Tapes — Fix the Tape & Skips Party** — `JcvOaWtbPiU`, published 11 May 2026.
+
+The official publisher's metadata identifies the channel as Cartoon Network MENA and describes the uploads as full episodes. Exact thumbnails are generated from the matching video IDs. Both are embedded through the existing DZ VISION player; test availability in Algeria before claiming universal playback.

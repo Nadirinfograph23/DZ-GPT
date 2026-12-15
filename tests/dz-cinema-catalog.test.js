@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../src/lib/dz-cinema-catalog.js';
 
-assert.equal(CINEMA_ITEMS.length, 86, 'the visible library should contain only exact publisher videos with matching thumbnails');
+assert.equal(CINEMA_ITEMS.length, 88, 'the visible library should contain only exact publisher videos with matching thumbnails');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId && item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every visible title must have its exact publisher video and matching thumbnail');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
@@ -15,6 +15,8 @@ assert.ok(CINEMA_ITEMS.some((item) => item.section === 'documentary'), 'document
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-calimero-ar' && item.videoId === '8EUAg8A8HdY'), 'Spacetoon Calimero must have exact publisher video');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'regular-show-lost-tapes-cleaning-house-ar' && item.videoId === 'DTmvQFVw68I' && item.sourceId === 'cartoon-network-mena' && item.section === 'animation-ar'), 'Regular Show Arabic episode must use exact Cartoon Network MENA publisher video');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'regular-show-lost-tapes-repair-party-ar' && item.videoId === 'JcvOaWtbPiU' && item.sourceId === 'cartoon-network-mena' && item.section === 'animation-ar'), 'Regular Show Arabic special must use exact Cartoon Network MENA publisher video');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-doctor-jerry-classic' && item.videoId === 'HJFxTsX0Ok0' && item.sourceId === 'wb-kids' && item.thumbnailUrl === 'https://i.ytimg.com/vi/HJFxTsX0Ok0/hqdefault.jpg'), 'Doctor Jerry in the House must use the exact WB Kids video and thumbnail');
+assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-tales-terrifying-special' && item.videoId === 'ugZMQUnfqss' && item.sourceId === 'wb-kids' && item.thumbnailUrl === 'https://i.ytimg.com/vi/ugZMQUnfqss/hqdefault.jpg'), 'Tom and Jerry Tales special must use the exact WB Kids video and thumbnail');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-show-seasons-1-4-marathon' && item.videoId === 'm1juNRRnU2o' && item.sourceId === 'wb-kids'), 'Tom and Jerry Show seasons 1-4 marathon must use exact WB Kids video');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'tom-jerry-gokko-pumpkin-spice' && item.videoId === 'NFPo9SRS5hI' && item.sourceId === 'wb-kids'), 'Tom and Jerry Gokko compilation must use exact WB Kids video');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'spacetoon-katuri-compilation' && item.videoId === 'IY7cSDUluSY' && item.sourceId === 'spacetoon' && item.language === 'العربية — دبلجة'), 'Katuri compilation must use the exact official Spacetoon Arabic video');

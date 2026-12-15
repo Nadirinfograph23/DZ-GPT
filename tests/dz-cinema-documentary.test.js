@@ -89,3 +89,14 @@ assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((item) => item.id === 'labiba
 
 const samiScience = ARAB_ANIMATION_PLAYLIST_DIRECTORIES.find((item) => item.id === 'sami-amateur-scientist-ar');
 assert.ok(samiScience?.searchOnly && samiScience.name.includes('سامي هاوي التجارب العلمية') && samiScience.status.includes('غير مثبتة الحقوق'), 'Sami amateur scientist must remain discovery-only until an authorized internal-playback source is verified');
+
+for (const id of ['alwathaeqya-egypt','quest-arabiya','animal-planet','history-channel','asharq-documentary','aljazeera-360','discovery-channel','rt-arabic-docs','shahid-docs']) {
+  assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === id), 'requested documentary publisher ' + id + ' must be represented in the source directory');
+}
+for (const id of ['alwathaeqya-playlists','quest-arabiya-playlists','animal-planet-playlists','history-channel-playlists','asharq-documentary-playlists','aljazeera-360-playlists']) {
+  assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((playlist) => playlist.id === id && playlist.playlistsUrl.endsWith('/playlists') && playlist.sort === 'newest-first'), 'verified publisher playlist directory ' + id + ' must be available');
+}
+for (const pair of [['alwathaeqya-sadat-and-the-battle','4NbeDiJ6hyM'],['dw-arabic-ai-fears','lXobxamMTk8'],['alwathaeqya-last-days-group','V11-QEIHww8']]) {
+  const item = DOCUMENTARY_ITEMS.find((entry) => entry.id === pair[0]);
+  assert.ok(item && item.videoId === pair[1] && item.thumbnailUrl === 'https://i.ytimg.com/vi/' + pair[1] + '/hqdefault.jpg' && item.playback === 'publisher-embed', pair[0] + ' must use its exact publisher video and matching thumbnail');
+}

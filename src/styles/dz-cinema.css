@@ -775,3 +775,56 @@
   .dzc-doc-category-card{flex-basis:68%;min-height:104px;padding:11px}
   .dzc-doc-category-card strong{font-size:13px}
 }
+
+/* Unified pure-black canvas and surfaces on every DZ VISION screen. Artwork
+   remains visible inside poster/hero images; all surrounding UI chrome is black. */
+.dzc-page{
+  --dzc-bg:#000;
+  --dzc-panel:#000;
+  background:#000 !important;
+  background-image:none !important;
+}
+.dzc-page .dzc-header,
+.dzc-page .dzc-mobile-tabs,
+.dzc-page .dzc-bottom-nav,
+.dzc-page .dzc-content,
+.dzc-page .dzc-footer,
+.dzc-page .dzc-section-hero,
+.dzc-page .dzc-library-category,
+.dzc-page .dzc-doc-category-card,
+.dzc-page .dzc-card-art:not(:has(.dzc-card-image)),
+.dzc-page .dzc-search,
+.dzc-page .dzc-details,
+.dzc-page .dzc-sources-modal,
+.dzc-page .dzc-details-body,
+.dzc-page .dzc-doc-source-panel,
+.dzc-page .dzc-doc-source-grid a,
+.dzc-page .dzc-doc-source-grid article,
+.dzc-page .dzc-publisher-card,
+.dzc-page .dzc-publisher-art,
+.dzc-page .dzc-publisher-copy,
+.dzc-page .dzc-source-strip a,
+.dzc-page .dzc-source-note,
+.dzc-page .dzc-secondary-button{
+  background:#000 !important;
+  background-image:none !important;
+}
+.dzc-page .dzc-library-category-fallback,
+.dzc-page .dzc-card-art:not(:has(.dzc-card-image)) .dzc-card-orbit{
+  background:#000 !important;
+}
+.dzc-page .dzc-card-row,
+.dzc-page .dzc-library-categories,
+.dzc-page .dzc-doc-category-bar{
+  scrollbar-color:#333 #000;
+}
+.dzc-page .dzc-header{backdrop-filter:none}
+.dzc-page .dzc-publisher-art:before{display:none}
+.dzc-page .dzc-details-art{
+  background-color:#000 !important;
+  background-image:linear-gradient(0deg,rgba(0,0,0,.96),rgba(0,0,0,.08)) !important;
+}
+@media(max-width:680px){
+  .dzc-page .dzc-mobile-tabs{background:#000 !important}
+  .dzc-page .dzc-bottom-nav{background:#000 !important}
+}

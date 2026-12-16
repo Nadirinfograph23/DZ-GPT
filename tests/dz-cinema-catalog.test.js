@@ -77,8 +77,8 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-quantum-computer'
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-end-of-cold-war' && item.videoId === 'YrDrtS4bnhI' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '18:12'), 'Daheeh end of the Cold War episode must use the exact official video and duration');
 
 
-const documentaryVideoIds = DOCUMENTARY_ITEMS.map((item) => item.videoId);
-assert.equal(new Set(documentaryVideoIds).size, documentaryVideoIds.length, 'documentary catalogue must not contain duplicate video IDs');
+const documentaryVideoIds = DOCUMENTARY_ITEMS.filter((item) => item.videoId).map((item) => item.videoId);
+assert.equal(new Set(documentaryVideoIds).size, documentaryVideoIds.length, 'documentary video entries must not contain duplicate video IDs; playlist-only entries are allowed');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-aids' && item.videoId === 'uuy4Qs873mE' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '24:20'), 'الدحيح | الإيدز must use its exact official video and verified duration');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-we-love-to-fight' && item.videoId === 'o0D338ZgGzA' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '16:51'), 'الدحيح | بنحب نحارب must use its exact official video and verified duration');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-human-beats-cheetah' && item.videoId === 'B6JdDNN0soU' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '20:46'), 'الدحيح | الإنسان يمكنه الفوز على الفهد must use its exact official video and verified duration');

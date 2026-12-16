@@ -5,6 +5,8 @@ export interface CinemaItem {
   section: string;
   /** UI shelf grouping within a curated section. */
   shelfId?: string;
+  categoryIds?: string[];
+  sortOrder?: number;
   year?: number;
   duration?: string;
   kind: string;

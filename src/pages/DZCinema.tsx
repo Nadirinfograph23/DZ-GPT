@@ -372,7 +372,7 @@ export default function DZCinema() {
             ) : (
               <>
                 <div className="dzc-hero-ring dzc-ring-one" /><div className="dzc-hero-ring dzc-ring-two" />
-                <div className="dzc-hero-poster dzc-poster-a"><span>ANIME</span><b>قصص<br />لا تنتهي</b></div>
+                <div className="dzc-hero-poster dzc-poster-a"><span>ARABIC CARTOONS</span><b>قصص عربية<br />لا تنتهي</b></div>
                 <div className="dzc-hero-poster dzc-poster-b"><span>ANIMATION</span><b>خيال<br />بلا حدود</b></div>
                 <div className="dzc-hero-poster dzc-poster-c"><span>DOCUMENTARY</span><b>اكتشف<br />الحقيقة</b></div>
               </>

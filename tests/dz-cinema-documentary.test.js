@@ -289,3 +289,7 @@ assert.ok(DOCUMENTARY_CATEGORIES.some((item) => item.id === 'space'), 'space mus
 assert.ok(DOCUMENTARY_CATEGORIES.some((item) => item.id === 'exploration'), 'exploration must have a dedicated shelf');
 assert.ok(DOCUMENTARY_CATEGORIES.some((item) => item.id === 'culture'), 'culture must have a dedicated shelf');
 assert.ok(DOCUMENTARY_ITEMS.filter((item) => item.id.startsWith('playlist-20261216-')).every((item) => item.thumbnailUrl && item.playlistId), 'new documentary playlists need matching cover artwork and playlist IDs');
+
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.categoryIds.includes('space')), 'space-related documentaries must be grouped in the space shelf');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.categoryIds.includes('exploration')), 'exploration documentaries must be grouped in the exploration shelf');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.categoryIds.includes('culture')), 'culture documentaries must be grouped in the culture shelf');

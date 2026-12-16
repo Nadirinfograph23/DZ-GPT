@@ -75,6 +75,30 @@ jobs:
             }
           '
 
+      - name: Preview npm security fixes without changing the lockfile
+        continue-on-error: true
+        run: |
+          npm audit fix --dry-run --json > npm-audit-fix-plan.json || true
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            try {
+              const plan = JSON.parse(fs.readFileSync("npm-audit-fix-plan.json", "utf8"));
+              console.log("Audit fix dry-run summary:", JSON.stringify({
+                added: plan.added,
+                removed: plan.removed,
+                changed: plan.changed,
+                audit: plan.audit?.metadata?.vulnerabilities || plan.metadata?.vulnerabilities || {},
+                remaining: Object.keys(plan.audit?.vulnerabilities || plan.vulnerabilities || {})
+              }));
+            } catch (error) {
+              console.log("Audit fix dry-run report unavailable:", error.message);
+              const raw = fs.existsSync("npm-audit-fix-plan.json")
+                ? fs.readFileSync("npm-audit-fix-plan.json", "utf8").slice(0, 2000)
+                : "";
+              if (raw) console.log(raw);
+            }
+          '
+
       - name: Apply Cloudflare compatibility patches
         run: npm run postinstall
 

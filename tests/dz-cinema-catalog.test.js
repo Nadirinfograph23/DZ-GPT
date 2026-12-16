@@ -225,4 +225,6 @@ const algerianSeries = CINEMA_ITEMS.filter((item) => item.section === 'algerian-
 assert.ok(algerianSeries.some((item) => item.thumbnailUrl), 'Algerian series catalogue should include sourced cover artwork');
 assert.ok(algerianSeries.every((item) => item.playlistId), 'Algerian series cards must retain their playlist IDs');
 
-assert.ok(algerianSeries.filter((item) => item.thumbnailUrl).length >= 27, 'at least 27 Algerian series seasons should have sourced matching cover artwork');
+assert.ok(algerianSeries.filter((item) => item.thumbnailUrl).length >= 30, 'at least 30 Algerian series seasons should have sourced matching cover artwork');
+
+assert.ok(algerianSeries.filter((item) => item.seriesId).length >= 18, 'related Algerian seasons should share a series grouping key');

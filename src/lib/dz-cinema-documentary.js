@@ -42,6 +42,837 @@ export const DOCUMENTARY_SOURCES = [
   { id: 'bbc-news-arabic-docs', name: 'BBC News عربي | وثائقيات', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@BBCNewsArabic', url: 'https://www.youtube.com/@BBCNewsArabic', categories: ['history', 'facts', 'technology', 'animals'], status: 'قناة أخبار عربية؛ تُفهرس المواد الوثائقية فقط بعد التحقق من أنها فيلم أو حلقة كاملة وليست تقريراً إخبارياً قصيراً.' },
   { id: 'daheeh-new-media-academy', name: 'الدحيح | New Media Academy Life', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@NewMedia_Life', url: 'https://www.youtube.com/@NewMedia_Life', categories: ['technology', 'facts', 'history'], status: 'محتوى علمي ومعرفي؛ يصنف في قسم الوثائقيات العلمية/المعرفة بعد التحقق من كل فيديو ومدته.' },
   { id: 'shahid-docs', name: 'شاهد | قسم الوثائقيات', language: 'العربية', url: 'https://shahid.mbc.net/', categories: ['history', 'facts', 'animals', 'technology'], status: 'منصة بث وليست قائمة YouTube عامة؛ لا يُعرض محتواها كقابل للتشغيل دون مسار تضمين مصرح به داخل DZ VISION.' },
+  { id: 'youtube-community-playlists', name: 'قوائم YouTube المجتمعية ومصادر المستخدمين', language: 'العربية ومتعدد', logoUrl: 'https://www.youtube.com/favicon.ico', url: 'https://www.youtube.com/', categories: ['animals', 'history', 'facts', 'accidents', 'engineering', 'technology'], status: 'مصدر تجميعي لقوائم وفيديوهات أرسلها المستخدم؛ لا يعني ذلك أن القناة مالكة الحقوق أو أن المحتوى متاح دائماً للتضمين. تُراجع هوية الناشر والمدة والإتاحة لكل فيديو.' },
+];
+
+/**
+ * Official channel playlist indexes.
+ * These are discovery entry points, not fabricated playlist IDs.
+ * Individual videos are promoted into the catalogue only after exact video ID,
+ * title, duration/language and matching thumbnail have been checked.
+ */
+export const DOCUMENTARY_PLAYLIST_DIRECTORIES = [
+  {
+    id: 'dw-arabic-documentary-playlists',
+    sourceId: 'dw-doc-ar',
+    title: 'قوائم تشغيل وثائقية دي دبليو العربية',
+    channelUrl: 'https://www.youtube.com/@dwdocarabia',
+    playlistsUrl: 'https://www.youtube.com/@dwdocarabia/playlists',
+    sort: 'newest-first',
+    grouping: ['التاريخ', 'العلوم والتكنولوجيا', 'البيئة والطبيعة', 'المجتمع', 'التحقيقات'],
+  },
+
+  {
+    id: 'our-planet-hd-arabic-playlist',
+    title: 'OUR PLANET HD | حلقات كاملة | الترجمة العربية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PL-RGV0tjvaHuir3GYoRRISteypul4aKnN',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PL-RGV0tjvaHuir3GYoRRISteypul4aKnN',
+    sort: 'playlist-order',
+    grouping: ['الحياة البرية', 'الطبيعة', 'البيئة'],
+    status: 'قائمة تشغيل عامة؛ لم يتم اعتماد مالكها كناشر رسمي. تُستخدم للاكتشاف فقط، وتُراجع ملكية كل فيديو وإمكانية تضمينه قبل إدراجه كمادة قابلة للتشغيل.',
+  },
+  {
+    id: 'aljazeera-doc-playlists',
+    sourceId: 'aljazeera-doc',
+    title: 'قوائم تشغيل الجزيرة الوثائقية',
+    channelUrl: 'https://www.youtube.com/@aljazeeradocumentary',
+    playlistsUrl: 'https://www.youtube.com/@aljazeeradocumentary/playlists',
+    sort: 'newest-first',
+    grouping: ['بلدان', 'سلاسل تاريخية', 'الحروب', 'الطبيعة', 'العلوم', 'التحقيقات'],
+  },
+  {
+    id: 'natgeo-abu-dhabi-playlists',
+    sourceId: 'natgeo-abu-dhabi',
+    title: 'قوائم تشغيل ناشونال جيوغرافيك أبوظبي',
+    channelUrl: 'https://www.youtube.com/@natgeoabudhabime',
+    playlistsUrl: 'https://www.youtube.com/@natgeoabudhabime/playlists',
+    sort: 'newest-first',
+    grouping: ['الحياة البرية', 'تحقيقات الكوارث الجوية', 'العلوم', 'الهندسة', 'الاستكشاف'],
+  },
+  {
+    id: 'dw-documentary-playlists',
+    sourceId: 'dw-doc',
+    title: 'قوائم تشغيل DW Documentary',
+    channelUrl: 'https://www.youtube.com/@DWDocumentary',
+    playlistsUrl: 'https://www.youtube.com/@DWDocumentary/playlists',
+    sort: 'newest-first',
+    grouping: ['الطبيعة والبيئة', 'التاريخ', 'الجريمة والفساد', 'التكنولوجيا والعلوم', 'السياسة والاقتصاد'],
+  },
+  {
+    id: 'pbs-terra-playlists',
+    sourceId: 'pbs-terra',
+    title: 'قوائم تشغيل PBS Terra',
+    channelUrl: 'https://www.youtube.com/@pbsterra',
+    playlistsUrl: 'https://www.youtube.com/@pbsterra/playlists',
+    sort: 'newest-first',
+    grouping: ['علوم الأرض', 'الحيوانات', 'المناخ', 'الفضاء', 'التكنولوجيا'],
+  },
+  {
+    id: 'alwathaeqya-playlists',
+    sourceId: 'alwathaeqya-egypt',
+    title: 'قوائم الوثائقية المصرية',
+    channelUrl: 'https://www.youtube.com/@AlWathaeqya',
+    playlistsUrl: 'https://www.youtube.com/@AlWathaeqya/playlists',
+    sort: 'newest-first',
+    grouping: ["التاريخ المصري","الشخصيات","المجتمع","الطبيعة","الفنون"],
+  },
+  {
+    id: 'quest-arabiya-playlists',
+    sourceId: 'quest-arabiya',
+    title: 'قوائم كويست عربية',
+    channelUrl: 'https://www.youtube.com/@quest.arabiya',
+    playlistsUrl: 'https://www.youtube.com/@quest.arabiya/playlists',
+    sort: 'newest-first',
+    grouping: ["براري العالم","الحياة البرية","المحيطات","الاستكشاف","العلوم"],
+  },
+  {
+    id: 'animal-planet-playlists',
+    sourceId: 'animal-planet',
+    title: 'قوائم Animal Planet',
+    channelUrl: 'https://www.youtube.com/@animalplanet',
+    playlistsUrl: 'https://www.youtube.com/@animalplanet/playlists',
+    sort: 'newest-first',
+    grouping: ["الحياة البرية","إنقاذ الحيوانات","سلوك الحيوان","الطبيعة"],
+  },
+  {
+    id: 'history-channel-playlists',
+    sourceId: 'history-channel',
+    title: 'قوائم HISTORY',
+    channelUrl: 'https://www.youtube.com/@HISTORY',
+    playlistsUrl: 'https://www.youtube.com/@HISTORY/playlists',
+    sort: 'newest-first',
+    grouping: ["الحضارات القديمة","الحروب والتاريخ","الشخصيات","الاكتشافات"],
+  },
+  {
+    id: 'asharq-documentary-playlists',
+    sourceId: 'asharq-documentary',
+    title: 'قوائم الشرق الوثائقية',
+    channelUrl: 'https://www.youtube.com/@AsharqDoc',
+    playlistsUrl: 'https://www.youtube.com/@AsharqDoc/playlists',
+    sort: 'newest-first',
+    grouping: ["التاريخ","السياسة","العلوم والتكنولوجيا","الاقتصاد","التحقيقات"],
+  },
+  {
+    id: 'rt-arabic-documentary-playlists',
+    sourceId: 'rt-arabic-docs',
+    title: 'قوائم RT Arabic الوثائقية',
+    channelUrl: 'https://www.youtube.com/@RTArabicDoc',
+    playlistsUrl: 'https://www.youtube.com/@RTArabicDoc/playlists',
+    sort: 'newest-first',
+    grouping: ['التاريخ', 'العلوم', 'المجتمع', 'التحقيقات'],
+    status: 'دليل اكتشاف مقدم من المستخدم؛ لا تُعتمد الفيديوهات قبل التحقق من الناشر والمدة والتضمين.',
+  },
+  {
+    id: 'al-arabiya-doc-playlists',
+    sourceId: 'al-arabiya-doc',
+    title: 'قوائم العربية الوثائقية',
+    channelUrl: 'https://www.youtube.com/@AlArabiyaDoc',
+    playlistsUrl: 'https://www.youtube.com/@AlArabiyaDoc/playlists',
+    sort: 'newest-first',
+    grouping: ['التاريخ', 'السياسة', 'العلوم', 'التحقيقات'],
+    status: 'دليل اكتشاف مقدم من المستخدم؛ لا تُعتمد الفيديوهات قبل التحقق من الناشر والمدة والتضمين.',
+  },
+  {
+    id: 'bbc-news-arabic-documentaries',
+    sourceId: 'bbc-news-arabic-docs',
+    title: 'وثائقيات BBC News عربي',
+    channelUrl: 'https://www.youtube.com/@BBCNewsArabic',
+    playlistsUrl: 'https://www.youtube.com/@BBCNewsArabic/playlists',
+    sort: 'newest-first',
+    grouping: ['التحقيقات', 'قصص إنسانية', 'التاريخ', 'العلم والمجتمع'],
+    status: 'يُنتقى المحتوى الوثائقي الطويل فقط؛ لا تُخلط نشرات الأخبار والتقارير القصيرة مع الأفلام.',
+  },
+  {
+    id: 'daheeh-documentary-playlists',
+    sourceId: 'daheeh-new-media-academy',
+    title: 'الدحيح | أفلام ومعرفة علمية',
+    channelUrl: 'https://www.youtube.com/@NewMedia_Life',
+    playlistsUrl: 'https://www.youtube.com/@NewMedia_Life/playlists',
+    sort: 'newest-first',
+    grouping: ['العلوم', 'الطبيعة', 'التكنولوجيا', 'التاريخ', 'الطب والمعرفة'],
+    status: 'دليل اكتشاف للمحتوى العلمي والمعرفي؛ لا يُدرج كل فيديو تلقائياً كوثائقي.',
+  },
+  {
+    id: 'aljazeera-360-playlists',
+    sourceId: 'aljazeera-360',
+    title: 'قوائم الجزيرة 360',
+    channelUrl: 'https://www.youtube.com/@aljazeera360',
+    playlistsUrl: 'https://www.youtube.com/@aljazeera360/playlists',
+    sort: 'newest-first',
+    grouping: ["الوثائقيات","التحقيقات","التاريخ","المعرفة"],
+  },
+  {
+    id: 'aljazeera-cities-from-the-sky',
+    sourceId: 'aljazeera-doc',
+    title: 'مدن من السماء',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLSJvCXHN5RFQ',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLSJvCXHN5RFQ',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'aljazeera-muslim-scientists',
+    sourceId: 'aljazeera-doc',
+    title: 'العلماء المسلمون',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE94VLoOE3p5g1qx3gLKIEhwU',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE94VLoOE3p5g1qx3gLKIEhwU',
+    sort: 'playlist-order',
+    grouping: ['technology'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'aljazeera-ancient-arabic-cookbooks',
+    sourceId: 'aljazeera-doc',
+    title: 'موائد الأجداد | أقدم مخطوطات الطبخ العربي',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE97pBBH01nk700RP9qGP-pck',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE97pBBH01nk700RP9qGP-pck',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'natgeo-escape-series',
+    sourceId: 'natgeo-abu-dhabi',
+    title: 'الهروب',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcQwIDdBzB5KLozuuoiaJCyw',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcQwIDdBzB5KLozuuoiaJCyw',
+    sort: 'playlist-order',
+    grouping: ['crime'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'asharq-mega-factories',
+    sourceId: 'asharq-documentary',
+    title: 'أسرار المصانع العملاقة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCKsYTPFokEumU-uGtqOkbTx',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCKsYTPFokEumU-uGtqOkbTx',
+    sort: 'playlist-order',
+    grouping: ['engineering'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'asharq-volcanoes-and-humans',
+    sourceId: 'asharq-documentary',
+    title: 'البراكين والبشر',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCJzOx_Y24ljcrHDLQ3bchIG',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCJzOx_Y24ljcrHDLQ3bchIG',
+    sort: 'playlist-order',
+    grouping: ['accidents'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'discovery-universe-motion',
+    title: 'استكشاف حركة الكون',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-181qjxm429U6m2WfzMfB9G',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-181qjxm429U6m2WfzMfB9G',
+    sort: 'playlist-order',
+    grouping: ['technology'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'dw-wildlife-events',
+    sourceId: 'dw-doc-ar',
+    title: 'أحداث الطبيعة والحياة البرية | DW عربية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLRIVJWpFRimk2gkJGcApVv-995jpFOher',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLRIVJWpFRimk2gkJGcApVv-995jpFOher',
+    sort: 'playlist-order',
+    grouping: ['animals'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'aljazeera-arab-epics',
+    sourceId: 'aljazeera-doc',
+    title: 'أبطالنا | السير الشعبية العربية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE969YJBUlKVReAuY3LkSlApf',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE969YJBUlKVReAuY3LkSlApf',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'asharq-documentary-general-playlist',
+    title: 'الشرق الوثائقية | قوائم عامة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLPhpNoH5fAh_D-vh6yo6RNKlNHdbSshI6',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLPhpNoH5fAh_D-vh6yo6RNKlNHdbSshI6',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'discovery-historical-mysteries',
+    title: 'غرائب تاريخية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-0HIi9h8mUtCK8uaQ-eyA3g',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-0HIi9h8mUtCK8uaQ-eyA3g',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'discovery-aliens-truth-fiction',
+    title: 'الكائنات الفضائية بين الحقيقة والخيال',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-0RQnxIP2gUt7UAwNZzpS0K',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-0RQnxIP2gUt7UAwNZzpS0K',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'discovery-gold-rush-mine-rescue',
+    title: 'حمى الذهب | إنقاذ أصحاب المناجم',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLUU7YHbCebD55qdHzZmz42m7-S2U30LgB',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLUU7YHbCebD55qdHzZmz42m7-S2U30LgB',
+    sort: 'playlist-order',
+    grouping: ['engineering'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'discovery-bigfoot-myth-truth',
+    title: 'بيغ فوت | بين الأسطورة والحقيقة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLzvo82A6fuxrphNgTd9oW2oSYjO_pbAtI',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLzvo82A6fuxrphNgTd9oW2oSYjO_pbAtI',
+    sort: 'playlist-order',
+    grouping: ['animals'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'kamal-khiat-documentaries',
+    title: 'أفلام وثائقية | كمال خياط',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLmU_QJzX_ybrEa9gUNJ-t49Kw-NfLQcdO',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLmU_QJzX_ybrEa9gUNJ-t49Kw-NfLQcdO',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'mohamed-jaafari-documentaries',
+    title: 'أفلام وثائقية | محمد الجعفري',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLTwbNMlULeTBxolq5Rdff1EGgBaVofA8d',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLTwbNMlULeTBxolq5Rdff1EGgBaVofA8d',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'sleep-history-documentaries',
+    title: 'وثائقيات للنوم | راوي التاريخ',
+    channelUrl: 'https://www.youtube.com/playlist?list=PL2EOvLP_mQ4ptK_0NpdiiGMO5PnN6KLvi',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PL2EOvLP_mQ4ptK_0NpdiiGMO5PnN6KLvi',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'political-assassinations-cultural-angle',
+    title: 'اغتيالات سياسية | الزاوية الثقافية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLgl7kd2c9NkyVVeIIeH59aKATa973Y5qD',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLgl7kd2c9NkyVVeIIeH59aKATa973Y5qD',
+    sort: 'playlist-order',
+    grouping: ['crime'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'mysterious-assassinations-whisper',
+    title: 'اغتيالات غامضة | الوشوشة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLC0JtR0t6Q8U',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLC0JtR0t6Q8U',
+    sort: 'playlist-order',
+    grouping: ['crime'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'natural-disasters-our-world',
+    title: 'الكوارث الطبيعية | عالمنا',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLvad0l8x4NMK5w_gRana-QO_PIzfpQl2I',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLvad0l8x4NMK5w_gRana-QO_PIzfpQl2I',
+    sort: 'playlist-order',
+    grouping: ['accidents'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'dangerous-disasters-facts-gate',
+    title: 'أخطر الكوارث الطبيعية والألغاز الغامضة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLSro_gzmlcOU',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLSro_gzmlcOU',
+    sort: 'playlist-order',
+    grouping: ['accidents'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'china-zone-crocodile-plover',
+    title: 'بنكمل بعض | التمساح وطائر الزقزاق',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLEK_cozhlpOuRkGGvOYaw9579UVUfEEu3',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLEK_cozhlpOuRkGGvOYaw9579UVUfEEu3',
+    sort: 'playlist-order',
+    grouping: ['animals'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'amazon-forest-world',
+    title: 'عالم غابات الأمازون',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLVDqsELt8Zr8',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLVDqsELt8Zr8',
+    sort: 'playlist-order',
+    grouping: ['animals'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'nature-civilization-documentaries',
+    title: 'وثائقي طبيعة وحضارة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLWbH0axPcigsnhrh1RyJje-C2miRUPTH_',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLWbH0axPcigsnhrh1RyJje-C2miRUPTH_',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'aljazeera-world-cup-arabs',
+    sourceId: 'aljazeera-doc',
+    title: 'العرب في كأس العالم | السلسلة الكاملة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE959GdHvhy_Xar4qrmG7x5ZF',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE959GdHvhy_Xar4qrmG7x5ZF',
+    sort: 'playlist-order',
+    grouping: ['sports'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'aljazeera-sports-archive',
+    sourceId: 'aljazeera-doc',
+    title: 'رياضة | أرشيف الأفلام الوثائقية الرياضية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE94G24xjWOLNfMPOj9nQVdL9',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE94G24xjWOLNfMPOj9nQVdL9',
+    sort: 'playlist-order',
+    grouping: ['sports'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'aljazeera-sports-mix',
+    sourceId: 'aljazeera-doc',
+    title: 'وثائقيات رياضية منوعة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE95JphaQKNA4QBORfmoL3P5Q',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE95JphaQKNA4QBORfmoL3P5Q',
+    sort: 'playlist-order',
+    grouping: ['sports'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'hidden-aviation-disasters',
+    title: 'رحلات بلا عودة | تحقيقات وألغاز كوارث الطيران',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLXJ2m8q0REiWaFhF_OEbr1-Do8poLV2FU',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLXJ2m8q0REiWaFhF_OEbr1-Do8poLV2FU',
+    sort: 'playlist-order',
+    grouping: ['accidents'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'natgeo-ice-road-rescue',
+    sourceId: 'natgeo-abu-dhabi',
+    title: 'فريق إنقاذ الطرق الجليدية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcT1ttslILOh9PDD6WZXprzR',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcT1ttslILOh9PDD6WZXprzR',
+    sort: 'playlist-order',
+    grouping: ['accidents'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'north-africa-ancient-history',
+    title: 'تاريخ شمال أفريقيا القديم',
+    channelUrl: 'https://www.youtube.com/playlist?list=PL8bUI2YkXVbAaCyqWZdMs1FqJGJWR6O1x',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PL8bUI2YkXVbAaCyqWZdMs1FqJGJWR6O1x',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'lost-civilizations-desert-records',
+    title: 'الحضارات المفقودة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLd_HfyIpR1jc',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLd_HfyIpR1jc',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'saddam-between-myth-reality',
+    title: 'صدام حسين | بين الأسطورة والواقع',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLfeY8xNQalOtzJlU5EjpXe1vLaQO9vXvN',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLfeY8xNQalOtzJlU5EjpXe1vLaQO9vXvN',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'world-intelligence-files',
+    title: 'ملفات المخابرات العالمية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PL-5BLU2NbPOmk28eLFq7SybfwZ2OZKRkm',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PL-5BLU2NbPOmk28eLFq7SybfwZ2OZKRkm',
+    sort: 'playlist-order',
+    grouping: ['crime'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'intelligence-shadow-wars',
+    title: 'المخابرات وحروب الظل وأسرار الحرب الباردة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLW65143AxFQw',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLW65143AxFQw',
+    sort: 'playlist-order',
+    grouping: ['crime'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'yemen-spies',
+    title: 'جواسيس اليمن | أسرار حرب استخباراتية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLTY_ISi_EACg',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLTY_ISi_EACg',
+    sort: 'playlist-order',
+    grouping: ['crime'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'marine-life-secrets',
+    title: 'أسرار الحياة البحرية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLwO-vp9Tq_qHMcE7fz7VxSFQQWAGeSeZ2',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLwO-vp9Tq_qHMcE7fz7VxSFQQWAGeSeZ2',
+    sort: 'playlist-order',
+    grouping: ['animals'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'unknown-depths-marine-world',
+    title: 'أعماق مجهولة | عالم الحيوانات البحرية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLaTK63Kg3iU4',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLaTK63Kg3iU4',
+    sort: 'playlist-order',
+    grouping: ['animals'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'supercars-natgeo',
+    sourceId: 'natgeo-abu-dhabi',
+    title: 'سيارات خارقة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcTqHQU7csHP0FCnoAh_XBkA',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcTqHQU7csHP0FCnoAh_XBkA',
+    sort: 'playlist-order',
+    grouping: ['engineering'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'asharq-brain-secrets',
+    sourceId: 'asharq-documentary',
+    title: 'أسرار الدماغ',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCKpXJgCLYrzFs3h-ZgBFYS-',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCKpXJgCLYrzFs3h-ZgBFYS-',
+    sort: 'playlist-order',
+    grouping: ['technology'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'economic-success-companies',
+    title: 'قصص نجاح شركات | المخبر الاقتصادي',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLettntLzVfXtRfaEytR_IMNO_PPwcSXyb',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLettntLzVfXtRfaEytR_IMNO_PPwcSXyb',
+    sort: 'playlist-order',
+    grouping: ['economy'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'international-economy',
+    title: 'الاقتصاد الدولي',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLsBpZpv83If-LLsmT_hh_sO7oUqnsaG9E',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLsBpZpv83If-LLsmT_hh_sO7oUqnsaG9E',
+    sort: 'playlist-order',
+    grouping: ['economy'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'discovery-hidden-billionaire',
+    title: 'الملياردير المتخفي',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-34wcHOGltJjouQt4gwzpi4',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-34wcHOGltJjouQt4gwzpi4',
+    sort: 'playlist-order',
+    grouping: ['economy'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'natgeo-edge-unknown-jimmy-chin',
+    sourceId: 'natgeo-abu-dhabi',
+    title: 'حافة المجهول مع جيمي تشين',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcRjXfBRWtwTKU-p3JcAJxad',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcRjXfBRWtwTKU-p3JcAJxad',
+    sort: 'playlist-order',
+    grouping: ['crime'],
+    status: 'قائمة تشغيل مرتبطة بمصدر الناشر المذكور؛ تُفحص عناصرها وحقوق تضمين كل فيديو قبل إضافته إلى المشغل.'
+  },
+  {
+    id: 'mystery-archive-real-stories',
+    title: 'أرشيف الغموض | قصص واقعية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLWJAc5BGIse3pfhu9KQKYoWz1W-UPsac0',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLWJAc5BGIse3pfhu9KQKYoWz1W-UPsac0',
+    sort: 'playlist-order',
+    grouping: ['crime'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'discovery-ghost-community',
+    title: 'مجتمع الأشباح',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLMX2T0bjs_Nak51fhnk5Ap6PuJOQv0NKR',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLMX2T0bjs_Nak51fhnk5Ap6PuJOQv0NKR',
+    sort: 'playlist-order',
+    grouping: ['crime'],
+    status: 'قائمة تشغيل عامة مقدمة من المستخدم؛ تُستخدم للاكتشاف، ولا يُفترض أن مالكها هو الناشر الأصلي. تُراجع عناصرها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'heart-city',
+    sourceId: 'aljazeera-doc',
+    title: 'قلب مدينة',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE97Ajd8TLUGoqVmvOyhj5W2m',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE97Ajd8TLUGoqVmvOyhj5W2m',
+    sort: 'playlist-order',
+    grouping: ['history'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  },
+  {
+    id: 'asharq-killer-science',
+    sourceId: 'asharq-documentary',
+    title: 'العلم القاتل',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCLOpXzT1aqA4myH8N38fysv',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCLOpXzT1aqA4myH8N38fysv',
+    sort: 'playlist-order',
+    grouping: ['technology'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  },
+  {
+    id: 'technology-evolution',
+    sourceId: 'youtube-community-playlists',
+    title: 'تطور التكنولوجيا',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLKowYD17tCP4vTnEdEoLI9yenNHmz1Ugv',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLKowYD17tCP4vTnEdEoLI9yenNHmz1Ugv',
+    sort: 'playlist-order',
+    grouping: ['technology'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  },
+  {
+    id: 'ai-manipulation',
+    sourceId: 'youtube-community-playlists',
+    title: 'تكنولوجيا الخداع: الذكاء الاصطناعي كأداة تلاعب',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLAd1pnZy4ipmNmt1UF-D7QkjLRHvxJhS6',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLAd1pnZy4ipmNmt1UF-D7QkjLRHvxJhS6',
+    sort: 'playlist-order',
+    grouping: ['technology'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  },
+  {
+    id: 'space-planets-mix',
+    sourceId: 'youtube-community-playlists',
+    title: 'الفضاء والكواكب | منوعات',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLY5SzOrhanZOF8Bn1cr4hArIsbx9h2cT-',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLY5SzOrhanZOF8Bn1cr4hArIsbx9h2cT-',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  },
+  {
+    id: 'alien-files',
+    sourceId: 'youtube-community-playlists',
+    title: 'ملفات الكائنات الفضائية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLVFzFV_X_7EA',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLVFzFV_X_7EA',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  },
+  {
+    id: 'europe-from-above',
+    sourceId: 'natgeo-abu-dhabi',
+    title: 'أوروبا من الأعلى',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcRCKnNU4QmXW0pcP8FFPjlH',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcRCKnNU4QmXW0pcP8FFPjlH',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  },
+  {
+    id: 'view-from-sky',
+    sourceId: 'asharq-documentary',
+    title: 'نظرة من السماء',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCLVVANEKzKbQdB8i-BeJo6P',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCLVVANEKzKbQdB8i-BeJo6P',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  },
+  {
+    id: 'alrai-never-died',
+    sourceId: 'aljazeera-doc',
+    title: 'الراي لم يمت',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE970_EbqmkyWGC1Uz1fH3nKH',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE970_EbqmkyWGC1Uz1fH3nKH',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  },
+  {
+    id: 'wellness-secrets',
+    sourceId: 'asharq-documentary',
+    title: 'سلسلة أسرار العافية',
+    channelUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCLZ36ZIovLN3ERDiR2m8Brb',
+    playlistsUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCLZ36ZIovLN3ERDiR2m8Brb',
+    sort: 'playlist-order',
+    grouping: ['facts'],
+    status: 'قائمة مقدمة من المستخدم؛ فهرس اكتشاف فقط إلى حين مراجعة الحلقات والناشر وإمكانية التضمين.'
+  }
+];
+
+/**
+ * Curated Arab creator channels for long-form travel, culture and field storytelling.
+ * Channel and playlist URLs are discovery links only; they are not playable-title records.
+ */
+export const ARAB_CREATOR_DIRECTORIES = [
+  {
+    id: 'joe-hattab',
+    name: 'Joe HaTTab | جو حطاب',
+    channelUrl: 'https://www.youtube.com/@JoeHattab',
+    playlistsUrl: 'https://www.youtube.com/@JoeHattab/playlists',
+    focus: ['وثائقيات السفر', 'الشعوب والثقافات', 'قصص إنسانية', 'الاستكشاف'],
+    language: 'العربية',
+    region: 'عربي',
+  },
+  {
+    id: 'khoubai',
+    name: 'Khoubai | خُبيب',
+    channelUrl: 'https://www.youtube.com/@Khoubai',
+    playlistsUrl: 'https://www.youtube.com/@Khoubai/playlists',
+    focus: ['مغامرات ورحلات', 'الجزائر وإفريقيا', 'القبائل والثقافات', 'الطبيعة'],
+    language: 'العربية',
+    region: 'الجزائر',
+  },
+  {
+    id: 'mehdi-chettah',
+    name: 'Mehdi Chettah | مهدي شطاح',
+    channelUrl: 'https://www.youtube.com/@mehdi_chettah',
+    playlistsUrl: 'https://www.youtube.com/@mehdi_chettah/playlists',
+    focus: ['وثائقيات ميدانية', 'بلدان نادرة الزيارة', 'ثقافات وشعوب', 'قصص الجزائريين في المهجر'],
+    language: 'العربية',
+    region: 'الجزائر',
+  },
+];
+
+export const ARAB_ANIMATION_PLAYLIST_DIRECTORIES = [
+  {
+    id: 'captain-majid-ar',
+    name: 'الكابتن ماجد | Captain Majid Arabic',
+    channelUrl: 'https://www.youtube.com/@CaptainMajidArabic',
+    playlistsUrl: 'https://www.youtube.com/@CaptainMajidArabic/playlists',
+    focus: ['حلقات عربية طويلة', 'كرة القدم والأنمي الرياضي'],
+    status: 'قناة تعرض حلقات عربية؛ تحقق من حقوق كل عنوان وإتاحته قبل إدراجه.',
+    searchOnly: false,
+  },
+  {
+    id: 'spacetoon-classics-ar',
+    name: 'سبيستون | Spacetoon — القناة الرسمية',
+    channelUrl: 'https://www.youtube.com/@SpacetoonYouTube',
+    playlistsUrl: 'https://www.youtube.com/@SpacetoonYouTube/playlists',
+    focus: ['المحقق كونان', 'ماروكو الصغيرة', 'عهد الأصدقاء', 'ذات الشعر الأحمر', 'لحن الحياة', 'سابق ولاحق', 'أعمال كرتونية عربية'],
+    status: 'قناة موثقة؛ تنشر مقاطع وحلقات مختارة وأغاني. تحقق من أن الفيديو حلقة كاملة قبل إضافته للمشغل.',
+    searchOnly: false,
+  },
+  {
+    id: 'tom-and-jerry-ar',
+    name: 'توم وجيري | Tom & Jerry',
+    channelUrl: 'https://www.youtube.com/@wbkids',
+    playlistsUrl: 'https://www.youtube.com/@wbkids/playlists',
+    focus: ['مقاطع كلاسيكية', 'تجميعات طويلة', 'حلقات مختارة من الناشر'],
+    status: 'قناة WB Kids الرسمية الموثقة؛ تتوفر تجميعات منشورة من توم وجيري. ليست كل التجميعات حلقات كاملة مستقلة.',
+    searchOnly: false,
+    referenceUrl: 'https://www.youtube.com/watch?v=t0Q2otsqC4I',
+  },
+  {
+    id: 'pink-panther-ar',
+    name: 'الفهد الوردي | The Pink Panther',
+    channelUrl: 'https://www.youtube.com/@pinkpanther',
+    playlistsUrl: 'https://www.youtube.com/@pinkpanther/playlists',
+    focus: ['رسوم الفهد الوردي الكلاسيكية', 'The Inspector', 'Pink Panther and Pals'],
+    status: 'القناة الرسمية للفهد الوردي؛ تنشر حلقات قصيرة وتجميعات، لكن لغة الفيديو ليست بالضرورة العربية.',
+    searchOnly: false,
+    referenceUrl: 'https://www.youtube.com/@pinkpanther',
+  },
+  {
+    id: 'al-manahil-ar',
+    name: 'المناهل | البرنامج التعليمي الأردني',
+    channelUrl: 'https://www.youtube.com/results?search_query=برنامج+المناهل+الحلقات',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=المناهل+الحلقات+الكاملة+playlist',
+    focus: ['برنامج الأطفال التعليمي 1987', 'اللغة والعلوم والمعرفة'],
+    status: 'دليل بحث فقط؛ عُثر على حلقة منشورة من حساب غير مثبت كمالك للحقوق، لذلك لم تُضف إلى مشغل المكتبة.',
+    searchOnly: true,
+    referenceUrl: 'https://starzplay.com/ar/series/al-manahel/708132904350',
+  },
+  {
+    id: 'labiba-ar',
+    name: 'اسألوا لبيبة | Labiba',
+    channelUrl: 'https://www.youtube.com/results?search_query=اسألوا+لبيبة+حلقات',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=اسألوا+لبيبة+حلقات+كاملة+playlist',
+    focus: ['العلوم والاختراعات', 'وليد وهيا والجنية لبيبة'],
+    status: 'دليل بحث؛ توجد فهرسة للحلقات على منصات عربية، لكن لم نثبت قناة يوتيوب رسمية مجانية تتيح التضمين.',
+    searchOnly: true,
+    referenceUrl: 'https://arabiccartoon.org/tvshows/إسألوا-لبيبة/',
+  },
+  {
+    id: 'uncle-wahid-ar',
+    name: 'العم وحيد',
+    channelUrl: 'https://www.youtube.com/results?search_query=العم+وحيد+مسلسل+أطفال',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=العم+وحيد+حلقات+كاملة',
+    focus: ['تحديد العمل والنسخة العربية'],
+    status: 'قيد التحقق: نتائج البحث لا تحسم بعد اسم العمل أو ناشره الرسمي. لم تتم إضافة فيديوهات غير مؤكدة.',
+    searchOnly: true,
+  },
+  {
+    id: 'detective-conan-ar',
+    name: 'المحقق كونان',
+    channelUrl: 'https://www.youtube.com/results?search_query=المحقق+كونان+قناة+يوتيوب',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=المحقق+كونان+حلقات+كاملة+playlist',
+    focus: ['البحث عن قنوات وقوائم تشغيل عربية'],
+    status: 'دليل بحث؛ لم يتم اعتماد قناة بعينها كناشر رسمي.',
+    searchOnly: true,
+  },
+  {
+    id: 'tiger-mask-ar',
+    name: 'النمر المقنع',
+    channelUrl: 'https://www.youtube.com/results?search_query=النمر+المقنع+كرتون+عربي+قناة',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=النمر+المقنع+حلقات+كاملة+playlist',
+    focus: ['البحث عن الحلقات والقوائم العربية'],
+    status: 'دليل بحث؛ يلزم التحقق من الناشر والحقوق.',
+    searchOnly: true,
+  },
+  {
+    id: 'senan-ar',
+    name: 'سنان',
+    channelUrl: 'https://www.youtube.com/results?search_query=سنان+كرتون+عربي+قناة+يوتيوب',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=سنان+كرتون+حلقات+كاملة+playlist',
+    focus: ['الرسوم المتحركة الكلاسيكية'],
+    status: 'دليل بحث؛ يلزم التحقق من الناشر والحقوق.',
+    searchOnly: true,
+  },
+  {
+    id: 'maruko-ar',
+    name: 'ماروكو',
+    channelUrl: 'https://www.youtube.com/results?search_query=ماروكو+كرتون+عربي+قناة+يوتيوب',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=ماروكو+حلقات+كاملة+playlist',
+    focus: ['الرسوم المتحركة اليابانية المدبلجة'],
+    status: 'دليل بحث؛ يلزم التحقق من الناشر والحقوق.',
+    searchOnly: true,
+  },
+  {
+    id: 'sami-amateur-scientist-ar',
+    name: 'سامي هاوي التجارب العلمية | Sami the Amateur Scientist',
+    channelUrl: 'https://www.youtube.com/results?search_query=سامي+هاوي+التجارب+العلمية',
+    playlistsUrl: 'https://www.youtube.com/results?search_query=Sami+the+Amateur+Scientist+episodes+playlist',
+    focus: ['التجارب العلمية للأطفال', 'الفيزياء والكيمياء المبسطة', 'برنامج ذكريات الطفولة الجزائرية'],
+    status: 'دليل بحث فقط؛ التسجيلات المتداولة منشورة من حسابات غير مثبتة الحقوق. لا توجد حلقة قابلة للتشغيل داخل DZ VISION حتى التحقق من ناشر مخوّل.',
+    searchOnly: true,
+  },
+];
+
+
 export const DOCUMENTARY_ITEMS = [
   {
     id: 'asharq-khaddam-hariri-memoirs',

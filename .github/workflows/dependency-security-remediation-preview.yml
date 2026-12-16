@@ -313,7 +313,7 @@ jobs:
           const page = await document.getPage(1);
           assert.equal(page.pageNumber, 1);
           assert.equal(page.getViewport({ scale: 1 }).width, 100);
-          await document.destroy();
+          await task.destroy();
           console.log('PDF.js parse smoke test: PASS');
           console.log('Sharp SVG-to-PNG smoke test: PASS');
           NODE

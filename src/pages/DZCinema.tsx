@@ -106,7 +106,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   const recommendedItems = relatedItems
     .filter((entry) => entry.id !== item.id && entry.section === item.section && entry.reviewStatus !== 'pending' && (
       item.section === 'documentary'
-        ? (entry.categoryIds || []).some((category) => (item.categoryIds || []).includes(category))
+        ? (DOCUMENTARY_ITEMS.find((record) => record.id === entry.id)?.categoryIds || []).some((category) => (DOCUMENTARY_ITEMS.find((record) => record.id === item.id)?.categoryIds || []).includes(category))
         : item.section === 'algerian-series' || item.section === 'algerian-films'
           ? entry.shelfId === item.shelfId
           : entry.sourceId === item.sourceId

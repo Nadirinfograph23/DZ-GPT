@@ -154,3 +154,90 @@ jobs:
             unused-background-removal-status.txt
           if-no-files-found: warn
           retention-days: 7
+
+
+  preview-pdfjs-major-upgrade:
+    name: Test isolated PDF.js major upgrade
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Install current lockfile
+        run: npm ci
+      - name: Apply compatible fixes without force
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --no-fund
+      - name: Upgrade PDF.js only in candidate
+        run: |
+          npm pkg set "dependencies.pdfjs-dist=^6.5.438"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install candidate tree
+        id: install_candidate
+        run: npm ci
+      - name: Record candidate audit
+        if: always() && steps.install_candidate.outcome == 'success'
+        run: npm audit --json > pdfjs-major-audit.json || true
+      - name: Run regression suite and production build
+        if: always() && steps.install_candidate.outcome == 'success'
+        continue-on-error: true
+        run: npm run build
+      - name: Upload PDF.js candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdfjs-major-upgrade-candidate
+          path: |
+            package.json
+            package-lock.json
+            pdfjs-major-audit.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  preview-sharp-major-upgrade:
+    name: Test isolated Sharp major upgrade
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Install current lockfile
+        run: npm ci
+      - name: Apply compatible fixes without force
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --no-fund
+      - name: Upgrade Sharp only in candidate
+        run: |
+          npm pkg set "dependencies.sharp=^0.35.6"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install candidate tree
+        id: install_candidate
+        run: npm ci
+      - name: Record candidate audit
+        if: always() && steps.install_candidate.outcome == 'success'
+        run: npm audit --json > sharp-major-audit.json || true
+      - name: Run regression suite and production build
+        if: always() && steps.install_candidate.outcome == 'success'
+        continue-on-error: true
+        run: npm run build
+      - name: Upload Sharp candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sharp-major-upgrade-candidate
+          path: |
+            package.json
+            package-lock.json
+            sharp-major-audit.json
+          if-no-files-found: warn
+          retention-days: 7

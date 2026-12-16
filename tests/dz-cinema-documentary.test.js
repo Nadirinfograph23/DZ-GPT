@@ -30,7 +30,7 @@ assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'asharq-
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'asharq-volcanoes-and-humans'), 'documentary playlist directory must include asharq-volcanoes-and-humans');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'discovery-universe-motion'), 'documentary playlist directory must include discovery-universe-motion');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'dw-wildlife-events'), 'documentary playlist directory must include dw-wildlife-events');
-assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'our-planet-arabic-full'), 'documentary playlist directory must include our-planet-arabic-full');
+assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'our-planet-hd-arabic-playlist'), 'documentary playlist directory must include our-planet-hd-arabic-playlist');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'aljazeera-arab-epics'), 'documentary playlist directory must include aljazeera-arab-epics');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'asharq-documentary-general-playlist'), 'documentary playlist directory must include asharq-documentary-general-playlist');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'discovery-historical-mysteries'), 'documentary playlist directory must include discovery-historical-mysteries');

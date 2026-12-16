@@ -69,8 +69,8 @@ assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'natgeo-
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'mystery-archive-real-stories'), 'documentary playlist directory must include mystery-archive-real-stories');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'discovery-ghost-community'), 'documentary playlist directory must include discovery-ghost-community');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'heart-city'), 'new user playlist heart-city must be indexed');
-assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'lost-civilizations'), 'new user playlist lost-civilizations must be indexed');
-assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'natgeo-supercars'), 'new user playlist natgeo-supercars must be indexed');
+assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'lost-civilizations-desert-records'), 'new user playlist lost-civilizations must be indexed');
+assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'supercars-natgeo'), 'new user playlist natgeo-supercars must be indexed');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'asharq-brain-secrets'), 'new user playlist asharq-brain-secrets must be indexed');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'asharq-killer-science'), 'new user playlist asharq-killer-science must be indexed');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === 'technology-evolution'), 'new user playlist technology-evolution must be indexed');

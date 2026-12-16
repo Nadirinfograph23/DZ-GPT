@@ -112,6 +112,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   }, [item?.id]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
+  const relatedSeasons = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId && Boolean(entry.playlistId)).sort((a, b) => (a.seasonNumber || 99) - (b.seasonNumber || 99) || (a.sortOrder || 999) - (b.sortOrder || 999) || a.title.localeCompare(b.title, 'ar')) : [];
   const seriesItems = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId && Boolean(entry.videoId) && Number.isInteger(entry.episodeNumber)).sort((a, b) => (a.seasonNumber || 1) - (b.seasonNumber || 1) || (a.episodeNumber || 0) - (b.episodeNumber || 0)) : [];
   const recommendedItems = relatedItems
     .filter((entry) => entry.id !== item.id && entry.section === item.section && entry.reviewStatus !== 'pending' && (
@@ -147,6 +148,10 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
         <div className="dzc-details-body">
           <div className="dzc-details-facts">{[item.year, item.kind, item.language].filter(Boolean).map((fact) => <span key={fact}>{fact}</span>)}</div>
           <p>{item.description}</p>
+          {relatedSeasons.length > 1 && <section className="dzc-season-picker" aria-label="مواسم المسلسل">
+            <div className="dzc-season-picker-heading"><strong>المواسم وقوائم التشغيل</strong><span>{relatedSeasons.length} مواسم / قوائم</span></div>
+            <div className="dzc-season-picker-list">{relatedSeasons.map((season) => <button key={season.id} className={season.id === item.id ? 'active' : ''} onClick={() => onSelectRelated(season)} aria-current={season.id === item.id ? 'true' : undefined}>{season.title}</button>)}</div>
+          </section>}
           <div className="dzc-source-note"><strong>{source?.name || item.trailerSource || item.sourceName || 'المصدر غير محدد'}</strong></div>
           <div className="dzc-details-actions">
             {(item.playbackUrl && item.playbackType || item.trailerVideoId || ((item.videoId || item.playlistId) && item.section !== 'trailers')) && (

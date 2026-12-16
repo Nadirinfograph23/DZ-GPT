@@ -48,6 +48,166 @@ export const CINEMA_SOURCES = [
   { id: 'majid-kids', name: 'Majid Kids — ماجد', type: 'قناة رسمية موثقة', region: 'حسب الفيديو', language: 'العربية', url: 'https://www.youtube.com/@MajidKids', sections: ['animation-ar', 'kids'], note: 'قناة ماجد الرسمية التابعة لشبكة أبوظبي للإعلام؛ تضم حلقات كرتونية عربية أصلية ومدبلجة ومحتوى تعليمياً للأطفال.' },
   { id: 'arte', name: 'ARTE — وثائقيات بالفرنسية', type: 'ناشر رسمي موثق', region: 'حسب الفيديو', language: 'الفرنسية', url: 'https://www.youtube.com/@arte', sections: ['documentary'], note: 'قناة ARTE الرسمية تنشر وثائقيات كاملة وتقارير بالفرنسية؛ قد تكون بعض الأعمال محددة المدة أو مقيدة حسب البلد.' },
   { id: 'viz', name: 'VIZ Media', type: 'ناشر / صاحب حقوق رسمي', region: 'حسب الفيديو؛ يلزم فحص الجزائر', language: 'ياباني / ترجمة إنجليزية حسب العمل', url: 'https://www.youtube.com/@vizmedia/playlists', sections: ['anime'], note: 'VIZ أعلن عن قوائم حلقات وأفلام رسمية على YouTube لعناوين منها Naruto وDeath Note وHunter x Hunter وInuyasha. التوفر يختلف حسب البلد؛ تقارير 2023 وثّقت حجب بعض القوائم خارج الولايات المتحدة، لذلك لا تُعرض كمتاحة في الجزائر قبل اختبار التشغيل.' },
+  {
+    id: 'our-planet-hd-arabic-playlist',
+    name: 'OUR PLANET HD | حلقات كاملة | الترجمة العربية',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://www.youtube.com/playlist?list=PL-RGV0tjvaHuir3GYoRRISteypul4aKnN',
+    sections: ['documentary'],
+    note: 'قائمة تشغيل عامة وليست قناة ناشرة مؤكدة؛ تُفهرس كمدخل اكتشاف فقط، ولا تُضاف حلقاتها للمشغل إلا بعد التحقق من الناشر الأصلي ومدة الفيديو وإمكانية التضمين.'
+  },
+  {
+    id: 'free-documentary',
+    name: 'Free Documentary',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'الإنجليزية',
+    url: 'https://www.youtube.com/@FreeDocumentary',
+    sections: ['documentary'],
+    note: 'مصدر مرجعي؛ يجب التحقق من هوية الناشر وإمكانية التضمين والإتاحة لكل فيديو.'
+  },
+  {
+    id: 'pbs-nova',
+    name: 'PBS NOVA',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'الإنجليزية',
+    url: 'https://www.youtube.com/@novapbs',
+    sections: ['documentary'],
+    note: 'مصدر مرجعي؛ يجب التحقق من هوية الناشر وإمكانية التضمين والإتاحة لكل فيديو.'
+  },
+  {
+    id: 'smithsonian',
+    name: 'Smithsonian Channel',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'الإنجليزية',
+    url: 'https://www.youtube.com/@SmithsonianChannel',
+    sections: ['documentary'],
+    note: 'مصدر مرجعي؛ يجب التحقق من هوية الناشر وإمكانية التضمين والإتاحة لكل فيديو.'
+  },
+  {
+    id: 'alwathaeqya-egypt',
+    name: 'الوثائقية المصرية | AlWathaeqya',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://www.youtube.com/@AlWathaeqya',
+    sections: ['documentary'],
+    note: 'قناة موثقة؛ اختر الأفلام الكاملة المنشورة من الحساب الرسمي فقط.'
+  },
+  {
+    id: 'quest-arabiya',
+    name: 'كويست عربية | Quest Arabiya',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://www.youtube.com/@quest.arabiya',
+    sections: ['documentary'],
+    note: 'قناة موثقة؛ الأولوية للأفلام الطويلة عن البراري والحياة البرية والاستكشاف.'
+  },
+  {
+    id: 'animal-planet',
+    name: 'Animal Planet',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'الإنجليزية',
+    url: 'https://www.youtube.com/@animalplanet',
+    sections: ['documentary'],
+    note: 'قناة موثقة؛ لا تُضاف إلا الحلقات المتاحة للتضمين.'
+  },
+  {
+    id: 'history-channel',
+    name: 'HISTORY Channel',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'الإنجليزية',
+    url: 'https://www.youtube.com/@HISTORY',
+    sections: ['documentary'],
+    note: 'قناة موثقة؛ قوائم السلاسل والحلقات الكاملة بحسب الإتاحة.'
+  },
+  {
+    id: 'asharq-documentary',
+    name: 'الشرق الوثائقية | Asharq Documentary',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://www.youtube.com/@AsharqDoc',
+    sections: ['documentary'],
+    note: 'قناة موثقة؛ أفلام طويلة في التاريخ والعلوم والاقتصاد والتحقيقات.'
+  },
+  {
+    id: 'aljazeera-360',
+    name: 'الجزيرة 360',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://www.youtube.com/@aljazeera360',
+    sections: ['documentary'],
+    note: 'قناة موثقة؛ ننتقي منها الوثائقيات والسلاسل المعرفية فقط.'
+  },
+  {
+    id: 'discovery-channel',
+    name: 'Discovery Channel',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'الإنجليزية',
+    url: 'https://www.discovery.com/',
+    sections: ['documentary'],
+    note: 'مصدر رسمي للناشر؛ لم يُثبت بعد رابط قناة YouTube المناسبة أو قائمة تشغيل رسمية قابلة للتضمين.'
+  },
+  {
+    id: 'rt-arabic-docs',
+    name: 'RT Arabic الوثائقية',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://www.youtube.com/@RTArabicDoc',
+    sections: ['documentary'],
+    note: 'رابط قناة مقدم من المستخدم؛ تُراجع هوية الناشر والفيديوهات الفردية قبل اعتماد أي مادة قابلة للتشغيل.'
+  },
+  {
+    id: 'al-arabiya-doc',
+    name: 'العربية الوثائقية | Al Arabiya Documentary',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://www.youtube.com/@AlArabiyaDoc',
+    sections: ['documentary'],
+    note: 'رابط قناة مقدم من المستخدم؛ تُراجع هوية الناشر والفيديوهات الفردية قبل اعتماد أي مادة قابلة للتشغيل.'
+  },
+  {
+    id: 'bbc-news-arabic-docs',
+    name: 'BBC News عربي | وثائقيات',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://www.youtube.com/@BBCNewsArabic',
+    sections: ['documentary'],
+    note: 'قناة أخبار عربية؛ تُفهرس المواد الوثائقية فقط بعد التحقق من أنها فيلم أو حلقة كاملة وليست تقريراً إخبارياً قصيراً.'
+  },
+  {
+    id: 'daheeh-new-media-academy',
+    name: 'الدحيح | New Media Academy Life',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://www.youtube.com/@NewMedia_Life',
+    sections: ['documentary'],
+    note: 'محتوى علمي ومعرفي؛ يصنف في قسم الوثائقيات العلمية/المعرفة بعد التحقق من كل فيديو ومدته.'
+  },
+  {
+    id: 'shahid-docs',
+    name: 'شاهد | قسم الوثائقيات',
+    type: 'قناة أو مصدر وثائقي',
+    region: 'حسب الفيديو',
+    language: 'العربية',
+    url: 'https://shahid.mbc.net/',
+    sections: ['documentary'],
+    note: 'منصة بث وليست قائمة YouTube عامة؛ لا يُعرض محتواها كقابل للتشغيل دون مسار تضمين مصرح به داخل DZ VISION.'
+  },
 ];
 
 /**
@@ -1183,6 +1343,1383 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/watch?v=46mIoIdGCDw',
     videoId: '46mIoIdGCDw',
     thumbnailUrl: 'https://i.ytimg.com/vi/46mIoIdGCDw/hqdefault.jpg',
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'asharq-khaddam-hariri-memoirs',
+    title: 'مذكرات عبد الحليم خدام: أسرار اغتيال رفيق الحريري وكواليس «سأكسر عظمك»',
+    originalTitle: 'مذكرات عبد الحليم خدام: أسرار اغتيال رفيق الحريري وكواليس «سأكسر عظمك»',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'asharq-documentary',
+    videoId: 'Iakolpptiek',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=Iakolpptiek',
+    thumbnailUrl: 'https://i.ytimg.com/vi/Iakolpptiek/hqdefault.jpg',
+    duration: '47:01',
+    publishedAt: '2026-09-10',
+    description: 'الحلقة الأولى من سلسلة ذاكرة النظام، وتتناول علاقة عبد الحليم خدام برفيق الحريري وكواليس الملف اللبناني في عهد حافظ الأسد وبشار الأسد.'
+  },
+  {
+    id: 'asharq-khaddam-baath-power',
+    title: 'مذكرات عبد الحليم خدام: كيف انفرد حزب البعث بحكم سوريا؟',
+    originalTitle: 'مذكرات عبد الحليم خدام: كيف انفرد حزب البعث بحكم سوريا؟',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'asharq-documentary',
+    videoId: 'lgfO_9NDif4',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=lgfO_9NDif4',
+    thumbnailUrl: 'https://i.ytimg.com/vi/lgfO_9NDif4/hqdefault.jpg',
+    duration: '47:01',
+    publishedAt: '2026-10-01',
+    description: 'حلقة من سلسلة ذاكرة النظام تشرح تحوّل حزب البعث إلى أداة لحكم الفرد الواحد من منظور عبد الحليم خدام وشهادته من داخل قيادة الحزب.'
+  },
+  {
+    id: 'asharq-khaddam-72-hours-succession',
+    title: 'مذكرات عبد الحليم خدام: 72 ساعة صنعت التوريث',
+    originalTitle: 'مذكرات عبد الحليم خدام: 72 ساعة صنعت التوريث',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'asharq-documentary',
+    videoId: 'jSs9kCSIbwc',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=jSs9kCSIbwc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/jSs9kCSIbwc/hqdefault.jpg',
+    duration: '33:47',
+    publishedAt: '2026-09-24',
+    description: 'حلقة من مذكرات عبد الحليم خدام توثق الساعات التي سبقت انتقال الرئاسة في سوريا إلى بشار الأسد، وما رافقها من تحركات سياسية ودستورية.'
+  },
+  {
+    id: 'natgeo-dhafra-turtles-full-episode',
+    title: 'سلاحف الظفرة | الحلقة الكاملة',
+    originalTitle: 'سلاحف الظفرة | الحلقة الكاملة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: 'PsdPpQptNCM',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=PsdPpQptNCM',
+    thumbnailUrl: 'https://i.ytimg.com/vi/PsdPpQptNCM/hqdefault.jpg',
+    duration: '41:23',
+    publishedAt: '2026-11-29',
+    description: 'حلقة كاملة من ناشونال جيوغرافيك أبوظبي عن سلاحف الظفرة وبيئتها الطبيعية.'
+  },
+  {
+    id: 'asharq-khaddam-family-rule-syria',
+    title: 'مذكرات عبد الحليم خدام: كيف تحوّلت سوريا إلى دولة تحكمها عائلة واحدة؟',
+    originalTitle: 'مذكرات عبد الحليم خدام: كيف تحوّلت سوريا إلى دولة تحكمها عائلة واحدة؟',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'asharq-documentary',
+    videoId: 'G1cK63SOKgY',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=G1cK63SOKgY',
+    thumbnailUrl: 'https://i.ytimg.com/vi/G1cK63SOKgY/hqdefault.jpg',
+    duration: '44:45',
+    publishedAt: '2026-10-08',
+    description: 'وثائقي من مذكرات عبد الحليم خدام يتتبع انتقال السلطة في سوريا وتحوّل الحكم إلى نظام عائلي.'
+  },
+  {
+    id: 'daheeh-boredom-science',
+    title: 'الدحيح | الملل',
+    originalTitle: 'الدحيح | الملل',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'tLUqvthSY6s',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=tLUqvthSY6s',
+    thumbnailUrl: 'https://i.ytimg.com/vi/tLUqvthSY6s/hqdefault.jpg',
+    duration: '15:05',
+    publishedAt: '2021-06-12',
+    description: 'حلقة علمية مبسطة من الدحيح تشرح ظاهرة الملل وأسبابها من منظور علم النفس والعلوم السلوكية.'
+  },
+  {
+    id: 'asharq-daxing-airport-engineering',
+    title: 'مطار داشينغ الصيني.. عبقرية الهندسة والتكنولوجيا',
+    originalTitle: 'مطار داشينغ الصيني.. عبقرية الهندسة والتكنولوجيا',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'asharq-documentary',
+    videoId: 'ZqaxBQ_SPkw',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=ZqaxBQ_SPkw',
+    thumbnailUrl: 'https://i.ytimg.com/vi/ZqaxBQ_SPkw/hqdefault.jpg',
+    duration: '51:39',
+    publishedAt: '2024-10-15',
+    description: 'فيلم من الشرق الوثائقية عن مطار بكين داشينغ وتصميمه الهندسي الضخم وتقنيات بنائه وقدرته الاستيعابية.'
+  },
+  {
+    id: 'daheeh-history-of-astronomy',
+    title: 'الدحيح | تاريخ الفلك',
+    originalTitle: 'الدحيح | تاريخ الفلك',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'ul2BmQM1XA4',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=ul2BmQM1XA4',
+    thumbnailUrl: 'https://i.ytimg.com/vi/ul2BmQM1XA4/hqdefault.jpg',
+    duration: '23:39',
+    publishedAt: '2021-11-16',
+    description: 'حلقة علمية من الدحيح تتتبع تاريخ علم الفلك وتطور الرصد والنظريات الفلكية عبر الحضارات.'
+  },
+  {
+    id: 'daheeh-quantum-computer',
+    title: 'الدحيح | الكوانتم كمبيوتر',
+    originalTitle: 'الدحيح | الكوانتم كمبيوتر',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'XMrTrxP6ZnQ',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=XMrTrxP6ZnQ',
+    thumbnailUrl: 'https://i.ytimg.com/vi/XMrTrxP6ZnQ/hqdefault.jpg',
+    duration: '26:39',
+    publishedAt: '2021-10-30',
+    description: 'حلقة من الدحيح تشرح فكرة الحوسبة الكمومية ورحلة تطور الحواسيب الكمومية ومبادئ عملها.'
+  },
+  {
+    id: 'daheeh-end-of-cold-war',
+    title: 'الدحيح | نهاية الحرب الباردة',
+    originalTitle: 'الدحيح | نهاية الحرب الباردة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'YrDrtS4bnhI',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=YrDrtS4bnhI',
+    thumbnailUrl: 'https://i.ytimg.com/vi/YrDrtS4bnhI/hqdefault.jpg',
+    duration: '18:12',
+    publishedAt: '2021-11-09',
+    description: 'حلقة تاريخية من الدحيح عن المرحلة الأخيرة من الحرب الباردة والتحولات التي سبقت نهايتها.'
+  },
+  {
+    id: 'daheeh-aids',
+    title: 'الدحيح | الإيدز',
+    originalTitle: 'الدحيح | الإيدز',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'uuy4Qs873mE',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=uuy4Qs873mE',
+    thumbnailUrl: 'https://i.ytimg.com/vi/uuy4Qs873mE/hqdefault.jpg',
+    duration: '24:20',
+    publishedAt: '2021-12-04',
+    description: 'حلقة معرفية تستعرض تاريخ وباء الإيدز واكتشافه وتطور فهمه الطبي والاجتماعي.'
+  },
+  {
+    id: 'daheeh-we-love-to-fight',
+    title: 'الدحيح | بنحب نحارب',
+    originalTitle: 'الدحيح | بنحب نحارب',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'o0D338ZgGzA',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=o0D338ZgGzA',
+    thumbnailUrl: 'https://i.ytimg.com/vi/o0D338ZgGzA/hqdefault.jpg',
+    duration: '16:51',
+    publishedAt: '2021-11-30',
+    description: 'حلقة عن تحولات الحروب الحديثة والصراعات الرقمية والتقنيات التي غيّرت أساليب المواجهة.'
+  },
+  {
+    id: 'daheeh-human-beats-cheetah',
+    title: 'الدحيح | الإنسان يمكنه الفوز على الفهد',
+    originalTitle: 'الدحيح | الإنسان يمكنه الفوز على الفهد',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'B6JdDNN0soU',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=B6JdDNN0soU',
+    thumbnailUrl: 'https://i.ytimg.com/vi/B6JdDNN0soU/hqdefault.jpg',
+    duration: '20:46',
+    publishedAt: '2021-11-27',
+    description: 'حلقة علمية عن قدرة الإنسان على التحمل مقارنة بسرعة الفهد، وتأثير مفهوم الوقت والإنتاجية.'
+  },
+  {
+    id: 'daheeh-viruses',
+    title: 'الدحيح | الفيروسات',
+    originalTitle: 'الدحيح | الفيروسات',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'dbPotaUWC08',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=dbPotaUWC08',
+    thumbnailUrl: 'https://i.ytimg.com/vi/dbPotaUWC08/hqdefault.jpg',
+    duration: '23:04',
+    publishedAt: '2021-11-23',
+    description: 'حلقة علمية تتناول طبيعة الفيروسات وتاريخ اكتشافها وطرق مكافحتها والتطعيمات.'
+  },
+  {
+    id: 'daheeh-womens-pain',
+    title: 'الدحيح | وجع البنات',
+    originalTitle: 'الدحيح | وجع البنات',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'V_SwWCz5-8E',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=V_SwWCz5-8E',
+    thumbnailUrl: 'https://i.ytimg.com/vi/V_SwWCz5-8E/hqdefault.jpg',
+    duration: '14:56',
+    publishedAt: '2021-11-20',
+    description: 'حلقة معرفية من الدحيح تتناول موضوعات صحية واجتماعية مرتبطة بالنساء.'
+  },
+  {
+    id: 'daheeh-focus-on-the-game',
+    title: 'الدحيح | ركز في اللعب',
+    originalTitle: 'الدحيح | ركز في اللعب',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'R6Z1a8tkX-U',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=R6Z1a8tkX-U',
+    thumbnailUrl: 'https://i.ytimg.com/vi/R6Z1a8tkX-U/hqdefault.jpg',
+    duration: '18:52',
+    publishedAt: '2021-11-13',
+    description: 'حلقة عن التركيز والألعاب وكيف تؤثر آليات اللعب والانتباه في سلوك الإنسان.'
+  },
+  {
+    id: 'daheeh-cold-war',
+    title: 'الدحيح | الحرب الباردة',
+    originalTitle: 'الدحيح | الحرب الباردة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'xXvU3Dr554Y',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=xXvU3Dr554Y',
+    thumbnailUrl: 'https://i.ytimg.com/vi/xXvU3Dr554Y/hqdefault.jpg',
+    duration: '27:24',
+    publishedAt: '2021-11-06',
+    description: 'حلقة تاريخية تستعرض الصراع بين القوتين العظميين ومراحله وأثره في العالم.'
+  },
+  {
+    id: 'daheeh-pride-of-arabs',
+    title: 'الدحيح | فخر العرب',
+    originalTitle: 'الدحيح | فخر العرب',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: '0gxgHRda7Do',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=0gxgHRda7Do',
+    thumbnailUrl: 'https://i.ytimg.com/vi/0gxgHRda7Do/hqdefault.jpg',
+    duration: '21:36',
+    publishedAt: '2021-11-02',
+    description: 'حلقة معرفية من الدحيح حول شخصية عربية ومسارها التاريخي.'
+  },
+  {
+    id: 'daheeh-greatest-physics-experiment',
+    title: 'الدحيح | أعظم تجربة في الفيزياء',
+    originalTitle: 'الدحيح | أعظم تجربة في الفيزياء',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'gPJhjnnBNAs',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=gPJhjnnBNAs',
+    thumbnailUrl: 'https://i.ytimg.com/vi/gPJhjnnBNAs/hqdefault.jpg',
+    duration: '23:36',
+    publishedAt: '2021-10-09',
+    description: 'حلقة علمية عن تطور فهم طبيعة الضوء والتجارب التي قادت إلى مفاهيم فيزياء الكم.'
+  },
+  {
+    id: 'daheeh-upper-egypt-serial-killer',
+    title: 'الدحيح | سفاح الصعيد',
+    originalTitle: 'الدحيح | سفاح الصعيد',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'bVnoFtZH5iI',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=bVnoFtZH5iI',
+    thumbnailUrl: 'https://i.ytimg.com/vi/bVnoFtZH5iI/hqdefault.jpg',
+    duration: '19:41',
+    publishedAt: '2021-09-28',
+    description: 'حلقة تاريخية تستعيد قصة خط الصعيد وسياقها الاجتماعي والتاريخي في مصر.'
+  },
+  {
+    id: 'daheeh-charlie-chaplin',
+    title: 'الدحيح | تشارلي شابلن',
+    originalTitle: 'الدحيح | تشارلي شابلن',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: '2GWf-doE-Gg',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=2GWf-doE-Gg',
+    thumbnailUrl: 'https://i.ytimg.com/vi/2GWf-doE-Gg/hqdefault.jpg',
+    duration: '28:36',
+    publishedAt: '2021-12-07',
+    description: 'حلقة عن تشارلي شابلن وتحولاته الفنية وتأثيره في تاريخ الكوميديا والسينما.'
+  },
+  {
+    id: 'daheeh-drug-state',
+    title: 'الدحيح | دولة المخدرات',
+    originalTitle: 'الدحيح | دولة المخدرات',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'gJJDkVFQf8s',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=gJJDkVFQf8s',
+    thumbnailUrl: 'https://i.ytimg.com/vi/gJJDkVFQf8s/hqdefault.jpg',
+    duration: '23:59',
+    publishedAt: '2021-10-26',
+    description: 'حلقة تاريخية عن تجارة الأفيون والتحولات السياسية والاجتماعية المرتبطة بالمخدرات عبر التاريخ.'
+  },
+  {
+    id: 'daheeh-mcdonalds',
+    title: 'الدحيح | ماكدونالدز',
+    originalTitle: 'الدحيح | ماكدونالدز',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'ch7nwiRd7UA',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=ch7nwiRd7UA',
+    thumbnailUrl: 'https://i.ytimg.com/vi/ch7nwiRd7UA/hqdefault.jpg',
+    duration: '27:33',
+    publishedAt: '2021-10-23',
+    description: 'قصة نشأة ماكدونالدز وتحول مطعم محلي إلى علامة عالمية، مع التركيز على الإدارة ونموذج العمل.'
+  },
+  {
+    id: 'daheeh-car-engineering',
+    title: 'الدحيح | هندسة السيارات',
+    originalTitle: 'الدحيح | هندسة السيارات',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'Za9EEd2bWlY',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=Za9EEd2bWlY',
+    thumbnailUrl: 'https://i.ytimg.com/vi/Za9EEd2bWlY/hqdefault.jpg',
+    duration: '20:28',
+    publishedAt: '2021-10-19',
+    description: 'حلقة عن تطور هندسة السيارات والسباقات والديناميكا الهوائية والمواد وتقنيات الفرامل.'
+  },
+  {
+    id: 'daheeh-marital-conflicts',
+    title: 'الدحيح | خناقات المتجوزين',
+    originalTitle: 'الدحيح | خناقات المتجوزين',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'lR8SHxBFmC0',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=lR8SHxBFmC0',
+    thumbnailUrl: 'https://i.ytimg.com/vi/lR8SHxBFmC0/hqdefault.jpg',
+    duration: '22:36',
+    publishedAt: '2021-10-16',
+    description: 'حلقة معرفية عن تاريخ الزواج وتطور العلاقات والخلافات الزوجية عبر العصور.'
+  },
+  {
+    id: 'daheeh-facebook-court',
+    title: 'الدحيح | محكمة الفيسبوك',
+    originalTitle: 'الدحيح | محكمة الفيسبوك',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'FXBdC9glLn8',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=FXBdC9glLn8',
+    thumbnailUrl: 'https://i.ytimg.com/vi/FXBdC9glLn8/hqdefault.jpg',
+    duration: '20:32',
+    publishedAt: '2021-10-12',
+    description: 'حلقة عن تأثير منصات التواصل والمحاكمات الجماهيرية الرقمية على الأفراد والمجتمع.'
+  },
+  {
+    id: 'daheeh-translation',
+    title: 'الدحيح | الترجمة',
+    originalTitle: 'الدحيح | الترجمة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'MYANNltgLbk',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=MYANNltgLbk',
+    thumbnailUrl: 'https://i.ytimg.com/vi/MYANNltgLbk/hqdefault.jpg',
+    duration: '21:53',
+    publishedAt: '2021-10-05',
+    description: 'حلقة تستعرض أثر الترجمة في انتقال المعارف بين الحضارات وتطور العلوم والثقافة.'
+  },
+  {
+    id: 'daheeh-medical-architecture',
+    title: 'الدحيح | هندسة العمارة الطبية',
+    originalTitle: 'الدحيح | هندسة العمارة الطبية',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'Y27q4vAvfy4',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=Y27q4vAvfy4',
+    thumbnailUrl: 'https://i.ytimg.com/vi/Y27q4vAvfy4/hqdefault.jpg',
+    duration: '16:12',
+    publishedAt: '2021-10-02',
+    description: 'حلقة عن العلاقة بين تصميم المباني وانتشار الأمراض، ودور التهوية والإضاءة في العمارة الصحية.'
+  },
+  {
+    id: 'daheeh-socks',
+    title: 'الدحيح | الشرابات',
+    originalTitle: 'الدحيح | الشرابات',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'QhmzdMoi96A',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=QhmzdMoi96A',
+    thumbnailUrl: 'https://i.ytimg.com/vi/QhmzdMoi96A/hqdefault.jpg',
+    duration: '18:30',
+    publishedAt: '2021-09-25',
+    description: 'حلقة معرفية من الدحيح عن تاريخ الجوارب وتطورها ودلالاتها الاجتماعية.'
+  },
+  {
+    id: 'daheeh-migraine',
+    title: 'الدحيح | الصداع النصفي',
+    originalTitle: 'الدحيح | الصداع النصفي',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'gAgan7hxEOA',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=gAgan7hxEOA',
+    thumbnailUrl: 'https://i.ytimg.com/vi/gAgan7hxEOA/hqdefault.jpg',
+    duration: '18:43',
+    publishedAt: '2021-09-21',
+    description: 'حلقة علمية مبسطة عن الصداع النصفي وأسبابه وتأثيره في حياة المصابين.'
+  },
+  {
+    id: 'daheeh-war-therapy',
+    title: 'الدحيح | العلاج بالحرب',
+    originalTitle: 'الدحيح | العلاج بالحرب',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية',
+    sourceId: 'daheeh-new-media-academy',
+    videoId: 'kKWy6cO-Je0',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=kKWy6cO-Je0',
+    thumbnailUrl: 'https://i.ytimg.com/vi/kKWy6cO-Je0/hqdefault.jpg',
+    duration: '14:48',
+    publishedAt: '2021-09-18',
+    description: 'حلقة تتناول العلاقة التاريخية بين الحروب وتطور بعض الممارسات والعلاجات الطبية.'
+  },
+  {
+    id: 'playlist-cities-in-the-sky',
+    title: 'مدن من السماء',
+    originalTitle: 'مدن من السماء',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'aljazeera-doc',
+    
+    playlistId: 'PLSJvCXHN5RFQ',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLSJvCXHN5RFQ',
+    thumbnailUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-muslim-scholars',
+    title: 'العلماء المسلمون',
+    originalTitle: 'العلماء المسلمون',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'aljazeera-doc',
+    
+    playlistId: 'PLmrET10kAE94VLoOE3p5g1qx3gLKIEhwU',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE94VLoOE3p5g1qx3gLKIEhwU',
+    thumbnailUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-arab-cookbook-manuscripts',
+    title: 'موائد الأجداد | أقدم مخطوطات الطبخ العربي',
+    originalTitle: 'موائد الأجداد | أقدم مخطوطات الطبخ العربي',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'aljazeera-doc',
+    
+    playlistId: 'PLmrET10kAE97pBBH01nk700RP9qGP-pck',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE97pBBH01nk700RP9qGP-pck',
+    thumbnailUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-escape-natgeo-abu-dhabi',
+    title: 'الهروب | ناشيونال جيوغرافيك أبوظبي',
+    originalTitle: 'الهروب | ناشيونال جيوغرافيك أبوظبي',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'natgeo-abu-dhabi',
+    
+    playlistId: 'PLaZg-cX28hcQwIDdBzB5KLozuuoiaJCyw',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcQwIDdBzB5KLozuuoiaJCyw',
+    thumbnailUrl: 'https://unavatar.io/youtube/@natgeoabudhabime',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-giant-factories-asharq',
+    title: 'أسرار المصانع العملاقة',
+    originalTitle: 'أسرار المصانع العملاقة',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'asharq-documentary',
+    
+    playlistId: 'PLG1kVsrfeQCKsYTPFokEumU-uGtqOkbTx',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCKsYTPFokEumU-uGtqOkbTx',
+    thumbnailUrl: 'https://unavatar.io/youtube/@AsharqDoc',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-volcanoes-and-humans',
+    title: 'البراكين والبشر',
+    originalTitle: 'البراكين والبشر',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'asharq-documentary',
+    
+    playlistId: 'PLG1kVsrfeQCJzOx_Y24ljcrHDLQ3bchIG',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCJzOx_Y24ljcrHDLQ3bchIG',
+    thumbnailUrl: 'https://unavatar.io/youtube/@AsharqDoc',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-exploring-universe-motion',
+    title: 'استكشاف حركة الكون | Discovery الشرق',
+    originalTitle: 'استكشاف حركة الكون | Discovery الشرق',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'asharq-documentary',
+    
+    playlistId: 'PLRCSMymrD3-181qjxm429U6m2WfzMfB9G',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-181qjxm429U6m2WfzMfB9G',
+    thumbnailUrl: 'https://unavatar.io/youtube/@AsharqDoc',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-dw-wild-nature-events',
+    title: 'اكتشف البرية | DW عربية',
+    originalTitle: 'اكتشف البرية | DW عربية',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'dw-doc-ar',
+    
+    playlistId: 'PLRIVJWpFRimk2gkJGcApVv-995jpFOher',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLRIVJWpFRimk2gkJGcApVv-995jpFOher',
+    thumbnailUrl: 'https://unavatar.io/youtube/@dwdocarabia',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-our-planet-hd-arabic',
+    title: 'كوكبنا | OUR PLANET HD بالعربية',
+    originalTitle: 'كوكبنا | OUR PLANET HD بالعربية',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'our-planet-hd-arabic-playlist',
+    
+    playlistId: 'PL-RGV0tjvaHuir3GYoRRISteypul4aKnN',
+    officialUrl: 'https://www.youtube.com/playlist?list=PL-RGV0tjvaHuir3GYoRRISteypul4aKnN',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-arabic-epic-heroes',
+    title: 'أبطالنا | السير الشعبية العربية',
+    originalTitle: 'أبطالنا | السير الشعبية العربية',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'aljazeera-doc',
+    
+    playlistId: 'PLmrET10kAE969YJBUlKVReAuY3LkSlApf',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE969YJBUlKVReAuY3LkSlApf',
+    thumbnailUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-asharq-documentary-general',
+    title: 'الشرق الوثائقية | قوائم القناة',
+    originalTitle: 'الشرق الوثائقية | قوائم القناة',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'asharq-documentary',
+    
+    playlistId: 'PLPhpNoH5fAh_D-vh6yo6RNKlNHdbSshI6',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLPhpNoH5fAh_D-vh6yo6RNKlNHdbSshI6',
+    thumbnailUrl: 'https://unavatar.io/youtube/@AsharqDoc',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-strange-history-discovery',
+    title: 'غرائب تاريخية | Discovery الشرق',
+    originalTitle: 'غرائب تاريخية | Discovery الشرق',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'asharq-documentary',
+    
+    playlistId: 'PLRCSMymrD3-0HIi9h8mUtCK8uaQ-eyA3g',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-0HIi9h8mUtCK8uaQ-eyA3g',
+    thumbnailUrl: 'https://unavatar.io/youtube/@AsharqDoc',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-aliens-truth-fiction',
+    title: 'الكائنات الفضائية بين الحقيقة والخيال',
+    originalTitle: 'الكائنات الفضائية بين الحقيقة والخيال',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'asharq-documentary',
+    
+    playlistId: 'PLRCSMymrD3-0RQnxIP2gUt7UAwNZzpS0K',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-0RQnxIP2gUt7UAwNZzpS0K',
+    thumbnailUrl: 'https://unavatar.io/youtube/@AsharqDoc',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-gold-rush-mine-rescue',
+    title: 'حمى الذهب | إنقاذ أصحاب المناجم',
+    originalTitle: 'حمى الذهب | إنقاذ أصحاب المناجم',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'asharq-documentary',
+    
+    playlistId: 'PLUU7YHbCebD55qdHzZmz42m7-S2U30LgB',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLUU7YHbCebD55qdHzZmz42m7-S2U30LgB',
+    thumbnailUrl: 'https://unavatar.io/youtube/@AsharqDoc',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-bigfoot-myth-truth',
+    title: 'بيغ فوت | بين الأسطورة والحقيقة',
+    originalTitle: 'بيغ فوت | بين الأسطورة والحقيقة',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'asharq-documentary',
+    
+    playlistId: 'PLzvo82A6fuxrphNgTd9oW2oSYjO_pbAtI',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLzvo82A6fuxrphNgTd9oW2oSYjO_pbAtI',
+    thumbnailUrl: 'https://unavatar.io/youtube/@AsharqDoc',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-kamal-khiat-documentaries',
+    title: 'أفلام وثائقية | كمال خياط',
+    originalTitle: 'أفلام وثائقية | كمال خياط',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PLmU_QJzX_ybrEa9gUNJ-t49Kw-NfLQcdO',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLmU_QJzX_ybrEa9gUNJ-t49Kw-NfLQcdO',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-mohamed-jaafari-documentaries',
+    title: 'أفلام وثائقية | محمد الجعفري',
+    originalTitle: 'أفلام وثائقية | محمد الجعفري',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PLTwbNMlULeTBxolq5Rdff1EGgBaVofA8d',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLTwbNMlULeTBxolq5Rdff1EGgBaVofA8d',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-sleep-history-documentaries',
+    title: 'وثائقيات للنوم | راوي التاريخ',
+    originalTitle: 'وثائقيات للنوم | راوي التاريخ',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PL2EOvLP_mQ4ptK_0NpdiiGMO5PnN6KLvi',
+    officialUrl: 'https://www.youtube.com/playlist?list=PL2EOvLP_mQ4ptK_0NpdiiGMO5PnN6KLvi',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-political-assassinations-cultural-angle',
+    title: 'اغتيالات سياسية | الزاوية الثقافية',
+    originalTitle: 'اغتيالات سياسية | الزاوية الثقافية',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PLgl7kd2c9NkyVVeIIeH59aKATa973Y5qD',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLgl7kd2c9NkyVVeIIeH59aKATa973Y5qD',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-mysterious-assassinations-whisper',
+    title: 'اغتيالات غامضة | الوشوشة',
+    originalTitle: 'اغتيالات غامضة | الوشوشة',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PLC0JtR0t6Q8U',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLC0JtR0t6Q8U',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-natural-disasters-our-world',
+    title: 'الكوارث الطبيعية | عالمنا',
+    originalTitle: 'الكوارث الطبيعية | عالمنا',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PLvad0l8x4NMK5w_gRana-QO_PIzfpQl2I',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLvad0l8x4NMK5w_gRana-QO_PIzfpQl2I',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-dangerous-disasters-mysteries',
+    title: 'أخطر الكوارث الطبيعية والألغاز الغامضة',
+    originalTitle: 'أخطر الكوارث الطبيعية والألغاز الغامضة',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PLSro_gzmlcOU',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLSro_gzmlcOU',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-crocodile-plover-china-zone',
+    title: 'بنكمل بعض | التمساح وطائر الزقزاق',
+    originalTitle: 'بنكمل بعض | التمساح وطائر الزقزاق',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PLEK_cozhlpOuRkGGvOYaw9579UVUfEEu3',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLEK_cozhlpOuRkGGvOYaw9579UVUfEEu3',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-amazon-forest-world',
+    title: 'عالم غابات الأمازون',
+    originalTitle: 'عالم غابات الأمازون',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PLVDqsELt8Zr8',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLVDqsELt8Zr8',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'playlist-documentary-nature-civilization',
+    title: 'وثائقي طبيعة وحضارة',
+    originalTitle: 'وثائقي طبيعة وحضارة',
+    section: 'documentary',
+    
+    kind: 'وثائقيات — قائمة تشغيل',
+    language: 'العربية — قائمة تحتاج مراجعة المحتوى',
+    sourceId: 'youtube-community-playlists',
+    
+    playlistId: 'PLWbH0axPcigsnhrh1RyJje-C2miRUPTH_',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLWbH0axPcigsnhrh1RyJje-C2miRUPTH_',
+    thumbnailUrl: 'https://www.youtube.com/favicon.ico',
+    
+    
+    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  },
+  {
+    id: 'september-last-survivors',
+    title: 'أحداث سبتمبر | آخر الناجين',
+    originalTitle: 'أحداث سبتمبر | آخر الناجين',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'aljazeera-doc',
+    videoId: 'l_etzarpS_8',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=l_etzarpS_8',
+    thumbnailUrl: 'https://i.ytimg.com/vi/l_etzarpS_8/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: '911-one-day-south-tower',
+    title: '9/11: One Day in America — The South Tower',
+    originalTitle: '9/11: One Day in America — The South Tower',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    videoId: 'wmweNhFtHQY',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=wmweNhFtHQY',
+    thumbnailUrl: 'https://i.ytimg.com/vi/wmweNhFtHQY/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'last-moments-four-flights',
+    title: 'اللحظات الأخيرة للرحلات الأربع | تحقيقات الكوارث الجوية',
+    originalTitle: 'اللحظات الأخيرة للرحلات الأربع | تحقيقات الكوارث الجوية',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: 'aZf258DenWY',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=aZf258DenWY',
+    thumbnailUrl: 'https://i.ytimg.com/vi/aZf258DenWY/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'angry-earth-tsunami-2004-2011',
+    title: 'أرضنا الغاضبة | تسونامي 2004 و2011',
+    originalTitle: 'أرضنا الغاضبة | تسونامي 2004 و2011',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'aljazeera-doc',
+    videoId: 'Is1fev3v2ME',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=Is1fev3v2ME',
+    thumbnailUrl: 'https://i.ytimg.com/vi/Is1fev3v2ME/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'tsunami-2004-minute-by-minute',
+    title: 'الموجة التي قتلت 227 ألف إنسان | تسونامي 2004 دقيقة بدقيقة',
+    originalTitle: 'الموجة التي قتلت 227 ألف إنسان | تسونامي 2004 دقيقة بدقيقة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    videoId: 'MRPY9-a2DTc',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=MRPY9-a2DTc',
+    thumbnailUrl: 'https://i.ytimg.com/vi/MRPY9-a2DTc/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'japan-tsunami-2011-minute-by-minute',
+    title: 'تسونامي اليابان 2011 دقيقة بدقيقة',
+    originalTitle: 'تسونامي اليابان 2011 دقيقة بدقيقة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    videoId: 'JYj42-ZlT8M',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=JYj42-ZlT8M',
+    thumbnailUrl: 'https://i.ytimg.com/vi/JYj42-ZlT8M/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'terror-in-thailand-tsunami-race',
+    title: '2004: Terror in Thailand | Tsunami: Race Against Time',
+    originalTitle: '2004: Terror in Thailand | Tsunami: Race Against Time',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: 'fH2MtMByP10',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=fH2MtMByP10',
+    thumbnailUrl: 'https://i.ytimg.com/vi/fH2MtMByP10/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'before-disaster-tsunami-earthquake',
+    title: 'ما قبل الكارثة | زلزال تسونامي',
+    originalTitle: 'ما قبل الكارثة | زلزال تسونامي',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    videoId: 'vercZK1mg5E',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=vercZK1mg5E',
+    thumbnailUrl: 'https://i.ytimg.com/vi/vercZK1mg5E/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'wild-kingdom-rule-of-terror',
+    title: 'المملكة المتوحشة | سطوة الرعب',
+    originalTitle: 'المملكة المتوحشة | سطوة الرعب',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: 'ibEit_cXzUY',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=ibEit_cXzUY',
+    thumbnailUrl: 'https://i.ytimg.com/vi/ibEit_cXzUY/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'darkness-dawn-wild-kingdom',
+    title: 'فجر الظلمة | المملكة المتوحشة',
+    originalTitle: 'فجر الظلمة | المملكة المتوحشة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: '85EInnUTm2I',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=85EInnUTm2I',
+    thumbnailUrl: 'https://i.ytimg.com/vi/85EInnUTm2I/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'two-hours-animal-kingdom',
+    title: 'ساعتان من مملكة الحيوانات',
+    originalTitle: 'ساعتان من مملكة الحيوانات',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: 'xr-LmKinhPk',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=xr-LmKinhPk',
+    thumbnailUrl: 'https://i.ytimg.com/vi/xr-LmKinhPk/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'cheetah-fastest-killer',
+    title: 'الفهد | أسرع قاتل في الطبيعة يضرب بدقة مميتة',
+    originalTitle: 'الفهد | أسرع قاتل في الطبيعة يضرب بدقة مميتة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    videoId: 'DnLTWjRV0UE',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=DnLTWjRV0UE',
+    thumbnailUrl: 'https://i.ytimg.com/vi/DnLTWjRV0UE/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'amazon-wonders-4k',
+    title: 'عجائب الأمازون | أغرب الكائنات وأجمل عجائب الطبيعة',
+    originalTitle: 'عجائب الأمازون | أغرب الكائنات وأجمل عجائب الطبيعة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    videoId: 'iocyEqn26ro',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=iocyEqn26ro',
+    thumbnailUrl: 'https://i.ytimg.com/vi/iocyEqn26ro/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'hidden-world-wolves',
+    title: 'عالم الذئاب الخفي | أشرس مفترسات كوكب الأرض',
+    originalTitle: 'عالم الذئاب الخفي | أشرس مفترسات كوكب الأرض',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    videoId: 'ir2GwSu1lUo',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=ir2GwSu1lUo',
+    thumbnailUrl: 'https://i.ytimg.com/vi/ir2GwSu1lUo/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'wild-kingdom-inheritance',
+    title: 'وراثة | المملكة المتوحشة',
+    originalTitle: 'وراثة | المملكة المتوحشة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: '5DGRxOobzac',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=5DGRxOobzac',
+    thumbnailUrl: 'https://i.ytimg.com/vi/5DGRxOobzac/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'pride-and-prejudice-africa-hunters',
+    title: 'كبرياء وتحامل | صيادو أفريقيا',
+    originalTitle: 'كبرياء وتحامل | صيادو أفريقيا',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: 'DvdEEfrzbPE',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=DvdEEfrzbPE',
+    thumbnailUrl: 'https://i.ytimg.com/vi/DvdEEfrzbPE/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'born-in-africa-school-survival',
+    title: 'مولود في أفريقيا | الحلقة 1: مدرسة البقاء',
+    originalTitle: 'مولود في أفريقيا | الحلقة 1: مدرسة البقاء',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: 'AZE55x1rJBY',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=AZE55x1rJBY',
+    thumbnailUrl: 'https://i.ytimg.com/vi/AZE55x1rJBY/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'northern-wilderness-snow-ice',
+    title: 'البراري الشمالية | أرض الثلج والجليد',
+    originalTitle: 'البراري الشمالية | أرض الثلج والجليد',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: 'JJbbLwfyV90',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=JJbbLwfyV90',
+    thumbnailUrl: 'https://i.ytimg.com/vi/JJbbLwfyV90/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'sri-lanka-tiger-lineage',
+    title: 'سيريلانكا | سلالة النمر',
+    originalTitle: 'سيريلانكا | سلالة النمر',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'natgeo-abu-dhabi',
+    videoId: 'IlCXjvwvlTI',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=IlCXjvwvlTI',
+    thumbnailUrl: 'https://i.ytimg.com/vi/IlCXjvwvlTI/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'patagonia-edge-of-world',
+    title: 'باتاغونيا | على حافة العالم',
+    originalTitle: 'باتاغونيا | على حافة العالم',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'aljazeera-doc',
+    videoId: 'iR_y9N-KiDA',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=iR_y9N-KiDA',
+    thumbnailUrl: 'https://i.ytimg.com/vi/iR_y9N-KiDA/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'born-of-storms-winter-survival',
+    title: 'من رحم العواصف | كيف تنجو الحيوانات من قسوة الشتاء؟',
+    originalTitle: 'من رحم العواصف | كيف تنجو الحيوانات من قسوة الشتاء؟',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'aljazeera-doc',
+    videoId: 'P3c4rIFc8H0',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=P3c4rIFc8H0',
+    thumbnailUrl: 'https://i.ytimg.com/vi/P3c4rIFc8H0/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'wildlife-secrets-riverbanks',
+    title: 'الحياة البرية | أسرار الضفاف المائية',
+    originalTitle: 'الحياة البرية | أسرار الضفاف المائية',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'aljazeera-doc',
+    videoId: 'JL1DtVKNKa8',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=JL1DtVKNKa8',
+    thumbnailUrl: 'https://i.ytimg.com/vi/JL1DtVKNKa8/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'african-wilderness-predators',
+    title: 'براري أفريقيا | أرض أخطر وأشرس الحيوانات المفترسة',
+    originalTitle: 'براري أفريقيا | أرض أخطر وأشرس الحيوانات المفترسة',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'quest-arabiya',
+    videoId: 'pWfzV4fgyZM',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=pWfzV4fgyZM',
+    thumbnailUrl: 'https://i.ytimg.com/vi/pWfzV4fgyZM/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'epic-migrations-wilderness-odyssey',
+    title: 'الهجرات الملحمية | أوديسة البرية لأروع الرحلات',
+    originalTitle: 'الهجرات الملحمية | أوديسة البرية لأروع الرحلات',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    videoId: 'd8KiBtHkDA0',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=d8KiBtHkDA0',
+    thumbnailUrl: 'https://i.ytimg.com/vi/d8KiBtHkDA0/hqdefault.jpg',
+    
+    
+    description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
+  },
+  {
+    id: 'insect-intelligence-bees-wasps',
+    title: 'ذكاء الحشرات | مهارات النحل والدبابير الذهنية',
+    originalTitle: 'ذكاء الحشرات | مهارات النحل والدبابير الذهنية',
+    section: 'documentary',
+    
+    kind: 'فيلم وثائقي',
+    language: 'العربية أو حسب النسخة',
+    sourceId: 'dw-doc-ar',
+    videoId: '46mIoIdGCDw',
+    
+    officialUrl: 'https://www.youtube.com/watch?v=46mIoIdGCDw',
+    thumbnailUrl: 'https://i.ytimg.com/vi/46mIoIdGCDw/hqdefault.jpg',
+    
+    
     description: 'وثائقي أرسل المستخدم رابطه المباشر. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة في الجزائر؛ يجب التحقق منها قبل اعتماد التشغيل.'
   },
 ];

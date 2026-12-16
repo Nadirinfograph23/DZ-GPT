@@ -338,8 +338,12 @@ export const CINEMA_ITEMS = [
   { id: 'tomtom-green-garden-ep33-arasale', title: 'طمطوم وأبطال الروضة الخضراء — الحلقة 33', originalTitle: 'Tomatoman — Episode 33', section: 'animation-ar', year: 1992, kind: 'حلقة — مصدر رفع مجتمعي', language: 'العربية — دبلجة', sourceId: 'arasale-channel', seriesId: 'tomtom-green-garden', seasonNumber: 1, episodeNumber: 33, videoId: 'EeVz791R4z8', officialUrl: 'https://www.youtube.com/watch?v=EeVz791R4z8', thumbnailUrl: 'https://i.ytimg.com/vi/EeVz791R4z8/hqdefault.jpg', publishedAt: '2026-06-12', description: 'فيديو بعنوان طمطوم وأبطال الروضة الخضراء الحلقة 33 على قناة Arasale. صُنّف كمصدر رفع مجتمعي لا كناشر رسمي؛ مدة الفيديو لم تظهر في بيانات البحث، ويظل التشغيل خاضعاً لإعدادات YouTube.' },
   { id: 'dania-uncle-waheed-ep1-community', title: 'دانيا والعم وحيد — الحلقة 1', originalTitle: 'Dania and Uncle Waheed — Episode 1', section: 'animation-ar', year: 2017, kind: 'حلقة كاملة — مصدر مجتمعي', language: 'العربية', sourceId: 'youtube-community-playlists', seriesId: 'dania-uncle-waheed', seasonNumber: 1, episodeNumber: 1, videoId: '-nFpzuAcDLM', officialUrl: 'https://www.youtube.com/watch?v=-nFpzuAcDLM', thumbnailUrl: 'https://i.ytimg.com/vi/-nFpzuAcDLM/hqdefault.jpg', description: 'الحلقة الأولى من دانيا والعم وحيد، منشورة على قناة YFC على YouTube. أُدرجت كمصدر فيديو مجتمعي إلى حين التحقق من قائمة الحلقات الكاملة.' },
   { id: 'ask-lebiba-ep1-community', title: 'اسألوا لبيبة — الحلقة الأولى', originalTitle: 'Ask Labiba — Episode 1', section: 'animation-ar', year: 2016, kind: 'حلقة كاملة — مصدر مجتمعي', language: 'العربية', sourceId: 'youtube-community-playlists', seriesId: 'ask-lebiba', seasonNumber: 1, episodeNumber: 1, videoId: 'VHpPJj4XS1Y', officialUrl: 'https://www.youtube.com/watch?v=VHpPJj4XS1Y', thumbnailUrl: 'https://i.ytimg.com/vi/VHpPJj4XS1Y/hqdefault.jpg', description: 'الحلقة الأولى من اسألوا لبيبة، منشورة على قناة Mini Tube للأطفال. مصدر مجتمعي؛ لم يتم العثور بعد على قائمة تشغيل كاملة موثوقة.' },
-  { id: 'al-manahil-community-playlist', title: 'المناهل — قائمة حلقات مجمعة', originalTitle: 'المناهل', section: 'animation-ar', year: 1987, kind: 'برنامج تعليمي — قائمة تشغيل مجتمعية', language: 'العربية', sourceId: 'youtube-community-playlists', seriesId: 'al-manahil', seasonNumber: 1, episodeNumber: 1, playlistId: 'PL7IOjT4VB-I6dObd-KXvagIAdb5N9XYd5', videoId: 'MD6__vdZ6Ms', officialUrl: 'https://www.youtube.com/watch?v=MD6__vdZ6Ms', thumbnailUrl: 'https://i.ytimg.com/vi/MD6__vdZ6Ms/hqdefault.jpg', description: 'قائمة تشغيل مجمعة عُثر على رابطها في مرجع تعليمي. ليست قائمة موثقة من جهة إنتاج المناهل؛ يعرضها DZ VISION عبر مشغل YouTube الرسمي، وقد تختلف الإتاحة.' },
-  { id: 'captain-majid-season1-playlist', title: 'الكابتن ماجد — الجزء الأول | قائمة الحلقات الكاملة', originalTitle: 'Captain Majid Full Episodes Season 1', section: 'animation-ar', year: 2026, kind: 'سلسلة كرتونية — قائمة تشغيل', language: 'العربية', sourceId: 'captain-majid-ar', seriesId: 'captain-majid-season1', seasonNumber: 1, episodeNumber: 1, playlistId: 'PLZ-CdRG36aUQ4iZuv-Ki8-GmD0-uBhV98', videoId: 'KsRSEMu6ljY', officialUrl: 'https://www.youtube.com/watch?v=KsRSEMu6ljY', thumbnailUrl: 'https://i.ytimg.com/vi/KsRSEMu6ljY/hqdefault.jpg', description: 'قائمة تشغيل من قناة الكابتن ماجد العربية الرسمية، تضم حلقات الجزء الأول. يبدأ المشغل داخل DZ VISION بقائمة YouTube المضمنة؛ قد تختلف الإتاحة حسب البلد وإعدادات الناشر.' },
+  {id: 'al-manahil-community-playlist', title: 'المناهل — قائمة حلقات مجمعة', originalTitle: 'المناهل', section: 'animation-ar', year: 1987, kind: 'برنامج تعليمي — قائمة تشغيل مجتمعية', language: 'العربية', sourceId: 'youtube-community-playlists', seriesId: 'al-manahil', seasonNumber: 1, episodeNumber: 1, playlistId: 'PL7IOjT4VB-I6dObd-KXvagIAdb5N9XYd5', videoId: 'MD6__vdZ6Ms', officialUrl: 'https://www.youtube.com/watch?v=MD6__vdZ6Ms', thumbnailUrl: 'https://i.ytimg.com/vi/MD6__vdZ6Ms/hqdefault.jpg', description: 'قائمة تشغيل مجمعة عُثر على رابطها في مرجع تعليمي. ليست قائمة موثقة من جهة إنتاج المناهل؛ يعرضها DZ VISION عبر مشغل YouTube الرسمي، وقد تختلف الإتاحة.' 
+    posterUrl: 'https://i.ytimg.com/vi/MD6__vdZ6Ms/hqdefault.jpg',
+  },
+  {id: 'captain-majid-season1-playlist', title: 'الكابتن ماجد — الجزء الأول | قائمة الحلقات الكاملة', originalTitle: 'Captain Majid Full Episodes Season 1', section: 'animation-ar', year: 2026, kind: 'سلسلة كرتونية — قائمة تشغيل', language: 'العربية', sourceId: 'captain-majid-ar', seriesId: 'captain-majid-season1', seasonNumber: 1, episodeNumber: 1, playlistId: 'PLZ-CdRG36aUQ4iZuv-Ki8-GmD0-uBhV98', videoId: 'KsRSEMu6ljY', officialUrl: 'https://www.youtube.com/watch?v=KsRSEMu6ljY', thumbnailUrl: 'https://i.ytimg.com/vi/KsRSEMu6ljY/hqdefault.jpg', description: 'قائمة تشغيل من قناة الكابتن ماجد العربية الرسمية، تضم حلقات الجزء الأول. يبدأ المشغل داخل DZ VISION بقائمة YouTube المضمنة؛ قد تختلف الإتاحة حسب البلد وإعدادات الناشر.' 
+    posterUrl: 'https://i.ytimg.com/vi/KsRSEMu6ljY/hqdefault.jpg',
+  },
 
   {
     id: 'voltron-force-playlist',
@@ -1872,8 +1876,7 @@ export const CINEMA_ITEMS = [
     publishedAt: '2021-09-18',
     description: 'حلقة تتناول العلاقة التاريخية بين الحروب وتطور بعض الممارسات والعلاجات الطبية.'
   },
-  {
-    id: 'playlist-cities-in-the-sky',
+  {id: 'playlist-cities-in-the-sky',
     title: 'مدن من السماء',
     originalTitle: 'مدن من السماء',
     section: 'documentary',
@@ -1888,9 +1891,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
   },
-  {
-    id: 'playlist-muslim-scholars',
+  {id: 'playlist-muslim-scholars',
     title: 'العلماء المسلمون',
     originalTitle: 'العلماء المسلمون',
     section: 'documentary',
@@ -1905,9 +1909,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
   },
-  {
-    id: 'playlist-arab-cookbook-manuscripts',
+  {id: 'playlist-arab-cookbook-manuscripts',
     title: 'موائد الأجداد | أقدم مخطوطات الطبخ العربي',
     originalTitle: 'موائد الأجداد | أقدم مخطوطات الطبخ العربي',
     section: 'documentary',
@@ -1922,9 +1927,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
   },
-  {
-    id: 'playlist-escape-natgeo-abu-dhabi',
+  {id: 'playlist-escape-natgeo-abu-dhabi',
     title: 'الهروب | ناشيونال جيوغرافيك أبوظبي',
     originalTitle: 'الهروب | ناشيونال جيوغرافيك أبوظبي',
     section: 'documentary',
@@ -1939,9 +1945,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@natgeoabudhabime',
   },
-  {
-    id: 'playlist-giant-factories-asharq',
+  {id: 'playlist-giant-factories-asharq',
     title: 'أسرار المصانع العملاقة',
     originalTitle: 'أسرار المصانع العملاقة',
     section: 'documentary',
@@ -1956,9 +1963,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
   },
-  {
-    id: 'playlist-volcanoes-and-humans',
+  {id: 'playlist-volcanoes-and-humans',
     title: 'البراكين والبشر',
     originalTitle: 'البراكين والبشر',
     section: 'documentary',
@@ -1973,9 +1981,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
   },
-  {
-    id: 'playlist-exploring-universe-motion',
+  {id: 'playlist-exploring-universe-motion',
     title: 'استكشاف حركة الكون | Discovery الشرق',
     originalTitle: 'استكشاف حركة الكون | Discovery الشرق',
     section: 'documentary',
@@ -1990,9 +1999,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
   },
-  {
-    id: 'playlist-dw-wild-nature-events',
+  {id: 'playlist-dw-wild-nature-events',
     title: 'اكتشف البرية | DW عربية',
     originalTitle: 'اكتشف البرية | DW عربية',
     section: 'documentary',
@@ -2007,9 +2017,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@dwdocarabia',
   },
-  {
-    id: 'playlist-our-planet-hd-arabic',
+  {id: 'playlist-our-planet-hd-arabic',
     title: 'كوكبنا | OUR PLANET HD بالعربية',
     originalTitle: 'كوكبنا | OUR PLANET HD بالعربية',
     section: 'documentary',
@@ -2024,9 +2035,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-arabic-epic-heroes',
+  {id: 'playlist-arabic-epic-heroes',
     title: 'أبطالنا | السير الشعبية العربية',
     originalTitle: 'أبطالنا | السير الشعبية العربية',
     section: 'documentary',
@@ -2041,9 +2053,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
   },
-  {
-    id: 'playlist-asharq-documentary-general',
+  {id: 'playlist-asharq-documentary-general',
     title: 'الشرق الوثائقية | قوائم القناة',
     originalTitle: 'الشرق الوثائقية | قوائم القناة',
     section: 'documentary',
@@ -2058,9 +2071,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
   },
-  {
-    id: 'playlist-strange-history-discovery',
+  {id: 'playlist-strange-history-discovery',
     title: 'غرائب تاريخية | Discovery الشرق',
     originalTitle: 'غرائب تاريخية | Discovery الشرق',
     section: 'documentary',
@@ -2075,9 +2089,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
   },
-  {
-    id: 'playlist-aliens-truth-fiction',
+  {id: 'playlist-aliens-truth-fiction',
     title: 'الكائنات الفضائية بين الحقيقة والخيال',
     originalTitle: 'الكائنات الفضائية بين الحقيقة والخيال',
     section: 'documentary',
@@ -2092,9 +2107,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
   },
-  {
-    id: 'playlist-gold-rush-mine-rescue',
+  {id: 'playlist-gold-rush-mine-rescue',
     title: 'حمى الذهب | إنقاذ أصحاب المناجم',
     originalTitle: 'حمى الذهب | إنقاذ أصحاب المناجم',
     section: 'documentary',
@@ -2109,9 +2125,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
   },
-  {
-    id: 'playlist-bigfoot-myth-truth',
+  {id: 'playlist-bigfoot-myth-truth',
     title: 'بيغ فوت | بين الأسطورة والحقيقة',
     originalTitle: 'بيغ فوت | بين الأسطورة والحقيقة',
     section: 'documentary',
@@ -2126,9 +2143,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
   },
-  {
-    id: 'playlist-kamal-khiat-documentaries',
+  {id: 'playlist-kamal-khiat-documentaries',
     title: 'أفلام وثائقية | كمال خياط',
     originalTitle: 'أفلام وثائقية | كمال خياط',
     section: 'documentary',
@@ -2143,9 +2161,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-mohamed-jaafari-documentaries',
+  {id: 'playlist-mohamed-jaafari-documentaries',
     title: 'أفلام وثائقية | محمد الجعفري',
     originalTitle: 'أفلام وثائقية | محمد الجعفري',
     section: 'documentary',
@@ -2160,9 +2179,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-sleep-history-documentaries',
+  {id: 'playlist-sleep-history-documentaries',
     title: 'وثائقيات للنوم | راوي التاريخ',
     originalTitle: 'وثائقيات للنوم | راوي التاريخ',
     section: 'documentary',
@@ -2177,9 +2197,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-political-assassinations-cultural-angle',
+  {id: 'playlist-political-assassinations-cultural-angle',
     title: 'اغتيالات سياسية | الزاوية الثقافية',
     originalTitle: 'اغتيالات سياسية | الزاوية الثقافية',
     section: 'documentary',
@@ -2194,9 +2215,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-mysterious-assassinations-whisper',
+  {id: 'playlist-mysterious-assassinations-whisper',
     title: 'اغتيالات غامضة | الوشوشة',
     originalTitle: 'اغتيالات غامضة | الوشوشة',
     section: 'documentary',
@@ -2211,9 +2233,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-natural-disasters-our-world',
+  {id: 'playlist-natural-disasters-our-world',
     title: 'الكوارث الطبيعية | عالمنا',
     originalTitle: 'الكوارث الطبيعية | عالمنا',
     section: 'documentary',
@@ -2228,9 +2251,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-dangerous-disasters-mysteries',
+  {id: 'playlist-dangerous-disasters-mysteries',
     title: 'أخطر الكوارث الطبيعية والألغاز الغامضة',
     originalTitle: 'أخطر الكوارث الطبيعية والألغاز الغامضة',
     section: 'documentary',
@@ -2245,9 +2269,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-crocodile-plover-china-zone',
+  {id: 'playlist-crocodile-plover-china-zone',
     title: 'بنكمل بعض | التمساح وطائر الزقزاق',
     originalTitle: 'بنكمل بعض | التمساح وطائر الزقزاق',
     section: 'documentary',
@@ -2262,9 +2287,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-amazon-forest-world',
+  {id: 'playlist-amazon-forest-world',
     title: 'عالم غابات الأمازون',
     originalTitle: 'عالم غابات الأمازون',
     section: 'documentary',
@@ -2279,9 +2305,10 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
-  {
-    id: 'playlist-documentary-nature-civilization',
+  {id: 'playlist-documentary-nature-civilization',
     title: 'وثائقي طبيعة وحضارة',
     originalTitle: 'وثائقي طبيعة وحضارة',
     section: 'documentary',
@@ -2296,6 +2323,8 @@ export const CINEMA_ITEMS = [
     
     
     description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+  
+    posterUrl: 'https://www.youtube.com/favicon.ico',
   },
   {
     id: 'september-last-survivors',

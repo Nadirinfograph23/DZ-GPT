@@ -68,6 +68,9 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-history-of-astron
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-quantum-computer' && item.videoId === 'XMrTrxP6ZnQ' && item.sourceId === 'daheeh-new-media-academy'), 'Daheeh quantum computer episode must use its exact official video');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-end-of-cold-war' && item.videoId === 'YrDrtS4bnhI' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '18:12'), 'Daheeh end of the Cold War episode must use the exact official video and duration');
 
+
+const documentaryVideoIds = DOCUMENTARY_ITEMS.map((item) => item.videoId);
+assert.equal(new Set(documentaryVideoIds).size, documentaryVideoIds.length, 'documentary catalogue must not contain duplicate video IDs');
 console.log('DZ VISION verified media catalogue tests passed');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-crime-forest-episode-4' && item.videoId === 'v4K23QYuC-E' && item.thumbnailUrl === 'https://i.ytimg.com/vi/v4K23QYuC-E/hqdefault.jpg'), 'Al Jazeera forest crime documentary must use exact publisher video and thumbnail');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-night-of-living-dead' && item.videoId === 'Ja4bpdR1Luo' && item.thumbnailUrl === 'https://i.ytimg.com/vi/Ja4bpdR1Luo/hqdefault.jpg'), 'Nat Geo night documentary must use exact publisher video and thumbnail');

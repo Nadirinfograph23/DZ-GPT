@@ -1120,6 +1120,24 @@ export const DOCUMENTARY_ITEMS = [
     availability: 'الفيديو من قناة Nat Geo Abu Dhabi الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
   },
 
+
+  {
+    id: 'asharq-khaddam-family-rule-syria',
+    title: 'مذكرات عبد الحليم خدام: كيف تحوّلت سوريا إلى دولة تحكمها عائلة واحدة؟',
+    section: 'documentary',
+    categoryIds: ['history', 'facts'],
+    sourceId: 'asharq-documentary',
+    language: 'العربية',
+    duration: '44:45',
+    publishedAt: '2026-10-08',
+    officialUrl: 'https://www.youtube.com/watch?v=G1cK63SOKgY',
+    videoId: 'G1cK63SOKgY',
+    thumbnailUrl: 'https://i.ytimg.com/vi/G1cK63SOKgY/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'وثائقي من مذكرات عبد الحليم خدام يتتبع انتقال السلطة في سوريا وتحوّل الحكم إلى نظام عائلي.',
+    availability: 'منسوب إلى قناة الشرق الوثائقية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+
 ];
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

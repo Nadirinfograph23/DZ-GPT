@@ -11,6 +11,8 @@ import '../styles/dz-cinema.css';
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
 const RECENT_KEY = 'dz-vision-recently-opened-v1';
 const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; description: string }> = {
+  'algerian-films': { imageUrl: 'https://i.ytimg.com/vi/gTHZunBn25E/hqdefault.jpg', eyebrow: 'ALGERIAN CINEMA', description: 'كلاسيكيات السينما الجزائرية: الكوميديا والذاكرة الثورية والدراما الاجتماعية.' },
+  'algerian-series': { imageUrl: 'https://i.ytimg.com/vi/HPmjZHHKbug/hqdefault.jpg', eyebrow: 'ALGERIAN SERIES', description: 'مسلسلات وسيت كوم جزائرية مرتبة حسب العمل والموسم.' },
   documentary: { imageUrl: 'https://media.topdocumentaryfilms.com/uploads/2026/06/netflix-documentaries.jpg', eyebrow: 'DOCUMENTARIES', description: 'رحلة بصرية بين الطبيعة والحياة البرية والتاريخ والعلوم والتكنولوجيا.' },
   'animation-ar': { imageUrl: 'https://i.ytimg.com/vi/-DH8UAlS5io/hqdefault.jpg', eyebrow: 'ARABIC ANIMATION', description: 'ذكريات الطفولة وأجمل الرسوم المتحركة المدبلجة إلى العربية.' },
   animation: { imageUrl: 'https://i.ytimg.com/vi/t0Q2otsqC4I/hqdefault.jpg', eyebrow: 'ANIMATION CLASSICS', description: 'كلاسيكيات الرسوم المتحركة ومغامرات الشخصيات المحبوبة.' },
@@ -253,6 +255,8 @@ export default function DZCinema() {
         { id: 'animation-ar', title: 'رسوم متحركة مدبلجة بالعربية', items: matchingItems.filter((item) => item.section === 'animation-ar') },
         { id: 'animation', title: 'الرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
         { id: 'documentary', title: 'الوثائقيات', items: matchingItems.filter((item) => item.section === 'documentary') },
+        { id: 'algerian-films', title: 'الأفلام الجزائرية', items: matchingItems.filter((item) => item.section === 'algerian-films') },
+        { id: 'algerian-series', title: 'المسلسلات الجزائرية', items: matchingItems.filter((item) => item.section === 'algerian-series') },
         { id: 'creators-ar', title: 'وثائقيات وصناع محتوى عرب', items: matchingItems.filter((item) => item.section === 'creators-ar') },
         { id: 'trailers', title: 'CINÉMA — أحدث الإعلانات الرسمية', items: matchingItems.filter((item) => item.section === 'trailers') },
         { id: 'kids', title: 'مساحة الأطفال', items: matchingItems.filter((item) => item.section === 'kids') },
@@ -270,6 +274,8 @@ export default function DZCinema() {
           return assigned.includes(category.id) || category.keywords.some((keyword) => searchable.includes(keyword.toLocaleLowerCase()));
         }),
       })).filter((shelf) => shelf.items.length > 0)
+    : ['algerian-films', 'algerian-series'].includes(activeSection)
+      ? (activeSection === 'algerian-films' ? [{ id: 'comedy', title: 'الأفلام الجزائرية الكوميدية والخالدة', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'historical', title: 'الأفلام الجزائرية الثورية والتاريخية', items: sectionItems.filter((item) => item.shelfId === 'historical') }, { id: 'drama', title: 'الأفلام الجزائرية الاجتماعية والدرامية', items: sectionItems.filter((item) => item.shelfId === 'drama') }] : [{ id: 'comedy', title: 'الكوميديا والسيت كوم', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'drama', title: 'الدراما والتاريخ والمجتمع', items: sectionItems.filter((item) => item.shelfId === 'drama') }]).filter((shelf) => shelf.items.length > 0)
     : ['animation-ar', 'animation'].includes(activeSection)
       ? Array.from(new Set(sectionItems.map((item) => item.sourceId).filter(Boolean))).map((sourceId) => ({
           id: sourceId,
@@ -282,6 +288,8 @@ export default function DZCinema() {
 
   const libraryCategoryCards = [
     { id: 'documentary', title: 'الوثائقيات', subtitle: 'الطبيعة والحيوانات والتاريخ والتكنولوجيا', item: matchingItems.find((item) => item.section === 'documentary') },
+    { id: 'algerian-films', title: 'الأفلام الجزائرية', subtitle: 'كوميديا وكلاسيكيات وثورة ودراما', item: matchingItems.find((item) => item.section === 'algerian-films'), imageUrl: SECTION_ARTWORK['algerian-films'].imageUrl },
+    { id: 'algerian-series', title: 'المسلسلات الجزائرية', subtitle: 'سيت كوم ودراما ومواسم كاملة', item: matchingItems.find((item) => item.section === 'algerian-series'), imageUrl: SECTION_ARTWORK['algerian-series'].imageUrl },
     { id: 'animation-ar', title: 'الكرتون', subtitle: 'سبيستون والكلاسيكيات المدبلجة', item: matchingItems.find((item) => item.section === 'animation-ar'), imageUrl: SECTION_ARTWORK['animation-ar'].imageUrl },
     { id: 'animation', title: 'الرسوم المتحركة', subtitle: 'كلاسيكيات ومغامرات عائلية', item: matchingItems.find((item) => item.section === 'animation'), imageUrl: SECTION_ARTWORK.animation.imageUrl },
     { id: 'kids', title: 'عالم الأطفال', subtitle: 'محتوى مرئي للصغار والعائلة', item: matchingItems.find((item) => item.section === 'kids'), imageUrl: SECTION_ARTWORK.kids.imageUrl },

@@ -62,6 +62,12 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-submarine-raiders' && 
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-moriscos-roots' && item.videoId === 'lWcSRzyByms'), 'aljazeera-moriscos-roots in main catalogue');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-tanks-french-doctrine' && item.videoId === '0MAqmiMfFNA'), 'aljazeera-tanks-french-doctrine in main catalogue');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-ufo-scientists-edge' && item.videoId === 'gf7xFPZSrVE'), 'natgeo-ufo-scientists-edge in main catalogue');
+
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-daxing-airport-engineering' && item.videoId === 'ZqaxBQ_SPkw' && item.sourceId === 'asharq-documentary' && item.duration === '51:39'), 'Asharq Daxing airport documentary must use the exact official video and duration');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-history-of-astronomy' && item.videoId === 'ul2BmQM1XA4' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '23:39'), 'Daheeh history of astronomy must use the exact official video and duration');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-quantum-computer' && item.videoId === 'XMrTrxP6ZnQ' && item.sourceId === 'daheeh-new-media-academy'), 'Daheeh quantum computer episode must use its exact official video');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-end-of-cold-war' && item.videoId === 'YrDrtS4bnhI' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '18:12'), 'Daheeh end of the Cold War episode must use the exact official video and duration');
+
 console.log('DZ VISION verified media catalogue tests passed');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'aljazeera-crime-forest-episode-4' && item.videoId === 'v4K23QYuC-E' && item.thumbnailUrl === 'https://i.ytimg.com/vi/v4K23QYuC-E/hqdefault.jpg'), 'Al Jazeera forest crime documentary must use exact publisher video and thumbnail');
 assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-night-of-living-dead' && item.videoId === 'Ja4bpdR1Luo' && item.thumbnailUrl === 'https://i.ytimg.com/vi/Ja4bpdR1Luo/hqdefault.jpg'), 'Nat Geo night documentary must use exact publisher video and thumbnail');
@@ -150,7 +156,7 @@ assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'dw-doc-ar' && sour
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'rt-arabic-docs' && source.url === 'https://www.youtube.com/@RTArabicDoc'), 'RT Arabic documentary directory must use the supplied YouTube channel');
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'al-arabiya-doc' && source.url === 'https://www.youtube.com/@AlArabiyaDoc'), 'Al Arabiya documentary directory must be present');
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'bbc-news-arabic-docs' && source.url === 'https://www.youtube.com/@BBCNewsArabic'), 'BBC News Arabic documentary directory must be present');
-assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'daheeh-new-media-academy' && source.url === 'https://www.youtube.com/@NewMediaAcademyLife'), 'Al Daheeh science and knowledge directory must be present');
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'daheeh-new-media-academy' && source.url === 'https://www.youtube.com/@NewMedia_Life'), 'Al Daheeh science and knowledge directory must be present');
 for (const id of ['natgeo-abu-dhabi-playlists','dw-arabic-documentary-playlists','aljazeera-doc-playlists','asharq-documentary-playlists','rt-arabic-documentary-playlists','al-arabiya-doc-playlists','bbc-news-arabic-documentaries','daheeh-documentary-playlists']) {
   assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === id), `documentary playlist directory ${id} must be indexed`);
 }

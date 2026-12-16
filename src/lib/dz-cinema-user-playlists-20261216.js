@@ -29,6 +29,6 @@ export const ADDITIONAL_DOCUMENTARY_ITEMS = ADDITIONAL_DOCUMENTARY_PLAYLISTS.map
 export const ADDITIONAL_CINEMA_ITEMS = ADDITIONAL_DOCUMENTARY_ITEMS.map((item) => ({
   id: item.id, title: item.title, originalTitle: item.title, section: 'documentary',
   shelfId: item.categoryIds[0], kind: 'سلسلة وثائقية — قائمة تشغيل', language: item.language,
-  sourceId: item.sourceId, officialUrl: item.officialUrl, playlistId: item.playlistId,
+  sourceId: item.sourceId, categoryIds: item.categoryIds, officialUrl: item.officialUrl, playlistId: item.playlistId,
   thumbnailUrl: item.thumbnailUrl, sortOrder: item.sortOrder, posterFallback: !item.thumbnailUrl, description: item.description
 }));

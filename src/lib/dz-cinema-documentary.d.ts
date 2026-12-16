@@ -19,6 +19,7 @@ export interface DocumentaryItem {
   title: string;
   section: string;
   categoryIds: string[];
+  sortOrder?: number;
   sourceId: string;
   language: string;
   duration?: string;

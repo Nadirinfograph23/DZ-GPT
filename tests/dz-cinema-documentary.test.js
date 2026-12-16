@@ -149,7 +149,10 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-night-of-living-d
 
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((item) => item.id === 'aljazeera-doc-playlists' && item.playlistsUrl === 'https://www.youtube.com/@aljazeeradocumentary/playlists'), 'Al Jazeera official playlist directory must be available');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((item) => item.id === 'natgeo-abu-dhabi-playlists' && item.playlistsUrl === 'https://www.youtube.com/@natgeoabudhabime/playlists'), 'Nat Geo official playlist directory must be available');
-assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.every((item) => item.channelUrl.startsWith('https://www.youtube.com/@') && item.playlistsUrl === item.channelUrl + '/playlists' && item.sort === 'newest-first'), 'playlist discovery must use official channel playlist indexes, not fabricated playlist IDs');
+const officialChannelDirectories = DOCUMENTARY_PLAYLIST_DIRECTORIES.filter((item) => item.channelUrl.startsWith('https://www.youtube.com/@'));
+const userPlaylistDirectories = DOCUMENTARY_PLAYLIST_DIRECTORIES.filter((item) => item.channelUrl.startsWith('https://www.youtube.com/playlist?list='));
+assert.ok(officialChannelDirectories.length > 0 && officialChannelDirectories.every((item) => item.playlistsUrl === item.channelUrl + '/playlists' && item.sort === 'newest-first'), 'channel discovery must use real official channel playlist indexes');
+assert.ok(userPlaylistDirectories.length > 0 && userPlaylistDirectories.every((item) => item.playlistsUrl === item.channelUrl && item.sort === 'playlist-order'), 'user-supplied playlist directories must preserve exact playlist URLs and their own playlist order');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-aircraft-flew-too-high' && item.videoId === 'k-Mf4_R4tmE' && item.duration === '45:11' && item.publishedAt === '2025-08-29'), 'Nat Geo aircraft documentary exact metadata');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-ufo-witnesses' && item.videoId === 'BsKEcV7cFOc' && item.duration === '42:19' && item.publishedAt === '2026-10-20'), 'Nat Geo UFO witnesses documentary exact metadata');
 

@@ -25,6 +25,7 @@ export interface DocumentaryItem {
   publishedAt?: string;
   officialUrl: string;
   videoId?: string;
+  playlistId?: string;
   thumbnailUrl?: string;
   playback?: 'publisher-embed' | 'catalogue-only';
   description: string;

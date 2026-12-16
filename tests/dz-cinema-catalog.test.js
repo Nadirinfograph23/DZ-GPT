@@ -158,3 +158,7 @@ for (const id of ['natgeo-abu-dhabi-playlists','dw-arabic-documentary-playlists'
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-72-hours-succession' && item.videoId === 'jSs9kCSIbwc' && item.sourceId === 'asharq-documentary' && item.duration === '33:47'), 'Asharq Khaddam 72-hour succession documentary must use exact publisher video and confirmed duration');
 
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-dhafra-turtles-full-episode' && item.videoId === 'PsdPpQptNCM' && item.sourceId === 'natgeo-abu-dhabi' && item.duration === '41:23'), 'Nat Geo Dhafra turtles full episode must use exact publisher video and confirmed duration');
+
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-family-rule-syria' && item.videoId === 'G1cK63SOKgY' && item.sourceId === 'asharq-documentary' && item.duration === '44:45'), 'Asharq Khaddam family rule documentary must use exact video and duration');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-boredom-science' && item.videoId === 'tLUqvthSY6s' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '15:05'), 'Daheeh science episode must use exact official video and duration');
+assert.equal(DOCUMENTARY_SOURCES.find((source) => source.id === 'daheeh-new-media-academy')?.url, 'https://www.youtube.com/@NewMedia_Life', 'Daheeh source must resolve to verified New Media Academy Life handle');

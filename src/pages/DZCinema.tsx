@@ -12,7 +12,7 @@ const STORAGE_KEY = 'dz-cinema-my-list-v1';
 const RECENT_KEY = 'dz-vision-recently-opened-v1';
 const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; description: string }> = {
   'algerian-films': { imageUrl: 'https://i.ytimg.com/vi/gTHZunBn25E/hqdefault.jpg', eyebrow: 'ALGERIAN CINEMA', description: 'كلاسيكيات السينما الجزائرية: الكوميديا والذاكرة الثورية والدراما الاجتماعية.' },
-  'algerian-series': { imageUrl: 'https://i.ytimg.com/vi/HPmjZHHKbug/hqdefault.jpg', eyebrow: 'ALGERIAN SERIES', description: 'مسلسلات وسيت كوم جزائرية مرتبة حسب العمل والموسم.' },
+  'algerian-series': { imageUrl: '', eyebrow: 'ALGERIAN SERIES', description: 'مسلسلات وسيت كوم جزائرية مرتبة حسب العمل والموسم.' },
   documentary: { imageUrl: 'https://media.topdocumentaryfilms.com/uploads/2026/06/netflix-documentaries.jpg', eyebrow: 'DOCUMENTARIES', description: 'رحلة بصرية بين الطبيعة والحياة البرية والتاريخ والعلوم والتكنولوجيا.' },
   'animation-ar': { imageUrl: 'https://i.ytimg.com/vi/-DH8UAlS5io/hqdefault.jpg', eyebrow: 'ARABIC ANIMATION', description: 'ذكريات الطفولة وأجمل الرسوم المتحركة المدبلجة إلى العربية.' },
   animation: { imageUrl: 'https://i.ytimg.com/vi/t0Q2otsqC4I/hqdefault.jpg', eyebrow: 'ANIMATION CLASSICS', description: 'كلاسيكيات الرسوم المتحركة ومغامرات الشخصيات المحبوبة.' },

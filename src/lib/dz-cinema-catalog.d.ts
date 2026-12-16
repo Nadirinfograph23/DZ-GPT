@@ -3,6 +3,8 @@ export interface CinemaItem {
   title: string;
   originalTitle: string;
   section: string;
+  /** UI shelf grouping within a curated section. */
+  shelfId?: string;
   year?: number;
   duration?: string;
   kind: string;

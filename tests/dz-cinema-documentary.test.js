@@ -283,3 +283,9 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'playlist-20261216-intern
 assert.equal(new Set(DOCUMENTARY_ITEMS.map((item) => item.id)).size, DOCUMENTARY_ITEMS.length, 'documentary item IDs must be unique');
 
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.categoryIds.every((id) => DOCUMENTARY_CATEGORIES.some((category) => category.id === id))), 'all documentary category tags must map to a visible category');
+
+assert.ok(DOCUMENTARY_CATEGORIES.findIndex((item) => item.id === 'history') < DOCUMENTARY_CATEGORIES.findIndex((item) => item.id === 'technology'), 'history must precede technology');
+assert.ok(DOCUMENTARY_CATEGORIES.some((item) => item.id === 'space'), 'space must have a dedicated shelf');
+assert.ok(DOCUMENTARY_CATEGORIES.some((item) => item.id === 'exploration'), 'exploration must have a dedicated shelf');
+assert.ok(DOCUMENTARY_CATEGORIES.some((item) => item.id === 'culture'), 'culture must have a dedicated shelf');
+assert.ok(DOCUMENTARY_ITEMS.filter((item) => item.id.startsWith('playlist-20261216-')).every((item) => item.thumbnailUrl && item.playlistId), 'new documentary playlists need matching cover artwork and playlist IDs');

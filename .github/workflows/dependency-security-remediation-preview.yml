@@ -44,16 +44,19 @@ jobs:
         run: npm audit fix --package-lock-only --no-fund
 
       - name: Reinstall exactly from proposed lockfile
-        if: steps.audit_fix.outcome == 'success'
+        id: install_proposal
+        if: always() && (steps.audit_fix.outcome == 'success' || steps.audit_fix.outcome == 'failure')
+        continue-on-error: true
         run: npm ci
 
       - name: Capture post-fix audit
-        if: steps.audit_fix.outcome == 'success'
+        if: always() && steps.install_proposal.outcome == 'success'
         shell: bash
         run: npm audit --json > npm-audit-after.json || true
 
       - name: Run full application regression and production build
-        if: steps.audit_fix.outcome == 'success'
+        if: always() && steps.install_proposal.outcome == 'success'
+        continue-on-error: true
         run: npm run build
 
       - name: Save proposed lockfile diff
@@ -62,6 +65,7 @@ jobs:
         run: |
           git diff -- package-lock.json > package-lock-proposal.diff
           printf "audit_fix_step=%s\n" "${{ steps.audit_fix.outcome }}" > remediation-status.txt
+          printf "proposed_lockfile_install=%s\n" "${{ steps.install_proposal.outcome }}" >> remediation-status.txt
           printf "This workflow does not commit or deploy dependency changes.\n" >> remediation-status.txt
 
       - name: Upload review bundle

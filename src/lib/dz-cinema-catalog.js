@@ -653,7 +653,7 @@ export const CINEMA_ITEMS = [
   {
     id: 'aesops-fables-hikayat-la-tunsa-ar-playlist',
     title: 'حكايات لا تنسى | جميع الحلقات',
-    originalTitle: 'Manga Aesop Monogatari / Aesop's Fables',
+    originalTitle: "Manga Aesop Monogatari / Aesop's Fables",
     section: 'animation-ar',
     year: 1983,
     kind: 'سلسلة كرتونية — قائمة تشغيل',

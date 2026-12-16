@@ -1,0 +1,114 @@
+name: Apply verified dependency remediation candidate
+
+on:
+  push:
+    branches:
+      - security/dependency-remediation-apply-20261216
+    paths:
+      - .github/workflows/dependency-remediation-apply.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apply-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: security/dependency-remediation-apply-20261216
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install current lockfile
+        run: npm ci
+
+      - name: Apply non-forced compatible audit fixes
+        run: npm audit fix --package-lock-only --no-fund || true
+
+      - name: Apply only the verified dependency candidates
+        run: |
+          npm pkg delete "dependencies.@imgly/background-removal"
+          npm pkg set "dependencies.pdfjs-dist=^6.5.438" "dependencies.sharp=^0.35.6"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Reinstall exactly from proposed lockfile
+        run: npm ci
+
+      - name: Verify final audit has no critical advisories and expected remaining items
+        shell: bash
+        run: |
+          npm audit --json > dependency-audit-final.json || true
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('dependency-audit-final.json', 'utf8'));
+          const totals = report.metadata?.vulnerabilities || {};
+          console.log('Final dependency audit:', JSON.stringify(totals));
+          if (totals.critical !== 0) throw new Error('Critical advisories remain');
+          if (totals.high !== 1 || totals.moderate !== 4 || totals.total !== 5) {
+            throw new Error('Audit totals differ from the reviewed candidate (expected 1 high, 4 moderate, 5 total)');
+          }
+          if (!report.vulnerabilities?.xlsx || !report.vulnerabilities?.cheerio) {
+            throw new Error('Expected unresolved xlsx/cheerio advisories were not present; inspect audit report');
+          }
+          NODE
+
+      - name: Run complete DZ Agent regression suite and production build
+        run: npm run build
+
+      - name: Runtime smoke test PDF.js parsing and Sharp image conversion
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import sharp from 'sharp';
+          import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+
+          const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#123456"/></svg>');
+          const png = await sharp(svg).png().toBuffer();
+          const image = await sharp(png).metadata();
+          assert.equal(image.format, 'png');
+          assert.equal(image.width, 2);
+          assert.equal(image.height, 2);
+
+          const objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << >> /Contents 4 0 R >>',
+            '<< /Length 0 >>\\nstream\\n\\nendstream'
+          ];
+          let pdf = '%PDF-1.4\\n';
+          const offsets = [0];
+          for (let i = 0; i < objects.length; i++) {
+            offsets.push(Buffer.byteLength(pdf, 'binary'));
+            pdf += `${i + 1} 0 obj\\n${objects[i]}\\nendobj\\n`;
+          }
+          const xrefOffset = Buffer.byteLength(pdf, 'binary');
+          pdf += `xref\\n0 ${objects.length + 1}\\n0000000000 65535 f \\n`;
+          for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, '0')} 00000 n \\n`;
+          pdf += `trailer\\n<< /Size ${objects.length + 1} /Root 1 0 R >>\\nstartxref\\n${xrefOffset}\\n%%EOF`;
+          const task = pdfjs.getDocument({ data: new Uint8Array(Buffer.from(pdf, 'binary')), isEvalSupported: false });
+          const document = await task.promise;
+          assert.equal(document.numPages, 1);
+          const page = await document.getPage(1);
+          assert.equal(page.pageNumber, 1);
+          assert.equal(page.getViewport({ scale: 1 }).width, 100);
+          await task.destroy();
+          console.log('PDF.js parse smoke test: PASS');
+          console.log('Sharp SVG-to-PNG smoke test: PASS');
+          NODE
+
+      - name: Verify Node engine metadata remains aligned
+        run: |
+          node --input-type=module -e "import p from './package.json' with { type: 'json' }; import fs from 'node:fs'; const l=JSON.parse(fs.readFileSync('package-lock.json')); if (p.engines?.node !== l.packages['']?.engines?.node) throw new Error('package.json and lockfile Node engine mismatch'); console.log('Node engine metadata:', p.engines.node);"
+
+      - name: Commit only dependency manifests and remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/dependency-remediation-apply.yml
+          git add package.json package-lock.json
+          git commit -m "security: apply verified dependency remediation"
+          git push origin HEAD:security/dependency-remediation-apply-20261216

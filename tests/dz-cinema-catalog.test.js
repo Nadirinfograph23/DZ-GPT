@@ -156,3 +156,5 @@ for (const id of ['natgeo-abu-dhabi-playlists','dw-arabic-documentary-playlists'
 }
 
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-72-hours-succession' && item.videoId === 'jSs9kCSIbwc' && item.sourceId === 'asharq-documentary' && item.duration === '33:47'), 'Asharq Khaddam 72-hour succession documentary must use exact publisher video and confirmed duration');
+
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-dhafra-turtles-full-episode' && item.videoId === 'PsdPpQptNCM' && item.sourceId === 'natgeo-abu-dhabi' && item.duration === '41:23'), 'Nat Geo Dhafra turtles full episode must use exact publisher video and confirmed duration');

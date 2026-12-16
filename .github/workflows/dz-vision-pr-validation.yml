@@ -99,6 +99,17 @@ jobs:
             }
           '
 
+      - name: Preserve dependency security reports for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-security-reports
+          path: |
+            npm-audit-report.json
+            npm-audit-fix-plan.json
+          if-no-files-found: warn
+          retention-days: 3
+
       - name: Apply Cloudflare compatibility patches
         run: npm run postinstall
 

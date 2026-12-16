@@ -14,6 +14,7 @@ export interface CinemaItem {
   sourceId: string;
   /** Shared playlist key for episodes belonging to one series. */
   seriesId?: string;
+  sortOrder?: number;
   episodeNumber?: number;
   seasonNumber?: number;
   officialUrl?: string;

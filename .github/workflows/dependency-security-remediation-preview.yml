@@ -1,6 +1,9 @@
 name: Dependency security remediation preview
 
 on:
+  push:
+    branches:
+      - security/audit-compatible-remediation-preview-20261216
   pull_request:
     branches:
       - feature/dz-vision-arabic-cartoons-no-anime-v2-20261215

@@ -4,7 +4,7 @@ import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_TRAILER_PUBLISHERS } from '../src
 
 assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include multiple title-specific entries');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg' && item.sourceId === 'free-documentary-nature'), 'Banda Sea documentary must use the exact verified publisher video and matching thumbnail');
-assert.equal(DOCUMENTARY_CATEGORIES.length, 9, 'documentary library must expose nine agreed categories');
+assert.equal(DOCUMENTARY_CATEGORIES.length, 12, 'documentary library must expose twelve ordered subject shelves');
 assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.length >= 60, 'documentary discovery directory must include the expanded user-supplied playlist set');
 assert.ok(DOCUMENTARY_SOURCES.length >= 10, 'documentary directory must include an expanded set of publisher sources');
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'arte' && source.url === 'https://www.youtube.com/@arte'), 'official ARTE French documentary source must be available');

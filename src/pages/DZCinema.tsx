@@ -251,12 +251,12 @@ export default function DZCinema() {
   const recentItems = recentIds.map((id) => allItems.find((item) => item.id === id)).filter((item): item is CinemaItem => Boolean(item));
   const shelves = activeSection === 'home'
     ? [
-        { id: 'recent', title: 'آخر ما فتحته', items: recentItems.filter((item) => matchingItems.some((match) => match.id === item.id)) },
-        { id: 'animation-ar', title: 'رسوم متحركة مدبلجة بالعربية', items: matchingItems.filter((item) => item.section === 'animation-ar') },
+        { id: 'recent', title: 'تابع المشاهدة', items: recentItems.filter((item) => matchingItems.some((match) => match.id === item.id)) },
+        { id: 'algerian-films', title: 'من ذاكرة السينما الجزائرية', items: matchingItems.filter((item) => item.section === 'algerian-films') },
+        { id: 'algerian-series', title: 'مسلسلات جزائرية تستحق المشاهدة', items: matchingItems.filter((item) => item.section === 'algerian-series') },
+        { id: 'documentary', title: 'مختارات وثائقية من DZ VISION', items: matchingItems.filter((item) => item.section === 'documentary') },
+        { id: 'animation-ar', title: 'كرتون عربي — ذكريات الطفولة', items: matchingItems.filter((item) => item.section === 'animation-ar') },
         { id: 'animation', title: 'الرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
-        { id: 'documentary', title: 'الوثائقيات', items: matchingItems.filter((item) => item.section === 'documentary') },
-        { id: 'algerian-films', title: 'الأفلام الجزائرية', items: matchingItems.filter((item) => item.section === 'algerian-films') },
-        { id: 'algerian-series', title: 'المسلسلات الجزائرية', items: matchingItems.filter((item) => item.section === 'algerian-series') },
         { id: 'creators-ar', title: 'وثائقيات وصناع محتوى عرب', items: matchingItems.filter((item) => item.section === 'creators-ar') },
         { id: 'trailers', title: 'CINÉMA — أحدث الإعلانات الرسمية', items: matchingItems.filter((item) => item.section === 'trailers') },
         { id: 'kids', title: 'مساحة الأطفال', items: matchingItems.filter((item) => item.section === 'kids') },

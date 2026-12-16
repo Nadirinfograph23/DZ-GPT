@@ -31,6 +31,8 @@ export interface CinemaItem {
   playbackLicenseUrl?: string;
   thumbnailUrl?: string;
   posterUrl?: string;
+  /** Render a branded title-led poster when no matching artwork is verified. */
+  posterFallback?: boolean;
   license?: string;
   featured?: boolean;
   description: string;

@@ -695,7 +695,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLSJvCXHN5RFQ',
     playlistId: 'PLSJvCXHN5RFQ',
     posterUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@aljazeeradocumentary", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-muslim-scholars',
@@ -708,7 +708,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE94VLoOE3p5g1qx3gLKIEhwU',
     playlistId: 'PLmrET10kAE94VLoOE3p5g1qx3gLKIEhwU',
     posterUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@aljazeeradocumentary", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-arab-cookbook-manuscripts',
@@ -721,7 +721,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE97pBBH01nk700RP9qGP-pck',
     playlistId: 'PLmrET10kAE97pBBH01nk700RP9qGP-pck',
     posterUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@aljazeeradocumentary", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-escape-natgeo-abu-dhabi',
@@ -734,7 +734,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLaZg-cX28hcQwIDdBzB5KLozuuoiaJCyw',
     playlistId: 'PLaZg-cX28hcQwIDdBzB5KLozuuoiaJCyw',
     posterUrl: 'https://unavatar.io/youtube/@natgeoabudhabime',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@natgeoabudhabime", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-giant-factories-asharq',
@@ -747,7 +747,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCKsYTPFokEumU-uGtqOkbTx',
     playlistId: 'PLG1kVsrfeQCKsYTPFokEumU-uGtqOkbTx',
     posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@AsharqDoc", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-volcanoes-and-humans',
@@ -760,7 +760,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLG1kVsrfeQCJzOx_Y24ljcrHDLQ3bchIG',
     playlistId: 'PLG1kVsrfeQCJzOx_Y24ljcrHDLQ3bchIG',
     posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@AsharqDoc", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-exploring-universe-motion',
@@ -773,7 +773,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-181qjxm429U6m2WfzMfB9G',
     playlistId: 'PLRCSMymrD3-181qjxm429U6m2WfzMfB9G',
     posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@AsharqDoc", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-dw-wild-nature-events',
@@ -786,7 +786,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLRIVJWpFRimk2gkJGcApVv-995jpFOher',
     playlistId: 'PLRIVJWpFRimk2gkJGcApVv-995jpFOher',
     posterUrl: 'https://unavatar.io/youtube/@dwdocarabia',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@dwdocarabia", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-our-planet-hd-arabic',
@@ -799,7 +799,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PL-RGV0tjvaHuir3GYoRRISteypul4aKnN',
     playlistId: 'PL-RGV0tjvaHuir3GYoRRISteypul4aKnN',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-arabic-epic-heroes',
@@ -812,7 +812,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLmrET10kAE969YJBUlKVReAuY3LkSlApf',
     playlistId: 'PLmrET10kAE969YJBUlKVReAuY3LkSlApf',
     posterUrl: 'https://unavatar.io/youtube/@aljazeeradocumentary',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@aljazeeradocumentary", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-asharq-documentary-general',
@@ -825,7 +825,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLPhpNoH5fAh_D-vh6yo6RNKlNHdbSshI6',
     playlistId: 'PLPhpNoH5fAh_D-vh6yo6RNKlNHdbSshI6',
     posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@AsharqDoc", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-strange-history-discovery',
@@ -838,7 +838,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-0HIi9h8mUtCK8uaQ-eyA3g',
     playlistId: 'PLRCSMymrD3-0HIi9h8mUtCK8uaQ-eyA3g',
     posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@AsharqDoc", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-aliens-truth-fiction',
@@ -851,7 +851,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLRCSMymrD3-0RQnxIP2gUt7UAwNZzpS0K',
     playlistId: 'PLRCSMymrD3-0RQnxIP2gUt7UAwNZzpS0K',
     posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@AsharqDoc", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-gold-rush-mine-rescue',
@@ -864,7 +864,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLUU7YHbCebD55qdHzZmz42m7-S2U30LgB',
     playlistId: 'PLUU7YHbCebD55qdHzZmz42m7-S2U30LgB',
     posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@AsharqDoc", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-bigfoot-myth-truth',
@@ -877,7 +877,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLzvo82A6fuxrphNgTd9oW2oSYjO_pbAtI',
     playlistId: 'PLzvo82A6fuxrphNgTd9oW2oSYjO_pbAtI',
     posterUrl: 'https://unavatar.io/youtube/@AsharqDoc',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://unavatar.io/youtube/@AsharqDoc", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-kamal-khiat-documentaries',
@@ -890,7 +890,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLmU_QJzX_ybrEa9gUNJ-t49Kw-NfLQcdO',
     playlistId: 'PLmU_QJzX_ybrEa9gUNJ-t49Kw-NfLQcdO',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-mohamed-jaafari-documentaries',
@@ -903,7 +903,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLTwbNMlULeTBxolq5Rdff1EGgBaVofA8d',
     playlistId: 'PLTwbNMlULeTBxolq5Rdff1EGgBaVofA8d',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-sleep-history-documentaries',
@@ -916,7 +916,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PL2EOvLP_mQ4ptK_0NpdiiGMO5PnN6KLvi',
     playlistId: 'PL2EOvLP_mQ4ptK_0NpdiiGMO5PnN6KLvi',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-political-assassinations-cultural-angle',
@@ -929,7 +929,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLgl7kd2c9NkyVVeIIeH59aKATa973Y5qD',
     playlistId: 'PLgl7kd2c9NkyVVeIIeH59aKATa973Y5qD',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-mysterious-assassinations-whisper',
@@ -942,7 +942,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLC0JtR0t6Q8U',
     playlistId: 'PLC0JtR0t6Q8U',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-natural-disasters-our-world',
@@ -955,7 +955,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLvad0l8x4NMK5w_gRana-QO_PIzfpQl2I',
     playlistId: 'PLvad0l8x4NMK5w_gRana-QO_PIzfpQl2I',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-dangerous-disasters-mysteries',
@@ -968,7 +968,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLSro_gzmlcOU',
     playlistId: 'PLSro_gzmlcOU',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-crocodile-plover-china-zone',
@@ -981,7 +981,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLEK_cozhlpOuRkGGvOYaw9579UVUfEEu3',
     playlistId: 'PLEK_cozhlpOuRkGGvOYaw9579UVUfEEu3',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-amazon-forest-world',
@@ -994,7 +994,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLVDqsELt8Zr8',
     playlistId: 'PLVDqsELt8Zr8',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'playlist-documentary-nature-civilization',
@@ -1007,7 +1007,7 @@ export const CINEMA_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLWbH0axPcigsnhrh1RyJje-C2miRUPTH_',
     playlistId: 'PLWbH0axPcigsnhrh1RyJje-C2miRUPTH_',
     posterUrl: 'https://www.youtube.com/favicon.ico',
-    description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
+    thumbnailUrl: "https://www.youtube.com/favicon.ico", description: 'قائمة تشغيل YouTube أرسلها المستخدم. فهرس اكتشاف للمحتوى؛ لم تُراجع جميع عناصرها بعد، ولا يعني إدراجها تأكيد ملكية الحقوق أو اكتمال الحلقات أو إتاحة التضمين.'
   },
   {
     id: 'september-last-survivors',

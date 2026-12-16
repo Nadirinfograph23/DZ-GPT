@@ -241,3 +241,90 @@ jobs:
             sharp-major-audit.json
           if-no-files-found: warn
           retention-days: 7
+
+  preview-combined-runtime-smoke:
+    name: Test combined security candidate and PDF/Sharp runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Install current lockfile
+        run: npm ci
+      - name: Apply compatible fixes without force
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --no-fund
+      - name: Prepare combined candidate only
+        run: |
+          npm pkg delete "dependencies.@imgly/background-removal"
+          npm pkg set "dependencies.pdfjs-dist=^6.5.438" "dependencies.sharp=^0.35.6"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install combined candidate
+        id: install_candidate
+        run: npm ci
+      - name: Capture combined candidate audit
+        if: always() && steps.install_candidate.outcome == 'success'
+        shell: bash
+        run: npm audit --json > combined-candidate-audit.json || true
+      - name: Run complete application regression and production build
+        if: always() && steps.install_candidate.outcome == 'success'
+        run: npm run build
+      - name: Runtime smoke test PDF.js parsing and Sharp image conversion
+        if: always() && steps.install_candidate.outcome == 'success'
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import sharp from 'sharp';
+          import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+
+          const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#123456"/></svg>');
+          const png = await sharp(svg).png().toBuffer();
+          const image = await sharp(png).metadata();
+          assert.equal(image.format, 'png');
+          assert.equal(image.width, 2);
+          assert.equal(image.height, 2);
+
+          const objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << >> /Contents 4 0 R >>',
+            '<< /Length 0 >>\nstream\n\nendstream'
+          ];
+          let pdf = '%PDF-1.4\n';
+          const offsets = [0];
+          for (let i = 0; i < objects.length; i++) {
+            offsets.push(Buffer.byteLength(pdf, 'binary'));
+            pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
+          }
+          const xrefOffset = Buffer.byteLength(pdf, 'binary');
+          pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+          for (const offset of offsets.slice(1)) {
+            pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
+          }
+          pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+          const task = pdfjs.getDocument({ data: new Uint8Array(Buffer.from(pdf, 'binary')), isEvalSupported: false });
+          const document = await task.promise;
+          assert.equal(document.numPages, 1);
+          const page = await document.getPage(1);
+          assert.equal(page.pageNumber, 1);
+          assert.equal(page.getViewport({ scale: 1 }).width, 100);
+          await document.destroy();
+          console.log('PDF.js parse smoke test: PASS');
+          console.log('Sharp SVG-to-PNG smoke test: PASS');
+          NODE
+      - name: Upload combined candidate review bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-dependency-runtime-candidate
+          path: |
+            package.json
+            package-lock.json
+            combined-candidate-audit.json
+          if-no-files-found: warn
+          retention-days: 7

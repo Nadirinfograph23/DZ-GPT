@@ -781,3 +781,11 @@
 .dzc-page .dzc-series-episode-copy small{font-size:10px;color:#98a2b2}
 .dzc-page .dzc-series-episode>svg{flex:none;color:#e98c9b}
 @media(max-width:640px){.dzc-page .dzc-doc-channel-logo{width:64px;height:64px}.dzc-page .dzc-doc-channel-card{padding:13px 8px}}
+
+.dzc-season-picker{margin:18px 0;padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.035)}
+.dzc-season-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;color:#fff}
+.dzc-season-picker-heading span{font-size:11px;color:#aab4c6}
+.dzc-season-picker-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}
+.dzc-season-picker-list button{flex:0 0 auto;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 12px;background:#151b29;color:#e8edf7;font-size:12px;cursor:pointer}
+.dzc-season-picker-list button.active{background:#245b9a;border-color:#68a9ed;color:#fff}
+.dzc-recommendations{margin-top:18px}

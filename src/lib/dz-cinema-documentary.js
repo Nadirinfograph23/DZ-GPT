@@ -1,3 +1,5 @@
+import { ADDITIONAL_DOCUMENTARY_ITEMS } from './dz-cinema-user-playlists-20261216.js';
+
 /**
  * DZ DOCUMENTARY — discovery taxonomy and verified publisher entries.
  * A publisher link is not an assertion of ad-free playback or redistribution rights.
@@ -3277,7 +3279,8 @@ export const DOCUMENTARY_ITEMS = [
     playback: 'catalogue-only',
     description: 'رابط مباشر أرسله المستخدم. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة؛ يجب التحقق منها قبل اعتماد التشغيل.',
     availability: 'رابط مقدم من المستخدم؛ يلزم التحقق من الناشر والتضمين والإتاحة الجغرافية.'
-  }
+  },
+  ...ADDITIONAL_DOCUMENTARY_ITEMS
 ];
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

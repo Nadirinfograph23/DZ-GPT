@@ -65,7 +65,7 @@ assert.ok(CINEMA_ITEMS.some((item) => item.id === 'natgeo-ufo-scientists-edge' &
 
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-daxing-airport-engineering' && item.videoId === 'ZqaxBQ_SPkw' && item.sourceId === 'asharq-documentary' && item.duration === '51:39'), 'Asharq Daxing airport documentary must use the exact official video and duration');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-history-of-astronomy' && item.videoId === 'ul2BmQM1XA4' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '23:39'), 'Daheeh history of astronomy must use the exact official video and duration');
-assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-quantum-computer' && item.videoId === 'XMrTrxP6ZnQ' && item.sourceId === 'daheeh-new-media-academy'), 'Daheeh quantum computer episode must use its exact official video');
+assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-quantum-computer' && item.videoId === 'XMrTrxP6ZnQ' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '26:39'), 'Daheeh quantum computer episode must use its exact official video');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-end-of-cold-war' && item.videoId === 'YrDrtS4bnhI' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '18:12'), 'Daheeh end of the Cold War episode must use the exact official video and duration');
 
 

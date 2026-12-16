@@ -1,4 +1,5 @@
 import { DOCUMENTARY_SOURCES } from './dz-cinema-documentary.js';
+import { ADDITIONAL_CINEMA_ITEMS } from './dz-cinema-user-playlists-20261216.js';
 
 /**
  * DZ VISION — curated source directory.
@@ -1433,7 +1434,8 @@ export const CINEMA_ITEMS = [
   { id: 'dz-series-jith3-moshtarak', title: "جذع مشترك", originalTitle: "جذع مشترك", section: 'algerian-series', shelfId: 'drama', kind: 'مسلسل جزائري — قائمة تشغيل', language: 'العربية', sourceId: 'youtube-user-submitted', officialUrl: 'https://www.youtube.com/playlist?list=PLcYJXtxPnMY1TH-xa_toQXIrgdo-sJzdi', playlistId: 'PLcYJXtxPnMY1TH-xa_toQXIrgdo-sJzdi', posterFallback: true, description: 'قائمة تشغيل أرسلها المستخدم. تُفتح الحلقات داخل مشغل YouTube المضمن في DZ VISION؛ لم يتم بعد تدقيق ترتيب جميع الحلقات أو اكتمال الموسم أو إتاحته في الجزائر.' },
   { id: 'dz-series-al-henna', title: "الحنة", originalTitle: "الحنة", section: 'algerian-series', shelfId: 'drama', kind: 'مسلسل جزائري — قائمة تشغيل', language: 'العربية', sourceId: 'youtube-user-submitted', officialUrl: 'https://www.youtube.com/playlist?list=PLKpn09pt34-c-Re11kXbz8EA-j5lVkIGf', playlistId: 'PLKpn09pt34-c-Re11kXbz8EA-j5lVkIGf', posterUrl: "https://media.almashhad.com/twitter/1769538042760_cHcVF.webp", description: 'قائمة تشغيل أرسلها المستخدم. تُفتح الحلقات داخل مشغل YouTube المضمن في DZ VISION؛ لم يتم بعد تدقيق ترتيب جميع الحلقات أو اكتمال الموسم أو إتاحته في الجزائر.' },
   { id: 'dz-series-maqtoo3-min-shajara', title: "مقطوع من شجرة", originalTitle: "مقطوع من شجرة", section: 'algerian-series', shelfId: 'drama', kind: 'مسلسل جزائري — قائمة تشغيل', language: 'العربية', sourceId: 'youtube-user-submitted', officialUrl: 'https://www.youtube.com/playlist?list=PLMpbZPzQIgUUxXnfQfnbQhzmJz_XXeF9l', playlistId: 'PLMpbZPzQIgUUxXnfQfnbQhzmJz_XXeF9l', posterFallback: true, description: 'قائمة تشغيل أرسلها المستخدم. تُفتح الحلقات داخل مشغل YouTube المضمن في DZ VISION؛ لم يتم بعد تدقيق ترتيب جميع الحلقات أو اكتمال الموسم أو إتاحته في الجزائر.' },
-  { id: 'dz-series-macha3er', title: "مشاعر", originalTitle: "مشاعر", section: 'algerian-series', shelfId: 'drama', kind: 'مسلسل جزائري — قائمة تشغيل', language: 'العربية', sourceId: 'youtube-user-submitted', officialUrl: 'https://www.youtube.com/playlist?list=PLBz-k87HMzYGtsre4mO9UHYUsT44nHxvd', playlistId: 'PLBz-k87HMzYGtsre4mO9UHYUsT44nHxvd', posterFallback: true, description: 'قائمة تشغيل أرسلها المستخدم. تُفتح الحلقات داخل مشغل YouTube المضمن في DZ VISION؛ لم يتم بعد تدقيق ترتيب جميع الحلقات أو اكتمال الموسم أو إتاحته في الجزائر.' }
+  { id: 'dz-series-macha3er', title: "مشاعر", originalTitle: "مشاعر", section: 'algerian-series', shelfId: 'drama', kind: 'مسلسل جزائري — قائمة تشغيل', language: 'العربية', sourceId: 'youtube-user-submitted', officialUrl: 'https://www.youtube.com/playlist?list=PLBz-k87HMzYGtsre4mO9UHYUsT44nHxvd', playlistId: 'PLBz-k87HMzYGtsre4mO9UHYUsT44nHxvd', posterFallback: true, description: 'قائمة تشغيل أرسلها المستخدم. تُفتح الحلقات داخل مشغل YouTube المضمن في DZ VISION؛ لم يتم بعد تدقيق ترتيب جميع الحلقات أو اكتمال الموسم أو إتاحته في الجزائر.' },
+  ...ADDITIONAL_CINEMA_ITEMS
 ];
 
 export function getCinemaSource(sourceId) {

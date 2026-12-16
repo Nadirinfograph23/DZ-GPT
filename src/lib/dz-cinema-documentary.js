@@ -37,7 +37,7 @@ export const DOCUMENTARY_SOURCES = [
   { id: 'rt-arabic-docs', name: 'RT Arabic الوثائقية', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@RTArabicDoc', url: 'https://www.youtube.com/@RTArabicDoc', categories: ['history', 'facts', 'technology'], status: 'رابط قناة مقدم من المستخدم؛ تُراجع هوية الناشر والفيديوهات الفردية قبل اعتماد أي مادة قابلة للتشغيل.' },
   { id: 'al-arabiya-doc', name: 'العربية الوثائقية | Al Arabiya Documentary', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@AlArabiyaDoc', url: 'https://www.youtube.com/@AlArabiyaDoc', categories: ['history', 'facts', 'technology'], status: 'رابط قناة مقدم من المستخدم؛ تُراجع هوية الناشر والفيديوهات الفردية قبل اعتماد أي مادة قابلة للتشغيل.' },
   { id: 'bbc-news-arabic-docs', name: 'BBC News عربي | وثائقيات', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@BBCNewsArabic', url: 'https://www.youtube.com/@BBCNewsArabic', categories: ['history', 'facts', 'technology', 'animals'], status: 'قناة أخبار عربية؛ تُفهرس المواد الوثائقية فقط بعد التحقق من أنها فيلم أو حلقة كاملة وليست تقريراً إخبارياً قصيراً.' },
-  { id: 'daheeh-new-media-academy', name: 'الدحيح | New Media Academy Life', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@NewMediaAcademyLife', url: 'https://www.youtube.com/@NewMediaAcademyLife', categories: ['technology', 'facts', 'history'], status: 'محتوى علمي ومعرفي؛ يصنف في قسم الوثائقيات العلمية/المعرفة بعد التحقق من كل فيديو ومدته.' },
+  { id: 'daheeh-new-media-academy', name: 'الدحيح | New Media Academy Life', language: 'العربية', logoUrl: 'https://unavatar.io/youtube/@NewMedia_Life', url: 'https://www.youtube.com/@NewMedia_Life', categories: ['technology', 'facts', 'history'], status: 'محتوى علمي ومعرفي؛ يصنف في قسم الوثائقيات العلمية/المعرفة بعد التحقق من كل فيديو ومدته.' },
   { id: 'shahid-docs', name: 'شاهد | قسم الوثائقيات', language: 'العربية', url: 'https://shahid.mbc.net/', categories: ['history', 'facts', 'animals', 'technology'], status: 'منصة بث وليست قائمة YouTube عامة؛ لا يُعرض محتواها كقابل للتشغيل دون مسار تضمين مصرح به داخل DZ VISION.' },
 ];
 
@@ -182,8 +182,8 @@ export const DOCUMENTARY_PLAYLIST_DIRECTORIES = [
     id: 'daheeh-documentary-playlists',
     sourceId: 'daheeh-new-media-academy',
     title: 'الدحيح | أفلام ومعرفة علمية',
-    channelUrl: 'https://www.youtube.com/@NewMediaAcademyLife',
-    playlistsUrl: 'https://www.youtube.com/@NewMediaAcademyLife/playlists',
+    channelUrl: 'https://www.youtube.com/@NewMedia_Life',
+    playlistsUrl: 'https://www.youtube.com/@NewMedia_Life/playlists',
     sort: 'newest-first',
     grouping: ['العلوم', 'الطبيعة', 'التكنولوجيا', 'التاريخ', 'الطب والمعرفة'],
     status: 'دليل اكتشاف للمحتوى العلمي والمعرفي؛ لا يُدرج كل فيديو تلقائياً كوثائقي.',
@@ -1136,6 +1136,24 @@ export const DOCUMENTARY_ITEMS = [
     playback: 'publisher-embed',
     description: 'وثائقي من مذكرات عبد الحليم خدام يتتبع انتقال السلطة في سوريا وتحوّل الحكم إلى نظام عائلي.',
     availability: 'منسوب إلى قناة الشرق الوثائقية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
+  },
+
+
+  {
+    id: 'daheeh-boredom-science',
+    title: 'الدحيح | الملل',
+    section: 'documentary',
+    categoryIds: ['facts', 'technology'],
+    sourceId: 'daheeh-new-media-academy',
+    language: 'العربية',
+    duration: '15:05',
+    publishedAt: '2021-06-12',
+    officialUrl: 'https://www.youtube.com/watch?v=tLUqvthSY6s',
+    videoId: 'tLUqvthSY6s',
+    thumbnailUrl: 'https://i.ytimg.com/vi/tLUqvthSY6s/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة علمية مبسطة من الدحيح تشرح ظاهرة الملل وأسبابها من منظور علم النفس والعلوم السلوكية.',
+    availability: 'من قناة New Media Academy Life الرسمية؛ يلزم اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
   },
 
 ];

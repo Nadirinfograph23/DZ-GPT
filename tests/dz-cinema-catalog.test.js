@@ -224,3 +224,5 @@ assert.equal(DOCUMENTARY_SOURCES.find((source) => source.id === 'daheeh-new-medi
 const algerianSeries = CINEMA_ITEMS.filter((item) => item.section === 'algerian-series');
 assert.ok(algerianSeries.some((item) => item.thumbnailUrl), 'Algerian series catalogue should include sourced cover artwork');
 assert.ok(algerianSeries.every((item) => item.playlistId), 'Algerian series cards must retain their playlist IDs');
+
+assert.ok(algerianSeries.filter((item) => item.thumbnailUrl).length >= 27, 'at least 27 Algerian series seasons should have sourced matching cover artwork');

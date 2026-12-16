@@ -103,6 +103,15 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
   const seriesItems = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId && Boolean(entry.videoId) && Number.isInteger(entry.episodeNumber)).sort((a, b) => (a.seasonNumber || 1) - (b.seasonNumber || 1) || (a.episodeNumber || 0) - (b.episodeNumber || 0)) : [];
+  const recommendedItems = relatedItems
+    .filter((entry) => entry.id !== item.id && entry.section === item.section && entry.reviewStatus !== 'pending' && (
+      item.section === 'documentary'
+        ? (entry.categoryIds || []).some((category) => (item.categoryIds || []).includes(category))
+        : item.section === 'algerian-series' || item.section === 'algerian-films'
+          ? entry.shelfId === item.shelfId
+          : entry.sourceId === item.sourceId
+    ))
+    .slice(0, 6);
   const isFilm = item.section === 'trailers' || /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -157,6 +166,11 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             )}
             <button className="dzc-secondary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
           </div>
+
+          {recommendedItems.length > 0 && <section className="dzc-shelf dzc-recommendations" aria-label="قد يعجبك أيضاً">
+            <div className="dzc-shelf-heading"><h3>قد يعجبك أيضاً</h3><span>من التصنيف نفسه</span></div>
+            <div className="dzc-card-row">{recommendedItems.map((entry, index) => <CinemaCard key={entry.id} item={entry} index={index} saved={false} onToggleSaved={onToggleSaved} onOpen={onSelectRelated} />)}</div>
+          </section>}
 
         </div>
       </section>

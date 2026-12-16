@@ -52,6 +52,16 @@ function isRecentlyPublished(publishedAt?: string) {
   return Number.isFinite(published) && age >= 0 && age <= 14 * 24 * 60 * 60 * 1000;
 }
 
+function sortCatalogueItems(items: CinemaItem[]) {
+  return items.map((item, index) => ({ item, index }))
+    .sort((a, b) => {
+      const aOrder = Number.isFinite(a.item.sortOrder) ? Number(a.item.sortOrder) : 100000 + a.index;
+      const bOrder = Number.isFinite(b.item.sortOrder) ? Number(b.item.sortOrder) : 100000 + b.index;
+      return aOrder - bOrder || a.index - b.index;
+    })
+    .map(({ item }) => item);
+}
+
 function itemTone(section: string, index: number) {
   const tones: Record<string, string[]> = {
     anime: ['violet', 'blue', 'rose', 'indigo'],
@@ -282,11 +292,11 @@ export default function DZCinema() {
     ? DOCUMENTARY_CATEGORIES.map((category) => ({
         id: category.id,
         title: category.label,
-        items: sectionItems.filter((item) => {
+        items: sortCatalogueItems(sectionItems.filter((item) => {
           const assigned = documentaryCategoryById.get(item.id) || [];
           const searchable = [item.title, item.originalTitle, item.description, item.kind].filter(Boolean).join(' ').toLocaleLowerCase();
           return assigned.includes(category.id) || category.keywords.some((keyword) => searchable.includes(keyword.toLocaleLowerCase()));
-        }),
+        })),
       })).filter((shelf) => shelf.items.length > 0)
     : ['algerian-films', 'algerian-series'].includes(activeSection)
       ? (activeSection === 'algerian-films' ? [{ id: 'comedy', title: 'الأفلام الجزائرية الكوميدية والخالدة', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'historical', title: 'الأفلام الجزائرية الثورية والتاريخية', items: sectionItems.filter((item) => item.shelfId === 'historical') }, { id: 'drama', title: 'الأفلام الجزائرية الاجتماعية والدرامية', items: sectionItems.filter((item) => item.shelfId === 'drama') }] : [{ id: 'comedy', title: 'الكوميديا والسيت كوم', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'drama', title: 'الدراما والتاريخ والمجتمع', items: sectionItems.filter((item) => item.shelfId === 'drama') }]).filter((shelf) => shelf.items.length > 0)

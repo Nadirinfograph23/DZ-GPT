@@ -4,7 +4,12 @@ import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHER
 
 assert.equal(new Set(CINEMA_ITEMS.map((item) => item.id)).size, CINEMA_ITEMS.length, 'the main catalogue must not repeat item IDs');
 assert.equal(new Set(CINEMA_ITEMS.filter((item) => item.videoId).map((item) => item.videoId)).size, CINEMA_ITEMS.filter((item) => item.videoId).length, 'the main catalogue must not repeat the same YouTube video ID');
-assert.equal(CINEMA_ITEMS.length, 206, 'the visible library should include unique verified videos, documentary entries and indexed playlists');
+assert.equal(CINEMA_ITEMS.length, 270, 'the visible library should include the existing catalogue plus 29 Algerian films and 35 Algerian series playlists');
+assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-films').length, 29, 'all supplied Algerian films must be indexed');
+assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-series').length, 35, 'all supplied Algerian series playlists must be indexed');
+assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'algerian-films') && CINEMA_SECTIONS.some((section) => section.id === 'algerian-series'), 'Algerian films and series must have dedicated browse sections');
+assert.ok(CINEMA_ITEMS.filter((item) => item.section === 'algerian-films').every((item) => item.videoId && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every Algerian film must use its exact YouTube thumbnail');
+assert.ok(CINEMA_ITEMS.filter((item) => item.section === 'algerian-series').every((item) => item.playlistId && item.officialUrl === `https://www.youtube.com/playlist?list=${item.playlistId}`), 'every Algerian series entry must preserve its exact playlist URL');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId ? Boolean(item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`) : Boolean(item.playlistId && item.posterUrl && item.officialUrl === `https://www.youtube.com/playlist?list=${item.playlistId}`)), 'every visible title must have either an exact publisher video with matching thumbnail or an exact playlist ID with matching poster');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(DOCUMENTARY_ITEMS.every((entry) => CINEMA_ITEMS.some((item) => item.id === entry.id)), 'every documentary directory entry must be mirrored in the main DZ VISION catalogue');

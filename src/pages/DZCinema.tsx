@@ -102,7 +102,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   }, [item?.id]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
-  const seriesItems = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId).sort((a, b) => (a.seasonNumber || 1) - (b.seasonNumber || 1) || (a.episodeNumber || 0) - (b.episodeNumber || 0)) : [];
+  const seriesItems = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId && Boolean(entry.videoId) && Number.isInteger(entry.episodeNumber)).sort((a, b) => (a.seasonNumber || 1) - (b.seasonNumber || 1) || (a.episodeNumber || 0) - (b.episodeNumber || 0)) : [];
   const isFilm = item.section === 'trailers' || /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>

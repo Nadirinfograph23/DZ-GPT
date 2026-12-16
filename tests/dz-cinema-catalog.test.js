@@ -221,3 +221,6 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'natgeo-dhafra-turtles-fu
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-family-rule-syria' && item.videoId === 'G1cK63SOKgY' && item.sourceId === 'asharq-documentary' && item.duration === '44:45'), 'Asharq Khaddam family rule documentary must use exact video and duration');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'daheeh-boredom-science' && item.videoId === 'tLUqvthSY6s' && item.sourceId === 'daheeh-new-media-academy' && item.duration === '15:05'), 'Daheeh science episode must use exact official video and duration');
 assert.equal(DOCUMENTARY_SOURCES.find((source) => source.id === 'daheeh-new-media-academy')?.url, 'https://www.youtube.com/@NewMedia_Life', 'Daheeh source must resolve to verified New Media Academy Life handle');
+const algerianSeries = CINEMA_ITEMS.filter((item) => item.section === 'algerian-series');
+assert.ok(algerianSeries.some((item) => item.thumbnailUrl), 'Algerian series catalogue should include sourced cover artwork');
+assert.ok(algerianSeries.every((item) => item.playlistId), 'Algerian series cards must retain their playlist IDs');

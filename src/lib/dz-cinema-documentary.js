@@ -1102,6 +1102,24 @@ export const DOCUMENTARY_ITEMS = [
     availability: 'من القناة الرسمية للشرق الوثائقية؛ يلزم اختبار التضمين والإتاحة الجغرافية في الجزائر عند التشغيل.',
   },
 
+
+  {
+    id: 'natgeo-dhafra-turtles-full-episode',
+    title: 'سلاحف الظفرة | الحلقة الكاملة',
+    section: 'documentary',
+    categoryIds: ['animals', 'facts'],
+    sourceId: 'natgeo-abu-dhabi',
+    language: 'العربية',
+    duration: '41:23',
+    publishedAt: '2026-11-29',
+    officialUrl: 'https://www.youtube.com/watch?v=PsdPpQptNCM',
+    videoId: 'PsdPpQptNCM',
+    thumbnailUrl: 'https://i.ytimg.com/vi/PsdPpQptNCM/hqdefault.jpg',
+    playback: 'publisher-embed',
+    description: 'حلقة كاملة من ناشونال جيوغرافيك أبوظبي عن سلاحف الظفرة وبيئتها الطبيعية.',
+    availability: 'الفيديو من قناة Nat Geo Abu Dhabi الرسمية؛ يجب اختبار التضمين والإتاحة الجغرافية عند التشغيل.',
+  },
+
 ];
 
 export function searchDocumentaries(query, items = DOCUMENTARY_ITEMS) {

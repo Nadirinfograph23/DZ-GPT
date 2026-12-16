@@ -3436,9 +3436,9 @@ export const DOCUMENTARY_ITEMS = [
     sourceId: 'dw-doc-ar',
     language: 'العربية أو حسب النسخة',
     duration: 'غير متحقق',
-    officialUrl: 'https://www.youtube.com/watch?v=BhwWYvlWx5o',
-    videoId: 'BhwWYvlWx5o',
-    thumbnailUrl: 'https://i.ytimg.com/vi/BhwWYvlWx5o/hqdefault.jpg',
+    officialUrl: 'https://www.youtube.com/watch?v=BHwWYvlWx5o',
+    videoId: 'BHwWYvlWx5o',
+    thumbnailUrl: 'https://i.ytimg.com/vi/BHwWYvlWx5o/hqdefault.jpg',
     playback: 'catalogue-only',
     description: 'رابط مباشر أرسله المستخدم. لم تُثبت بعد مدة الفيديو أو حالة التضمين والإتاحة؛ يجب التحقق منها قبل اعتماد التشغيل.',
     availability: 'رابط مقدم من المستخدم؛ يلزم التحقق من الناشر والتضمين والإتاحة الجغرافية.'

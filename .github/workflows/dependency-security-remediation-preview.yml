@@ -82,3 +82,75 @@ jobs:
             remediation-status.txt
           if-no-files-found: warn
           retention-days: 7
+
+  preview-unused-background-removal:
+    name: Test removal of unused background-removal dependency
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install current lockfile
+        run: npm ci
+
+      - name: Apply compatible lockfile fixes (no force)
+        id: audit_fix
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --no-fund
+
+      - name: Record audit after compatible fixes
+        if: always() && (steps.audit_fix.outcome == 'success' || steps.audit_fix.outcome == 'failure')
+        shell: bash
+        run: npm audit --json > npm-audit-before-removal.json || true
+
+      - name: Remove only the unreferenced package from manifest
+        run: npm pkg delete "dependencies.@imgly/background-removal"
+
+      - name: Regenerate lockfile without running install scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Reinstall proposed dependency tree
+        id: candidate_install
+        continue-on-error: true
+        run: npm ci
+
+      - name: Capture audit after candidate removal
+        if: always() && steps.candidate_install.outcome == 'success'
+        shell: bash
+        run: npm audit --json > npm-audit-after-removal.json || true
+
+      - name: Run full application regression and production build
+        if: always() && steps.candidate_install.outcome == 'success'
+        continue-on-error: true
+        run: npm run build
+
+      - name: Save candidate package changes
+        if: always()
+        shell: bash
+        run: |
+          git diff -- package.json package-lock.json > unused-background-removal-proposal.diff
+          printf "compatible_audit_fix=%s\n" "${{ steps.audit_fix.outcome }}" > unused-background-removal-status.txt
+          printf "candidate_install=%s\n" "${{ steps.candidate_install.outcome }}" >> unused-background-removal-status.txt
+          printf "Candidate only; no dependency changes are committed or deployed.\n" >> unused-background-removal-status.txt
+
+      - name: Upload candidate review bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unused-background-removal-candidate
+          path: |
+            package.json
+            package-lock.json
+            unused-background-removal-proposal.diff
+            npm-audit-before-removal.json
+            npm-audit-after-removal.json
+            unused-background-removal-status.txt
+          if-no-files-found: warn
+          retention-days: 7

@@ -1164,7 +1164,7 @@ export const DOCUMENTARY_ITEMS = [
     categoryIds: ['technology', 'facts'],
     sourceId: 'daheeh-new-media-academy',
     language: 'العربية',
-    duration: 'غير مثبتة في بيانات الفهرس',
+    duration: '26:39',
     publishedAt: '2021-10-30',
     officialUrl: 'https://www.youtube.com/watch?v=XMrTrxP6ZnQ',
     videoId: 'XMrTrxP6ZnQ',

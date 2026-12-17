@@ -4,7 +4,7 @@ import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHER
 
 assert.equal(new Set(CINEMA_ITEMS.map((item) => item.id)).size, CINEMA_ITEMS.length, 'the main catalogue must not repeat item IDs');
 assert.equal(new Set(CINEMA_ITEMS.filter((item) => item.videoId).map((item) => item.videoId)).size, CINEMA_ITEMS.filter((item) => item.videoId).length, 'the main catalogue must not repeat the same YouTube video ID');
-assert.equal(CINEMA_ITEMS.length, 357, 'the visible library should include the existing catalogue, 29 Algerian films, 35 Algerian series playlists, and 36 new episode/playlist entries');
+assert.equal(CINEMA_ITEMS.length, 355, 'the visible library should include the existing catalogue, 29 Algerian films, 35 Algerian series playlists, and 34 new episode/playlist entries');
 assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-films').length, 29, 'all supplied Algerian films must be indexed');
 assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-series').length, 35, 'all supplied Algerian series playlists must be indexed');
 assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'algerian-films') && CINEMA_SECTIONS.some((section) => section.id === 'algerian-series'), 'Algerian films and series must have dedicated browse sections');

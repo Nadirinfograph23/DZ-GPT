@@ -244,6 +244,30 @@ export default function DZCinema() {
   const [sourceChecks, setSourceChecks] = useState<Record<string, SourceCheck>>({});
   const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
   const [autoFeedItems, setAutoFeedItems] = useState<CinemaItem[]>([]);
+  const [playlistIndexItems, setPlaylistIndexItems] = useState<CinemaItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/dz-cinema-playlist-index.json', { cache: 'no-store', headers: { accept: 'application/json' } })
+      .then((response) => response.ok ? response.json() : null)
+      .then((payload) => {
+        if (!active || !Array.isArray(payload?.items)) return;
+        const safeItems = payload.items.filter((item: any) => {
+          const videoId = String(item?.videoId || '');
+          return /^[A-Za-z0-9_-]{11}$/.test(videoId) &&
+            typeof item?.seriesId === 'string' && item.seriesId.length > 0 &&
+            typeof item?.playlistId === 'string' && /^[A-Za-z0-9_-]{10,}$/.test(item.playlistId) &&
+            Number.isInteger(item?.seasonNumber) && item.seasonNumber > 0 &&
+            Number.isInteger(item?.episodeNumber) && item.episodeNumber > 0 &&
+            item?.officialUrl === `https://www.youtube.com/watch?v=${videoId}` &&
+            item?.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` &&
+            typeof item?.title === 'string' && item.title.length > 1;
+        }).slice(0, 5000);
+        setPlaylistIndexItems(safeItems as CinemaItem[]);
+      })
+      .catch(() => { if (active) setPlaylistIndexItems([]); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -297,7 +321,14 @@ export default function DZCinema() {
     });
   };
 
-  const allItems = useMemo(() => [...CINEMA_ITEMS.filter((item) => item.section !== 'movies'), ...autoFeedItems.filter((item) => item.section !== 'movies' && !CINEMA_ITEMS.some((curated) => curated.videoId === item.videoId))], [autoFeedItems]);
+  const allItems = useMemo(() => {
+    const curatedItems = CINEMA_ITEMS.filter((item) => item.section !== 'movies');
+    const knownVideoIds = new Set(curatedItems.map((item) => item.videoId).filter(Boolean));
+    const indexedEpisodes = playlistIndexItems.filter((item) => item.section !== 'movies' && !knownVideoIds.has(item.videoId));
+    for (const item of indexedEpisodes) if (item.videoId) knownVideoIds.add(item.videoId);
+    const feedItems = autoFeedItems.filter((item) => item.section !== 'movies' && !knownVideoIds.has(item.videoId));
+    return [...curatedItems, ...indexedEpisodes, ...feedItems];
+  }, [autoFeedItems, playlistIndexItems]);
   const matchingItems = useMemo(() => searchCinemaItems(query, allItems), [query, allItems]);
   const documentaryCategoryById = useMemo(() => new Map<string, string[]>(DOCUMENTARY_ITEMS.map((item) => [item.id, item.categoryIds || []] as [string, string[]])), []);
   const sectionItems = useMemo(() => {

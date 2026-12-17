@@ -120,7 +120,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
     setShowTrailerPlayer(hasTrailerPlayback);
     setShowPublisherPlayer(hasPublisherPlayback);
     if (autoPlay) detailsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [item?.id, autoPlay]);
+  }, [item, autoPlay]);
   useEffect(() => {
     setExpandedSeasonNumber(item?.seasonNumber || 1);
   }, [item?.id, item?.seasonNumber]);

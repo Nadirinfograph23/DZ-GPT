@@ -176,7 +176,9 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             <div className="dzc-season-library-heading"><div><span>EPISODE GUIDE</span><strong>المواسم والحلقات</strong></div><small>{seasonGroups.length} {seasonGroups.length === 1 ? 'قسم' : 'أقسام'}</small></div>
             <div className="dzc-season-groups">{seasonGroups.map((season) => {
               const isExpanded = expandedSeasonNumber === season.seasonNumber;
-              const countLabel = season.episodes.length > 0 ? (season.episodes.some((episode) => episode.playlistCountComplete === false) ? `على الأقل ${season.episodes.length} حلقة` : season.episodes.length === 1 ? 'حلقة واحدة' : season.episodes.length === 2 ? 'حلقتان' : `${season.episodes.length} حلقات`) : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
+              const countLabel = season.episodes.length > 0 ? `${season.episodes.some((episode) => episode.playlistCountComplete === false) ? 'على الأقل ' : ''}${season.episodes.length} فيديو مفهرس` : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
+              const explicitNumberCount = season.episodes.filter((episode) => episode.episodeNumberSource === 'title').length;
+              const playlistOrderCount = season.episodes.length - explicitNumberCount;
               return <section className={`dzc-season-group ${isExpanded ? 'expanded' : ''}`} key={season.seasonNumber}>
                 <button className="dzc-season-group-toggle" onClick={() => setExpandedSeasonNumber(isExpanded ? null : season.seasonNumber)} aria-expanded={isExpanded}>
                   <span className="dzc-season-group-index">{String(season.seasonNumber).padStart(2, '0')}</span>
@@ -184,9 +186,9 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
                   <ChevronRight className="dzc-season-group-chevron" size={19} />
                 </button>
                 {isExpanded && <div className="dzc-season-group-content">
-                  {season.episodes.length > 0 ? <div className="dzc-series-episodes">{season.episodes.map((episode) => <button key={episode.id} className={`dzc-series-episode ${episode.id === item.id ? 'active' : ''}`} onClick={() => onSelectRelated(episode)} aria-current={episode.id === item.id ? 'true' : undefined}>
+                  {season.episodes.length > 0 ? <><p className="dzc-season-index-note">{explicitNumberCount} برقم مستخرج من العنوان · {playlistOrderCount} حسب ترتيب قائمة الناشر</p><div className="dzc-series-episodes">{season.episodes.map((episode) => <button key={episode.id} className={`dzc-series-episode ${episode.id === item.id ? 'active' : ''}`} onClick={() => onSelectRelated(episode)} aria-current={episode.id === item.id ? 'true' : undefined}>
                     <span className="dzc-series-episode-number">{String(episode.episodeNumber).padStart(2, '0')}</span><span className="dzc-series-episode-copy"><strong>{episode.title}</strong><small>{season.groupLabel} {season.seasonNumber} · {episode.episodeNumberSource === 'playlist-order' ? 'ترتيب القائمة' : 'الحلقة'} {episode.episodeNumber}</small></span><PlayCircle size={18} />
-                  </button>)}</div> : season.playlistItem ? <button className="dzc-series-playlist-fallback" onClick={() => onSelectRelated(season.playlistItem!)}><PlayCircle size={20}/><span><strong>فتح قائمة حلقات {season.groupLabel} {season.seasonNumber}</strong><small>تُعرض حلقات القائمة عبر مشغّل YouTube المضمن</small></span><ChevronRight size={18}/></button> : <p className="dzc-season-empty">لم تُفهرس حلقات هذا القسم بعد.</p>}
+                  </button>)}</div></> : season.playlistItem ? <button className="dzc-series-playlist-fallback" onClick={() => onSelectRelated(season.playlistItem!)}><PlayCircle size={20}/><span><strong>فتح قائمة حلقات {season.groupLabel} {season.seasonNumber}</strong><small>تُعرض حلقات القائمة عبر مشغّل YouTube المضمن</small></span><ChevronRight size={18}/></button> : <p className="dzc-season-empty">لم تُفهرس حلقات هذا القسم بعد.</p>}
                 </div>}
               </section>;
             })}</div>

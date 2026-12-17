@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
-import { buildPlaylistTargets, normalizeEpisodeNumber, extractInitialData, collectRenderers, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
+import { buildPlaylistTargets, normalizeEpisodeNumber, inferPlaylistSeasonNumber, isEpisodeCandidate, extractInitialData, collectRenderers, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
 
 assert.equal(normalizeEpisodeNumber('النمر المقنع الحلقة ١٢ كاملة'), 12);
 assert.equal(normalizeEpisodeNumber('Captain Majid Episode 34'), 34);
 assert.equal(normalizeEpisodeNumber('وثائقي عن الطبيعة'), null);
+
+assert.equal(normalizeEpisodeNumber('Voltron Force S01E01 The Trilogy'), 1);
+assert.equal(inferPlaylistSeasonNumber({ title: 'سالي | الجزء الثاني' }), 2);
+assert.equal(isEpisodeCandidate('voltron-force', 'Voltron Force S01E01 The Trilogy'), true);
+assert.equal(isEpisodeCandidate('adnan-and-lina-ar', 'عدنان ولينا مراجعة وتلخيص الحلقة 1'), false);
+assert.equal(isEpisodeCandidate('grendizer-1975', 'Grendizer Opening Theme'), false);
+assert.equal(isEpisodeCandidate('falcons-of-earth', 'شرح مبسط أنواع الحرائق'), false);
 
 const htmlInitialData = extractInitialData('<script>var ytInitialData = {"title":"x","nested":{"text":"brace } inside string"}};</script>');
 assert.equal(htmlInitialData.nested.text, 'brace } inside string');
@@ -54,13 +61,13 @@ assert.equal(targets[1].seasonNumber, 2);
 const payload = {
   header: { playlistHeaderRenderer: { title: { simpleText: 'Season 1' } } },
   items: [
-    { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { runs: [{ text: 'Episode 1' }] }, index: { simpleText: '1' }, lengthText: { simpleText: '22:10' }, thumbnail: { thumbnails: [{ url: 'https://img/1' }] } } },
+    { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { runs: [{ text: 'Voltron Force Episode 1' }] }, index: { simpleText: '1' }, lengthText: { simpleText: '22:10' }, thumbnail: { thumbnails: [{ url: 'https://img/1' }] } } },
     { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'next-token' } } } },
   ],
 };
 const nextPayload = {
   items: [
-    { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Episode 2' }, index: { simpleText: '2' } } },
+    { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Voltron Force Episode 2' }, index: { simpleText: '2' } } },
   ],
 };
 let calls = 0;
@@ -78,7 +85,7 @@ assert.equal(result.videos[1].position, 2);
 
 let syncCalls = 0;
 const synced = await syncPlaylistIndex({
-  items: [{ id: 'a', title: 'سلسلة', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' }],
+  items: [{ id: 'a', title: 'Voltron Force', seriesId: 'voltron-force', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' }],
   previous: { playlists: [], items: [] },
   fetcher: async () => { syncCalls += 1; return { ok: true, json: async () => syncCalls === 1 ? payload : nextPayload }; },
   delay: async () => {},

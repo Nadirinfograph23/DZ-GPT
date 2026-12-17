@@ -834,3 +834,10 @@
   .dzc-page .dzc-details-portrait,.dzc-page .dzc-details-avatar-fallback{width:62px;height:62px;flex-basis:62px}
   .dzc-page .dzc-details-body{padding:10px 18px 22px}
 }
+
+.dzc-season-index-note {
+  margin: 0 0 10px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 11px;
+  line-height: 1.6;
+}

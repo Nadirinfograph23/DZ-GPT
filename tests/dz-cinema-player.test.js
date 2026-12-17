@@ -61,7 +61,8 @@ assert.match(cinemaPage, /new Map<number, CinemaItem\[\]>\(\)/, 'season grouping
 assert.match(cinemaPage, /const episodes = entries\s*\.filter\(\(entry\) => Boolean\(entry\.videoId\) && Number\.isInteger\(entry\.episodeNumber\)\)/, 'each season must count only individually indexed playable episodes');
 assert.match(cinemaPage, /\.sort\(\(a, b\) => \(a\.episodeNumber \|\| 0\) - \(b\.episodeNumber \|\| 0\)/, 'episodes must be sorted numerically within each season');
 assert.match(cinemaPage, /setExpandedSeasonNumber\(isExpanded \? null : season\.seasonNumber\)/, 'each season must expand and collapse independently');
-assert.match(cinemaPage, /season\.episodes\.length === 1 \?|season\.episodes\.length > 2 \?/, 'season headers must show a grammatically formatted count of indexed episodes');
+assert.match(cinemaPage, /season\.episodes\.length > 0 \? `\$\{season\.episodes\.some\(\(episode\) => episode\.playlistCountComplete === false\) \? 'على الأقل ' : ''\}\$\{season\.episodes\.length\} فيديو مفهرس`/, 'season headers must show the count of indexed public playlist videos without claiming every item is a canonical episode');
+assert.match(cinemaPage, /className="dzc-season-index-note"/, 'episode guide must explain explicit title numbering versus playlist-order numbering');
 assert.match(cinemaPage, /className="dzc-season-group-content"/, 'episodes must render inside their own season group');
 assert.match(cinemaPage, /className="dzc-series-playlist-fallback"/, 'playlist-only seasons must offer their playlist without inventing an episode count');
 assert.match(cinemaPage, /season\.groupLabel/, 'content may label a grouped run as a season or a part');

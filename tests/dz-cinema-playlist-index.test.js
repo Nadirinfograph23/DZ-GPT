@@ -17,11 +17,10 @@ assert.equal(targets[1].seasonNumber, 2);
 
 const payload = {
   header: { playlistHeaderRenderer: { title: { simpleText: 'Season 1' } } },
-  contents: { twoColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
-    { itemSectionRenderer: { contents: [{ playlistVideoListRenderer: { contents: [
-      { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { runs: [{ text: 'Episode 1' }] }, index: { simpleText: '1' }, lengthText: { simpleText: '22:10' }, thumbnail: { thumbnails: [{ url: 'https://img/1' }] } } },
-      { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'next-token' } } } },
-    ] } }] } } }] } } }] } },
+  items: [
+    { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { runs: [{ text: 'Episode 1' }] }, index: { simpleText: '1' }, lengthText: { simpleText: '22:10' }, thumbnail: { thumbnails: [{ url: 'https://img/1' }] } } },
+    { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'next-token' } } } },
+  ],
 };
 const nextPayload = { continuationContents: { playlistVideoListContinuation: { contents: [
   { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Episode 2' }, index: { simpleText: '2' } } },

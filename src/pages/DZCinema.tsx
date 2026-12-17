@@ -138,8 +138,19 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
       }, new Map<number, CinemaItem[]>())
       .entries(),
   ).sort(([seasonA], [seasonB]) => seasonA - seasonB).map(([seasonNumber, entries]) => {
-    const episodes = entries
-      .filter((entry) => Boolean(entry.videoId) && Number.isInteger(entry.episodeNumber))
+    const episodeCandidates = entries
+      .filter((entry) => Boolean(entry.videoId) && Number.isInteger(entry.episodeNumber));
+    const episodesByNumber = new Map<number, CinemaItem>();
+    for (const entry of episodeCandidates) {
+      const episodeNumber = Number(entry.episodeNumber);
+      const current = episodesByNumber.get(episodeNumber);
+      const isIndexedPlaylistEntry = Boolean(entry.playlistId) || entry.id.startsWith('playlist-episode-');
+      const currentIsIndexedPlaylistEntry = Boolean(current?.playlistId) || Boolean(current?.id.startsWith('playlist-episode-'));
+      if (!current || (isIndexedPlaylistEntry && !currentIsIndexedPlaylistEntry)) {
+        episodesByNumber.set(episodeNumber, entry);
+      }
+    }
+    const episodes = Array.from(episodesByNumber.values())
       .sort((a, b) => (a.episodeNumber || 0) - (b.episodeNumber || 0) || (a.sortOrder || 999) - (b.sortOrder || 999) || a.title.localeCompare(b.title, 'ar'));
     const playlistItem = entries.find((entry) => Boolean(entry.playlistId));
     const groupLabel = entries.some((entry) => /جزء|مجلد|part|volume|vol\\.?/i.test([entry.title, entry.originalTitle, entry.kind].filter(Boolean).join(' '))) ? 'الجزء' : 'الموسم';

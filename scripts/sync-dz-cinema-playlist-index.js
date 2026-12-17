@@ -33,6 +33,7 @@ export function normalizeEpisodeNumber(value) {
   const patterns = [
     /(?:الحلقة|حلقة|episode|ep\.?|الحلقه)\s*[-:#.]?\s*(\d{1,4})/i,
     /(?:^|[\s|–—-])(?:e|ep)\s*0*(\d{1,4})(?:\b|$)/i,
+    /\bS\d{1,2}\s*E\s*0*(\d{1,4})\b/i,
     /(?:الموسم|season)\s*\d+\s*[-–—|:]\s*(\d{1,4})/i,
   ];
   for (const pattern of patterns) {
@@ -158,11 +159,54 @@ export function extractInitialData(html = '') {
   return null;
 }
 
+const NON_EPISODE_TITLE_RE = /(?:\bopening\b|\bending\b|\btheme\b|\bsong\b|\blyrics\b|\bmusic\b|\blive\b|\btrailer\b|\bteaser\b|\bpromo\b|\bclip\b|\bscene\b|\bsummary\b|\breview\b|\brecap\b|\bcompilation\b|\bfanart\b|موسيقى|أغنية|اغنية|شارة|تتر|مقدمة|الافتتاحية|النهاية|كليب|مقطع|مشهد|ملخص|تلخيص|مراجعة|شرح|الحلقة الكبرى)/i;
+const SERIES_TITLE_ALIASES = {
+  'captain-majid-season1': ['الكابتن ماجد', 'كابتن ماجد', 'captain majid', 'ماجد'],
+  'voltron-force': ['voltron'],
+  'grendizer-1975': ['grendizer', 'goldrake', 'جريندايزر', 'جرانديزر', 'جرندايزر'],
+  'astroganger-jonker': ['jonker', 'astroganger', 'جونكر', 'غزاة من الفضاء'],
+  'tiger-mask-ar': ['tiger mask', 'النمر المقنع'],
+  'adnan-and-lina-ar': ['adnan', 'عدنان', 'لينا'],
+  'treasure-island-ar': ['treasure island', 'جزيرة الكنز'],
+  'princess-sara-sally': ['sally', 'سالي'],
+  'lady-oscar-rose-of-versailles': ['lady oscar', 'rose of versailles', 'ليدي أوسكار', 'ليدي اوسكار'],
+  'sanshiro-judo-boy': ['sanshiro', 'judo boy', 'سانشيرو'],
+  'romeo-and-black-brothers': ['romeo', 'black brothers', 'عهد الأصدقاء', 'عهد الاصدقاء'],
+  'jungle-book-mowgli': ['mowgli', 'jungle book', 'ماوكلي', 'كتاب الأدغال'],
+  'sinan-don-chuck': ['sinan', 'don chuck', 'سنان'],
+  'aesops-fables-hikayat-la-tunsa': ['aesop', 'حكايات لا تنسى', 'حكايات لا تُنسى'],
+  'falcons-of-earth': ['falcons of earth', 'صقور الأرض', 'صقور الارض'],
+  'dz-series-ashour-10': ['ashour', 'عاشور'],
+  'dz-series-jami-family': ['jami family', 'جمعي فاميلي'],
+  'dz-series-nas-malah-city': ['nass mlah city', 'ناس ملاح سيتي'],
+  'dz-series-omara-haj-lakhdar': ['omara haj lakhdar', 'عمارة الحاج لخضر'],
+  'dz-series-dqious-mqious': ['dqious', 'دقيوس', 'مقيوس'],
+  'dz-series-bat7a': ['bat7a', 'البطحة'],
+  'dz-series-raba3a': ['raba3a', 'الرباعة'],
+  'dz-series-al-bathra': ['al bathra', 'البذرة'],
+};
+
+export function inferPlaylistSeasonNumber(item) {
+  const title = [item?.title, item?.originalTitle].filter(Boolean).join(' ').toLocaleLowerCase();
+  if (/(?:الجزء|الموسم)\s*(?:الثاني|2|02)|\b(?:season|part)\s*0?2\b/i.test(title)) return 2;
+  if (/(?:الجزء|الموسم)\s*(?:الثالث|3|03)|\b(?:season|part)\s*0?3\b/i.test(title)) return 3;
+  return Number.isInteger(item?.seasonNumber) && item.seasonNumber > 0 ? item.seasonNumber : 1;
+}
+
+export function isEpisodeCandidate(seriesId, videoTitle) {
+  const title = String(videoTitle || '').trim();
+  if (!title || NON_EPISODE_TITLE_RE.test(title)) return false;
+  if (normalizeEpisodeNumber(title) !== null) return true;
+  const aliases = SERIES_TITLE_ALIASES[seriesId] || [];
+  const normalized = title.toLocaleLowerCase();
+  return aliases.some((alias) => normalized.includes(alias.toLocaleLowerCase()));
+}
+
 export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS]) {
   const targets = new Map();
   for (const item of items) {
     if (!item?.seriesId || !item?.playlistId || !PLAYLIST_ID_RE.test(item.playlistId)) continue;
-    const seasonNumber = Number.isInteger(item.seasonNumber) && item.seasonNumber > 0 ? item.seasonNumber : 1;
+    const seasonNumber = inferPlaylistSeasonNumber(item);
     const key = [item.seriesId, seasonNumber, item.playlistId].join(':');
     const current = targets.get(key);
     if (current) {
@@ -263,7 +307,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
 }
 
 function makeEpisodeRecords(target, playlist) {
-  return playlist.videos.map((video, index) => {
+  return playlist.videos.filter((video) => isEpisodeCandidate(target.seriesId, video.title)).map((video, index) => {
     const explicitNumber = normalizeEpisodeNumber(video.title);
     const episodeNumber = explicitNumber || index + 1;
     return {
@@ -271,7 +315,7 @@ function makeEpisodeRecords(target, playlist) {
       title: video.title,
       originalTitle: video.title,
       section: target.section,
-      kind: 'حلقة من قائمة تشغيل',
+      kind: 'فيديو حلقة من قائمة تشغيل',
       language: 'حسب نسخة الناشر',
       sourceId: target.sourceId,
       sourceName: target.sourceName || undefined,
@@ -288,7 +332,7 @@ function makeEpisodeRecords(target, playlist) {
       officialUrl: 'https://www.youtube.com/watch?v=' + video.videoId,
       thumbnailUrl: video.thumbnailUrl,
       duration: video.duration || undefined,
-      description: 'فُهرستت هذه الحلقة من قائمة YouTube العامة المرتبطة بهذا الموسم. ترتيبها الأصلي محفوظ؛ رقم الحلقة مأخوذ من العنوان إن توفر، وإلا فهو ترتيبها داخل القائمة. التشغيل يبقى عبر مشغّل الناشر مع قيود التضمين والإتاحة والحقوق.',
+      description: 'فُهرس هذا الفيديو من قائمة YouTube العامة المرتبطة بالعمل. رقم الحلقة مستخرج من العنوان إن توفر، وإلا فهو ترتيب الفيديو داخل القائمة. أزيلت العناصر التي بدت بوضوح كأغانٍ أو مقاطع أو ملخصات؛ تحقق من عنوان الناشر قبل اعتباره حلقة أصلية.',
     };
   });
 }
@@ -302,33 +346,70 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
   const targets = buildPlaylistTargets(items);
   const oldPlaylists = new Map((previous.playlists || []).map((entry) => [entry.key, entry]));
   const oldEpisodes = new Map((previous.items || []).map((entry) => [entry.id, entry]));
+  const freshEpisodes = [];
   const playlists = [];
   const errors = [];
+  const seenFreshVideoIds = new Set();
+  const seenFreshEpisodeNumbers = new Set();
   for (const target of targets) {
     try {
       const result = await fetchPublicPlaylist(target, { fetcher, delay });
-      const record = {
+      for (const [id, episode] of oldEpisodes) {
+        if (episode.seriesId === target.seriesId && episode.seasonNumber === target.seasonNumber && episode.playlistId === target.playlistId) oldEpisodes.delete(id);
+      }
+      const candidates = makeEpisodeRecords(target, result);
+      let indexedCount = 0;
+      for (const episode of candidates) {
+        const episodeKey = episode.episodeNumberSource === 'title'
+          ? [episode.seriesId, episode.seasonNumber, episode.episodeNumber].join(':')
+          : null;
+        if (seenFreshVideoIds.has(episode.videoId) || (episodeKey && seenFreshEpisodeNumbers.has(episodeKey))) continue;
+        seenFreshVideoIds.add(episode.videoId);
+        if (episodeKey) seenFreshEpisodeNumbers.add(episodeKey);
+        freshEpisodes.push(episode);
+        indexedCount += 1;
+      }
+      playlists.push({
         ...target,
         title: result.title || target.title,
         fetchedAt: result.fetchedAt,
         pageCount: result.pageCount,
         truncated: result.truncated,
         totalVideos: result.totalVideos,
-        status: result.truncated ? 'partial' : 'indexed',
-      };
-      playlists.push(record);
-      for (const episode of makeEpisodeRecords(target, result)) oldEpisodes.set(episode.id, episode);
+        indexedVideos: indexedCount,
+        filteredVideos: Math.max(0, result.totalVideos - candidates.length),
+        status: result.truncated ? 'partial' : indexedCount ? 'indexed' : 'no-episode-matches',
+      });
     } catch (error) {
       const prior = oldPlaylists.get(target.key);
       playlists.push(prior ? { ...prior, status: 'stale', lastError: String(error?.message || error).slice(0, 160) } : {
-        ...target, status: 'unavailable', totalVideos: 0, fetchedAt: null,
+        ...target, status: 'unavailable', totalVideos: 0, indexedVideos: 0, fetchedAt: null,
         lastError: String(error?.message || error).slice(0, 160),
       });
       errors.push(target.playlistId + ': ' + String(error?.message || error).slice(0, 160));
     }
   }
   const activeKeys = new Set(targets.map((target) => target.key));
-  const itemsOut = [...oldEpisodes.values()].filter((episode) => activeKeys.has([episode.seriesId, episode.seasonNumber, episode.playlistId].join(':')));
+  const staleEpisodes = [...oldEpisodes.values()].filter((episode) => activeKeys.has([episode.seriesId, episode.seasonNumber, episode.playlistId].join(':')));
+  const itemsOut = [];
+  const seenVideoIds = new Set();
+  const seenEpisodeNumbers = new Set();
+  for (const episode of [...freshEpisodes, ...staleEpisodes]) {
+    if (seenVideoIds.has(episode.videoId)) continue;
+    const numberKey = episode.episodeNumberSource === 'title'
+      ? [episode.seriesId, episode.seasonNumber, episode.episodeNumber].join(':')
+      : null;
+    if (numberKey && seenEpisodeNumbers.has(numberKey)) continue;
+    seenVideoIds.add(episode.videoId);
+    if (numberKey) seenEpisodeNumbers.add(numberKey);
+    itemsOut.push(episode);
+  }
+  const incompleteSeasons = new Set(playlists
+    .filter((entry) => ['partial', 'stale', 'unavailable', 'no-episode-matches'].includes(entry.status))
+    .map((entry) => [entry.seriesId, entry.seasonNumber].join(':')));
+  for (const episode of itemsOut) {
+    if (incompleteSeasons.has([episode.seriesId, episode.seasonNumber].join(':'))) episode.playlistCountComplete = false;
+  }
   return {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),

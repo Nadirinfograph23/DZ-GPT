@@ -8,7 +8,7 @@ type Props = {
   autoplay?: boolean;
 };
 
-/** Official YouTube embed rendered inside DZ VISION. The watermark is UI-only. */
+/** YouTube iframe player rendered inside DZ VISION. The watermark is UI-only. */
 export default function DZYouTubePlayer({ videoId, playlistId, title, attribution, autoplay = false }: Props) {
   const validVideoId = Boolean(videoId && VIDEO_ID_PATTERN.test(videoId));
   const validPlaylistId = Boolean(playlistId && /^[A-Za-z0-9_-]{10,}$/.test(playlistId));

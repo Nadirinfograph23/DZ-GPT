@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
-import { buildPlaylistTargets, normalizeEpisodeNumber, extractInitialData, collectRenderers, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
+import { buildPlaylistTargets, normalizeEpisodeNumber, inferPlaylistSeasonNumber, isEpisodeCandidate, extractInitialData, collectRenderers, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
 
 assert.equal(normalizeEpisodeNumber('النمر المقنع الحلقة ١٢ كاملة'), 12);
 assert.equal(normalizeEpisodeNumber('Captain Majid Episode 34'), 34);
 assert.equal(normalizeEpisodeNumber('وثائقي عن الطبيعة'), null);
+
+assert.equal(normalizeEpisodeNumber('Voltron Force S01E01 The Trilogy'), 1);
+assert.equal(inferPlaylistSeasonNumber({ title: 'سالي | الجزء الثاني' }), 2);
+assert.equal(isEpisodeCandidate('voltron-force', 'Voltron Force S01E01 The Trilogy'), true);
+assert.equal(isEpisodeCandidate('adnan-and-lina-ar', 'عدنان ولينا مراجعة وتلخيص الحلقة 1'), false);
+assert.equal(isEpisodeCandidate('grendizer-1975', 'Grendizer Opening Theme'), false);
+assert.equal(isEpisodeCandidate('falcons-of-earth', 'شرح مبسط أنواع الحرائق'), false);
 
 const htmlInitialData = extractInitialData('<script>var ytInitialData = {"title":"x","nested":{"text":"brace } inside string"}};</script>');
 assert.equal(htmlInitialData.nested.text, 'brace } inside string');

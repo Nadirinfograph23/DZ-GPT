@@ -85,7 +85,7 @@ assert.equal(result.videos[1].position, 2);
 
 let syncCalls = 0;
 const synced = await syncPlaylistIndex({
-  items: [{ id: 'a', title: 'سلسلة', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' }],
+  items: [{ id: 'a', title: 'Voltron Force', seriesId: 'voltron-force', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' }],
   previous: { playlists: [], items: [] },
   fetcher: async () => { syncCalls += 1; return { ok: true, json: async () => syncCalls === 1 ? payload : nextPayload }; },
   delay: async () => {},

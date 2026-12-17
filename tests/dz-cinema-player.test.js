@@ -55,14 +55,22 @@ assert.match(cinemaPage, /hqFallbackApplied/, 'high-resolution YouTube thumbnail
 assert.match(cinemaPage, /dzc-details-portrait/, 'detail view may show a small circular title-matched portrait');
 assert.match(cinemaPage, /getCinemaDetailPortrait/, 'detail portrait must use only a title-specific artwork candidate');
 assert.doesNotMatch(cinemaPage, /dzc-details-art|dzc-details-image/, 'large poster artwork must not render in the detail view');
-assert.ok(cinemaPage.indexOf('<p>{item.description}</p>') < cinemaPage.indexOf('dzc-series-playlist'), 'series episode list must follow the title description');
+assert.ok(cinemaPage.indexOf('<p>{item.description}</p>') < cinemaPage.indexOf('dzc-season-library'), 'the season and episode guide must follow the title description');
 assert.match(cinemaPage, /const seasonGroups = item\.seriesId \? Array\.from/, 'series and animation details must group catalogue entries by season');
 assert.match(cinemaPage, /new Map<number, CinemaItem\[\]>\(\)/, 'season grouping must preserve typed catalogue entries');
-assert.match(cinemaPage, /const currentSeasonNumber = item\.seasonNumber \|\| 1/, 'episode detail must resolve its own current season');
-assert.match(cinemaPage, /seasonGroups\s*\.find\(\(\[seasonNumber\]\) => seasonNumber === currentSeasonNumber\)/, 'episode list must be scoped to the selected season');
-assert.match(cinemaPage, /\.sort\(\(a, b\) => \(a\.episodeNumber \|\| 0\) - \(b\.episodeNumber \|\| 0\)/, 'episodes must be sorted numerically within their season');
-assert.ok(cinemaPage.indexOf('dzc-season-picker') < cinemaPage.indexOf('dzc-series-playlist'), 'season selector must appear before the selected season episode list');
-assert.match(cinemaPage, /مواسم المسلسل أو الرسوم المتحركة/, 'the same season navigation must apply to both series and animation');
+assert.match(cinemaPage, /const episodes = entries\s*\.filter\(\(entry\) => Boolean\(entry\.videoId\) && Number\.isInteger\(entry\.episodeNumber\)\)/, 'each season must count only individually indexed playable episodes');
+assert.match(cinemaPage, /\.sort\(\(a, b\) => \(a\.episodeNumber \|\| 0\) - \(b\.episodeNumber \|\| 0\)/, 'episodes must be sorted numerically within each season');
+assert.match(cinemaPage, /setExpandedSeasonNumber\(isExpanded \? null : season\.seasonNumber\)/, 'each season must expand and collapse independently');
+assert.match(cinemaPage, /season\.episodes\.length === 1 \?|season\.episodes\.length > 2 \?/, 'season headers must show a grammatically formatted count of indexed episodes');
+assert.match(cinemaPage, /className="dzc-season-group-content"/, 'episodes must render inside their own season group');
+assert.match(cinemaPage, /className="dzc-series-playlist-fallback"/, 'playlist-only seasons must offer their playlist without inventing an episode count');
+assert.match(cinemaPage, /season\.groupLabel/, 'content may label a grouped run as a season or a part');
+assert.match(cinemaPage, /aria-expanded=\{isExpanded\}/, 'season accordion must expose its expanded state accessibly');
+assert.match(cinemaPage, /dzc-season-library/, 'the same season guide must apply to series and animation');
+assert.match(cinemaCss, /\.dzc-season-groups\{display:flex;flex-direction:column/, 'season cards must stack vertically');
+assert.match(cinemaCss, /\.dzc-season-group-content \.dzc-series-episodes\{display:flex;flex-direction:column/, 'episodes must stack vertically from top to bottom');
+assert.match(cinemaCss, /\.dzc-season-group-content \.dzc-series-episode\{width:100%;min-height:62px;display:flex/, 'each episode must have a full-width row');
+assert.match(cinemaCss, /\.dzc-season-group\.expanded\{border-color:rgba\(229,9,20/, 'the open season must be visually highlighted');
 
 assert.match(cinemaCss, /\.dzc-details-portrait[^}]*border-radius:50%/, 'optional character artwork must be displayed as a circular portrait');
 assert.match(cinemaCss, /\.dzc-details-heading h2/, 'detail title must use the compact heading below the player');

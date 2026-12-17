@@ -137,7 +137,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
       .filter((entry) => Boolean(entry.videoId) && Number.isInteger(entry.episodeNumber))
       .sort((a, b) => (a.episodeNumber || 0) - (b.episodeNumber || 0) || (a.sortOrder || 999) - (b.sortOrder || 999) || a.title.localeCompare(b.title, 'ar'));
     const playlistItem = entries.find((entry) => Boolean(entry.playlistId));
-    const groupLabel = entries.some((entry) => /جزء|part|volume|vol\\.?/i.test([entry.title, entry.originalTitle, entry.kind].filter(Boolean).join(' '))) ? 'الجزء' : 'الموسم';
+    const groupLabel = entries.some((entry) => /جزء|مجلد|part|volume|vol\\.?/i.test([entry.title, entry.originalTitle, entry.kind].filter(Boolean).join(' '))) ? 'الجزء' : 'الموسم';
     return { seasonNumber, entries, episodes, playlistItem, groupLabel };
   }) : [];
   const currentSeasonNumber = item.seasonNumber || 1;
@@ -176,7 +176,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             <div className="dzc-season-library-heading"><div><span>EPISODE GUIDE</span><strong>المواسم والحلقات</strong></div><small>{seasonGroups.length} {seasonGroups.length === 1 ? 'قسم' : 'أقسام'}</small></div>
             <div className="dzc-season-groups">{seasonGroups.map((season) => {
               const isExpanded = expandedSeasonNumber === season.seasonNumber;
-              const countLabel = season.episodes.length > 0 ? `${season.episodes.length} حلقات` : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
+              const countLabel = season.episodes.length === 1 ? 'حلقة واحدة' : season.episodes.length === 2 ? 'حلقتان' : season.episodes.length > 2 ? `${season.episodes.length} حلقات` : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
               return <section className={`dzc-season-group ${isExpanded ? 'expanded' : ''}`} key={season.seasonNumber}>
                 <button className="dzc-season-group-toggle" onClick={() => setExpandedSeasonNumber(isExpanded ? null : season.seasonNumber)} aria-expanded={isExpanded}>
                   <span className="dzc-season-group-index">{String(season.seasonNumber).padStart(2, '0')}</span>

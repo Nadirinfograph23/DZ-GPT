@@ -65,7 +65,10 @@ assert.doesNotMatch(cinemaPage, /dzc-details-art|dzc-details-image/, 'large post
 assert.ok(cinemaPage.indexOf('<p>{item.description}</p>') < cinemaPage.indexOf('dzc-season-library'), 'the season and episode guide must follow the title description');
 assert.match(cinemaPage, /const seasonGroups = item\.seriesId \? Array\.from/, 'series and animation details must group catalogue entries by season');
 assert.match(cinemaPage, /new Map<number, CinemaItem\[\]>\(\)/, 'season grouping must preserve typed catalogue entries');
-assert.match(cinemaPage, /const episodes = entries\s*\.filter\(\(entry\) => Boolean\(entry\.videoId\) && Number\.isInteger\(entry\.episodeNumber\)\)/, 'each season must count only individually indexed playable episodes');
+assert.match(cinemaPage, /const episodeCandidates = entries\s*\.filter\(\(entry\) => Boolean\(entry\.videoId\) && Number\.isInteger\(entry\.episodeNumber\)\)/, 'each season must consider only individually indexed playable episodes');
+assert.match(cinemaPage, /const episodesByNumber = new Map<number, CinemaItem>\(\)/, 'each season must collapse duplicate uploads to one row per episode number');
+assert.match(cinemaPage, /if \(!current \|\| \(isIndexedPlaylistEntry && !currentIsIndexedPlaylistEntry\)\)/, 'playlist-indexed sources must be preferred over duplicate manually curated uploads');
+assert.match(cinemaPage, /Array\.from\(episodesByNumber\.values\(\)\)\s*\.sort/, 'deduplicated episodes must remain numerically sorted');
 assert.match(cinemaPage, /\.sort\(\(a, b\) => \(a\.episodeNumber \|\| 0\) - \(b\.episodeNumber \|\| 0\)/, 'episodes must be sorted numerically within each season');
 assert.match(cinemaPage, /setExpandedSeasonNumber\(isExpanded \? null : season\.seasonNumber\)/, 'each season must expand and collapse independently');
 assert.match(cinemaPage, /season\.episodes\.length > 0 \? `\$\{season\.episodes\.some\(\(episode\) => episode\.playlistCountComplete === false\) \? 'على الأقل ' : ''\}\$\{season\.episodes\.length\} فيديو مفهرس`/, 'season headers must show the count of indexed public playlist videos without claiming every item is a canonical episode');

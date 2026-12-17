@@ -58,6 +58,10 @@ assert.equal(targets.length, 2);
 assert.equal(targets[0].seasonNumber, 1);
 assert.equal(targets[1].seasonNumber, 2);
 
+const discoveredTargets = buildPlaylistTargets();
+assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1KEX5dvY6fJ_sQ7_ZTFyGIA' && target.seriesId === 'romeo-and-black-brothers'));
+assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1IRvxiYroLT00mLHmwHsJ3s' && target.seriesId === 'adnan-and-lina-ar'));
+
 const payload = {
   header: { playlistHeaderRenderer: { title: { simpleText: 'Season 1' } } },
   items: [

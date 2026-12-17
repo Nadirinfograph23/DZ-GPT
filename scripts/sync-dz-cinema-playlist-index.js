@@ -60,7 +60,7 @@ function collectRenderers(root) {
           title: textValue(renderer.title) || 'عنوان غير متاح',
           position: Number.parseInt(textValue(renderer.index), 10) || videos.length + 1,
           duration: textValue(renderer.lengthText) || null,
-          thumbnailUrl: thumbnails.at(-1)?.url || 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg',
+          thumbnailUrl: 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg',
         });
       }
     }

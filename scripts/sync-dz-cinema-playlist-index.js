@@ -138,6 +138,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     body = { context, continuation: token };
     if (pageCount < maxPages) await delay(REQUEST_DELAY_MS);
   }
+  if (!videos.length) throw new Error('No public playlist video entries returned');
   return {
     playlistId: target.playlistId,
     title: playlistTitle,

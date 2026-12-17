@@ -71,6 +71,8 @@ const discoveredTargets = buildPlaylistTargets();
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1KEX5dvY6fJ_sQ7_ZTFyGIA' && target.seriesId === 'romeo-and-black-brothers'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1IRvxiYroLT00mLHmwHsJ3s' && target.seriesId === 'adnan-and-lina-ar'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PL7MUR3BzAAjXkLxktMSYUa4Y98N5OQRZz' && target.seriesId === 'flone-swiss-family-robinson'));
+assert.ok(discoveredTargets.some((target) => target.playlistId === 'UUIIliRKeknP4fsjqTOTw99Q' && target.seriesId === 'jungle-book-mowgli'));
+assert.equal(isEpisodeCandidate('jungle-book-mowgli', 'ماوكلي فتى الأدغال الحلقة 24 كاملة'), true);
 
 const payload = {
   header: { playlistHeaderRenderer: { title: { simpleText: 'Season 1' } } },

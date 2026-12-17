@@ -43,12 +43,12 @@ let syncCalls = 0;
 const synced = await syncPlaylistIndex({
   items: [{ id: 'a', title: 'سلسلة', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' }],
   previous: { playlists: [], items: [] },
-  fetcher: async () => { syncCalls += 1; return { ok: true, json: async () => payload }; },
+  fetcher: async () => { syncCalls += 1; return { ok: true, json: async () => syncCalls === 1 ? payload : nextPayload }; },
   delay: async () => {},
 });
-assert.equal(syncCalls, 1);
+assert.equal(syncCalls, 2);
 assert.equal(synced.playlists[0].status, 'indexed');
-assert.equal(synced.playlists[0].totalVideos, 1);
+assert.equal(synced.playlists[0].totalVideos, 2);
 assert.equal(synced.items[0].episodeNumber, 1);
 assert.equal(synced.items[0].videoId, 'abcdefghijk');
 console.log('DZ VISION public playlist index tests passed');

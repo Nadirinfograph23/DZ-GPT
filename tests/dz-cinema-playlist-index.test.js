@@ -61,13 +61,13 @@ assert.equal(targets[1].seasonNumber, 2);
 const payload = {
   header: { playlistHeaderRenderer: { title: { simpleText: 'Season 1' } } },
   items: [
-    { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { runs: [{ text: 'Episode 1' }] }, index: { simpleText: '1' }, lengthText: { simpleText: '22:10' }, thumbnail: { thumbnails: [{ url: 'https://img/1' }] } } },
+    { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { runs: [{ text: 'Voltron Force Episode 1' }] }, index: { simpleText: '1' }, lengthText: { simpleText: '22:10' }, thumbnail: { thumbnails: [{ url: 'https://img/1' }] } } },
     { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'next-token' } } } },
   ],
 };
 const nextPayload = {
   items: [
-    { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Episode 2' }, index: { simpleText: '2' } } },
+    { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Voltron Force Episode 2' }, index: { simpleText: '2' } } },
   ],
 };
 let calls = 0;

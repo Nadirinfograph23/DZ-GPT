@@ -32,6 +32,8 @@ export interface CinemaItem {
   playbackAttribution?: string;
   playbackLicenseUrl?: string;
   thumbnailUrl?: string;
+  /** Optional verified character portrait; used as a small circular detail avatar. */
+  portraitUrl?: string;
   posterUrl?: string;
   /** Render a branded title-led poster when no matching artwork is verified. */
   posterFallback?: boolean;

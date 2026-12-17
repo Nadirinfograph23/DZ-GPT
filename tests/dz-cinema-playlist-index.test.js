@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { buildPlaylistTargets, normalizeEpisodeNumber, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
+
+assert.equal(normalizeEpisodeNumber('النمر المقنع الحلقة ١٢ كاملة'), 12);
+assert.equal(normalizeEpisodeNumber('Captain Majid Episode 34'), 34);
+assert.equal(normalizeEpisodeNumber('وثائقي عن الطبيعة'), null);
+
+const targets = buildPlaylistTargets([
+  { id: 'a', title: 'سلسلة', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' },
+  { id: 'b', title: 'سلسلة موسم 1', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' },
+  { id: 'c', title: 'سلسلة موسم 2', seriesId: 'series-a', seasonNumber: 2, playlistId: 'PL0987654321', section: 'animation-ar' },
+  { id: 'd', title: 'فيلم منفرد', playlistId: 'PL1111111111' },
+]);
+assert.equal(targets.length, 2);
+assert.equal(targets[0].seasonNumber, 1);
+assert.equal(targets[1].seasonNumber, 2);
+
+const payload = {
+  header: { playlistHeaderRenderer: { title: { simpleText: 'Season 1' } } },
+  contents: { twoColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: [
+    { itemSectionRenderer: { contents: [{ playlistVideoListRenderer: { contents: [
+      { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { runs: [{ text: 'Episode 1' }] }, index: { simpleText: '1' }, lengthText: { simpleText: '22:10' }, thumbnail: { thumbnails: [{ url: 'https://img/1' }] } } },
+      { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'next-token' } } } },
+    ] } }] } } }] } } }] } },
+};
+const nextPayload = { continuationContents: { playlistVideoListContinuation: { contents: [
+  { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Episode 2' }, index: { simpleText: '2' } } },
+] } };
+let calls = 0;
+const fetcher = async (_url, init) => {
+  calls += 1;
+  const body = JSON.parse(init.body);
+  const data = body.continuation ? nextPayload : payload;
+  return { ok: true, json: async () => data };
+};
+const result = await fetchPublicPlaylist(targets[0], { fetcher, delay: async () => {} });
+assert.equal(calls, 2);
+assert.equal(result.totalVideos, 2);
+assert.equal(result.title, 'Season 1');
+assert.equal(result.videos[1].position, 2);
+
+let syncCalls = 0;
+const synced = await syncPlaylistIndex({
+  items: [{ id: 'a', title: 'سلسلة', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' }],
+  previous: { playlists: [], items: [] },
+  fetcher: async () => { syncCalls += 1; return { ok: true, json: async () => payload }; },
+  delay: async () => {},
+});
+assert.equal(syncCalls, 1);
+assert.equal(synced.playlists[0].status, 'indexed');
+assert.equal(synced.playlists[0].totalVideos, 1);
+assert.equal(synced.items[0].episodeNumber, 1);
+assert.equal(synced.items[0].videoId, 'abcdefghijk');
+console.log('DZ VISION public playlist index tests passed');

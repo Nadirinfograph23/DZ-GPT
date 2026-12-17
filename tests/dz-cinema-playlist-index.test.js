@@ -22,6 +22,25 @@ assert.equal(rendererFixture.videos.length, 1);
 assert.equal(rendererFixture.videos[0].videoId, 'zyxwvutsrqp');
 assert.equal(rendererFixture.continuation, 'more');
 
+const modernPlaylistFixture = collectRenderers({
+  contents: {
+    sectionListRenderer: {
+      contents: [{
+        itemSectionRenderer: {
+          contents: [
+            { lockupViewModel: { contentType: 'LOCKUP_CONTENT_TYPE_VIDEO', contentId: 'abcde123456', metadata: { lockupMetadataViewModel: { title: { content: 'النمر المقنع الحلقة ١' } } } } },
+            { continuationItemViewModel: { continuationCommand: { innertubeCommand: { continuationCommand: { token: 'modern-next' } } } } },
+          ],
+        },
+      }],
+    },
+  },
+});
+assert.equal(modernPlaylistFixture.videos.length, 1);
+assert.equal(modernPlaylistFixture.videos[0].videoId, 'abcde123456');
+assert.equal(modernPlaylistFixture.videos[0].title, 'النمر المقنع الحلقة ١');
+assert.equal(modernPlaylistFixture.continuation, 'modern-next');
+
 const targets = buildPlaylistTargets([
   { id: 'a', title: 'سلسلة', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' },
   { id: 'b', title: 'سلسلة موسم 1', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' },

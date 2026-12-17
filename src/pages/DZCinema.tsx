@@ -103,7 +103,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
 
 function getCinemaDetailPortrait(item: CinemaItem): string {
   const candidates = [item.portraitUrl, item.posterUrl, item.thumbnailUrl, item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg` : ''];
-  return candidates.find((url): url is string => Boolean(url) && !/youtube\.com\/favicon\.ico|unavatar\.io\/youtube/i.test(url)) || '';
+  return candidates.find((url): url is string => typeof url === 'string' && url.length > 0 && !/youtube\.com\/favicon\.ico|unavatar\.io\/youtube/i.test(url)) || '';
 }
 
 function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpened, relatedItems, onSelectRelated }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void; onMarkRecentlyOpened: (id: string) => void; relatedItems: CinemaItem[]; onSelectRelated: (item: CinemaItem) => void }) {

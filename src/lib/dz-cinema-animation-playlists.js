@@ -28,4 +28,18 @@ export const ADDITIONAL_ANIMATION_PLAYLIST_ITEMS = [
     officialUrl: 'https://www.youtube.com/playlist?list=PLS2VXtK8wm1IRvxiYroLT00mLHmwHsJ3s',
     description: 'قائمة أُشير إليها في أرشيف نقاش بوصفها مصدراً للحلقة الثالثة. مصدر مجتمعي؛ تُفحص عناوين العناصر قبل اعتماد أي فيديو كحلقة.',
   },
+  {
+    id: 'mowgli-animation-arabic-channel-uploads-discovery',
+    title: 'ماوكلي فتى الأدغال — فهرسة قناة Animation-Arabic',
+    originalTitle: 'Jungle Book Shonen Mowgli — Animation-Arabic channel uploads discovery',
+    seriesId: 'jungle-book-mowgli',
+    seasonNumber: 1,
+    playlistId: 'UUIIliRKeknP4fsjqTOTw99Q',
+    section: 'animation-ar',
+    sourceId: 'youtube-community-playlists',
+    sourceName: 'Animation-Arabic',
+    sourceChannelUrl: 'https://www.youtube.com/@weaponsrobotan1001',
+    officialUrl: 'https://www.youtube.com/playlist?list=UUIIliRKeknP4fsjqTOTw99Q',
+    description: 'مصدر فهرسة داخلي لقائمة فيديوهات القناة؛ لا يظهر كبطاقة مستقلة للمستخدم. تُلتقط فقط عناوين حلقات ماوكلي المطابقة وتُستبعد بقية فيديوهات القناة.',
+  },
 ];

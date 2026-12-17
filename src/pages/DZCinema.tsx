@@ -131,7 +131,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   ).sort(([seasonA], [seasonB]) => seasonA - seasonB) : [];
   const relatedSeasons = seasonGroups.map(([seasonNumber, entries]) => ({
     seasonNumber,
-    item: entries.find((entry) => Boolean(entry.playlistId)) || entries.find((entry) => entry.episodeNumber === 1) || entries[0],
+    item: entries.find((entry) => Boolean(entry.playlistId)) || entries.find((entry) => entry.episodeNumber === 1) || entries[0]!,
   }));
   const currentSeasonNumber = item.seasonNumber || 1;
   const seriesItems = seasonGroups

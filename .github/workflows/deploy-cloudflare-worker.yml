@@ -125,7 +125,7 @@ jobs:
         run: |
           set -euo pipefail
           expected="$GITHUB_SHA"
-          actual="$(curl -fsSL --max-time 10 "https://dzagent.app/version.json?_=$GITHUB_RUN_ID-static")"
+          actual="$(curl -fsSL --max-time 10 -H 'Cache-Control: no-cache, no-store' -H 'Pragma: no-cache' "https://dzagent.app/version.json?_=$GITHUB_RUN_ID-static")"
           printf '%s' "$actual" | node -e '
             let raw = "";
             process.stdin.on("data", chunk => { raw += chunk; });

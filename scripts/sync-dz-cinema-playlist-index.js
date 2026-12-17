@@ -309,7 +309,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
 function makeEpisodeRecords(target, playlist) {
   return playlist.videos.filter((video) => isEpisodeCandidate(target.seriesId, video.title)).map((video, index) => {
     const explicitNumber = normalizeEpisodeNumber(video.title);
-    const episodeNumber = explicitNumber || index + 1;
+    const episodeNumber = explicitNumber || video.position || index + 1;
     return {
       id: 'playlist-episode-' + target.seriesId + '-s' + target.seasonNumber + '-' + video.videoId,
       title: video.title,
@@ -377,7 +377,7 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
         truncated: result.truncated,
         totalVideos: result.totalVideos,
         indexedVideos: indexedCount,
-        filteredVideos: Math.max(0, result.totalVideos - candidates.length),
+        filteredVideos: Math.max(0, result.totalVideos - indexedCount),
         status: result.truncated ? 'partial' : indexedCount ? 'indexed' : 'no-episode-matches',
       });
     } catch (error) {

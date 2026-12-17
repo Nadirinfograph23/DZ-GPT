@@ -13,7 +13,7 @@ import { ADDITIONAL_CINEMA_ITEMS } from '../src/lib/dz-cinema-user-playlists-202
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = path.join(ROOT, 'public', 'dz-cinema-playlist-index.json');
 const ENDPOINT = 'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false';
-const CLIENT_VERSION = '2.20261215.00.00';
+const CLIENT_VERSION = '2.20261002.01.00';
 const MAX_PAGES = 80;
 const REQUEST_DELAY_MS = 350;
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
@@ -76,6 +76,39 @@ function collectRenderers(root) {
   return { videos, continuation };
 }
 
+export function extractInitialData(html = '') {
+  const source = String(html);
+  const markers = ['var ytInitialData =', 'ytInitialData =', 'window["ytInitialData"] ='];
+  for (const marker of markers) {
+    const markerIndex = source.indexOf(marker);
+    if (markerIndex < 0) continue;
+    const start = source.indexOf('{', markerIndex + marker.length);
+    if (start < 0) continue;
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let index = start; index < source.length; index += 1) {
+      const char = source[index];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (char === '\\\\') escaped = true;
+        else if (char === '"') inString = false;
+        continue;
+      }
+      if (char === '"') inString = true;
+      else if (char === '{') depth += 1;
+      else if (char === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          try { return JSON.parse(source.slice(start, index + 1)); }
+          catch { break; }
+        }
+      }
+    }
+  }
+  return null;
+}
+
 export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS]) {
   const targets = new Map();
   for (const item of items) {
@@ -100,32 +133,57 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
 }
 
 export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = MAX_PAGES, delay = sleep } = {}) {
-  const context = { client: { clientName: 'WEB', clientVersion: CLIENT_VERSION, hl: 'ar', gl: 'DZ' } };
-  let body = { context, browseId: 'VL' + target.playlistId };
+  const context = {
+    client: { clientName: 'WEB', clientVersion: CLIENT_VERSION, hl: 'ar', gl: 'DZ' },
+    user: { lockedSafetyMode: false },
+    request: { useSsl: true, internalExperimentFlags: [] },
+  };
+  let body = { context, browseId: 'VL' + target.playlistId, contentCheckOk: true, racyCheckOk: true };
   const videos = [];
   const seenVideos = new Set();
   const seenTokens = new Set();
   let pageCount = 0;
   let playlistTitle = target.title;
+  let firstPayload = null;
   while (body && pageCount < maxPages) {
-    const response = await fetcher(ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
-        'x-youtube-client-name': '1',
-        'x-youtube-client-version': CLIENT_VERSION,
-        'accept-language': 'ar-DZ,ar;q=0.9,en;q=0.8',
-      },
-      body: JSON.stringify(body),
+    const requestHeaders = {
+      'content-type': 'application/json',
+      'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+      'x-youtube-client-name': '1',
+      'x-youtube-client-version': CLIENT_VERSION,
+      'x-goog-api-format-version': '1',
+      origin: 'https://www.youtube.com',
+      referer: 'https://www.youtube.com/',
+      'accept-language': 'ar-DZ,ar;q=0.9,en;q=0.8',
+    };
+    let response = await fetcher(ENDPOINT, {
+      method: 'POST', headers: requestHeaders, body: JSON.stringify(body),
       signal: AbortSignal.timeout(20000),
     });
     if (!response.ok) throw new Error('YouTube playlist endpoint HTTP ' + response.status);
-    const payload = await response.json();
+    let payload = await response.json();
     if (payload?.error) throw new Error('YouTube playlist endpoint returned an error');
+    let found = collectRenderers(payload);
+    if (pageCount === 0 && !found.videos.length) {
+      const pageResponse = await fetcher('https://www.youtube.com/playlist?list=' + encodeURIComponent(target.playlistId), {
+        headers: { 'user-agent': requestHeaders['user-agent'], accept: 'text/html', referer: 'https://www.youtube.com/' },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (pageResponse.ok) {
+        const html = await pageResponse.text();
+        const initialData = extractInitialData(html);
+        if (initialData) {
+          const htmlFound = collectRenderers(initialData);
+          if (htmlFound.videos.length) {
+            payload = initialData;
+            found = htmlFound;
+          }
+        }
+      }
+    }
+    if (pageCount === 0) firstPayload = payload;
     const header = payload?.header?.playlistHeaderRenderer;
     if (header?.title) playlistTitle = textValue(header.title) || playlistTitle;
-    const found = collectRenderers(payload);
     for (const video of found.videos) {
       if (seenVideos.has(video.videoId)) continue;
       seenVideos.add(video.videoId);
@@ -135,10 +193,14 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     const token = found.continuation;
     if (!token || seenTokens.has(token)) break;
     seenTokens.add(token);
-    body = { context, continuation: token };
+    body = { context, continuation: token, contentCheckOk: true, racyCheckOk: true };
     if (pageCount < maxPages) await delay(REQUEST_DELAY_MS);
   }
-  if (!videos.length) throw new Error('No public playlist video entries returned');
+  if (!videos.length) {
+    const responseKeys = firstPayload && typeof firstPayload === 'object' ? Object.keys(firstPayload).slice(0, 12).join(',') : 'no-response';
+    const alertText = textValue(firstPayload?.alerts?.[0]?.alertRenderer?.text) || textValue(firstPayload?.alertRenderer?.text);
+    throw new Error('No public playlist video entries returned (' + responseKeys + (alertText ? '; ' + alertText.slice(0, 100) : '') + ')');
+  }
   return {
     playlistId: target.playlistId,
     title: playlistTitle,

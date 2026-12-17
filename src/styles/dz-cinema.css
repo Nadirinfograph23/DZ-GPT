@@ -841,3 +841,66 @@
   font-size: 11px;
   line-height: 1.6;
 }
+
+
+/* Netflix-style series playback: keep the player docked to the top of the
+   detail scroller while episode rows move independently underneath it. */
+.dzc-page .dzc-details-player{
+  position:sticky;
+  top:0;
+  z-index:6;
+  flex:none;
+  box-shadow:0 12px 28px rgba(0,0,0,.48);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  background:#000;
+}
+.dzc-page .dzc-details{
+  overscroll-behavior:contain;
+  scroll-behavior:smooth;
+  scrollbar-width:thin;
+  scrollbar-color:#444 #111;
+}
+.dzc-page .dzc-series-episode-thumb{
+  display:block;
+  width:104px;
+  height:59px;
+  flex:0 0 104px;
+  object-fit:cover;
+  border-radius:7px;
+  background:#222;
+}
+.dzc-page .dzc-series-episode{
+  min-height:78px;
+}
+.dzc-page .dzc-series-episode-copy strong{
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.dzc-page .dzc-series-episode.active .dzc-series-episode-number{
+  background:#e50914;
+  color:#fff;
+}
+.dzc-page .dzc-series-episode.active>svg{
+  color:#fff;
+}
+@media(max-width:680px){
+  .dzc-page .dzc-details-player{
+    width:calc(100% + 36px);
+    margin:-18px -18px 0;
+    top:0;
+  }
+  .dzc-page .dzc-series-episode-thumb{
+    width:88px;
+    height:50px;
+    flex-basis:88px;
+  }
+  .dzc-page .dzc-season-library{
+    padding:12px;
+  }
+}
+
+.dzc-page .dzc-details .dzc-modal-close{
+  z-index:8;
+}

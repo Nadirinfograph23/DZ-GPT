@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 import { ADDITIONAL_CINEMA_ITEMS } from '../src/lib/dz-cinema-user-playlists-20261216.js';
+import { ADDITIONAL_ANIMATION_PLAYLIST_ITEMS } from '../src/lib/dz-cinema-animation-playlists.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = path.join(ROOT, 'public', 'dz-cinema-playlist-index.json');
@@ -173,6 +174,7 @@ const SERIES_TITLE_ALIASES = {
   'sanshiro-judo-boy': ['sanshiro', 'judo boy', 'سانشيرو'],
   'romeo-and-black-brothers': ['romeo', 'black brothers', 'عهد الأصدقاء', 'عهد الاصدقاء'],
   'jungle-book-mowgli': ['mowgli', 'jungle book', 'ماوكلي', 'كتاب الأدغال'],
+  'flone-swiss-family-robinson': ['flone', 'swiss family robinson', 'فلونة', 'فلونه'],
   'sinan-don-chuck': ['sinan', 'don chuck', 'سنان'],
   'aesops-fables-hikayat-la-tunsa': ['aesop', 'حكايات لا تنسى', 'حكايات لا تُنسى', 'حكايات لاتنسى'],
   'falcons-of-earth': ['falcons of earth', 'صقور الأرض', 'صقور الارض'],
@@ -204,7 +206,7 @@ export function isEpisodeCandidate(seriesId, videoTitle) {
   return true;
 }
 
-export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS]) {
+export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS, ...ADDITIONAL_ANIMATION_PLAYLIST_ITEMS]) {
   const targets = new Map();
   for (const item of items) {
     if (!item?.seriesId || !item?.playlistId || !PLAYLIST_ID_RE.test(item.playlistId)) continue;
@@ -344,7 +346,7 @@ async function loadPrevious() {
   catch { return { schemaVersion: 1, generatedAt: null, playlists: [], items: [] }; }
 }
 
-export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS], previous = { playlists: [], items: [] }, fetcher = fetch, delay = sleep } = {}) {
+export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS, ...ADDITIONAL_ANIMATION_PLAYLIST_ITEMS], previous = { playlists: [], items: [] }, fetcher = fetch, delay = sleep } = {}) {
   const targets = buildPlaylistTargets(items);
   const oldPlaylists = new Map((previous.playlists || []).map((entry) => [entry.key, entry]));
   const oldEpisodes = new Map((previous.items || []).map((entry) => [entry.id, entry]));

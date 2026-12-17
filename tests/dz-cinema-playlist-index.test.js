@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { buildPlaylistTargets, normalizeEpisodeNumber, inferPlaylistSeasonNumber, isEpisodeCandidate, extractInitialData, collectRenderers, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
+import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.equal(normalizeEpisodeNumber('النمر المقنع الحلقة ١٢ كاملة'), 12);
 assert.equal(normalizeEpisodeNumber('Captain Majid Episode 34'), 34);
@@ -9,6 +10,14 @@ assert.equal(normalizeEpisodeNumber('Voltron Force S01E01 The Trilogy'), 1);
 assert.equal(inferPlaylistSeasonNumber({ title: 'سالي | الجزء الثاني' }), 2);
 assert.equal(isEpisodeCandidate('voltron-force', 'Voltron Force S01E01 The Trilogy'), true);
 assert.equal(isEpisodeCandidate('adnan-and-lina-ar', 'عدنان ولينا مراجعة وتلخيص الحلقة 1'), false);
+assert.equal(isEpisodeCandidate('flone-swiss-family-robinson', 'فلونة الحلقة ١ كاملة'), true);
+const mowgliCatalogEpisodes = CINEMA_ITEMS.filter((item) => item.seriesId === 'jungle-book-mowgli' && item.videoId);
+assert.equal(new Set(mowgliCatalogEpisodes.map((item) => item.episodeNumber)).size, mowgliCatalogEpisodes.length, 'Mowgli episode numbers must be unique in the curated catalogue');
+assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 2 && item.videoId === 'E64efI4wmdU'));
+assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 52 && item.videoId === 'mexMDI5NOIw'));
+assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 22 && item.videoId === '4Qb-uKoa5OU'));
+assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 28 && item.videoId === 'sjHHJkBcq8M'));
+assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 33 && item.videoId === 'MMqP8LSO6lc'));
 assert.equal(isEpisodeCandidate('grendizer-1975', 'Grendizer Opening Theme'), false);
 assert.equal(isEpisodeCandidate('falcons-of-earth', 'شرح مبسط أنواع الحرائق'), false);
 
@@ -57,6 +66,13 @@ const targets = buildPlaylistTargets([
 assert.equal(targets.length, 2);
 assert.equal(targets[0].seasonNumber, 1);
 assert.equal(targets[1].seasonNumber, 2);
+
+const discoveredTargets = buildPlaylistTargets();
+assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1KEX5dvY6fJ_sQ7_ZTFyGIA' && target.seriesId === 'romeo-and-black-brothers'));
+assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1IRvxiYroLT00mLHmwHsJ3s' && target.seriesId === 'adnan-and-lina-ar'));
+assert.ok(discoveredTargets.some((target) => target.playlistId === 'PL7MUR3BzAAjXkLxktMSYUa4Y98N5OQRZz' && target.seriesId === 'flone-swiss-family-robinson'));
+assert.ok(discoveredTargets.some((target) => target.playlistId === 'UUIIliRKeknP4fsjqTOTw99Q' && target.seriesId === 'jungle-book-mowgli'));
+assert.equal(isEpisodeCandidate('jungle-book-mowgli', 'ماوكلي فتى الأدغال الحلقة 24 كاملة'), true);
 
 const payload = {
   header: { playlistHeaderRenderer: { title: { simpleText: 'Season 1' } } },

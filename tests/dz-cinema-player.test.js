@@ -18,10 +18,17 @@ assert.doesNotMatch(player, /fetch\s*\(/, 'video must not be proxied through the
 console.log('DZ CINÉMA internal player tests passed');
 
 const cinemaPage = readFileSync(new URL('../src/pages/DZCinema.tsx', import.meta.url), 'utf8');
-assert.match(cinemaPage, /setShowInternalPlayer\(false\);\s*setShowPublisherPlayer\(false\);\s*setShowTrailerPlayer\(false\);\s*\}, \[item\?\.id\]\)/, 'changing selected title must reset internal, publisher and trailer player states');
+assert.match(cinemaPage, /const hasInternalPlayback = Boolean\(autoPlay && item\?\.playbackUrl && item\?\.playbackType\)/, 'selecting an internal episode must open its player immediately');
+assert.match(cinemaPage, /const hasPublisherPlayback = Boolean\(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && \(item\?\.videoId \|\| item\?\.playlistId\)/, 'selecting a YouTube episode or playlist must open the publisher player immediately');
+assert.match(cinemaPage, /detailsScrollRef\.current\?\.scrollTo\(\{ top: 0, behavior: 'smooth' \}\)/, 'selecting an episode must return the detail scroller to the docked player');
+assert.match(cinemaPage, /autoPlay=\{autoPlayItemId === selectedItem\.id\}/, 'episode selection must explicitly request immediate playback');
+assert.match(cinemaPage, /dzc-series-episode-thumb/, 'episode rows must show thumbnail previews');
+assert.match(cinemaPage, /selectRelatedItem = \(item: CinemaItem\) =>/, 'episode selection must use the dedicated playback handler');
 
 const youtubePlayer = readFileSync(new URL('../src/components/DZYouTubePlayer.tsx', import.meta.url), 'utf8');
 assert.match(youtubePlayer, /youtube-nocookie\.com\/embed/);
+assert.match(youtubePlayer, /autoplay \? '&autoplay=1' : ''/, 'selected YouTube episodes must request autoplay on load');
+assert.match(youtubePlayer, /loading=\{autoplay \? 'eager' : 'lazy'\}/, 'autoplay selection must not be delayed by lazy iframe loading');
 assert.match(youtubePlayer, /dzv-watermark/);
 assert.match(youtubePlayer, /dzv-player-brandbar/);
 assert.match(youtubePlayer, /VIDEO_ID_PATTERN/);

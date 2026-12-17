@@ -174,6 +174,7 @@ const SERIES_TITLE_ALIASES = {
   'sanshiro-judo-boy': ['sanshiro', 'judo boy', 'سانشيرو'],
   'romeo-and-black-brothers': ['romeo', 'black brothers', 'عهد الأصدقاء', 'عهد الاصدقاء'],
   'jungle-book-mowgli': ['mowgli', 'jungle book', 'ماوكلي', 'كتاب الأدغال'],
+  'flone-swiss-family-robinson': ['flone', 'swiss family robinson', 'فلونة', 'فلونه'],
   'sinan-don-chuck': ['sinan', 'don chuck', 'سنان'],
   'aesops-fables-hikayat-la-tunsa': ['aesop', 'حكايات لا تنسى', 'حكايات لا تُنسى', 'حكايات لاتنسى'],
   'falcons-of-earth': ['falcons of earth', 'صقور الأرض', 'صقور الارض'],

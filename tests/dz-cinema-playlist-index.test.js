@@ -15,6 +15,9 @@ const mowgliCatalogEpisodes = CINEMA_ITEMS.filter((item) => item.seriesId === 'j
 assert.equal(new Set(mowgliCatalogEpisodes.map((item) => item.episodeNumber)).size, mowgliCatalogEpisodes.length, 'Mowgli episode numbers must be unique in the curated catalogue');
 assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 2 && item.videoId === 'E64efI4wmdU'));
 assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 52 && item.videoId === 'mexMDI5NOIw'));
+assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 22 && item.videoId === '4Qb-uKoa5OU'));
+assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 28 && item.videoId === 'sjHHJkBcq8M'));
+assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 33 && item.videoId === 'MMqP8LSO6lc'));
 assert.equal(isEpisodeCandidate('grendizer-1975', 'Grendizer Opening Theme'), false);
 assert.equal(isEpisodeCandidate('falcons-of-earth', 'شرح مبسط أنواع الحرائق'), false);
 

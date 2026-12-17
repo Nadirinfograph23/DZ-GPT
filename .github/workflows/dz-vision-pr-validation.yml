@@ -41,6 +41,75 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
+      - name: Report dependency advisories without changing dependencies
+        continue-on-error: true
+        run: |
+          npm audit --json > npm-audit-report.json || true
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            try {
+              const report = JSON.parse(fs.readFileSync("npm-audit-report.json", "utf8"));
+              console.log("Dependency audit totals:", JSON.stringify(report.metadata?.vulnerabilities || {}));
+              for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+                console.log(JSON.stringify({
+                  package: name,
+                  severity: item.severity,
+                  direct: item.isDirect,
+                  range: item.range,
+                  fixAvailable: item.fixAvailable,
+                  advisories: (item.via || []).map((entry) =>
+                    typeof entry === "string" ? entry : {
+                      title: entry.title,
+                      url: entry.url,
+                      range: entry.range
+                    }
+                  )
+                }));
+              }
+            } catch (error) {
+              console.log("Dependency audit report unavailable:", error.message);
+              const raw = fs.existsSync("npm-audit-report.json")
+                ? fs.readFileSync("npm-audit-report.json", "utf8").slice(0, 2000)
+                : "";
+              if (raw) console.log(raw);
+            }
+          '
+
+      - name: Preview npm security fixes without changing the lockfile
+        continue-on-error: true
+        run: |
+          npm audit fix --dry-run --json > npm-audit-fix-plan.json || true
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            try {
+              const plan = JSON.parse(fs.readFileSync("npm-audit-fix-plan.json", "utf8"));
+              console.log("Audit fix dry-run summary:", JSON.stringify({
+                added: plan.added,
+                removed: plan.removed,
+                changed: plan.changed,
+                audit: plan.audit?.metadata?.vulnerabilities || plan.metadata?.vulnerabilities || {},
+                remaining: Object.keys(plan.audit?.vulnerabilities || plan.vulnerabilities || {})
+              }));
+            } catch (error) {
+              console.log("Audit fix dry-run report unavailable:", error.message);
+              const raw = fs.existsSync("npm-audit-fix-plan.json")
+                ? fs.readFileSync("npm-audit-fix-plan.json", "utf8").slice(0, 2000)
+                : "";
+              if (raw) console.log(raw);
+            }
+          '
+
+      - name: Preserve dependency security reports for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-security-reports
+          path: |
+            npm-audit-report.json
+            npm-audit-fix-plan.json
+          if-no-files-found: warn
+          retention-days: 3
+
       - name: Apply Cloudflare compatibility patches
         run: npm run postinstall
 

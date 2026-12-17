@@ -8,6 +8,7 @@ export interface DocumentarySource {
   id: string;
   name: string;
   language: string;
+  logoUrl?: string;
   url: string;
   categories: string[];
   status?: string;
@@ -18,12 +19,14 @@ export interface DocumentaryItem {
   title: string;
   section: string;
   categoryIds: string[];
+  sortOrder?: number;
   sourceId: string;
   language: string;
   duration?: string;
   publishedAt?: string;
   officialUrl: string;
   videoId?: string;
+  playlistId?: string;
   thumbnailUrl?: string;
   playback?: 'publisher-embed' | 'catalogue-only';
   description: string;

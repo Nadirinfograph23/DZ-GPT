@@ -11,15 +11,16 @@ import '../styles/dz-cinema.css';
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
 const RECENT_KEY = 'dz-vision-recently-opened-v1';
 const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; description: string }> = {
+  'algerian-films': { imageUrl: 'https://i.ytimg.com/vi/gTHZunBn25E/hqdefault.jpg', eyebrow: 'ALGERIAN CINEMA', description: 'كلاسيكيات السينما الجزائرية: الكوميديا والذاكرة الثورية والدراما الاجتماعية.' },
+  'algerian-series': { imageUrl: 'https://m.media-amazon.com/images/M/MV5BMDNjYTBiZjAtNmViNy00N2Q0LWIwOGQtMTc4YTE1ZTM2NzYzXkEyXkFqcGc%40._V1_.jpg', eyebrow: 'ALGERIAN SERIES', description: 'مسلسلات وسيت كوم جزائرية مرتبة حسب العمل والموسم.' },
   documentary: { imageUrl: 'https://media.topdocumentaryfilms.com/uploads/2026/06/netflix-documentaries.jpg', eyebrow: 'DOCUMENTARIES', description: 'رحلة بصرية بين الطبيعة والحياة البرية والتاريخ والعلوم والتكنولوجيا.' },
   'animation-ar': { imageUrl: 'https://i.ytimg.com/vi/-DH8UAlS5io/hqdefault.jpg', eyebrow: 'ARABIC ANIMATION', description: 'ذكريات الطفولة وأجمل الرسوم المتحركة المدبلجة إلى العربية.' },
   animation: { imageUrl: 'https://i.ytimg.com/vi/t0Q2otsqC4I/hqdefault.jpg', eyebrow: 'ANIMATION CLASSICS', description: 'كلاسيكيات الرسوم المتحركة ومغامرات الشخصيات المحبوبة.' },
-  anime: { imageUrl: 'https://cdn.spacetoongo.com/images/ec7f2-18-stgo-detective-conan-poster-s7-.jpg', eyebrow: 'ANIME WORLD', description: 'عالم الأنمي والغموض والمغامرة والخيال.' },
   trailers: { imageUrl: 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg', eyebrow: 'OFFICIAL TRAILERS', description: 'إعلانات سينمائية رسمية من القنوات والناشرين المعتمدين.' },
   kids: { imageUrl: 'https://i.ytimg.com/vi/gRVIuMe8AXE/hqdefault.jpg', eyebrow: 'KIDS ZONE', description: 'مساحة مرئية للعائلة والصغار، مليئة بالخيال والاكتشاف.' },
   'creators-ar': { imageUrl: 'https://rocketpages.io/images/cef1084a-9ec5-46d4-8bfc-1f7c0c37cab4_best-locations-for-travel-photography-2026.jpg', eyebrow: 'ARAB CREATORS', description: 'رحلات وقصص إنسانية وثقافات ومغامرات من صناع محتوى عرب.' },
 };
-const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && (section.id === 'creators-ar' || ['anime', 'kids'].includes(section.id) || CINEMA_ITEMS.some((item) => item.section === section.id)));
+const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && section.id !== 'anime' && (section.id === 'creators-ar' || section.id === 'kids' || CINEMA_ITEMS.some((item) => item.section === section.id)));
 
 type SourceCheck = { sourceId: string; sourceName?: string; status: string; httpStatus: number | null; checkedAt: string; message: string };
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
@@ -51,6 +52,16 @@ function isRecentlyPublished(publishedAt?: string) {
   return Number.isFinite(published) && age >= 0 && age <= 14 * 24 * 60 * 60 * 1000;
 }
 
+function sortCatalogueItems(items: CinemaItem[]) {
+  return items.map((item, index) => ({ item, index }))
+    .sort((a, b) => {
+      const aOrder = Number.isFinite(a.item.sortOrder) ? Number(a.item.sortOrder) : 100000 + a.index;
+      const bOrder = Number.isFinite(b.item.sortOrder) ? Number(b.item.sortOrder) : 100000 + b.index;
+      return aOrder - bOrder || a.index - b.index;
+    })
+    .map(({ item }) => item);
+}
+
 function itemTone(section: string, index: number) {
   const tones: Record<string, string[]> = {
     anime: ['violet', 'blue', 'rose', 'indigo'],
@@ -67,7 +78,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
   const pendingReview = item.reviewStatus === 'pending';
   return (
     <article className={`dzc-card dzc-tone-${itemTone(item.section, index)}`}>
-      <button className="dzc-card-art" onClick={() => onOpen(item)} disabled={pendingReview} aria-label={pendingReview ? `${item.title} — قيد المراجعة` : `تفاصيل ${item.title}`}>
+      <button className={`dzc-card-art ${item.posterFallback ? 'dzc-card-art-typographic' : ''}`} onClick={() => onOpen(item)} disabled={pendingReview} aria-label={pendingReview ? `${item.title} — قيد المراجعة` : `تفاصيل ${item.title}`}>
         {(item.thumbnailUrl || item.posterUrl || item.videoId) && <img className="dzc-card-image" src={item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || item.posterUrl} alt={`صورة ${item.title}`} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" onError={(event) => { const image = event.currentTarget; if (item.videoId && image.dataset.hqFallbackApplied !== 'true') { image.dataset.hqFallbackApplied = 'true'; image.src = item.thumbnailUrl || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; } else if (item.posterUrl && image.dataset.posterFallbackApplied !== 'true') { image.dataset.posterFallbackApplied = 'true'; image.src = item.posterUrl; } else if (item.videoId && image.dataset.fallbackApplied !== 'true') { image.dataset.fallbackApplied = 'true'; image.src = `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`; } else { image.style.display = 'none'; } }} />}<span className="dzc-card-orbit" />
         <span className="dzc-card-kind">{item.kind}</span>
         {isRecentlyPublished(item.publishedAt) && <span className="dzc-new-badge" aria-label="أضيف حديثاً">جديد</span>}
@@ -90,7 +101,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
   );
 }
 
-function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpened }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void; onMarkRecentlyOpened: (id: string) => void }) {
+function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpened, relatedItems, onSelectRelated }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void; onMarkRecentlyOpened: (id: string) => void; relatedItems: CinemaItem[]; onSelectRelated: (item: CinemaItem) => void }) {
   const [showPublisherPlayer, setShowPublisherPlayer] = useState(false);
   const [showTrailerPlayer, setShowTrailerPlayer] = useState(false);
   const [showInternalPlayer, setShowInternalPlayer] = useState(false);
@@ -101,6 +112,17 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   }, [item?.id]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
+  const relatedSeasons = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId && Boolean(entry.playlistId)).sort((a, b) => (a.seasonNumber || 99) - (b.seasonNumber || 99) || (a.sortOrder || 999) - (b.sortOrder || 999) || a.title.localeCompare(b.title, 'ar')) : [];
+  const seriesItems = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId && Boolean(entry.videoId) && Number.isInteger(entry.episodeNumber)).sort((a, b) => (a.seasonNumber || 1) - (b.seasonNumber || 1) || (a.episodeNumber || 0) - (b.episodeNumber || 0)) : [];
+  const recommendedItems = relatedItems
+    .filter((entry) => entry.id !== item.id && entry.section === item.section && entry.reviewStatus !== 'pending' && (
+      item.section === 'documentary'
+        ? (DOCUMENTARY_ITEMS.find((record) => record.id === entry.id)?.categoryIds || []).some((category) => (DOCUMENTARY_ITEMS.find((record) => record.id === item.id)?.categoryIds || []).includes(category))
+        : item.section === 'algerian-series' || item.section === 'algerian-films'
+          ? entry.shelfId === item.shelfId
+          : entry.sourceId === item.sourceId
+    ))
+    .slice(0, 6);
   const isFilm = item.section === 'trailers' || /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -109,10 +131,16 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
         {(showInternalPlayer || showTrailerPlayer || showPublisherPlayer) && <div className="dzc-details-player" aria-label="مشغّل DZ VISION">
           {showInternalPlayer && item.playbackUrl && item.playbackType && <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مرخّص'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />}
           {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} />}
-          {showPublisherPlayer && item.videoId && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} />}
+          {showPublisherPlayer && (item.videoId || item.playlistId) && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} playlistId={item.playlistId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} />}
         </div>}
+          {seriesItems.length > 0 && <section className="dzc-series-playlist" aria-label={`قائمة حلقات ${item.originalTitle || item.title}`}>
+            <div className="dzc-series-playlist-heading"><div><span>PLAYLIST</span><h3>{item.originalTitle || item.title}</h3></div><small>{seriesItems.length} حلقات</small></div>
+            <div className="dzc-series-episodes">{seriesItems.map((episode) => <button key={episode.id} className={`dzc-series-episode ${episode.id === item.id ? 'active' : ''}`} onClick={() => onSelectRelated(episode)} aria-current={episode.id === item.id ? 'true' : undefined}>
+              <span className="dzc-series-episode-number">{episode.episodeNumber || '•'}</span><span className="dzc-series-episode-copy"><strong>{episode.title}</strong><small>{episode.seasonNumber ? `الموسم ${episode.seasonNumber} · ` : ''}الحلقة ${episode.episodeNumber || ''}</small></span><PlayCircle size={18} />
+            </button>)}</div>
+          </section>}
         <div className="dzc-details-art">
-          {(item.videoId || item.thumbnailUrl || item.posterUrl) && <img className="dzc-details-image" src={item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || item.posterUrl} alt={`ملصق ${item.title}`} loading="eager" decoding="async" onError={(event) => { const image = event.currentTarget; if (item.videoId && image.dataset.hqFallbackApplied !== 'true') { image.dataset.hqFallbackApplied = 'true'; image.src = item.thumbnailUrl || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; } else if (item.posterUrl && image.dataset.posterFallbackApplied !== 'true') { image.dataset.posterFallbackApplied = 'true'; image.src = item.posterUrl; } else if (item.videoId && image.dataset.fallbackApplied !== 'true') { image.dataset.fallbackApplied = 'true'; image.src = `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`; } else { image.style.display = 'none'; } }} />}
+          {(item.videoId || item.thumbnailUrl || item.posterUrl) && <img className="dzc-details-image" src={item.thumbnailUrl || item.posterUrl || (item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg` : '')} alt={`ملصق ${item.title}`} loading="eager" decoding="async" onError={(event) => { const image = event.currentTarget; const fallbacks = [item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg` : '', item.videoId ? `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg` : '', item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : '', item.posterUrl || ''].filter((url, index, urls) => Boolean(url) && url !== image.src && urls.indexOf(url) === index); const next = fallbacks[Number(image.dataset.fallbackIndex || 0)]; if (next) { image.dataset.fallbackIndex = String(Number(image.dataset.fallbackIndex || 0) + 1); image.src = next; } else { image.style.display = 'none'; } }} />}
           <span className="dzc-details-kicker">DZ VISION</span>
           <h2 id="dzc-details-title">{item.title}</h2>
           <p>{item.originalTitle}</p>
@@ -120,9 +148,13 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
         <div className="dzc-details-body">
           <div className="dzc-details-facts">{[item.year, item.kind, item.language].filter(Boolean).map((fact) => <span key={fact}>{fact}</span>)}</div>
           <p>{item.description}</p>
+          {relatedSeasons.length > 1 && <section className="dzc-season-picker" aria-label="مواسم المسلسل">
+            <div className="dzc-season-picker-heading"><strong>المواسم وقوائم التشغيل</strong><span>{relatedSeasons.length} مواسم / قوائم</span></div>
+            <div className="dzc-season-picker-list">{relatedSeasons.map((season) => <button key={season.id} className={season.id === item.id ? 'active' : ''} onClick={() => onSelectRelated(season)} aria-current={season.id === item.id ? 'true' : undefined}>{season.title}</button>)}</div>
+          </section>}
           <div className="dzc-source-note"><strong>{source?.name || item.trailerSource || item.sourceName || 'المصدر غير محدد'}</strong></div>
           <div className="dzc-details-actions">
-            {(item.playbackUrl && item.playbackType || item.trailerVideoId || (item.videoId && item.section !== 'trailers')) && (
+            {(item.playbackUrl && item.playbackType || item.trailerVideoId || ((item.videoId || item.playlistId) && item.section !== 'trailers')) && (
               <button className="dzc-play-button" onClick={() => {
                 if (item.playbackUrl && item.playbackType) {
                   const next = !showInternalPlayer;
@@ -136,7 +168,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
                   setShowInternalPlayer(false);
                   setShowPublisherPlayer(false);
                   if (next) onMarkRecentlyOpened(item.id);
-                } else if (item.videoId) {
+                } else if (item.videoId || item.playlistId) {
                   const next = !showPublisherPlayer;
                   setShowPublisherPlayer(next);
                   setShowInternalPlayer(false);
@@ -149,6 +181,12 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             )}
             <button className="dzc-secondary-button" onClick={() => onToggleSaved(item.id)}>{saved ? <Check size={17} /> : <Bookmark size={17} />}{saved ? 'في قائمتي' : 'أضف إلى قائمتي'}</button>
           </div>
+
+          {recommendedItems.length > 0 && <section className="dzc-shelf dzc-recommendations" aria-label="قد يعجبك أيضاً">
+            <div className="dzc-shelf-heading"><h3>قد يعجبك أيضاً</h3><span>من التصنيف نفسه</span></div>
+            <div className="dzc-card-row">{recommendedItems.map((entry, index) => <CinemaCard key={entry.id} item={entry} index={index} saved={false} onToggleSaved={onToggleSaved} onOpen={onSelectRelated} />)}</div>
+          </section>}
+
         </div>
       </section>
     </div>
@@ -242,11 +280,12 @@ export default function DZCinema() {
   const recentItems = recentIds.map((id) => allItems.find((item) => item.id === id)).filter((item): item is CinemaItem => Boolean(item));
   const shelves = activeSection === 'home'
     ? [
-        { id: 'recent', title: 'آخر ما فتحته', items: recentItems.filter((item) => matchingItems.some((match) => match.id === item.id)) },
-        { id: 'anime', title: 'عالم الأنمي', items: matchingItems.filter((item) => item.section === 'anime') },
-        { id: 'animation-ar', title: 'رسوم متحركة مدبلجة بالعربية', items: matchingItems.filter((item) => item.section === 'animation-ar') },
+        { id: 'recent', title: 'تابع المشاهدة', items: recentItems.filter((item) => matchingItems.some((match) => match.id === item.id)) },
+        { id: 'algerian-films', title: 'من ذاكرة السينما الجزائرية', items: matchingItems.filter((item) => item.section === 'algerian-films') },
+        { id: 'algerian-series', title: 'مسلسلات جزائرية تستحق المشاهدة', items: matchingItems.filter((item) => item.section === 'algerian-series') },
+        { id: 'documentary', title: 'مختارات وثائقية من DZ VISION', items: matchingItems.filter((item) => item.section === 'documentary') },
+        { id: 'animation-ar', title: 'كرتون عربي — ذكريات الطفولة', items: matchingItems.filter((item) => item.section === 'animation-ar') },
         { id: 'animation', title: 'الرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
-        { id: 'documentary', title: 'الوثائقيات', items: matchingItems.filter((item) => item.section === 'documentary') },
         { id: 'creators-ar', title: 'وثائقيات وصناع محتوى عرب', items: matchingItems.filter((item) => item.section === 'creators-ar') },
         { id: 'trailers', title: 'CINÉMA — أحدث الإعلانات الرسمية', items: matchingItems.filter((item) => item.section === 'trailers') },
         { id: 'kids', title: 'مساحة الأطفال', items: matchingItems.filter((item) => item.section === 'kids') },
@@ -258,13 +297,15 @@ export default function DZCinema() {
     ? DOCUMENTARY_CATEGORIES.map((category) => ({
         id: category.id,
         title: category.label,
-        items: sectionItems.filter((item) => {
+        items: sortCatalogueItems(sectionItems.filter((item) => {
           const assigned = documentaryCategoryById.get(item.id) || [];
           const searchable = [item.title, item.originalTitle, item.description, item.kind].filter(Boolean).join(' ').toLocaleLowerCase();
           return assigned.includes(category.id) || category.keywords.some((keyword) => searchable.includes(keyword.toLocaleLowerCase()));
-        }),
+        })),
       })).filter((shelf) => shelf.items.length > 0)
-    : ['animation-ar', 'animation', 'anime'].includes(activeSection)
+    : ['algerian-films', 'algerian-series'].includes(activeSection)
+      ? (activeSection === 'algerian-films' ? [{ id: 'comedy', title: 'الأفلام الجزائرية الكوميدية والخالدة', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'historical', title: 'الأفلام الجزائرية الثورية والتاريخية', items: sectionItems.filter((item) => item.shelfId === 'historical') }, { id: 'drama', title: 'الأفلام الجزائرية الاجتماعية والدرامية', items: sectionItems.filter((item) => item.shelfId === 'drama') }] : [{ id: 'comedy', title: 'الكوميديا والسيت كوم', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'drama', title: 'الدراما والتاريخ والمجتمع', items: sectionItems.filter((item) => item.shelfId === 'drama') }]).filter((shelf) => shelf.items.length > 0)
+    : ['animation-ar', 'animation'].includes(activeSection)
       ? Array.from(new Set(sectionItems.map((item) => item.sourceId).filter(Boolean))).map((sourceId) => ({
           id: sourceId,
           title: CINEMA_SOURCES.find((source) => source.id === sourceId)?.name
@@ -276,8 +317,9 @@ export default function DZCinema() {
 
   const libraryCategoryCards = [
     { id: 'documentary', title: 'الوثائقيات', subtitle: 'الطبيعة والحيوانات والتاريخ والتكنولوجيا', item: matchingItems.find((item) => item.section === 'documentary') },
+    { id: 'algerian-films', title: 'الأفلام الجزائرية', subtitle: 'كوميديا وكلاسيكيات وثورة ودراما', item: matchingItems.find((item) => item.section === 'algerian-films'), imageUrl: SECTION_ARTWORK['algerian-films'].imageUrl },
+    { id: 'algerian-series', title: 'المسلسلات الجزائرية', subtitle: 'سيت كوم ودراما ومواسم كاملة', item: matchingItems.find((item) => item.section === 'algerian-series'), imageUrl: SECTION_ARTWORK['algerian-series'].imageUrl },
     { id: 'animation-ar', title: 'الكرتون', subtitle: 'سبيستون والكلاسيكيات المدبلجة', item: matchingItems.find((item) => item.section === 'animation-ar'), imageUrl: SECTION_ARTWORK['animation-ar'].imageUrl },
-    { id: 'anime', title: 'عالم الأنمي', subtitle: 'أنمي ومغامرات وغموض', item: matchingItems.find((item) => item.section === 'anime'), imageUrl: SECTION_ARTWORK.anime.imageUrl },
     { id: 'animation', title: 'الرسوم المتحركة', subtitle: 'كلاسيكيات ومغامرات عائلية', item: matchingItems.find((item) => item.section === 'animation'), imageUrl: SECTION_ARTWORK.animation.imageUrl },
     { id: 'kids', title: 'عالم الأطفال', subtitle: 'محتوى مرئي للصغار والعائلة', item: matchingItems.find((item) => item.section === 'kids'), imageUrl: SECTION_ARTWORK.kids.imageUrl },
     { id: 'trailers', title: 'CINÉMA TRAILERS', subtitle: 'إعلانات الأفلام والمسلسلات الرسمية', item: matchingItems.find((item) => item.section === 'trailers') },
@@ -296,7 +338,7 @@ export default function DZCinema() {
           ))}
         </nav>
         <div className="dzc-header-actions">
-          <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن وثائقي أو كرتون أو أنمي..." aria-label="بحث في DZ VISION" /></label>
+          <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن فيلم أو مسلسل أو وثائقي أو كرتون..." aria-label="بحث في DZ VISION" /></label>
           <button className="dzc-back" onClick={() => navigate(-1)}><ArrowLeft size={17} /><span>رجوع</span></button>
         </div>
       </header>
@@ -312,7 +354,7 @@ export default function DZCinema() {
           <div className="dzc-hero-copy">
             <span className="dzc-eyebrow"><Sparkles size={14} /> عالم ترفيه واحد، ومصادر موثوقة</span>
             <h1>اكتشف عالماً<br /><em>من الحكايات.</em></h1>
-            <p>وثائقيات بالعربية والفرنسية والإنجليزية، ورسوم متحركة عربية وأنمي — في مكتبة واحدة بتجربة مرئية على الهاتف والكمبيوتر.</p>
+            <p>أفلام ومسلسلات جزائرية، ووثائقيات بالعربية والفرنسية والإنجليزية، وكرتون عربي كلاسيكي وحديث — في مكتبة واحدة بتجربة مرئية على الهاتف والكمبيوتر.</p>
             <div className="dzc-hero-actions">
               <button className="dzc-primary-button" onClick={() => document.getElementById('dzc-library-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Film size={18} /> تصفح المكتبة</button>
               <button className="dzc-secondary-button" onClick={() => setShowSources(true)}><ShieldCheck size={17} /> مصادر المحتوى</button>
@@ -330,7 +372,7 @@ export default function DZCinema() {
             ) : (
               <>
                 <div className="dzc-hero-ring dzc-ring-one" /><div className="dzc-hero-ring dzc-ring-two" />
-                <div className="dzc-hero-poster dzc-poster-a"><span>ANIME</span><b>قصص<br />لا تنتهي</b></div>
+                <div className="dzc-hero-poster dzc-poster-a"><span>ARABIC CARTOONS</span><b>قصص عربية<br />لا تنتهي</b></div>
                 <div className="dzc-hero-poster dzc-poster-b"><span>ANIMATION</span><b>خيال<br />بلا حدود</b></div>
                 <div className="dzc-hero-poster dzc-poster-c"><span>DOCUMENTARY</span><b>اكتشف<br />الحقيقة</b></div>
               </>
@@ -445,11 +487,10 @@ export default function DZCinema() {
             <section className="dzc-doc-source-panel">
               <div className="dzc-shelf-heading"><h3>قنوات وثائقية موثوقة</h3><span>{DOCUMENTARY_SOURCES.length} مصادر</span></div>
               <div className="dzc-doc-source-grid">
-                {DOCUMENTARY_SOURCES.filter((source) => activeDocumentaryCategory === 'all' || source.categories.includes(activeDocumentaryCategory)).map((source) => (
-                  <article key={source.id}>
+                {DOCUMENTARY_SOURCES.filter((source) => Boolean(source.logoUrl) && (activeDocumentaryCategory === 'all' || source.categories.includes(activeDocumentaryCategory))).map((source) => (
+                  <article className="dzc-doc-channel-card" key={source.id}>
+                    <div className="dzc-doc-channel-logo">{source.logoUrl && <img src={source.logoUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}</div>
                     <strong>{source.name}</strong>
-                    <span>{source.language}</span>
-                    <small>{source.status || 'مصدر موثق للاكتشاف؛ لا يعني أن كل فيديو متاح للتضمين أو المشاهدة في الجزائر.'}</small>
                     
                   </article>
                 ))}
@@ -551,7 +592,7 @@ export default function DZCinema() {
         ))}
       </nav>
 
-      {selectedItem && <CinemaDetails item={selectedItem} onClose={() => setSelectedItem(null)} saved={savedIds.includes(selectedItem.id)} onToggleSaved={toggleSaved} onMarkRecentlyOpened={markRecentlyOpened} />}
+      {selectedItem && <CinemaDetails item={selectedItem} onClose={() => setSelectedItem(null)} saved={savedIds.includes(selectedItem.id)} onToggleSaved={toggleSaved} onMarkRecentlyOpened={markRecentlyOpened} relatedItems={allItems} onSelectRelated={setSelectedItem} />}
       {showSources && (
         <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowSources(false); }}>
           <section className="dzc-sources-modal" role="dialog" aria-modal="true" aria-labelledby="dzc-sources-title">

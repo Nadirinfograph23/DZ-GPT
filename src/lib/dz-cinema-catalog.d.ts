@@ -3,13 +3,23 @@ export interface CinemaItem {
   title: string;
   originalTitle: string;
   section: string;
+  /** UI shelf grouping within a curated section. */
+  shelfId?: string;
+  categoryIds?: string[];
+  sortOrder?: number;
   year?: number;
   duration?: string;
   kind: string;
   language?: string;
   sourceId: string;
+  /** Shared playlist key for episodes belonging to one series. */
+  seriesId?: string;
+  episodeNumber?: number;
+  seasonNumber?: number;
   officialUrl?: string;
   videoId?: string;
+  /** Official YouTube playlist ID; embedded as a playlist inside DZ VISION. */
+  playlistId?: string;
   trailerVideoId?: string;
   trailerUrl?: string;
   trailerSource?: string;
@@ -23,6 +33,8 @@ export interface CinemaItem {
   playbackLicenseUrl?: string;
   thumbnailUrl?: string;
   posterUrl?: string;
+  /** Render a branded title-led poster when no matching artwork is verified. */
+  posterFallback?: boolean;
   license?: string;
   featured?: boolean;
   description: string;

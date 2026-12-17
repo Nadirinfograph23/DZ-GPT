@@ -117,8 +117,27 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   }, [item?.id]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
-  const relatedSeasons = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId && Boolean(entry.playlistId)).sort((a, b) => (a.seasonNumber || 99) - (b.seasonNumber || 99) || (a.sortOrder || 999) - (b.sortOrder || 999) || a.title.localeCompare(b.title, 'ar')) : [];
-  const seriesItems = item.seriesId ? relatedItems.filter((entry) => entry.seriesId === item.seriesId && Boolean(entry.videoId) && Number.isInteger(entry.episodeNumber)).sort((a, b) => (a.seasonNumber || 1) - (b.seasonNumber || 1) || (a.episodeNumber || 0) - (b.episodeNumber || 0)) : [];
+  const seasonGroups = item.seriesId ? Array.from(
+    relatedItems
+      .filter((entry) => entry.seriesId === item.seriesId && (entry.videoId || entry.playlistId))
+      .reduce((groups, entry) => {
+        const seasonNumber = entry.seasonNumber || 1;
+        const group = groups.get(seasonNumber) || [];
+        group.push(entry);
+        groups.set(seasonNumber, group);
+        return groups;
+      }, new Map<number, CinemaItem[]>())
+      .entries(),
+  ).sort(([seasonA], [seasonB]) => seasonA - seasonB) : [];
+  const relatedSeasons = seasonGroups.map(([seasonNumber, entries]) => ({
+    seasonNumber,
+    item: entries.find((entry) => Boolean(entry.playlistId)) || entries.find((entry) => entry.episodeNumber === 1) || entries[0]!,
+  }));
+  const currentSeasonNumber = item.seasonNumber || 1;
+  const seriesItems = seasonGroups
+    .find(([seasonNumber]) => seasonNumber === currentSeasonNumber)?.[1]
+    .filter((entry) => Boolean(entry.videoId) && Number.isInteger(entry.episodeNumber))
+    .sort((a, b) => (a.episodeNumber || 0) - (b.episodeNumber || 0) || (a.sortOrder || 999) - (b.sortOrder || 999) || a.title.localeCompare(b.title, 'ar')) || [];
   const recommendedItems = relatedItems
     .filter((entry) => entry.id !== item.id && entry.section === item.section && entry.reviewStatus !== 'pending' && (
       item.section === 'documentary'
@@ -150,15 +169,15 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
         <div className="dzc-details-body">
           <div className="dzc-details-facts">{[item.year, item.kind, item.language].filter(Boolean).map((fact) => <span key={fact}>{fact}</span>)}</div>
           <p>{item.description}</p>
-          {seriesItems.length > 0 && <section className="dzc-series-playlist" aria-label={`قائمة حلقات ${item.originalTitle || item.title}`}>
-            <div className="dzc-series-playlist-heading"><div><span>PLAYLIST</span><h3>{item.originalTitle || item.title}</h3></div><small>{seriesItems.length} حلقات</small></div>
-            <div className="dzc-series-episodes">{seriesItems.map((episode) => <button key={episode.id} className={`dzc-series-episode ${episode.id === item.id ? 'active' : ''}`} onClick={() => onSelectRelated(episode)} aria-current={episode.id === item.id ? 'true' : undefined}>
-              <span className="dzc-series-episode-number">{episode.episodeNumber || '•'}</span><span className="dzc-series-episode-copy"><strong>{episode.title}</strong><small>{episode.seasonNumber ? `الموسم ${episode.seasonNumber} · ` : ''}الحلقة ${episode.episodeNumber || ''}</small></span><PlayCircle size={18} />
-            </button>)}</div>
+          {relatedSeasons.length > 0 && <section className="dzc-season-picker" aria-label="مواسم المسلسل أو الرسوم المتحركة">
+            <div className="dzc-season-picker-heading"><strong>المواسم</strong><span>{relatedSeasons.length} مواسم</span></div>
+            <div className="dzc-season-picker-list">{relatedSeasons.map((season) => <button key={season.seasonNumber} className={season.seasonNumber === currentSeasonNumber ? 'active' : ''} onClick={() => onSelectRelated(season.item)} aria-current={season.seasonNumber === currentSeasonNumber ? 'true' : undefined}>الموسم {season.seasonNumber}</button>)}</div>
           </section>}
-          {relatedSeasons.length > 1 && <section className="dzc-season-picker" aria-label="مواسم المسلسل">
-            <div className="dzc-season-picker-heading"><strong>المواسم وقوائم التشغيل</strong><span>{relatedSeasons.length} مواسم / قوائم</span></div>
-            <div className="dzc-season-picker-list">{relatedSeasons.map((season) => <button key={season.id} className={season.id === item.id ? 'active' : ''} onClick={() => onSelectRelated(season)} aria-current={season.id === item.id ? 'true' : undefined}>{season.title}</button>)}</div>
+          {seriesItems.length > 0 && <section className="dzc-series-playlist" aria-label={`حلقات الموسم ${currentSeasonNumber} من ${item.originalTitle || item.title}`}>
+            <div className="dzc-series-playlist-heading"><div><span>SEASON {currentSeasonNumber} · EPISODES</span><h3>{item.originalTitle || item.title} — الموسم {currentSeasonNumber}</h3></div><small>{seriesItems.length} حلقات</small></div>
+            <div className="dzc-series-episodes">{seriesItems.map((episode) => <button key={episode.id} className={`dzc-series-episode ${episode.id === item.id ? 'active' : ''}`} onClick={() => onSelectRelated(episode)} aria-current={episode.id === item.id ? 'true' : undefined}>
+              <span className="dzc-series-episode-number">{episode.episodeNumber || '•'}</span><span className="dzc-series-episode-copy"><strong>{episode.title}</strong><small>الموسم {episode.seasonNumber || 1} · الحلقة {episode.episodeNumber || ''}</small></span><PlayCircle size={18} />
+            </button>)}</div>
           </section>}
           <div className="dzc-source-note"><strong>{source?.name || item.trailerSource || item.sourceName || 'المصدر غير محدد'}</strong></div>
           <div className="dzc-details-actions">

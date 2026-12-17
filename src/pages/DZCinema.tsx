@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, PlayCircle, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
@@ -106,16 +106,21 @@ function getCinemaDetailPortrait(item: CinemaItem): string {
   return candidates.find((url): url is string => typeof url === 'string' && url.length > 0 && !/youtube\.com\/favicon\.ico|unavatar\.io\/youtube/i.test(url)) || '';
 }
 
-function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpened, relatedItems, onSelectRelated }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void; onMarkRecentlyOpened: (id: string) => void; relatedItems: CinemaItem[]; onSelectRelated: (item: CinemaItem) => void }) {
+function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpened, relatedItems, onSelectRelated, autoPlay = false }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void; onMarkRecentlyOpened: (id: string) => void; relatedItems: CinemaItem[]; onSelectRelated: (item: CinemaItem) => void; autoPlay?: boolean }) {
   const [showPublisherPlayer, setShowPublisherPlayer] = useState(false);
   const [showTrailerPlayer, setShowTrailerPlayer] = useState(false);
   const [showInternalPlayer, setShowInternalPlayer] = useState(false);
   const [expandedSeasonNumber, setExpandedSeasonNumber] = useState<number | null>(item?.seasonNumber || 1);
+  const detailsScrollRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    setShowInternalPlayer(false);
-    setShowPublisherPlayer(false);
-    setShowTrailerPlayer(false);
-  }, [item?.id]);
+    const hasInternalPlayback = Boolean(autoPlay && item?.playbackUrl && item?.playbackType);
+    const hasTrailerPlayback = Boolean(autoPlay && item?.section === 'trailers' && item?.trailerVideoId);
+    const hasPublisherPlayback = Boolean(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && (item?.videoId || item?.playlistId) && item?.section !== 'trailers');
+    setShowInternalPlayer(hasInternalPlayback);
+    setShowTrailerPlayer(hasTrailerPlayback);
+    setShowPublisherPlayer(hasPublisherPlayback);
+    if (autoPlay) detailsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [item?.id, autoPlay]);
   useEffect(() => {
     setExpandedSeasonNumber(item?.seasonNumber || 1);
   }, [item?.id, item?.seasonNumber]);
@@ -154,12 +159,12 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   const isFilm = item.section === 'trailers' || /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className={`dzc-details dzc-tone-${itemTone(item.section, 1)}`} role="dialog" aria-modal="true" aria-labelledby="dzc-details-title">
+      <section ref={detailsScrollRef} className={`dzc-details dzc-tone-${itemTone(item.section, 1)}`} role="dialog" aria-modal="true" aria-labelledby="dzc-details-title">
         <button className="dzc-modal-close" onClick={onClose} aria-label="إغلاق"><X size={20} /></button>
         {(showInternalPlayer || showTrailerPlayer || showPublisherPlayer) && <div className="dzc-details-player" aria-label="مشغّل DZ VISION">
           {showInternalPlayer && item.playbackUrl && item.playbackType && <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مرخّص'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />}
-          {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} />}
-          {showPublisherPlayer && (item.videoId || item.playlistId) && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} playlistId={item.playlistId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} />}
+          {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} autoplay={showTrailerPlayer} />}
+          {showPublisherPlayer && (item.videoId || item.playlistId) && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} playlistId={item.playlistId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} autoplay={showPublisherPlayer} />}
         </div>}
         <div className="dzc-details-heading">
           {detailPortraitUrl ? <img className="dzc-details-portrait" src={detailPortraitUrl} alt={`صورة مرتبطة بـ ${item.title}`} loading="eager" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span className="dzc-details-avatar-fallback"><Film size={22} /></span>}
@@ -187,7 +192,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
                 </button>
                 {isExpanded && <div className="dzc-season-group-content">
                   {season.episodes.length > 0 ? <><p className="dzc-season-index-note">{explicitNumberCount} برقم مستخرج من العنوان · {playlistOrderCount} حسب ترتيب قائمة الناشر</p><div className="dzc-series-episodes">{season.episodes.map((episode) => <button key={episode.id} className={`dzc-series-episode ${episode.id === item.id ? 'active' : ''}`} onClick={() => onSelectRelated(episode)} aria-current={episode.id === item.id ? 'true' : undefined}>
-                    <span className="dzc-series-episode-number">{String(episode.episodeNumber).padStart(2, '0')}</span><span className="dzc-series-episode-copy"><strong>{episode.title}</strong><small>{season.groupLabel} {season.seasonNumber} · {episode.episodeNumberSource === 'playlist-order' ? 'ترتيب القائمة' : 'الحلقة'} {episode.episodeNumber}</small></span><PlayCircle size={18} />
+                    <span className="dzc-series-episode-number">{String(episode.episodeNumber).padStart(2, '0')}</span><img className="dzc-series-episode-thumb" src={episode.thumbnailUrl || (episode.videoId ? `https://i.ytimg.com/vi/${episode.videoId}/hqdefault.jpg` : '')} alt="" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} /><span className="dzc-series-episode-copy"><strong>{episode.title}</strong><small>{season.groupLabel} {season.seasonNumber} · {episode.episodeNumberSource === 'playlist-order' ? 'ترتيب القائمة' : 'الحلقة'} {episode.episodeNumber}</small></span><PlayCircle size={18} />
                   </button>)}</div></> : season.playlistItem ? <button className="dzc-series-playlist-fallback" onClick={() => onSelectRelated(season.playlistItem!)}><PlayCircle size={20}/><span><strong>فتح قائمة حلقات {season.groupLabel} {season.seasonNumber}</strong><small>تُعرض حلقات القائمة عبر مشغّل YouTube المضمن</small></span><ChevronRight size={18}/></button> : <p className="dzc-season-empty">لم تُفهرس حلقات هذا القسم بعد.</p>}
                 </div>}
               </section>;
@@ -242,6 +247,7 @@ export default function DZCinema() {
   const [savedIds, setSavedIds] = useState<string[]>(readSavedItems);
   const [recentIds, setRecentIds] = useState<string[]>(readRecentItems);
   const [selectedItem, setSelectedItem] = useState<CinemaItem | null>(null);
+  const [autoPlayItemId, setAutoPlayItemId] = useState<string | null>(null);
   const [showSources, setShowSources] = useState(false);
   const [sourceChecks, setSourceChecks] = useState<Record<string, SourceCheck>>({});
   const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
@@ -313,6 +319,12 @@ export default function DZCinema() {
       try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch {}
       return next;
     });
+  };
+
+  const selectRelatedItem = (item: CinemaItem) => {
+    setAutoPlayItemId(item.id);
+    markRecentlyOpened(item.id);
+    setSelectedItem(item);
   };
 
   const toggleSaved = (id: string) => {
@@ -664,7 +676,7 @@ export default function DZCinema() {
         ))}
       </nav>
 
-      {selectedItem && <CinemaDetails item={selectedItem} onClose={() => setSelectedItem(null)} saved={savedIds.includes(selectedItem.id)} onToggleSaved={toggleSaved} onMarkRecentlyOpened={markRecentlyOpened} relatedItems={allItems} onSelectRelated={setSelectedItem} />}
+      {selectedItem && <CinemaDetails item={selectedItem} autoPlay={autoPlayItemId === selectedItem.id} onClose={() => { setSelectedItem(null); setAutoPlayItemId(null); }} saved={savedIds.includes(selectedItem.id)} onToggleSaved={toggleSaved} onMarkRecentlyOpened={markRecentlyOpened} relatedItems={allItems} onSelectRelated={selectRelatedItem} />}
       {showSources && (
         <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowSources(false); }}>
           <section className="dzc-sources-modal" role="dialog" aria-modal="true" aria-labelledby="dzc-sources-title">

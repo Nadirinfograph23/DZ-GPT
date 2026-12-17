@@ -46,34 +46,68 @@ function collectRenderers(root) {
   const videos = [];
   let continuation = null;
   const seen = new Set();
-  function walk(value) {
+  const rendererKeys = new Set();
+  const videoIdPaths = [];
+  function addRenderer(renderer, path) {
+    const videoId = renderer?.videoId || renderer?.navigationEndpoint?.watchEndpoint?.videoId;
+    const title = textValue(renderer?.title || renderer?.headline);
+    if (!VIDEO_ID_RE.test(String(videoId || '')) || !title || seen.has(videoId)) return;
+    seen.add(videoId);
+    const thumbnails = renderer.thumbnail?.thumbnails || renderer.thumbnails?.thumbnails || [];
+    videos.push({
+      videoId,
+      title,
+      position: Number.parseInt(textValue(renderer.index), 10) || videos.length + 1,
+      duration: textValue(renderer.lengthText) || textValue(renderer.thumbnailOverlays?.[0]?.thumbnailOverlayTimeStatusRenderer?.text) || null,
+      thumbnailUrl: 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg',
+    });
+    videoIdPaths.push(path);
+  }
+  function walk(value, path = '$', insidePlaylist = false) {
     if (!value || typeof value !== 'object') return;
-    if (Array.isArray(value)) { for (const child of value) walk(child); return; }
+    if (Array.isArray(value)) {
+      value.forEach((child, index) => walk(child, path + '[' + index + ']', insidePlaylist));
+      return;
+    }
+    let listContext = insidePlaylist;
+    if (value.playlistVideoListRenderer) {
+      rendererKeys.add('playlistVideoListRenderer');
+      walk(value.playlistVideoListRenderer, path + '.playlistVideoListRenderer', true);
+    }
+    if (value.playlistVideoListContinuation) {
+      rendererKeys.add('playlistVideoListContinuation');
+      walk(value.playlistVideoListContinuation, path + '.playlistVideoListContinuation', true);
+    }
     if (value.playlistVideoRenderer) {
-      const renderer = value.playlistVideoRenderer;
-      const videoId = renderer.videoId;
-      if (VIDEO_ID_RE.test(String(videoId || '')) && !seen.has(videoId)) {
-        seen.add(videoId);
-        const thumbnails = renderer.thumbnail?.thumbnails || [];
-        videos.push({
-          videoId,
-          title: textValue(renderer.title) || 'عنوان غير متاح',
-          position: Number.parseInt(textValue(renderer.index), 10) || videos.length + 1,
-          duration: textValue(renderer.lengthText) || null,
-          thumbnailUrl: 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg',
-        });
-      }
+      rendererKeys.add('playlistVideoRenderer');
+      addRenderer(value.playlistVideoRenderer, path + '.playlistVideoRenderer');
+    }
+    if (value.playlistPanelVideoRenderer) {
+      rendererKeys.add('playlistPanelVideoRenderer');
+      if (listContext) addRenderer(value.playlistPanelVideoRenderer, path + '.playlistPanelVideoRenderer');
+    }
+    if (value.videoRenderer || value.compactVideoRenderer || value.gridVideoRenderer) {
+      const key = value.videoRenderer ? 'videoRenderer' : value.compactVideoRenderer ? 'compactVideoRenderer' : 'gridVideoRenderer';
+      rendererKeys.add(key);
+      if (listContext) addRenderer(value[key], path + '.' + key);
+    }
+    if (listContext && value.videoId && value.title) {
+      addRenderer(value, path);
     }
     if (value.continuationItemRenderer) {
-      const token = value.continuationItemRenderer.continuationEndpoint?.continuationCommand?.token;
+      rendererKeys.add('continuationItemRenderer');
+      const token = value.continuationItemRenderer.continuationEndpoint?.continuationCommand?.token
+        || value.continuationItemRenderer.button?.buttonRenderer?.command?.continuationCommand?.token;
       if (token) continuation = token;
     }
     for (const [key, child] of Object.entries(value)) {
-      if (key !== 'playlistVideoRenderer' && key !== 'continuationItemRenderer') walk(child);
+      if (['playlistVideoListRenderer', 'playlistVideoListContinuation', 'playlistVideoRenderer', 'playlistPanelVideoRenderer', 'videoRenderer', 'compactVideoRenderer', 'gridVideoRenderer', 'continuationItemRenderer'].includes(key)) continue;
+      const nextListContext = listContext || /playlistVideoListRenderer|playlistVideoListContinuation/.test(key);
+      walk(child, path + '.' + key, nextListContext);
     }
   }
   walk(root);
-  return { videos, continuation };
+  return { videos, continuation, rendererKeys: [...rendererKeys], videoIdPaths };
 }
 
 export function extractInitialData(html = '') {
@@ -198,8 +232,9 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
   }
   if (!videos.length) {
     const responseKeys = firstPayload && typeof firstPayload === 'object' ? Object.keys(firstPayload).slice(0, 12).join(',') : 'no-response';
+    const diagnostics = firstPayload ? collectRenderers(firstPayload) : { rendererKeys: [], videoIdPaths: [] };
     const alertText = textValue(firstPayload?.alerts?.[0]?.alertRenderer?.text) || textValue(firstPayload?.alertRenderer?.text);
-    throw new Error('No public playlist video entries returned (' + responseKeys + (alertText ? '; ' + alertText.slice(0, 100) : '') + ')');
+    throw new Error('No public playlist video entries returned (' + responseKeys + '; renderers=' + diagnostics.rendererKeys.join('|') + '; videoNodes=' + diagnostics.videoIdPaths.length + (alertText ? '; ' + alertText.slice(0, 100) : '') + ')');
   }
   return {
     playlistId: target.playlistId,

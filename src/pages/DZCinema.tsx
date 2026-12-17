@@ -176,7 +176,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             <div className="dzc-season-library-heading"><div><span>EPISODE GUIDE</span><strong>المواسم والحلقات</strong></div><small>{seasonGroups.length} {seasonGroups.length === 1 ? 'قسم' : 'أقسام'}</small></div>
             <div className="dzc-season-groups">{seasonGroups.map((season) => {
               const isExpanded = expandedSeasonNumber === season.seasonNumber;
-              const countLabel = season.episodes.length > 0 ? (season.episodes.some((episode) => episode.playlistCountComplete === false) ? `على الأقل ${season.episodes.length} حلقة` : season.episodes.length === 1 ? 'حلقة واحدة' : season.episodes.length === 2 ? 'حلقتان' : `${season.episodes.length} حلقات`) : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
+              const countLabel = season.episodes.length > 0 ? (season.episodes.some((episode) => episode.playlistCountComplete === false) ? `على الأقل ${season.episodes.length} حلقة مفهرسة` : season.episodes.length === 1 ? 'حلقة مفهرسة واحدة' : season.episodes.length === 2 ? 'حلقتان مفهرستان' : `${season.episodes.length} حلقات مفهرسة`) : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
               return <section className={`dzc-season-group ${isExpanded ? 'expanded' : ''}`} key={season.seasonNumber}>
                 <button className="dzc-season-group-toggle" onClick={() => setExpandedSeasonNumber(isExpanded ? null : season.seasonNumber)} aria-expanded={isExpanded}>
                   <span className="dzc-season-group-index">{String(season.seasonNumber).padStart(2, '0')}</span>

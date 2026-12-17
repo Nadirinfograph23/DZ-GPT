@@ -900,3 +900,7 @@
     padding:12px;
   }
 }
+
+.dzc-page .dzc-details .dzc-modal-close{
+  z-index:8;
+}

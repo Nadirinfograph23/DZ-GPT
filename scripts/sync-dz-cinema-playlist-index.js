@@ -159,7 +159,7 @@ export function extractInitialData(html = '') {
   return null;
 }
 
-const NON_EPISODE_TITLE_RE = /(?:\bopening\b|\bending\b|\btheme\b|\bsong\b|\blyrics\b|\bmusic\b|\blive\b|\btrailer\b|\bteaser\b|\bpromo\b|\bclip\b|\bscene\b|\bsummary\b|\breview\b|\brecap\b|\bcompilation\b|\bfanart\b|موسيقى|أغنية|اغنية|شارة|تتر|مقدمة|الافتتاحية|النهاية|كليب|مقطع|مشهد|ملخص|تلخيص|مراجعة|شرح|الحلقة الكبرى|القصة الكاملة|full story|full plot)/i;
+const NON_EPISODE_TITLE_RE = /(?:\bopening\b|\bending\b|\btheme\b|\bsong\b|\blyrics\b|\bmusic\b|\blive\b|\btrailer\b|\bteaser\b|\bpromo\b|\bclip\b|\bscene\b|\bsummary\b|\breview\b|\brecap\b|\bcompilation\b|\bfanart\b|موسيقى|أغنية|اغنية|شارة|تتر|مقدمة|الافتتاحية|النهاية|كليب|مقطع|مشهد|ملخص|تلخيص|مراجعة|شرح|الحلقة الكبرى|القصة الكاملة|full story|full plot|تجميع|collection|route|death|go\s*!)/i;
 const SERIES_TITLE_ALIASES = {
   'captain-majid-season1': ['الكابتن ماجد', 'كابتن ماجد', 'captain majid', 'ماجد'],
   'voltron-force': ['voltron'],
@@ -174,7 +174,7 @@ const SERIES_TITLE_ALIASES = {
   'romeo-and-black-brothers': ['romeo', 'black brothers', 'عهد الأصدقاء', 'عهد الاصدقاء'],
   'jungle-book-mowgli': ['mowgli', 'jungle book', 'ماوكلي', 'كتاب الأدغال'],
   'sinan-don-chuck': ['sinan', 'don chuck', 'سنان'],
-  'aesops-fables-hikayat-la-tunsa': ['aesop', 'حكايات لا تنسى', 'حكايات لا تُنسى'],
+  'aesops-fables-hikayat-la-tunsa': ['aesop', 'حكايات لا تنسى', 'حكايات لا تُنسى', 'حكايات لاتنسى'],
   'falcons-of-earth': ['falcons of earth', 'صقور الأرض', 'صقور الارض'],
   'dz-series-ashour-10': ['ashour', 'عاشور'],
   'dz-series-jami-family': ['jami family', 'djemai family', 'djemai familly', 'جمعي فاميلي'],
@@ -198,7 +198,10 @@ export function isEpisodeCandidate(seriesId, videoTitle) {
   if (!title || NON_EPISODE_TITLE_RE.test(title)) return false;
   const aliases = SERIES_TITLE_ALIASES[seriesId] || [];
   const normalized = title.toLocaleLowerCase();
-  return aliases.some((alias) => normalized.includes(alias.toLocaleLowerCase()));
+  const aliasMatch = aliases.some((alias) => normalized.includes(alias.toLocaleLowerCase()));
+  if (!aliasMatch) return false;
+  if (seriesId === 'grendizer-1975' && normalizeEpisodeNumber(title) === null) return false;
+  return true;
 }
 
 export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS]) {

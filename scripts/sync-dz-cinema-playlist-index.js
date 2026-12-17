@@ -159,7 +159,7 @@ export function extractInitialData(html = '') {
   return null;
 }
 
-const NON_EPISODE_TITLE_RE = /(?:\bopening\b|\bending\b|\btheme\b|\bsong\b|\blyrics\b|\bmusic\b|\blive\b|\btrailer\b|\bteaser\b|\bpromo\b|\bclip\b|\bscene\b|\bsummary\b|\breview\b|\brecap\b|\bcompilation\b|\bfanart\b|موسيقى|أغنية|اغنية|شارة|تتر|مقدمة|الافتتاحية|النهاية|كليب|مقطع|مشهد|ملخص|تلخيص|مراجعة|شرح|الحلقة الكبرى)/i;
+const NON_EPISODE_TITLE_RE = /(?:\bopening\b|\bending\b|\btheme\b|\bsong\b|\blyrics\b|\bmusic\b|\blive\b|\btrailer\b|\bteaser\b|\bpromo\b|\bclip\b|\bscene\b|\bsummary\b|\breview\b|\brecap\b|\bcompilation\b|\bfanart\b|موسيقى|أغنية|اغنية|شارة|تتر|مقدمة|الافتتاحية|النهاية|كليب|مقطع|مشهد|ملخص|تلخيص|مراجعة|شرح|الحلقة الكبرى|القصة الكاملة|full story|full plot)/i;
 const SERIES_TITLE_ALIASES = {
   'captain-majid-season1': ['الكابتن ماجد', 'كابتن ماجد', 'captain majid', 'ماجد'],
   'voltron-force': ['voltron'],
@@ -177,7 +177,7 @@ const SERIES_TITLE_ALIASES = {
   'aesops-fables-hikayat-la-tunsa': ['aesop', 'حكايات لا تنسى', 'حكايات لا تُنسى'],
   'falcons-of-earth': ['falcons of earth', 'صقور الأرض', 'صقور الارض'],
   'dz-series-ashour-10': ['ashour', 'عاشور'],
-  'dz-series-jami-family': ['jami family', 'جمعي فاميلي'],
+  'dz-series-jami-family': ['jami family', 'djemai family', 'djemai familly', 'جمعي فاميلي'],
   'dz-series-nas-malah-city': ['nass mlah city', 'ناس ملاح سيتي'],
   'dz-series-omara-haj-lakhdar': ['omara haj lakhdar', 'عمارة الحاج لخضر'],
   'dz-series-dqious-mqious': ['dqious', 'دقيوس', 'مقيوس'],
@@ -196,7 +196,6 @@ export function inferPlaylistSeasonNumber(item) {
 export function isEpisodeCandidate(seriesId, videoTitle) {
   const title = String(videoTitle || '').trim();
   if (!title || NON_EPISODE_TITLE_RE.test(title)) return false;
-  if (normalizeEpisodeNumber(title) !== null) return true;
   const aliases = SERIES_TITLE_ALIASES[seriesId] || [];
   const normalized = title.toLocaleLowerCase();
   return aliases.some((alias) => normalized.includes(alias.toLocaleLowerCase()));

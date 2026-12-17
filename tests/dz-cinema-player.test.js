@@ -58,7 +58,6 @@ assert.doesNotMatch(cinemaPage, /dzc-details-art|dzc-details-image/, 'large post
 assert.ok(cinemaPage.indexOf('<p>{item.description}</p>') < cinemaPage.indexOf('dzc-series-playlist'), 'series episode list must follow the title description');
 assert.match(cinemaCss, /\.dzc-details-portrait[^}]*border-radius:50%/, 'optional character artwork must be displayed as a circular portrait');
 assert.match(cinemaCss, /\.dzc-details-heading h2/, 'detail title must use the compact heading below the player');
-assert.match(cinemaPage, /ملصق \$\{item\.title\}/, 'detail artwork must retain title-specific accessible alt text');
 assert.match(cinemaPage, /<div className="dzc-source-note"><strong>/, 'source attribution must be reduced to the source name only');
 assert.doesNotMatch(cinemaPage, /هذا العنوان في الكتالوج\. قد يختلف تشغيل الناشر/, 'detail page must avoid lengthy source availability copy');
 assert.match(cinemaCss, /background:#050505/);

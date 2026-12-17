@@ -101,6 +101,11 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
   );
 }
 
+function getCinemaDetailPortrait(item: CinemaItem): string {
+  const candidates = [item.portraitUrl, item.posterUrl, item.thumbnailUrl, item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg` : ''];
+  return candidates.find((url): url is string => typeof url === 'string' && url.length > 0 && !/youtube\.com\/favicon\.ico|unavatar\.io\/youtube/i.test(url)) || '';
+}
+
 function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpened, relatedItems, onSelectRelated }: { item: CinemaItem | null; onClose: () => void; saved: boolean; onToggleSaved: (id: string) => void; onMarkRecentlyOpened: (id: string) => void; relatedItems: CinemaItem[]; onSelectRelated: (item: CinemaItem) => void }) {
   const [showPublisherPlayer, setShowPublisherPlayer] = useState(false);
   const [showTrailerPlayer, setShowTrailerPlayer] = useState(false);
@@ -123,6 +128,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           : entry.sourceId === item.sourceId
     ))
     .slice(0, 6);
+  const detailPortraitUrl = getCinemaDetailPortrait(item);
   const isFilm = item.section === 'trailers' || /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -133,21 +139,23 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} />}
           {showPublisherPlayer && (item.videoId || item.playlistId) && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} playlistId={item.playlistId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} />}
         </div>}
+        <div className="dzc-details-heading">
+          {detailPortraitUrl ? <img className="dzc-details-portrait" src={detailPortraitUrl} alt={`صورة مرتبطة بـ ${item.title}`} loading="eager" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span className="dzc-details-avatar-fallback"><Film size={22} /></span>}
+          <div className="dzc-details-heading-copy">
+            <span className="dzc-details-kicker">DZ VISION</span>
+            <h2 id="dzc-details-title">{item.title}</h2>
+            {item.originalTitle && <p>{item.originalTitle}</p>}
+          </div>
+        </div>
+        <div className="dzc-details-body">
+          <div className="dzc-details-facts">{[item.year, item.kind, item.language].filter(Boolean).map((fact) => <span key={fact}>{fact}</span>)}</div>
+          <p>{item.description}</p>
           {seriesItems.length > 0 && <section className="dzc-series-playlist" aria-label={`قائمة حلقات ${item.originalTitle || item.title}`}>
             <div className="dzc-series-playlist-heading"><div><span>PLAYLIST</span><h3>{item.originalTitle || item.title}</h3></div><small>{seriesItems.length} حلقات</small></div>
             <div className="dzc-series-episodes">{seriesItems.map((episode) => <button key={episode.id} className={`dzc-series-episode ${episode.id === item.id ? 'active' : ''}`} onClick={() => onSelectRelated(episode)} aria-current={episode.id === item.id ? 'true' : undefined}>
               <span className="dzc-series-episode-number">{episode.episodeNumber || '•'}</span><span className="dzc-series-episode-copy"><strong>{episode.title}</strong><small>{episode.seasonNumber ? `الموسم ${episode.seasonNumber} · ` : ''}الحلقة ${episode.episodeNumber || ''}</small></span><PlayCircle size={18} />
             </button>)}</div>
           </section>}
-        <div className="dzc-details-art">
-          {(item.videoId || item.thumbnailUrl || item.posterUrl) && <img className="dzc-details-image" src={item.thumbnailUrl || item.posterUrl || (item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg` : '')} alt={`ملصق ${item.title}`} loading="eager" decoding="async" onError={(event) => { const image = event.currentTarget; const fallbacks = [item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg` : '', item.videoId ? `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg` : '', item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : '', item.posterUrl || ''].filter((url, index, urls) => Boolean(url) && url !== image.src && urls.indexOf(url) === index); const next = fallbacks[Number(image.dataset.fallbackIndex || 0)]; if (next) { image.dataset.fallbackIndex = String(Number(image.dataset.fallbackIndex || 0) + 1); image.src = next; } else { image.style.display = 'none'; } }} />}
-          <span className="dzc-details-kicker">DZ VISION</span>
-          <h2 id="dzc-details-title">{item.title}</h2>
-          <p>{item.originalTitle}</p>
-        </div>
-        <div className="dzc-details-body">
-          <div className="dzc-details-facts">{[item.year, item.kind, item.language].filter(Boolean).map((fact) => <span key={fact}>{fact}</span>)}</div>
-          <p>{item.description}</p>
           {relatedSeasons.length > 1 && <section className="dzc-season-picker" aria-label="مواسم المسلسل">
             <div className="dzc-season-picker-heading"><strong>المواسم وقوائم التشغيل</strong><span>{relatedSeasons.length} مواسم / قوائم</span></div>
             <div className="dzc-season-picker-list">{relatedSeasons.map((season) => <button key={season.id} className={season.id === item.id ? 'active' : ''} onClick={() => onSelectRelated(season)} aria-current={season.id === item.id ? 'true' : undefined}>{season.title}</button>)}</div>

@@ -59,3 +59,27 @@ These are exact video-backed artwork entries, not generic channel thumbnails. Th
 - A small non-interactive DZ VISION watermark is rendered as an interface overlay; it does not modify the publisher video, hide YouTube branding/controls, remove ads, or bypass territory and embed restrictions.
 - The same player component is used for official trailers and full publisher videos. Direct MP4/HLS remains a separate path only for sources with explicit playback permission.
 - The hero uses an exact verified documentary thumbnail. No Blender content is included in the catalogue.
+
+## Artwork research update — 17 December 2026
+
+### Detail-view art direction
+- The detail view no longer uses a large poster/backdrop panel. The embedded player is the first surface, followed by a compact title row, optional circular title-matched portrait, facts, and description.
+- The circular portrait is optional. The UI prefers an explicit `portraitUrl`, then a verified title-specific poster, then a title-specific video thumbnail. Generic YouTube favicons and channel-avatar URLs are excluded.
+- Keep the original poster/thumbnail artwork on catalogue cards; this change only removes the oversized artwork from the playback detail view.
+
+### Researched Algerian film artwork
+The following title-specific poster candidates were checked against the exact catalogue titles and added as secondary poster artwork. YouTube video thumbnails remain the primary card artwork for video-backed items.
+
+- **كرنفال في دشرة / Carnaval fi Dechra** — matching film poster found via IMDb image results: https://www.imdb.com/title/tt6852206/
+- **الطاكسي المخفي / Le Clandestin** — matching illustrated film poster found via IMDb image results: https://www.imdb.com/title/tt7255020/
+- **حسان طيرو / Hassan Terro** — matching archival poster found via IMDb image results: https://www.imdb.com/title/tt0061751/ . A public-domain-in-Algeria candidate is also catalogued by Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Hassan_terro.jpg
+- **عطلة المفتش الطاهر / Les vacances de l'inspecteur Tahar** — exact-title poster candidate found via IMDb: https://www.imdb.com/title/tt0856282/
+- **عمر قتلاتو / Omar Gatlato** — exact-title poster candidate found via JustWatch: https://www.justwatch.com/fr/film/omar-gatlato
+
+### Discovery and licensing policy
+- Pinterest was used as visual-reference discovery, not as a direct image host. Pinterest's own creator guidance recommends a vertical 2:3 image for poster-like Pins: https://create.pinterest.com/ar/product-features/how-to-create-pins/
+- Google Images and Pinterest search results are discovery leads only. Do not hotlink arbitrary pins or image-search results into the app; confirm the exact title, source, attribution, and reuse rights first.
+- For video-backed catalogue entries, keep the exact YouTube thumbnail derived from the same publisher video ID. Do not replace it with an unrelated channel avatar or a fan-made poster.
+- A fan reinterpretation of Le Clandestin and Omar Gatlato was found on Behance and retained as inspiration only, not production artwork: https://www.behance.net/gallery/34685291/Les-posters-des-films-cultes-algriens
+- Poster-search inspiration was also checked against the BFI's poster-design guide: https://www.youtube.com/watch?v=YF-FaZM65KY
+

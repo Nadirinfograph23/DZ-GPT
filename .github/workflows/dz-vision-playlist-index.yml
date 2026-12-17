@@ -1,6 +1,14 @@
 name: DZ VISION — public season playlist index
 
 on:
+  push:
+    branches:
+      - 'devin/1774405518-init-dz-gpt'
+    paths:
+      - 'src/lib/dz-cinema-catalog.js'
+      - 'src/lib/dz-cinema-user-playlists-20261216.js'
+      - 'scripts/sync-dz-cinema-playlist-index.js'
+      - '.github/workflows/dz-vision-playlist-index.yml'
   schedule:
     - cron: '41 2 * * *'
   workflow_dispatch:

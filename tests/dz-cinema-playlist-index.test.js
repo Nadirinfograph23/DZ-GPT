@@ -22,9 +22,11 @@ const payload = {
     { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'next-token' } } } },
   ],
 };
-const nextPayload = { continuationContents: { playlistVideoListContinuation: { contents: [
-  { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Episode 2' }, index: { simpleText: '2' } } },
-] } };
+const nextPayload = {
+  items: [
+    { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Episode 2' }, index: { simpleText: '2' } } },
+  ],
+};
 let calls = 0;
 const fetcher = async (_url, init) => {
   calls += 1;

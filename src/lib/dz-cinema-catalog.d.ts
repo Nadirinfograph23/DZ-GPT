@@ -20,6 +20,12 @@ export interface CinemaItem {
   videoId?: string;
   /** Official YouTube playlist ID; embedded as a playlist inside DZ VISION. */
   playlistId?: string;
+  /** Number of public playlist videos indexed for this season. */
+  playlistIndexedCount?: number;
+  /** False when the public playlist exceeded the safe paging limit. */
+  playlistCountComplete?: boolean;
+  /** Whether episode number came from title text or playlist position. */
+  episodeNumberSource?: 'title' | 'playlist-order';
   trailerVideoId?: string;
   trailerUrl?: string;
   trailerSource?: string;

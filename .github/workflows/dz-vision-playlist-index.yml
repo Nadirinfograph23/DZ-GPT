@@ -1,0 +1,50 @@
+name: DZ VISION — public season playlist index
+
+on:
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dz-vision-public-playlist-index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    name: Index public season and cartoon playlists
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out catalogue
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Index public playlist metadata without an API key
+        run: node scripts/sync-dz-cinema-playlist-index.js
+      - name: Validate playlist index
+        run: node tests/dz-cinema-playlist-index.test.js
+      - name: Propose verified public playlist index
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: ${{ github.ref_name }}
+          branch: automation/dz-vision-playlist-index
+          delete-branch: false
+          commit-message: 'chore(dz-vision): index public season playlists'
+          title: 'DZ VISION: index public season and episode playlists'
+          body: |
+            Index public YouTube playlist metadata for season and cartoon catalogue entries.
+            No YouTube Data API key is used. Only public playlist titles, video IDs, ordering,
+            and displayed durations are indexed. No video bytes are downloaded or proxied.
+            Failed/private/blocked playlists are marked unavailable or stale; no guessed counts
+            are introduced. Review the generated season counts and episode numbering before merge.
+          add-paths: |
+            public/dz-cinema-playlist-index.json

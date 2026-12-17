@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
-import { buildPlaylistTargets, normalizeEpisodeNumber, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
+import { buildPlaylistTargets, normalizeEpisodeNumber, extractInitialData, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
 
 assert.equal(normalizeEpisodeNumber('النمر المقنع الحلقة ١٢ كاملة'), 12);
 assert.equal(normalizeEpisodeNumber('Captain Majid Episode 34'), 34);
 assert.equal(normalizeEpisodeNumber('وثائقي عن الطبيعة'), null);
+
+const htmlInitialData = extractInitialData('<script>var ytInitialData = {"title":"x","nested":{"text":"brace } inside string"}};</script>');
+assert.equal(htmlInitialData.nested.text, 'brace } inside string');
 
 const targets = buildPlaylistTargets([
   { id: 'a', title: 'سلسلة', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' },

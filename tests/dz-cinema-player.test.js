@@ -48,10 +48,13 @@ assert.match(cinemaPage, /Array\.from\(new Set\(sectionItems\.map\(\(item\) => i
 assert.match(cinemaPage, /browseShelves\.map\(\(shelf\) =>/, 'section pages must render horizontal shelves when category groups exist');
 assert.match(cinemaPage, /thumbnailFallbackApplied/, 'category artwork must retry a smaller matching publisher thumbnail when the primary image fails');
 assert.match(cinemaPage, /dzc-details-player/, 'detail pages must place the player in a dedicated top section');
-assert.ok(cinemaPage.indexOf('dzc-details-player') < cinemaPage.indexOf('dzc-details-art'), 'player must render above the title artwork and details');
+assert.ok(cinemaPage.indexOf('dzc-details-player') < cinemaPage.indexOf('dzc-details-heading'), 'player must render before the compact title header');
+assert.ok(cinemaPage.indexOf('dzc-details-heading') < cinemaPage.indexOf('dzc-details-body'), 'title and optional portrait must appear above the description body');
 assert.match(cinemaPage, /maxresdefault\.jpg/, 'YouTube cards must prefer the original high-resolution thumbnail');
 assert.match(cinemaPage, /hqFallbackApplied/, 'high-resolution YouTube thumbnails must fall back to the publisher thumbnail');
-assert.match(cinemaPage, /dzc-details-image/, 'detail hero must use a real image element for resilient image fallback');
+assert.match(cinemaPage, /dzc-details-portrait/, 'detail view may show a small circular title-matched portrait');
+assert.match(cinemaPage, /getCinemaDetailPortrait/, 'detail portrait must use only a title-specific artwork candidate');
+assert.doesNotMatch(cinemaPage, /dzc-details-art|dzc-details-image/, 'large poster artwork must not render in the detail view');
 assert.match(cinemaPage, /ملصق \$\{item\.title\}/, 'detail artwork must retain title-specific accessible alt text');
 assert.match(cinemaPage, /<div className="dzc-source-note"><strong>/, 'source attribution must be reduced to the source name only');
 assert.doesNotMatch(cinemaPage, /هذا العنوان في الكتالوج\. قد يختلف تشغيل الناشر/, 'detail page must avoid lengthy source availability copy');

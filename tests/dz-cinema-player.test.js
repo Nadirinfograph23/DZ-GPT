@@ -56,6 +56,19 @@ assert.match(cinemaPage, /dzc-details-portrait/, 'detail view may show a small c
 assert.match(cinemaPage, /getCinemaDetailPortrait/, 'detail portrait must use only a title-specific artwork candidate');
 assert.doesNotMatch(cinemaPage, /dzc-details-art|dzc-details-image/, 'large poster artwork must not render in the detail view');
 assert.ok(cinemaPage.indexOf('<p>{item.description}</p>') < cinemaPage.indexOf('dzc-series-playlist'), 'series episode list must follow the title description');
+assert.match(cinemaPage, /const seasonGroups = item\.seriesId \? Array\.from/, 'series and animation details must group catalogue entries by season');
+assert.match(cinemaPage, /new Map<number, CinemaItem\[\]>\(\)/, 'season grouping must preserve typed catalogue entries');
+assert.match(cinemaPage, /const currentSeasonNumber = item\.seasonNumber \|\| 1/, 'episode detail must resolve its own current season');
+assert.match(cinemaPage, /seasonGroups\s*\.find\(\(\[seasonNumber\]\) => seasonNumber === currentSeasonNumber\)/, 'episode list must be scoped to the selected season');
+assert.match(cinemaPage, /\.sort\(\(a, b\) => \(a\.episodeNumber \|\| 0\) - \(b\.episodeNumber \|\| 0\)/, 'episodes must be sorted numerically within their season');
+assert.ok(cinemaPage.indexOf('dzc-season-picker') < cinemaPage.indexOf('dzc-series-playlist'), 'season selector must appear before the selected season episode list');
+assert.match(cinemaPage, /مواسم المسلسل أو الرسوم المتحركة/, 'the same season navigation must apply to both series and animation');
+const aylaEntry = cinemaCatalog.split('\\n').find((line) => line.includes("id: 'dz-film-ayla-ki-nas'"));
+const imraatanEntry = cinemaCatalog.split('\\n').find((line) => line.includes("id: 'dz-film-imraatan'"));
+assert.ok(aylaEntry?.includes("videoId: 'SwJMuB6B6Gc'"), 'Ayla Ki Nass must use the researched replacement full-film source');
+assert.ok(imraatanEntry?.includes("videoId: 'clcB77UeXPY'"), 'Deux Femmes must use the researched replacement full-film source');
+assert.ok(!aylaEntry.includes('xkyrz4c6Es8') && !imraatanEntry.includes('m4wYoifOL60'), 'broken film video IDs must not remain on the two catalogue entries');
+
 assert.match(cinemaCss, /\.dzc-details-portrait[^}]*border-radius:50%/, 'optional character artwork must be displayed as a circular portrait');
 assert.match(cinemaCss, /\.dzc-details-heading h2/, 'detail title must use the compact heading below the player');
 assert.match(cinemaPage, /<div className="dzc-source-note"><strong>/, 'source attribution must be reduced to the source name only');

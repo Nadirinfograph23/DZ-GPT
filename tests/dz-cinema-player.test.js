@@ -63,11 +63,6 @@ assert.match(cinemaPage, /seasonGroups\s*\.find\(\(\[seasonNumber\]\) => seasonN
 assert.match(cinemaPage, /\.sort\(\(a, b\) => \(a\.episodeNumber \|\| 0\) - \(b\.episodeNumber \|\| 0\)/, 'episodes must be sorted numerically within their season');
 assert.ok(cinemaPage.indexOf('dzc-season-picker') < cinemaPage.indexOf('dzc-series-playlist'), 'season selector must appear before the selected season episode list');
 assert.match(cinemaPage, /مواسم المسلسل أو الرسوم المتحركة/, 'the same season navigation must apply to both series and animation');
-const aylaEntry = cinemaCatalog.split('\\n').find((line) => line.includes("id: 'dz-film-ayla-ki-nas'"));
-const imraatanEntry = cinemaCatalog.split('\\n').find((line) => line.includes("id: 'dz-film-imraatan'"));
-assert.ok(aylaEntry?.includes("videoId: 'SwJMuB6B6Gc'"), 'Ayla Ki Nass must use the researched replacement full-film source');
-assert.ok(imraatanEntry?.includes("videoId: 'clcB77UeXPY'"), 'Deux Femmes must use the researched replacement full-film source');
-assert.ok(!aylaEntry.includes('xkyrz4c6Es8') && !imraatanEntry.includes('m4wYoifOL60'), 'broken film video IDs must not remain on the two catalogue entries');
 
 assert.match(cinemaCss, /\.dzc-details-portrait[^}]*border-radius:50%/, 'optional character artwork must be displayed as a circular portrait');
 assert.match(cinemaCss, /\.dzc-details-heading h2/, 'detail title must use the compact heading below the player');
@@ -80,6 +75,11 @@ assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pa
 assert.match(cinemaCss, /overscroll-behavior-y:auto/, 'vertical gestures must be allowed to chain from shelves to the page');
 assert.match(cinemaCss, /-webkit-overflow-scrolling:touch/, 'mobile scroll containers must use native momentum scrolling');
 const cinemaCatalog = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import.meta.url), 'utf8');
+const aylaEntry = cinemaCatalog.split('\n').find((line) => line.includes("id: 'dz-film-ayla-ki-nas'"));
+const imraatanEntry = cinemaCatalog.split('\n').find((line) => line.includes("id: 'dz-film-imraatan'"));
+assert.ok(aylaEntry?.includes("videoId: 'SwJMuB6B6Gc'"), 'Ayla Ki Nass must use the researched replacement full-film source');
+assert.ok(imraatanEntry?.includes("videoId: 'clcB77UeXPY'"), 'Deux Femmes must use the researched replacement full-film source');
+assert.ok(!aylaEntry.includes('xkyrz4c6Es8') && !imraatanEntry.includes('m4wYoifOL60'), 'broken film video IDs must not remain on the two catalogue entries');
 const publisherDirectory = cinemaCatalog.slice(cinemaCatalog.indexOf('export const CINEMA_TRAILER_PUBLISHERS'), cinemaCatalog.indexOf('export const CINEMA_ITEMS'));
 const publisherEntries = publisherDirectory.split('\n  { id:');
 for (const publisherId of ['warner', 'universal', 'sony', 'paramount', 'disney', 'lionsgate', 'a24', 'netflix', 'prime-video', 'apple-tv', 'studiocanal']) {

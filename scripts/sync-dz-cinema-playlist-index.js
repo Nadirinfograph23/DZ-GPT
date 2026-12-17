@@ -42,7 +42,7 @@ export function normalizeEpisodeNumber(value) {
   return null;
 }
 
-function collectRenderers(root) {
+export function collectRenderers(root) {
   const videos = [];
   let continuation = null;
   const seen = new Set();

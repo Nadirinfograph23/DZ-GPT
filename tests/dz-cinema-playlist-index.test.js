@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildPlaylistTargets, normalizeEpisodeNumber, extractInitialData, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
+import { buildPlaylistTargets, normalizeEpisodeNumber, extractInitialData, collectRenderers, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
 
 assert.equal(normalizeEpisodeNumber('النمر المقنع الحلقة ١٢ كاملة'), 12);
 assert.equal(normalizeEpisodeNumber('Captain Majid Episode 34'), 34);
@@ -7,6 +7,39 @@ assert.equal(normalizeEpisodeNumber('وثائقي عن الطبيعة'), null);
 
 const htmlInitialData = extractInitialData('<script>var ytInitialData = {"title":"x","nested":{"text":"brace } inside string"}};</script>');
 assert.equal(htmlInitialData.nested.text, 'brace } inside string');
+
+const rendererFixture = collectRenderers({
+  contents: {
+    playlistVideoListRenderer: {
+      contents: [
+        { videoRenderer: { videoId: 'zyxwvutsrqp', title: { simpleText: 'حلقة ١' }, index: { simpleText: '1' } } },
+        { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'more' } } } },
+      ],
+    },
+  },
+});
+assert.equal(rendererFixture.videos.length, 1);
+assert.equal(rendererFixture.videos[0].videoId, 'zyxwvutsrqp');
+assert.equal(rendererFixture.continuation, 'more');
+
+const modernPlaylistFixture = collectRenderers({
+  contents: {
+    sectionListRenderer: {
+      contents: [{
+        itemSectionRenderer: {
+          contents: [
+            { lockupViewModel: { contentType: 'LOCKUP_CONTENT_TYPE_VIDEO', contentId: 'abcde123456', metadata: { lockupMetadataViewModel: { title: { content: 'النمر المقنع الحلقة ١' } } } } },
+            { continuationItemViewModel: { continuationCommand: { innertubeCommand: { continuationCommand: { token: 'modern-next' } } } } },
+          ],
+        },
+      }],
+    },
+  },
+});
+assert.equal(modernPlaylistFixture.videos.length, 1);
+assert.equal(modernPlaylistFixture.videos[0].videoId, 'abcde123456');
+assert.equal(modernPlaylistFixture.videos[0].title, 'النمر المقنع الحلقة ١');
+assert.equal(modernPlaylistFixture.continuation, 'modern-next');
 
 const targets = buildPlaylistTargets([
   { id: 'a', title: 'سلسلة', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' },

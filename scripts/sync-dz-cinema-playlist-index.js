@@ -82,6 +82,15 @@ export function collectRenderers(root) {
       rendererKeys.add('playlistVideoRenderer');
       addRenderer(value.playlistVideoRenderer, path + '.playlistVideoRenderer');
     }
+    if (value.lockupViewModel) {
+      rendererKeys.add('lockupViewModel');
+      const lockup = value.lockupViewModel;
+      const videoId = lockup.contentId || lockup.onTap?.innertubeCommand?.watchEndpoint?.videoId || lockup.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId;
+      const title = lockup.metadata?.lockupMetadataViewModel?.title?.content || lockup.overlayMetadata?.primaryText?.content || lockup.title?.content;
+      if (listContext && lockup.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO' && videoId && title) {
+        addRenderer({ videoId, title: { simpleText: title } }, path + '.lockupViewModel');
+      }
+    }
     if (value.playlistPanelVideoRenderer) {
       rendererKeys.add('playlistPanelVideoRenderer');
       if (listContext) addRenderer(value.playlistPanelVideoRenderer, path + '.playlistPanelVideoRenderer');
@@ -94,6 +103,12 @@ export function collectRenderers(root) {
     if (listContext && value.videoId && value.title) {
       addRenderer(value, path);
     }
+    if (value.continuationItemViewModel) {
+      rendererKeys.add('continuationItemViewModel');
+      const token = value.continuationItemViewModel.continuationCommand?.innertubeCommand?.continuationCommand?.token
+        || value.continuationItemViewModel.continuationCommand?.token;
+      if (token) continuation = token;
+    }
     if (value.continuationItemRenderer) {
       rendererKeys.add('continuationItemRenderer');
       const token = value.continuationItemRenderer.continuationEndpoint?.continuationCommand?.token
@@ -101,8 +116,8 @@ export function collectRenderers(root) {
       if (token) continuation = token;
     }
     for (const [key, child] of Object.entries(value)) {
-      if (['playlistVideoListRenderer', 'playlistVideoListContinuation', 'playlistVideoRenderer', 'playlistPanelVideoRenderer', 'videoRenderer', 'compactVideoRenderer', 'gridVideoRenderer', 'continuationItemRenderer'].includes(key)) continue;
-      const nextListContext = listContext || /playlistVideoListRenderer|playlistVideoListContinuation/.test(key);
+      if (['playlistVideoListRenderer', 'playlistVideoListContinuation', 'playlistVideoRenderer', 'playlistPanelVideoRenderer', 'videoRenderer', 'compactVideoRenderer', 'gridVideoRenderer', 'continuationItemRenderer', 'lockupViewModel', 'continuationItemViewModel'].includes(key)) continue;
+      const nextListContext = listContext || /playlistVideoListRenderer|playlistVideoListContinuation|itemSectionRenderer|appendContinuationItemsAction|continuationItems/.test(key);
       walk(child, path + '.' + key, nextListContext);
     }
   }

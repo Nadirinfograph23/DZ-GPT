@@ -912,3 +912,17 @@
 .dzc-page .dzc-details-toolbar .dzc-modal-close{position:static;inset:auto;width:auto;height:36px;border-radius:9px;background:#242424;}
 .dzc-page .dzc-details-toolbar .dzc-details-back{margin-inline-end:auto;}
 @media(max-width:680px){.dzc-page .dzc-details-toolbar{min-height:50px;padding:7px 10px}.dzc-page .dzc-details-toolbar button{min-height:35px;padding:0 10px;font-size:11px}}
+
+/* Compact horizontal CINEMA publisher rail; latest trailer cards remain below it. */
+.dzc-trailer-publisher-panel{margin:4px 0 22px;padding:14px 0 2px;border-bottom:1px solid var(--dzc-line)}
+.dzc-trailer-publisher-strip{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;overflow-y:hidden;padding:3px 2px 13px;scrollbar-width:thin;scrollbar-color:#454b58 transparent;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.dzc-trailer-publisher{flex:0 0 82px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 3px 7px;color:#dce2eb;text-decoration:none;text-align:center;scroll-snap-align:start;border-radius:10px;transition:background .18s,transform .18s}
+.dzc-trailer-publisher:hover{background:rgba(255,255,255,.07);transform:translateY(-2px)}
+.dzc-trailer-publisher-icon{position:relative;width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:radial-gradient(circle at 30% 20%,#333,#101014 72%);box-shadow:0 5px 16px rgba(0,0,0,.3)}
+.dzc-trailer-publisher-icon .dzc-publisher-art-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:9px;font-weight:900;letter-spacing:-.3px}
+.dzc-trailer-publisher-icon img{position:relative;z-index:1;width:100%;height:100%;padding:5px;object-fit:contain;background:#0b0b0d}
+.dzc-trailer-publisher>strong{max-width:82px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:9px;font-weight:600;line-height:1.45;color:#c5ccd7}
+.dzc-trailer-content-heading{margin-top:12px}
+.dzc-trailer-content-heading h3{font-size:16px}
+.dzc-trailer-publisher-panel .dzc-doc-source-note{max-width:850px;margin:6px 0 14px;font-size:10px;line-height:1.7}
+@media(max-width:600px){.dzc-trailer-publisher-panel{padding-top:10px}.dzc-trailer-publisher-strip{gap:8px;margin-inline:-4px;padding-inline:4px}.dzc-trailer-publisher{flex-basis:70px;gap:6px}.dzc-trailer-publisher-icon{width:42px;height:42px}.dzc-trailer-publisher>strong{font-size:8px}.dzc-trailer-content-heading h3{font-size:14px}}

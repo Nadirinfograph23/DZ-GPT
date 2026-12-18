@@ -221,6 +221,12 @@ export const CINEMA_SOURCES = [
  * Official trailer publishers; discovery links only, not a guarantee of title availability.
  */
 export const CINEMA_TRAILER_PUBLISHERS = [
+  { id: 'action-movies-trailers', name: 'Action Movies Trailers', shortName: 'ACTION', logoUrl: 'https://unavatar.io/youtube/UCosxWrIEZhfeAqwGxNcWohA', url: 'https://www.youtube.com/channel/UCosxWrIEZhfeAqwGxNcWohA' },
+  { id: 'uk-action-movie-trailer', name: 'UK Action Movie Trailer', shortName: 'UK ACTION', logoUrl: 'https://unavatar.io/youtube/UC95Q33SQ91pVKLZYdyu6FlA', url: 'https://www.youtube.com/channel/UC95Q33SQ91pVKLZYdyu6FlA' },
+  { id: 'kinocheck-trailers', name: 'KinoCheck Trailers', shortName: 'KINO', logoUrl: 'https://unavatar.io/youtube/UCwABvNoRX2M5ilnr3FTcL2A', url: 'https://www.youtube.com/channel/UCwABvNoRX2M5ilnr3FTcL2A' },
+  { id: 'filmspot-trailer', name: 'FilmSpot Trailer', shortName: 'FILMSPOT', logoUrl: 'https://unavatar.io/youtube/UCWOSgEKGpS5C026lY4Y4KGw', url: 'https://www.youtube.com/channel/UCWOSgEKGpS5C026lY4Y4KGw' },
+  { id: 'rotten-tomatoes-trailers', name: 'Rotten Tomatoes Trailers', shortName: 'RT', logoUrl: 'https://unavatar.io/youtube/UC_sfjBJPA0pPeCg5UHHE6ww', url: 'https://www.youtube.com/channel/UC_sfjBJPA0pPeCg5UHHE6ww' },
+  { id: 'hd-trailer', name: 'HD Trailer', shortName: 'HD', logoUrl: 'https://unavatar.io/youtube/UCmbra8q11xEzQgG_bq1pK_g', url: 'https://www.youtube.com/channel/UCmbra8q11xEzQgG_bq1pK_g' },
   { id: 'warner', name: 'Warner Bros.', shortName: 'WB', logoUrl: 'https://www.warnerbros.com/assets/images/home/wb/logo.png', url: 'https://www.youtube.com/@WarnerBros' },
   { id: 'universal', name: 'Universal Pictures', shortName: 'UNIVERSAL', logoUrl: 'https://image.tmdb.org/t/p/w500/8lvHyhjr8oUKOOy2dKXoALWKdp0.png', url: 'https://www.youtube.com/@UniversalPictures' },
   { id: 'sony', name: 'Sony Pictures Entertainment', shortName: 'SONY', logoUrl: 'https://toppng.com/uploads/preview/sony-pictures-entertainment-vector-logo-11574039107zxdxtsgrni.png', url: 'https://www.youtube.com/@SonyPictures' },

@@ -529,30 +529,21 @@ export default function DZCinema() {
         )}
 
         {activeSection === 'trailers' && (
-          <section className="dzc-doc-source-panel">
-            <div className="dzc-shelf-heading"><h3>مصادر إعلانات الأفلام والمسلسلات</h3><span>{CINEMA_TRAILER_PUBLISHERS.length} ناشراً</span></div>
-            <div className="dzc-doc-source-grid">
+          <section className="dzc-trailer-publisher-panel" aria-label="قنوات إعلانات السينما">
+            <div className="dzc-shelf-heading"><h3>استوديوهات وقنوات الإعلانات</h3><span>{CINEMA_TRAILER_PUBLISHERS.length} مصدراً</span></div>
+            <div className="dzc-trailer-publisher-strip" role="list" aria-label="مرّر أفقياً لاستكشاف القنوات">
               {CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK.map((publisher) => (
-                <article className={`dzc-publisher-card dzc-publisher-${publisher.id}`} key={publisher.id}>
-                  <div className="dzc-publisher-art" aria-label={`هوية ${publisher.name}`}>
+                <a className={`dzc-trailer-publisher dzc-publisher-${publisher.id}`} key={publisher.id} href={publisher.url} target="_blank" rel="noreferrer" role="listitem" aria-label={`افتح قناة ${publisher.name} على YouTube`} title={publisher.name}>
+                  <span className="dzc-trailer-publisher-icon">
                     <span className="dzc-publisher-art-fallback" aria-hidden="true">{publisher.shortName}</span>
-                    <img
-                      src={publisher.logoUrl}
-                      alt={`شعار ${publisher.name}`}
-                      loading="lazy"
-                      decoding="async"
-                      onError={(event) => { event.currentTarget.style.display = 'none'; }}
-                    />
-                  </div>
-                  <div className="dzc-publisher-copy">
-                    <strong>{publisher.name}</strong>
-                    <span>قناة رسمية — إعلانات الأفلام والمسلسلات</span>
-                    <small>الإعلانات الرسمية فقط؛ التوفر والتشغيل يخضعان للناشر.</small>
-                  </div>
-                </article>
+                    <img src={publisher.logoUrl} alt="" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
+                  </span>
+                  <strong>{publisher.name}</strong>
+                </a>
               ))}
             </div>
-            <p className="dzc-doc-source-note">هذه بطاقات مصادر وليست روابط مشاهدة خارجية. تُعرض الإعلانات الرسمية فقط، ولا تُعامل الإعلانات كأفلام كاملة.</p>
+            <div className="dzc-shelf-heading dzc-trailer-content-heading"><h3>أحدث الإعلانات والمقاطع السينمائية</h3><span>{sectionItems.length} إعلاناً</span></div>
+            <p className="dzc-doc-source-note">تُجمع الإعلانات المنشورة حديثاً من القنوات أعلاه عبر خلاصات YouTube العامة، وتُعرض بعد تصنيفها كمحتوى إعلاني. التشغيل يتم داخل DZ VISION عبر مشغل YouTube الرسمي، وفق إعدادات الناشر وإتاحة البلد.</p>
           </section>
         )}
 

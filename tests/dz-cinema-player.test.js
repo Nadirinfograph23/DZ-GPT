@@ -164,3 +164,7 @@ assert.match(cinemaPage, /className="dzc-trailer-publisher-strip"/, 'CINEMA publ
 assert.match(cinemaPage, /أحدث الإعلانات والمقاطع السينمائية/, 'trailer publisher rail must be followed by an organized content section');
 assert.match(cinemaCss, /\.dzc-trailer-publisher-strip\{display:flex[\s\S]*?overflow-x:auto/, 'publisher logos must scroll horizontally');
 assert.match(cinemaCss, /\.dzc-trailer-publisher-icon\{[\s\S]*?width:48px;height:48px/, 'publisher logos must be compact');
+
+assert.match(cinemaPage, /setPlaylistSummaryById/, 'the public playlist index summary must be loaded for each series season');
+assert.match(cinemaPage, /playlistIndexedCount: summary\.totalVideos/, 'catalogue seasons must inherit their public playlist video totals');
+assert.match(cinemaPage, /فيديو في القائمة · \$\{season\.episodes\.length\} حلقة مفهرسة/, 'the season guide must distinguish playlist video totals from extracted episode entries');

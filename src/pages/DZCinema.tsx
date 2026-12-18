@@ -485,6 +485,7 @@ export default function DZCinema() {
             <div className="dzc-hero-actions">
               {heroItem && <button className="dzc-primary-button" onClick={() => selectRelatedItem(heroItem)}><PlayCircle size={18} /> مشاهدة الآن</button>}
               <button className="dzc-secondary-button" onClick={() => setActiveSection('documentary')}><Film size={17} /> كل الوثائقيات</button>
+              <button className="dzc-secondary-button" onClick={() => document.getElementById('dzc-library-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Film size={18} /> تصفح المكتبة</button>
             </div>
             <div className="dzc-featured-dots" role="group" aria-label="اختيار الوثائقي المميز">
               {featuredDocumentaries.map((item, index) => (

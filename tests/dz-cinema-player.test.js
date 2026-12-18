@@ -189,3 +189,10 @@ assert.match(cinemaPage, /posterFallbackApplied/, 'failed curated posters must f
 assert.ok(cinemaPage.includes("image.src = '/dz-vision-covers/default-poster.svg'"), 'failed thumbnail requests must fall back to a visible default poster');
 assert.ok(cinemaPage.includes("item.id !== 'tom-and-jerry-unified-playlist'"), 'Tom & Jerry entries must be represented by one unified playlist card');
 assert.ok(cinemaPage.includes("item.seriesId === 'tom-and-jerry-classic'"), 'Tom & Jerry entries must be grouped as one series');
+
+assert.match(cinemaPage, /FEATURED_DOCUMENTARY_ARTWORK: Record<string, string>/, 'the six documentary hero titles must use curated editorial artwork independent from official video thumbnails');
+assert.match(cinemaPage, /'aljazeera-animal-navigation': 'https:\/\/i\.assetzen\.net\//, 'حيوانات ترى المستقبل must have a dedicated wildlife cover instead of relying on a broken YouTube thumbnail');
+assert.match(cinemaPage, /FEATURED_DOCUMENTARY_ARTWORK\[heroItem\.id\]/, 'hero artwork must be selected by documentary title');
+assert.match(cinemaPage, /defaultPosterApplied/, 'hero artwork must retain a visible fallback when remote editorial and publisher images fail');
+assert.match(cinemaPage, /\}, 10000\)/, 'the documentary hero must rotate less frequently to reduce motion fatigue');
+assert.match(cinemaCss, /\.dzc-hero-feature>img\{[^}]*transition:opacity \.18s ease/, 'the documentary hero must use a subtle opacity transition instead of zoom motion');

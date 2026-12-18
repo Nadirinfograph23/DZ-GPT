@@ -115,7 +115,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   useEffect(() => {
     const hasInternalPlayback = Boolean(autoPlay && item?.playbackUrl && item?.playbackType);
     const hasTrailerPlayback = Boolean(autoPlay && item?.section === 'trailers' && item?.trailerVideoId);
-    const hasPublisherPlayback = Boolean(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && (item?.videoId || item?.playlistId) && item?.section !== 'trailers');
+    const hasPublisherPlayback = Boolean(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && (item?.videoId || item?.playlistId));
     setShowInternalPlayer(hasInternalPlayback);
     setShowTrailerPlayer(hasTrailerPlayback);
     setShowPublisherPlayer(hasPublisherPlayback);
@@ -178,7 +178,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
         {(showInternalPlayer || showTrailerPlayer || showPublisherPlayer) && <div className="dzc-details-player" aria-label="مشغّل DZ VISION">
           {showInternalPlayer && item.playbackUrl && item.playbackType && <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مرخّص'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />}
           {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} autoplay={showTrailerPlayer} />}
-          {showPublisherPlayer && (item.videoId || item.playlistId) && item.section !== 'trailers' && <DZYouTubePlayer videoId={item.videoId} playlistId={item.playlistId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} autoplay={showPublisherPlayer} />}
+          {showPublisherPlayer && (item.videoId || item.playlistId) && <DZYouTubePlayer videoId={item.videoId} playlistId={item.playlistId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} autoplay={showPublisherPlayer} />}
         </div>}
         <div className="dzc-details-heading">
           {detailPortraitUrl ? <img className="dzc-details-portrait" src={detailPortraitUrl} alt={`صورة مرتبطة بـ ${item.title}`} loading="eager" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span className="dzc-details-avatar-fallback"><Film size={22} /></span>}

@@ -12,6 +12,13 @@ const userAnimationPlaylists = [
   ['bel-sebastian-hd-playlist', 'PL8XovLToH9haVoUuKjEgndZCisJsx1w7V', 'animation-ar', 'youtube-community-playlists'],
   ['zina-nahoul-playlist', 'PLzIiwca8jSLxElLmoQ0KKTYwmT2HdRLyb', 'animation-ar', 'youtube-community-playlists'],
 ];
+const animationCoverPaths = {
+  'booba-official-playlist': '/dz-vision-covers/booba.svg',
+  'classic-cartoon-songs-no-music': '/dz-vision-covers/cartoon-songs.svg',
+  'shaqs-garage-playlist': '/dz-vision-covers/shaqs-garage.svg',
+  'bel-sebastian-hd-playlist': '/dz-vision-covers/belle-sebastian.svg',
+  'zina-nahoul-playlist': '/dz-vision-covers/zina-nahoul.svg',
+};
 for (const [id, playlistId, section, sourceId] of userAnimationPlaylists) {
   const item = CINEMA_ITEMS.find((entry) => entry.id === id);
   assert.ok(item, `user playlist ${id} must be indexed`);
@@ -19,7 +26,7 @@ for (const [id, playlistId, section, sourceId] of userAnimationPlaylists) {
   assert.equal(item.section, section, `${id} must appear in its intended animation shelf`);
   assert.equal(item.sourceId, sourceId, `${id} must retain its verified source classification`);
   assert.equal(item.officialUrl, `https://www.youtube.com/playlist?list=${playlistId}`, `${id} must open its exact YouTube playlist`);
-  assert.equal(item.posterFallback, true, `${id} must use the designed typographic poster until artwork is verified`);
+  assert.equal(item.posterFallback, false, `${id} must use its dedicated artwork instead of a typographic fallback`);
 }
 assert.ok(CINEMA_SOURCES.some((source) => source.id === 'booba-official' && source.url === 'https://www.youtube.com/channel/UCD8qrSXQ3zJ61nYjXJwef4w'), 'Booba official channel must be recorded separately from community playlists');
 assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-films').length, 29, 'all supplied Algerian films must be indexed');
@@ -229,6 +236,13 @@ assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'bbc-news-arabic-do
 assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'daheeh-new-media-academy' && source.url === 'https://www.youtube.com/@NewMedia_Life'), 'Al Daheeh science and knowledge directory must be present');
 for (const id of ['natgeo-abu-dhabi-playlists','dw-arabic-documentary-playlists','aljazeera-doc-playlists','asharq-documentary-playlists','rt-arabic-documentary-playlists','al-arabiya-doc-playlists','bbc-news-arabic-documentaries','daheeh-documentary-playlists']) {
   assert.ok(DOCUMENTARY_PLAYLIST_DIRECTORIES.some((entry) => entry.id === id), `documentary playlist directory ${id} must be indexed`);
+}
+
+for (const [id, posterUrl] of Object.entries(animationCoverPaths)) {
+  const item = CINEMA_ITEMS.find((entry) => entry.id === id);
+  assert.ok(item, `cover target ${id} must exist in the catalogue`);
+  assert.equal(item.posterUrl, posterUrl, `${id} must use its dedicated DZ VISION cover`);
+  assert.equal(item.posterFallback, false, `${id} must not fall back to a text-only poster`);
 }
 
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'asharq-khaddam-72-hours-succession' && item.videoId === 'jSs9kCSIbwc' && item.sourceId === 'asharq-documentary' && item.duration === '33:47'), 'Asharq Khaddam 72-hour succession documentary must use exact publisher video and confirmed duration');

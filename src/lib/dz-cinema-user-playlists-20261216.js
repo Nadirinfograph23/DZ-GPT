@@ -94,7 +94,8 @@ export const ADDITIONAL_ANIMATION_ITEMS = ADDITIONAL_ANIMATION_PLAYLISTS.map((it
   officialUrl: `https://www.youtube.com/playlist?list=${item.playlistId}`,
   playlistId: item.playlistId,
   sortOrder: 100 + index,
-  posterFallback: true,
+  posterUrl: `/dz-vision-covers/${({ 'booba-official-playlist':'booba.svg', 'classic-cartoon-songs-no-music':'cartoon-songs.svg', 'shaqs-garage-playlist':'shaqs-garage.svg', 'bel-sebastian-hd-playlist':'belle-sebastian.svg', 'zina-nahoul-playlist':'zina-nahoul.svg' })[item.id]}`,
+  posterFallback: false,
   description: item.description
 }));
 export const ADDITIONAL_CINEMA_ITEMS = [

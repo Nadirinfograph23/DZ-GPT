@@ -26,7 +26,7 @@ for (const [id, playlistId, section, sourceId] of userAnimationPlaylists) {
   assert.equal(item.section, section, `${id} must appear in its intended animation shelf`);
   assert.equal(item.sourceId, sourceId, `${id} must retain its verified source classification`);
   assert.equal(item.officialUrl, `https://www.youtube.com/playlist?list=${playlistId}`, `${id} must open its exact YouTube playlist`);
-  assert.equal(item.posterFallback, true, `${id} must use the designed typographic poster until artwork is verified`);
+  assert.equal(item.posterFallback, false, `${id} must use its dedicated artwork instead of a typographic fallback`);
 }
 assert.ok(CINEMA_SOURCES.some((source) => source.id === 'booba-official' && source.url === 'https://www.youtube.com/channel/UCD8qrSXQ3zJ61nYjXJwef4w'), 'Booba official channel must be recorded separately from community playlists');
 assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-films').length, 29, 'all supplied Algerian films must be indexed');

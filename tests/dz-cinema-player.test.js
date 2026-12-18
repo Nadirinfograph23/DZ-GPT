@@ -170,3 +170,8 @@ assert.match(cinemaPage, /playlistIndexedCount: summary\.totalVideos/, 'catalogu
 assert.match(cinemaPage, /فيديو في القائمة · \$\{season\.episodes\.length\} حلقة مفهرسة/, 'the season guide must distinguish playlist video totals from extracted episode entries');
 
 assert.match(cinemaPage, /showPublisherPlayer && \(item\.videoId \|\| item\.playlistId\) && <DZYouTubePlayer/, 'trailer RSS entries without a curated trailerVideoId must still play inside the embedded publisher player');
+
+assert.match(cinemaPage, /src=\{item\.videoId \? `https:\/\/i\.ytimg\.com\/vi\/\$\{item\.videoId\}\/maxresdefault\.jpg` : item\.thumbnailUrl \|\| item\.posterUrl \|\| '\/dz-vision-covers\/default-poster\.svg'\}/, 'every catalogue card must have a default poster when no thumbnail exists');
+assert.ok(cinemaPage.includes("image.src = '/dz-vision-covers/default-poster.svg'"), 'failed thumbnail requests must fall back to a visible default poster');
+assert.ok(cinemaPage.includes("item.id !== 'tom-and-jerry-unified-playlist'"), 'Tom & Jerry entries must be represented by one unified playlist card');
+assert.ok(cinemaPage.includes("item.seriesId === 'tom-and-jerry-classic'"), 'Tom & Jerry entries must be grouped as one series');

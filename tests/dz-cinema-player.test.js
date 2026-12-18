@@ -150,3 +150,11 @@ assert.doesNotMatch(cinemaPage, /id: 'movies'|SECTION_ARTWORK\.movies|section ==
 assert.match(cinemaPage, /CINEMA_ITEMS\.filter\(\(item\) => item\.section !== 'movies'\)/, 'movie-corner entries must not leak into search or the main catalogue');
 assert.match(cinemaCss, /height:100dvh;[\s\S]*?overflow-y:auto !important;[\s\S]*?overflow-x:hidden !important/, 'DZ VISION must own a vertically scrollable viewport on mobile');
 assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pan-y/, 'horizontal shelves must keep native touch gestures without blocking page scrolling');
+
+assert.match(cinemaPage, /className="dzc-details-toolbar"/, 'player navigation must live in a dedicated sticky toolbar');
+assert.match(cinemaPage, /aria-label="رجوع إلى المكتبة"/, 'the player must expose a persistent back control');
+assert.match(cinemaPage, /aria-label="إغلاق المشغل"/, 'the player must expose a persistent close control');
+assert.match(cinemaCss, /\.dzc-page \.dzc-details-toolbar\{position:sticky;top:0;z-index:20/, 'player navigation must remain pinned while the detail scroller moves');
+assert.match(cinemaPage, /season\.playlistItem\?\.episodeCount/, 'verified episode totals must be shown even before individual playlist videos are indexed');
+const catalogue = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import.meta.url), 'utf8');
+assert.match(catalogue, /id: 'dz-series-awlad-el-halal'[\s\S]*?seriesId: 'dz-series-awlad-el-halal'[\s\S]*?seasonNumber: 1[\s\S]*?episodeCount: 28/, 'Awlad El Halal must be grouped as a 28-episode first season');

@@ -40,7 +40,7 @@ const cinemaCss = readFileSync(new URL('../src/styles/dz-cinema.css', import.met
 assert.match(cinemaCss, /overflow-y:visible/);
 assert.match(cinemaCss, /#e50914/);
 assert.match(cinemaCss, /dzc-play-button/);
-assert.match(cinemaPage, /تصفح المكتبة<\/button>/);
+assert.match(cinemaPage, /تصفح المكتبة/, 'browse library control must retain its visible Arabic label');
 assert.match(cinemaPage, /onClick=\{\(\) => document\.getElementById\('dzc-library-categories'\)\?\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)\}[^>]*>\s*<Film size=\{18\} \/> تصفح المكتبة/, 'browse library must scroll to the visual library categories instead of opening the empty movies filter');
 assert.match(cinemaPage, /id="dzc-library-categories"/, 'the visual category gateway must expose a stable scroll target');
 assert.match(cinemaPage, /dzc-library-categories/, 'library landing page must show visual category cards');

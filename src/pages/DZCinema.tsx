@@ -119,6 +119,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   }, [item?.id, item?.seasonNumber]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
+  // Playlist-only entries share the same season guide, so each CINEMA playlist can act as a selectable season.
   const seasonGroups = item.seriesId ? Array.from(
     relatedItems
       .filter((entry) => entry.seriesId === item.seriesId && (entry.videoId || entry.playlistId))

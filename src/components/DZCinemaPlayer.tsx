@@ -76,10 +76,6 @@ export default function DZCinemaPlayer({ src, type, title, attribution, licenseU
       />
       {loading && !error && <p className="dzc-player-loading" role="status" aria-live="polite">جاري تجهيز الفيديو…</p>}
       {error && <><p className="dzc-player-error" role="alert">{error}</p>{onPublisherFallback && <button type="button" className="dzc-secondary-button dzc-player-fallback" onClick={onPublisherFallback}>جرّب مشغّل الناشر داخل DZ VISION</button>}</>}
-      <div className="dzc-player-attribution">
-        <span>{attribution}</span>
-        {licenseUrl && <a href={licenseUrl} target="_blank" rel="noreferrer">تفاصيل الرخصة</a>}
-      </div>
     </section>
   );
 }

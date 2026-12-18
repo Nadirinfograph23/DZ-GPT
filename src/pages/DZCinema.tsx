@@ -245,6 +245,7 @@ export default function DZCinema() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('home');
   const [activeDocumentaryCategory, setActiveDocumentaryCategory] = useState('all');
+  const [activeFeaturedDocumentaryIndex, setActiveFeaturedDocumentaryIndex] = useState(0);
   const [query, setQuery] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>(readSavedItems);
   const [recentIds, setRecentIds] = useState<string[]>(readRecentItems);
@@ -379,8 +380,28 @@ export default function DZCinema() {
   const sectionHeroImage = sectionHeroItem
     ? sectionHeroItem.thumbnailUrl || sectionHeroItem.posterUrl || (sectionHeroItem.videoId ? `https://i.ytimg.com/vi/${sectionHeroItem.videoId}/hqdefault.jpg` : '')
     : SECTION_ARTWORK[activeSection]?.imageUrl || '';
+  const featuredDocumentaries = [
+    'natgeo-mediterranean-lost-worlds',
+    'aljazeera-tikal-lost-cities',
+    'aljazeera-animal-navigation',
+    'dw-space-power',
+    'aljazeera-al-jazari-candle-clock',
+    'dw-arabic-journalism-intelligence',
+  ].map((id) => allItems.find((item) => item.id === id && item.section === 'documentary')).filter((item): item is CinemaItem => Boolean(item));
   const heroItems = CINEMA_ITEMS.filter((item) => item.section !== 'movies');
-  const heroItem = heroItems.find((item) => item.featured && item.thumbnailUrl) || heroItems.find((item) => item.section === 'documentary' && item.thumbnailUrl) || heroItems.find((item) => item.videoId && item.thumbnailUrl) || null;
+  const heroItem = featuredDocumentaries[activeFeaturedDocumentaryIndex % Math.max(featuredDocumentaries.length, 1)]
+    || heroItems.find((item) => item.featured && item.thumbnailUrl)
+    || heroItems.find((item) => item.section === 'documentary' && item.thumbnailUrl)
+    || heroItems.find((item) => item.videoId && item.thumbnailUrl)
+    || null;
+
+  useEffect(() => {
+    if (activeSection !== 'home' || query || featuredDocumentaries.length < 2) return;
+    const timer = window.setInterval(() => {
+      setActiveFeaturedDocumentaryIndex((current) => (current + 1) % featuredDocumentaries.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [activeSection, query, featuredDocumentaries.length]);
   const recentItems = recentIds.map((id) => allItems.find((item) => item.id === id)).filter((item): item is CinemaItem => Boolean(item));
   const shelves = activeSection === 'home'
     ? [
@@ -456,31 +477,40 @@ export default function DZCinema() {
       </div>
 
       {activeSection === 'home' && !query && (
-        <section className="dzc-hero">
+        <section className="dzc-hero dzc-hero-documentary" aria-label="ستة مختارات وثائقية">
           <div className="dzc-hero-copy">
-            <span className="dzc-eyebrow"><Sparkles size={14} /> عالم ترفيه واحد، ومصادر موثوقة</span>
-            <h1>اكتشف عالماً<br /><em>من الحكايات.</em></h1>
-            <p>أفلام ومسلسلات جزائرية، ووثائقيات بالعربية والفرنسية والإنجليزية، وكرتون عربي كلاسيكي وحديث — في مكتبة واحدة بتجربة مرئية على الهاتف والكمبيوتر.</p>
+            <span className="dzc-eyebrow"><Sparkles size={14} /> مختارات DZ VISION الوثائقية <b>{String((activeFeaturedDocumentaryIndex % 6) + 1).padStart(2, '0')} / 06</b></span>
+            <h1>{heroItem?.title || 'اكتشف عالماً من الحكايات.'}</h1>
+            <p>{heroItem?.description || 'وثائقيات مختارة من قنوات موثوقة في التاريخ والطبيعة والعلوم والتكنولوجيا.'}</p>
             <div className="dzc-hero-actions">
-              <button className="dzc-primary-button" onClick={() => document.getElementById('dzc-library-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Film size={18} /> تصفح المكتبة</button>
-              <button className="dzc-secondary-button" onClick={() => setShowSources(true)}><ShieldCheck size={17} /> مصادر المحتوى</button>
+              {heroItem && <button className="dzc-primary-button" onClick={() => selectRelatedItem(heroItem)}><PlayCircle size={18} /> مشاهدة الآن</button>}
+              <button className="dzc-secondary-button" onClick={() => setActiveSection('documentary')}><Film size={17} /> كل الوثائقيات</button>
             </div>
-            <div className="dzc-hero-trust"><span><Check size={14} /> بدون إعلانات يضيفها DZ VISION</span><span><ShieldCheck size={14} /> تشغيل وفق الترخيص</span></div>
+            <div className="dzc-featured-dots" role="group" aria-label="اختيار الوثائقي المميز">
+              {featuredDocumentaries.map((item, index) => (
+                <button key={item.id} className={index === activeFeaturedDocumentaryIndex ? 'active' : ''} onClick={() => setActiveFeaturedDocumentaryIndex(index)} aria-label={`عرض ${index + 1}: ${item.title}`} aria-pressed={index === activeFeaturedDocumentaryIndex} />
+              ))}
+            </div>
+            <div className="dzc-hero-trust"><span><Check size={14} /> عناوين من فهرس الوثائقيات</span><span><ShieldCheck size={14} /> التشغيل داخل DZ VISION</span></div>
           </div>
           <div className="dzc-hero-art">
             {heroItem ? (
-              <button className="dzc-hero-feature" onClick={() => setSelectedItem(heroItem)} aria-label={`تفاصيل ${heroItem.title}`}>
-                <img src={heroItem.thumbnailUrl} alt={`صورة ${heroItem.title}`} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" />
+              <div className="dzc-hero-feature" aria-hidden="true">
+                <img key={heroItem.id} src={heroItem.videoId ? `https://i.ytimg.com/vi/${heroItem.videoId}/maxresdefault.jpg` : heroItem.thumbnailUrl} alt="" loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" onError={(event) => {
+                  const image = event.currentTarget;
+                  if (heroItem.thumbnailUrl && image.dataset.highResolutionFallbackApplied !== 'true') {
+                    image.dataset.highResolutionFallbackApplied = 'true';
+                    image.src = heroItem.thumbnailUrl;
+                  } else {
+                    image.style.display = 'none';
+                  }
+                }} />
                 <span className="dzc-hero-feature-shade" />
-                <span className="dzc-hero-feature-label"><b>{heroItem.title}</b><small>صورة من الناشر الرسمي</small></span>
-                <span className="dzc-hero-play"><Tv size={25} /></span>
-              </button>
+              </div>
             ) : (
               <>
                 <div className="dzc-hero-ring dzc-ring-one" /><div className="dzc-hero-ring dzc-ring-two" />
-                <div className="dzc-hero-poster dzc-poster-a"><span>ARABIC CARTOONS</span><b>قصص عربية<br />لا تنتهي</b></div>
-                <div className="dzc-hero-poster dzc-poster-b"><span>ANIMATION</span><b>خيال<br />بلا حدود</b></div>
-                <div className="dzc-hero-poster dzc-poster-c"><span>DOCUMENTARY</span><b>اكتشف<br />الحقيقة</b></div>
+                <div className="dzc-hero-poster dzc-poster-a"><span>DOCUMENTARY</span><b>اكتشف<br />الحقيقة</b></div>
               </>
             )}
           </div>

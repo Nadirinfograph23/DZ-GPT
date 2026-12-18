@@ -904,3 +904,11 @@
 .dzc-page .dzc-details .dzc-modal-close{
   z-index:8;
 }
+
+
+/* DZ VISION player navigation stays pinned while the detail content scrolls. */
+.dzc-page .dzc-details-toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:8px 12px;background:rgba(5,5,5,.96);border-bottom:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);}
+.dzc-page .dzc-details-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:#171717;color:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.dzc-page .dzc-details-toolbar .dzc-modal-close{position:static;inset:auto;width:auto;height:36px;border-radius:9px;background:#242424;}
+.dzc-page .dzc-details-toolbar .dzc-details-back{margin-inline-end:auto;}
+@media(max-width:680px){.dzc-page .dzc-details-toolbar{min-height:50px;padding:7px 10px}.dzc-page .dzc-details-toolbar button{min-height:35px;padding:0 10px;font-size:11px}}

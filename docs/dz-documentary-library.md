@@ -250,3 +250,10 @@ Both use exact publisher video IDs and matching `hqdefault` thumbnails, and are 
 - لا يتفعّل `schedule` أو `workflow_dispatch` إلا بعد دمج ملف سير العمل إلى الفرع الافتراضي للمستودع. لا يحدث أي تشغيل مجدول أو نشر تلقائي قبل ذلك.
 
 - أضيفت ثلاثة إعلانات رسمية أخرى إلى قسم CINÉMA بعد التحقق من القناة ومعرّف الفيديو: Godzilla x Kong: Supernova (Warner Bros., 8 ديسمبر 2026)، وSpider-Man: Beyond the Spider-Verse (Sony Pictures Entertainment, 7 ديسمبر 2026)، إضافة إلى How To Train Your Dragon 2 وDune: Part Three. جميعها إعلانات منفصلة وليست أفلاماً كاملة.
+
+
+## DZ VISION section consolidation — 18 December 2026
+- Arabic-dubbed cartoon videos are now part of the single `animation` / «كرتون» section; the separate `animation-ar` navigation/category has been retired.
+- Existing playlist-index and publisher-feed records that still carry the legacy `animation-ar` value are normalized into `animation` by the DZ VISION page, preserving their videos and playback links.
+- New playlist-index entries default to `animation` when no section is explicitly provided.
+- CINÉMA now includes additional official publisher trailers with their own YouTube IDs and thumbnails; each remains a trailer, not a full film or series episode.

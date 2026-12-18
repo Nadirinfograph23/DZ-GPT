@@ -926,3 +926,29 @@
 .dzc-trailer-content-heading h3{font-size:16px}
 .dzc-trailer-publisher-panel .dzc-doc-source-note{max-width:850px;margin:6px 0 14px;font-size:10px;line-height:1.7}
 @media(max-width:600px){.dzc-trailer-publisher-panel{padding-top:10px}.dzc-trailer-publisher-strip{gap:8px;margin-inline:-4px;padding-inline:4px}.dzc-trailer-publisher{flex-basis:70px;gap:6px}.dzc-trailer-publisher-icon{width:42px;height:42px}.dzc-trailer-publisher>strong{font-size:8px}.dzc-trailer-content-heading h3{font-size:14px}}
+
+
+/* Clean playback: no DZ overlays, labels, or promotional copy over/around video.
+   The only playback label is the compact title immediately below the player. */
+.dzc-page .dzv-player-brandbar,
+.dzc-page .dzv-youtube-attribution,
+.dzc-page .dzc-player-attribution{display:none !important}
+.dzc-page .dzc-details-heading.dzc-player-title{
+  display:block;
+  padding:9px 18px 11px;
+  margin:0;
+  background:#000;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.dzc-page .dzc-details-heading.dzc-player-title h2{
+  margin:0;
+  color:#eee;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.5;
+  text-align:right;
+}
+@media(max-width:680px){
+  .dzc-page .dzc-details-heading.dzc-player-title{padding:8px 14px 10px}
+  .dzc-page .dzc-details-heading.dzc-player-title h2{font-size:12px}
+}

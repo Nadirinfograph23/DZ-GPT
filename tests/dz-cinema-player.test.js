@@ -10,7 +10,7 @@ assert.match(player, /Hls\.isSupported\(\)/, 'HLS.js fallback must be available'
 assert.match(player, /application\/vnd\.apple\.mpegurl/, 'native HLS must be preferred when supported');
 assert.match(player, /onError=\{\(\) =>/, 'MP4 and native media errors must be surfaced');
 assert.match(player, /data\?\.fatal/, 'fatal HLS errors must be surfaced');
-assert.match(player, /تفاصيل الرخصة/, 'license attribution must remain visible');
+assert.doesNotMatch(player, /dzc-player-attribution|dzc-watermark|تفاصيل الرخصة/, 'the video frame must not be followed by extra player labels or overlays');
 assert.match(player, /onPublisherFallback/, 'failed internal playback must offer the embedded publisher player when available');
 assert.match(player, /جرّب مشغّل الناشر داخل DZ VISION/, 'publisher fallback must stay inside the cinema experience');
 assert.doesNotMatch(player, /autoplay/, 'playback must remain user-initiated');
@@ -29,8 +29,7 @@ const youtubePlayer = readFileSync(new URL('../src/components/DZYouTubePlayer.ts
 assert.match(youtubePlayer, /youtube-nocookie\.com\/embed/);
 assert.match(youtubePlayer, /autoplay \? '&autoplay=1' : ''/, 'selected YouTube episodes must request autoplay on load');
 assert.match(youtubePlayer, /loading=\{autoplay \? 'eager' : 'lazy'\}/, 'autoplay selection must not be delayed by lazy iframe loading');
-assert.match(youtubePlayer, /dzv-watermark/);
-assert.match(youtubePlayer, /dzv-player-brandbar/);
+assert.doesNotMatch(youtubePlayer, /dzv-watermark|dzv-player-brandbar|dzv-youtube-attribution/, 'YouTube playback must stay free of text overlays and extra labels');
 assert.match(youtubePlayer, /VIDEO_ID_PATTERN/);
 assert.match(cinemaPage, /DZYouTubePlayer/);
 assert.match(cinemaPage, /'تشغيل'/);
@@ -59,8 +58,8 @@ assert.ok(cinemaPage.indexOf('dzc-details-player') < cinemaPage.indexOf('dzc-det
 assert.ok(cinemaPage.indexOf('dzc-details-heading') < cinemaPage.indexOf('dzc-details-body'), 'title and optional portrait must appear above the description body');
 assert.match(cinemaPage, /maxresdefault\.jpg/, 'YouTube cards must prefer the original high-resolution thumbnail');
 assert.match(cinemaPage, /hqFallbackApplied/, 'high-resolution YouTube thumbnails must fall back to the publisher thumbnail');
-assert.match(cinemaPage, /dzc-details-portrait/, 'detail view may show a small circular title-matched portrait');
-assert.match(cinemaPage, /getCinemaDetailPortrait/, 'detail portrait must use only a title-specific artwork candidate');
+assert.match(cinemaPage, /className="dzc-details-heading dzc-player-title"/, 'the only text immediately below the video must be its compact title');
+assert.doesNotMatch(cinemaPage, /dzc-details-portrait|dzc-details-kicker/, 'the player header must not add portraits, badges, or extra copy');
 assert.doesNotMatch(cinemaPage, /dzc-details-art|dzc-details-image/, 'large poster artwork must not render in the detail view');
 assert.ok(cinemaPage.indexOf('<p>{item.description}</p>') < cinemaPage.indexOf('dzc-season-library'), 'the season and episode guide must follow the title description');
 assert.match(cinemaPage, /const seasonGroups = item\.seriesId \? Array\.from/, 'series and animation details must group catalogue entries by season');
@@ -170,3 +169,8 @@ assert.match(cinemaPage, /playlistIndexedCount: summary\.totalVideos/, 'catalogu
 assert.match(cinemaPage, /فيديو في القائمة · \$\{season\.episodes\.length\} حلقة مفهرسة/, 'the season guide must distinguish playlist video totals from extracted episode entries');
 
 assert.match(cinemaPage, /showPublisherPlayer && \(item\.videoId \|\| item\.playlistId\) && <DZYouTubePlayer/, 'trailer RSS entries without a curated trailerVideoId must still play inside the embedded publisher player');
+
+assert.match(cinemaPage, /src=\{item\.videoId \? `https:\/\/i\.ytimg\.com\/vi\/\$\{item\.videoId\}\/maxresdefault\.jpg` : item\.thumbnailUrl \|\| item\.posterUrl \|\| '\/dz-vision-covers\/default-poster\.svg'\}/, 'every catalogue card must have a default poster when no thumbnail exists');
+assert.ok(cinemaPage.includes("image.src = '/dz-vision-covers/default-poster.svg'"), 'failed thumbnail requests must fall back to a visible default poster');
+assert.ok(cinemaPage.includes("item.id !== 'tom-and-jerry-unified-playlist'"), 'Tom & Jerry entries must be represented by one unified playlist card');
+assert.ok(cinemaPage.includes("item.seriesId === 'tom-and-jerry-classic'"), 'Tom & Jerry entries must be grouped as one series');

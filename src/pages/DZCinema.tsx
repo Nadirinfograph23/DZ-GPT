@@ -195,7 +195,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             <div className="dzc-season-library-heading"><div><span>EPISODE GUIDE</span><strong>المواسم والحلقات</strong></div><small>{seasonGroups.length} {seasonGroups.length === 1 ? 'قسم' : 'أقسام'}</small></div>
             <div className="dzc-season-groups">{seasonGroups.map((season) => {
               const isExpanded = expandedSeasonNumber === season.seasonNumber;
-              const countLabel = season.playlistItem?.episodeCount ? `${season.playlistItem.episodeCount} حلقة إجمالاً · ${season.episodes.length} مفهرسة` : season.episodes.length > 0 ? `${season.episodes.some((episode) => episode.playlistCountComplete === false) ? 'على الأقل ' : ''}${season.episodes.length} فيديو مفهرس` : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
+              const countLabel = season.playlistItem?.episodeCount ? `${season.playlistItem.episodeCount} حلقة موثقة · ${season.episodes.length} مفهرسة` : season.playlistItem?.playlistIndexedCount ? `${season.playlistItem.playlistIndexedCount} فيديو في القائمة · ${season.episodes.length} حلقة مفهرسة` : season.episodes.length > 0 ? `${season.episodes.some((episode) => episode.playlistCountComplete === false) ? 'على الأقل ' : ''}${season.episodes.length} فيديو مفهرس` : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
               const explicitNumberCount = season.episodes.filter((episode) => episode.episodeNumberSource === 'title').length;
               const playlistOrderCount = season.episodes.length - explicitNumberCount;
               return <section className={`dzc-season-group ${isExpanded ? 'expanded' : ''}`} key={season.seasonNumber}>
@@ -267,6 +267,7 @@ export default function DZCinema() {
   const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
   const [autoFeedItems, setAutoFeedItems] = useState<CinemaItem[]>([]);
   const [playlistIndexItems, setPlaylistIndexItems] = useState<CinemaItem[]>([]);
+  const [playlistSummaryById, setPlaylistSummaryById] = useState<Record<string, { totalVideos: number; indexedVideos: number; status: string; truncated: boolean }>>({});
 
   useEffect(() => {
     let active = true;
@@ -274,6 +275,20 @@ export default function DZCinema() {
       .then((response) => response.ok ? response.json() : null)
       .then((payload) => {
         if (!active || !Array.isArray(payload?.items)) return;
+        if (Array.isArray(payload?.playlists)) {
+          const summaries: Record<string, { totalVideos: number; indexedVideos: number; status: string; truncated: boolean }> = {};
+          for (const entry of payload.playlists) {
+            if (typeof entry?.playlistId === 'string' && /^[-A-Za-z0-9_]{10,}$/.test(entry.playlistId)) {
+              summaries[entry.playlistId] = {
+                totalVideos: Number.isInteger(entry.totalVideos) ? entry.totalVideos : 0,
+                indexedVideos: Number.isInteger(entry.indexedVideos) ? entry.indexedVideos : 0,
+                status: typeof entry.status === 'string' ? entry.status : 'unknown',
+                truncated: entry.truncated === true,
+              };
+            }
+          }
+          setPlaylistSummaryById(summaries);
+        }
         const safeItems = payload.items.filter((item: any) => {
           const videoId = String(item?.videoId || '');
           return /^[A-Za-z0-9_-]{11}$/.test(videoId) &&
@@ -350,13 +365,16 @@ export default function DZCinema() {
   };
 
   const allItems = useMemo(() => {
-    const curatedItems = CINEMA_ITEMS.filter((item) => item.section !== 'movies');
+    const curatedItems = CINEMA_ITEMS.filter((item) => item.section !== 'movies').map((item) => {
+      const summary = item.playlistId ? playlistSummaryById[item.playlistId] : undefined;
+      return summary ? { ...item, playlistIndexedCount: summary.totalVideos, playlistCountComplete: summary.status === 'indexed' && !summary.truncated } : item;
+    });
     const knownVideoIds = new Set(curatedItems.map((item) => item.videoId).filter(Boolean));
     const indexedEpisodes = playlistIndexItems.filter((item) => item.section !== 'movies' && !knownVideoIds.has(item.videoId));
     for (const item of indexedEpisodes) if (item.videoId) knownVideoIds.add(item.videoId);
     const feedItems = autoFeedItems.filter((item) => item.section !== 'movies' && !knownVideoIds.has(item.videoId));
     return [...curatedItems, ...indexedEpisodes, ...feedItems];
-  }, [autoFeedItems, playlistIndexItems]);
+  }, [autoFeedItems, playlistIndexItems, playlistSummaryById]);
   const matchingItems = useMemo(() => searchCinemaItems(query, allItems), [query, allItems]);
   const documentaryCategoryById = useMemo(() => new Map<string, string[]>(DOCUMENTARY_ITEMS.map((item) => [item.id, item.categoryIds || []] as [string, string[]])), []);
   const sectionItems = useMemo(() => {

@@ -274,3 +274,6 @@ for (const [id, channelId] of requestedTrailerChannels) {
   assert.equal(publisher.url, `https://www.youtube.com/channel/${channelId}`, `${id} must retain the exact supplied channel ID`);
   assert.ok(publisher.shortName && publisher.logoUrl, `${id} must have compact icon fallback and artwork`);
 }
+
+assert.equal(CINEMA_ITEMS.find((item) => item.id === 'dz-series-bat7a-s1')?.episodeCount, 20, 'Al Batha season 1 must show its documented 20-episode total');
+assert.equal(CINEMA_ITEMS.find((item) => item.id === 'dz-series-bat7a-s2')?.episodeCount, 22, 'Al Batha season 2 must show its documented 22-episode total');

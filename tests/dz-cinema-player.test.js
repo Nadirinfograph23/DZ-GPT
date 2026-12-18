@@ -19,7 +19,7 @@ console.log('DZ CINÉMA internal player tests passed');
 
 const cinemaPage = readFileSync(new URL('../src/pages/DZCinema.tsx', import.meta.url), 'utf8');
 assert.match(cinemaPage, /const hasInternalPlayback = Boolean\(autoPlay && item\?\.playbackUrl && item\?\.playbackType\)/, 'selecting an internal episode must open its player immediately');
-assert.match(cinemaPage, /const hasPublisherPlayback = Boolean\(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && \(item\?\.videoId \|\| item\?\.playlistId\)/, 'selecting a YouTube episode or playlist must open the publisher player immediately');
+assert.match(cinemaPage, /const hasPublisherPlayback = Boolean\(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && \(item\?\.videoId \|\| item\?\.playlistId\)\)/, 'selecting a YouTube episode or playlist must open the publisher player immediately');
 assert.match(cinemaPage, /detailsScrollRef\.current\?\.scrollTo\(\{ top: 0, behavior: 'smooth' \}\)/, 'selecting an episode must return the detail scroller to the docked player');
 assert.match(cinemaPage, /autoPlay=\{autoPlayItemId === selectedItem\.id\}/, 'episode selection must explicitly request immediate playback');
 assert.match(cinemaPage, /dzc-series-episode-thumb/, 'episode rows must show thumbnail previews');
@@ -168,3 +168,5 @@ assert.match(cinemaCss, /\.dzc-trailer-publisher-icon\{[\s\S]*?width:48px;height
 assert.match(cinemaPage, /setPlaylistSummaryById/, 'the public playlist index summary must be loaded for each series season');
 assert.match(cinemaPage, /playlistIndexedCount: summary\.totalVideos/, 'catalogue seasons must inherit their public playlist video totals');
 assert.match(cinemaPage, /فيديو في القائمة · \$\{season\.episodes\.length\} حلقة مفهرسة/, 'the season guide must distinguish playlist video totals from extracted episode entries');
+
+assert.match(cinemaPage, /showPublisherPlayer && \(item\.videoId \|\| item\.playlistId\) && <DZYouTubePlayer/, 'trailer RSS entries without a curated trailerVideoId must still play inside the embedded publisher player');

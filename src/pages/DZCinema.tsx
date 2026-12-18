@@ -77,7 +77,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
   return (
     <article className={`dzc-card dzc-tone-${itemTone(item.section, index)}`}>
       <button className={`dzc-card-art ${item.posterFallback ? 'dzc-card-art-typographic' : ''}`} onClick={() => onOpen(item)} disabled={pendingReview} aria-label={pendingReview ? `${item.title} — قيد المراجعة` : `تفاصيل ${item.title}`}>
-        {(item.thumbnailUrl || item.posterUrl || item.videoId) && <img className="dzc-card-image" src={item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || item.posterUrl} alt={`صورة ${item.title}`} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" onError={(event) => { const image = event.currentTarget; if (item.videoId && image.dataset.hqFallbackApplied !== 'true') { image.dataset.hqFallbackApplied = 'true'; image.src = item.thumbnailUrl || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; } else if (item.posterUrl && image.dataset.posterFallbackApplied !== 'true') { image.dataset.posterFallbackApplied = 'true'; image.src = item.posterUrl; } else if (item.videoId && image.dataset.fallbackApplied !== 'true') { image.dataset.fallbackApplied = 'true'; image.src = `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`; } else { image.style.display = 'none'; } }} />}<span className="dzc-card-orbit" />
+        <img className="dzc-card-image" src={item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || item.posterUrl || '/dz-vision-covers/default-poster.svg'} alt={`صورة ${item.title}`} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" onError={(event) => { const image = event.currentTarget; if (item.videoId && image.dataset.hqFallbackApplied !== 'true') { image.dataset.hqFallbackApplied = 'true'; image.src = item.thumbnailUrl || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; } else if (item.posterUrl && image.dataset.posterFallbackApplied !== 'true') { image.dataset.posterFallbackApplied = 'true'; image.src = item.posterUrl; } else if (item.videoId && image.dataset.fallbackApplied !== 'true') { image.dataset.fallbackApplied = 'true'; image.src = `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`; } else if (image.dataset.defaultPosterApplied !== 'true') { image.dataset.defaultPosterApplied = 'true'; image.src = '/dz-vision-covers/default-poster.svg'; } }} /><span className="dzc-card-orbit" />
         <span className="dzc-card-kind">{item.kind}</span>
         {isRecentlyPublished(item.publishedAt) && <span className="dzc-new-badge" aria-label="أضيف حديثاً">جديد</span>}
         {pendingReview && <span className="dzc-review-badge">قيد المراجعة</span>}
@@ -179,7 +179,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           {showPublisherPlayer && (item.videoId || item.playlistId) && <DZYouTubePlayer videoId={item.videoId} playlistId={item.playlistId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} autoplay={showPublisherPlayer} />}
         </div>}
         <div className="dzc-details-heading">
-          {detailPortraitUrl ? <img className="dzc-details-portrait" src={detailPortraitUrl} alt={`صورة مرتبطة بـ ${item.title}`} loading="eager" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <span className="dzc-details-avatar-fallback"><Film size={22} /></span>}
+          <img className="dzc-details-portrait" src={detailPortraitUrl || '/dz-vision-covers/default-poster.svg'} alt={`صورة مرتبطة بـ ${item.title}`} loading="eager" decoding="async" onError={(event) => { const image = event.currentTarget; if (image.dataset.defaultPosterApplied !== 'true') { image.dataset.defaultPosterApplied = 'true'; image.src = '/dz-vision-covers/default-poster.svg'; } }} />
           <div className="dzc-details-heading-copy">
             <span className="dzc-details-kicker">DZ VISION</span>
             <h2 id="dzc-details-title">{item.title}</h2>
@@ -379,7 +379,7 @@ export default function DZCinema() {
     if (activeSection === 'home') return matchingItems;
     if (activeSection === 'open') return matchingItems.filter((item) => Boolean(item.license));
     if (activeSection === 'kids') return matchingItems.filter((item) => item.section === 'kids' || (item.section === 'animation' && item.kind.includes('أطفال')));
-    const items = matchingItems.filter((item) => item.section === activeSection);
+    const items = matchingItems.filter((item) => item.section === activeSection && !(activeSection === 'animation' && item.seriesId === 'tom-and-jerry-classic' && item.id !== 'tom-and-jerry-unified-playlist'));
     if (activeSection !== 'documentary' || activeDocumentaryCategory === 'all') return items;
     return items.filter((item) => (documentaryCategoryById.get(item.id) || []).includes(activeDocumentaryCategory));
   }, [activeSection, activeDocumentaryCategory, documentaryCategoryById, matchingItems]);

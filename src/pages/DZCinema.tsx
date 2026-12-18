@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, PlayCircle, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
-import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, ARAB_CREATOR_DIRECTORIES, ARAB_ANIMATION_PLAYLIST_DIRECTORIES } from '../lib/dz-cinema-documentary.js';
+import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, ARAB_CREATOR_DIRECTORIES } from '../lib/dz-cinema-documentary.js';
 import type { CinemaItem } from '../lib/dz-cinema-catalog.js';
 import DZCinemaPlayer from '../components/DZCinemaPlayer';
 import DZYouTubePlayer from '../components/DZYouTubePlayer';
@@ -14,7 +14,6 @@ const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; descr
   'algerian-films': { imageUrl: 'https://i.ytimg.com/vi/gTHZunBn25E/hqdefault.jpg', eyebrow: 'ALGERIAN CINEMA', description: 'كلاسيكيات السينما الجزائرية: الكوميديا والذاكرة الثورية والدراما الاجتماعية.' },
   'algerian-series': { imageUrl: 'https://m.media-amazon.com/images/M/MV5BMDNjYTBiZjAtNmViNy00N2Q0LWIwOGQtMTc4YTE1ZTM2NzYzXkEyXkFqcGc%40._V1_.jpg', eyebrow: 'ALGERIAN SERIES', description: 'مسلسلات وسيت كوم جزائرية مرتبة حسب العمل والموسم.' },
   documentary: { imageUrl: 'https://media.topdocumentaryfilms.com/uploads/2026/06/netflix-documentaries.jpg', eyebrow: 'DOCUMENTARIES', description: 'رحلة بصرية بين الطبيعة والحياة البرية والتاريخ والعلوم والتكنولوجيا.' },
-  'animation-ar': { imageUrl: 'https://i.ytimg.com/vi/-DH8UAlS5io/hqdefault.jpg', eyebrow: 'ARABIC ANIMATION', description: 'ذكريات الطفولة وأجمل الرسوم المتحركة المدبلجة إلى العربية.' },
   animation: { imageUrl: 'https://i.ytimg.com/vi/t0Q2otsqC4I/hqdefault.jpg', eyebrow: 'ANIMATION CLASSICS', description: 'كلاسيكيات الرسوم المتحركة ومغامرات الشخصيات المحبوبة.' },
   trailers: { imageUrl: 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg', eyebrow: 'OFFICIAL TRAILERS', description: 'إعلانات سينمائية رسمية من القنوات والناشرين المعتمدين.' },
   kids: { imageUrl: 'https://i.ytimg.com/vi/gRVIuMe8AXE/hqdefault.jpg', eyebrow: 'KIDS ZONE', description: 'مساحة مرئية للعائلة والصغار، مليئة بالخيال والاكتشاف.' },
@@ -66,7 +65,6 @@ function itemTone(section: string, index: number) {
   const tones: Record<string, string[]> = {
     anime: ['violet', 'blue', 'rose', 'indigo'],
     animation: ['teal', 'orange', 'sky', 'lime'],
-    'animation-ar': ['amber', 'rose', 'violet', 'cyan'], 
     documentary: ['slate', 'blue', 'amber', 'cyan'],
     kids: ['pink', 'yellow', 'mint', 'purple'],
     movies: ['red', 'gold', 'indigo', 'teal'],
@@ -312,7 +310,7 @@ export default function DZCinema() {
       .then((response) => response.ok ? response.json() : null)
       .then((payload) => {
         if (!active || !Array.isArray(payload?.items)) return;
-        const allowedSections = new Set(CINEMA_SECTIONS.map((section) => section.id).filter((id) => id !== 'home'));
+        const allowedSections = new Set([...CINEMA_SECTIONS.map((section) => section.id).filter((id) => id !== 'home'), 'animation-ar']);
         const safeItems = payload.items.filter((item: any) => {
           const videoId = String(item?.videoId || '');
           return item?.reviewStatus === 'pending' && /^[A-Za-z0-9_-]{11}$/.test(videoId) &&
@@ -373,7 +371,7 @@ export default function DZCinema() {
     const indexedEpisodes = playlistIndexItems.filter((item) => item.section !== 'movies' && !knownVideoIds.has(item.videoId));
     for (const item of indexedEpisodes) if (item.videoId) knownVideoIds.add(item.videoId);
     const feedItems = autoFeedItems.filter((item) => item.section !== 'movies' && !knownVideoIds.has(item.videoId));
-    return [...curatedItems, ...indexedEpisodes, ...feedItems];
+    return [...curatedItems, ...indexedEpisodes, ...feedItems].map((item) => item.section === 'animation-ar' ? { ...item, section: 'animation' } : item);
   }, [autoFeedItems, playlistIndexItems, playlistSummaryById]);
   const matchingItems = useMemo(() => searchCinemaItems(query, allItems), [query, allItems]);
   const documentaryCategoryById = useMemo(() => new Map<string, string[]>(DOCUMENTARY_ITEMS.map((item) => [item.id, item.categoryIds || []] as [string, string[]])), []);
@@ -400,8 +398,7 @@ export default function DZCinema() {
         { id: 'algerian-films', title: 'من ذاكرة السينما الجزائرية', items: matchingItems.filter((item) => item.section === 'algerian-films') },
         { id: 'algerian-series', title: 'مسلسلات جزائرية تستحق المشاهدة', items: matchingItems.filter((item) => item.section === 'algerian-series') },
         { id: 'documentary', title: 'مختارات وثائقية من DZ VISION', items: matchingItems.filter((item) => item.section === 'documentary') },
-        { id: 'animation-ar', title: 'كرتون عربي — ذكريات الطفولة', items: matchingItems.filter((item) => item.section === 'animation-ar') },
-        { id: 'animation', title: 'الرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
+        { id: 'animation', title: 'الكرتون والرسوم المتحركة', items: matchingItems.filter((item) => item.section === 'animation') },
         { id: 'creators-ar', title: 'وثائقيات وصناع محتوى عرب', items: matchingItems.filter((item) => item.section === 'creators-ar') },
         { id: 'trailers', title: 'CINÉMA — أحدث الإعلانات الرسمية', items: matchingItems.filter((item) => item.section === 'trailers') },
         { id: 'kids', title: 'مساحة الأطفال', items: matchingItems.filter((item) => item.section === 'kids') },
@@ -435,8 +432,7 @@ export default function DZCinema() {
     { id: 'documentary', title: 'الوثائقيات', subtitle: 'الطبيعة والحيوانات والتاريخ والتكنولوجيا', item: matchingItems.find((item) => item.section === 'documentary') },
     { id: 'algerian-films', title: 'الأفلام الجزائرية', subtitle: 'كوميديا وكلاسيكيات وثورة ودراما', item: matchingItems.find((item) => item.section === 'algerian-films'), imageUrl: SECTION_ARTWORK['algerian-films'].imageUrl },
     { id: 'algerian-series', title: 'المسلسلات الجزائرية', subtitle: 'سيت كوم ودراما ومواسم كاملة', item: matchingItems.find((item) => item.section === 'algerian-series'), imageUrl: SECTION_ARTWORK['algerian-series'].imageUrl },
-    { id: 'animation-ar', title: 'الكرتون', subtitle: 'سبيستون والكلاسيكيات المدبلجة', item: matchingItems.find((item) => item.section === 'animation-ar'), imageUrl: SECTION_ARTWORK['animation-ar'].imageUrl },
-    { id: 'animation', title: 'الرسوم المتحركة', subtitle: 'كلاسيكيات ومغامرات عائلية', item: matchingItems.find((item) => item.section === 'animation'), imageUrl: SECTION_ARTWORK.animation.imageUrl },
+    { id: 'animation', title: 'الكرتون', subtitle: 'سبيستون والكلاسيكيات العربية والعالمية', item: matchingItems.find((item) => item.section === 'animation'), imageUrl: SECTION_ARTWORK.animation.imageUrl },
     { id: 'kids', title: 'عالم الأطفال', subtitle: 'محتوى مرئي للصغار والعائلة', item: matchingItems.find((item) => item.section === 'kids'), imageUrl: SECTION_ARTWORK.kids.imageUrl },
     { id: 'trailers', title: 'CINÉMA TRAILERS', subtitle: 'إعلانات الأفلام والمسلسلات الرسمية', item: matchingItems.find((item) => item.section === 'trailers') },
     { id: 'creators-ar', title: 'صناع محتوى عرب', subtitle: 'رحلات وثقافات وقصص إنسانية', item: matchingItems.find((item) => item.section === 'creators-ar'), imageUrl: SECTION_ARTWORK['creators-ar'].imageUrl },
@@ -605,25 +601,6 @@ export default function DZCinema() {
               <p className="dzc-doc-source-note">هذه بطاقات تعريف بالمصادر وليست روابط مشاهدة خارجية. لا يظهر زر التشغيل إلا للعناوين التي تم التحقق من فيديو الناشر وصورته وإمكانية تضمينها؛ </p>
             </section>
           </>
-        )}
-
-        {activeSection === 'animation-ar' && (
-          <section className="dzc-doc-source-panel">
-            <div className="dzc-shelf-heading"><h3>قنوات وقوائم تشغيل الرسوم المتحركة العربية</h3><span>{ARAB_ANIMATION_PLAYLIST_DIRECTORIES.length} قائمة</span></div>
-            <div className="dzc-doc-source-grid">
-              {ARAB_ANIMATION_PLAYLIST_DIRECTORIES.map((source) => (
-                <article key={source.id}>
-                  <strong>{source.name}</strong>
-                  <span>{source.focus.join(' • ')}</span>
-                  <small>{source.status}</small>
-                  <div className="dzc-animation-source-links">
-                    
-                  </div>
-                </article>
-              ))}
-            </div>
-            <p className="dzc-doc-source-note">هذه قائمة متابعة للمحتوى المطلوب وليست روابط مشاهدة خارجية. لا يظهر زر تشغيل إلا للعناوين التي أضيفت إلى المكتبة بعد التحقق من فيديو الناشر وإمكانية تضمينه.</p>
-          </section>
         )}
 
         {activeSection === 'creators-ar' && (

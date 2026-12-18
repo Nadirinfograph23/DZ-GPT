@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   decodeXml, extractYoutubeChannelId, parseYoutubeFeed, isRecentPublication,
   isOfficialTrailerTitle, buildPublisherDirectory, discoverFeed,
@@ -73,3 +74,6 @@ const directChannelResult = await discoverFeed({
 assert.equal(directChannelPageRequested, false, 'a supplied /channel/UC... URL must not require an HTML lookup');
 assert.equal(directChannelResult.payload.channelIds['action-movies-trailers'], directChannelId, 'the exact supplied channel ID must be saved for RSS discovery');
 assert.equal(directChannelResult.checked, 1, 'the direct channel RSS feed must be checked');
+
+const deployWorkflow = readFileSync(new URL('../.github/workflows/deploy-cloudflare-worker.yml', import.meta.url), 'utf8');
+assert.match(deployWorkflow, /name: Refresh DZ VISION publisher trailer feed[\s\S]*?run: node scripts\/sync-dz-cinema-feed\.js[\s\S]*?name: Build application assets/, 'production deployment must refresh public trailer RSS before bundling static assets');

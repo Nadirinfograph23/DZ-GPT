@@ -14,6 +14,7 @@ on:
       - 'src/components/DZCinemaPlayer.tsx'
       - 'src/components/DZYouTubePlayer.tsx'
       - 'tests/dz-cinema-*.test.js'
+      - '.github/workflows/deploy-cloudflare-worker.yml'
       - 'wrangler.toml'
       - 'workers/**'
       - 'package.json'

@@ -93,6 +93,9 @@ jobs:
           console.log('YouTube intent pre-build verification passed')
           NODE
 
+      - name: Refresh DZ VISION publisher trailer feed
+        run: node scripts/sync-dz-cinema-feed.js
+
       - name: Build application assets
         run: npm run build
 

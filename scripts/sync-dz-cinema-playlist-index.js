@@ -220,7 +220,7 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
     targets.set(key, {
       key, seriesId: item.seriesId, seasonNumber, playlistId: item.playlistId,
       title: item.title || item.originalTitle || item.seriesId,
-      section: item.section || 'animation-ar',
+      section: item.section || 'animation',
       sourceId: item.sourceId || 'youtube-user-submitted',
       sourceName: item.sourceName || '',
       sourceChannelUrl: item.sourceChannelUrl || '',

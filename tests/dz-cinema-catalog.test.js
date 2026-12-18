@@ -33,6 +33,16 @@ assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-films').le
 assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-series').length, 35, 'all supplied Algerian series playlists must be indexed');
 assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'algerian-films') && CINEMA_SECTIONS.some((section) => section.id === 'algerian-series'), 'Algerian films and series must have dedicated browse sections');
 assert.ok(CINEMA_ITEMS.filter((item) => item.section === 'algerian-films').every((item) => item.videoId && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'every Algerian film must use its exact YouTube thumbnail');
+const reviewedFilmCovers = [
+  ['dz-film-ayla-ki-nas', 'https://cineamo-tmdb.b-cdn.net/t/p/w780/1hD096nCk6QPaL00FVKLMuFroVt.jpg?width=640'],
+  ['dz-film-imraatan', 'https://img.over-blog-kiwi.com/1/04/60/62/20181210/ob_19a601_deux-femmes-imraatan-film-algerien.jpg'],
+  ['dz-film-tabib-al-qarya', 'https://i.ytimg.com/vi/Yh-IbQS2HKk/hqdefault.jpg'],
+];
+for (const [id, posterUrl] of reviewedFilmCovers) {
+  const item = CINEMA_ITEMS.find((entry) => entry.id === id);
+  assert.ok(item, `${id} must remain in the Algerian film catalogue`);
+  assert.equal(item.posterUrl, posterUrl, `${id} must use its reviewed matching cover artwork`);
+}
 assert.ok(CINEMA_ITEMS.filter((item) => item.section === 'algerian-series').every((item) => item.playlistId && item.officialUrl === `https://www.youtube.com/playlist?list=${item.playlistId}`), 'every Algerian series entry must preserve its exact playlist URL');
 assert.ok(CINEMA_ITEMS.every((item) => item.videoId ? Boolean(item.thumbnailUrl && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}` && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`) : Boolean(item.playlistId && (item.thumbnailUrl || item.posterUrl || item.posterFallback) && item.officialUrl === `https://www.youtube.com/playlist?list=${item.playlistId}`)), 'every visible title must have either an exact publisher video with matching thumbnail or an exact playlist ID with matching poster');
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');

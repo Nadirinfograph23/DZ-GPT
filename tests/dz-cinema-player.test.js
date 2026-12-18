@@ -40,7 +40,7 @@ const cinemaCss = readFileSync(new URL('../src/styles/dz-cinema.css', import.met
 assert.match(cinemaCss, /overflow-y:visible/);
 assert.match(cinemaCss, /#e50914/);
 assert.match(cinemaCss, /dzc-play-button/);
-assert.match(cinemaPage, /تصفح المكتبة<\/button>/);
+assert.match(cinemaPage, /تصفح المكتبة/, 'browse library control must retain its visible Arabic label');
 assert.match(cinemaPage, /onClick=\{\(\) => document\.getElementById\('dzc-library-categories'\)\?\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)\}[^>]*>\s*<Film size=\{18\} \/> تصفح المكتبة/, 'browse library must scroll to the visual library categories instead of opening the empty movies filter');
 assert.match(cinemaPage, /id="dzc-library-categories"/, 'the visual category gateway must expose a stable scroll target');
 assert.match(cinemaPage, /dzc-library-categories/, 'library landing page must show visual category cards');
@@ -120,6 +120,16 @@ for (const sectionId of sectionArtworkIds) {
   assert.ok(cinemaPage.includes(`id: '${sectionId}'`), `home library must expose the ${sectionId} visual category`);
 }
 assert.match(cinemaPage, /dzc-section-hero dzc-section-hero-\$\{activeSection\}/, 'every section page must render its own image-led hero');
+assert.match(cinemaPage, /const featuredDocumentaries = \[/, 'the home hero must use a curated documentary feature list');
+for (const featuredId of ['natgeo-mediterranean-lost-worlds', 'aljazeera-tikal-lost-cities', 'aljazeera-animal-navigation', 'dw-space-power', 'aljazeera-al-jazari-candle-clock', 'dw-arabic-journalism-intelligence']) {
+  assert.ok(cinemaPage.includes(`'${featuredId}'`), `the six-title home documentary slideshow must include ${featuredId}`);
+}
+assert.match(cinemaPage, /setActiveFeaturedDocumentaryIndex\(\(current\) => \(current \+ 1\) % featuredDocumentaries\.length\)/, 'the documentary slideshow must rotate automatically');
+assert.match(cinemaPage, /onClick=\{\(\) => selectRelatedItem\(heroItem\)\}/, 'the Netflix-style watch button must open and autoplay the selected documentary in DZ VISION');
+assert.match(cinemaPage, /maxresdefault\.jpg/, 'featured documentaries must request high-resolution video artwork first');
+assert.match(cinemaPage, /highResolutionFallbackApplied/, 'featured documentary artwork must fall back to the official thumbnail when max resolution is unavailable');
+assert.match(cinemaPage, /dzc-featured-dots/, 'the slideshow must expose manual slide selectors');
+assert.match(cinemaCss, /\.dzc-featured-dots button\.active\{width:42px;background:#e50914\}/, 'active slideshow selector must use the DZ VISION red Netflix-style treatment');
 assert.match(cinemaPage, /sectionHeroItem\s*\? sectionHeroItem\.thumbnailUrl/, 'section heroes must prefer artwork from the actual catalogue item');
 assert.match(cinemaPage, /SECTION_ARTWORK\[activeSection\]\?\.imageUrl/, 'empty sections must use a matching curated visual fallback');
 assert.match(cinemaPage, /className="dzc-section-hero-image" src=\{sectionHeroImage\}/, 'section hero artwork must render as an image');
@@ -174,7 +184,8 @@ assert.match(cinemaPage, /فيديو في القائمة · \$\{season\.episodes
 
 assert.match(cinemaPage, /showPublisherPlayer && \(item\.videoId \|\| item\.playlistId\) && <DZYouTubePlayer/, 'trailer RSS entries without a curated trailerVideoId must still play inside the embedded publisher player');
 
-assert.match(cinemaPage, /src=\{item\.videoId \? `https:\/\/i\.ytimg\.com\/vi\/\$\{item\.videoId\}\/maxresdefault\.jpg` : item\.thumbnailUrl \|\| item\.posterUrl \|\| '\/dz-vision-covers\/default-poster\.svg'\}/, 'every catalogue card must have a default poster when no thumbnail exists');
+assert.match(cinemaPage, /src=\{item\.posterUrl \|\| \(item\.videoId \? `https:\/\/i\.ytimg\.com\/vi\/\$\{item\.videoId\}\/maxresdefault\.jpg` : item\.thumbnailUrl \|\| '\/dz-vision-covers\/default-poster\.svg'\)\}/, 'every catalogue card must prioritize curated poster artwork and retain a default thumbnail fallback');
+assert.match(cinemaPage, /posterFallbackApplied/, 'failed curated posters must fall back to the matching YouTube artwork before the generic default');
 assert.ok(cinemaPage.includes("image.src = '/dz-vision-covers/default-poster.svg'"), 'failed thumbnail requests must fall back to a visible default poster');
 assert.ok(cinemaPage.includes("item.id !== 'tom-and-jerry-unified-playlist'"), 'Tom & Jerry entries must be represented by one unified playlist card');
 assert.ok(cinemaPage.includes("item.seriesId === 'tom-and-jerry-classic'"), 'Tom & Jerry entries must be grouped as one series');

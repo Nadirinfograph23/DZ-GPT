@@ -952,3 +952,25 @@
   .dzc-page .dzc-details-heading.dzc-player-title{padding:8px 14px 10px}
   .dzc-page .dzc-details-heading.dzc-player-title h2{font-size:12px}
 }
+
+
+/* Six-title Netflix-style documentary feature carousel on the DZ VISION home page. */
+.dzc-hero-documentary .dzc-hero-copy{max-width:690px;padding-top:92px}
+.dzc-hero-documentary .dzc-hero-copy h1{max-width:680px;font-size:clamp(34px,4.7vw,62px);line-height:1.18;letter-spacing:-1.2px}
+.dzc-hero-documentary .dzc-hero-copy>p{max-width:590px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.dzc-hero-documentary .dzc-hero-feature>img{object-position:center center}
+.dzc-featured-dots{display:flex;align-items:center;gap:7px;margin-top:18px;direction:ltr}
+.dzc-featured-dots button{width:22px;height:4px;padding:0;border:0;border-radius:10px;background:rgba(255,255,255,.38);cursor:pointer;transition:width .2s ease,background .2s ease}
+.dzc-featured-dots button.active{width:42px;background:#e50914}
+.dzc-featured-dots button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media(max-width:680px){
+  .dzc-hero-documentary{min-height:520px;padding:24px 17px 27px}
+  .dzc-hero-documentary .dzc-hero-copy{padding-top:155px}
+  .dzc-hero-documentary .dzc-hero-copy h1{font-size:clamp(29px,8.4vw,38px);line-height:1.24;letter-spacing:-.5px;margin:8px 0 9px}
+  .dzc-hero-documentary .dzc-hero-copy>p{-webkit-line-clamp:3;font-size:11px;line-height:1.65}
+  .dzc-hero-documentary .dzc-hero-actions{margin-top:13px}
+  .dzc-featured-dots{margin-top:14px;gap:6px}
+  .dzc-featured-dots button{width:17px;height:4px}
+  .dzc-featured-dots button.active{width:32px}
+}
+@media(prefers-reduced-motion:reduce){.dzc-featured-dots button{transition:none}}

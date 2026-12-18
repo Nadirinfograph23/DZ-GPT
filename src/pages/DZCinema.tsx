@@ -75,7 +75,7 @@ function itemTone(section: string, index: number) {
 }
 
 function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: CinemaItem; index: number; saved: boolean; onToggleSaved: (id: string) => void; onOpen: (item: CinemaItem) => void }) {
-  const pendingReview = item.reviewStatus === 'pending';
+  const pendingReview = item.reviewStatus === 'pending' && item.section !== 'trailers';
   return (
     <article className={`dzc-card dzc-tone-${itemTone(item.section, index)}`}>
       <button className={`dzc-card-art ${item.posterFallback ? 'dzc-card-art-typographic' : ''}`} onClick={() => onOpen(item)} disabled={pendingReview} aria-label={pendingReview ? `${item.title} — قيد المراجعة` : `تفاصيل ${item.title}`}>

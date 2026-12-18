@@ -158,3 +158,9 @@ assert.match(cinemaCss, /\.dzc-page \.dzc-details-toolbar\{position:sticky;top:0
 assert.match(cinemaPage, /season\.playlistItem\?\.episodeCount/, 'verified episode totals must be shown even before individual playlist videos are indexed');
 const catalogue = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import.meta.url), 'utf8');
 assert.match(catalogue, /id: 'dz-series-awlad-el-halal'[\s\S]*?seriesId: 'dz-series-awlad-el-halal'[\s\S]*?seasonNumber: 1[\s\S]*?episodeCount: 28/, 'Awlad El Halal must be grouped as a 28-episode first season');
+
+assert.match(cinemaPage, /const pendingReview = item\.reviewStatus === 'pending' && item\.section !== 'trailers'/, 'discovered trailer uploads must remain playable through the embedded YouTube publisher player while other unreviewed items stay gated');
+assert.match(cinemaPage, /className="dzc-trailer-publisher-strip"/, 'CINEMA publisher logos must use a dedicated horizontal rail');
+assert.match(cinemaPage, /أحدث الإعلانات والمقاطع السينمائية/, 'trailer publisher rail must be followed by an organized content section');
+assert.match(cinemaCss, /\.dzc-trailer-publisher-strip\{display:flex[\s\S]*?overflow-x:auto/, 'publisher logos must scroll horizontally');
+assert.match(cinemaCss, /\.dzc-trailer-publisher-icon\{[\s\S]*?width:48px;height:48px/, 'publisher logos must be compact');

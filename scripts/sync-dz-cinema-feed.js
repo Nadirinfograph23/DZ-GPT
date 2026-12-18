@@ -172,7 +172,7 @@ export async function discoverFeed({ fetcher = fetch, sources = buildPublisherDi
     const batch = sources.slice(index, index + 3);
     await Promise.all(batch.map(async (source) => {
       try {
-        let channelId = channelIds[source.id];
+        let channelId = channelIds[source.id] || String(source.url).match(/youtube\\.com\\/channel\\/(UC[A-Za-z0-9_-]{22})/i)?.[1];
         if (!channelId) {
           const html = await (async () => {
             const response = await fetcher(source.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; DZVisionFeedBot/1.0)' }, signal: AbortSignal.timeout(15000) });

@@ -491,7 +491,7 @@ export default function DZCinema() {
                 <button key={item.id} className={index === activeFeaturedDocumentaryIndex ? 'active' : ''} onClick={() => setActiveFeaturedDocumentaryIndex(index)} aria-label={`عرض ${index + 1}: ${item.title}`} aria-pressed={index === activeFeaturedDocumentaryIndex} />
               ))}
             </div>
-            <div className="dzc-hero-trust"><span><Check size={14} /> عناوين من فهرس الوثائقيات</span><span><ShieldCheck size={14} /> التشغيل داخل DZ VISION</span></div>
+            <div className="dzc-hero-trust"><span><Check size={14} /> عناوين من فهرس الوثائقيات</span><span><ShieldCheck size={14} /> مشاهدة مدمجة</span></div>
           </div>
           <div className="dzc-hero-art">
             {heroItem ? (

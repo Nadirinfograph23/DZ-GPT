@@ -21,7 +21,6 @@ export default function DZYouTubePlayer({ videoId, playlistId, title, attributio
 
   return (
     <section className="dzv-youtube-player" aria-label={`مشغّل DZ VISION: ${title}`}>
-      <div className="dzv-player-brandbar"><span className="dzv-watermark"><b>DZ</b> VISION</span><span className="dzv-youtube-source">مصدر الفيديو: YouTube</span></div>
       <div className="dzv-youtube-frame">
         <iframe
           title={title}
@@ -32,7 +31,6 @@ export default function DZYouTubePlayer({ videoId, playlistId, title, attributio
           allowFullScreen
         />
       </div>
-      <p className="dzv-youtube-attribution">{attribution}</p>
     </section>
   );
 }

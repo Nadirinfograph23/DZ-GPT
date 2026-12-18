@@ -195,7 +195,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             <div className="dzc-season-library-heading"><div><span>EPISODE GUIDE</span><strong>المواسم والحلقات</strong></div><small>{seasonGroups.length} {seasonGroups.length === 1 ? 'قسم' : 'أقسام'}</small></div>
             <div className="dzc-season-groups">{seasonGroups.map((season) => {
               const isExpanded = expandedSeasonNumber === season.seasonNumber;
-              const countLabel = season.episodes.length > 0 ? `${season.episodes.some((episode) => episode.playlistCountComplete === false) ? 'على الأقل ' : ''}${season.episodes.length} فيديو مفهرس` : season.playlistItem?.episodeCount ? `${season.playlistItem.episodeCount} حلقة حسب بيانات العمل · القائمة مرتبطة` : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
+              const countLabel = season.playlistItem?.episodeCount ? `${season.playlistItem.episodeCount} حلقة إجمالاً · ${season.episodes.length} مفهرسة` : season.episodes.length > 0 ? `${season.episodes.some((episode) => episode.playlistCountComplete === false) ? 'على الأقل ' : ''}${season.episodes.length} فيديو مفهرس` : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
               const explicitNumberCount = season.episodes.filter((episode) => episode.episodeNumberSource === 'title').length;
               const playlistOrderCount = season.episodes.length - explicitNumberCount;
               return <section className={`dzc-season-group ${isExpanded ? 'expanded' : ''}`} key={season.seasonNumber}>

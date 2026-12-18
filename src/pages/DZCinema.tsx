@@ -547,7 +547,7 @@ export default function DZCinema() {
                     <img src={publisher.logoUrl} alt={`شعار ${publisher.name}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
                   </span>
                   <strong>{publisher.name}</strong>
-                </a>
+                </div>
               ))}
             </div>
             <div className="dzc-shelf-heading dzc-trailer-content-heading"><h3>أحدث الإعلانات والمقاطع السينمائية</h3><span>{sectionItems.length} إعلاناً</span></div>

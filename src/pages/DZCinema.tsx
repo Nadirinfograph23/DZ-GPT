@@ -554,7 +554,7 @@ export default function DZCinema() {
                 <a className={`dzc-trailer-publisher dzc-publisher-${publisher.id}`} key={publisher.id} href={publisher.url} target="_blank" rel="noreferrer" role="listitem" aria-label={`افتح قناة ${publisher.name} على YouTube`} title={publisher.name}>
                   <span className="dzc-trailer-publisher-icon">
                     <span className="dzc-publisher-art-fallback" aria-hidden="true">{publisher.shortName}</span>
-                    <img src={publisher.logoUrl} alt="" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
+                    <img src={publisher.logoUrl} alt={`شعار ${publisher.name}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
                   </span>
                   <strong>{publisher.name}</strong>
                 </a>

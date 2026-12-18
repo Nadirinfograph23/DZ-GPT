@@ -178,13 +178,8 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} autoplay={showTrailerPlayer} />}
           {showPublisherPlayer && (item.videoId || item.playlistId) && <DZYouTubePlayer videoId={item.videoId} playlistId={item.playlistId} title={item.title} attribution={source?.name || item.sourceName || 'YouTube'} autoplay={showPublisherPlayer} />}
         </div>}
-        <div className="dzc-details-heading">
-          <img className="dzc-details-portrait" src={detailPortraitUrl || '/dz-vision-covers/default-poster.svg'} alt={`صورة مرتبطة بـ ${item.title}`} loading="eager" decoding="async" onError={(event) => { const image = event.currentTarget; if (image.dataset.defaultPosterApplied !== 'true') { image.dataset.defaultPosterApplied = 'true'; image.src = '/dz-vision-covers/default-poster.svg'; } }} />
-          <div className="dzc-details-heading-copy">
-            <span className="dzc-details-kicker">DZ VISION</span>
-            <h2 id="dzc-details-title">{item.title}</h2>
-            {item.originalTitle && <p>{item.originalTitle}</p>}
-          </div>
+        <div className="dzc-details-heading dzc-player-title">
+          <h2 id="dzc-details-title">{item.title}</h2>
         </div>
         <div className="dzc-details-body">
           <div className="dzc-details-facts">{[item.year, item.kind, item.language].filter(Boolean).map((fact) => <span key={fact}>{fact}</span>)}</div>

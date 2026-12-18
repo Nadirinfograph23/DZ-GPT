@@ -171,7 +171,10 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section ref={detailsScrollRef} className={`dzc-details dzc-tone-${itemTone(item.section, 1)}`} role="dialog" aria-modal="true" aria-labelledby="dzc-details-title">
-        <button className="dzc-modal-close" onClick={onClose} aria-label="إغلاق"><X size={20} /></button>
+        <div className="dzc-details-toolbar" aria-label="التنقل في المشغل">
+          <button className="dzc-details-back" onClick={onClose} aria-label="رجوع إلى المكتبة"><ArrowLeft size={19} /><span>رجوع</span></button>
+          <button className="dzc-modal-close" onClick={onClose} aria-label="إغلاق المشغل"><X size={20} /><span>إغلاق المشغل</span></button>
+        </div>
         {(showInternalPlayer || showTrailerPlayer || showPublisherPlayer) && <div className="dzc-details-player" aria-label="مشغّل DZ VISION">
           {showInternalPlayer && item.playbackUrl && item.playbackType && <DZCinemaPlayer src={item.playbackUrl} type={item.playbackType} title={item.title} attribution={item.playbackAttribution || 'مصدر مرخّص'} licenseUrl={item.playbackLicenseUrl} onPublisherFallback={item.videoId ? () => { setShowInternalPlayer(false); setShowPublisherPlayer(true); } : undefined} />}
           {showTrailerPlayer && item.trailerVideoId && <DZYouTubePlayer videoId={item.trailerVideoId} title={item.title} attribution={item.trailerSource || 'الناشر الرسمي'} autoplay={showTrailerPlayer} />}
@@ -192,7 +195,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
             <div className="dzc-season-library-heading"><div><span>EPISODE GUIDE</span><strong>المواسم والحلقات</strong></div><small>{seasonGroups.length} {seasonGroups.length === 1 ? 'قسم' : 'أقسام'}</small></div>
             <div className="dzc-season-groups">{seasonGroups.map((season) => {
               const isExpanded = expandedSeasonNumber === season.seasonNumber;
-              const countLabel = season.episodes.length > 0 ? `${season.episodes.some((episode) => episode.playlistCountComplete === false) ? 'على الأقل ' : ''}${season.episodes.length} فيديو مفهرس` : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
+              const countLabel = season.episodes.length > 0 ? `${season.episodes.some((episode) => episode.playlistCountComplete === false) ? 'على الأقل ' : ''}${season.episodes.length} فيديو مفهرس` : season.playlistItem?.episodeCount ? `${season.playlistItem.episodeCount} حلقة حسب بيانات العمل · القائمة مرتبطة` : season.playlistItem ? 'قائمة تشغيل' : 'لا توجد حلقات مفهرسة';
               const explicitNumberCount = season.episodes.filter((episode) => episode.episodeNumberSource === 'title').length;
               const playlistOrderCount = season.episodes.length - explicitNumberCount;
               return <section className={`dzc-season-group ${isExpanded ? 'expanded' : ''}`} key={season.seasonNumber}>

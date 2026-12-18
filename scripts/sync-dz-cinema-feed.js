@@ -183,6 +183,7 @@ export async function discoverFeed({ fetcher = fetch, sources = buildPublisherDi
           if (!channelId) throw new Error('channel ID not found');
           channelIds[source.id] = channelId;
         }
+        channelIds[source.id] = channelId;
         const xml = await (async () => {
           const response = await fetcher('https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(channelId), {
             headers: { 'user-agent': 'Mozilla/5.0 (compatible; DZVisionFeedBot/1.0)', accept: 'application/atom+xml' },

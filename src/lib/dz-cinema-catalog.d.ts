@@ -24,6 +24,8 @@ export interface CinemaItem {
   playlistIndexedCount?: number;
   /** False when the public playlist exceeded the safe paging limit. */
   playlistCountComplete?: boolean;
+  /** Verified total episode count for the season, from external series records. */
+  episodeCount?: number;
   /** Whether episode number came from title text or playlist position. */
   episodeNumberSource?: 'title' | 'playlist-order';
   trailerVideoId?: string;

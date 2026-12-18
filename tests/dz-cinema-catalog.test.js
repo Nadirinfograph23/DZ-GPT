@@ -259,3 +259,21 @@ assert.ok(algerianSeries.every((item) => item.playlistId), 'Algerian series card
 assert.ok(algerianSeries.filter((item) => item.thumbnailUrl).length >= 30, 'at least 30 Algerian series seasons should have sourced matching cover artwork');
 
 assert.ok(algerianSeries.filter((item) => item.seriesId).length >= 18, 'related Algerian seasons should share a series grouping key');
+
+const requestedTrailerChannels = [
+  ['action-movies-trailers', 'UCosxWrIEZhfeAqwGxNcWohA'],
+  ['uk-action-movie-trailer', 'UC95Q33SQ91pVKLZYdyu6FlA'],
+  ['kinocheck-trailers', 'UCwABvNoRX2M5ilnr3FTcL2A'],
+  ['filmspot-trailer', 'UCWOSgEKGpS5C026lY4Y4KGw'],
+  ['rotten-tomatoes-trailers', 'UC_sfjBJPA0pPeCg5UHHE6ww'],
+  ['hd-trailer', 'UCmbra8q11xEzQgG_bq1pK_g'],
+];
+for (const [id, channelId] of requestedTrailerChannels) {
+  const publisher = CINEMA_TRAILER_PUBLISHERS.find((entry) => entry.id === id);
+  assert.ok(publisher, `requested trailer channel ${id} must be indexed`);
+  assert.equal(publisher.url, `https://www.youtube.com/channel/${channelId}`, `${id} must retain the exact supplied channel ID`);
+  assert.ok(publisher.shortName && publisher.logoUrl, `${id} must have compact icon fallback and artwork`);
+}
+
+assert.equal(CINEMA_ITEMS.find((item) => item.id === 'dz-series-bat7a-s1')?.episodeCount, 20, 'Al Batha season 1 must show its documented 20-episode total');
+assert.equal(CINEMA_ITEMS.find((item) => item.id === 'dz-series-bat7a-s2')?.episodeCount, 22, 'Al Batha season 2 must show its documented 22-episode total');

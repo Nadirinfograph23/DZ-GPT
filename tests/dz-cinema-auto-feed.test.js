@@ -50,3 +50,26 @@ assert.equal(result.payload.items[0].officialUrl, 'https://www.youtube.com/watch
 assert.equal(result.payload.items[0].thumbnailUrl, 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg');
 assert.equal(result.payload.channelIds.studio, channelId);
 console.log('DZ VISION automatic feed discovery tests passed');
+
+for (const [id] of [
+  ['action-movies-trailers'], ['uk-action-movie-trailer'], ['kinocheck-trailers'],
+  ['filmspot-trailer'], ['rotten-tomatoes-trailers'], ['hd-trailer'],
+]) {
+  assert.ok(buildPublisherDirectory().some((source) => source.id === id && source.section === 'trailers'), `trailer feed must monitor ${id}`);
+}
+
+const directChannelId = 'UCosxWrIEZhfeAqwGxNcWohA';
+let directChannelPageRequested = false;
+const directChannelResult = await discoverFeed({
+  fetcher: async (url) => {
+    if (url.includes('/feeds/videos.xml')) return { ok: true, text: async () => xml };
+    directChannelPageRequested = true;
+    return { ok: true, text: async () => '' };
+  },
+  sources: [{ id: 'action-movies-trailers', name: 'Action Movies Trailers', url: `https://www.youtube.com/channel/${directChannelId}`, section: 'trailers', language: 'English' }],
+  previous: { items: [], channelIds: {} },
+  now,
+});
+assert.equal(directChannelPageRequested, false, 'a supplied /channel/UC... URL must not require an HTML lookup');
+assert.equal(directChannelResult.payload.channelIds['action-movies-trailers'], directChannelId, 'the exact supplied channel ID must be saved for RSS discovery');
+assert.equal(directChannelResult.checked, 1, 'the direct channel RSS feed must be checked');

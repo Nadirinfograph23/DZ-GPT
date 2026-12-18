@@ -19,7 +19,7 @@ console.log('DZ CINÉMA internal player tests passed');
 
 const cinemaPage = readFileSync(new URL('../src/pages/DZCinema.tsx', import.meta.url), 'utf8');
 assert.match(cinemaPage, /const hasInternalPlayback = Boolean\(autoPlay && item\?\.playbackUrl && item\?\.playbackType\)/, 'selecting an internal episode must open its player immediately');
-assert.match(cinemaPage, /const hasPublisherPlayback = Boolean\(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && \(item\?\.videoId \|\| item\?\.playlistId\)/, 'selecting a YouTube episode or playlist must open the publisher player immediately');
+assert.match(cinemaPage, /const hasPublisherPlayback = Boolean\(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && \(item\?\.videoId \|\| item\?\.playlistId\)\)/, 'selecting a YouTube episode or playlist must open the publisher player immediately');
 assert.match(cinemaPage, /detailsScrollRef\.current\?\.scrollTo\(\{ top: 0, behavior: 'smooth' \}\)/, 'selecting an episode must return the detail scroller to the docked player');
 assert.match(cinemaPage, /autoPlay=\{autoPlayItemId === selectedItem\.id\}/, 'episode selection must explicitly request immediate playback');
 assert.match(cinemaPage, /dzc-series-episode-thumb/, 'episode rows must show thumbnail previews');
@@ -150,3 +150,23 @@ assert.doesNotMatch(cinemaPage, /id: 'movies'|SECTION_ARTWORK\.movies|section ==
 assert.match(cinemaPage, /CINEMA_ITEMS\.filter\(\(item\) => item\.section !== 'movies'\)/, 'movie-corner entries must not leak into search or the main catalogue');
 assert.match(cinemaCss, /height:100dvh;[\s\S]*?overflow-y:auto !important;[\s\S]*?overflow-x:hidden !important/, 'DZ VISION must own a vertically scrollable viewport on mobile');
 assert.match(cinemaCss, /\.dzc-page \.dzc-card-row,[\s\S]*?touch-action:pan-x pan-y/, 'horizontal shelves must keep native touch gestures without blocking page scrolling');
+
+assert.match(cinemaPage, /className="dzc-details-toolbar"/, 'player navigation must live in a dedicated sticky toolbar');
+assert.match(cinemaPage, /aria-label="رجوع إلى المكتبة"/, 'the player must expose a persistent back control');
+assert.match(cinemaPage, /aria-label="إغلاق المشغل"/, 'the player must expose a persistent close control');
+assert.match(cinemaCss, /\.dzc-page \.dzc-details-toolbar\{position:sticky;top:0;z-index:20/, 'player navigation must remain pinned while the detail scroller moves');
+assert.match(cinemaPage, /season\.playlistItem\?\.episodeCount/, 'verified episode totals must be shown even before individual playlist videos are indexed');
+const catalogue = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import.meta.url), 'utf8');
+assert.match(catalogue, /id: 'dz-series-awlad-el-halal'[\s\S]*?seriesId: 'dz-series-awlad-el-halal'[\s\S]*?seasonNumber: 1[\s\S]*?episodeCount: 28/, 'Awlad El Halal must be grouped as a 28-episode first season');
+
+assert.match(cinemaPage, /const pendingReview = item\.reviewStatus === 'pending' && item\.section !== 'trailers'/, 'discovered trailer uploads must remain playable through the embedded YouTube publisher player while other unreviewed items stay gated');
+assert.match(cinemaPage, /className="dzc-trailer-publisher-strip"/, 'CINEMA publisher logos must use a dedicated horizontal rail');
+assert.match(cinemaPage, /أحدث الإعلانات والمقاطع السينمائية/, 'trailer publisher rail must be followed by an organized content section');
+assert.match(cinemaCss, /\.dzc-trailer-publisher-strip\{display:flex[\s\S]*?overflow-x:auto/, 'publisher logos must scroll horizontally');
+assert.match(cinemaCss, /\.dzc-trailer-publisher-icon\{[\s\S]*?width:48px;height:48px/, 'publisher logos must be compact');
+
+assert.match(cinemaPage, /setPlaylistSummaryById/, 'the public playlist index summary must be loaded for each series season');
+assert.match(cinemaPage, /playlistIndexedCount: summary\.totalVideos/, 'catalogue seasons must inherit their public playlist video totals');
+assert.match(cinemaPage, /فيديو في القائمة · \$\{season\.episodes\.length\} حلقة مفهرسة/, 'the season guide must distinguish playlist video totals from extracted episode entries');
+
+assert.match(cinemaPage, /showPublisherPlayer && \(item\.videoId \|\| item\.playlistId\) && <DZYouTubePlayer/, 'trailer RSS entries without a curated trailerVideoId must still play inside the embedded publisher player');

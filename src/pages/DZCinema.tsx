@@ -159,7 +159,6 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           : entry.sourceId === item.sourceId
     ))
     .slice(0, 6);
-  const detailPortraitUrl = getCinemaDetailPortrait(item);
   const isFilm = item.section === 'trailers' || /film|movie|فيلم|أفلام/i.test([item.kind, item.title, item.originalTitle].filter(Boolean).join(' ')) || item.section === 'movies';
   return (
     <div className="dzc-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>

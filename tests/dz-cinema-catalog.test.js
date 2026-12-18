@@ -4,7 +4,7 @@ import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHER
 
 assert.equal(new Set(CINEMA_ITEMS.map((item) => item.id)).size, CINEMA_ITEMS.length, 'the main catalogue must not repeat item IDs');
 assert.equal(new Set(CINEMA_ITEMS.filter((item) => item.videoId).map((item) => item.videoId)).size, CINEMA_ITEMS.filter((item) => item.videoId).length, 'the main catalogue must not repeat the same YouTube video ID');
-assert.equal(CINEMA_ITEMS.length, 365, 'the visible library should include the existing catalogue, five user-submitted animation playlists, and four new official trailers');
+assert.equal(CINEMA_ITEMS.length, 371, 'the visible library should include the existing catalogue, five user-submitted animation playlists, four official trailers, and six user-submitted action trailer playlists');
 const userAnimationPlaylists = [
   ['booba-official-playlist', 'PLwoShHTwFiwTqmtWu007oC6jZDm_hOjHx', 'kids', 'booba-official'],
   ['classic-cartoon-songs-no-music', 'PLyAUkAlOKmamPcQ_l9law7Xc61Y8DWlS0', 'animation', 'youtube-community-playlists'],
@@ -38,6 +38,27 @@ assert.ok(CINEMA_ITEMS.every((item) => item.videoId ? Boolean(item.thumbnailUrl 
 assert.ok(CINEMA_ITEMS.every((item) => getCinemaSource(item.sourceId)), 'every title must point to a known publisher source');
 assert.ok(DOCUMENTARY_ITEMS.every((entry) => CINEMA_ITEMS.some((item) => item.id === entry.id)), 'every documentary directory entry must be mirrored in the main DZ VISION catalogue');
 assert.ok(CINEMA_ITEMS.every((item) => !('playUrl' in item)), 'catalogue entries must not imply unverified playable streams');
+
+const actionTrailerPlaylists = [
+  ['action-trailers-playlist-best-new-action', 'PLiBtXoPuGzs7psc8FbT3Yy7Uj2cR9IQ6x', 1],
+  ['action-trailers-playlist-2026-2027', 'PLWQ6tER_nOfg', 2],
+  ['action-trailers-playlist-kinocheck-best-new', 'PLHPzyeLtiTBQSEnNz0FXWcb5xpKbVc6NP', 3],
+  ['action-trailers-playlist-kinocheck-2024', 'PLHPzyeLtiTBRtaG4DCq6McqrK0_iQN_kd', 4],
+  ['action-trailers-playlist-upcoming-2025', 'PLwel5CmxrWAnL8N-fDNfASLpvnxfRVXcU', 5],
+  ['action-trailers-playlist-siege', 'PLOE_07e92eX4', 6],
+];
+for (const [id, playlistId, seasonNumber] of actionTrailerPlaylists) {
+  const item = CINEMA_ITEMS.find((entry) => entry.id === id);
+  assert.ok(item, `action trailer playlist ${id} must be indexed`);
+  assert.equal(item.section, 'trailers', `${id} must appear in CINEMA`);
+  assert.equal(item.playlistId, playlistId, `${id} must preserve the exact playlist ID`);
+  assert.equal(item.officialUrl, `https://www.youtube.com/playlist?list=${playlistId}`, `${id} must preserve the exact playlist URL`);
+  assert.equal(item.seriesId, 'action-trailers-playlist-seasons', `${id} must belong to the shared season guide`);
+  assert.equal(item.seasonNumber, seasonNumber, `${id} must have its own ordered season number`);
+  assert.equal(item.posterFallback, true, `${id} must use the DZ VISION fallback artwork`);
+}
+assert.equal(actionTrailerPlaylists.length, 6, 'all six requested action trailer playlists must be represented as seasons');
+
 assert.equal(CINEMA_ITEMS.some((item) => item.sourceId === 'blender'), false, 'Blender titles must not be included');
 assert.equal(CINEMA_SOURCES.some((source) => source.id === 'blender'), false, 'Blender must not appear in sources');
 assert.equal(CINEMA_TRAILER_PUBLISHERS.some((source) => source.id === 'blender-studio'), false, 'Blender must not appear in trailer publishers');

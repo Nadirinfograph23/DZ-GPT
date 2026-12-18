@@ -161,6 +161,10 @@ assert.match(catalogue, /id: 'dz-series-awlad-el-halal'[\s\S]*?seriesId: 'dz-ser
 assert.match(cinemaPage, /const pendingReview = item\.reviewStatus === 'pending' && item\.section !== 'trailers'/, 'discovered trailer uploads must remain playable through the embedded YouTube publisher player while other unreviewed items stay gated');
 assert.match(cinemaPage, /className="dzc-trailer-publisher-strip"/, 'CINEMA publisher logos must use a dedicated horizontal rail');
 assert.match(cinemaPage, /أحدث الإعلانات والمقاطع السينمائية/, 'trailer publisher rail must be followed by an organized content section');
+assert.match(cinemaPage, /\['animation-ar', 'animation', 'trailers'\]\.includes\(activeSection\)/, 'CINEMA trailers must use the same source-grouped shelf layout as Cartoon');
+assert.match(cinemaPage, /CINEMA_TRAILER_PUBLISHERS\.find\(\(publisher\) => publisher\.id === sourceId\)\?\.name/, 'CINEMA shelves must be titled with the matching studio or publisher');
+assert.match(cinemaPage, /items: sortCatalogueItems\(sectionItems\.filter\(\(item\) => item\.sourceId === sourceId\)\)/, 'CINEMA content must be sorted and grouped into horizontal publisher shelves');
+assert.doesNotMatch(cinemaPage, /<a className=\{[^\n]*dzc-trailer-publisher/, 'publisher logos must not navigate users out of DZ VISION');
 assert.match(cinemaCss, /\.dzc-trailer-publisher-strip\{display:flex[\s\S]*?overflow-x:auto/, 'publisher logos must scroll horizontally');
 assert.match(cinemaCss, /\.dzc-trailer-publisher-icon\{[\s\S]*?width:48px;height:48px/, 'publisher logos must be compact');
 

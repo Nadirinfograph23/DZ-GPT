@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ShieldCheck, X, MessageSquare, Clapperboard } from 'lucide-react'
+import { ShieldCheck, X, MessageSquare } from 'lucide-react'
 import PwaInstallBanner from '../PwaInstallBanner'
 import DZOnboarding from '../components/DZOnboarding'
 import '../styles/dz-home.css'
@@ -154,9 +154,15 @@ const SECTIONS = [
     label: 'DZ VISION',
     sublabel: 'وثائقيات • أفلام • كرتون عربي',
     path: '/dz-cinema',
-    gradient: 'linear-gradient(145deg, #172554 0%, #5b21b6 58%, #0e7490 100%)',
-    bgGlow: 'rgba(124,58,237,0.18)',
-    icon: <Clapperboard size={25} strokeWidth={1.8} color="#e9d5ff" />,
+    gradient: 'linear-gradient(145deg, #ff2028 0%, #b8000a 100%)',
+    bgGlow: 'rgba(229,9,20,0.16)',
+    icon: (
+      // DZ monogram on a red tile, sized to the shared 48px icon viewBox.
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="38" height="38" rx="8" fill="#E50914" />
+        <text x="24" y="29.5" textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontSize="17" fontWeight="800" letterSpacing="-0.8" fill="#FFFFFF">DZ</text>
+      </svg>
+    ),
   },
   {
     id: 'ocr-dz',

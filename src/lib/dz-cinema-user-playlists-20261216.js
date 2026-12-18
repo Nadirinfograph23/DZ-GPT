@@ -98,6 +98,124 @@ export const ADDITIONAL_ANIMATION_ITEMS = ADDITIONAL_ANIMATION_PLAYLISTS.map((it
   posterFallback: false,
   description: item.description
 }));
+
+export const ADDITIONAL_ACTION_TRAILER_PLAYLISTS = [
+  {
+    id: 'action-trailers-playlist-best-new-action',
+    seriesId: 'action-trailers-playlist-seasons',
+    seasonNumber: 1,
+    sortOrder: 1,
+    title: 'Best New ACTION Movie Trailers! (أكثر من 1,300 فيديو)',
+    originalTitle: 'Best New ACTION Movie Trailers!',
+    section: 'trailers',
+    year: 2026,
+    kind: 'قائمة تشغيل إعلانات أكشن — موسم',
+    language: 'الإنجليزية',
+    sourceId: 'youtube-community-playlists',
+    playlistId: 'PLiBtXoPuGzs7psc8FbT3Yy7Uj2cR9IQ6x',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLiBtXoPuGzs7psc8FbT3Yy7Uj2cR9IQ6x',
+    thumbnailUrl: '/dz-vision-covers/default-poster.svg',
+    posterUrl: '/dz-vision-covers/default-poster.svg',
+    posterFallback: true,
+    description: 'قائمة تشغيل لإعلانات أفلام الأكشن الجديدة. عدد الفيديوهات (أكثر من 1,300) كما ورد في وصف المستخدم، وقد يتغير العدد أو ترتيب العناصر لدى YouTube.'
+  },
+  {
+    id: 'action-trailers-playlist-2026-2027',
+    seriesId: 'action-trailers-playlist-seasons',
+    seasonNumber: 2,
+    sortOrder: 2,
+    title: 'ALL NEW ACTION & SCI-FI MOVIE TRAILERS 2026 & 2027 (30 فيديو)',
+    originalTitle: 'ALL NEW ACTION & SCI-FI MOVIE TRAILERS 2026 & 2027',
+    section: 'trailers',
+    year: 2027,
+    kind: 'قائمة تشغيل إعلانات أكشن وخيال علمي — موسم',
+    language: 'الإنجليزية',
+    sourceId: 'youtube-community-playlists',
+    playlistId: 'PLWQ6tER_nOfg',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLWQ6tER_nOfg',
+    thumbnailUrl: '/dz-vision-covers/default-poster.svg',
+    posterUrl: '/dz-vision-covers/default-poster.svg',
+    posterFallback: true,
+    description: 'قائمة إعلانات أفلام الأكشن والخيال العلمي لعامي 2026 و2027. عدد الفيديوهات (30) وفق المعلومات التي أرسلها المستخدم.'
+  },
+  {
+    id: 'action-trailers-playlist-kinocheck-best-new',
+    seriesId: 'action-trailers-playlist-seasons',
+    seasonNumber: 3,
+    sortOrder: 3,
+    title: 'The Best NEW Action Movies (Trailers) - KinoCheck',
+    originalTitle: 'The Best NEW Action Movies (Trailers) - KinoCheck',
+    section: 'trailers',
+    year: 2026,
+    kind: 'قائمة تشغيل إعلانات أكشن — KinoCheck',
+    language: 'الإنجليزية',
+    sourceId: 'youtube-community-playlists',
+    playlistId: 'PLHPzyeLtiTBQSEnNz0FXWcb5xpKbVc6NP',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLHPzyeLtiTBQSEnNz0FXWcb5xpKbVc6NP',
+    thumbnailUrl: '/dz-vision-covers/default-poster.svg',
+    posterUrl: '/dz-vision-covers/default-poster.svg',
+    posterFallback: true,
+    description: 'قائمة تشغيل إعلانات أفلام الأكشن الجديدة من KinoCheck؛ فهرس قائمة تشغيل على YouTube، وتبقى إتاحة كل فيديو حسب إعدادات الناشر والبلد.'
+  },
+  {
+    id: 'action-trailers-playlist-kinocheck-2024',
+    seriesId: 'action-trailers-playlist-seasons',
+    seasonNumber: 4,
+    sortOrder: 4,
+    title: 'THE BEST NEW ACTION MOVIES 2024 (Trailers) - KinoCheck',
+    originalTitle: 'THE BEST NEW ACTION MOVIES 2024 (Trailers) - KinoCheck',
+    section: 'trailers',
+    year: 2024,
+    kind: 'قائمة تشغيل إعلانات أكشن 2024 — KinoCheck',
+    language: 'الإنجليزية',
+    sourceId: 'youtube-community-playlists',
+    playlistId: 'PLHPzyeLtiTBRtaG4DCq6McqrK0_iQN_kd',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLHPzyeLtiTBRtaG4DCq6McqrK0_iQN_kd',
+    thumbnailUrl: '/dz-vision-covers/default-poster.svg',
+    posterUrl: '/dz-vision-covers/default-poster.svg',
+    posterFallback: true,
+    description: 'قائمة تشغيل إعلانات أفلام الأكشن الجديدة لعام 2024 من KinoCheck.'
+  },
+  {
+    id: 'action-trailers-playlist-upcoming-2025',
+    seriesId: 'action-trailers-playlist-seasons',
+    seasonNumber: 5,
+    sortOrder: 5,
+    title: 'NEW UPCOMING ACTION MOVIES 2025 (Trailers)',
+    originalTitle: 'NEW UPCOMING ACTION MOVIES 2025 (Trailers)',
+    section: 'trailers',
+    year: 2025,
+    kind: 'قائمة تشغيل إعلانات أفلام أكشن قادمة 2025',
+    language: 'الإنجليزية',
+    sourceId: 'youtube-community-playlists',
+    playlistId: 'PLwel5CmxrWAnL8N-fDNfASLpvnxfRVXcU',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLwel5CmxrWAnL8N-fDNfASLpvnxfRVXcU',
+    thumbnailUrl: '/dz-vision-covers/default-poster.svg',
+    posterUrl: '/dz-vision-covers/default-poster.svg',
+    posterFallback: true,
+    description: 'قائمة إعلانات أفلام الأكشن القادمة لعام 2025؛ أشار المستخدم إلى وجود إعلانات مثل Mission: Impossible وJack Ryan ضمنها، ويُعرض محتواها كما هو لدى YouTube.'
+  },
+  {
+    id: 'action-trailers-playlist-siege',
+    seriesId: 'action-trailers-playlist-seasons',
+    seasonNumber: 6,
+    sortOrder: 6,
+    title: 'Best Action Movies Siege',
+    originalTitle: 'Best Action Movies Siege',
+    section: 'trailers',
+    year: 2026,
+    kind: 'قائمة تشغيل إعلانات أكشن وحصار',
+    language: 'الإنجليزية',
+    sourceId: 'youtube-community-playlists',
+    playlistId: 'PLOE_07e92eX4',
+    officialUrl: 'https://www.youtube.com/playlist?list=PLOE_07e92eX4',
+    thumbnailUrl: '/dz-vision-covers/default-poster.svg',
+    posterUrl: '/dz-vision-covers/default-poster.svg',
+    posterFallback: true,
+    description: 'قائمة إعلانات أفلام الأكشن والحصار. ترتيب ومحتوى الفيديوهات يعتمدان على قائمة YouTube الأصلية.'
+  }
+];
+
 export const ADDITIONAL_CINEMA_ITEMS = [
   ...ADDITIONAL_DOCUMENTARY_ITEMS.map((item) => ({
     id: item.id, title: item.title, originalTitle: item.title, section: 'documentary',
@@ -105,5 +223,6 @@ export const ADDITIONAL_CINEMA_ITEMS = [
     sourceId: item.sourceId, categoryIds: item.categoryIds, officialUrl: item.officialUrl, playlistId: item.playlistId,
     thumbnailUrl: item.thumbnailUrl, sortOrder: item.sortOrder, posterFallback: !item.thumbnailUrl, description: item.description
   })),
-  ...ADDITIONAL_ANIMATION_ITEMS
+  ...ADDITIONAL_ANIMATION_ITEMS,
+  ...ADDITIONAL_ACTION_TRAILER_PLAYLISTS
 ];

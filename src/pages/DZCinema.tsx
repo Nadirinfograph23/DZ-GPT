@@ -119,6 +119,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   }, [item?.id, item?.seasonNumber]);
   if (!item) return null;
   const source = getCinemaSource(item.sourceId);
+  // Playlist-only entries share the same season guide, so each CINEMA playlist can act as a selectable season.
   const seasonGroups = item.seriesId ? Array.from(
     relatedItems
       .filter((entry) => entry.seriesId === item.seriesId && (entry.videoId || entry.playlistId))
@@ -407,14 +408,18 @@ export default function DZCinema() {
       })).filter((shelf) => shelf.items.length > 0)
     : ['algerian-films', 'algerian-series'].includes(activeSection)
       ? (activeSection === 'algerian-films' ? [{ id: 'comedy', title: 'الأفلام الجزائرية الكوميدية والخالدة', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'historical', title: 'الأفلام الجزائرية الثورية والتاريخية', items: sectionItems.filter((item) => item.shelfId === 'historical') }, { id: 'drama', title: 'الأفلام الجزائرية الاجتماعية والدرامية', items: sectionItems.filter((item) => item.shelfId === 'drama') }] : [{ id: 'comedy', title: 'الكوميديا والسيت كوم', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'drama', title: 'الدراما والتاريخ والمجتمع', items: sectionItems.filter((item) => item.shelfId === 'drama') }]).filter((shelf) => shelf.items.length > 0)
-    : ['animation-ar', 'animation'].includes(activeSection)
+    : ['animation-ar', 'animation', 'trailers'].includes(activeSection)
       ? Array.from(new Set(sectionItems.map((item) => item.sourceId).filter(Boolean))).map((sourceId) => ({
           id: sourceId,
-          title: CINEMA_SOURCES.find((source) => source.id === sourceId)?.name
-            || DOCUMENTARY_SOURCES.find((source) => source.id === sourceId)?.name
-            || sourceId,
-          items: sectionItems.filter((item) => item.sourceId === sourceId),
-        })).filter((shelf) => shelf.items.length > 0).sort((a, b) => b.items.length - a.items.length)
+          title: activeSection === 'trailers'
+            ? CINEMA_TRAILER_PUBLISHERS.find((publisher) => publisher.id === sourceId)?.name
+              || CINEMA_SOURCES.find((source) => source.id === sourceId)?.name
+              || sourceId
+            : CINEMA_SOURCES.find((source) => source.id === sourceId)?.name
+              || DOCUMENTARY_SOURCES.find((source) => source.id === sourceId)?.name
+              || sourceId,
+          items: sortCatalogueItems(sectionItems.filter((item) => item.sourceId === sourceId)),
+        })).filter((shelf) => shelf.items.length > 0).sort((a, b) => b.items.length - a.items.length || a.title.localeCompare(b.title, 'ar'))
       : [];
 
   const libraryCategoryCards = [
@@ -536,17 +541,17 @@ export default function DZCinema() {
             <div className="dzc-shelf-heading"><h3>استوديوهات وقنوات الإعلانات</h3><span>{CINEMA_TRAILER_PUBLISHERS.length} مصدراً</span></div>
             <div className="dzc-trailer-publisher-strip" role="list" aria-label="مرّر أفقياً لاستكشاف القنوات">
               {CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK.map((publisher) => (
-                <a className={`dzc-trailer-publisher dzc-publisher-${publisher.id}`} key={publisher.id} href={publisher.url} target="_blank" rel="noreferrer" role="listitem" aria-label={`افتح قناة ${publisher.name} على YouTube`} title={publisher.name}>
+                <div className={`dzc-trailer-publisher dzc-publisher-${publisher.id}`} key={publisher.id} role="listitem" title={publisher.name}>
                   <span className="dzc-trailer-publisher-icon">
                     <span className="dzc-publisher-art-fallback" aria-hidden="true">{publisher.shortName}</span>
                     <img src={publisher.logoUrl} alt={`شعار ${publisher.name}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
                   </span>
                   <strong>{publisher.name}</strong>
-                </a>
+                </div>
               ))}
             </div>
             <div className="dzc-shelf-heading dzc-trailer-content-heading"><h3>أحدث الإعلانات والمقاطع السينمائية</h3><span>{sectionItems.length} إعلاناً</span></div>
-            <p className="dzc-doc-source-note">تُجمع الإعلانات المنشورة حديثاً من القنوات أعلاه عبر خلاصات YouTube العامة، وتُعرض بعد تصنيفها كمحتوى إعلاني. التشغيل يتم داخل DZ VISION عبر مشغل YouTube الرسمي، وفق إعدادات الناشر وإتاحة البلد.</p>
+            <p className="dzc-doc-source-note">تُعرض الإعلانات في صفوف أفقية مستقلة حسب الاستوديو أو الناشر، مثل قسم كرتون. التشغيل يبقى داخل DZ VISION عبر المشغّل الرسمي، وفق إعدادات الناشر وإتاحة البلد.</p>
           </section>
         )}
 

@@ -127,7 +127,7 @@ for (const featuredId of ['natgeo-mediterranean-lost-worlds', 'aljazeera-tikal-l
 assert.match(cinemaPage, /setActiveFeaturedDocumentaryIndex\(\(current\) => \(current \+ 1\) % featuredDocumentaries\.length\)/, 'the documentary slideshow must rotate automatically');
 assert.match(cinemaPage, /onClick=\{\(\) => selectRelatedItem\(heroItem\)\}/, 'the Netflix-style watch button must open and autoplay the selected documentary in DZ VISION');
 assert.match(cinemaPage, /maxresdefault\.jpg/, 'featured documentaries must request high-resolution video artwork first');
-assert.match(cinemaPage, /highResolutionFallbackApplied/, 'featured documentary artwork must fall back to the official thumbnail when max resolution is unavailable');
+assert.match(cinemaPage, /thumbnailFallbackApplied/, 'featured documentary artwork must fall back to the catalogue thumbnail when editorial artwork is unavailable');
 assert.match(cinemaPage, /dzc-featured-dots/, 'the slideshow must expose manual slide selectors');
 assert.match(cinemaCss, /\.dzc-featured-dots button\.active\{width:42px;background:#e50914\}/, 'active slideshow selector must use the DZ VISION red Netflix-style treatment');
 assert.match(cinemaPage, /sectionHeroItem\s*\? sectionHeroItem\.thumbnailUrl/, 'section heroes must prefer artwork from the actual catalogue item');

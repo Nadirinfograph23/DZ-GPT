@@ -50,3 +50,10 @@ assert.equal(result.payload.items[0].officialUrl, 'https://www.youtube.com/watch
 assert.equal(result.payload.items[0].thumbnailUrl, 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg');
 assert.equal(result.payload.channelIds.studio, channelId);
 console.log('DZ VISION automatic feed discovery tests passed');
+
+for (const [id] of [
+  ['action-movies-trailers'], ['uk-action-movie-trailer'], ['kinocheck-trailers'],
+  ['filmspot-trailer'], ['rotten-tomatoes-trailers'], ['hd-trailer'],
+]) {
+  assert.ok(buildPublisherDirectory().some((source) => source.id === id && source.section === 'trailers'), `trailer feed must monitor ${id}`);
+}

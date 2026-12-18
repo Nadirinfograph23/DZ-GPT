@@ -26,9 +26,83 @@ export const ADDITIONAL_DOCUMENTARY_ITEMS = ADDITIONAL_DOCUMENTARY_PLAYLISTS.map
   description: 'قائمة تشغيل أرسلها المستخدم؛ فهرس اكتشاف يُفتح داخل مشغل DZ VISION. لم يتم التحقق بصورة مستقلة من هوية الناشر أو اكتمال القائمة أو حقوق العرض أو الإتاحة الجغرافية.',
   availability: 'قائمة مقدمة من المستخدم؛ يلزم التحقق من الناشر والتضمين والإتاحة الجغرافية.'
 }));
-export const ADDITIONAL_CINEMA_ITEMS = ADDITIONAL_DOCUMENTARY_ITEMS.map((item) => ({
-  id: item.id, title: item.title, originalTitle: item.title, section: 'documentary',
-  shelfId: item.categoryIds[0], kind: 'سلسلة وثائقية — قائمة تشغيل', language: item.language,
-  sourceId: item.sourceId, categoryIds: item.categoryIds, officialUrl: item.officialUrl, playlistId: item.playlistId,
-  thumbnailUrl: item.thumbnailUrl, sortOrder: item.sortOrder, posterFallback: !item.thumbnailUrl, description: item.description
+export const ADDITIONAL_ANIMATION_PLAYLISTS = [
+  {
+    id: 'booba-official-playlist',
+    title: 'بوبا — قائمة الحلقات الرسمية',
+    originalTitle: 'Booba — Official Episodes Playlist',
+    playlistId: 'PLwoShHTwFiwTqmtWu007oC6jZDm_hOjHx',
+    section: 'kids',
+    kind: 'رسوم متحركة للأطفال — قائمة رسمية',
+    language: 'بدون حوار',
+    sourceId: 'booba-official',
+    description: 'قائمة الحلقات المرتبطة بالقناة الرسمية لبوبا. تُشغّل عبر مشغل YouTube المضمن، وتظل الإتاحة وإعدادات التضمين خاضعة للناشر والبلد.'
+  },
+  {
+    id: 'classic-cartoon-songs-no-music',
+    title: 'أناشيد الرسوم المتحركة القديمة بدون موسيقى',
+    originalTitle: 'Classic Cartoon Songs — No Music',
+    playlistId: 'PLyAUkAlOKmamPcQ_l9law7Xc61Y8DWlS0',
+    section: 'animation-ar',
+    kind: 'أناشيد كرتونية — قائمة تشغيل',
+    language: 'العربية',
+    sourceId: 'youtube-community-playlists',
+    description: 'قائمة أرسلها المستخدم. هوية الناشر وحقوق كل تسجيل غير مؤكدة؛ تُعرض من خلال مشغل YouTube الرسمي فقط.'
+  },
+  {
+    id: 'shaqs-garage-playlist',
+    title: 'كراج شاك أونيل',
+    originalTitle: "Shaq's Garage",
+    playlistId: 'PLLfAoM7bBTureX87_MyklkunTqi-D_hTf',
+    section: 'kids',
+    kind: 'رسوم متحركة للأطفال — قائمة تشغيل',
+    language: 'حسب الفيديو',
+    sourceId: 'youtube-community-playlists',
+    description: 'قائمة أرسلها المستخدم لمسلسل Shaq’s Garage. المسلسل مرتبط باستوديو Kartoon Studios، لكن ناشر هذه القائمة لم يتم التحقق منه؛ التشغيل عبر YouTube المضمن فقط.'
+  },
+  {
+    id: 'bel-sebastian-hd-playlist',
+    title: 'مغامرات بيل وسيباستيان — كامل HD',
+    originalTitle: 'Belle et Sébastien — Full HD Playlist',
+    playlistId: 'PL8XovLToH9haVoUuKjEgndZCisJsx1w7V',
+    section: 'animation-ar',
+    kind: 'مسلسل رسوم متحركة — قائمة تشغيل',
+    language: 'العربية — حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    description: 'قائمة أرسلها المستخدم. لم يتم التحقق مستقلاً من اكتمال الحلقات أو هوية الناشر أو حقوق النسخة؛ تُشغّل عبر YouTube المضمن فقط.'
+  },
+  {
+    id: 'zina-nahoul-playlist',
+    title: 'زينة ونحول',
+    originalTitle: 'Zina wa Nahoul',
+    playlistId: 'PLzIiwca8jSLxElLmoQ0KKTYwmT2HdRLyb',
+    section: 'animation-ar',
+    kind: 'رسوم متحركة كلاسيكية — قائمة تشغيل',
+    language: 'العربية — حسب النسخة',
+    sourceId: 'youtube-community-playlists',
+    description: 'قائمة أرسلها المستخدم. لم يتم التحقق مستقلاً من اكتمال الحلقات أو هوية الناشر أو حقوق النسخة؛ تُشغّل عبر YouTube المضمن فقط.'
+  }
+];
+export const ADDITIONAL_ANIMATION_ITEMS = ADDITIONAL_ANIMATION_PLAYLISTS.map((item, index) => ({
+  id: item.id,
+  title: item.title,
+  originalTitle: item.originalTitle,
+  section: item.section,
+  kind: item.kind,
+  language: item.language,
+  sourceId: item.sourceId,
+  officialUrl: `https://www.youtube.com/playlist?list=${item.playlistId}`,
+  playlistId: item.playlistId,
+  sortOrder: 100 + index,
+  posterFallback: true,
+  description: item.description
 }));
+export const ADDITIONAL_CINEMA_ITEMS = [
+  ...ADDITIONAL_DOCUMENTARY_ITEMS.map((item) => ({
+    id: item.id, title: item.title, originalTitle: item.title, section: 'documentary',
+    shelfId: item.categoryIds[0], kind: 'سلسلة وثائقية — قائمة تشغيل', language: item.language,
+    sourceId: item.sourceId, categoryIds: item.categoryIds, officialUrl: item.officialUrl, playlistId: item.playlistId,
+    thumbnailUrl: item.thumbnailUrl, sortOrder: item.sortOrder, posterFallback: !item.thumbnailUrl, description: item.description
+  })),
+  ...ADDITIONAL_ANIMATION_ITEMS
+];

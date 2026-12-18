@@ -4,7 +4,24 @@ import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHER
 
 assert.equal(new Set(CINEMA_ITEMS.map((item) => item.id)).size, CINEMA_ITEMS.length, 'the main catalogue must not repeat item IDs');
 assert.equal(new Set(CINEMA_ITEMS.filter((item) => item.videoId).map((item) => item.videoId)).size, CINEMA_ITEMS.filter((item) => item.videoId).length, 'the main catalogue must not repeat the same YouTube video ID');
-assert.equal(CINEMA_ITEMS.length, 355, 'the visible library should include the existing catalogue, 29 Algerian films, 35 Algerian series playlists, and 34 new episode/playlist entries');
+assert.equal(CINEMA_ITEMS.length, 360, 'the visible library should include the existing catalogue plus five new user-submitted animation playlists');
+const userAnimationPlaylists = [
+  ['booba-official-playlist', 'PLwoShHTwFiwTqmtWu007oC6jZDm_hOjHx', 'kids', 'booba-official'],
+  ['classic-cartoon-songs-no-music', 'PLyAUkAlOKmamPcQ_l9law7Xc61Y8DWlS0', 'animation-ar', 'youtube-community-playlists'],
+  ['shaqs-garage-playlist', 'PLLfAoM7bBTureX87_MyklkunTqi-D_hTf', 'kids', 'youtube-community-playlists'],
+  ['bel-sebastian-hd-playlist', 'PL8XovLToH9haVoUuKjEgndZCisJsx1w7V', 'animation-ar', 'youtube-community-playlists'],
+  ['zina-nahoul-playlist', 'PLzIiwca8jSLxElLmoQ0KKTYwmT2HdRLyb', 'animation-ar', 'youtube-community-playlists'],
+];
+for (const [id, playlistId, section, sourceId] of userAnimationPlaylists) {
+  const item = CINEMA_ITEMS.find((entry) => entry.id === id);
+  assert.ok(item, `user playlist ${id} must be indexed`);
+  assert.equal(item.playlistId, playlistId, `${id} must preserve the exact supplied playlist ID`);
+  assert.equal(item.section, section, `${id} must appear in its intended animation shelf`);
+  assert.equal(item.sourceId, sourceId, `${id} must retain its verified source classification`);
+  assert.equal(item.officialUrl, `https://www.youtube.com/playlist?list=${playlistId}`, `${id} must open its exact YouTube playlist`);
+  assert.equal(item.posterFallback, true, `${id} must use the designed typographic poster until artwork is verified`);
+}
+assert.ok(CINEMA_SOURCES.some((source) => source.id === 'booba-official' && source.url === 'https://www.youtube.com/channel/UCD8qrSXQ3zJ61nYjXJwef4w'), 'Booba official channel must be recorded separately from community playlists');
 assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-films').length, 29, 'all supplied Algerian films must be indexed');
 assert.equal(CINEMA_ITEMS.filter((item) => item.section === 'algerian-series').length, 35, 'all supplied Algerian series playlists must be indexed');
 assert.ok(CINEMA_SECTIONS.some((section) => section.id === 'algerian-films') && CINEMA_SECTIONS.some((section) => section.id === 'algerian-series'), 'Algerian films and series must have dedicated browse sections');

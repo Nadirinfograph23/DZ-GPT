@@ -221,14 +221,13 @@ export function inferPlaylistSeasonNumber(item) {
   return Number.isInteger(item?.seasonNumber) && item.seasonNumber > 0 ? item.seasonNumber : 1;
 }
 
-export function isEpisodeCandidate(seriesId, videoTitle) {
+export function isEpisodeCandidate(seriesId, videoTitle, { strictTitleMatch = false } = {}) {
   const title = String(videoTitle || '').trim();
   if (!title || NON_EPISODE_TITLE_RE.test(title)) return false;
   const aliases = SERIES_TITLE_ALIASES[seriesId] || [];
   const normalized = title.toLocaleLowerCase();
   const aliasMatch = aliases.some((alias) => normalized.includes(alias.toLocaleLowerCase()));
-  if (!aliasMatch) return false;
-  if (seriesId === 'grendizer-1975' && normalizeEpisodeNumber(title) === null) return false;
+  if (strictTitleMatch && !aliasMatch) return false;
   return true;
 }
 
@@ -258,6 +257,7 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
       sourceName: item.sourceName || '',
       sourceChannelUrl: item.sourceChannelUrl || '',
       description: item.description || 'فُهرس هذا الفيديو من قائمة YouTube العامة. تُحدد إمكانية تشغيله حسب إعدادات الناشر والإتاحة في الجزائر.',
+      strictTitleMatch: item.strictTitleMatch === true,
       expectedVideoCount: Number.isInteger(item.expectedVideoCount) && item.expectedVideoCount > 0 ? item.expectedVideoCount : undefined,
     });
   }
@@ -525,7 +525,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
 function makePlaylistRecords(target, playlist) {
   const isKnownSeries = target.episodeSeries === true || Boolean(target.seriesId && SERIES_TITLE_ALIASES[target.seriesId]);
   const videos = isKnownSeries
-    ? playlist.videos.filter((video) => isEpisodeCandidate(target.seriesId, video.title))
+    ? playlist.videos.filter((video) => isEpisodeCandidate(target.seriesId, video.title, { strictTitleMatch: target.strictTitleMatch }))
     : playlist.videos;
   return videos.map((video, index) => {
     const explicitNumber = isKnownSeries ? normalizeEpisodeNumber(video.title) : null;

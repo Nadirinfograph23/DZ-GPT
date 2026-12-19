@@ -70,6 +70,23 @@ const fallback=await searchLiveWeb('خبر عاجل',{}, {}, async()=>({results:
 assert.equal(fallback.provider,'fallback');
 assert.equal(fallback.results[0].trusted,true);
 
+let corroborationCalls=0;
+const priorFetch=globalThis.fetch;
+globalThis.fetch=async()=>new Response(JSON.stringify({code:'200',data:{webPages:{value:[
+  {name:'APS urgent bulletin',url:'https://www.aps.dz/news/urgent',text:'APS details',datePublished:'2026-12-19T08:00:00Z'},
+]}}}),{status:200});
+try {
+  const corroborated=await searchLiveWeb('خبر عاجل جديد حول حدث دولي', {LANGSEARCH_API_KEY:'test-corroboration'}, {
+    now:new Date('2026-12-19T09:00:00Z'),alwaysFallback:true,
+  },async()=>{corroborationCalls++;return {results:[
+    {title:'Reuters independent report',url:'https://www.reuters.com/world/urgent',snippet:'Independent confirmation'},
+  ]};});
+  assert.equal(corroborationCalls,1,'urgent news should query fallback feeds even when LangSearch returned a trusted source');
+  assert.equal(corroborated.provider,'langsearch+fallback');
+  assert.equal(corroborated.results.length,2);
+} finally { globalThis.fetch=priorFetch; }
+
+
 const liveSearchModule=readFileSync(new URL('../lib/worker-live-search.js',import.meta.url),'utf8');
 assert.match(liveSearchModule,/if\(!liveResults\.length\)return null/,'Wikipedia-only context must not masquerade as live evidence');
 

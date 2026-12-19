@@ -172,6 +172,9 @@ const catalogue = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import
 assert.match(catalogue, /id: 'dz-series-awlad-el-halal'[\s\S]*?seriesId: 'dz-series-awlad-el-halal'[\s\S]*?seasonNumber: 1[\s\S]*?episodeCount: 28/, 'Awlad El Halal must be grouped as a 28-episode first season');
 
 assert.match(cinemaPage, /const pendingReview = item\.reviewStatus === 'pending' && item\.section !== 'trailers'/, 'discovered trailer uploads must remain playable through the embedded YouTube publisher player while other unreviewed items stay gated');
+assert.match(cinemaPage, /const initialShelfCount = 40/, 'large catalogue shelves must render in manageable batches');
+assert.match(cinemaPage, /shelf\.items\.slice\(0, visibleCountByShelf\[shelf\.id\] \|\| initialShelfCount\)/, 'category shelves must progressively render playlist videos');
+assert.match(cinemaPage, /تحميل المزيد/, 'large categories must provide a load-more control');
 assert.match(cinemaPage, /className="dzc-trailer-publisher-strip"/, 'CINEMA publisher logos must use a dedicated horizontal rail');
 assert.match(cinemaPage, /أحدث الإعلانات والمقاطع السينمائية/, 'trailer publisher rail must be followed by an organized content section');
 assert.match(cinemaPage, /\['animation-ar', 'animation', 'trailers'\]\.includes\(activeSection\)/, 'CINEMA trailers must use the same source-grouped shelf layout as Cartoon');

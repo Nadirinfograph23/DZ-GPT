@@ -83,7 +83,7 @@ assert.match(worker,/privateChat: payload\?\.privateChat === true \|\| payload\?
 for (const specialistMarker of [
   'handleWorkerDoctorSearch(messages',
   'isAndroidAppSearchIntent(lastUser)',
-  'handleMapQuery(lastUser)',
+  'handleMapQuery(lastUser,',
   'extractYouTubeUrl',
   'isYouTubeDownloadIntent',
   'handleWorkerAlgerianTTS',

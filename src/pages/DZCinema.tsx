@@ -508,6 +508,7 @@ export default function DZCinema() {
     return () => window.clearInterval(timer);
   }, [activeSection, query, featuredDocumentaries.length]);
   const recentItems = recentIds.map((id) => allItems.find((item) => item.id === id)).filter((item): item is CinemaItem => Boolean(item));
+  const discoveryShelfItems = discoveryResults.length ? discoveryResults : discoveredItems;
   const shelves = activeSection === 'home'
     ? [
         { id: 'recent', title: 'تابع المشاهدة', items: recentItems.filter((item) => matchingItems.some((match) => match.id === item.id)) },
@@ -571,7 +572,7 @@ export default function DZCinema() {
         </nav>
         <div className="dzc-header-actions">
           <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن فيلم أو مسلسل أو وثائقي أو كرتون..." aria-label="بحث في DZ VISION" /></label>
-          <button className={`dzc-discovery-trigger ${showDiscovery ? 'active' : ''}`} onClick={() => setShowDiscovery((open) => !open)} aria-expanded={showDiscovery}><Search size={15}/><span>بحث شامل</span></button>
+          <button className={`dzc-discovery-trigger ${showDiscovery ? 'active' : ''}`} onClick={() => setShowDiscovery((open) => !open)} aria-label="فتح محرك البحث الشامل" aria-expanded={showDiscovery}><Search size={15}/><span>بحث شامل</span></button>
           <button className="dzc-back" onClick={() => navigate(-1)}><ArrowLeft size={17} /><span>رجوع</span></button>
         </div>
       </header>
@@ -649,8 +650,8 @@ export default function DZCinema() {
             </div>
             {discoveryError && <p className="dzc-discovery-error" role="alert">{discoveryError}</p>}
             {discoveryMessage && <p className="dzc-discovery-note">{discoveryMessage} التشغيل يعتمد على سماح الناشر بالتضمين وإتاحة الفيديو في الجزائر.</p>}
-            {discoveryResults.length > 0 && <><div className="dzc-shelf-heading"><h3>نتائج البحث</h3><span>{discoveryResults.length} فيديو</span></div>
-              <div className="dzc-card-row">{discoveryResults.map((item,index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={(entry) => { setAutoPlayItemId(null); setSelectedItem(entry); }} />)}</div>
+            {discoveryShelfItems.length > 0 && <><div className="dzc-shelf-heading"><h3>{discoveryResults.length ? 'نتائج البحث' : 'اكتشافاتك السابقة'}</h3><span>{discoveryShelfItems.length} فيديو</span></div>
+              <div className="dzc-card-row">{discoveryShelfItems.map((item,index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={(entry) => { setAutoPlayItemId(null); setSelectedItem(entry); }} />)}</div>
               <p className="dzc-discovery-note">يمكنك فتح الفيديو وتشغيله داخل DZ VISION ثم إضافته إلى «قائمتي» أو متابعة مشاهدته لاحقاً. لا نعيد رفع الفيديو أو استضافته.</p>
             </>}
           </section>
@@ -792,7 +793,7 @@ export default function DZCinema() {
 
         {activeSection === 'home' ? shelves.map((shelf) => shelf.items.length > 0 && (
           <section className="dzc-shelf" key={shelf.id}>
-            <div className="dzc-shelf-heading"><h3>{shelf.title}</h3>{shelf.id !== 'recent' && <button onClick={() => setActiveSection(shelf.id)}>عرض الكل <ChevronRight size={16} /></button>}</div>
+            <div className="dzc-shelf-heading"><h3>{shelf.title}</h3>{shelf.id !== 'recent' && <button onClick={() => shelf.id === 'discovered' ? setShowDiscovery(true) : setActiveSection(shelf.id)}>عرض الكل <ChevronRight size={16} /></button>}</div>
             <div className="dzc-card-row">{shelf.items.slice(0, homeShelfCount).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
           </section>
         )) : browseShelves.length > 0 ? (

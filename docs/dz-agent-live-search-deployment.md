@@ -18,7 +18,9 @@ Paste the API key when prompted. Alternatively, in Cloudflare Dashboard open
 **Workers & Pages → dzagent → Settings → Variables and Secrets → Add → Secret**,
 use the name `LANGSEARCH_API_KEY`, and save.
 
-LangSearch's free allowance is daily and resets at 00:00 UTC; all keys on the same account share that allowance. A quota/authorization/provider error automatically enters the fallback path.\n\nOptional fallback configuration (not a secret) can be set as a Worker variable:
+LangSearch's free allowance is daily and resets at 00:00 UTC; all keys on the same account share that allowance. A quota/authorization/provider error automatically enters the fallback path.
+
+Optional fallback configuration (not a secret) can be set as a Worker variable:
 
 - `SEARXNG_INSTANCES`: comma-separated HTTPS SearXNG instance base URLs.
 - The built-in public SearXNG and Google/Bing News RSS fallback providers remain

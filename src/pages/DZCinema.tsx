@@ -246,6 +246,7 @@ export default function DZCinema() {
   const [activeSection, setActiveSection] = useState('home');
   const [activeDocumentaryCategory, setActiveDocumentaryCategory] = useState('all');
   const [activeFeaturedDocumentaryIndex, setActiveFeaturedDocumentaryIndex] = useState(0);
+  const featuredTouchStartX = useRef<number | null>(null);
   const [query, setQuery] = useState('');
   const [savedIds, setSavedIds] = useState<string[]>(readSavedItems);
   const [recentIds, setRecentIds] = useState<string[]>(readRecentItems);
@@ -304,7 +305,7 @@ export default function DZCinema() {
         const allowedSections = new Set([...CINEMA_SECTIONS.map((section) => section.id).filter((id) => id !== 'home'), 'animation-ar']);
         const safeItems = payload.items.filter((item: any) => {
           const videoId = String(item?.videoId || '');
-          return item?.reviewStatus === 'pending' && /^[A-Za-z0-9_-]{11}$/.test(videoId) &&
+          return item?.reviewStatus === 'published' && /^[A-Za-z0-9_-]{11}$/.test(videoId) &&
             item?.officialUrl === `https://www.youtube.com/watch?v=${videoId}` &&
             item?.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` &&
             allowedSections.has(item?.section) && typeof item?.title === 'string' && item.title.length > 2 &&
@@ -506,7 +507,7 @@ export default function DZCinema() {
           </div>
           <div className="dzc-hero-art">
             {heroItem ? (
-              <div className="dzc-hero-feature" aria-hidden="true">
+              <div className="dzc-hero-feature" aria-label="اسحب الصورة للتنقل بين المختارات الوثائقية" onTouchStart={(event) => { featuredTouchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { const startX = featuredTouchStartX.current; const endX = event.changedTouches[0]?.clientX; featuredTouchStartX.current = null; if (startX === null || endX === undefined || Math.abs(endX - startX) < 38) return; setActiveFeaturedDocumentaryIndex((current) => (current + (endX < startX ? 1 : -1) + featuredDocumentaries.length) % featuredDocumentaries.length); }}>
                 <img key={heroItem.id} src={FEATURED_DOCUMENTARY_ARTWORK[heroItem.id] || heroItem.thumbnailUrl || (heroItem.videoId ? `https://i.ytimg.com/vi/${heroItem.videoId}/maxresdefault.jpg` : '/dz-vision-covers/default-poster.svg')} alt={`غلاف بصري: ${heroItem.title}`} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" onError={(event) => {
                   const image = event.currentTarget;
                   if (image.dataset.videoFallbackApplied !== 'true' && heroItem.videoId) {

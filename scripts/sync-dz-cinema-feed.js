@@ -128,7 +128,7 @@ function candidateFromEntry(source, entry) {
     originalTitle: entry.title,
     section: source.section,
     year: new Date(entry.published).getUTCFullYear(),
-    kind: source.section === 'trailers' ? 'إعلان رسمي — قيد المراجعة' : 'إضافة من قناة الناشر — قيد المراجعة',
+    kind: source.section === 'trailers' ? 'إعلان من القناة الرسمية' : 'فيديو من قناة الناشر',
     language: source.language,
     sourceId: source.id,
     sourceName: source.name,
@@ -137,8 +137,8 @@ function candidateFromEntry(source, entry) {
     videoId: entry.videoId,
     publishedAt,
     thumbnailUrl: 'https://i.ytimg.com/vi/' + entry.videoId + '/hqdefault.jpg',
-    reviewStatus: 'pending',
-    description: 'اكتُشف هذا الفيديو تلقائياً من موجز القناة الرسمية. يلزم التحقق من اكتمال المحتوى وحقوقه وإمكانية تضمينه وإتاحته في الجزائر قبل اعتماده للتشغيل.',
+    reviewStatus: 'published',
+    description: 'يُشغَّل عبر مشغل YouTube الرسمي داخل DZ VISION. قد يتعذر التشغيل إذا عطّل الناشر التضمين أو لم يكن الفيديو متاحاً في الجزائر.',
   };
 }
 

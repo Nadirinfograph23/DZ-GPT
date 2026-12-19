@@ -30,6 +30,11 @@ assert.equal(shouldShowUpdate({ deployTs: deploy, clientCommit: older, serverCom
 const wranglerConfig = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
 assert.match(wranglerConfig, /run_worker_first = \["\/api\/\*", "\/ws\/\*", "\/version\.json"\]/,
   'the exact /version.json route must invoke the Worker before static asset matching');
+const workerEntry = readFileSync(new URL('../workers/entry.js', import.meta.url), 'utf8');
+const versionRoutePosition = workerEntry.indexOf("if ((url.pathname === '/api/version' || url.pathname === '/version.json')");
+const staticFallbackPosition = workerEntry.indexOf('if (!isApiOrWebSocketPath)');
+assert.ok(versionRoutePosition >= 0 && versionRoutePosition < staticFallbackPosition,
+  'version endpoints must be handled before the static-asset fallback can return the SPA shell');
 const deployWorkflow = readFileSync(new URL('../.github/workflows/deploy-cloudflare-worker.yml', import.meta.url), 'utf8');
 assert.match(deployWorkflow, /dist\/\.assetsignore/,
   'deployment must exclude the stale static version marker so the Worker can serve generated build info');

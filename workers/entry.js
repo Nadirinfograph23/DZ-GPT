@@ -1011,7 +1011,7 @@ async function fetchChatDirect(request, env = {}) {
       const { liveResearch, isNewsEventQuestion, isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent, buildCurrentOfficeholderPrompt, officeholderAnswerMentionsCandidate, buildVerifiedOfficeholderFallback } = await import('../lib/worker-live-search.js')
       const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)
       const dynamicIntent = requiresCurrentOfficeholderVerification ? null : await buildDynamicIntentContext(lastUser, messages.slice(0, -1))
-      const research = await liveResearch(lastUser, env, { maxResults: 8, privateChat: payload?.privateChat === true || payload?.privateSession === true })\n      if (!research?.context && !requiresCurrentOfficeholderVerification) {\n        const { detectLiveSearchNeed } = await import('../lib/worker-live-search.js')\n        liveSearchFallbackNotice = detectLiveSearchNeed(lastUser).search === true\n      }
+      const research = await liveResearch(lastUser, env, { maxResults: 8, privateChat: payload?.privateChat === true || payload?.privateSession === true })\n      if (!research?.context && !requiresCurrentOfficeholderVerification) {\n        const { detectLiveResearchNeed } = await import('../lib/worker-live-search.js')\n        liveSearchFallbackNotice = detectLiveSearchNeed(lastUser).search === true\n      }
       if (requiresCurrentOfficeholderVerification && research?.officeholder?.needsCountryClarification) {
         return new Response(JSON.stringify({
           content: 'أي دولة تقصد؟ حدّد الدولة حتى أتحقق من شاغل المنصب الحالي بدقة.',

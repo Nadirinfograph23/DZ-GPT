@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { createServerVersionKey, hasClientCommitMismatch, normalizeCommitSha, shouldShowUpdate } from '../src/lib/version-check-state.js'
 
 const older = '1111111111111111111111111111111111111111'

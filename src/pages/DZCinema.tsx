@@ -10,6 +10,7 @@ import '../styles/dz-cinema.css';
 
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
 const RECENT_KEY = 'dz-vision-recently-opened-v1';
+const DISCOVERED_KEY = 'dz-vision-discovered-items-v1';
 const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; description: string }> = {
   'algerian-films': { imageUrl: 'https://i.ytimg.com/vi/gTHZunBn25E/hqdefault.jpg', eyebrow: 'ALGERIAN CINEMA', description: 'كلاسيكيات السينما الجزائرية: الكوميديا والذاكرة الثورية والدراما الاجتماعية.' },
   'algerian-series': { imageUrl: 'https://m.media-amazon.com/images/M/MV5BMDNjYTBiZjAtNmViNy00N2Q0LWIwOGQtMTc4YTE1ZTM2NzYzXkEyXkFqcGc%40._V1_.jpg', eyebrow: 'ALGERIAN SERIES', description: 'مسلسلات وسيت كوم جزائرية مرتبة حسب العمل والموسم.' },
@@ -39,6 +40,20 @@ function readSavedItems(): string[] {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     return Array.isArray(value) ? value.filter((id) => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function readDiscoveredItems(): CinemaItem[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(DISCOVERED_KEY) || '[]');
+    return Array.isArray(value) ? value.filter((item) =>
+      item && typeof item.id === 'string' && /^youtube-search-[A-Za-z0-9_-]{11}$/.test(item.id) &&
+      typeof item.videoId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(item.videoId) &&
+      typeof item.title === 'string' && item.title.length > 1 &&
+      typeof item.officialUrl === 'string' && item.officialUrl === `https://www.youtube.com/watch?v=${item.videoId}`
+    ).slice(0, 80) as CinemaItem[] : [];
   } catch {
     return [];
   }
@@ -108,7 +123,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
   useEffect(() => {
     const hasInternalPlayback = Boolean(autoPlay && item?.playbackUrl && item?.playbackType);
     const hasTrailerPlayback = Boolean(autoPlay && item?.section === 'trailers' && item?.trailerVideoId);
-    const hasPublisherPlayback = Boolean(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && (item?.videoId || item?.playlistId));
+    const hasPublisherPlayback = Boolean(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && (item?.videoId || item?.playlistId) && (item?.section !== 'trailers' || item?.discoverySource === 'youtube-search'));
     setShowInternalPlayer(hasInternalPlayback);
     setShowTrailerPlayer(hasTrailerPlayback);
     setShowPublisherPlayer(hasPublisherPlayback);
@@ -202,7 +217,7 @@ function CinemaDetails({ item, onClose, saved, onToggleSaved, onMarkRecentlyOpen
           </section>}
           <div className="dzc-source-note"><strong>{source?.name || item.trailerSource || item.sourceName || 'المصدر غير محدد'}</strong></div>
           <div className="dzc-details-actions">
-            {(item.playbackUrl && item.playbackType || item.trailerVideoId || ((item.videoId || item.playlistId) && item.section !== 'trailers')) && (
+            {(item.playbackUrl && item.playbackType || item.trailerVideoId || ((item.videoId || item.playlistId) && (item.section !== 'trailers' || item.discoverySource === 'youtube-search'))) && (
               <button className="dzc-play-button" onClick={() => {
                 if (item.playbackUrl && item.playbackType) {
                   const next = !showInternalPlayer;
@@ -253,6 +268,14 @@ export default function DZCinema() {
   const [selectedItem, setSelectedItem] = useState<CinemaItem | null>(null);
   const [autoPlayItemId, setAutoPlayItemId] = useState<string | null>(null);
   const [showSources, setShowSources] = useState(false);
+  const [showDiscovery, setShowDiscovery] = useState(false);
+  const [discoveryCategory, setDiscoveryCategory] = useState('all');
+  const [discoveryResults, setDiscoveryResults] = useState<CinemaItem[]>([]);
+  const [discoveredItems, setDiscoveredItems] = useState<CinemaItem[]>(readDiscoveredItems);
+  const [discoveryLoading, setDiscoveryLoading] = useState(false);
+  const [discoveryError, setDiscoveryError] = useState('');
+  const [discoveryMessage, setDiscoveryMessage] = useState('');
+
   const [sourceChecks, setSourceChecks] = useState<Record<string, SourceCheck>>({});
   const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
   const [autoFeedItems, setAutoFeedItems] = useState<CinemaItem[]>([]);
@@ -361,6 +384,69 @@ export default function DZCinema() {
     });
   };
 
+  const runDiscoverySearch = async () => {
+    const term = query.trim();
+    if (term.length < 2) {
+      setDiscoveryError('اكتب اسم فيلم أو مسلسل أو موضوعاً من كلمتين على الأقل.');
+      setDiscoveryResults([]);
+      return;
+    }
+    setDiscoveryLoading(true);
+    setDiscoveryError('');
+    setDiscoveryMessage('');
+    try {
+      const response = await fetch(`/api/dz-vision/search?q=${encodeURIComponent(term)}&category=${encodeURIComponent(discoveryCategory)}&limit=12`, {
+        headers: { accept: 'application/json' },
+        cache: 'no-store',
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload?.message || payload?.error || `HTTP ${response.status}`);
+      const sectionByCategory: Record<string, string> = {
+        all: 'trailers', trailers: 'trailers', movies: 'movies', animation: 'animation',
+        'algerian-series': 'algerian-series', 'turkish-series': 'turkish-series', documentary: 'documentary',
+      };
+      const results = (Array.isArray(payload?.items) ? payload.items : []).filter((entry: any) =>
+        /^[A-Za-z0-9_-]{11}$/.test(String(entry?.videoId || '')) &&
+        typeof entry?.title === 'string' && entry.title.length > 1 &&
+        entry?.officialUrl === `https://www.youtube.com/watch?v=${entry.videoId}`
+      ).map((entry: any) => ({
+        id: `youtube-search-${entry.videoId}`,
+        title: entry.title,
+        originalTitle: entry.title,
+        section: sectionByCategory[discoveryCategory] || 'trailers',
+        kind: payload.categoryLabel || 'نتيجة بحث من YouTube',
+        language: 'متعدد اللغات',
+        sourceId: 'youtube-discovery',
+        sourceName: entry.channel ? `YouTube · ${entry.channel}` : 'YouTube · نتيجة بحث',
+        videoId: entry.videoId,
+        officialUrl: entry.officialUrl,
+        thumbnailUrl: entry.thumbnailUrl || `https://i.ytimg.com/vi/${entry.videoId}/hqdefault.jpg`,
+        posterUrl: entry.thumbnailUrl || `https://i.ytimg.com/vi/${entry.videoId}/hqdefault.jpg`,
+        description: entry.description || 'نتيجة بحث عامة من YouTube. إمكانية التضمين والتوفر في الجزائر يتأكدان عند تشغيل الفيديو.',
+        discoverySource: 'youtube-search',
+        embedStatus: entry.embedStatus || 'unverified',
+        duration: entry.duration || 0,
+        views: entry.views || 0,
+      })) as CinemaItem[];
+      setDiscoveryResults(results);
+      setDiscoveryMessage(payload.message || '');
+      setDiscoveredItems((current) => {
+        const merged = new Map<string, CinemaItem>();
+        for (const item of current) merged.set(item.id, item);
+        for (const item of results) merged.set(item.id, item);
+        const next = Array.from(merged.values()).slice(-80);
+        try { localStorage.setItem(DISCOVERED_KEY, JSON.stringify(next)); } catch {}
+        return next;
+      });
+      if (!results.length) setDiscoveryError('لم نعثر على فيديوهات مطابقة. جرّب عنواناً آخر أو غيّر التصنيف.');
+    } catch (error: any) {
+      setDiscoveryResults([]);
+      setDiscoveryError(error?.message || 'تعذر البحث الآن. حاول مجدداً بعد قليل.');
+    } finally {
+      setDiscoveryLoading(false);
+    }
+  };
+
   const allItems = useMemo(() => {
     const curatedItems = CINEMA_ITEMS.filter((item) => item.section !== 'movies').map((item) => {
       const summary = item.playlistId ? playlistSummaryById[item.playlistId] : undefined;
@@ -370,8 +456,9 @@ export default function DZCinema() {
     const indexedEpisodes = playlistIndexItems.filter((item) => item.section !== 'movies' && !knownVideoIds.has(item.videoId));
     for (const item of indexedEpisodes) if (item.videoId) knownVideoIds.add(item.videoId);
     const feedItems = autoFeedItems.filter((item) => item.section !== 'movies' && !knownVideoIds.has(item.videoId));
-    return [...curatedItems, ...indexedEpisodes, ...feedItems].map((item) => item.section === 'animation-ar' ? { ...item, section: 'animation' } : item);
-  }, [autoFeedItems, playlistIndexItems, playlistSummaryById]);
+    const discovered = discoveredItems.filter((item) => !knownVideoIds.has(item.videoId));
+    return [...curatedItems, ...indexedEpisodes, ...feedItems, ...discovered].map((item) => item.section === 'animation-ar' ? { ...item, section: 'animation' } : item);
+  }, [autoFeedItems, discoveredItems, playlistIndexItems, playlistSummaryById]);
   const matchingItems = useMemo(() => searchCinemaItems(query, allItems), [query, allItems]);
   const documentaryCategoryById = useMemo(() => new Map<string, string[]>(DOCUMENTARY_ITEMS.map((item) => [item.id, item.categoryIds || []] as [string, string[]])), []);
   const sectionItems = useMemo(() => {
@@ -484,6 +571,7 @@ export default function DZCinema() {
         </nav>
         <div className="dzc-header-actions">
           <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن فيلم أو مسلسل أو وثائقي أو كرتون..." aria-label="بحث في DZ VISION" /></label>
+          <button className={`dzc-discovery-trigger ${showDiscovery ? 'active' : ''}`} onClick={() => setShowDiscovery((open) => !open)} aria-expanded={showDiscovery}><Search size={15}/><span>بحث شامل</span></button>
           <button className="dzc-back" onClick={() => navigate(-1)}><ArrowLeft size={17} /><span>رجوع</span></button>
         </div>
       </header>
@@ -545,6 +633,30 @@ export default function DZCinema() {
           <div><span className="dzc-section-kicker">DZ VISION</span><h2>{activeSection === 'home' ? 'اكتشف مكتبتنا' : title}</h2></div>
           <span className="dzc-count">{sectionItems.length} عنواناً في الفهرس</span>
         </div>
+
+        {showDiscovery && (
+          <section className="dzc-discovery-panel" aria-label="محرك بحث DZ VISION">
+            <div className="dzc-shelf-heading"><div><span className="dzc-section-kicker">DZ VISION DISCOVERY</span><h3>ابحث في فيديوهات YouTube حسب اختصاصها</h3></div><button onClick={() => { setShowDiscovery(false); setDiscoveryResults([]); }}>إغلاق <X size={15}/></button></div>
+            <div className="dzc-discovery-categories" role="group" aria-label="تصنيف البحث">
+              {[
+                ['all','الكل'],['trailers','إعلانات الأفلام'],['movies','الأفلام'],['animation','الرسوم المتحركة'],
+                ['algerian-series','المسلسلات الجزائرية'],['turkish-series','التاريخية التركية'],['documentary','الوثائقيات'],
+              ].map(([id,label]) => <button key={id} className={discoveryCategory === id ? 'active' : ''} onClick={() => setDiscoveryCategory(id)} aria-pressed={discoveryCategory === id}>{label}</button>)}
+            </div>
+            <div className="dzc-discovery-action">
+              <span>{query.trim() ? `بحث عن: ${query.trim()}` : 'اكتب اسم الفيلم أو المسلسل في خانة البحث بالأعلى'}</span>
+              <button className="dzc-primary-button" onClick={runDiscoverySearch} disabled={discoveryLoading || query.trim().length < 2}>{discoveryLoading ? 'جارٍ البحث…' : 'ابحث الآن'}</button>
+            </div>
+            {discoveryError && <p className="dzc-discovery-error" role="alert">{discoveryError}</p>}
+            {discoveryMessage && <p className="dzc-discovery-note">{discoveryMessage} التشغيل يعتمد على سماح الناشر بالتضمين وإتاحة الفيديو في الجزائر.</p>}
+            {discoveryResults.length > 0 && <><div className="dzc-shelf-heading"><h3>نتائج البحث</h3><span>{discoveryResults.length} فيديو</span></div>
+              <div className="dzc-card-row">{discoveryResults.map((item,index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={(entry) => { setAutoPlayItemId(null); setSelectedItem(entry); }} />)}</div>
+              <p className="dzc-discovery-note">يمكنك فتح الفيديو وتشغيله داخل DZ VISION ثم إضافته إلى «قائمتي» أو متابعة مشاهدته لاحقاً. لا نعيد رفع الفيديو أو استضافته.</p>
+            </>}
+          </section>
+        )}
+
+
 
         {activeSection !== 'home' && !query && (
           <section className={`dzc-section-hero dzc-section-hero-${activeSection}`} aria-label={`قسم ${title}`}>

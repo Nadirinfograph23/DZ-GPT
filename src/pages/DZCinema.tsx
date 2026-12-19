@@ -757,7 +757,7 @@ export default function DZCinema() {
             </div>
             <section className="dzc-doc-source-panel">
               <div className="dzc-shelf-heading"><h3>قنوات وثائقية موثوقة</h3><span>{DOCUMENTARY_SOURCES.length} مصادر</span></div>
-              <div className="dzc-doc-source-grid">
+              <div className="dzc-doc-channel-rail" aria-label="قنوات وثائقية موثوقة">
                 {DOCUMENTARY_SOURCES.filter((source) => Boolean(source.logoUrl) && (activeDocumentaryCategory === 'all' || source.categories.includes(activeDocumentaryCategory))).map((source) => (
                   <article className="dzc-doc-channel-card" key={source.id}>
                     <div className="dzc-doc-channel-logo">{source.logoUrl && <img src={source.logoUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}</div>

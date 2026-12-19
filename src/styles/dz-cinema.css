@@ -80,6 +80,15 @@
 .dzc-doc-source-grid article{display:flex;flex-direction:column;gap:7px;min-width:0;padding:13px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.035);color:#f4f7fc}
 .dzc-doc-source-grid article strong{font-size:13px;line-height:1.5}
 .dzc-doc-source-grid article span,.dzc-doc-source-grid article small{font-size:11px;color:#aab7ca;line-height:1.7}
+
+/* Trusted documentary channels: compact horizontal touch rail. */
+.dzc-doc-channel-rail{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;overflow-y:hidden;padding:5px 2px 12px;scrollbar-width:thin;scrollbar-color:#454b58 transparent;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.dzc-page .dzc-doc-channel-rail .dzc-doc-channel-card{flex:0 0 92px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 4px 9px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025);scroll-snap-align:start}
+.dzc-page .dzc-doc-channel-rail .dzc-doc-channel-logo{width:54px;height:54px;flex:0 0 54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#151515;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(0,0,0,.32)}
+.dzc-page .dzc-doc-channel-rail .dzc-doc-channel-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dzc-page .dzc-doc-channel-rail .dzc-doc-channel-card strong{max-width:100%;font-size:10px;line-height:1.4;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dzc-page .dzc-doc-channel-rail .dzc-doc-channel-card:hover{border-color:rgba(229,9,20,.45);background:rgba(255,255,255,.05)}
+@media(max-width:600px){.dzc-doc-channel-rail{gap:9px;margin-inline:-3px;padding-inline:3px}.dzc-page .dzc-doc-channel-rail .dzc-doc-channel-card{flex-basis:78px;padding:6px 3px 8px}.dzc-page .dzc-doc-channel-rail .dzc-doc-channel-logo{width:48px;height:48px;flex-basis:48px}.dzc-page .dzc-doc-channel-rail .dzc-doc-channel-card strong{font-size:9px}}
 .dzc-animation-source-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
 .dzc-animation-source-links a{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#eaf1ff;text-decoration:none;font-size:11px}
 .dzc-animation-source-links a:hover{border-color:rgba(100,157,255,.55);background:rgba(255,255,255,.07)}

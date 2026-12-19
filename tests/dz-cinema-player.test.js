@@ -206,6 +206,10 @@ assert.match(cinemaCss, /\.dzc-hero-feature>img\{[^}]*transition:opacity \.18s e
 
 const creatorDirectory = readFileSync(new URL('../src/lib/dz-cinema-documentary.js', import.meta.url), 'utf8');
 const creatorCatalog = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import.meta.url), 'utf8');
+assert.ok(cinemaPage.includes('className="dzc-doc-channel-rail"'), 'trusted documentary channels must render in a dedicated horizontal rail');
+assert.ok(cinemaCss.includes('.dzc-doc-channel-rail{display:flex') && cinemaCss.includes('overflow-x:auto'), 'documentary channel rail must support horizontal touch scrolling');
+assert.ok(cinemaCss.includes('.dzc-doc-channel-logo{width:54px;height:54px'), 'documentary channel icons must be smaller than the previous large grid avatars');
+assert.match(cinemaPage, /قنوات وثائقية موثوقة/, 'trusted documentary source heading must remain visible');
 assert.match(cinemaPage, /dzc-creator-rail/, 'Arab creators must render as a dedicated horizontal channel rail');
 assert.match(cinemaPage, /dzc-creator-avatar/, 'Arab creator channel icons must be circular avatars');
 assert.ok(cinemaPage.includes("activeSection === 'creators-ar'") && cinemaPage.includes('const browseShelves'), 'Arab creators must use the section shelf renderer');

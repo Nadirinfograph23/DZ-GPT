@@ -1014,7 +1014,9 @@ async function fetchChatDirect(request, env = {}) {
       const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)
       const dynamicIntent = requiresCurrentOfficeholderVerification ? null : await buildDynamicIntentContext(lastUser, messages.slice(0, -1))
       const research = await liveResearch(lastUser, env, { maxResults: 8, privateChat: payload?.privateChat === true || payload?.privateSession === true })
-      if (!research?.context && !requiresCurrentOfficeholderVerification) {\n        const { detectLiveResearchNeed } = await import('../lib/worker-live-search.js')\n        liveSearchFallbackNotice = detectLiveResearchNeed(lastUser).search === true
+      if (!research?.context && !requiresCurrentOfficeholderVerification) {
+        const { detectLiveResearchNeed } = await import('../lib/worker-live-search.js')
+        liveSearchFallbackNotice = detectLiveResearchNeed(lastUser).search === true
       }
       if (requiresCurrentOfficeholderVerification && research?.officeholder?.needsCountryClarification) {
         return new Response(JSON.stringify({

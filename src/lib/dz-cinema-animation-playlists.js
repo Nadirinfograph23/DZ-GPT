@@ -33,6 +33,7 @@ export const ADDITIONAL_ANIMATION_PLAYLIST_ITEMS = [
     title: 'ماوكلي فتى الأدغال — فهرسة قناة Animation-Arabic',
     originalTitle: 'Jungle Book Shonen Mowgli — Animation-Arabic channel uploads discovery',
     seriesId: 'jungle-book-mowgli',
+    strictTitleMatch: true,
     seasonNumber: 1,
     playlistId: 'UUIIliRKeknP4fsjqTOTw99Q',
     section: 'animation-ar',

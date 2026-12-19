@@ -264,6 +264,50 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
   return [...targets.values()];
 }
 
+export async function fetchOfficialYouTubePlaylistPages(playlistId, { apiKey = process.env.YOUTUBE_DATA_API_KEY || process.env.YOUTUBE_API_KEY || '', fetcher = fetch, maxPages = 40, delay = sleep, existingIds = new Set() } = {}) {
+  if (!apiKey) return { videos: [], diagnostics: [], declaredCount: 0, configured: false };
+  const videos = [];
+  const seen = new Set(existingIds);
+  const diagnostics = [];
+  let pageToken = '';
+  let declaredCount = 0;
+  for (let page = 1; page <= maxPages; page += 1) {
+    const url = new URL('https://www.googleapis.com/youtube/v3/playlistItems');
+    url.search = new URLSearchParams({
+      part: 'snippet,contentDetails',
+      playlistId,
+      maxResults: '50',
+      key: apiKey,
+      ...(pageToken ? { pageToken } : {}),
+    }).toString();
+    const response = await fetcher(url.toString(), { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error('YouTube Data API playlistItems failed: ' + response.status);
+    const payload = await response.json();
+    if (Number.isFinite(Number(payload?.pageInfo?.totalResults))) declaredCount = Number(payload.pageInfo.totalResults);
+    let added = 0;
+    for (const entry of payload.items || []) {
+      const videoId = String(entry?.snippet?.resourceId?.videoId || entry?.contentDetails?.videoId || '');
+      if (!VIDEO_ID_RE.test(videoId) || seen.has(videoId)) continue;
+      seen.add(videoId);
+      const thumbnails = entry?.snippet?.thumbnails || {};
+      videos.push({
+        videoId,
+        title: textValue(entry?.snippet?.title) || 'بدون عنوان',
+        position: Number.isInteger(entry?.snippet?.position) ? entry.snippet.position + 1 : videos.length + 1,
+        durationText: '',
+        thumbnailUrl: thumbnails.maxres?.url || thumbnails.high?.url || thumbnails.medium?.url || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        description: String(entry?.snippet?.description || '').slice(0, 700),
+      });
+      added += 1;
+    }
+    pageToken = String(payload?.nextPageToken || '');
+    diagnostics.push({ provider: 'youtube-data-api', page, returned: Array.isArray(payload.items) ? payload.items.length : 0, added, declaredCount, hasContinuation: Boolean(pageToken) });
+    if (!pageToken || (declaredCount > 0 && seen.size >= declaredCount)) break;
+    if (page < maxPages) await delay(REQUEST_DELAY_MS);
+  }
+  return { videos, diagnostics, declaredCount, configured: true };
+}
+
 export async function fetchInvidiousPlaylistPages(playlistId, { fetcher = fetch, maxPages = 20, delay = sleep, existingIds = new Set() } = {}) {
   const videos = [];
   const seen = new Set(existingIds);
@@ -320,7 +364,7 @@ export async function fetchInvidiousPlaylistPages(playlistId, { fetcher = fetch,
   return { videos, diagnostics, declaredCount, provider: providerUsed };
 }
 
-export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = MAX_PAGES, delay = sleep } = {}) {
+export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = MAX_PAGES, delay = sleep, apiKey = process.env.YOUTUBE_DATA_API_KEY || process.env.YOUTUBE_API_KEY || '' } = {}) {
   const context = {
     client: { clientName: 'WEB', clientVersion: CLIENT_VERSION, hl: 'ar', gl: 'DZ' },
     user: { lockedSafetyMode: false },
@@ -410,24 +454,32 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     body = { context: continuationContext, continuation: token, contentCheckOk: true, racyCheckOk: true };
     if (pageCount < maxPages) await delay(REQUEST_DELAY_MS);
   }
-  let invidiousFallback = null;
+  let fallbackResult = null;
   if (stalled || (target.expectedVideoCount && videos.length < target.expectedVideoCount)) {
-    invidiousFallback = await fetchInvidiousPlaylistPages(target.playlistId, {
-      fetcher,
-      maxPages: Math.min(maxPages, 20),
-      delay,
-      existingIds: seenVideos,
-    });
-    for (const video of invidiousFallback.videos) {
+    if (apiKey) {
+      try {
+        fallbackResult = await fetchOfficialYouTubePlaylistPages(target.playlistId, {
+          apiKey, fetcher, maxPages: Math.min(maxPages, 40), delay, existingIds: seenVideos,
+        });
+      } catch (error) {
+        pageDiagnostics.push({ page: pageCount + 1, provider: 'youtube-data-api', returned: 0, added: 0, fallback: 'official-api', error: String(error?.message || error).slice(0, 180) });
+      }
+    }
+    if (!fallbackResult?.videos?.length) {
+      fallbackResult = await fetchInvidiousPlaylistPages(target.playlistId, {
+        fetcher, maxPages: Math.min(maxPages, 20), delay, existingIds: seenVideos,
+      });
+    }
+    for (const video of fallbackResult.videos) {
       if (seenVideos.has(video.videoId)) continue;
       seenVideos.add(video.videoId);
       videos.push(video);
     }
-    for (const diagnostic of invidiousFallback.diagnostics) {
-      pageDiagnostics.push({ page: pageCount + 1 + diagnostic.page, provider: diagnostic.provider, returned: diagnostic.returned, added: diagnostic.added, hasContinuation: diagnostic.added > 0, fallback: 'invidious', error: diagnostic.error || null });
+    for (const diagnostic of fallbackResult.diagnostics) {
+      pageDiagnostics.push({ page: pageCount + 1 + diagnostic.page, provider: diagnostic.provider || 'invidious', returned: diagnostic.returned, added: diagnostic.added, hasContinuation: diagnostic.hasContinuation ?? diagnostic.added > 0, fallback: diagnostic.provider === 'youtube-data-api' ? 'official-api' : 'invidious', error: diagnostic.error || null });
     }
-    if (invidiousFallback.videos.length) pageCount += invidiousFallback.diagnostics.length;
-    if ((target.expectedVideoCount && videos.length >= target.expectedVideoCount) || (invidiousFallback.declaredCount > 0 && videos.length >= invidiousFallback.declaredCount)) stalled = false;
+    if (fallbackResult.diagnostics.length) pageCount += fallbackResult.diagnostics.length;
+    if ((target.expectedVideoCount && videos.length >= target.expectedVideoCount) || (fallbackResult.declaredCount > 0 && videos.length >= fallbackResult.declaredCount)) stalled = false;
   }
   if (!videos.length) {
     const responseKeys = firstPayload && typeof firstPayload === 'object' ? Object.keys(firstPayload).slice(0, 12).join(',') : 'no-response';

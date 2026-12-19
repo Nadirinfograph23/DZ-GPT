@@ -209,21 +209,28 @@ export function isEpisodeCandidate(seriesId, videoTitle) {
 export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS, ...ADDITIONAL_ANIMATION_PLAYLIST_ITEMS]) {
   const targets = new Map();
   for (const item of items) {
-    if (!item?.seriesId || !item?.playlistId || !PLAYLIST_ID_RE.test(item.playlistId)) continue;
-    const seasonNumber = inferPlaylistSeasonNumber(item);
-    const key = [item.seriesId, seasonNumber, item.playlistId].join(':');
+    if (!item?.playlistId || !PLAYLIST_ID_RE.test(item.playlistId)) continue;
+    const seriesId = typeof item.seriesId === 'string' && item.seriesId ? item.seriesId : null;
+    const seasonNumber = seriesId ? inferPlaylistSeasonNumber(item) : null;
+    // A playlist is a first-class catalogue source even when it is not a TV season.
+    // Keep separate seasons for known series, but never discard standalone film,
+    // documentary, trailer, or kids playlists just because they lack seriesId.
+    const key = seriesId ? [seriesId, seasonNumber, item.playlistId].join(':') : 'playlist:' + item.playlistId;
     const current = targets.get(key);
     if (current) {
       if (item.title && item.title.length > current.title.length) current.title = item.title;
       continue;
     }
     targets.set(key, {
-      key, seriesId: item.seriesId, seasonNumber, playlistId: item.playlistId,
-      title: item.title || item.originalTitle || item.seriesId,
+      key, seriesId, seasonNumber, playlistId: item.playlistId,
+      title: item.title || item.originalTitle || seriesId || item.playlistId,
       section: item.section || 'animation',
+      kind: item.kind || (item.section === 'trailers' ? 'إعلان سينمائي من قائمة تشغيل' : 'فيديو من قائمة تشغيل'),
+      language: item.language || 'حسب نسخة الناشر',
       sourceId: item.sourceId || 'youtube-user-submitted',
       sourceName: item.sourceName || '',
       sourceChannelUrl: item.sourceChannelUrl || '',
+      description: item.description || 'فُهرس هذا الفيديو من قائمة YouTube العامة. تُحدد إمكانية تشغيله حسب إعدادات الناشر والإتاحة في الجزائر.',
     });
   }
   return [...targets.values()];
@@ -310,32 +317,41 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
   };
 }
 
-function makeEpisodeRecords(target, playlist) {
-  return playlist.videos.filter((video) => isEpisodeCandidate(target.seriesId, video.title)).map((video, index) => {
-    const explicitNumber = normalizeEpisodeNumber(video.title);
-    const episodeNumber = explicitNumber || video.position || index + 1;
-    return {
-      id: 'playlist-episode-' + target.seriesId + '-s' + target.seasonNumber + '-' + video.videoId,
+function makePlaylistRecords(target, playlist) {
+  const isKnownSeries = Boolean(target.seriesId && SERIES_TITLE_ALIASES[target.seriesId]);
+  const videos = isKnownSeries
+    ? playlist.videos.filter((video) => isEpisodeCandidate(target.seriesId, video.title))
+    : playlist.videos;
+  return videos.map((video, index) => {
+    const explicitNumber = isKnownSeries ? normalizeEpisodeNumber(video.title) : null;
+    const common = {
+      id: 'playlist-video-' + target.playlistId + '-' + video.videoId,
       title: video.title,
       originalTitle: video.title,
       section: target.section,
-      kind: 'فيديو حلقة من قائمة تشغيل',
-      language: 'حسب نسخة الناشر',
+      kind: isKnownSeries ? 'فيديو حلقة من قائمة تشغيل' : target.kind,
+      language: target.language,
       sourceId: target.sourceId,
       sourceName: target.sourceName || undefined,
       sourceChannelUrl: target.sourceChannelUrl || undefined,
-      seriesId: target.seriesId,
-      seasonNumber: target.seasonNumber,
-      episodeNumber,
       sortOrder: video.position || index + 1,
       videoId: video.videoId,
       playlistId: target.playlistId,
       playlistIndexedCount: playlist.totalVideos,
       playlistCountComplete: !playlist.truncated,
-      episodeNumberSource: explicitNumber ? 'title' : 'playlist-order',
       officialUrl: 'https://www.youtube.com/watch?v=' + video.videoId,
       thumbnailUrl: video.thumbnailUrl,
       duration: video.duration || undefined,
+      description: target.description,
+    };
+    if (!isKnownSeries) return common;
+    return {
+      ...common,
+      id: 'playlist-episode-' + target.seriesId + '-s' + target.seasonNumber + '-' + video.videoId,
+      seriesId: target.seriesId,
+      seasonNumber: target.seasonNumber,
+      episodeNumber: explicitNumber || video.position || index + 1,
+      episodeNumberSource: explicitNumber ? 'title' : 'playlist-order',
       description: 'فُهرس هذا الفيديو من قائمة YouTube العامة المرتبطة بالعمل. رقم الحلقة مستخرج من العنوان إن توفر، وإلا فهو ترتيب الفيديو داخل القائمة. أزيلت العناصر التي بدت بوضوح كأغانٍ أو مقاطع أو ملخصات؛ تحقق من عنوان الناشر قبل اعتباره حلقة أصلية.',
     };
   });
@@ -361,7 +377,7 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
       for (const [id, episode] of oldEpisodes) {
         if (episode.seriesId === target.seriesId && episode.seasonNumber === target.seasonNumber && episode.playlistId === target.playlistId) oldEpisodes.delete(id);
       }
-      const candidates = makeEpisodeRecords(target, result);
+      const candidates = makePlaylistRecords(target, result);
       let indexedCount = 0;
       for (const episode of candidates) {
         const episodeKey = episode.episodeNumberSource === 'title'
@@ -382,7 +398,7 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
         totalVideos: result.totalVideos,
         indexedVideos: indexedCount,
         filteredVideos: Math.max(0, result.totalVideos - indexedCount),
-        status: result.truncated ? 'partial' : indexedCount ? 'indexed' : 'no-episode-matches',
+        status: result.truncated ? 'partial' : indexedCount ? 'indexed' : target.seriesId && SERIES_TITLE_ALIASES[target.seriesId] ? 'no-episode-matches' : 'empty',
       });
     } catch (error) {
       const prior = oldPlaylists.get(target.key);
@@ -394,7 +410,12 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
     }
   }
   const activeKeys = new Set(targets.map((target) => target.key));
-  const staleEpisodes = [...oldEpisodes.values()].filter((episode) => activeKeys.has([episode.seriesId, episode.seasonNumber, episode.playlistId].join(':')));
+  const staleEpisodes = [...oldEpisodes.values()].filter((entry) => {
+    const key = entry.seriesId
+      ? [entry.seriesId, entry.seasonNumber, entry.playlistId].join(':')
+      : 'playlist:' + entry.playlistId;
+    return activeKeys.has(key);
+  });
   const itemsOut = [];
   const seenVideoIds = new Set();
   const seenEpisodeNumbers = new Set();

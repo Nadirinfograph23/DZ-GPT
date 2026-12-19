@@ -402,7 +402,7 @@ export default function DZCinema() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload?.message || payload?.error || `HTTP ${response.status}`);
       const sectionByCategory: Record<string, string> = {
-        all: 'trailers', trailers: 'trailers', movies: 'movies', animation: 'animation',
+        all: 'discovered', trailers: 'trailers', movies: 'movies', animation: 'animation',
         'algerian-series': 'algerian-series', 'turkish-series': 'turkish-series', documentary: 'documentary',
       };
       const results = (Array.isArray(payload?.items) ? payload.items : []).filter((entry: any) =>

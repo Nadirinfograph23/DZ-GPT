@@ -72,6 +72,23 @@ assert.match(worker,/handleWorkerDoctorSearch\(messages/,'specialist doctor rout
 assert.match(worker,/handleWorkerLiveSearchSkill/,'isolated server-side live-search endpoint exists');
 assert.match(worker,/url\.pathname === '\/api\/skills\/live-search'/,'endpoint is routed only through the Worker');
 assert.match(worker,/privateChat: payload\?\.privateChat === true \|\| payload\?\.privateSession === true/,'private chat state bypasses search cache');
+for (const specialistMarker of [
+  'handleWorkerDoctorSearch(messages',
+  'isAndroidAppSearchIntent(lastUser)',
+  'handleMapQuery(lastUser)',
+  'extractYouTubeUrl',
+  'isYouTubeDownloadIntent',
+  'handleWorkerAlgerianTTS',
+  'callAIRouter',
+  'injectEnv(env)',
+]) {
+  assert.ok(worker.includes(specialistMarker), 'existing specialist/AI route remains present: '+specialistMarker);
+}
+const chatUi=readFileSync(new URL('../src/components/DZChatBox.tsx',import.meta.url),'utf8');
+assert.doesNotMatch(chatUi,/LANGSEARCH_API_KEY/,'LangSearch credentials must never enter the browser bundle');
+const workerConfig=readFileSync(new URL('../wrangler.toml',import.meta.url),'utf8');
+assert.doesNotMatch(workerConfig,/LANGSEARCH_API_KEY\s*=/,'the LangSearch secret must not be committed in Worker config');
+
 
 const packageJson=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
 assert.match(packageJson.scripts.build,/live-search-adapter\.test\.js/,'adapter regression tests run in build');

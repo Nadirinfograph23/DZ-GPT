@@ -87,6 +87,7 @@ assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1IRvxiYroLT00mLHmwHsJ3s' && target.seriesId === 'adnan-and-lina-ar'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PL7MUR3BzAAjXkLxktMSYUa4Y98N5OQRZz' && target.seriesId === 'flone-swiss-family-robinson'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'UUIIliRKeknP4fsjqTOTw99Q' && target.seriesId === 'jungle-book-mowgli'));
+assert.equal(discoveredTargets.find((target) => target.playlistId === 'UUIIliRKeknP4fsjqTOTw99Q')?.strictTitleMatch, true, 'channel uploads must remain title-filtered to avoid indexing unrelated videos');
 assert.equal(isEpisodeCandidate('jungle-book-mowgli', 'ماوكلي فتى الأدغال الحلقة 24 كاملة'), true);
 
 const payload = {

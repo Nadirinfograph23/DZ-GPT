@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildPlaylistTargets, normalizeEpisodeNumber, inferPlaylistSeasonNumber, isEpisodeCandidate, extractInitialData, collectRenderers, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
+import { buildPlaylistTargets, normalizeEpisodeNumber, inferPlaylistSeasonNumber, isEpisodeCandidate, extractInitialData, collectRenderers, fetchPublicPlaylist, fetchInvidiousPlaylistPages, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
 import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.equal(normalizeEpisodeNumber('النمر المقنع الحلقة ١٢ كاملة'), 12);
@@ -111,6 +111,22 @@ assert.equal(calls, 2);
 assert.equal(result.totalVideos, 2);
 assert.equal(result.title, 'Season 1');
 assert.equal(result.videos[1].position, 2);
+
+const overlapRecovery = await fetchInvidiousPlaylistPages('PL1234567890', {
+  existingIds: new Set(['abcdefghijk']),
+  fetcher: async (url) => {
+    const page = Number(new URL(String(url)).searchParams.get('page'));
+    return { ok: true, json: async () => ({
+      videoCount: 2,
+      videos: page === 1
+        ? [{ videoId: 'abcdefghijk', title: 'Already indexed', index: 0 }]
+        : [{ videoId: 'lmnopqrstuv', title: 'New after overlapping page', index: 1 }],
+    }) };
+  },
+  delay: async () => {},
+});
+assert.equal(overlapRecovery.videos.length, 1, 'overlapping mirror pages must continue until new unique videos are found');
+assert.equal(overlapRecovery.diagnostics.length, 2);
 
 const recoveredEmptyPlaylist = await fetchPublicPlaylist(
   { playlistId: 'PL1234567890', title: 'Playlist available only through mirror' },

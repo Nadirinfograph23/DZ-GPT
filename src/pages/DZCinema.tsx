@@ -26,6 +26,8 @@ type SourceCheck = { sourceId: string; sourceName?: string; status: string; http
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
 type CinemaTrailerPublisherArtwork = { id: string; name: string; url: string; shortName: string; logoUrl: string };
 const CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK = CINEMA_TRAILER_PUBLISHERS as unknown as CinemaTrailerPublisherArtwork[];
+type ArabCreatorDirectoryArtwork = { id: string; name: string; channelUrl: string; focus: string[]; region: string; shortName: string; avatarUrl: string };
+const ARAB_CREATOR_DIRECTORIES_WITH_ARTWORK = ARAB_CREATOR_DIRECTORIES as unknown as ArabCreatorDirectoryArtwork[];
 
 function readRecentItems(): string[] {
   try {
@@ -773,7 +775,7 @@ export default function DZCinema() {
           <section className="dzc-doc-source-panel dzc-creator-panel">
             <div className="dzc-shelf-heading"><h3>مدوّنون وصنّاع محتوى عرب</h3><span>{ARAB_CREATOR_DIRECTORIES.length} قنوات</span></div>
             <div className="dzc-creator-rail" aria-label="قنوات المدوّنين العرب">
-              {ARAB_CREATOR_DIRECTORIES.map((creator) => (
+              {ARAB_CREATOR_DIRECTORIES_WITH_ARTWORK.map((creator) => (
                 <a className="dzc-creator-channel" key={creator.id} href={creator.channelUrl} target="_blank" rel="noreferrer" aria-label={`قناة ${creator.name}`}>
                   <span className="dzc-creator-avatar">
                     <span className="dzc-creator-avatar-fallback">{creator.shortName}</span>

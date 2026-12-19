@@ -985,3 +985,19 @@
 
 .dzc-load-more-row{display:flex;justify-content:center;padding:16px 12px 26px}
 .dzc-load-more{min-width:180px;max-width:100%;font-weight:700}
+
+
+/* DZ VISION category-aware YouTube discovery */
+.dzc-discovery-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid rgba(229,9,20,.45);border-radius:9px;background:rgba(229,9,20,.12);color:#fff;font:inherit;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.dzc-discovery-trigger.active,.dzc-discovery-trigger:hover{background:#e50914;border-color:#e50914}
+.dzc-discovery-panel{margin:0 0 28px;padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:15px;background:linear-gradient(145deg,rgba(28,31,40,.96),rgba(12,14,20,.98));box-shadow:0 14px 40px rgba(0,0,0,.22)}
+.dzc-discovery-panel .dzc-shelf-heading h3{margin:4px 0 0;font-size:17px}
+.dzc-discovery-categories{display:flex;gap:8px;overflow-x:auto;padding:12px 1px 14px;scrollbar-width:thin;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.dzc-discovery-categories button{flex:none;padding:8px 12px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:rgba(255,255,255,.045);color:#c9d0dc;font:inherit;font-size:11px;cursor:pointer}
+.dzc-discovery-categories button.active{border-color:#e50914;background:#e50914;color:#fff}
+.dzc-discovery-action{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;color:#aeb8c8;font-size:12px}
+.dzc-discovery-action .dzc-primary-button{min-height:38px;flex:none}
+.dzc-discovery-action button:disabled{opacity:.5;cursor:not-allowed}
+.dzc-discovery-error{margin:8px 0;color:#ff9da7;font-size:12px}
+.dzc-discovery-note{margin:8px 0 12px;color:#9ca8b8;font-size:11px;line-height:1.8}
+@media(max-width:680px){.dzc-discovery-trigger{min-height:35px;padding:0 8px;font-size:10px}.dzc-discovery-trigger span{display:none}.dzc-discovery-panel{padding:13px;margin-inline:-2px}.dzc-discovery-action{align-items:flex-start;flex-direction:column}.dzc-discovery-action .dzc-primary-button{width:100%}}

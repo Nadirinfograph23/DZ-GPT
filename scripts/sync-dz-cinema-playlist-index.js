@@ -210,7 +210,8 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
   const targets = new Map();
   for (const item of items) {
     if (!item?.playlistId || !PLAYLIST_ID_RE.test(item.playlistId)) continue;
-    const seriesId = typeof item.seriesId === 'string' && item.seriesId ? item.seriesId : null;
+    const suppliedSeriesId = typeof item.seriesId === 'string' && item.seriesId ? item.seriesId : null;
+    const seriesId = suppliedSeriesId && SERIES_TITLE_ALIASES[suppliedSeriesId] ? suppliedSeriesId : null;
     const seasonNumber = seriesId ? inferPlaylistSeasonNumber(item) : null;
     // A playlist is a first-class catalogue source even when it is not a TV season.
     // Keep separate seasons for known series, but never discard standalone film,

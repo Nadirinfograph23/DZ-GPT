@@ -382,6 +382,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
   let playlistTitle = target.title;
   let firstPayload = null;
   let visitorData = null;
+  let primaryFailure = null;
   while (body && pageCount < maxPages) {
     const requestHeaders = {
       'content-type': 'application/json',
@@ -393,31 +394,47 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
       referer: 'https://www.youtube.com/',
       'accept-language': 'ar-DZ,ar;q=0.9,en;q=0.8',
     };
-    let response = await fetcher(ENDPOINT, {
-      method: 'POST', headers: requestHeaders, body: JSON.stringify(body),
-      signal: AbortSignal.timeout(20000),
-    });
-    if (!response.ok) throw new Error('YouTube playlist endpoint HTTP ' + response.status);
-    let payload = await response.json();
-    if (payload?.error) throw new Error('YouTube playlist endpoint returned an error');
+    let response;
+    try {
+      response = await fetcher(ENDPOINT, {
+        method: 'POST', headers: requestHeaders, body: JSON.stringify(body),
+        signal: AbortSignal.timeout(20000),
+      });
+    } catch (error) {
+      primaryFailure = error;
+      break;
+    }
+    if (!response.ok) {
+      primaryFailure = new Error('YouTube playlist endpoint HTTP ' + response.status);
+      break;
+    }
+    let payload;
+    try { payload = await response.json(); }
+    catch (error) { primaryFailure = error; break; }
+    if (payload?.error) {
+      primaryFailure = new Error('YouTube playlist endpoint returned an error');
+      break;
+    }
     if (!visitorData && typeof payload?.responseContext?.visitorData === 'string') visitorData = payload.responseContext.visitorData;
     let found = collectRenderers(payload);
     if (pageCount === 0 && !found.videos.length) {
-      const pageResponse = await fetcher('https://www.youtube.com/playlist?list=' + encodeURIComponent(target.playlistId), {
-        headers: { 'user-agent': requestHeaders['user-agent'], accept: 'text/html', referer: 'https://www.youtube.com/' },
-        signal: AbortSignal.timeout(20000),
-      });
-      if (pageResponse.ok) {
-        const html = await pageResponse.text();
-        const initialData = extractInitialData(html);
-        if (initialData) {
-          const htmlFound = collectRenderers(initialData);
-          if (htmlFound.videos.length) {
-            payload = initialData;
-            found = htmlFound;
+      try {
+        const pageResponse = await fetcher('https://www.youtube.com/playlist?list=' + encodeURIComponent(target.playlistId), {
+          headers: { 'user-agent': requestHeaders['user-agent'], accept: 'text/html', referer: 'https://www.youtube.com/' },
+          signal: AbortSignal.timeout(20000),
+        });
+        if (pageResponse.ok) {
+          const html = await pageResponse.text();
+          const initialData = extractInitialData(html);
+          if (initialData) {
+            const htmlFound = collectRenderers(initialData);
+            if (htmlFound.videos.length) {
+              payload = initialData;
+              found = htmlFound;
+            }
           }
         }
-      }
+      } catch {}
     }
     if (pageCount === 0) firstPayload = payload;
     const header = payload?.header?.playlistHeaderRenderer;
@@ -484,7 +501,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     if ((target.expectedVideoCount && videos.length >= target.expectedVideoCount) || (fallbackResult.declaredCount > 0 && videos.length >= fallbackResult.declaredCount)) stalled = false;
   }
   if (!videos.length) {
-    const responseKeys = firstPayload && typeof firstPayload === 'object' ? Object.keys(firstPayload).slice(0, 12).join(',') : 'no-response';
+    const responseKeys = firstPayload && typeof firstPayload === 'object' ? Object.keys(firstPayload).slice(0, 12).join(',') : (primaryFailure?.message || 'no-response');
     const diagnostics = firstPayload ? collectRenderers(firstPayload) : { rendererKeys: [], videoIdPaths: [] };
     const alertText = textValue(firstPayload?.alerts?.[0]?.alertRenderer?.text) || textValue(firstPayload?.alertRenderer?.text);
     throw new Error('No public playlist video entries returned (' + responseKeys + '; renderers=' + diagnostics.rendererKeys.join('|') + '; videoNodes=' + diagnostics.videoIdPaths.length + (alertText ? '; ' + alertText.slice(0, 100) : '') + ')');

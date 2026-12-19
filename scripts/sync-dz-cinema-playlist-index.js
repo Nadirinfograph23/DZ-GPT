@@ -314,6 +314,7 @@ export async function fetchInvidiousPlaylistPages(playlistId, { fetcher = fetch,
   const diagnostics = [];
   let declaredCount = 0;
   let providerUsed = '';
+  let duplicatePages = 0;
   for (let page = 1; page <= maxPages; page += 1) {
     let payload = null;
     let selectedProvider = '';
@@ -358,7 +359,8 @@ export async function fetchInvidiousPlaylistPages(playlistId, { fetcher = fetch,
       added += 1;
     }
     diagnostics.push({ provider: selectedProvider, page, returned: payload.videos.length, added, declaredCount });
-    if (!added || (declaredCount > 0 && seen.size >= declaredCount)) break;
+    duplicatePages = added === 0 ? duplicatePages + 1 : 0;
+    if (!payload.videos.length || duplicatePages >= 3 || (declaredCount > 0 && seen.size >= declaredCount)) break;
     if (page < maxPages) await delay(REQUEST_DELAY_MS);
   }
   return { videos, diagnostics, declaredCount, provider: providerUsed };

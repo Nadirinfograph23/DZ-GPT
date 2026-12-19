@@ -13,6 +13,7 @@ for (const query of ['وش صرا في الجزائر اليوم؟','آخر تط
 }
 assert.equal(detectLiveSearchIntent('من يشغل منصب رئيس الوزراء في بريطانيا؟').search,true,'current officeholder questions route to live research');
 assert.equal(detectLiveSearchIntent('من هو الرئيس؟').search,true,'direct incumbent questions route to live research');
+assert.equal(detectLiveSearchIntent('من هو رئيس الجمهورية؟').search,true,'Arabic presidential titles route to live research');
 assert.equal(detectLiveSearchIntent('من هو الرئيس السابق؟').search,false,'historical officeholder questions stay out of live-current routing');
 assert.equal(detectLiveSearchIntent('ما الجديد في React اليوم؟').search,true,'technology release questions still trigger live search');
 assert.equal(detectLiveSearchIntent('أخبار الجزائر').search,true,'headline requests route to live search');

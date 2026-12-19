@@ -14,7 +14,7 @@ globalThis.fetch = async (input) => {
   const url = String(input);
   if (url.includes('/youtube/v3/search')) {
     searchRequestUrl = url;
-    return Response.json({ items: [{ id: { videoId: 'abcdefghijk' } }] });
+    return Response.json({ items: [{ id: { videoId: 'abcdefghijk' } }, { id: { videoId: 'lmnopqrstuv' } }] });
   }
   if (url.includes('/youtube/v3/videos')) {
     detailsRequestUrl = url;
@@ -22,6 +22,11 @@ globalThis.fetch = async (input) => {
       id: 'abcdefghijk',
       snippet: { title: 'Hitman — Official Trailer', description: 'Official trailer', channelTitle: 'Studio' , thumbnails: { high: { url: 'https://img.example/hitman.jpg' } } },
       contentDetails: { duration: 'PT2M10S' },
+      status: { embeddable: true },
+    }, {
+      id: 'lmnopqrstuv',
+      snippet: { title: 'Region blocked result', description: '', channelTitle: 'Studio' },
+      contentDetails: { duration: 'PT1M', regionRestriction: { blocked: ['DZ'] } },
       status: { embeddable: true },
     }] });
   }
@@ -35,7 +40,7 @@ try {
   const response = await handleDzVisionSearch(request, { YOUTUBE_DATA_API_KEY: 'test-key' });
   const payload = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(payload.items.length, 1);
+  assert.equal(payload.items.length, 1, 'videos blocked in Algeria must be removed from official discovery results');
   assert.equal(payload.items[0].videoId, 'abcdefghijk');
   assert.equal(payload.items[0].embedStatus, 'verified');
   assert.match(searchRequestUrl, /videoEmbeddable=true/);

@@ -15,6 +15,8 @@ assert.equal(detectLiveSearchIntent('من يشغل منصب رئيس الوزر�
 assert.equal(detectLiveSearchIntent('من هو الرئيس؟').search,true,'direct incumbent questions route to live research');
 assert.equal(detectLiveSearchIntent('من هو الرئيس السابق؟').search,false,'historical officeholder questions stay out of live-current routing');
 assert.equal(detectLiveSearchIntent('ما الجديد في React اليوم؟').search,true,'technology release questions still trigger live search');
+assert.equal(detectLiveSearchIntent('أخبار الجزائر').search,true,'headline requests route to live search');
+assert.equal(detectLiveSearchIntent('ما معنى الخبر؟').search,false,'static definitions do not become news searches');
 for (const query of ['مرحبا','ما معنى الذكاء الاصطناعي؟','اكتب دالة JavaScript للفرز','ابحث عن طبيب أسنان في عنابة','حمّل هذا الفيديو https://youtu.be/abcdefghijk']) {
   assert.equal(detectLiveSearchIntent(query).search,false,query);
 }

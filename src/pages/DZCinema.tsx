@@ -380,6 +380,16 @@ export default function DZCinema() {
   const sectionHeroImage = sectionHeroItem
     ? sectionHeroItem.thumbnailUrl || sectionHeroItem.posterUrl || (sectionHeroItem.videoId ? `https://i.ytimg.com/vi/${sectionHeroItem.videoId}/hqdefault.jpg` : '')
     : SECTION_ARTWORK[activeSection]?.imageUrl || '';
+  // Editorial hero artwork is intentionally independent from the publisher's video thumbnail.
+  // Use high-quality topic-matched photography so the feature carousel feels like a curated streaming service.
+  const FEATURED_DOCUMENTARY_ARTWORK: Record<string, string> = {
+    'natgeo-mediterranean-lost-worlds': 'https://dm0qx8t0i9gc9.cloudfront.net/thumbnails/video/SfTpJr9C1lm9gs5v63/04-max-0022-kk1026ujjj_thumbnail-1080_15.png',
+    'aljazeera-tikal-lost-cities': 'https://images.squarespace-cdn.com/content/v1/6047d405b02148755fb6e601/60babcd3-2a8b-4c4f-aae8-f55e992a67c5/Dima_Svetlolazarovic_Ancient_Metropolis_of_Teyuna_b62c1680-6d5b-4a9c-ab67-2eda33e78480%2B%281%29.png?format=1500w',
+    'aljazeera-animal-navigation': 'https://i.assetzen.net/i/zv0ilAKUripE/w%3A782/h%3A482/q%3A70.jpg',
+    'dw-space-power': 'https://www.sciencing.com/img/gallery/the-unexpected-place-we-found-water-beyond-earth/intro-1730398507.jpg',
+    'aljazeera-al-jazari-candle-clock': 'https://awkafonline.gov.eg/web/image/blog.post/4005/image_content_thumbnail',
+    'dw-arabic-journalism-intelligence': 'https://img.lemde.fr/2025/09/02/0/0/2953/1949/1992/0/75/0/da3acce_upload-1-twzkzxqu2wfa-lesempoisonneursauservicedepoutine-3.jpg',
+  };
   const featuredDocumentaries = [
     'natgeo-mediterranean-lost-worlds',
     'aljazeera-tikal-lost-cities',
@@ -399,7 +409,7 @@ export default function DZCinema() {
     if (activeSection !== 'home' || query || featuredDocumentaries.length < 2) return;
     const timer = window.setInterval(() => {
       setActiveFeaturedDocumentaryIndex((current) => (current + 1) % featuredDocumentaries.length);
-    }, 6500);
+    }, 10000);
     return () => window.clearInterval(timer);
   }, [activeSection, query, featuredDocumentaries.length]);
   const recentItems = recentIds.map((id) => allItems.find((item) => item.id === id)).filter((item): item is CinemaItem => Boolean(item));
@@ -497,13 +507,17 @@ export default function DZCinema() {
           <div className="dzc-hero-art">
             {heroItem ? (
               <div className="dzc-hero-feature" aria-hidden="true">
-                <img key={heroItem.id} src={heroItem.videoId ? `https://i.ytimg.com/vi/${heroItem.videoId}/maxresdefault.jpg` : heroItem.thumbnailUrl} alt="" loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" onError={(event) => {
+                <img key={heroItem.id} src={FEATURED_DOCUMENTARY_ARTWORK[heroItem.id] || heroItem.thumbnailUrl || (heroItem.videoId ? `https://i.ytimg.com/vi/${heroItem.videoId}/maxresdefault.jpg` : '/dz-vision-covers/default-poster.svg')} alt={`غلاف بصري: ${heroItem.title}`} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" onError={(event) => {
                   const image = event.currentTarget;
-                  if (heroItem.thumbnailUrl && image.dataset.highResolutionFallbackApplied !== 'true') {
-                    image.dataset.highResolutionFallbackApplied = 'true';
+                  if (image.dataset.videoFallbackApplied !== 'true' && heroItem.videoId) {
+                    image.dataset.videoFallbackApplied = 'true';
+                    image.src = `https://i.ytimg.com/vi/${heroItem.videoId}/maxresdefault.jpg`;
+                  } else if (image.dataset.thumbnailFallbackApplied !== 'true' && heroItem.thumbnailUrl) {
+                    image.dataset.thumbnailFallbackApplied = 'true';
                     image.src = heroItem.thumbnailUrl;
-                  } else {
-                    image.style.display = 'none';
+                  } else if (image.dataset.defaultPosterApplied !== 'true') {
+                    image.dataset.defaultPosterApplied = 'true';
+                    image.src = '/dz-vision-covers/default-poster.svg';
                   }
                 }} />
                 <span className="dzc-hero-feature-shade" />

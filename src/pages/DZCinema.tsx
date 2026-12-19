@@ -304,7 +304,7 @@ export default function DZCinema() {
         const allowedSections = new Set([...CINEMA_SECTIONS.map((section) => section.id).filter((id) => id !== 'home'), 'animation-ar']);
         const safeItems = payload.items.filter((item: any) => {
           const videoId = String(item?.videoId || '');
-          return item?.reviewStatus === 'pending' && /^[A-Za-z0-9_-]{11}$/.test(videoId) &&
+          return item?.reviewStatus === 'published' && /^[A-Za-z0-9_-]{11}$/.test(videoId) &&
             item?.officialUrl === `https://www.youtube.com/watch?v=${videoId}` &&
             item?.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` &&
             allowedSections.has(item?.section) && typeof item?.title === 'string' && item.title.length > 2 &&

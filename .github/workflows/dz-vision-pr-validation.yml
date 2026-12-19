@@ -17,6 +17,8 @@ on:
       - '.github/workflows/deploy-cloudflare-worker.yml'
       - 'wrangler.toml'
       - 'workers/**'
+      - 'lib/worker-live-search.js'
+      - 'tests/worker-live-search.test.js'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/dz-vision-pr-validation.yml'

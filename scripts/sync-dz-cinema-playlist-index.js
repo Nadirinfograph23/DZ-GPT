@@ -402,17 +402,20 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
       });
     } catch (error) {
       primaryFailure = error;
+      stalled = true;
       break;
     }
     if (!response.ok) {
       primaryFailure = new Error('YouTube playlist endpoint HTTP ' + response.status);
+      stalled = true;
       break;
     }
     let payload;
     try { payload = await response.json(); }
-    catch (error) { primaryFailure = error; break; }
+    catch (error) { primaryFailure = error; stalled = true; break; }
     if (payload?.error) {
       primaryFailure = new Error('YouTube playlist endpoint returned an error');
+      stalled = true;
       break;
     }
     if (!visitorData && typeof payload?.responseContext?.visitorData === 'string') visitorData = payload.responseContext.visitorData;

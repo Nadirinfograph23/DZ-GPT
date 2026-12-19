@@ -741,6 +741,8 @@ export const ARAB_CREATOR_DIRECTORIES = [
     focus: ['وثائقيات السفر', 'الشعوب والثقافات', 'قصص إنسانية', 'الاستكشاف'],
     language: 'العربية',
     region: 'عربي',
+    shortName: 'جو',
+    avatarUrl: 'https://unavatar.io/youtube/@JoeHattab',
   },
   {
     id: 'khoubai',
@@ -750,6 +752,8 @@ export const ARAB_CREATOR_DIRECTORIES = [
     focus: ['مغامرات ورحلات', 'الجزائر وإفريقيا', 'القبائل والثقافات', 'الطبيعة'],
     language: 'العربية',
     region: 'الجزائر',
+    shortName: 'خُب',
+    avatarUrl: 'https://unavatar.io/youtube/@Khoubai',
   },
   {
     id: 'mehdi-chettah',

@@ -31,7 +31,7 @@ const wranglerConfig = readFileSync(new URL('../wrangler.toml', import.meta.url)
 assert.match(wranglerConfig, /run_worker_first = \["\/api\/\*", "\/ws\/\*", "\/version\.json"\]/,
   'the exact /version.json route must invoke the Worker before static asset matching');
 const deployWorkflow = readFileSync(new URL('../.github/workflows/deploy-cloudflare-worker.yml', import.meta.url), 'utf8');
-assert.match(deployWorkflow, /dist\\/\\.assetsignore/,
+assert.match(deployWorkflow, /dist\/\.assetsignore/,
   'deployment must exclude the stale static version marker so the Worker can serve generated build info');
 
 console.log('Version checker state tests passed (12 assertions)')

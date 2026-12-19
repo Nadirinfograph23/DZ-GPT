@@ -1118,7 +1118,7 @@ async function fetchChatDirect(request, env = {}) {
         }), { headers: corsHeaders })
       }
     } catch (e) {
-      console.warn('[Worker:Chat] Live research failed:', e?.message || e)\n      liveSearchFallbackNotice = true
+      console.warn('[Worker:Chat] Live research failed:', e?.message || e)\n      try { const { detectLiveResearchNeed } = await import('../lib/worker-live-search.js'); liveSearchFallbackNotice = detectLiveResearchNeed(lastUser).search === true } catch {}
       try {
         const { isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent } = await import('../lib/worker-live-search.js')
         if (isCurrentOfficeholderQuery(lastUser)) {

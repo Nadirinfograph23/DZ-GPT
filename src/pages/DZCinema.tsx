@@ -425,8 +425,8 @@ export default function DZCinema() {
         description: entry.description || 'نتيجة بحث عامة من YouTube. إمكانية التضمين والتوفر في الجزائر يتأكدان عند تشغيل الفيديو.',
         discoverySource: 'youtube-search',
         embedStatus: entry.embedStatus || 'unverified',
-        duration: entry.duration || 0,
-        views: entry.views || 0,
+        durationSeconds: entry.duration || 0,
+        viewCount: entry.views || 0,
       })) as CinemaItem[];
       setDiscoveryResults(results);
       setDiscoveryMessage(payload.message || '');

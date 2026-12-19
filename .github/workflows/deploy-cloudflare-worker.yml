@@ -237,3 +237,5 @@ jobs:
             officialSources: body.sources.filter(source => source.official).length
           }));
           NODE
+
+# Production deployment runs on every push to this branch; workflow_dispatch remains available for manual redeploys.

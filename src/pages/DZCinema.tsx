@@ -282,10 +282,11 @@ export default function DZCinema() {
         const safeItems = payload.items.filter((item: any) => {
           const videoId = String(item?.videoId || '');
           return /^[A-Za-z0-9_-]{11}$/.test(videoId) &&
-            typeof item?.seriesId === 'string' && item.seriesId.length > 0 &&
             typeof item?.playlistId === 'string' && /^[A-Za-z0-9_-]{10,}$/.test(item.playlistId) &&
-            Number.isInteger(item?.seasonNumber) && item.seasonNumber > 0 &&
-            Number.isInteger(item?.episodeNumber) && item.episodeNumber > 0 &&
+            ((!item?.seriesId && !Number.isInteger(item?.episodeNumber)) ||
+              (typeof item?.seriesId === 'string' && item.seriesId.length > 0 &&
+                Number.isInteger(item?.seasonNumber) && item.seasonNumber > 0 &&
+                Number.isInteger(item?.episodeNumber) && item.episodeNumber > 0)) &&
             item?.officialUrl === `https://www.youtube.com/watch?v=${videoId}` &&
             item?.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` &&
             typeof item?.title === 'string' && item.title.length > 1;

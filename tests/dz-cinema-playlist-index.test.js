@@ -56,6 +56,16 @@ assert.equal(modernPlaylistFixture.videos.length, 1);
 assert.equal(modernPlaylistFixture.videos[0].videoId, 'abcde123456');
 assert.equal(modernPlaylistFixture.videos[0].title, 'النمر المقنع الحلقة ١');
 assert.equal(modernPlaylistFixture.continuation, 'modern-next');
+const listRendererContinuation = collectRenderers({
+  contents: {
+    playlistVideoListRenderer: {
+      contents: [{ playlistVideoRenderer: { videoId: 'zyxwvutsrqp', title: { simpleText: 'Trailer 1' } } }],
+      continuations: [{ nextContinuationData: { continuation: 'list-renderer-next' } }],
+    },
+  },
+});
+assert.equal(listRendererContinuation.continuation, 'list-renderer-next', 'pagination tokens attached to the list renderer must be followed');
+
 
 const targets = buildPlaylistTargets([
   { id: 'a', title: 'سلسلة', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' },
@@ -146,6 +156,17 @@ assert.equal(genericSynced.playlists[0].totalVideos, 2);
 assert.equal(genericSynced.items.length, 2, 'all public trailer playlist videos must be indexed, not filtered as non-episodes');
 assert.ok(genericSynced.items.every((item) => item.section === 'trailers' && item.playlistId === 'PL1234567890'));
 assert.ok(genericSynced.items.every((item) => !item.seriesId && !item.episodeNumber));
+const incompletePlaylist = await fetchPublicPlaylist(
+  { playlistId: 'PL1234567890', title: 'Long playlist', expectedVideoCount: 1300 },
+  { fetcher: async () => ({ ok: true, json: async () => ({
+    contents: { playlistVideoListRenderer: { contents: [
+      { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { simpleText: 'Trailer 1' }, index: { simpleText: '1' } } },
+    ] } },
+  }) }), delay: async () => {},
+});
+assert.equal(incompletePlaylist.totalVideos, 1);
+assert.equal(incompletePlaylist.truncated, true, 'a playlist below its declared minimum count must be marked partial');
+
 
 
 console.log('DZ VISION public playlist index tests passed');

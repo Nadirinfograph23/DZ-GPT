@@ -424,6 +424,7 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
         pageCount: result.pageCount,
         truncated: result.truncated,
         totalVideos: result.totalVideos,
+        expectedVideos: result.expectedVideos,
         indexedVideos: indexedCount,
         filteredVideos: Math.max(0, result.totalVideos - indexedCount),
         status: result.truncated ? 'partial' : indexedCount ? 'indexed' : target.seriesId && SERIES_TITLE_ALIASES[target.seriesId] ? 'no-episode-matches' : 'empty',

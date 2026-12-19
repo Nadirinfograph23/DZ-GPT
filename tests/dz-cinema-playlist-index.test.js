@@ -112,6 +112,42 @@ assert.equal(result.totalVideos, 2);
 assert.equal(result.title, 'Season 1');
 assert.equal(result.videos[1].position, 2);
 
+let fallbackCalls = 0;
+const fallbackPlaylist = await fetchPublicPlaylist(
+  { playlistId: 'PL1234567890', title: 'Long action playlist', expectedVideoCount: 3 },
+  {
+    fetcher: async (url, init) => {
+      if (String(url).includes('/youtubei/v1/browse')) {
+        const body = JSON.parse(init.body);
+        if (!body.continuation) return { ok: true, json: async () => ({
+          contents: { playlistVideoListRenderer: { contents: [
+            { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { simpleText: 'Action Trailer 1' } } },
+            { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'blocked-continuation' } } } },
+          ] } },
+        }) };
+        return { ok: true, json: async () => ({ contents: { playlistVideoListContinuation: { contents: [] } } }) };
+      }
+      if (String(url).includes('/api/v1/playlists/')) {
+        fallbackCalls += 1;
+        const page = Number(new URL(String(url)).searchParams.get('page'));
+        return { ok: true, json: async () => ({
+          videoCount: 3,
+          videos: page === 1 ? [
+            { videoId: 'abcdefghijk', title: 'Action Trailer 1', index: 1 },
+            { videoId: 'lmnopqrstuv', title: 'Action Trailer 2', index: 2 },
+          ] : [{ videoId: 'zyxwvutsrqp', title: 'Action Trailer 3', index: 3 }],
+        }) };
+      }
+      return { ok: false, status: 503, json: async () => ({}) };
+    },
+    delay: async () => {},
+  },
+);
+assert.equal(fallbackPlaylist.totalVideos, 3, 'Invidious playlist-page fallback must recover entries after YouTube continuation stalls');
+assert.equal(fallbackPlaylist.truncated, false, 'fallback must clear the partial state once the expected count is recovered');
+assert.ok(fallbackCalls >= 2, 'fallback must walk multiple playlist pages');
+assert.deepEqual(fallbackPlaylist.videos.map((video) => video.videoId), ['abcdefghijk', 'lmnopqrstuv', 'zyxwvutsrqp']);
+
 let syncCalls = 0;
 const synced = await syncPlaylistIndex({
   items: [{ id: 'a', title: 'Voltron Force', seriesId: 'voltron-force', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' }],

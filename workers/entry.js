@@ -1007,8 +1007,8 @@ async function fetchChatDirect(request, env = {}) {
     // ── LIVE RESEARCH BRAIN — only after static knowledge ──────────────────
     // Existing fixed/static answers above are intentionally untouched.
     // Time-sensitive, explicit-search, and current-information questions are
-    // researched live via free SearXNG public instances + Google News RSS +
-    // Wikipedia, then grounded by the existing AI Router.
+    // researched live via LangSearch first, with SearXNG and news RSS fallbacks,
+    // then grounded by the existing AI Router.
     try {
       const { liveResearch, isNewsEventQuestion, isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent, buildCurrentOfficeholderPrompt, officeholderAnswerMentionsCandidate, buildVerifiedOfficeholderFallback } = await import('../lib/worker-live-search.js')
       const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)

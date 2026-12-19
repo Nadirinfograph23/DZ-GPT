@@ -17,6 +17,13 @@ const ENDPOINT = 'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false';
 const CLIENT_VERSION = '2.20261002.01.00';
 const MAX_PAGES = 80;
 const REQUEST_DELAY_MS = 350;
+const INVIDIOUS_PLAYLIST_INSTANCES = [
+  'https://inv.nadeko.net',
+  'https://invidious.nerdvpn.de',
+  'https://yt.chocolatemoo53.com',
+  'https://invidious.tiekoetter.com',
+  'https://invidious.f5.si',
+];
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const PLAYLIST_ID_RE = /^[A-Za-z0-9_-]{10,}$/;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -257,6 +264,62 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
   return [...targets.values()];
 }
 
+export async function fetchInvidiousPlaylistPages(playlistId, { fetcher = fetch, maxPages = 20, delay = sleep, existingIds = new Set() } = {}) {
+  const videos = [];
+  const seen = new Set(existingIds);
+  const diagnostics = [];
+  let declaredCount = 0;
+  let providerUsed = '';
+  for (let page = 1; page <= maxPages; page += 1) {
+    let payload = null;
+    let selectedProvider = '';
+    for (const base of INVIDIOUS_PLAYLIST_INSTANCES) {
+      try {
+        const response = await fetcher(`${base}/api/v1/playlists/${encodeURIComponent(playlistId)}?page=${page}`, {
+          headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; DZ-VISION/1.0)' },
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!response.ok) continue;
+        const candidate = await response.json();
+        if (!Array.isArray(candidate?.videos)) continue;
+        payload = candidate;
+        selectedProvider = base;
+        break;
+      } catch {}
+    }
+    if (!payload) {
+      diagnostics.push({ provider: null, page, returned: 0, added: 0, error: 'all-invidious-instances-failed' });
+      break;
+    }
+    providerUsed ||= selectedProvider;
+    if (Number.isFinite(Number(payload.videoCount))) declaredCount = Math.max(declaredCount, Number(payload.videoCount));
+    let added = 0;
+    for (const entry of payload.videos) {
+      const videoId = String(entry?.videoId || entry?.video_id || '');
+      if (!VIDEO_ID_RE.test(videoId) || seen.has(videoId)) continue;
+      seen.add(videoId);
+      const thumbnail = Array.isArray(entry.videoThumbnails)
+        ? entry.videoThumbnails.find((image) => image?.quality === 'maxresdefault')?.url
+          || entry.videoThumbnails.find((image) => image?.quality === 'high')?.url
+          || entry.videoThumbnails[0]?.url
+        : '';
+      videos.push({
+        videoId,
+        title: textValue(entry.title) || 'بدون عنوان',
+        position: Number.isInteger(entry.index) ? entry.index : videos.length + 1,
+        durationText: Number(entry.lengthSeconds) > 0 ? String(entry.lengthSeconds) : '',
+        thumbnailUrl: thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        description: '',
+      });
+      added += 1;
+    }
+    diagnostics.push({ provider: selectedProvider, page, returned: payload.videos.length, added, declaredCount });
+    if (!added || (declaredCount > 0 && seen.size >= declaredCount)) break;
+    if (page < maxPages) await delay(REQUEST_DELAY_MS);
+  }
+  return { videos, diagnostics, declaredCount, provider: providerUsed };
+}
+
 export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = MAX_PAGES, delay = sleep } = {}) {
   const context = {
     client: { clientName: 'WEB', clientVersion: CLIENT_VERSION, hl: 'ar', gl: 'DZ' },
@@ -346,6 +409,24 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
       : context;
     body = { context: continuationContext, continuation: token, contentCheckOk: true, racyCheckOk: true };
     if (pageCount < maxPages) await delay(REQUEST_DELAY_MS);
+  }
+  let invidiousFallback = null;
+  if (target.expectedVideoCount && videos.length < target.expectedVideoCount) {
+    invidiousFallback = await fetchInvidiousPlaylistPages(target.playlistId, {
+      fetcher,
+      maxPages: Math.min(maxPages, 20),
+      delay,
+      existingIds: seenVideos,
+    });
+    for (const video of invidiousFallback.videos) {
+      if (seenVideos.has(video.videoId)) continue;
+      seenVideos.add(video.videoId);
+      videos.push(video);
+    }
+    for (const diagnostic of invidiousFallback.diagnostics) {
+      pageDiagnostics.push({ page: pageCount + 1 + diagnostic.page, provider: diagnostic.provider, returned: diagnostic.returned, added: diagnostic.added, hasContinuation: diagnostic.added > 0, fallback: 'invidious', error: diagnostic.error || null });
+    }
+    if (invidiousFallback.videos.length) pageCount += invidiousFallback.diagnostics.length;
   }
   if (!videos.length) {
     const responseKeys = firstPayload && typeof firstPayload === 'object' ? Object.keys(firstPayload).slice(0, 12).join(',') : 'no-response';

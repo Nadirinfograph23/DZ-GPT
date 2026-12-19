@@ -112,6 +112,30 @@ assert.equal(result.totalVideos, 2);
 assert.equal(result.title, 'Season 1');
 assert.equal(result.videos[1].position, 2);
 
+let officialPlaylistCalls = 0;
+const officialPlaylist = await (await import('../scripts/sync-dz-cinema-playlist-index.js')).fetchOfficialYouTubePlaylistPages(
+  'PL1234567890',
+  {
+    apiKey: 'unit-test-key',
+    fetcher: async (url) => {
+      officialPlaylistCalls += 1;
+      const page = Number(new URL(String(url)).searchParams.get('pageToken') === 'page-two' ? 2 : 1);
+      return { ok: true, json: async () => page === 1 ? {
+        pageInfo: { totalResults: 2 },
+        nextPageToken: 'page-two',
+        items: [{ snippet: { resourceId: { videoId: 'abcdefghijk' }, title: 'Official API trailer 1', position: 0 } }],
+      } : {
+        pageInfo: { totalResults: 2 },
+        items: [{ snippet: { resourceId: { videoId: 'lmnopqrstuv' }, title: 'Official API trailer 2', position: 1 } }],
+      } };
+    },
+    delay: async () => {},
+  },
+);
+assert.equal(officialPlaylist.videos.length, 2, 'official YouTube Data API pagination must retrieve every playlist page');
+assert.equal(officialPlaylistCalls, 2);
+assert.equal(officialPlaylist.declaredCount, 2);
+
 let fallbackCalls = 0;
 const fallbackPlaylist = await fetchPublicPlaylist(
   { playlistId: 'PL1234567890', title: 'Long action playlist', expectedVideoCount: 3 },

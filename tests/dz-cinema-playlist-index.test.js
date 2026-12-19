@@ -18,6 +18,10 @@ assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 52 && item
 assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 22 && item.videoId === '4Qb-uKoa5OU'));
 assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 28 && item.videoId === 'sjHHJkBcq8M'));
 assert.ok(mowgliCatalogEpisodes.some((item) => item.episodeNumber === 33 && item.videoId === 'MMqP8LSO6lc'));
+assert.equal(isEpisodeCandidate('adnan-and-lina-ar', 'الحلقة 01 - رحلة إلى المدينة'), true, 'curated series playlists may use playlist order when titles omit the series name');
+assert.equal(isEpisodeCandidate('grendizer-1975', 'رحلة إلى القمر الحلقة 01'), true, 'Grendizer episodes without the series name in the title should use playlist order');
+assert.equal(isEpisodeCandidate('jungle-book-mowgli', 'الحلقة 01 - رحلة الغابة', { strictTitleMatch: true }), false, 'channel-wide Mowgli uploads must retain strict title matching');
+assert.equal(isEpisodeCandidate('jungle-book-mowgli', 'ماوكلي فتى الأدغال الحلقة 01', { strictTitleMatch: true }), true);
 assert.equal(isEpisodeCandidate('grendizer-1975', 'Grendizer Opening Theme'), false);
 assert.equal(isEpisodeCandidate('falcons-of-earth', 'شرح مبسط أنواع الحرائق'), false);
 
@@ -83,6 +87,7 @@ assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1IRvxiYroLT00mLHmwHsJ3s' && target.seriesId === 'adnan-and-lina-ar'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PL7MUR3BzAAjXkLxktMSYUa4Y98N5OQRZz' && target.seriesId === 'flone-swiss-family-robinson'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'UUIIliRKeknP4fsjqTOTw99Q' && target.seriesId === 'jungle-book-mowgli'));
+assert.equal(discoveredTargets.find((target) => target.playlistId === 'UUIIliRKeknP4fsjqTOTw99Q')?.strictTitleMatch, true, 'channel uploads must remain title-filtered to avoid indexing unrelated videos');
 assert.equal(isEpisodeCandidate('jungle-book-mowgli', 'ماوكلي فتى الأدغال الحلقة 24 كاملة'), true);
 
 const payload = {

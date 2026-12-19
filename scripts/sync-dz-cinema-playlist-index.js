@@ -427,7 +427,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
       pageDiagnostics.push({ page: pageCount + 1 + diagnostic.page, provider: diagnostic.provider, returned: diagnostic.returned, added: diagnostic.added, hasContinuation: diagnostic.added > 0, fallback: 'invidious', error: diagnostic.error || null });
     }
     if (invidiousFallback.videos.length) pageCount += invidiousFallback.diagnostics.length;
-    if (target.expectedVideoCount && videos.length >= target.expectedVideoCount) stalled = false;
+    if ((target.expectedVideoCount && videos.length >= target.expectedVideoCount) || (invidiousFallback.declaredCount > 0 && videos.length >= invidiousFallback.declaredCount)) stalled = false;
   }
   if (!videos.length) {
     const responseKeys = firstPayload && typeof firstPayload === 'object' ? Object.keys(firstPayload).slice(0, 12).join(',') : 'no-response';

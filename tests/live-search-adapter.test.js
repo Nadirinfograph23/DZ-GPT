@@ -11,6 +11,7 @@ import {
 for (const query of ['وش صرا في الجزائر اليوم؟','آخر تطورات غزة هذا الأسبوع','سعر اليورو اليوم في الجزائر','ابحث عن آخر قرارات الحكومة']) {
   assert.equal(detectLiveSearchIntent(query).search,true,query);
 }
+assert.equal(detectLiveSearchIntent('من يشغل منصب رئيس الوزراء في بريطانيا؟').search,true,'current officeholder questions route to live research');
 for (const query of ['مرحبا','ما معنى الذكاء الاصطناعي؟','اكتب دالة JavaScript للفرز','ابحث عن طبيب أسنان في عنابة','حمّل هذا الفيديو https://youtu.be/abcdefghijk']) {
   assert.equal(detectLiveSearchIntent(query).search,false,query);
 }
@@ -29,7 +30,7 @@ const ranked=rankTrustedSearchResults([
   {name:'Duplicate title',url:'https://other.example/dup'},
 ],{freshness:'oneWeek',now:Date.parse('2026-12-19T09:00:00Z'),limit:8});
 assert.equal(ranked.length,3,'social and dated-old results are excluded; duplicate titles collapse');
-assert.equal(ranked[0].source,'www.reuters.com' === 'reuters.com' ? 'reuters.com' : ranked[0].source);
+assert.equal(ranked[0].source,'reuters.com');
 assert.equal(ranked[0].trusted,true,'trusted wire services rank before unverified publishers');
 
 const originalFetch=globalThis.fetch;

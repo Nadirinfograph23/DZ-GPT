@@ -374,13 +374,15 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
   for (const target of targets) {
     try {
       const result = await fetchPublicPlaylist(target, { fetcher, delay });
-      for (const [id, episode] of oldEpisodes) {
-        if (episode.seriesId === target.seriesId && episode.seasonNumber === target.seasonNumber && episode.playlistId === target.playlistId) oldEpisodes.delete(id);
+      for (const [id, entry] of oldEpisodes) {
+        const belongsToTarget = entry.playlistId === target.playlistId &&
+          (target.seriesId ? entry.seriesId === target.seriesId && entry.seasonNumber === target.seasonNumber : !entry.seriesId);
+        if (belongsToTarget) oldEpisodes.delete(id);
       }
       const candidates = makePlaylistRecords(target, result);
       let indexedCount = 0;
       for (const episode of candidates) {
-        const episodeKey = episode.episodeNumberSource === 'title'
+        const episodeKey = episode.seriesId && episode.episodeNumberSource === 'title'
           ? [episode.seriesId, episode.seasonNumber, episode.episodeNumber].join(':')
           : null;
         if (seenFreshVideoIds.has(episode.videoId) || (episodeKey && seenFreshEpisodeNumbers.has(episodeKey))) continue;
@@ -421,7 +423,7 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
   const seenEpisodeNumbers = new Set();
   for (const episode of [...freshEpisodes, ...staleEpisodes]) {
     if (seenVideoIds.has(episode.videoId)) continue;
-    const numberKey = episode.episodeNumberSource === 'title'
+    const numberKey = episode.seriesId && episode.episodeNumberSource === 'title'
       ? [episode.seriesId, episode.seasonNumber, episode.episodeNumber].join(':')
       : null;
     if (numberKey && seenEpisodeNumbers.has(numberKey)) continue;
@@ -430,10 +432,10 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
     itemsOut.push(episode);
   }
   const incompleteSeasons = new Set(playlists
-    .filter((entry) => ['partial', 'stale', 'unavailable', 'no-episode-matches'].includes(entry.status))
+    .filter((entry) => entry.seriesId && ['partial', 'stale', 'unavailable', 'no-episode-matches'].includes(entry.status))
     .map((entry) => [entry.seriesId, entry.seasonNumber].join(':')));
   for (const episode of itemsOut) {
-    if (incompleteSeasons.has([episode.seriesId, episode.seasonNumber].join(':'))) episode.playlistCountComplete = false;
+    if (episode.seriesId && incompleteSeasons.has([episode.seriesId, episode.seasonNumber].join(':'))) episode.playlistCountComplete = false;
   }
   return {
     schemaVersion: 1,

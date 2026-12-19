@@ -34,6 +34,12 @@ export interface CinemaItem {
   publishedAt?: string;
   reviewStatus?: 'pending' | 'approved';
   sourceName?: string;
+  /** Marks metadata returned by the on-demand YouTube discovery search. */
+  discoverySource?: 'youtube-search' | string;
+  /** YouTube Data API embed status; scraper-only results remain unverified until player load. */
+  embedStatus?: 'verified' | 'unverified' | string;
+  durationSeconds?: number;
+  viewCount?: number;
   sourceChannelUrl?: string;
   playbackUrl?: string;
   playbackType?: 'mp4' | 'hls' | 'mov';

@@ -36,7 +36,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Index public playlist metadata without an API key
+      - name: Index public playlist metadata (official API when configured, public mirrors otherwise)
+        env:
+          YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
         run: node scripts/sync-dz-cinema-playlist-index.js
       - name: Validate playlist index
         run: node tests/dz-cinema-playlist-index.test.js
@@ -51,7 +53,7 @@ jobs:
           title: 'DZ VISION: index public season and episode playlists'
           body: |
             Index public YouTube playlist metadata for season and cartoon catalogue entries.
-            No YouTube Data API key is used. Only public playlist titles, video IDs, ordering,
+            The official YouTube Data API is used only when YOUTUBE_DATA_API_KEY is configured; otherwise public playlist mirrors are tried. Only public playlist titles, video IDs, ordering,
             and displayed durations are indexed. No video bytes are downloaded or proxied.
             Failed/private/blocked playlists are marked unavailable or stale; no guessed counts
             are introduced. Review the generated season counts and episode numbering before merge.

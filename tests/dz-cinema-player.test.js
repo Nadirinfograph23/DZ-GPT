@@ -19,7 +19,7 @@ console.log('DZ CINÉMA internal player tests passed');
 
 const cinemaPage = readFileSync(new URL('../src/pages/DZCinema.tsx', import.meta.url), 'utf8');
 assert.match(cinemaPage, /const hasInternalPlayback = Boolean\(autoPlay && item\?\.playbackUrl && item\?\.playbackType\)/, 'selecting an internal episode must open its player immediately');
-assert.match(cinemaPage, /const hasPublisherPlayback = Boolean\(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && \(item\?\.videoId \|\| item\?\.playlistId\)\)/, 'selecting a YouTube episode or playlist must open the publisher player immediately');
+assert.match(cinemaPage, /const hasPublisherPlayback = Boolean\(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && \(item\?\.videoId \|\| item\?\.playlistId\) && \(item\?\.section !== 'trailers' \|\| item\?\.discoverySource === 'youtube-search'\)\)/, 'publisher playback must support catalogue and discovered trailer results');
 assert.match(cinemaPage, /detailsScrollRef\.current\?\.scrollTo\(\{ top: 0, behavior: 'smooth' \}\)/, 'selecting an episode must return the detail scroller to the docked player');
 assert.match(cinemaPage, /autoPlay=\{autoPlayItemId === selectedItem\.id\}/, 'episode selection must explicitly request immediate playback');
 assert.match(cinemaPage, /dzc-series-episode-thumb/, 'episode rows must show thumbnail previews');

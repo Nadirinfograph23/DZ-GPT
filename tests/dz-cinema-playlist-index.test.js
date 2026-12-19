@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildPlaylistTargets, normalizeEpisodeNumber, inferPlaylistSeasonNumber, isEpisodeCandidate, extractInitialData, collectRenderers, fetchPublicPlaylist, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
+import { buildPlaylistTargets, normalizeEpisodeNumber, inferPlaylistSeasonNumber, isEpisodeCandidate, extractInitialData, collectRenderers, fetchPublicPlaylist, fetchInvidiousPlaylistPages, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
 import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.equal(normalizeEpisodeNumber('النمر المقنع الحلقة ١٢ كاملة'), 12);
@@ -111,6 +111,116 @@ assert.equal(calls, 2);
 assert.equal(result.totalVideos, 2);
 assert.equal(result.title, 'Season 1');
 assert.equal(result.videos[1].position, 2);
+
+const recoveredBlockedPlaylist = await fetchPublicPlaylist(
+  { playlistId: 'PL1234567890', title: 'Playlist blocked by primary endpoint' },
+  {
+    fetcher: async (url) => {
+      if (String(url).includes('/youtubei/v1/browse')) return { ok: false, status: 403, json: async () => ({}) };
+      if (String(url).includes('/api/v1/playlists/')) return { ok: true, json: async () => ({
+        videoCount: 1,
+        videos: [{ videoId: 'abcdefghijk', title: 'Recovered after HTTP 403', index: 0 }],
+      }) };
+      return { ok: false, status: 503, json: async () => ({}) };
+    },
+    delay: async () => {},
+  },
+);
+assert.equal(recoveredBlockedPlaylist.totalVideos, 1, 'mirror recovery must continue when the primary YouTube browse endpoint is blocked');
+assert.equal(recoveredBlockedPlaylist.truncated, false);
+
+const overlapRecovery = await fetchInvidiousPlaylistPages('PL1234567890', {
+  existingIds: new Set(['abcdefghijk']),
+  fetcher: async (url) => {
+    const page = Number(new URL(String(url)).searchParams.get('page'));
+    return { ok: true, json: async () => ({
+      videoCount: 2,
+      videos: page === 1
+        ? [{ videoId: 'abcdefghijk', title: 'Already indexed', index: 0 }]
+        : [{ videoId: 'lmnopqrstuv', title: 'New after overlapping page', index: 1 }],
+    }) };
+  },
+  delay: async () => {},
+});
+assert.equal(overlapRecovery.videos.length, 1, 'overlapping mirror pages must continue until new unique videos are found');
+assert.equal(overlapRecovery.diagnostics.length, 2);
+
+const recoveredEmptyPlaylist = await fetchPublicPlaylist(
+  { playlistId: 'PL1234567890', title: 'Playlist available only through mirror' },
+  {
+    fetcher: async (url) => {
+      if (String(url).includes('/youtubei/v1/browse')) return { ok: true, json: async () => ({ contents: { playlistVideoListRenderer: { contents: [] } } }) };
+      if (String(url).includes('/api/v1/playlists/')) return { ok: true, json: async () => ({
+        videoCount: 1,
+        videos: [{ videoId: 'abcdefghijk', title: 'Recovered public video', index: 0 }],
+      }) };
+      return { ok: false, status: 503, json: async () => ({}) };
+    },
+    delay: async () => {},
+  },
+);
+assert.equal(recoveredEmptyPlaylist.totalVideos, 1, 'public mirror fallback must also run when YouTube returns an empty first page');
+assert.equal(recoveredEmptyPlaylist.truncated, false);
+
+let officialPlaylistCalls = 0;
+const officialPlaylist = await (await import('../scripts/sync-dz-cinema-playlist-index.js')).fetchOfficialYouTubePlaylistPages(
+  'PL1234567890',
+  {
+    apiKey: 'unit-test-key',
+    fetcher: async (url) => {
+      officialPlaylistCalls += 1;
+      const page = Number(new URL(String(url)).searchParams.get('pageToken') === 'page-two' ? 2 : 1);
+      return { ok: true, json: async () => page === 1 ? {
+        pageInfo: { totalResults: 2 },
+        nextPageToken: 'page-two',
+        items: [{ snippet: { resourceId: { videoId: 'abcdefghijk' }, title: 'Official API trailer 1', position: 0 } }],
+      } : {
+        pageInfo: { totalResults: 2 },
+        items: [{ snippet: { resourceId: { videoId: 'lmnopqrstuv' }, title: 'Official API trailer 2', position: 1 } }],
+      } };
+    },
+    delay: async () => {},
+  },
+);
+assert.equal(officialPlaylist.videos.length, 2, 'official YouTube Data API pagination must retrieve every playlist page');
+assert.equal(officialPlaylistCalls, 2);
+assert.equal(officialPlaylist.declaredCount, 2);
+
+let fallbackCalls = 0;
+const fallbackPlaylist = await fetchPublicPlaylist(
+  { playlistId: 'PL1234567890', title: 'Long action playlist', expectedVideoCount: 3 },
+  {
+    fetcher: async (url, init) => {
+      if (String(url).includes('/youtubei/v1/browse')) {
+        const body = JSON.parse(init.body);
+        if (!body.continuation) return { ok: true, json: async () => ({
+          contents: { playlistVideoListRenderer: { contents: [
+            { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { simpleText: 'Action Trailer 1' } } },
+            { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'blocked-continuation' } } } },
+          ] } },
+        }) };
+        return { ok: true, json: async () => ({ contents: { playlistVideoListContinuation: { contents: [] } } }) };
+      }
+      if (String(url).includes('/api/v1/playlists/')) {
+        fallbackCalls += 1;
+        const page = Number(new URL(String(url)).searchParams.get('page'));
+        return { ok: true, json: async () => ({
+          videoCount: 3,
+          videos: page === 1 ? [
+            { videoId: 'abcdefghijk', title: 'Action Trailer 1', index: 1 },
+            { videoId: 'lmnopqrstuv', title: 'Action Trailer 2', index: 2 },
+          ] : [{ videoId: 'zyxwvutsrqp', title: 'Action Trailer 3', index: 3 }],
+        }) };
+      }
+      return { ok: false, status: 503, json: async () => ({}) };
+    },
+    delay: async () => {},
+  },
+);
+assert.equal(fallbackPlaylist.totalVideos, 3, 'Invidious playlist-page fallback must recover entries after YouTube continuation stalls');
+assert.equal(fallbackPlaylist.truncated, false, 'fallback must clear the partial state once the expected count is recovered');
+assert.ok(fallbackCalls >= 2, 'fallback must walk multiple playlist pages');
+assert.deepEqual(fallbackPlaylist.videos.map((video) => video.videoId), ['abcdefghijk', 'lmnopqrstuv', 'zyxwvutsrqp']);
 
 let syncCalls = 0;
 const synced = await syncPlaylistIndex({

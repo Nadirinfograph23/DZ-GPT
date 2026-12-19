@@ -214,8 +214,40 @@ export const CINEMA_SOURCES = [
     sections: ['documentary'],
     note: 'منصة بث وليست قائمة YouTube عامة؛ لا يُعرض محتواها كقابل للتشغيل دون مسار تضمين مصرح به داخل DZ VISION.'
   },
+  {
+    id: 'joe-hattab', name: 'Joe HaTTab | جو حطاب', type: 'صانع محتوى ورحلات وثائقية', region: 'عربي', language: 'العربية',
+    url: 'https://www.youtube.com/@JoeHattab', sections: ['creators-ar'], note: 'قناة صانع محتوى وثائقي وسفر؛ التشغيل حسب إعدادات الناشر.'
+  },
+  {
+    id: 'khoubai', name: 'Khoubai | خُبيب', type: 'صانع محتوى ورحلات', region: 'الجزائر', language: 'العربية',
+    url: 'https://www.youtube.com/@Khoubai', sections: ['creators-ar'], note: 'قناة رحلات ومغامرات جزائرية؛ التشغيل حسب إعدادات الناشر.'
+  },
+  {
+    id: 'mehdi-chettah', name: 'Mehdi Chettah | مهدي شطاح', type: 'صانع محتوى وثائقي ميداني', region: 'الجزائر', language: 'العربية',
+    url: 'https://www.youtube.com/@mehdi_chettah', sections: ['creators-ar'], note: 'وثائقيات ميدانية وثقافات وشعوب؛ التشغيل حسب إعدادات الناشر.'
+  },
+  {
+    id: 'ibn-hattuta', name: 'Ibn Hattuta | ابن حتوتة', type: 'رحلات وثقافات', region: 'عربي', language: 'العربية',
+    url: 'https://www.youtube.com/@IBNHATTUTA', sections: ['creators-ar'], note: 'قناة رحلات حول العالم؛ التشغيل حسب إعدادات الناشر.'
+  },
+  {
+    id: 'omar-farooq', name: 'Omar Farooq | عمر فاروق', type: 'تجارب اجتماعية ووثائقيات', region: 'البحرين', language: 'العربية',
+    url: 'https://www.youtube.com/@omr94', sections: ['creators-ar'], note: 'محتوى تجارب وثقافات ورحلات؛ التشغيل حسب إعدادات الناشر.'
+  },
+  {
+    id: 'rahalista', name: 'Rahalista | رحاليستا', type: 'رحلات وثقافات', region: 'ليبيا', language: 'العربية',
+    url: 'https://www.youtube.com/@Rahalista', sections: ['creators-ar'], note: 'رحلات وعادات الشعوب والوجهات النادرة؛ التشغيل حسب إعدادات الناشر.'
+  },
+  {
+    id: 'ibra-traveler', name: 'IBra Traveler | إبراهيم المسافر', type: 'رحلات وثقافات', region: 'المغرب', language: 'العربية',
+    url: 'https://www.youtube.com/@ibratraveler7794', sections: ['creators-ar'], note: 'رحلات وقصص من ثقافات وقبائل حول العالم؛ التشغيل حسب إعدادات الناشر.'
+  },
+  {
+    id: 'lgawri', name: "L'Gawri", type: 'سفر ومغامرات', region: 'الجزائر', language: 'العربية',
+    url: 'https://www.youtube.com/@lgawrii', sections: ['creators-ar'], note: 'قناة سفر ومغامرات؛ التشغيل حسب إعدادات الناشر.'
+  },
 ];
-
+ 
 /**
  * Official trailer publishers; discovery links only, not a guarantee of title availability.
  */

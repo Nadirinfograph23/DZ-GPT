@@ -293,3 +293,5 @@ assert.ok(DOCUMENTARY_ITEMS.filter((item) => item.id.startsWith('playlist-202612
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.categoryIds.includes('space')), 'space-related documentaries must be grouped in the space shelf');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.categoryIds.includes('exploration')), 'exploration documentaries must be grouped in the exploration shelf');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.categoryIds.includes('culture')), 'culture documentaries must be grouped in the culture shelf');
+
+assert.ok(ARAB_CREATOR_DIRECTORIES.every((creator) => creator.shortName && creator.avatarUrl), 'every Arab creator icon must have a visible fallback label and avatar image');

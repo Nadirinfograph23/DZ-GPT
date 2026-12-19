@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { createServerVersionKey, hasClientCommitMismatch, normalizeCommitSha, shouldShowUpdate } from '../src/lib/version-check-state.js'
 
 const older = '1111111111111111111111111111111111111111'
@@ -25,5 +26,12 @@ assert.equal(shouldShowUpdate({ storedDeployTs: '2026-10-10T09:00:00.000Z', depl
 assert.equal(shouldShowUpdate({ storedDeployTs: '2026-10-10T09:00:00.000Z', deployTs: deploy, clientCommit: older, serverCommit: current, dismissedVersionKey: createServerVersionKey('2026-10-10T09:00:00.000Z', current) }), true)
 // Without server SHA, preserve timestamp behavior without inventing a mismatch.
 assert.equal(shouldShowUpdate({ deployTs: deploy, clientCommit: older, serverCommit: '', dismissedVersionKey: null }), false)
+
+const wranglerConfig = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+assert.match(wranglerConfig, /run_worker_first = \["\/api\/\*", "\/ws\/\*", "\/version\.json"\]/,
+  'the exact /version.json route must invoke the Worker before static asset matching');
+const deployWorkflow = readFileSync(new URL('../.github/workflows/deploy-cloudflare-worker.yml', import.meta.url), 'utf8');
+assert.match(deployWorkflow, /dist\/\.assetsignore/,
+  'deployment must exclude the stale static version marker so the Worker can serve generated build info');
 
 console.log('Version checker state tests passed (12 assertions)')

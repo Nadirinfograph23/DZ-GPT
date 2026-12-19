@@ -272,6 +272,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
   const pageDiagnostics = [];
   let playlistTitle = target.title;
   let firstPayload = null;
+  let visitorData = null;
   while (body && pageCount < maxPages) {
     const requestHeaders = {
       'content-type': 'application/json',
@@ -290,6 +291,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     if (!response.ok) throw new Error('YouTube playlist endpoint HTTP ' + response.status);
     let payload = await response.json();
     if (payload?.error) throw new Error('YouTube playlist endpoint returned an error');
+    if (!visitorData && typeof payload?.responseContext?.visitorData === 'string') visitorData = payload.responseContext.visitorData;
     let found = collectRenderers(payload);
     if (pageCount === 0 && !found.videos.length) {
       const pageResponse = await fetcher('https://www.youtube.com/playlist?list=' + encodeURIComponent(target.playlistId), {
@@ -328,6 +330,10 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
       lastVideoId: found.videos[found.videos.length - 1]?.videoId || null,
       hasContinuation: Boolean(token),
       continuationPrefix: token ? String(token).slice(0, 14) : null,
+      responseKeys: Object.keys(payload || {}).slice(0, 12),
+      rendererKeys: found.rendererKeys,
+      videoNodes: found.videoIdPaths.length,
+      alertText: textValue(payload?.alerts?.[0]?.alertRenderer?.text) || textValue(payload?.alertRenderer?.text) || null,
     });
     if (pageCount > 1 && addedThisPage === 0) {
       stalled = Boolean(token) || Boolean(target.expectedVideoCount && videos.length < target.expectedVideoCount);
@@ -335,7 +341,10 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     }
     if (!token || seenTokens.has(token)) break;
     seenTokens.add(token);
-    body = { context, continuation: token, contentCheckOk: true, racyCheckOk: true };
+    const continuationContext = visitorData
+      ? { ...context, client: { ...context.client, visitorData } }
+      : context;
+    body = { context: continuationContext, continuation: token, contentCheckOk: true, racyCheckOk: true };
     if (pageCount < maxPages) await delay(REQUEST_DELAY_MS);
   }
   if (!videos.length) {

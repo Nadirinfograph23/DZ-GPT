@@ -86,6 +86,7 @@ assert.ok(discoveredTargets.some((target) => target.playlistId === 'UUIIliRKeknP
 assert.equal(isEpisodeCandidate('jungle-book-mowgli', 'ماوكلي فتى الأدغال الحلقة 24 كاملة'), true);
 
 const payload = {
+  responseContext: { visitorData: 'test-visitor-data' },
   header: { playlistHeaderRenderer: { title: { simpleText: 'Season 1' } } },
   items: [
     { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { runs: [{ text: 'Voltron Force Episode 1' }] }, index: { simpleText: '1' }, lengthText: { simpleText: '22:10' }, thumbnail: { thumbnails: [{ url: 'https://img/1' }] } } },
@@ -101,6 +102,7 @@ let calls = 0;
 const fetcher = async (_url, init) => {
   calls += 1;
   const body = JSON.parse(init.body);
+  if (body.continuation) assert.equal(body.context.client.visitorData, 'test-visitor-data', 'YouTube continuation requests must retain visitorData from the first page');
   const data = body.continuation ? nextPayload : payload;
   return { ok: true, json: async () => data };
 };

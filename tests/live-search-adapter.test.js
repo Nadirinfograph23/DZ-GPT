@@ -11,7 +11,7 @@ import {
 for (const query of ['وش صرا في الجزائر اليوم؟','آخر تطورات غزة هذا الأسبوع','سعر اليورو اليوم في الجزائر','ابحث عن آخر قرارات الحكومة']) {
   assert.equal(detectLiveSearchIntent(query).search,true,query);
 }
-assert.equal(detectLiveSearchIntent('من يشغل منصب رئيس الوزراء في بريطانيا؟').search,true,'current officeholder questions route to live research');
+assert.equal(detectLiveSearchIntent('من يشغل منصب رئيس الوزراء في بريطانيا؟').search,true,'current officeholder questions route to live research');\nassert.equal(detectLiveSearchIntent('من هو الرئيس؟').search,true,'direct incumbent questions route to live research');\nassert.equal(detectLiveSearchIntent('من هو الرئيس السابق؟').search,false,'historical officeholder questions stay out of live-current routing');
 for (const query of ['مرحبا','ما معنى الذكاء الاصطناعي؟','اكتب دالة JavaScript للفرز','ابحث عن طبيب أسنان في عنابة','حمّل هذا الفيديو https://youtu.be/abcdefghijk']) {
   assert.equal(detectLiveSearchIntent(query).search,false,query);
 }

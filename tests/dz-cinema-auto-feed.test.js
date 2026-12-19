@@ -45,7 +45,9 @@ const mockFetch = async (url) => ({
 });
 const result = await discoverFeed({ fetcher: mockFetch, sources: mockSources, previous: { items: [], channelIds: {} }, now });
 assert.equal(result.payload.items.length, 1);
-assert.equal(result.payload.items[0].reviewStatus, 'pending');
+assert.equal(result.payload.items[0].reviewStatus, 'published');
+assert.match(result.payload.items[0].description, /مشغل YouTube الرسمي داخل DZ VISION/);
+assert.doesNotMatch(result.payload.items[0].kind, /قيد المراجعة/);
 assert.equal(result.payload.items[0].section, 'trailers');
 assert.equal(result.payload.items[0].officialUrl, 'https://www.youtube.com/watch?v=abcdefghijk');
 assert.equal(result.payload.items[0].thumbnailUrl, 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg');

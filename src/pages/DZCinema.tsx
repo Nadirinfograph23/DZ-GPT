@@ -692,8 +692,10 @@ export default function DZCinema() {
             </section>
           ))
         ) : (
-          <div className="dzc-card-grid">{sectionItems.slice(0, visibleCountByShelf[activeSection] || initialShelfCount).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
-          {sectionItems.length > (visibleCountByShelf[activeSection] || initialShelfCount) && <div className="dzc-load-more-row"><button className="dzc-secondary-button dzc-load-more" onClick={() => loadMoreShelf(activeSection, visibleCountByShelf[activeSection] || initialShelfCount)}>تحميل المزيد · {sectionItems.length - (visibleCountByShelf[activeSection] || initialShelfCount)} متبقٍ</button></div>}
+          <>
+            <div className="dzc-card-grid">{sectionItems.slice(0, visibleCountByShelf[activeSection] || initialShelfCount).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
+            {sectionItems.length > (visibleCountByShelf[activeSection] || initialShelfCount) && <div className="dzc-load-more-row"><button className="dzc-secondary-button dzc-load-more" onClick={() => loadMoreShelf(activeSection, visibleCountByShelf[activeSection] || initialShelfCount)}>تحميل المزيد · {sectionItems.length - (visibleCountByShelf[activeSection] || initialShelfCount)} متبقٍ</button></div>}
+          </>
         )}
 
         {activeSection === 'home' && (

@@ -1001,3 +1001,15 @@
 .dzc-discovery-error{margin:8px 0;color:#ff9da7;font-size:12px}
 .dzc-discovery-note{margin:8px 0 12px;color:#9ca8b8;font-size:11px;line-height:1.8}
 @media(max-width:680px){.dzc-discovery-trigger{min-height:35px;padding:0 8px;font-size:10px}.dzc-discovery-trigger span{display:none}.dzc-discovery-panel{padding:13px;margin-inline:-2px}.dzc-discovery-action{align-items:flex-start;flex-direction:column}.dzc-discovery-action .dzc-primary-button{width:100%}}
+
+/* Arab creator channels: Netflix-style horizontal rail with circular channel avatars. */
+.dzc-page .dzc-creator-panel{margin-bottom:24px}
+.dzc-page .dzc-creator-rail{display:flex;align-items:flex-start;gap:18px;overflow-x:auto;overflow-y:hidden;padding:8px 3px 16px;scrollbar-width:thin;scrollbar-color:#454b58 transparent;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.dzc-page .dzc-creator-channel{flex:0 0 104px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;color:#f1f1f1;text-decoration:none;text-align:center;scroll-snap-align:start}
+.dzc-page .dzc-creator-avatar{position:relative;width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;overflow:hidden;border:2px solid rgba(255,255,255,.22);border-radius:50%;background:radial-gradient(circle at 30% 20%,#34343a,#101014 72%);box-shadow:0 5px 18px rgba(0,0,0,.42);transition:border-color .18s,transform .18s}
+.dzc-page .dzc-creator-channel:hover .dzc-creator-avatar{border-color:#e50914;transform:scale(1.045)}
+.dzc-page .dzc-creator-avatar-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800;letter-spacing:-1px}
+.dzc-page .dzc-creator-avatar img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#151515}
+.dzc-page .dzc-creator-channel>strong{max-width:104px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10px;font-weight:650;line-height:1.45}
+.dzc-page .dzc-creator-channel>small{color:#9299a5;font-size:9px;line-height:1.4}
+@media(max-width:600px){.dzc-page .dzc-creator-rail{gap:13px;margin-inline:-4px;padding-inline:4px}.dzc-page .dzc-creator-channel{flex-basis:88px}.dzc-page .dzc-creator-avatar{width:66px;height:66px;flex-basis:66px}.dzc-page .dzc-creator-channel>strong{font-size:9px}}

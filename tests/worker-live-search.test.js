@@ -307,7 +307,7 @@ const egyptOfficialCandidate = inferOfficeholderFromOfficialPages([{
   source: 'Official Presidency of Egypt',
   publisherUrl: 'https://www.presidency.eg/ar/News',
   published: '2026-12-18T12:00:00Z',
-}], egyptIntent);
+}], egyptVerbBoundaryIntent);
 assert.equal(egyptOfficialCandidate?.labelAr, 'عبد الفتاح السيسي', 'country adjectives and action verbs must be separated from the actual officeholder name');
 
 const officialOnlyCandidate = inferOfficeholderFromOfficialPages([{

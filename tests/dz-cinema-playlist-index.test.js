@@ -111,4 +111,72 @@ assert.equal(synced.playlists[0].status, 'indexed');
 assert.equal(synced.playlists[0].totalVideos, 2);
 assert.equal(synced.items[0].episodeNumber, 1);
 assert.equal(synced.items[0].videoId, 'abcdefghijk');
+
+const genericTargets = buildPlaylistTargets([
+  { id: 'trailers', title: 'Action trailers', playlistId: 'PL1234567890', section: 'trailers', kind: 'إعلان سينمائي' },
+  { id: 'docs', title: 'Documentary list', playlistId: 'PL0987654321', section: 'documentary' },
+]);
+assert.equal(genericTargets.length, 2, 'standalone trailer and documentary playlists must be indexed without seriesId');
+assert.equal(genericTargets[0].seriesId, null);
+assert.equal(genericTargets[0].section, 'trailers');
+
+let genericCalls = 0;
+const genericSynced = await syncPlaylistIndex({
+  items: [{ id: 'trailers', title: 'Action trailers', playlistId: 'PL1234567890', section: 'trailers', kind: 'إعلان سينمائي', sourceId: 'youtube-community-playlists' }],
+  previous: { playlists: [], items: [] },
+  fetcher: async (_url, init) => {
+    genericCalls += 1;
+    const body = JSON.parse(init.body);
+    const data = body.continuation
+      ? { contents: { playlistVideoListContinuation: { contents: [
+          { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Official Action Trailer 2' }, index: { simpleText: '2' } } },
+        ] } } }
+      : { contents: { playlistVideoListRenderer: { contents: [
+          { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { simpleText: 'Official Action Trailer 1' }, index: { simpleText: '1' } } },
+          { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'generic-next' } } } },
+        ] } } };
+    return { ok: true, json: async () => data };
+  },
+  delay: async () => {},
+});
+assert.equal(genericCalls, 2, 'standalone playlist continuation pages must be fetched');
+assert.equal(genericSynced.playlists[0].status, 'indexed');
+assert.equal(genericSynced.playlists[0].totalVideos, 2);
+assert.equal(genericSynced.items.length, 2, 'all public trailer playlist videos must be indexed, not filtered as non-episodes');
+assert.ok(genericSynced.items.every((item) => item.section === 'trailers' && item.playlistId === 'PL1234567890'));
+assert.ok(genericSynced.items.every((item) => !item.seriesId && !item.episodeNumber));
+
+
+const genericTargets = buildPlaylistTargets([
+  { id: 'trailers', title: 'Action trailers', playlistId: 'PL1234567890', section: 'trailers', kind: 'إعلان سينمائي' },
+  { id: 'docs', title: 'Documentary list', playlistId: 'PL0987654321', section: 'documentary' },
+]);
+assert.equal(genericTargets.length, 2, 'standalone trailer and documentary playlists must be indexed without seriesId');
+assert.equal(genericTargets[0].seriesId, null);
+assert.equal(genericTargets[0].section, 'trailers');
+
+let genericCalls = 0;
+const genericSynced = await syncPlaylistIndex({
+  items: [{ id: 'trailers', title: 'Action trailers', playlistId: 'PL1234567890', section: 'trailers', kind: 'إعلان سينمائي', sourceId: 'youtube-community-playlists' }],
+  previous: { playlists: [], items: [] },
+  fetcher: async (_url, init) => {
+    genericCalls += 1;
+    const body = JSON.parse(init.body);
+    const data = body.continuation
+      ? { items: [{ playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Official Action Trailer 2' }, index: { simpleText: '2' } } }] }
+      : { items: [
+          { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { simpleText: 'Official Action Trailer 1' }, index: { simpleText: '1' } } },
+          { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'generic-next' } } } },
+        ] };
+    return { ok: true, json: async () => data };
+  },
+  delay: async () => {},
+});
+assert.equal(genericCalls, 2, 'standalone playlist continuation pages must be fetched');
+assert.equal(genericSynced.playlists[0].status, 'indexed');
+assert.equal(genericSynced.playlists[0].totalVideos, 2);
+assert.equal(genericSynced.items.length, 2, 'all public trailer playlist videos must be indexed, not filtered as non-episodes');
+assert.ok(genericSynced.items.every((item) => item.section === 'trailers' && item.playlistId === 'PL1234567890'));
+assert.ok(genericSynced.items.every((item) => !item.seriesId && !item.episodeNumber));
+
 console.log('DZ VISION public playlist index tests passed');

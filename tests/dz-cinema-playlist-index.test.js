@@ -128,11 +128,13 @@ const genericSynced = await syncPlaylistIndex({
     genericCalls += 1;
     const body = JSON.parse(init.body);
     const data = body.continuation
-      ? { items: [{ playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Official Action Trailer 2' }, index: { simpleText: '2' } }] }
-      : { items: [
+      ? { contents: { playlistVideoListContinuation: { contents: [
+          { playlistVideoRenderer: { videoId: 'lmnopqrstuv', title: { simpleText: 'Official Action Trailer 2' }, index: { simpleText: '2' } } },
+        ] } } }
+      : { contents: { playlistVideoListRenderer: { contents: [
           { playlistVideoRenderer: { videoId: 'abcdefghijk', title: { simpleText: 'Official Action Trailer 1' }, index: { simpleText: '1' } } },
           { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'generic-next' } } } },
-        ] };
+        ] } } };
     return { ok: true, json: async () => data };
   },
   delay: async () => {},

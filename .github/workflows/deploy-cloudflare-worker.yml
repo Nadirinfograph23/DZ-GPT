@@ -99,6 +99,12 @@ jobs:
       - name: Build application assets
         run: npm run build
 
+      - name: Keep version marker Worker-generated, not a stale static asset
+        shell: bash
+        run: |
+          test -s dist/version.json
+          printf 'version.json\\n' > dist/.assetsignore
+
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v4
         with:

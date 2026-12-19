@@ -1095,7 +1095,7 @@ async function fetchChatDirect(request, env = {}) {
           }), { headers: corsHeaders })
         }
       }
-      if (isNewsEventQuestion(lastUser) && !research?.context) {
+      if (research?.context && !requiresCurrentOfficeholderVerification) liveSearchFallbackNotice = true;\n      if (isNewsEventQuestion(lastUser) && !research?.context) {
         return new Response(JSON.stringify({
           content: 'لم أتمكن من العثور على تغطية إخبارية حديثة وموثوقة لهذا الحدث الآن. حاول بصياغة اسم الحدث أو المكان بشكل أدق؛ لن أخمّن تفاصيل غير متاحة.',
           model: 'live-news-unavailable',

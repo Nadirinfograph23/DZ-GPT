@@ -18,6 +18,7 @@ assert.doesNotMatch(player, /fetch\s*\(/, 'video must not be proxied through the
 console.log('DZ CINÉMA internal player tests passed');
 
 const cinemaPage = readFileSync(new URL('../src/pages/DZCinema.tsx', import.meta.url), 'utf8');
+assert.doesNotMatch(cinemaPage, /className="dzc-back"[\s\S]{0,180}navigate\(-1\)/, 'the redundant back button beside the DZ VISION search bar must stay removed');
 assert.match(cinemaPage, /const hasInternalPlayback = Boolean\(autoPlay && item\?\.playbackUrl && item\?\.playbackType\)/, 'selecting an internal episode must open its player immediately');
 assert.match(cinemaPage, /const hasPublisherPlayback = Boolean\(autoPlay && !hasInternalPlayback && !hasTrailerPlayback && \(item\?\.videoId \|\| item\?\.playlistId\) && \(item\?\.section !== 'trailers' \|\| item\?\.discoverySource === 'youtube-search'\)\)/, 'publisher playback must support catalogue and discovered trailer results');
 assert.match(cinemaPage, /detailsScrollRef\.current\?\.scrollTo\(\{ top: 0, behavior: 'smooth' \}\)/, 'selecting an episode must return the detail scroller to the docked player');

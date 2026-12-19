@@ -571,7 +571,7 @@ export default function DZCinema() {
           ))}
         </nav>
         <div className="dzc-header-actions">
-          <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن فيلم أو مسلسل أو وثائقي أو كرتون..." aria-label="بحث في DZ VISION" /></label>
+          <label className="dzc-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { setShowDiscovery(true); void runDiscoverySearch(); } }} placeholder="ابحث عن فيلم أو مسلسل أو وثائقي أو كرتون..." aria-label="بحث في DZ VISION" /></label>
           <button className={`dzc-discovery-trigger ${showDiscovery ? 'active' : ''}`} onClick={() => setShowDiscovery((open) => !open)} aria-label="فتح محرك البحث الشامل" aria-expanded={showDiscovery}><Search size={15}/><span>بحث شامل</span></button>
           <button className="dzc-back" onClick={() => navigate(-1)}><ArrowLeft size={17} /><span>رجوع</span></button>
         </div>

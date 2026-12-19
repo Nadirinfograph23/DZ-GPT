@@ -105,6 +105,20 @@ export function collectRenderers(root) {
     if (listContext && value.videoId && value.title) {
       addRenderer(value, path);
     }
+    // YouTube sometimes places pagination tokens on the list renderer itself
+    // instead of rendering a continuation item in its contents.
+    if (Array.isArray(value.continuations)) {
+      for (const continuationData of value.continuations) {
+        const token = continuationData?.nextContinuationData?.continuation
+          || continuationData?.reloadContinuationData?.continuation
+          || continuationData?.continuationCommand?.token;
+        if (token) continuation = token;
+      }
+    }
+    const directContinuation = value.nextContinuationData?.continuation
+      || value.reloadContinuationData?.continuation
+      || value.continuationCommand?.token;
+    if (directContinuation) continuation = directContinuation;
     if (value.continuationItemViewModel) {
       rendererKeys.add('continuationItemViewModel');
       const token = value.continuationItemViewModel.continuationCommand?.innertubeCommand?.continuationCommand?.token
@@ -232,6 +246,7 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
       sourceName: item.sourceName || '',
       sourceChannelUrl: item.sourceChannelUrl || '',
       description: item.description || 'فُهرس هذا الفيديو من قائمة YouTube العامة. تُحدد إمكانية تشغيله حسب إعدادات الناشر والإتاحة في الجزائر.',
+      expectedVideoCount: Number.isInteger(item.expectedVideoCount) && item.expectedVideoCount > 0 ? item.expectedVideoCount : undefined,
     });
   }
   return [...targets.values()];
@@ -248,6 +263,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
   const seenVideos = new Set();
   const seenTokens = new Set();
   let pageCount = 0;
+  let stalled = false;
   let playlistTitle = target.title;
   let firstPayload = null;
   while (body && pageCount < maxPages) {
@@ -289,13 +305,19 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     if (pageCount === 0) firstPayload = payload;
     const header = payload?.header?.playlistHeaderRenderer;
     if (header?.title) playlistTitle = textValue(header.title) || playlistTitle;
+    let addedThisPage = 0;
     for (const video of found.videos) {
       if (seenVideos.has(video.videoId)) continue;
       seenVideos.add(video.videoId);
       videos.push(video);
+      addedThisPage += 1;
     }
     pageCount += 1;
     const token = found.continuation;
+    if (pageCount > 1 && addedThisPage === 0) {
+      stalled = Boolean(token) || Boolean(target.expectedVideoCount && videos.length < target.expectedVideoCount);
+      break;
+    }
     if (!token || seenTokens.has(token)) break;
     seenTokens.add(token);
     body = { context, continuation: token, contentCheckOk: true, racyCheckOk: true };
@@ -312,7 +334,8 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     title: playlistTitle,
     fetchedAt: new Date().toISOString(),
     pageCount,
-    truncated: pageCount >= maxPages,
+    truncated: pageCount >= maxPages || stalled || Boolean(target.expectedVideoCount && videos.length < target.expectedVideoCount),
+    expectedVideos: Number.isInteger(target.expectedVideoCount) ? target.expectedVideoCount : undefined,
     totalVideos: videos.length,
     videos,
   };
@@ -401,6 +424,7 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
         pageCount: result.pageCount,
         truncated: result.truncated,
         totalVideos: result.totalVideos,
+        expectedVideos: result.expectedVideos,
         indexedVideos: indexedCount,
         filteredVideos: Math.max(0, result.totalVideos - indexedCount),
         status: result.truncated ? 'partial' : indexedCount ? 'indexed' : target.seriesId && SERIES_TITLE_ALIASES[target.seriesId] ? 'no-episode-matches' : 'empty',

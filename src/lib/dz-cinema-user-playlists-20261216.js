@@ -113,6 +113,7 @@ export const ADDITIONAL_ACTION_TRAILER_PLAYLISTS = [
     language: 'الإنجليزية',
     sourceId: 'youtube-community-playlists',
     playlistId: 'PLiBtXoPuGzs7psc8FbT3Yy7Uj2cR9IQ6x',
+    expectedVideoCount: 1300,
     officialUrl: 'https://www.youtube.com/playlist?list=PLiBtXoPuGzs7psc8FbT3Yy7Uj2cR9IQ6x',
     thumbnailUrl: '/dz-vision-covers/default-poster.svg',
     posterUrl: '/dz-vision-covers/default-poster.svg',

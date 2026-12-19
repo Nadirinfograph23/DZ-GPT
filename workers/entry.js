@@ -1103,13 +1103,9 @@ async function fetchChatDirect(request, env = {}) {
       }
       if (research?.context && !requiresCurrentOfficeholderVerification) liveSearchFallbackNotice = true;
       if (isNewsEventQuestion(lastUser) && !research?.context) {
-        return new Response(JSON.stringify({
-          content: 'لم أتمكن من العثور على تغطية إخبارية حديثة وموثوقة لهذا الحدث الآن. حاول بصياغة اسم الحدث أو المكان بشكل أدق؛ لن أخمّن تفاصيل غير متاحة.',
-          model: 'live-news-unavailable',
-          liveResearch: false,
-          newsResearch: true,
-          sources: [],
-        }), { headers: corsHeaders })
+        // Continue through the ordinary generator, but explicitly mark that no
+        // current evidence was available; the final answer must not invent news.
+        liveSearchFallbackNotice = true;
       }
       // A current officeholder must never fall through to stale model knowledge.
       // This guard is deliberately AFTER lookupStaticFact above, preserving every
@@ -1158,7 +1154,7 @@ async function fetchChatDirect(request, env = {}) {
       const dynamicIntent = await buildDynamicIntentContext(lastUser, messages.slice(0, -1))
       const routerResult = await callAIRouter(
         [
-          { role: 'system', content: (liveSearchFallbackNotice ? 'تنبيه: تعذّر البحث الفوري أو لم تتوفر مصادر حديثة في هذه المحاولة. أجب من المعرفة العامة فقط، وصرّح بوضوح أن الإجابة غير مدعومة ببحث حي ولا تقدّمها على أنها خبر مؤكد.\\n\\n' : '') + 'أنت DZ Agent — مساعد ذكاء اصطناعي جزائري متعدد المهام. أجب بالعربية الفصحى أو الجزائرية حسب لغة المستخدم، ويمكنك استخدام الفرنسية أو الإنجليزية عند الحاجة. كن دقيقاً ومفيداً ومباشراً.' },
+          { role: 'system', content: (liveSearchFallbackNotice ? 'تنبيه: تعذّر البحث الفوري أو لم تتوفر مصادر حديثة في هذه المحاولة. إذا كان السؤال عن حدث آني فلا تخمّن تفاصيله ولا تنسب خبراً إلى مصدر؛ صرّح بتعذّر التحقق. أجب من المعرفة العامة فقط عند ملاءمتها، واذكر بوضوح أن الإجابة غير مدعومة ببحث حي.\\n\\n' : '') + 'أنت DZ Agent — مساعد ذكاء اصطناعي جزائري متعدد المهام. أجب بالعربية الفصحى أو الجزائرية حسب لغة المستخدم، ويمكنك استخدام الفرنسية أو الإنجليزية عند الحاجة. كن دقيقاً ومفيداً ومباشراً.' },
           ...(dynamicIntent.prompt ? [{ role: 'system', content: dynamicIntent.prompt }] : []),
           ...messages,
         ],

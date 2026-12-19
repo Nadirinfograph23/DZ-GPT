@@ -47,6 +47,13 @@ export function normalizeEpisodeNumber(value) {
 export function collectRenderers(root) {
   const videos = [];
   let continuation = null;
+  let continuationPriority = 0;
+  const rememberContinuation = (token, priority = 1) => {
+    if (token && priority >= continuationPriority) {
+      continuation = token;
+      continuationPriority = priority;
+    }
+  };
   const seen = new Set();
   const rendererKeys = new Set();
   const videoIdPaths = [];
@@ -109,27 +116,25 @@ export function collectRenderers(root) {
     // instead of rendering a continuation item in its contents.
     if (Array.isArray(value.continuations)) {
       for (const continuationData of value.continuations) {
-        const token = continuationData?.nextContinuationData?.continuation
-          || continuationData?.reloadContinuationData?.continuation
-          || continuationData?.continuationCommand?.token;
-        if (token) continuation = token;
+        if (continuationData?.nextContinuationData?.continuation) rememberContinuation(continuationData.nextContinuationData.continuation, 3);
+        else if (continuationData?.reloadContinuationData?.continuation) rememberContinuation(continuationData.reloadContinuationData.continuation, 2);
+        else if (continuationData?.continuationCommand?.token) rememberContinuation(continuationData.continuationCommand.token, 1);
       }
     }
-    const directContinuation = value.nextContinuationData?.continuation
-      || value.reloadContinuationData?.continuation
-      || value.continuationCommand?.token;
-    if (directContinuation) continuation = directContinuation;
+    if (value.nextContinuationData?.continuation) rememberContinuation(value.nextContinuationData.continuation, 3);
+    else if (value.reloadContinuationData?.continuation) rememberContinuation(value.reloadContinuationData.continuation, 2);
+    else if (value.continuationCommand?.token) rememberContinuation(value.continuationCommand.token, 1);
     if (value.continuationItemViewModel) {
       rendererKeys.add('continuationItemViewModel');
       const token = value.continuationItemViewModel.continuationCommand?.innertubeCommand?.continuationCommand?.token
         || value.continuationItemViewModel.continuationCommand?.token;
-      if (token) continuation = token;
+      if (token) rememberContinuation(token, 1);
     }
     if (value.continuationItemRenderer) {
       rendererKeys.add('continuationItemRenderer');
       const token = value.continuationItemRenderer.continuationEndpoint?.continuationCommand?.token
         || value.continuationItemRenderer.button?.buttonRenderer?.command?.continuationCommand?.token;
-      if (token) continuation = token;
+      if (token) rememberContinuation(token, 1);
     }
     for (const [key, child] of Object.entries(value)) {
       if (['playlistVideoListRenderer', 'playlistVideoListContinuation', 'playlistVideoRenderer', 'playlistPanelVideoRenderer', 'videoRenderer', 'compactVideoRenderer', 'gridVideoRenderer', 'continuationItemRenderer', 'lockupViewModel', 'continuationItemViewModel'].includes(key)) continue;
@@ -264,6 +269,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
   const seenTokens = new Set();
   let pageCount = 0;
   let stalled = false;
+  const pageDiagnostics = [];
   let playlistTitle = target.title;
   let firstPayload = null;
   while (body && pageCount < maxPages) {
@@ -314,6 +320,15 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     }
     pageCount += 1;
     const token = found.continuation;
+    pageDiagnostics.push({
+      page: pageCount,
+      returned: found.videos.length,
+      added: addedThisPage,
+      firstVideoId: found.videos[0]?.videoId || null,
+      lastVideoId: found.videos[found.videos.length - 1]?.videoId || null,
+      hasContinuation: Boolean(token),
+      continuationPrefix: token ? String(token).slice(0, 14) : null,
+    });
     if (pageCount > 1 && addedThisPage === 0) {
       stalled = Boolean(token) || Boolean(target.expectedVideoCount && videos.length < target.expectedVideoCount);
       break;
@@ -334,6 +349,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     title: playlistTitle,
     fetchedAt: new Date().toISOString(),
     pageCount,
+    pageDiagnostics,
     truncated: pageCount >= maxPages || stalled || Boolean(target.expectedVideoCount && videos.length < target.expectedVideoCount),
     expectedVideos: Number.isInteger(target.expectedVideoCount) ? target.expectedVideoCount : undefined,
     totalVideos: videos.length,
@@ -399,6 +415,9 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
   for (const target of targets) {
     try {
       const result = await fetchPublicPlaylist(target, { fetcher, delay });
+      if (target.expectedVideoCount || target.section === 'trailers') {
+        console.log('[DZ VISION playlist pages]', target.playlistId, JSON.stringify(result.pageDiagnostics));
+      }
       for (const [id, entry] of oldEpisodes) {
         const belongsToTarget = entry.playlistId === target.playlistId &&
           (entry.playlistTargetKey === target.key ||
@@ -422,6 +441,7 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
         title: result.title || target.title,
         fetchedAt: result.fetchedAt,
         pageCount: result.pageCount,
+        pageDiagnostics: result.pageDiagnostics,
         truncated: result.truncated,
         totalVideos: result.totalVideos,
         expectedVideos: result.expectedVideos,

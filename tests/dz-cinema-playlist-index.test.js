@@ -112,6 +112,23 @@ assert.equal(result.totalVideos, 2);
 assert.equal(result.title, 'Season 1');
 assert.equal(result.videos[1].position, 2);
 
+const recoveredBlockedPlaylist = await fetchPublicPlaylist(
+  { playlistId: 'PL1234567890', title: 'Playlist blocked by primary endpoint' },
+  {
+    fetcher: async (url) => {
+      if (String(url).includes('/youtubei/v1/browse')) return { ok: false, status: 403, json: async () => ({}) };
+      if (String(url).includes('/api/v1/playlists/')) return { ok: true, json: async () => ({
+        videoCount: 1,
+        videos: [{ videoId: 'abcdefghijk', title: 'Recovered after HTTP 403', index: 0 }],
+      }) };
+      return { ok: false, status: 503, json: async () => ({}) };
+    },
+    delay: async () => {},
+  },
+);
+assert.equal(recoveredBlockedPlaylist.totalVideos, 1, 'mirror recovery must continue when the primary YouTube browse endpoint is blocked');
+assert.equal(recoveredBlockedPlaylist.truncated, false);
+
 const overlapRecovery = await fetchInvidiousPlaylistPages('PL1234567890', {
   existingIds: new Set(['abcdefghijk']),
   fetcher: async (url) => {

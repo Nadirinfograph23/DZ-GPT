@@ -129,6 +129,9 @@ assert.match(cinemaPage, /onClick=\{\(\) => selectRelatedItem\(heroItem\)\}/, 't
 assert.match(cinemaPage, /maxresdefault\.jpg/, 'featured documentaries must request high-resolution video artwork first');
 assert.match(cinemaPage, /thumbnailFallbackApplied/, 'featured documentary artwork must fall back to the catalogue thumbnail when editorial artwork is unavailable');
 assert.match(cinemaPage, /dzc-featured-dots/, 'the slideshow must expose manual slide selectors');
+assert.match(cinemaPage, /onTouchStart=\{\(event\) => \{ featuredTouchStartX\.current/, 'documentary hero images must support touch swipes');
+assert.match(cinemaCss, /\.dzc-hero-documentary \.dzc-hero-feature\{[\s\S]*?aspect-ratio:2\/3/, 'all documentary hero covers must use the same vertical 2:3 ratio');
+assert.match(cinemaCss, /\.dzc-hero-documentary \.dzc-hero-feature\{[\s\S]*?touch-action:pan-y/, 'hero touch gestures must preserve vertical page scrolling while accepting horizontal swipes');
 assert.match(cinemaCss, /\.dzc-featured-dots button\.active\{width:42px;background:#e50914\}/, 'active slideshow selector must use the DZ VISION red Netflix-style treatment');
 assert.match(cinemaPage, /sectionHeroItem\s*\? sectionHeroItem\.thumbnailUrl/, 'section heroes must prefer artwork from the actual catalogue item');
 assert.match(cinemaPage, /SECTION_ARTWORK\[activeSection\]\?\.imageUrl/, 'empty sections must use a matching curated visual fallback');

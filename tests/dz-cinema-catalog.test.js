@@ -4,7 +4,7 @@ import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHER
 
 assert.equal(new Set(CINEMA_ITEMS.map((item) => item.id)).size, CINEMA_ITEMS.length, 'the main catalogue must not repeat item IDs');
 assert.equal(new Set(CINEMA_ITEMS.filter((item) => item.videoId).map((item) => item.videoId)).size, CINEMA_ITEMS.filter((item) => item.videoId).length, 'the main catalogue must not repeat the same YouTube video ID');
-assert.equal(CINEMA_ITEMS.length, 371, 'the visible library should include the existing catalogue, five user-submitted animation playlists, four official trailers, and six user-submitted action trailer playlists');
+assert.equal(CINEMA_ITEMS.length, 373, 'the visible library should include the existing catalogue, five user-submitted animation playlists, four official trailers, six user-submitted action trailer playlists, and two curated Arab creator videos');
 const userAnimationPlaylists = [
   ['booba-official-playlist', 'PLwoShHTwFiwTqmtWu007oC6jZDm_hOjHx', 'kids', 'booba-official'],
   ['classic-cartoon-songs-no-music', 'PLyAUkAlOKmamPcQ_l9law7Xc61Y8DWlS0', 'animation', 'youtube-community-playlists'],

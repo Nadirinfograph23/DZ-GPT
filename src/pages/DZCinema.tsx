@@ -26,6 +26,8 @@ type SourceCheck = { sourceId: string; sourceName?: string; status: string; http
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
 type CinemaTrailerPublisherArtwork = { id: string; name: string; url: string; shortName: string; logoUrl: string };
 const CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK = CINEMA_TRAILER_PUBLISHERS as unknown as CinemaTrailerPublisherArtwork[];
+type ArabCreatorDirectoryArtwork = { id: string; name: string; channelUrl: string; focus: string[]; region: string; shortName: string; avatarUrl: string };
+const ARAB_CREATOR_DIRECTORIES_WITH_ARTWORK = ARAB_CREATOR_DIRECTORIES as unknown as ArabCreatorDirectoryArtwork[];
 
 function readRecentItems(): string[] {
   try {
@@ -523,7 +525,13 @@ export default function DZCinema() {
     : [{ id: activeSection, title, items: sectionItems }];
 
   // Section pages use Netflix-style horizontal shelves instead of a flat poster grid.
-  const browseShelves = activeSection === 'documentary'
+  const browseShelves = activeSection === 'creators-ar'
+    ? Array.from(new Set(sectionItems.map((item) => item.sourceId).filter(Boolean))).map((sourceId) => ({
+        id: sourceId,
+        title: ARAB_CREATOR_DIRECTORIES.find((creator) => creator.id === sourceId)?.name || sourceId,
+        items: sortCatalogueItems(sectionItems.filter((item) => item.sourceId === sourceId)),
+      })).filter((shelf) => shelf.items.length > 0)
+    : activeSection === 'documentary'
     ? DOCUMENTARY_CATEGORIES.map((category) => ({
         id: category.id,
         title: category.label,
@@ -764,18 +772,21 @@ export default function DZCinema() {
         )}
 
         {activeSection === 'creators-ar' && (
-          <section className="dzc-doc-source-panel">
-            <div className="dzc-shelf-heading"><h3>صنّاع محتوى عرب — رحلات وقصص وثقافية</h3><span>{ARAB_CREATOR_DIRECTORIES.length} قنوات</span></div>
-            <div className="dzc-doc-source-grid">
-              {ARAB_CREATOR_DIRECTORIES.map((creator) => (
-                <a key={creator.id} href={creator.channelUrl} target="_blank" rel="noreferrer">
+          <section className="dzc-doc-source-panel dzc-creator-panel">
+            <div className="dzc-shelf-heading"><h3>مدوّنون وصنّاع محتوى عرب</h3><span>{ARAB_CREATOR_DIRECTORIES.length} قنوات</span></div>
+            <div className="dzc-creator-rail" aria-label="قنوات المدوّنين العرب">
+              {ARAB_CREATOR_DIRECTORIES_WITH_ARTWORK.map((creator) => (
+                <a className="dzc-creator-channel" key={creator.id} href={creator.channelUrl} target="_blank" rel="noreferrer" aria-label={`قناة ${creator.name}`}>
+                  <span className="dzc-creator-avatar">
+                    <span className="dzc-creator-avatar-fallback">{creator.shortName}</span>
+                    {creator.avatarUrl && <img src={creator.avatarUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
+                  </span>
                   <strong>{creator.name}</strong>
-                  <span>{creator.focus.join(' • ')}</span>
-                  <small>القناة الرسمية · قوائم التشغيل <ExternalLink size={12} /></small>
+                  <small>{creator.region}</small>
                 </a>
               ))}
             </div>
-            <p className="dzc-doc-source-note">هذه روابط اكتشاف للقنوات وقوائم التشغيل. تُضاف الفيديوهات كعناوين مستقلة بعد التحقق من رابط الفيديو ومدته وصورته الأصلية؛ لا تُعرض القناة على أنها بث داخلي ولا تُنسخ فيديوهات أصحابها.</p>
+            <p className="dzc-doc-source-note">اختر أيقونة القناة لاستكشاف أعمال صاحبها. تُعرض هنا الفيديوهات التي أمكن تحديد رابطها من القناة؛ وتظل إمكانية التضمين والإتاحة خاضعة لإعدادات الناشر.</p>
           </section>
         )}
 

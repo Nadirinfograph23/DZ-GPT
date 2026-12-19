@@ -50,7 +50,7 @@ assert.match(cinemaPage, /title: 'الكرتون'/);
 assert.match(cinemaPage, /title: 'CINÉMA TRAILERS'/);
 assert.match(cinemaPage, /onClick=\{\(\) => setActiveSection\(category\.id\)\}/, 'category cards must open their matching library section');
 
-assert.match(cinemaPage, /const browseShelves = activeSection === 'documentary'/, 'documentary sections must render curated horizontal category shelves');
+assert.ok(cinemaPage.includes("const browseShelves = activeSection === 'creators-ar'") && cinemaPage.includes(": activeSection === 'documentary'"), 'creator and documentary sections must render curated horizontal category shelves');
 assert.match(cinemaPage, /Array\.from\(new Set\(sectionItems\.map\(\(item\) => item\.sourceId\)/, 'animation sections must group horizontal shelves by source');
 assert.match(cinemaPage, /browseShelves\.map\(\(shelf\) =>/, 'section pages must render horizontal shelves when category groups exist');
 assert.match(cinemaPage, /thumbnailFallbackApplied/, 'category artwork must retry a smaller matching publisher thumbnail when the primary image fails');
@@ -203,3 +203,17 @@ assert.match(cinemaPage, /FEATURED_DOCUMENTARY_ARTWORK\[heroItem\.id\]/, 'hero a
 assert.match(cinemaPage, /defaultPosterApplied/, 'hero artwork must retain a visible fallback when remote editorial and publisher images fail');
 assert.match(cinemaPage, /\}, 10000\)/, 'the documentary hero must rotate less frequently to reduce motion fatigue');
 assert.match(cinemaCss, /\.dzc-hero-feature>img\{[^}]*transition:opacity \.18s ease/, 'the documentary hero must use a subtle opacity transition instead of zoom motion');
+
+const creatorDirectory = readFileSync(new URL('../src/lib/dz-cinema-documentary.js', import.meta.url), 'utf8');
+const creatorCatalog = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import.meta.url), 'utf8');
+assert.match(cinemaPage, /dzc-creator-rail/, 'Arab creators must render as a dedicated horizontal channel rail');
+assert.match(cinemaPage, /dzc-creator-avatar/, 'Arab creator channel icons must be circular avatars');
+assert.ok(cinemaPage.includes("activeSection === 'creators-ar'") && cinemaPage.includes('const browseShelves'), 'Arab creators must use the section shelf renderer');
+assert.ok(cinemaCss.includes('.dzc-creator-avatar{') && cinemaCss.includes('border-radius:50%'), 'creator channel artwork must be circular');
+assert.ok(cinemaCss.includes('.dzc-creator-rail{') && cinemaCss.includes('overflow-x:auto'), 'creator channel rail must support horizontal touch scrolling');
+for (const creatorId of ['ibn-hattuta', 'omar-farooq', 'rahalista', 'ibra-traveler', 'lgawri']) {
+  assert.ok(creatorDirectory.includes(`id: '${creatorId}'`), `creator directory must include ${creatorId}`);
+}
+for (const videoId of ['RWV8gR1OGNQ', 'EhlEOxN9MjY']) {
+  assert.ok(creatorCatalog.includes(`videoId: '${videoId}'`), `verified Ibn Hattuta video ${videoId} must appear as a playable catalogue card`);
+}

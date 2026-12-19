@@ -15,6 +15,13 @@ assert.match(player, /onPublisherFallback/, 'failed internal playback must offer
 assert.match(player, /جرّب مشغّل الناشر داخل DZ VISION/, 'publisher fallback must stay inside the cinema experience');
 assert.doesNotMatch(player, /autoplay/, 'playback must remain user-initiated');
 assert.doesNotMatch(player, /fetch\s*\(/, 'video must not be proxied through the application worker');
+const cinemaStyles = readFileSync(new URL('../src/styles/dz-cinema.css', import.meta.url), 'utf8');
+assert.match(cinemaStyles, /\.dzc-page \.dzc-doc-source-grid\s*\{[^}]*display:flex/s, 'documentary publisher logos must use a horizontal rail');
+assert.match(cinemaStyles, /\.dzc-page \.dzc-doc-source-grid\s*\{[^}]*overflow-x:auto/s, 'documentary publisher rail must scroll horizontally');
+assert.match(cinemaStyles, /\.dzc-page \.dzc-doc-channel-logo\s*\{[^}]*width:54px/s, 'documentary publisher logos must be smaller and compact');
+assert.match(cinemaStyles, /touch-action:pan-x/, 'documentary publisher rail must support horizontal touch gestures');
+console.log('DZ CINÉMA documentary publisher rail tests passed');
+
 console.log('DZ CINÉMA internal player tests passed');
 
 const cinemaPage = readFileSync(new URL('../src/pages/DZCinema.tsx', import.meta.url), 'utf8');

@@ -141,6 +141,32 @@ jobs:
             });
           ' "$expected" || { echo "Static version mismatch"; printf '%s\n' "$actual"; exit 1; }
 
+      - name: Smoke test DZ VISION category search on production
+        shell: bash
+        run: |
+          set -euo pipefail
+          for query in "Hitman" "Die Hard 4"; do
+            safe_query="$(printf '%s' "$query" | tr ' ' '+')"
+            response="$(curl -fsSL --max-time 40 "https://dzagent.app/api/dz-vision/search?q=$safe_query&category=trailers&limit=12")"
+            printf '%s' "$response" | node -e '
+              let raw = "";
+              process.stdin.on("data", chunk => { raw += chunk; });
+              process.stdin.on("end", () => {
+                const body = JSON.parse(raw);
+                const items = Array.isArray(body.items) ? body.items : [];
+                const valid = items.every(item =>
+                  /^[A-Za-z0-9_-]{11}$/.test(String(item.videoId || "")) &&
+                  item.officialUrl === "https://www.youtube.com/watch?v=" + item.videoId &&
+                  typeof item.thumbnailUrl === "string" && item.thumbnailUrl.length > 0
+                );
+                if (body.category !== "trailers" || !valid || items.length < 1 || items.length > 12) {
+                  throw new Error("DZ VISION trailer search returned invalid results: " + JSON.stringify(body));
+                }
+                console.log("DZ VISION trailer search passed: " + items.length + " results; embed check=" + body.embedCheck);
+              });
+            '
+          done
+
       - name: Smoke test dashboard data and Arabic localization
         shell: bash
         run: |

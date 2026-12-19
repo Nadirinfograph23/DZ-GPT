@@ -103,7 +103,7 @@ jobs:
         shell: bash
         run: |
           test -s dist/version.json
-          printf 'version.json\\n' > dist/.assetsignore
+          printf 'version.json\n' > dist/.assetsignore
 
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v4

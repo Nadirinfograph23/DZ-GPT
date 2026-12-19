@@ -455,7 +455,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
     if (pageCount < maxPages) await delay(REQUEST_DELAY_MS);
   }
   let fallbackResult = null;
-  if (stalled || (target.expectedVideoCount && videos.length < target.expectedVideoCount)) {
+  if (!videos.length || stalled || (target.expectedVideoCount && videos.length < target.expectedVideoCount)) {
     if (apiKey) {
       try {
         fallbackResult = await fetchOfficialYouTubePlaylistPages(target.playlistId, {

@@ -50,7 +50,7 @@ assert.match(cinemaPage, /title: 'الكرتون'/);
 assert.match(cinemaPage, /title: 'CINÉMA TRAILERS'/);
 assert.match(cinemaPage, /onClick=\{\(\) => setActiveSection\(category\.id\)\}/, 'category cards must open their matching library section');
 
-assert.match(cinemaPage, /const browseShelves = activeSection === 'documentary'/, 'documentary sections must render curated horizontal category shelves');
+assert.ok(cinemaPage.includes("const browseShelves = activeSection === 'creators-ar'") && cinemaPage.includes(": activeSection === 'documentary'"), 'creator and documentary sections must render curated horizontal category shelves');
 assert.match(cinemaPage, /Array\.from\(new Set\(sectionItems\.map\(\(item\) => item\.sourceId\)/, 'animation sections must group horizontal shelves by source');
 assert.match(cinemaPage, /browseShelves\.map\(\(shelf\) =>/, 'section pages must render horizontal shelves when category groups exist');
 assert.match(cinemaPage, /thumbnailFallbackApplied/, 'category artwork must retry a smaller matching publisher thumbnail when the primary image fails');

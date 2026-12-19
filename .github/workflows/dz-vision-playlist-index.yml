@@ -8,6 +8,7 @@ on:
       - 'src/lib/dz-cinema-catalog.js'
       - 'src/lib/dz-cinema-user-playlists-20261216.js'
       - 'scripts/sync-dz-cinema-playlist-index.js'
+      - 'tests/dz-cinema-playlist-index.test.js'
       - '.github/workflows/dz-vision-playlist-index.yml'
   schedule:
     - cron: '41 2 * * *'

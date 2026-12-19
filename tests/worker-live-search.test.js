@@ -289,8 +289,8 @@ assert.equal(tunisiaEvidence.verified, true);
 
 // If Wikidata cannot provide P35, a dated first-party bulletin may supply
 // the candidate itself; it must still be verified against the same official page.
-const egyptIntent = parseCurrentOfficeholderIntent('الرئيس المصري الحالي');
-assert.equal(egyptIntent.country?.key, 'egypt');
+const egyptVerbBoundaryIntent = parseCurrentOfficeholderIntent('الرئيس المصري الحالي');
+assert.equal(egyptVerbBoundaryIntent.country?.key, 'egypt');
 const falseVerbCandidate = inferOfficeholderFromOfficialPages([{
   title: 'الرئيس المصري يتبادل الأحاديث الودية',
   snippet: 'الرئيس المصري يتبادل الأحاديث الودية خلال لقاء رسمي.',
@@ -298,7 +298,7 @@ const falseVerbCandidate = inferOfficeholderFromOfficialPages([{
   source: 'Official Presidency of Egypt',
   publisherUrl: 'https://www.presidency.eg/ar/News',
   published: '2026-12-18T12:00:00Z',
-}], egyptIntent);
+}], egyptVerbBoundaryIntent);
 assert.equal(falseVerbCandidate, null, 'an Arabic action verb after the office title must never be parsed as a person name');
 const egyptOfficialCandidate = inferOfficeholderFromOfficialPages([{
   title: 'الرئيس المصري عبد الفتاح السيسي يتبادل الأحاديث الودية',

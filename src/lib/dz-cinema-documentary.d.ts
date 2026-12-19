@@ -41,6 +41,8 @@ export interface MediaDirectoryEntry {
   focus: string[];
   language?: string;
   region?: string;
+  shortName?: string;
+  avatarUrl?: string;
   status?: string;
   searchOnly?: boolean;
   referenceUrl?: string;

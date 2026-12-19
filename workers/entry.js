@@ -350,6 +350,49 @@ async function handleWorkerHealthAgent(request, env = {}) {
   }
 }
 
+async function handleWorkerLiveSearchSkill(request, env = {}) {
+  const headers = {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'private, no-store, max-age=0',
+    'cdn-cache-control': 'no-store',
+    'access-control-allow-origin': request.headers.get('origin') || '*',
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'Content-Type',
+    'vary': 'Origin',
+  };
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  if (request.method !== 'POST') return new Response(JSON.stringify({ ok:false, error:'method_not_allowed' }), { status:405, headers });
+  let payload;
+  try { payload = await request.json(); } catch { return new Response(JSON.stringify({ ok:false, error:'invalid_json' }), { status:400, headers }); }
+  const query = String(payload?.query || '').trim().slice(0, 600);
+  if (!query) return new Response(JSON.stringify({ ok:false, error:'query_required' }), { status:400, headers });
+  try {
+    const { detectLiveSearchIntent } = await import('../lib/skills/live-search-adapter.js');
+    const intent = detectLiveSearchIntent(query);
+    if (!intent.search) return new Response(JSON.stringify({ ok:true, search:false, reason:intent.reason, sources:[] }), { status:200, headers });
+    const { liveResearch } = await import('../lib/worker-live-search.js');
+    const privateChat = payload?.privateChat === true || payload?.privateSession === true;
+    const result = await liveResearch(query, env, { maxResults:8, privateChat });
+    if (!result?.context) return new Response(JSON.stringify({
+      ok:true, search:true, grounded:false, provider:'unavailable',
+      notice:'تعذّر إكمال البحث الفوري الآن؛ هذه النتيجة لا تستند إلى بحث حي.',
+      sources:[],
+    }), { status:200, headers });
+    return new Response(JSON.stringify({
+      ok:true, search:true, grounded:true, provider:result.provider || result.results?.[0]?.source || 'live-search',
+      freshness:result.freshness || null, verifiedAt:result.verifiedAt || new Date().toISOString(),
+      context:result.context, sources:result.sources || [], researchAudit:result.researchAudit || null,
+    }), { status:200, headers });
+  } catch (error) {
+    console.warn('[Worker:LiveSearchSkill] request failed:', error?.message || error);
+    return new Response(JSON.stringify({
+      ok:true, search:true, grounded:false, provider:'unavailable',
+      notice:'تعذّر الوصول إلى البحث الفوري حالياً؛ الإجابة البديلة لن تكون مدعومة بمصادر آنية.',
+      sources:[],
+    }), { status:200, headers });
+  }
+}
+
 async function callResearchRouter(messages, payload) {
   injectEnv(payload?._env || {})
   const { callAIRouter } = await import('../lib/ai-router/index.js')
@@ -959,16 +1002,22 @@ async function fetchChatDirect(request, env = {}) {
       console.warn('[Worker:NadirSocialDownload] chat routing failed:', error?.message || error)
     }
 
+    let liveSearchFallbackNotice = false;
+
     // ── LIVE RESEARCH BRAIN — only after static knowledge ──────────────────
     // Existing fixed/static answers above are intentionally untouched.
     // Time-sensitive, explicit-search, and current-information questions are
-    // researched live via free SearXNG public instances + Google News RSS +
-    // Wikipedia, then grounded by the existing AI Router.
+    // researched live via LangSearch first, with SearXNG and news RSS fallbacks,
+    // then grounded by the existing AI Router.
     try {
       const { liveResearch, isNewsEventQuestion, isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent, buildCurrentOfficeholderPrompt, officeholderAnswerMentionsCandidate, buildVerifiedOfficeholderFallback } = await import('../lib/worker-live-search.js')
       const requiresCurrentOfficeholderVerification = isCurrentOfficeholderQuery(lastUser)
       const dynamicIntent = requiresCurrentOfficeholderVerification ? null : await buildDynamicIntentContext(lastUser, messages.slice(0, -1))
-      const research = await liveResearch(lastUser, env, { maxResults: 8 })
+      const research = await liveResearch(lastUser, env, { maxResults: 8, privateChat: payload?.privateChat === true || payload?.privateSession === true })
+      if (!research?.context && !requiresCurrentOfficeholderVerification) {
+        const { detectLiveResearchNeed } = await import('../lib/worker-live-search.js')
+        liveSearchFallbackNotice = detectLiveResearchNeed(lastUser).search === true
+      }
       if (requiresCurrentOfficeholderVerification && research?.officeholder?.needsCountryClarification) {
         return new Response(JSON.stringify({
           content: 'أي دولة تقصد؟ حدّد الدولة حتى أتحقق من شاغل المنصب الحالي بدقة.',
@@ -1016,6 +1065,7 @@ async function fetchChatDirect(request, env = {}) {
             : 'للمعلومات المتغيرة استخدم المصادر الموجودة في [LIVE_WEB_RESEARCH] فقط.',
           'لا تكتب روابط أو قائمة مراجع داخل نص الإجابة؛ أرسل المصادر في حقل sources لتظهر كأيقونات قابلة للمعاينة أسفل الإجابة.',
           'إذا كانت المصادر متعارضة، وضّح التعارض والتاريخ بدلاً من التخمين.',
+          'إذا لم تتضمن النتائج أي مصدر مصنف موثوقاً أو رسمياً، فلا تجزم بالخبر؛ وضّح أن النتائج غير كافية وأنها تحتاج إلى تأكيد مستقل.',
           'قارن بين المصادر المستقلة عند توفرها، ولا تعتبر نسخ الخبر نفسه من مواقع متعددة تأييداً مستقلاً.',
           'افصل بين الحقائق المدعومة بالمصادر والاستنتاجات، واذكر حدود الأدلة عندما تكون التغطية ضعيفة.',
           'لا تبالغ في درجة اليقين؛ إذا لم تكفِ الأدلة فصرّح بذلك بدلاً من ملء الفراغ بالتخمين.',
@@ -1052,14 +1102,11 @@ async function fetchChatDirect(request, env = {}) {
           }), { headers: corsHeaders })
         }
       }
+      if (research?.context && !requiresCurrentOfficeholderVerification) liveSearchFallbackNotice = true;
       if (isNewsEventQuestion(lastUser) && !research?.context) {
-        return new Response(JSON.stringify({
-          content: 'لم أتمكن من العثور على تغطية إخبارية حديثة وموثوقة لهذا الحدث الآن. حاول بصياغة اسم الحدث أو المكان بشكل أدق؛ لن أخمّن تفاصيل غير متاحة.',
-          model: 'live-news-unavailable',
-          liveResearch: false,
-          newsResearch: true,
-          sources: [],
-        }), { headers: corsHeaders })
+        // Continue through the ordinary generator, but explicitly mark that no
+        // current evidence was available; the final answer must not invent news.
+        liveSearchFallbackNotice = true;
       }
       // A current officeholder must never fall through to stale model knowledge.
       // This guard is deliberately AFTER lookupStaticFact above, preserving every
@@ -1076,6 +1123,7 @@ async function fetchChatDirect(request, env = {}) {
       }
     } catch (e) {
       console.warn('[Worker:Chat] Live research failed:', e?.message || e)
+      try { const { detectLiveResearchNeed } = await import('../lib/worker-live-search.js'); liveSearchFallbackNotice = detectLiveResearchNeed(lastUser).search === true } catch {}
       try {
         const { isCurrentOfficeholderQuery, parseCurrentOfficeholderIntent } = await import('../lib/worker-live-search.js')
         if (isCurrentOfficeholderQuery(lastUser)) {
@@ -1107,7 +1155,7 @@ async function fetchChatDirect(request, env = {}) {
       const dynamicIntent = await buildDynamicIntentContext(lastUser, messages.slice(0, -1))
       const routerResult = await callAIRouter(
         [
-          { role: 'system', content: 'أنت DZ Agent — مساعد ذكاء اصطناعي جزائري متعدد المهام. أجب بالعربية الفصحى أو الجزائرية حسب لغة المستخدم، ويمكنك استخدام الفرنسية أو الإنجليزية عند الحاجة. كن دقيقاً ومفيداً ومباشراً.' },
+          { role: 'system', content: (liveSearchFallbackNotice ? 'تنبيه: تعذّر البحث الفوري أو لم تتوفر مصادر حديثة في هذه المحاولة. إذا كان السؤال عن حدث آني فلا تخمّن تفاصيله ولا تنسب خبراً إلى مصدر؛ صرّح بتعذّر التحقق. أجب من المعرفة العامة فقط عند ملاءمتها، واذكر بوضوح أن الإجابة غير مدعومة ببحث حي.\\n\\n' : '') + 'أنت DZ Agent — مساعد ذكاء اصطناعي جزائري متعدد المهام. أجب بالعربية الفصحى أو الجزائرية حسب لغة المستخدم، ويمكنك استخدام الفرنسية أو الإنجليزية عند الحاجة. كن دقيقاً ومفيداً ومباشراً.' },
           ...(dynamicIntent.prompt ? [{ role: 'system', content: dynamicIntent.prompt }] : []),
           ...messages,
         ],
@@ -2858,6 +2906,9 @@ async function handleWorkerOrionDownload(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+
+    // Isolated live-search skill endpoint for DZ Agent only.
+    if (url.pathname === '/api/skills/live-search') return handleWorkerLiveSearchSkill(request, env);
 
     // Canonical deployment/version endpoint for Cloudflare production.
     // The old /api/version implementation depended on Vercel environment

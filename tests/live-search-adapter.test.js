@@ -69,6 +69,9 @@ const fallback=await searchLiveWeb('خبر عاجل',{}, {}, async()=>({results:
 assert.equal(fallback.provider,'fallback');
 assert.equal(fallback.results[0].trusted,true);
 
+const liveSearchModule=readFileSync(new URL('../lib/worker-live-search.js',import.meta.url),'utf8');
+assert.match(liveSearchModule,/if\(!liveResults\.length\)return null/,'Wikipedia-only context must not masquerade as live evidence');
+
 const worker=readFileSync(new URL('../workers/entry.js',import.meta.url),'utf8');
 const staticIndex=worker.indexOf('const staticAnswer = lookupStaticFact(lastUser)');
 const liveIndex=worker.indexOf("const { liveResearch, isNewsEventQuestion, isCurrentOfficeholderQuery,");

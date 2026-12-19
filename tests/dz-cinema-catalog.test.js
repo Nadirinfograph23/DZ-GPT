@@ -4,7 +4,16 @@ import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHER
 
 assert.equal(new Set(CINEMA_ITEMS.map((item) => item.id)).size, CINEMA_ITEMS.length, 'the main catalogue must not repeat item IDs');
 assert.equal(new Set(CINEMA_ITEMS.filter((item) => item.videoId).map((item) => item.videoId)).size, CINEMA_ITEMS.filter((item) => item.videoId).length, 'the main catalogue must not repeat the same YouTube video ID');
-assert.equal(CINEMA_ITEMS.length, 373, 'the visible library should include the existing catalogue, five user-submitted animation playlists, four official trailers, six user-submitted action trailer playlists, and two curated Arab creator videos');
+assert.ok(CINEMA_ITEMS.filter((item) => item.section === 'creators-ar').length >= 8, 'Arab creators section must contain a populated video shelf, not only channel icons');
+for (const [id, videoId, sourceId] of [
+  ['joe-hattab-petra-lost-kingdom', 'HuUfEF4JIpM', 'joe-hattab'],
+  ['joe-hattab-china-ai-robots', 'A2VEnUUEB8c', 'joe-hattab'],
+  ['mehdi-chettah-palestine-neighborhood', 'VMe0TZX4aKo', 'mehdi-chettah'],
+  ['mehdi-chettah-spain-village', 'O8Fqgrw8xQg', 'mehdi-chettah'],
+  ['mehdi-chettah-libya-day', 'BS78fVIleP8', 'mehdi-chettah'],
+  ['rahalista-last-soviet-sleeper-train', 'dKrSK_SLGkc', 'rahalista'],
+]) assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.videoId === videoId && item.sourceId === sourceId && item.section === 'creators-ar' && item.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`), `${id} must have an exact creator video ID and matching thumbnail`);
+assert.equal(CINEMA_ITEMS.length, 379, 'the visible library should include the existing catalogue, five user-submitted animation playlists, four official trailers, six user-submitted action trailer playlists, and two curated Arab creator videos');
 const userAnimationPlaylists = [
   ['booba-official-playlist', 'PLwoShHTwFiwTqmtWu007oC6jZDm_hOjHx', 'kids', 'booba-official'],
   ['classic-cartoon-songs-no-music', 'PLyAUkAlOKmamPcQ_l9law7Xc61Y8DWlS0', 'animation', 'youtube-community-playlists'],

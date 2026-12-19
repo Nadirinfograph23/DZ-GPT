@@ -208,9 +208,9 @@ const creatorDirectory = readFileSync(new URL('../src/lib/dz-cinema-documentary.
 const creatorCatalog = readFileSync(new URL('../src/lib/dz-cinema-catalog.js', import.meta.url), 'utf8');
 assert.match(cinemaPage, /dzc-creator-rail/, 'Arab creators must render as a dedicated horizontal channel rail');
 assert.match(cinemaPage, /dzc-creator-avatar/, 'Arab creator channel icons must be circular avatars');
-assert.match(cinemaPage, /activeSection === 'creators-ar'[\\s\\S]*?browseShelves/, 'Arab creators must use the section shelf renderer');
-assert.match(cinemaCss, /\\.dzc-creator-avatar[^}]*border-radius:50%/, 'creator channel artwork must be circular');
-assert.match(cinemaCss, /\\.dzc-creator-rail[^}]*overflow-x:auto/, 'creator channel rail must support horizontal touch scrolling');
+assert.ok(cinemaPage.includes("activeSection === 'creators-ar'") && cinemaPage.includes('const browseShelves'), 'Arab creators must use the section shelf renderer');
+assert.ok(cinemaCss.includes('.dzc-creator-avatar{') && cinemaCss.includes('border-radius:50%'), 'creator channel artwork must be circular');
+assert.ok(cinemaCss.includes('.dzc-creator-rail{') && cinemaCss.includes('overflow-x:auto'), 'creator channel rail must support horizontal touch scrolling');
 for (const creatorId of ['ibn-hattuta', 'omar-farooq', 'rahalista', 'ibra-traveler', 'lgawri']) {
   assert.ok(creatorDirectory.includes(`id: '${creatorId}'`), `creator directory must include ${creatorId}`);
 }

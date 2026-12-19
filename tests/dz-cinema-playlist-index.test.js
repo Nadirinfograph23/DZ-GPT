@@ -112,6 +112,23 @@ assert.equal(result.totalVideos, 2);
 assert.equal(result.title, 'Season 1');
 assert.equal(result.videos[1].position, 2);
 
+const recoveredEmptyPlaylist = await fetchPublicPlaylist(
+  { playlistId: 'PL1234567890', title: 'Playlist available only through mirror' },
+  {
+    fetcher: async (url) => {
+      if (String(url).includes('/youtubei/v1/browse')) return { ok: true, json: async () => ({ contents: { playlistVideoListRenderer: { contents: [] } } }) };
+      if (String(url).includes('/api/v1/playlists/')) return { ok: true, json: async () => ({
+        videoCount: 1,
+        videos: [{ videoId: 'abcdefghijk', title: 'Recovered public video', index: 0 }],
+      }) };
+      return { ok: false, status: 503, json: async () => ({}) };
+    },
+    delay: async () => {},
+  },
+);
+assert.equal(recoveredEmptyPlaylist.totalVideos, 1, 'public mirror fallback must also run when YouTube returns an empty first page');
+assert.equal(recoveredEmptyPlaylist.truncated, false);
+
 let officialPlaylistCalls = 0;
 const officialPlaylist = await (await import('../scripts/sync-dz-cinema-playlist-index.js')).fetchOfficialYouTubePlaylistPages(
   'PL1234567890',

@@ -210,8 +210,8 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
   const targets = new Map();
   for (const item of items) {
     if (!item?.playlistId || !PLAYLIST_ID_RE.test(item.playlistId)) continue;
-    const suppliedSeriesId = typeof item.seriesId === 'string' && item.seriesId ? item.seriesId : null;
-    const seriesId = suppliedSeriesId && SERIES_TITLE_ALIASES[suppliedSeriesId] ? suppliedSeriesId : null;
+    const seriesId = typeof item.seriesId === 'string' && item.seriesId ? item.seriesId : null;
+    const episodeSeries = Boolean(seriesId && SERIES_TITLE_ALIASES[seriesId]);
     const seasonNumber = seriesId ? inferPlaylistSeasonNumber(item) : null;
     // A playlist is a first-class catalogue source even when it is not a TV season.
     // Keep separate seasons for known series, but never discard standalone film,
@@ -223,7 +223,7 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
       continue;
     }
     targets.set(key, {
-      key, seriesId, seasonNumber, playlistId: item.playlistId,
+      key, seriesId, episodeSeries, seasonNumber, playlistId: item.playlistId,
       title: item.title || item.originalTitle || seriesId || item.playlistId,
       section: item.section || 'animation',
       kind: item.kind || (item.section === 'trailers' ? 'إعلان سينمائي من قائمة تشغيل' : 'فيديو من قائمة تشغيل'),
@@ -319,7 +319,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
 }
 
 function makePlaylistRecords(target, playlist) {
-  const isKnownSeries = Boolean(target.seriesId && SERIES_TITLE_ALIASES[target.seriesId]);
+  const isKnownSeries = target.episodeSeries === true || Boolean(target.seriesId && SERIES_TITLE_ALIASES[target.seriesId]);
   const videos = isKnownSeries
     ? playlist.videos.filter((video) => isEpisodeCandidate(target.seriesId, video.title))
     : playlist.videos;
@@ -327,6 +327,7 @@ function makePlaylistRecords(target, playlist) {
     const explicitNumber = isKnownSeries ? normalizeEpisodeNumber(video.title) : null;
     const common = {
       id: 'playlist-video-' + target.playlistId + '-' + video.videoId,
+      playlistTargetKey: target.key,
       title: video.title,
       originalTitle: video.title,
       section: target.section,
@@ -377,7 +378,8 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
       const result = await fetchPublicPlaylist(target, { fetcher, delay });
       for (const [id, entry] of oldEpisodes) {
         const belongsToTarget = entry.playlistId === target.playlistId &&
-          (target.seriesId ? entry.seriesId === target.seriesId && entry.seasonNumber === target.seasonNumber : !entry.seriesId);
+          (entry.playlistTargetKey === target.key ||
+            (target.seriesId ? entry.seriesId === target.seriesId && entry.seasonNumber === target.seasonNumber : !entry.seriesId));
         if (belongsToTarget) oldEpisodes.delete(id);
       }
       const candidates = makePlaylistRecords(target, result);
@@ -414,9 +416,9 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
   }
   const activeKeys = new Set(targets.map((target) => target.key));
   const staleEpisodes = [...oldEpisodes.values()].filter((entry) => {
-    const key = entry.seriesId
+    const key = entry.playlistTargetKey || (entry.seriesId
       ? [entry.seriesId, entry.seasonNumber, entry.playlistId].join(':')
-      : 'playlist:' + entry.playlistId;
+      : 'playlist:' + entry.playlistId);
     return activeKeys.has(key);
   });
   const itemsOut = [];
@@ -433,7 +435,7 @@ export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONA
     itemsOut.push(episode);
   }
   const incompleteSeasons = new Set(playlists
-    .filter((entry) => entry.seriesId && ['partial', 'stale', 'unavailable', 'no-episode-matches'].includes(entry.status))
+    .filter((entry) => entry.episodeSeries && ['partial', 'stale', 'unavailable', 'no-episode-matches'].includes(entry.status))
     .map((entry) => [entry.seriesId, entry.seasonNumber].join(':')));
   for (const episode of itemsOut) {
     if (episode.seriesId && incompleteSeasons.has([episode.seriesId, episode.seasonNumber].join(':'))) episode.playlistCountComplete = false;

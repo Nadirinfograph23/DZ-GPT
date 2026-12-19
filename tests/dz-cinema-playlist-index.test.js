@@ -63,9 +63,10 @@ const targets = buildPlaylistTargets([
   { id: 'c', title: 'سلسلة موسم 2', seriesId: 'series-a', seasonNumber: 2, playlistId: 'PL0987654321', section: 'animation-ar' },
   { id: 'd', title: 'فيلم منفرد', playlistId: 'PL1111111111' },
 ]);
-assert.equal(targets.length, 2);
+assert.equal(targets.length, 3, 'standalone playlists must remain targets alongside distinct series seasons');
 assert.equal(targets[0].seasonNumber, 1);
 assert.equal(targets[1].seasonNumber, 2);
+assert.equal(targets[2].seriesId, null, 'standalone playlist must not be misclassified as a season');
 
 const discoveredTargets = buildPlaylistTargets();
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1KEX5dvY6fJ_sQ7_ZTFyGIA' && target.seriesId === 'romeo-and-black-brothers'));

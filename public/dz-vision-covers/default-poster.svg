@@ -1,1 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 900" role="img" aria-labelledby="title desc"><title id="title">DZ VISION</title><desc id="desc">Default cinematic poster artwork</desc><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#090b12"/><stop offset=".55" stop-color="#241018"/><stop offset="1" stop-color="#08090d"/></linearGradient><radialGradient id="glow"><stop stop-color="#e50924" stop-opacity=".55"/><stop offset="1" stop-color="#e50924" stop-opacity="0"/></radialGradient></defs><rect width="640" height="900" fill="url(#bg)"/><circle cx="320" cy="390" r="330" fill="url(#glow)"/><path d="M0 690 640 430v470H0Z" fill="#07080c" opacity=".6"/><circle cx="320" cy="390" r="112" fill="none" stroke="#f2d9dc" stroke-opacity=".24" stroke-width="3"/><path d="m285 325 112 65-112 65Z" fill="#fff" opacity=".92"/><text x="320" y="600" fill="#fff" font-family="Arial,sans-serif" font-size="48" font-weight="700" text-anchor="middle" letter-spacing="5">DZ VISION</text><text x="320" y="652" fill="#f3b7c0" font-family="Arial,sans-serif" font-size="22" text-anchor="middle" letter-spacing="3">CINEMATIC LIBRARY</text><path d="M120 710h400" stroke="#e50924" stroke-width="5" stroke-linecap="round"/><text x="320" y="785" fill="#a9a9b2" font-family="Arial,sans-serif" font-size="18" text-anchor="middle">DISCOVER • WATCH • ENJOY</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 900" role="img" aria-labelledby="title desc">
+  <title id="title">DZ VISION</title>
+  <desc id="desc">Black fallback cover for videos without artwork</desc>
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff3348"/>
+      <stop offset="1" stop-color="#a90019"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#b50920" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#050505" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="900" fill="#050505"/>
+  <ellipse cx="320" cy="430" rx="310" ry="350" fill="url(#glow)"/>
+  <path d="M0 0h640v8H0z" fill="url(#red)" opacity=".85"/>
+  <g text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900">
+    <text x="320" y="420" fill="#f8f8f8" font-size="154" letter-spacing="-12">DZ</text>
+    <text x="320" y="510" fill="url(#red)" font-size="66" letter-spacing="9">VISION</text>
+  </g>
+  <path d="M205 560h230" stroke="#e50924" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+  <text x="320" y="610" fill="#777" font-family="Arial,Helvetica,sans-serif" font-size="18" letter-spacing="5" text-anchor="middle">NO COVER AVAILABLE</text>
+</svg>

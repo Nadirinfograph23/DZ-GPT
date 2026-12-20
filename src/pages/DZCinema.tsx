@@ -621,7 +621,7 @@ export default function DZCinema() {
             <p>{heroItem?.description || 'وثائقيات مختارة من قنوات موثوقة في التاريخ والطبيعة والعلوم والتكنولوجيا.'}</p>
             <div className="dzc-hero-actions">
               {heroItem && <button className="dzc-primary-button dzc-netflix-play" onClick={() => selectRelatedItem(heroItem)}><PlayCircle size={19} fill="currentColor" /> تشغيل</button>}
-              <button className="dzc-secondary-button" onClick={() => setActiveSection('documentary')}><Film size={17} /> المزيد من الوثائقيات</button>
+              <button className="dzc-secondary-button" onClick={() => document.getElementById('dzc-library-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Film size={18} /> تصفح المكتبة</button>
             </div>
             <div className="dzc-featured-dots" role="group" aria-label="اختيار العمل المميز">
               {featuredDocumentaries.map((item, index) => (

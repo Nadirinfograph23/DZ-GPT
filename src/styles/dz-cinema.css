@@ -1270,3 +1270,32 @@
   .dzc-page .dzc-channel-item{flex-basis:72px}
   .dzc-page .dzc-channel-avatar{width:58px;height:58px;flex-basis:58px}
 }
+
+
+/* Home hero overlays the header like the Netflix mobile reference. */
+.dzc-page:has(.dzc-netflix-home) .dzc-header{
+  position:absolute;
+  inset-block-start:0;
+  inset-inline:0;
+  width:100%;
+  height:72px;
+  background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.22) 58%,transparent 100%);
+  border-bottom:0;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  z-index:40;
+}
+.dzc-page:has(.dzc-netflix-home) .dzc-netflix-home{margin-top:-72px;padding-top:0}
+.dzc-page:has(.dzc-netflix-home) .dzc-netflix-home .dzc-hero-art,
+.dzc-page:has(.dzc-netflix-home) .dzc-netflix-home .dzc-hero-feature{position:relative}
+.dzc-page:has(.dzc-netflix-home) .dzc-netflix-home .dzc-hero-feature-shade{
+  inset:0;
+  background:linear-gradient(180deg,transparent 0%,transparent 42%,rgba(0,0,0,.16) 58%,rgba(0,0,0,.62) 82%,#080808 100%);
+}
+@media(max-width:760px){
+  .dzc-page:has(.dzc-netflix-home) .dzc-header{height:64px;padding-inline:14px}
+  .dzc-page:has(.dzc-netflix-home) .dzc-netflix-home{margin-top:-64px}
+  .dzc-page:has(.dzc-netflix-home) .dzc-netflix-home .dzc-hero-feature-shade{
+    background:linear-gradient(180deg,transparent 0%,transparent 40%,rgba(0,0,0,.12) 56%,rgba(0,0,0,.72) 84%,#080808 100%);
+  }
+}

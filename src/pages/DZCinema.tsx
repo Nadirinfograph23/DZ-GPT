@@ -592,23 +592,7 @@ export default function DZCinema() {
       </div>
 
       {activeSection === 'home' && !query && (
-        <section className="dzc-hero dzc-hero-documentary" aria-label="ستة مختارات وثائقية">
-          <div className="dzc-hero-copy">
-            <span className="dzc-eyebrow"><Sparkles size={14} /> مختارات DZ VISION الوثائقية <b>{String((activeFeaturedDocumentaryIndex % 6) + 1).padStart(2, '0')} / 06</b></span>
-            <h1>{heroItem?.title || 'اكتشف عالماً من الحكايات.'}</h1>
-            <p>{heroItem?.description || 'وثائقيات مختارة من قنوات موثوقة في التاريخ والطبيعة والعلوم والتكنولوجيا.'}</p>
-            <div className="dzc-hero-actions">
-              {heroItem && <button className="dzc-primary-button" onClick={() => selectRelatedItem(heroItem)}><PlayCircle size={18} /> مشاهدة الآن</button>}
-              <button className="dzc-secondary-button" onClick={() => setActiveSection('documentary')}><Film size={17} /> كل الوثائقيات</button>
-              <button className="dzc-secondary-button" onClick={() => document.getElementById('dzc-library-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Film size={18} /> تصفح المكتبة</button>
-            </div>
-            <div className="dzc-featured-dots" role="group" aria-label="اختيار الوثائقي المميز">
-              {featuredDocumentaries.map((item, index) => (
-                <button key={item.id} className={index === activeFeaturedDocumentaryIndex ? 'active' : ''} onClick={() => setActiveFeaturedDocumentaryIndex(index)} aria-label={`عرض ${index + 1}: ${item.title}`} aria-pressed={index === activeFeaturedDocumentaryIndex} />
-              ))}
-            </div>
-            <div className="dzc-hero-trust"><span><Check size={14} /> عناوين من فهرس الوثائقيات</span><span><ShieldCheck size={14} /> مشاهدة مدمجة</span></div>
-          </div>
+        <section className="dzc-hero dzc-hero-documentary dzc-netflix-home" aria-label="مختارات DZ VISION">
           <div className="dzc-hero-art">
             {heroItem ? (
               <div className="dzc-hero-feature" aria-label="اسحب الصورة للتنقل بين المختارات الوثائقية" onTouchStart={(event) => { featuredTouchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { const startX = featuredTouchStartX.current; const endX = event.changedTouches[0]?.clientX; featuredTouchStartX.current = null; if (startX === null || endX === undefined || Math.abs(endX - startX) < 38) return; setActiveFeaturedDocumentaryIndex((current) => (current + (endX < startX ? 1 : -1) + featuredDocumentaries.length) % featuredDocumentaries.length); }}>
@@ -626,18 +610,66 @@ export default function DZCinema() {
                   }
                 }} />
                 <span className="dzc-hero-feature-shade" />
+                <span className="dzc-netflix-slide-count">{String((activeFeaturedDocumentaryIndex % Math.max(featuredDocumentaries.length, 1)) + 1).padStart(2, '0')} / {String(featuredDocumentaries.length).padStart(2, '0')}</span>
               </div>
-            ) : (
-              <>
-                <div className="dzc-hero-ring dzc-ring-one" /><div className="dzc-hero-ring dzc-ring-two" />
-                <div className="dzc-hero-poster dzc-poster-a"><span>DOCUMENTARY</span><b>اكتشف<br />الحقيقة</b></div>
-              </>
-            )}
+            ) : null}
+          </div>
+          <div className="dzc-hero-copy">
+            <span className="dzc-eyebrow"><Sparkles size={14} /> مختارات DZ VISION</span>
+            <h1>{heroItem?.title || 'اكتشف عالماً من الحكايات.'}</h1>
+            <div className="dzc-netflix-meta">{[heroItem?.year, heroItem?.kind, heroItem?.language].filter(Boolean).join(' · ')}</div>
+            <p>{heroItem?.description || 'وثائقيات مختارة من قنوات موثوقة في التاريخ والطبيعة والعلوم والتكنولوجيا.'}</p>
+            <div className="dzc-hero-actions">
+              {heroItem && <button className="dzc-primary-button dzc-netflix-play" onClick={() => selectRelatedItem(heroItem)}><PlayCircle size={19} fill="currentColor" /> تشغيل</button>}
+              <button className="dzc-secondary-button" onClick={() => setActiveSection('documentary')}><Film size={17} /> المزيد من الوثائقيات</button>
+            </div>
+            <div className="dzc-featured-dots" role="group" aria-label="اختيار العمل المميز">
+              {featuredDocumentaries.map((item, index) => (
+                <button key={item.id} className={index === activeFeaturedDocumentaryIndex ? 'active' : ''} onClick={() => setActiveFeaturedDocumentaryIndex(index)} aria-label={`عرض ${index + 1}: ${item.title}`} aria-pressed={index === activeFeaturedDocumentaryIndex} />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       <section className="dzc-content">
+        {activeSection === 'home' && !query && (
+          <section className="dzc-home-channels" aria-label="قنوات DZ VISION">
+            <div className="dzc-channel-group">
+              <div className="dzc-shelf-heading"><h3>القنوات الوثائقية</h3><button onClick={() => setActiveSection('documentary')}>كل الوثائقيات <ChevronRight size={15}/></button></div>
+              <div className="dzc-channel-rail">
+                {DOCUMENTARY_SOURCES.filter((source) => source.logoUrl).slice(0, 18).map((source) => (
+                  <button className="dzc-channel-item" key={source.id} onClick={() => setActiveSection('documentary')} aria-label={`فتح قسم الوثائقيات عبر ${source.name}`} title={source.name}>
+                    <span className="dzc-channel-avatar"><img src={source.logoUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><b>{source.name.slice(0, 1)}</b></span>
+                    <strong>{source.name}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="dzc-channel-group">
+              <div className="dzc-shelf-heading"><h3>قنوات الإعلانات السينمائية</h3><button onClick={() => setActiveSection('trailers')}>قسم CINEMA <ChevronRight size={15}/></button></div>
+              <div className="dzc-channel-rail">
+                {CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK.filter((source) => ['action-movies-trailers','uk-action-movie-trailer','kinocheck-trailers','filmspot-trailer','rotten-tomatoes-trailers','hd-trailer'].includes(source.id)).map((source) => (
+                  <button className="dzc-channel-item" key={source.id} onClick={() => setActiveSection('trailers')} aria-label={`فتح قسم الإعلانات عبر ${source.name}`} title={source.name}>
+                    <span className="dzc-channel-avatar"><img src={source.logoUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><b>{source.shortName.slice(0, 1)}</b></span>
+                    <strong>{source.name}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="dzc-channel-group">
+              <div className="dzc-shelf-heading"><h3>استوديوهات الإنتاج السينمائي</h3><button onClick={() => setActiveSection('trailers')}>اكتشف الأفلام <ChevronRight size={15}/></button></div>
+              <div className="dzc-channel-rail">
+                {CINEMA_TRAILER_PUBLISHERS_WITH_ARTWORK.filter((source) => ['warner','universal','sony','paramount','disney','lionsgate','a24','netflix','prime-video','apple-tv','studiocanal'].includes(source.id)).map((source) => (
+                  <button className="dzc-channel-item" key={source.id} onClick={() => setActiveSection('trailers')} aria-label={`فتح قسم CINEMA عبر ${source.name}`} title={source.name}>
+                    <span className="dzc-channel-avatar"><img src={source.logoUrl} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><b>{source.shortName.slice(0, 1)}</b></span>
+                    <strong>{source.name}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
         <div className="dzc-section-heading">
           <div><span className="dzc-section-kicker">DZ VISION</span><h2>{activeSection === 'home' ? 'اكتشف مكتبتنا' : title}</h2></div>
           <span className="dzc-count">{sectionItems.length} عنواناً في الفهرس</span>

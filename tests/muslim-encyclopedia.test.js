@@ -10,6 +10,8 @@ for (const section of ['home', 'quran', 'hadith', 'takhrij', 'hisn', 'nawawi', '
 }
 assert.match(hub, /https:\/\/api\.aladhan\.com\/v1\/qibla\//)
 assert.match(hub, /navigator\.geolocation\.getCurrentPosition/)
+assert.match(hub, /لا نحفظ الإحداثيات/)
+assert.match(hub, /الشمال الحقيقي/)
 assert.match(hub, /dorar\.net\/hadith\/search/)
 assert.match(hub, /sunnah\.com\/bukhari/)
 assert.match(hub, /hisnmuslim\.com/)

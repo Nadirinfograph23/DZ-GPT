@@ -58,3 +58,11 @@ assert.match(css, /@media\(max-width:680px\)\{\.dzc-page \.dzc-podcast-episode-p
   'mobile auto-scroll must account for the fixed navigation');
 
 console.log('DZ VISION podcast episode auto-scroll tests passed');
+
+
+assert.match(page, /<svg viewBox="0 0 24 24" role="img" aria-label="OpenAI"/,
+  'homepage OpenAI mark must render as inline SVG without a remote image dependency');
+assert.doesNotMatch(page, /cdn\.simpleicons\.org\/openai/,
+  'homepage OpenAI mark must not depend on the external Simple Icons image CDN');
+assert.match(css, /\.dzc-powered-openai svg\{display:block;width:25px;height:25px/,
+  'OpenAI inline mark must have an explicit desktop size');

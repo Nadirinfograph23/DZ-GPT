@@ -13,6 +13,11 @@ import '../styles/dz-cinema.css';
 const STORAGE_KEY = 'dz-cinema-my-list-v1';
 const RECENT_KEY = 'dz-vision-recently-opened-v1';
 const DISCOVERED_KEY = 'dz-vision-discovered-items-v1';
+
+// Curated, topic-matched cover for legacy YouTube uploads whose own thumbnails are missing.
+const DOCUMENTARY_VIDEO_ARTWORK: Record<string, string> = {
+  '588g6JBGugg': 'https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a011500/a011548/c-1920.jpg', // NASA/Juno — Jupiter Arrival (1920×1080)
+};
 const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; description: string }> = {
   'algerian-films': { imageUrl: 'https://i.ytimg.com/vi/gTHZunBn25E/hqdefault.jpg', eyebrow: 'ALGERIAN CINEMA', description: 'كلاسيكيات السينما الجزائرية: الكوميديا والذاكرة الثورية والدراما الاجتماعية.' },
   'algerian-series': { imageUrl: 'https://m.media-amazon.com/images/M/MV5BMDNjYTBiZjAtNmViNy00N2Q0LWIwOGQtMTc4YTE1ZTM2NzYzXkEyXkFqcGc%40._V1_.jpg', eyebrow: 'ALGERIAN SERIES', description: 'مسلسلات وسيت كوم جزائرية مرتبة حسب العمل والموسم.' },
@@ -97,7 +102,7 @@ function CinemaCard({ item, index, saved, onToggleSaved, onOpen }: { item: Cinem
   return (
     <article className={`dzc-card dzc-tone-${itemTone(item.section, index)}`}>
       <button className={`dzc-card-art ${item.posterFallback ? 'dzc-card-art-typographic' : ''}`} onClick={() => onOpen(item)} disabled={pendingReview} aria-label={pendingReview ? `${item.title} — قيد المراجعة` : `تفاصيل ${item.title}`}>
-        <img className="dzc-card-image" src={item.posterUrl || (item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || '/dz-vision-covers/default-poster.svg')} alt={`صورة ${item.title}`} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" onError={(event) => { const image = event.currentTarget; if (item.posterUrl && image.dataset.posterFallbackApplied !== 'true') { image.dataset.posterFallbackApplied = 'true'; image.src = item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || '/dz-vision-covers/default-poster.svg'; } else if (item.videoId && image.dataset.hqFallbackApplied !== 'true') { image.dataset.hqFallbackApplied = 'true'; image.src = item.thumbnailUrl || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; } else if (item.videoId && image.dataset.fallbackApplied !== 'true') { image.dataset.fallbackApplied = 'true'; image.src = `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`; } else if (image.dataset.defaultPosterApplied !== 'true') { image.dataset.defaultPosterApplied = 'true'; image.src = '/dz-vision-covers/default-poster.svg'; } }} /><span className="dzc-card-orbit" />
+        <img className="dzc-card-image" src={item.posterUrl || DOCUMENTARY_VIDEO_ARTWORK[item.videoId || ''] || (item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || '/dz-vision-covers/default-poster.svg')} alt={`صورة ${item.title}`} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" onError={(event) => { const image = event.currentTarget; if (item.posterUrl && image.dataset.posterFallbackApplied !== 'true') { image.dataset.posterFallbackApplied = 'true'; image.src = item.videoId ? `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg` : item.thumbnailUrl || '/dz-vision-covers/default-poster.svg'; } else if (item.videoId && image.dataset.hqFallbackApplied !== 'true') { image.dataset.hqFallbackApplied = 'true'; image.src = item.thumbnailUrl || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`; } else if (item.videoId && image.dataset.fallbackApplied !== 'true') { image.dataset.fallbackApplied = 'true'; image.src = `https://img.youtube.com/vi/${item.videoId}/mqdefault.jpg`; } else if (image.dataset.defaultPosterApplied !== 'true') { image.dataset.defaultPosterApplied = 'true'; image.src = '/dz-vision-covers/default-poster.svg'; } }} /><span className="dzc-card-orbit" />
         <span className="dzc-card-kind">{item.kind}</span>
         {isRecentlyPublished(item.publishedAt) && <span className="dzc-new-badge" aria-label="أضيف حديثاً">جديد</span>}
         {pendingReview && <span className="dzc-review-badge">قيد المراجعة</span>}
@@ -672,7 +677,7 @@ export default function DZCinema() {
           <div className="dzc-hero-art">
             {heroItem ? (
               <div className="dzc-hero-feature" aria-label="اسحب الصورة للتنقل بين المختارات الوثائقية" onTouchStart={(event) => { featuredTouchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { const startX = featuredTouchStartX.current; const endX = event.changedTouches[0]?.clientX; featuredTouchStartX.current = null; if (startX === null || endX === undefined || Math.abs(endX - startX) < 38) return; setActiveFeaturedDocumentaryIndex((current) => (current + (endX < startX ? 1 : -1) + featuredDocumentaries.length) % featuredDocumentaries.length); }}>
-                <img key={heroItem.id} src={FEATURED_DOCUMENTARY_ARTWORK[heroItem.id] || heroItem.thumbnailUrl || (heroItem.videoId ? `https://i.ytimg.com/vi/${heroItem.videoId}/maxresdefault.jpg` : '/dz-vision-covers/default-poster.svg')} alt={`غلاف بصري: ${heroItem.title}`} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" onError={(event) => {
+                <img key={heroItem.id} src={FEATURED_DOCUMENTARY_ARTWORK[heroItem.id] || DOCUMENTARY_VIDEO_ARTWORK[heroItem.videoId || ''] || heroItem.thumbnailUrl || (heroItem.videoId ? `https://i.ytimg.com/vi/${heroItem.videoId}/maxresdefault.jpg` : '/dz-vision-covers/default-poster.svg')} alt={`غلاف بصري: ${heroItem.title}`} loading="eager" fetchPriority="high" decoding="async" referrerPolicy="no-referrer" onError={(event) => {
                   const image = event.currentTarget;
                   if (image.dataset.videoFallbackApplied !== 'true' && heroItem.videoId) {
                     image.dataset.videoFallbackApplied = 'true';

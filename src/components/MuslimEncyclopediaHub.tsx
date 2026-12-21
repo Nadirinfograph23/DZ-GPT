@@ -87,7 +87,6 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
   }
 
   const openSection = (next: MuslimLibrarySection) => onSectionChange(next)
-  const sectionTitle = sections.find(item => item.id === section)?.label || 'موسوعة المسلم'
 
   return (
     <section className="me-hub" aria-label="موسوعة المسلم">

@@ -112,6 +112,8 @@ export default function AIQuran() {
 
   const [chapters, setChapters] = useState<Chapter[]>([])
   const [chaptersLoading, setChaptersLoading] = useState(true)
+  const [chaptersError, setChaptersError] = useState('')
+  const [quranLoadAttempt, setQuranLoadAttempt] = useState(0)
   const [search, setSearch] = useState('')
   const [verseSearch, setVerseSearch] = useState('')
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null)
@@ -184,26 +186,48 @@ export default function AIQuran() {
 
   useEffect(() => {
     if (activeLibrarySection !== 'quran' || quranDataLoadedRef.current) return
-    quranDataLoadedRef.current = true
-    fetch(`${QURAN_API}/chapters?language=ar`)
-      .then(r => r.json())
-      .then(d => {
-        setChapters(d.chapters || [])
-        const fatiha = (d.chapters || [])[0]
-        if (fatiha) setSelectedChapter(fatiha)
-      })
-      .catch(() => {})
-      .finally(() => setChaptersLoading(false))
+    let cancelled = false
+    setChaptersLoading(true)
+    setChaptersError('')
 
-    fetch(`${QURAN_API}/resources/recitations?language=ar`)
-      .then(r => r.json())
-      .then(d => {
-        const list: Reciter[] = d.recitations || []
-        setReciters(list)
-        if (list.length > 0) setSelectedReciter(list[0])
-      })
-      .catch(() => {})
-  }, [activeLibrarySection])
+    const loadChapters = async () => {
+      try {
+        const response = await fetch(`${QURAN_API}/chapters?language=ar`)
+        if (!response.ok) throw new Error('تعذر الاتصال بمصدر السور')
+        const payload = await response.json()
+        if (!Array.isArray(payload?.chapters) || payload.chapters.length === 0) {
+          throw new Error('لم تصل قائمة السور بصورة صحيحة')
+        }
+        if (cancelled) return
+        setChapters(payload.chapters)
+        setSelectedChapter(current => current || payload.chapters[0])
+        quranDataLoadedRef.current = true
+      } catch {
+        if (!cancelled) setChaptersError('تعذر تحميل قائمة السور. تحقق من الاتصال ثم أعد المحاولة.')
+      } finally {
+        if (!cancelled) setChaptersLoading(false)
+      }
+    }
+
+    const loadReciters = async () => {
+      try {
+        const response = await fetch(`${QURAN_API}/resources/recitations?language=ar`)
+        if (!response.ok) return
+        const payload = await response.json()
+        const list: Reciter[] = Array.isArray(payload?.recitations) ? payload.recitations : []
+        if (!cancelled && list.length > 0) {
+          setReciters(list)
+          setSelectedReciter(current => current || list[0])
+        }
+      } catch {
+        // Reciter loading is independent; the chapter library remains usable.
+      }
+    }
+
+    void loadChapters()
+    void loadReciters()
+    return () => { cancelled = true }
+  }, [activeLibrarySection, quranLoadAttempt])
 
   const loadVerses = useCallback(async (chapterId: number) => {
     setVersesLoading(true)
@@ -982,7 +1006,14 @@ ${devInfoSection}`
             />
           </div>
           <div className="aq-chapter-list">
-            {chaptersLoading ? (
+            {chaptersError ? (
+              <div className="aq-empty" role="alert">
+                <p>{chaptersError}</p>
+                <button className="aq-tafsir-prompt-btn" onClick={() => setQuranLoadAttempt(attempt => attempt + 1)}>
+                  إعادة المحاولة
+                </button>
+              </div>
+            ) : chaptersLoading ? (
               Array.from({ length: 10 }).map((_, i) => (
                 <div key={i} className="aq-skeleton aq-skeleton--chapter" />
               ))

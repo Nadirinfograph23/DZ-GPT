@@ -583,13 +583,12 @@ export default function DZCinema() {
           <button className={`dzc-discovery-trigger ${showDiscovery ? 'active' : ''}`} onClick={() => setShowDiscovery((open) => !open)} aria-label="فتح محرك البحث الشامل" aria-expanded={showDiscovery}><Search size={15}/><span>بحث شامل</span></button>
           
         </div>
+        <div className="dzc-mobile-tabs">
+          {VISIBLE_CINEMA_SECTIONS.map((section) => (
+            <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>{section.shortLabel}</button>
+          ))}
+        </div>
       </header>
-
-      <div className="dzc-mobile-tabs">
-        {VISIBLE_CINEMA_SECTIONS.map((section) => (
-          <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>{section.shortLabel}</button>
-        ))}
-      </div>
 
       {activeSection === 'home' && !query && (
         <section className="dzc-hero dzc-hero-documentary dzc-netflix-home" aria-label="مختارات DZ VISION">

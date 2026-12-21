@@ -191,7 +191,7 @@ assert.match(cinemaPage, /فيديو في القائمة · \$\{season\.episodes
 
 assert.match(cinemaPage, /showPublisherPlayer && \(item\.videoId \|\| item\.playlistId\) && <DZYouTubePlayer/, 'trailer RSS entries without a curated trailerVideoId must still play inside the embedded publisher player');
 
-assert.match(cinemaPage, /src=\{item\.posterUrl \|\| \(item\.videoId \? `https:\/\/i\.ytimg\.com\/vi\/\$\{item\.videoId\}\/maxresdefault\.jpg` : item\.thumbnailUrl \|\| '\/dz-vision-covers\/default-poster\.svg'\)\}/, 'every catalogue card must prioritize curated poster artwork and retain a default thumbnail fallback');
+assert.match(cinemaPage, /src=\\{item\\.posterUrl \\|\\| DOCUMENTARY_VIDEO_ARTWORK\\[item\\.videoId \\|\\| ''\\] \\|\\|/, 'every catalogue card must prioritize curated video-specific artwork before publisher thumbnails and retain the default fallback');
 assert.match(cinemaPage, /posterFallbackApplied/, 'failed curated posters must fall back to the matching YouTube artwork before the generic default');
 assert.ok(cinemaPage.includes("image.src = '/dz-vision-covers/default-poster.svg'"), 'failed thumbnail requests must fall back to a visible default poster');
 assert.ok(cinemaPage.includes("item.id !== 'tom-and-jerry-unified-playlist'"), 'Tom & Jerry entries must be represented by one unified playlist card');

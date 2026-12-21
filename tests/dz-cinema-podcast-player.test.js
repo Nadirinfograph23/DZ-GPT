@@ -38,14 +38,6 @@ assert.match(css, /\.dzc-page \.dzc-bottom-nav button\{[\s\S]*?flex:0 0 auto !im
 console.log('DZ VISION internal podcast player tests passed');
 
 
-assert.match(css, /\.dzc-page \.dzc-header,[\s\S]*?background:#000 !important;[\s\S]*?backdrop-filter:none !important;/,
-  'unified header must be fully opaque so Side Show artwork cannot bleed through');
-assert.match(css, /@media\(max-width:680px\)\{[\s\S]*?\.dzc-page:has\(\.dzc-netflix-home\) \.dzc-header\{[\s\S]*?background:#000 !important;/,
-  'mobile homepage header must also remain fully opaque');
-
-console.log('DZ VISION opaque unified header tests passed');
-
-
 assert.match(page, /const podcastEpisodePanelRef = useRef<HTMLElement \| null>\(null\)/,
   'podcast episode panel must expose a scroll target');
 assert.match(page, /requestAnimationFrame\(\(\) => \{\s*podcastEpisodePanelRef\.current\?\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/,

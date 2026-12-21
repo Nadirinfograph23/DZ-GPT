@@ -34,6 +34,7 @@ interface Reciter {
   id: number
   reciter_name: string
   style: { name: string } | null
+  image_url?: string | null
 }
 
 interface AiMessage {
@@ -150,11 +151,20 @@ export default function AIQuran() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const [fontSize, setFontSize] = useState(24)
-  const [quranTheme, setQuranTheme] = useState<'navy' | 'beige'>(() => {
+  const [quranTheme, setQuranTheme] = useState<'emerald' | 'andalusian' | 'parchment' | 'lilac' | 'turquoise'>(() => {
     try {
-      return localStorage.getItem('aq-theme') === 'beige' ? 'beige' : 'navy'
-    } catch { return 'navy' }
+      const saved = localStorage.getItem('aq-theme')
+      return saved === 'andalusian' || saved === 'parchment' || saved === 'lilac' || saved === 'turquoise' ? saved : 'emerald'
+    } catch { return 'emerald' }
   })
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false)
+  const quranThemes = [
+    { id: 'emerald', name: 'الزمردي الملكي', colors: ['#12382D', '#D9BC78', '#F5F0E4'] },
+    { id: 'andalusian', name: 'الليالي الأندلسية', colors: ['#172B48', '#D8BD83', '#F3F0E8'] },
+    { id: 'parchment', name: 'المخطوط العتيق', colors: ['#EDE3CE', '#795637', '#F8F1E4'] },
+    { id: 'lilac', name: 'الليلكي الفاخر', colors: ['#29252F', '#C6A5D9', '#EEE8F2'] },
+    { id: 'turquoise', name: 'الفيروزي الهادئ', colors: ['#263B3A', '#A8D4C7', '#F2F4EC'] },
+  ]
 
   useEffect(() => {
     try { localStorage.setItem('aq-theme', quranTheme) } catch {}
@@ -814,20 +824,35 @@ ${devInfoSection}`
       {/* ===== HEADER ===== */}
       <header className="aq-header">
         <div className="aq-header-left">
+          <span className="aq-brand-title">موسوعة المسلم</span>
           <button className="aq-nav-btn" onClick={() => navigate('/')} title="Home">
             <Home size={15} /> الرئيسية
           </button>
         </div>
         <div className="aq-header-right">
-          <button
-            className="aq-theme-toggle"
-            onClick={() => setQuranTheme(theme => theme === 'navy' ? 'beige' : 'navy')}
-            aria-label={quranTheme === 'navy' ? 'التبديل إلى الثيم العادي' : 'التبديل إلى الثيم الكحلي الليلي'}
-            title={quranTheme === 'navy' ? 'الثيم العادي' : 'الثيم الكحلي الليلي'}
-          >
-            <Palette size={15} />
-            <span>{quranTheme === 'navy' ? 'ليلي' : 'عادي'}</span>
-          </button>
+          <div className="aq-theme-picker-wrap">
+            <button
+              className="aq-theme-toggle"
+              onClick={() => setThemeMenuOpen(open => !open)}
+              aria-label="اختيار ثيم الموسوعة"
+              aria-expanded={themeMenuOpen}
+              title="اختيار ألوان الموسوعة"
+            >
+              <Palette size={15} />
+              <span>الثيمات</span>
+            </button>
+            {themeMenuOpen && (
+              <div className="aq-theme-menu" role="dialog" aria-label="قوالب الألوان">
+                {quranThemes.map(theme => (
+                  <button key={theme.id} className={`aq-theme-option${quranTheme === theme.id ? ' aq-theme-option--active' : ''}`} onClick={() => { setQuranTheme(theme.id as typeof quranTheme); setThemeMenuOpen(false) }}>
+                    <span className="aq-theme-swatches">{theme.colors.map(color => <i key={color} style={{ background: color }} />)}</span>
+                    <span>{theme.name}</span>
+                    {quranTheme === theme.id && <span className="aq-theme-check">✓</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button
             className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`}
             onClick={() => setBookmarksPanelOpen(p => !p)}
@@ -1137,6 +1162,20 @@ ${devInfoSection}`
             {/* ===== AUDIO TAB ===== */}
             {activeTab === 'audio' && (
               <div className="aq-audio-panel">
+                <section className="aq-reciter-garden" aria-label="اختيار القارئ">
+                  <div className="aq-reciter-garden-heading"><strong>حديقة القرّاء</strong><span>اختر صوتك المفضل للتلاوة</span></div>
+                  <div className="aq-reciter-garden-list">
+                    {reciters.filter(r => !failedReciters.has(r.id)).map(reciter => (
+                      <button key={reciter.id} className={`aq-reciter-garden-card${selectedReciter?.id === reciter.id ? ' aq-reciter-garden-card--active' : ''}`} onClick={() => setSelectedReciter(reciter)} aria-pressed={selectedReciter?.id === reciter.id}>
+                        <span className="aq-reciter-avatar">
+                          {reciter.image_url ? <img src={reciter.image_url} alt="" loading="lazy" /> : <span>{reciter.reciter_name.trim().charAt(0) || 'ق'}</span>}
+                        </span>
+                        <strong>{reciter.reciter_name}</strong>
+                        <small>{reciter.style?.name || 'قارئ القرآن الكريم'}</small>
+                      </button>
+                    ))}
+                  </div>
+                </section>
 
                 {/* ── Dropdowns row ── */}
                 <div className="aq-audio-selectors">
@@ -1188,6 +1227,11 @@ ${devInfoSection}`
                     </div>
                   ) : audioUrl ? (
                     <>
+                      <div className="aq-player-cover" aria-hidden="true">
+                        {selectedReciter?.image_url ? <img src={selectedReciter.image_url} alt="" /> : <span>{selectedReciter?.reciter_name.trim().charAt(0) || 'ق'}</span>}
+                        <i>۞</i>
+                      </div>
+                      <div className="aq-player-kicker">يتلى الآن</div>
                       <div className="aq-player-surah">{selectedChapter?.name_arabic}</div>
                       <div className="aq-player-reciter">{selectedReciter?.reciter_name}</div>
 
@@ -1272,8 +1316,8 @@ ${devInfoSection}`
                     </>
                   ) : (
                     <div className="aq-player-empty">
-                      <Volume2 size={32} />
-                      <span>اختر قارئاً لتشغيل السورة</span>
+                      <div className="aq-player-cover aq-player-cover--empty"><BookOpen size={36} /></div>
+                      <span>اختر قارئاً وسورة لبدء التلاوة</span>
                     </div>
                   )}
                 </div>

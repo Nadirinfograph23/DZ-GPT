@@ -66,3 +66,9 @@ assert.doesNotMatch(page, /cdn\.simpleicons\.org\/openai/,
   'homepage OpenAI mark must not depend on the external Simple Icons image CDN');
 assert.match(css, /\.dzc-powered-openai svg\{display:block;width:25px;height:25px/,
   'OpenAI inline mark must have an explicit desktop size');
+
+
+assert.ok(page.includes("description: 'برامج صوتية وحوارات عربية وجزائرية.'"), 'podcast description must use the exact requested concise wording');
+assert.doesNotMatch(page, /href=\{program\.youtubeUrl\}/, 'podcast card must not display the official channel CTA');
+assert.match(css, /\.dzc-page \.dzc-header,[\s\S]*?background:rgba\(8,10,16,\.68\) !important;[\s\S]*?backdrop-filter:blur\(22px\) saturate\(160%\) !important;/, 'unified header must use translucent frosted glass');
+assert.match(css, /\.dzc-page \.dzc-mobile-tabs\{[\s\S]*?background:rgba\(8,10,16,\.62\) !important;[\s\S]*?backdrop-filter:blur\(22px\) saturate\(160%\) !important;/, 'mobile section rail must also use frosted glass');

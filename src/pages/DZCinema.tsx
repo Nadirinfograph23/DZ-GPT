@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, Play, PlayCircle, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
+import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, Mic2, Play, PlayCircle, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, ARAB_CREATOR_DIRECTORIES } from '../lib/dz-cinema-documentary.js';
 import type { CinemaItem } from '../lib/dz-cinema-catalog.js';
+import { PODCAST_PROGRAMS } from '../lib/dz-cinema-podcasts';
 import DZCinemaPlayer from '../components/DZCinemaPlayer';
 import DZYouTubePlayer from '../components/DZYouTubePlayer';
 import '../styles/dz-cinema.css';
@@ -19,8 +20,9 @@ const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; descr
   trailers: { imageUrl: 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg', eyebrow: 'OFFICIAL TRAILERS', description: 'إعلانات سينمائية رسمية من القنوات والناشرين المعتمدين.' },
   kids: { imageUrl: 'https://i.ytimg.com/vi/gRVIuMe8AXE/hqdefault.jpg', eyebrow: 'KIDS ZONE', description: 'مساحة مرئية للعائلة والصغار، مليئة بالخيال والاكتشاف.' },
   'creators-ar': { imageUrl: 'https://rocketpages.io/images/cef1084a-9ec5-46d4-8bfc-1f7c0c37cab4_best-locations-for-travel-photography-2026.jpg', eyebrow: 'ARAB CREATORS', description: 'رحلات وقصص إنسانية وثقافات ومغامرات من صناع محتوى عرب.' },
+  podcast: { imageUrl: 'https://is1-ssl.mzstatic.com/image/thumb/PodcastSource221/v4/75/54/85/755485f6-866a-d1c6-f3a4-b5233f6ee484/d7996052-6deb-47c0-9329-009704390f90.jpg/1200x1200bf-60.jpg', eyebrow: 'DZ VISION PODCAST', description: 'برامج صوتية وحوارات عربية وجزائرية بأغلفة أصلية وروابط من الناشرين.' },
 };
-const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && section.id !== 'anime' && (section.id === 'creators-ar' || section.id === 'kids' || CINEMA_ITEMS.some((item) => item.section === section.id)));
+const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && section.id !== 'anime' && (section.id === 'creators-ar' || section.id === 'kids' || section.id === 'podcast' || CINEMA_ITEMS.some((item) => item.section === section.id)));
 
 type SourceCheck = { sourceId: string; sourceName?: string; status: string; httpStatus: number | null; checkedAt: string; message: string };
 const SOURCE_STATUS_LABELS: Record<string, string> = { reachable: 'الموقع يستجيب', restricted: 'الوصول مقيّد', not_found: 'الرابط غير موجود', redirected: 'يعيد التوجيه', unavailable: 'غير متاح', timeout: 'انتهت المهلة', unreachable: 'تعذّر الاتصال', blocked_by_policy: 'مرفوض بسياسة الأمان', invalid_source: 'مصدر غير معروف' };
@@ -565,6 +567,7 @@ export default function DZCinema() {
     { id: 'kids', title: 'عالم الأطفال', subtitle: 'محتوى مرئي للصغار والعائلة', item: matchingItems.find((item) => item.section === 'kids'), imageUrl: SECTION_ARTWORK.kids.imageUrl },
     { id: 'trailers', title: 'CINÉMA TRAILERS', subtitle: 'إعلانات الأفلام والمسلسلات الرسمية', item: matchingItems.find((item) => item.section === 'trailers') },
     { id: 'creators-ar', title: 'صناع محتوى عرب', subtitle: 'رحلات وثقافات وقصص إنسانية', item: matchingItems.find((item) => item.section === 'creators-ar'), imageUrl: SECTION_ARTWORK['creators-ar'].imageUrl },
+    { id: 'podcast', title: 'البودكاست', subtitle: 'حصص الأثير والدحيح وفنجان وبودكاست جزائري', imageUrl: SECTION_ARTWORK.podcast.imageUrl },
   ];
 
   return (
@@ -741,6 +744,43 @@ export default function DZCinema() {
           </section>
         )}
 
+        {activeSection === 'home' && !query && (
+          <section className="dzc-shelf dzc-podcast-home">
+            <div className="dzc-shelf-heading"><h3>بودكاست مختار لك</h3><button onClick={() => setActiveSection('podcast')}>استكشف البودكاست <ChevronRight size={16} /></button></div>
+            <div className="dzc-podcast-rail">
+              {PODCAST_PROGRAMS.filter((program) => program.featured).map((program) => (
+                <a className="dzc-podcast-card" href={program.listenUrl} target="_blank" rel="noreferrer" key={program.id}>
+                  <span className="dzc-podcast-card-art"><img src={program.imageUrl} alt={`غلاف ${program.title}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span className="dzc-podcast-play"><Play size={19} fill="currentColor" /></span></span>
+                  <strong>{program.title}</strong><small>{program.subtitle}</small>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeSection === 'podcast' && (
+          <section className="dzc-podcast-library" aria-label="مكتبة البودكاست">
+            <div className="dzc-podcast-intro"><span><Mic2 size={18} /> DZ VISION AUDIO</span><h3>استمع إلى الحكايات والأفكار</h3><p>برامج مختارة من ناشريها، مع أغلفة أصلية وروابط مشاهدة واستماع رسمية.</p></div>
+            <div className="dzc-podcast-grid">
+              {PODCAST_PROGRAMS.map((program) => (
+                <article className={`dzc-podcast-feature dzc-podcast-${program.category}`} key={program.id}>
+                  <a className="dzc-podcast-cover" href={program.listenUrl} target="_blank" rel="noreferrer" aria-label={`فتح ${program.title} على منصة الناشر`}>
+                    <img src={program.imageUrl} alt={`غلاف ${program.title}`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
+                    <span className="dzc-podcast-cover-shade" /><span className="dzc-podcast-cover-play"><Play size={22} fill="currentColor" /></span>
+                  </a>
+                  <div className="dzc-podcast-feature-copy"><span>{program.publisher}</span><h4>{program.title}</h4><small>{program.subtitle}</small><p>{program.description}</p>
+                    <div className="dzc-podcast-actions">
+                      <a href={program.listenUrl} target="_blank" rel="noreferrer"><PlayCircle size={16} /> استمع للحلقات</a>
+                      {program.youtubeUrl && <a href={program.youtubeUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} /> القناة الرسمية</a>}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p className="dzc-podcast-note">تُفتح الحلقات من منصات الناشرين الرسمية. لا نستضيف ملفات صوتية أو نعيد رفع المحتوى، وقد تختلف الإتاحة حسب البلد والمنصة.</p>
+          </section>
+        )}
+
         {activeSection === 'trailers' && (
           <section className="dzc-trailer-publisher-panel" aria-label="قنوات إعلانات السينما">
             <div className="dzc-shelf-heading"><h3>استوديوهات وقنوات الإعلانات</h3><span>{CINEMA_TRAILER_PUBLISHERS.length} مصدراً</span></div>
@@ -867,7 +907,7 @@ export default function DZCinema() {
           </section>
         )}
 
-        {!sectionItems.length && <div className="dzc-empty-state"><Film size={28} /><strong>لا توجد نتائج مطابقة</strong><span>جرّب كلمة بحث أخرى أو اختر قسماً مختلفاً.</span></div>}
+        {!sectionItems.length && activeSection !== 'podcast' && <div className="dzc-empty-state"><Film size={28} /><strong>لا توجد نتائج مطابقة</strong><span>جرّب كلمة بحث أخرى أو اختر قسماً مختلفاً.</span></div>}
       </section>
 
       <footer className="dzc-footer"><span>DZ VISION</span><p>كتالوج مستقل يجمع المصادر الرسمية والمفتوحة. لا نعرض زر تشغيل إلا بعد التحقق من الحقوق والتوفر.</p><button onClick={() => setShowSources(true)}>سياسة المصادر</button></footer>
@@ -876,7 +916,7 @@ export default function DZCinema() {
         <button className={activeSection === 'home' ? 'active' : ''} onClick={() => setActiveSection('home')}><Tv size={18} /><span>الرئيسية</span></button>
         {VISIBLE_CINEMA_SECTIONS.map((section) => (
           <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>
-            {section.id === 'documentary' ? <ShieldCheck size={18} /> : section.id === 'animation-ar' ? <Sparkles size={18} /> : <Film size={18} />}
+            {section.id === 'podcast' ? <Mic2 size={18} /> : section.id === 'documentary' ? <ShieldCheck size={18} /> : section.id === 'animation-ar' ? <Sparkles size={18} /> : <Film size={18} />}
             <span>{section.shortLabel}</span>
           </button>
         ))}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
   ArrowUpLeft, BookMarked, BookOpen, BookOpenText, Bookmark, Compass,
   ExternalLink, Feather, Heart, Landmark, Library, MapPin, MoonStar,
@@ -213,9 +213,9 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
         <div className="me-detail-view me-qibla-view">
           <div className="me-detail-heading"><span className="me-section-kicker">دليل العبادة</span><h1>اتجاه القبلة</h1><p>حدد موقعك للحصول على زاوية اتجاه الكعبة المشرفة من موقعك الحالي.</p></div>
           <div className="me-qibla-card">
-            <div className="me-compass" style={{ '--qibla-angle': `${qiblaDirection ?? 0}deg` } as CSSProperties}>
+            <div className="me-compass">
               <span className="me-compass-north">ش</span><span className="me-compass-east">ق</span><span className="me-compass-south">ج</span><span className="me-compass-west">غ</span>
-              <div className="me-compass-ring"><div className="me-compass-needle"><Navigation size={42} fill="currentColor" /></div><div className="me-compass-center">الكعبة</div></div>
+              <div className="me-compass-ring"><div className="me-compass-needle" style={{ transform: `rotate(${qiblaDirection ?? 0}deg)` }}><Navigation size={42} fill="currentColor" /></div><div className="me-compass-center">الكعبة</div></div>
             </div>
             <div className="me-qibla-info"><span>زاوية القبلة من الشمال</span><strong>{qiblaDirection === null ? '— —' : `${qiblaDirection.toFixed(1)}°`}</strong><p>{coordinates ? `الموقع: ${coordinates.lat.toFixed(3)} ، ${coordinates.lon.toFixed(3)}` : 'اسمح بتحديد موقعك لحساب الاتجاه بدقة.'}</p><button onClick={locateQibla} disabled={qiblaLoading}>{qiblaLoading ? 'جارٍ تحديد الموقع...' : <><MapPin size={16} /> تحديد موقعي وحساب القبلة</>}</button>{qiblaError && <small className="me-qibla-error" role="alert">{qiblaError}</small>}</div>
           </div>

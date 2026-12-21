@@ -1369,3 +1369,26 @@
   border:1px solid rgba(255,255,255,.22);
 }
 .dzc-page .dzc-netflix-home .dzc-featured-dots{justify-content:center}
+
+
+/* DZ VISION: tighten navigation-to-search spacing while keeping the top bar pinned. */
+.dzc-page .dzc-header{
+  position:sticky;
+  top:0;
+  gap:14px;
+}
+.dzc-page .dzc-header-actions{gap:6px}
+.dzc-page .dzc-desktop-nav{gap:2px}
+@media(max-width:680px){
+  .dzc-page .dzc-header{
+    gap:6px;
+    padding-inline:12px;
+  }
+  .dzc-page .dzc-header-actions{
+    margin-right:0;
+    gap:5px;
+  }
+  .dzc-page .dzc-search{
+    width:min(44vw,196px);
+  }
+}

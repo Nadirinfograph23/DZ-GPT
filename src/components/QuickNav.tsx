@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
-  LayoutGrid, Home, Bot, MessageCircle, BookOpen,
+  LayoutGrid, Home, Bot, MessageCircle, BookOpenCheck,
   Video, BarChart2, Wrench, Globe, ScanText, X, ChevronRight,
   FileSpreadsheet, Gamepad2, Github, Radio, Award, Clapperboard, FolderOpen, Image
 } from 'lucide-react'
@@ -20,7 +20,7 @@ const NAV_ITEMS: NavItem[] = [
   { path: '/',             label: 'الرئيسية',     labelEn: 'Home',         icon: <Home size={18} />,            color: '#c8ff00' },
   { path: '/dz-agent',     label: 'DZ Agent',     labelEn: 'AI Chat',      icon: <Bot size={18} />,             color: '#4ade80' },
   { path: '/dzchat',       label: 'DZ Chat',      labelEn: 'Live Chat',    icon: <MessageCircle size={18} />,   color: '#38bdf8' },
-  { path: '/quran',        label: 'القرآن AI',    labelEn: 'AI Quran',     icon: <BookOpen size={18} />,        color: '#fbbf24' },
+  { path: '/quran',        label: 'موسوعة المسلم', labelEn: 'Muslim Encyclopedia', icon: <BookOpenCheck size={18} />, color: '#d6b56d' },
   { path: '/dz-tube',      label: 'DZ Tube',      labelEn: 'Video AI',     icon: <Video size={18} />,           color: '#f87171' },
   { path: '/dz-cinema',    label: 'DZ VISION',    labelEn: 'Cinema & Docs', icon: <Clapperboard size={18} />,     color: '#c084fc' },
   { path: '/stats',        label: 'الإحصائيات',   labelEn: 'Stats',        icon: <BarChart2 size={18} />,       color: '#34d399' },

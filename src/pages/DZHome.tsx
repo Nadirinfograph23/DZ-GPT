@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ShieldCheck, X, MessageSquare } from 'lucide-react'
+import { ShieldCheck, X, MessageSquare, BookOpenCheck } from 'lucide-react'
 import PwaInstallBanner from '../PwaInstallBanner'
 import DZOnboarding from '../components/DZOnboarding'
 import '../styles/dz-home.css'
@@ -91,23 +91,13 @@ const SECTIONS = [
   },
   {
     id: 'quran',
-    label: 'القرآن الكريم',
-    sublabel: 'بحث وتفسير آيات',
+    label: 'موسوعة المسلم',
+    sublabel: 'القرآن • الحديث • الأذكار • القبلة',
     path: '/quran',
     gradient: 'linear-gradient(145deg, #0d7a5a 0%, #0a6672 100%)',
     bgGlow: 'rgba(13,122,90,0.12)',
     icon: (
-      // Open book with crescent
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M24 10C20 10 14 12 10 14v24c4-2 10-4 14-4s10 2 14 4V14c-4-2-10-4-14-4z" stroke="rgba(52,199,89,0.9)" strokeWidth="2.2" strokeLinejoin="round"/>
-        <line x1="24" y1="10" x2="24" y2="34" stroke="rgba(10,122,74,0.5)" strokeWidth="1.8" strokeLinecap="round"/>
-        <path d="M14 19c2.5-1 5.5-1.5 8-1.5" stroke="rgba(99,230,190,0.65)" strokeWidth="1.6" strokeLinecap="round"/>
-        <path d="M14 24c2.5-1 5.5-1.5 8-1.5" stroke="rgba(99,230,190,0.65)" strokeWidth="1.6" strokeLinecap="round"/>
-        <path d="M34 19c-2.5-1-5.5-1.5-8-1.5" stroke="rgba(99,230,190,0.65)" strokeWidth="1.6" strokeLinecap="round"/>
-        <path d="M34 24c-2.5-1-5.5-1.5-8-1.5" stroke="rgba(99,230,190,0.65)" strokeWidth="1.6" strokeLinecap="round"/>
-        <path d="M38 8a4 4 0 1 1-5.66 5.66A5 5 0 1 0 38 8z" fill="rgba(255,204,0,0.8)"/>
-        <circle cx="39" cy="6" r="1.2" fill="rgba(48,209,88,0.75)"/>
-      </svg>
+      <BookOpenCheck size={36} strokeWidth={1.7} />
     ),
   },
   {

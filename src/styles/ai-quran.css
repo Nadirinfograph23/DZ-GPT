@@ -2167,3 +2167,51 @@
   border-color: #432A19;
   color: #FFFFFF;
 }
+
+
+/* Muslim Encyclopedia identity, Spotify-inspired Quran player and reciter garden. */
+.aq-root[data-theme="emerald"] { --aq-bg:#102b24; --aq-surface:#173a30; --aq-surface-2:#20483b; --aq-text:#f5f0e4; --aq-muted:#c1c9bf; --aq-border:rgba(217,188,120,.22); --aq-accent:#d9bc78; --aq-accent-soft:rgba(217,188,120,.14); --aq-on-accent:#17251f; }
+.aq-root[data-theme="andalusian"] { --aq-bg:#101e34; --aq-surface:#172b48; --aq-surface-2:#213b5e; --aq-text:#f3f0e8; --aq-muted:#c1cad8; --aq-border:rgba(216,189,131,.25); --aq-accent:#d8bd83; --aq-accent-soft:rgba(216,189,131,.15); --aq-on-accent:#17243a; }
+.aq-root[data-theme="parchment"] { --aq-bg:#ede3ce; --aq-surface:#f8f1e4; --aq-surface-2:#e5d6bd; --aq-text:#352719; --aq-muted:#795f45; --aq-border:rgba(121,86,55,.25); --aq-accent:#795637; --aq-accent-soft:rgba(121,86,55,.12); --aq-on-accent:#fff9ef; }
+.aq-root[data-theme="lilac"] { --aq-bg:#29252f; --aq-surface:#37313f; --aq-surface-2:#453c50; --aq-text:#f2edf5; --aq-muted:#c7bdce; --aq-border:rgba(198,165,217,.25); --aq-accent:#c6a5d9; --aq-accent-soft:rgba(198,165,217,.14); --aq-on-accent:#241d2b; }
+.aq-root[data-theme="turquoise"] { --aq-bg:#263b3a; --aq-surface:#304b49; --aq-surface-2:#3c5b57; --aq-text:#f2f4ec; --aq-muted:#c1d4ce; --aq-border:rgba(168,212,199,.25); --aq-accent:#a8d4c7; --aq-accent-soft:rgba(168,212,199,.14); --aq-on-accent:#203432; }
+.aq-root .aq-header,.aq-root .aq-sidebar,.aq-root .aq-ai-panel,.aq-root .aq-tabs,.aq-root .aq-verse-search-panel,.aq-root .aq-verse-card,.aq-root .aq-tafsir-card,.aq-root .aq-player,.aq-root .aq-bookmarks-panel,.aq-root .aq-ayah-menu,.aq-root .aq-word-stats { background:var(--aq-surface); border-color:var(--aq-border); color:var(--aq-text); }
+.aq-root .aq-content { background:var(--aq-bg); }
+.aq-root .aq-surah-banner { background:linear-gradient(135deg,var(--aq-surface-2),var(--aq-surface)); border-color:var(--aq-border); }
+.aq-root .aq-surah-banner-name,.aq-root .aq-player-surah,.aq-root .aq-ai-panel-title,.aq-root .aq-basmala { color:var(--aq-accent); }
+.aq-root .aq-verse-text { color:var(--aq-text); }
+.aq-root .aq-chapter-item--active,.aq-root .aq-tab--active,.aq-root .aq-reciter-garden-card--active { border-color:var(--aq-accent); background:var(--aq-accent-soft); color:var(--aq-accent); }
+.aq-root .aq-play-btn { background:var(--aq-accent); color:var(--aq-on-accent); border-color:var(--aq-accent); width:58px; height:58px; box-shadow:0 8px 24px color-mix(in srgb,var(--aq-accent) 25%,transparent); }
+.aq-root .aq-player { border-radius:24px; padding:24px; gap:14px; background:radial-gradient(circle at 50% 0%,var(--aq-accent-soft),transparent 48%),var(--aq-surface); box-shadow:0 18px 44px rgba(0,0,0,.18); }
+.aq-player-cover { width:min(210px,58vw); aspect-ratio:1; border-radius:22px; display:grid; place-items:center; position:relative; overflow:hidden; color:var(--aq-accent); background:linear-gradient(145deg,var(--aq-surface-2),var(--aq-bg)); box-shadow:0 18px 38px rgba(0,0,0,.28),inset 0 0 0 1px var(--aq-border); font-size:76px; font-family:'Amiri',serif; }
+.aq-player-cover img { width:100%; height:100%; object-fit:cover; }
+.aq-player-cover i { position:absolute; inset:auto 12px 8px auto; font-style:normal; font-size:25px; opacity:.75; }
+.aq-player-cover--empty { width:110px; font-size:30px; }
+.aq-player-kicker { color:var(--aq-muted); font-size:11px; letter-spacing:.08em; }
+.aq-player-surah { font-size:24px; font-weight:800; }
+.aq-player-reciter { font-size:14px; color:var(--aq-muted); }
+.aq-player-controls { display:flex; align-items:center; justify-content:center; gap:26px; }
+.aq-player-progress { accent-color:var(--aq-accent); height:4px; }
+.aq-player-time { color:var(--aq-muted); font-variant-numeric:tabular-nums; }
+.aq-player-speed { color:var(--aq-muted); }
+.aq-player-mode-btn,.aq-speed-btn { border-color:var(--aq-border); color:var(--aq-muted); border-radius:999px; }
+.aq-reciter-garden { display:flex; flex-direction:column; gap:12px; }
+.aq-reciter-garden-heading { display:flex; align-items:baseline; justify-content:space-between; gap:10px; color:var(--aq-text); }
+.aq-reciter-garden-heading strong { color:var(--aq-accent); font-size:17px; }
+.aq-reciter-garden-heading span { color:var(--aq-muted); font-size:11px; }
+.aq-reciter-garden-list { display:flex; gap:12px; overflow-x:auto; padding:5px 2px 12px; scroll-snap-type:x proximity; scrollbar-width:thin; }
+.aq-reciter-garden-card { flex:0 0 116px; min-height:146px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:7px; padding:12px 8px; border:1px solid var(--aq-border); border-radius:18px; background:var(--aq-surface); color:var(--aq-text); cursor:pointer; scroll-snap-align:start; transition:transform .18s,border-color .18s,background .18s; }
+.aq-reciter-garden-card:hover { transform:translateY(-3px); border-color:var(--aq-accent); }
+.aq-reciter-avatar { width:66px; height:66px; border-radius:50%; overflow:hidden; display:grid; place-items:center; color:var(--aq-on-accent); background:linear-gradient(145deg,var(--aq-accent),var(--aq-surface-2)); border:3px solid var(--aq-border); font-size:28px; font-weight:800; }
+.aq-reciter-avatar img { width:100%; height:100%; object-fit:cover; }
+.aq-reciter-garden-card strong { font-size:11px; line-height:1.5; text-align:center; }
+.aq-reciter-garden-card small { color:var(--aq-muted); font-size:9px; text-align:center; }
+.aq-theme-picker-wrap { position:relative; }
+.aq-theme-menu { position:absolute; top:calc(100% + 8px); left:0; z-index:80; width:230px; padding:8px; border:1px solid var(--aq-border); border-radius:16px; background:var(--aq-surface); box-shadow:0 16px 40px rgba(0,0,0,.28); }
+.aq-theme-option { width:100%; display:flex; align-items:center; gap:9px; padding:9px 8px; border:0; border-radius:10px; color:var(--aq-text); background:transparent; font:inherit; font-size:12px; text-align:right; cursor:pointer; }
+.aq-theme-option:hover,.aq-theme-option--active { background:var(--aq-accent-soft); }
+.aq-theme-swatches { display:flex; direction:ltr; gap:3px; }
+.aq-theme-swatches i { width:13px; height:13px; border-radius:50%; border:1px solid rgba(127,127,127,.25); }
+.aq-theme-check { margin-right:auto; color:var(--aq-accent); }
+.aq-brand-title { color:var(--aq-accent); font-weight:800; font-size:14px; white-space:nowrap; }
+@media(max-width:600px) { .aq-player { padding:18px 14px; border-radius:18px; } .aq-player-cover { width:min(180px,52vw); } .aq-reciter-garden-card { flex-basis:104px; min-height:136px; } .aq-brand-title { font-size:12px; } }

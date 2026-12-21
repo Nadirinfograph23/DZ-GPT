@@ -5,11 +5,13 @@ import {
   Menu, X, Headphones, Loader2, BookOpen,
   Home, Bot as BotIcon,
   Bookmark, BookmarkCheck, Trash2, MoreVertical,
-  SkipBack, SkipForward, Repeat, RotateCcw,
+  SkipBack, SkipForward, Repeat, RotateCcw, Library,
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { DeveloperCard } from '../components/DeveloperCard'
+import MuslimEncyclopediaHub, { type MuslimLibrarySection } from '../components/MuslimEncyclopediaHub'
+import '../styles/muslim-encyclopedia.css'
 import '../styles/ai-quran.css'
 
 const QURAN_API = 'https://api.quran.com/api/v4'
@@ -34,6 +36,7 @@ interface Reciter {
   id: number
   reciter_name: string
   style: { name: string } | null
+  image_url?: string | null
 }
 
 interface AiMessage {
@@ -109,11 +112,15 @@ export default function AIQuran() {
 
   const [chapters, setChapters] = useState<Chapter[]>([])
   const [chaptersLoading, setChaptersLoading] = useState(true)
+  const [chaptersError, setChaptersError] = useState('')
+  const [quranLoadAttempt, setQuranLoadAttempt] = useState(0)
   const [search, setSearch] = useState('')
   const [verseSearch, setVerseSearch] = useState('')
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null)
 
   const [activeTab, setActiveTab] = useState<'reading' | 'audio'>('reading')
+  const [activeLibrarySection, setActiveLibrarySection] = useState<MuslimLibrarySection>('home')
+  const quranDataLoadedRef = useRef(false)
 
   const [verses, setVerses] = useState<Verse[]>([])
   const [versesLoading, setVersesLoading] = useState(false)
@@ -150,11 +157,20 @@ export default function AIQuran() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const [fontSize, setFontSize] = useState(24)
-  const [quranTheme, setQuranTheme] = useState<'navy' | 'beige'>(() => {
+  const [quranTheme, setQuranTheme] = useState<'emerald' | 'andalusian' | 'parchment' | 'lilac' | 'turquoise'>(() => {
     try {
-      return localStorage.getItem('aq-theme') === 'beige' ? 'beige' : 'navy'
-    } catch { return 'navy' }
+      const saved = localStorage.getItem('aq-theme')
+      return saved === 'andalusian' || saved === 'parchment' || saved === 'lilac' || saved === 'turquoise' ? saved : 'emerald'
+    } catch { return 'emerald' }
   })
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false)
+  const quranThemes = [
+    { id: 'emerald', name: 'الزمردي الملكي', colors: ['#12382D', '#D9BC78', '#F5F0E4'] },
+    { id: 'andalusian', name: 'الليالي الأندلسية', colors: ['#172B48', '#D8BD83', '#F3F0E8'] },
+    { id: 'parchment', name: 'المخطوط العتيق', colors: ['#EDE3CE', '#795637', '#F8F1E4'] },
+    { id: 'lilac', name: 'الليلكي الفاخر', colors: ['#29252F', '#C6A5D9', '#EEE8F2'] },
+    { id: 'turquoise', name: 'الفيروزي الهادئ', colors: ['#263B3A', '#A8D4C7', '#F2F4EC'] },
+  ]
 
   useEffect(() => {
     try { localStorage.setItem('aq-theme', quranTheme) } catch {}
@@ -169,25 +185,49 @@ export default function AIQuran() {
   const [highlightedVerseKey, setHighlightedVerseKey] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch(`${QURAN_API}/chapters?language=ar`)
-      .then(r => r.json())
-      .then(d => {
-        setChapters(d.chapters || [])
-        const fatiha = (d.chapters || [])[0]
-        if (fatiha) setSelectedChapter(fatiha)
-      })
-      .catch(() => {})
-      .finally(() => setChaptersLoading(false))
+    if (activeLibrarySection !== 'quran' || quranDataLoadedRef.current) return
+    let cancelled = false
+    setChaptersLoading(true)
+    setChaptersError('')
 
-    fetch(`${QURAN_API}/resources/recitations?language=ar`)
-      .then(r => r.json())
-      .then(d => {
-        const list: Reciter[] = d.recitations || []
-        setReciters(list)
-        if (list.length > 0) setSelectedReciter(list[0])
-      })
-      .catch(() => {})
-  }, [])
+    const loadChapters = async () => {
+      try {
+        const response = await fetch(`${QURAN_API}/chapters?language=ar`)
+        if (!response.ok) throw new Error('تعذر الاتصال بمصدر السور')
+        const payload = await response.json()
+        if (!Array.isArray(payload?.chapters) || payload.chapters.length === 0) {
+          throw new Error('لم تصل قائمة السور بصورة صحيحة')
+        }
+        if (cancelled) return
+        setChapters(payload.chapters)
+        setSelectedChapter(current => current || payload.chapters[0])
+        quranDataLoadedRef.current = true
+      } catch {
+        if (!cancelled) setChaptersError('تعذر تحميل قائمة السور. تحقق من الاتصال ثم أعد المحاولة.')
+      } finally {
+        if (!cancelled) setChaptersLoading(false)
+      }
+    }
+
+    const loadReciters = async () => {
+      try {
+        const response = await fetch(`${QURAN_API}/resources/recitations?language=ar`)
+        if (!response.ok) return
+        const payload = await response.json()
+        const list: Reciter[] = Array.isArray(payload?.recitations) ? payload.recitations : []
+        if (!cancelled && list.length > 0) {
+          setReciters(list)
+          setSelectedReciter(current => current || list[0])
+        }
+      } catch {
+        // Reciter loading is independent; the chapter library remains usable.
+      }
+    }
+
+    void loadChapters()
+    void loadReciters()
+    return () => { cancelled = true }
+  }, [activeLibrarySection, quranLoadAttempt])
 
   const loadVerses = useCallback(async (chapterId: number) => {
     setVersesLoading(true)
@@ -207,9 +247,9 @@ export default function AIQuran() {
   }, [])
 
   useEffect(() => {
-    if (!selectedChapter) return
+    if (activeLibrarySection !== 'quran' || !selectedChapter) return
     loadVerses(selectedChapter.id)
-  }, [selectedChapter, loadVerses])
+  }, [activeLibrarySection, selectedChapter, loadVerses])
 
   const loadAudio = useCallback(async (reciterId: number, chapterId: number) => {
     setAudioLoading(true)
@@ -237,10 +277,10 @@ export default function AIQuran() {
   }, [])
 
   useEffect(() => {
-    if (activeTab === 'audio' && selectedChapter && selectedReciter) {
+    if (activeLibrarySection === 'quran' && activeTab === 'audio' && selectedChapter && selectedReciter) {
       loadAudio(selectedReciter.id, selectedChapter.id)
     }
-  }, [activeTab, selectedChapter, selectedReciter, loadAudio])
+  }, [activeLibrarySection, activeTab, selectedChapter, selectedReciter, loadAudio])
 
   useEffect(() => { isPlayingRef.current = isPlaying }, [isPlaying])
 
@@ -750,6 +790,15 @@ ${devInfoSection}`
     }
   }, [chapters])
 
+  const handleLibrarySectionChange = (section: MuslimLibrarySection) => {
+    setActiveLibrarySection(section)
+    if (section !== 'quran') {
+      setAiOpen(false)
+      setBookmarksPanelOpen(false)
+      setMobileSidebarOpen(false)
+    }
+  }
+
   return (
     <div className="aq-root" dir="rtl" data-theme={quranTheme} onClick={() => ayahMenu && closeAyahMenu()}>
       <audio
@@ -814,44 +863,67 @@ ${devInfoSection}`
       {/* ===== HEADER ===== */}
       <header className="aq-header">
         <div className="aq-header-left">
-          <button className="aq-nav-btn" onClick={() => navigate('/')} title="Home">
-            <Home size={15} /> الرئيسية
+          <span className="aq-brand-title">موسوعة المسلم</span>
+          <button className="aq-nav-btn" onClick={() => navigate('/')} title="الرئيسية">
+            <Home size={15} /><span>الرئيسية</span>
+          </button>
+          <button className="aq-nav-btn" onClick={() => handleLibrarySectionChange('home')} title="العودة إلى أقسام الموسوعة">
+            <Library size={15} /><span>الموسوعة</span>
           </button>
         </div>
         <div className="aq-header-right">
-          <button
-            className="aq-theme-toggle"
-            onClick={() => setQuranTheme(theme => theme === 'navy' ? 'beige' : 'navy')}
-            aria-label={quranTheme === 'navy' ? 'التبديل إلى الثيم العادي' : 'التبديل إلى الثيم الكحلي الليلي'}
-            title={quranTheme === 'navy' ? 'الثيم العادي' : 'الثيم الكحلي الليلي'}
-          >
-            <Palette size={15} />
-            <span>{quranTheme === 'navy' ? 'ليلي' : 'عادي'}</span>
-          </button>
-          <button
-            className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`}
-            onClick={() => setBookmarksPanelOpen(p => !p)}
-            title={`العلامات المرجعية (${bookmarks.length})`}
-          >
-            <BookmarkCheck size={15} />
-            {bookmarks.length > 0 && <span className="aq-bookmarks-count">{bookmarks.length}</span>}
-          </button>
-          <button
-            className={`aq-ai-toggle-header ${aiOpen ? 'aq-ai-toggle-header--active' : ''}`}
-            onClick={() => setAiOpen(p => !p)}
-            title="المساعد الذكي"
-          >
-            <BotIcon size={15} />
-            <span>المساعد الذكي</span>
-          </button>
-          <button className="aq-mobile-menu-btn" onClick={() => setMobileSidebarOpen(true)}>
-            <Menu size={20} />
-          </button>
+          <div className="aq-theme-picker-wrap">
+            <button
+              className="aq-theme-toggle"
+              onClick={() => setThemeMenuOpen(open => !open)}
+              aria-label="اختيار ثيم الموسوعة"
+              aria-expanded={themeMenuOpen}
+              title="اختيار ألوان الموسوعة"
+            >
+              <Palette size={15} />
+              <span>الثيمات</span>
+            </button>
+            {themeMenuOpen && (
+              <div className="aq-theme-menu" role="dialog" aria-label="قوالب الألوان">
+                {quranThemes.map(theme => (
+                  <button key={theme.id} className={`aq-theme-option${quranTheme === theme.id ? ' aq-theme-option--active' : ''}`} onClick={() => { setQuranTheme(theme.id as typeof quranTheme); setThemeMenuOpen(false) }}>
+                    <span className="aq-theme-swatches">{theme.colors.map(color => <i key={color} style={{ background: color }} />)}</span>
+                    <span>{theme.name}</span>
+                    {quranTheme === theme.id && <span className="aq-theme-check">✓</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          {activeLibrarySection === 'quran' && (
+            <>
+            <button
+              className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`}
+              onClick={() => setBookmarksPanelOpen(p => !p)}
+              title={`العلامات المرجعية (${bookmarks.length})`}
+            >
+              <BookmarkCheck size={15} />
+              {bookmarks.length > 0 && <span className="aq-bookmarks-count">{bookmarks.length}</span>}
+            </button>
+            <button
+              className={`aq-ai-toggle-header ${aiOpen ? 'aq-ai-toggle-header--active' : ''}`}
+              onClick={() => setAiOpen(p => !p)}
+              title="المساعد الذكي"
+            >
+              <BotIcon size={15} />
+              <span>المساعد الذكي</span>
+            </button>
+            <button className="aq-mobile-menu-btn" onClick={() => setMobileSidebarOpen(true)}>
+              <Menu size={20} />
+            </button>
+  
+            </>
+          )}
         </div>
       </header>
 
       {/* ===== BOOKMARKS PANEL ===== */}
-      {bookmarksPanelOpen && (
+      {bookmarksPanelOpen && activeLibrarySection === 'quran' && (
         <div className="aq-bookmarks-panel" dir="rtl">
           <div className="aq-bookmarks-header">
             <span className="aq-bookmarks-title"><BookmarkCheck size={15} /> علاماتي المرجعية</span>
@@ -914,7 +986,8 @@ ${devInfoSection}`
 
       {/* ===== LAYOUT ===== */}
       <div className="aq-layout">
-
+        {activeLibrarySection === 'quran' ? (
+        <>
         {/* ===== RIGHT SIDEBAR — SURAH INDEX (first in DOM = rightmost in RTL) ===== */}
         <aside className={`aq-sidebar ${mobileSidebarOpen ? 'aq-sidebar--open' : ''}`}>
           <div className="aq-sidebar-header">
@@ -933,7 +1006,14 @@ ${devInfoSection}`
             />
           </div>
           <div className="aq-chapter-list">
-            {chaptersLoading ? (
+            {chaptersError ? (
+              <div className="aq-empty" role="alert">
+                <p>{chaptersError}</p>
+                <button className="aq-tafsir-prompt-btn" onClick={() => setQuranLoadAttempt(attempt => attempt + 1)}>
+                  إعادة المحاولة
+                </button>
+              </div>
+            ) : chaptersLoading ? (
               Array.from({ length: 10 }).map((_, i) => (
                 <div key={i} className="aq-skeleton aq-skeleton--chapter" />
               ))
@@ -1137,6 +1217,20 @@ ${devInfoSection}`
             {/* ===== AUDIO TAB ===== */}
             {activeTab === 'audio' && (
               <div className="aq-audio-panel">
+                <section className="aq-reciter-garden" aria-label="اختيار القارئ">
+                  <div className="aq-reciter-garden-heading"><strong>حديقة القرّاء</strong><span>اختر صوتك المفضل للتلاوة</span></div>
+                  <div className="aq-reciter-garden-list">
+                    {reciters.filter(r => !failedReciters.has(r.id)).map(reciter => (
+                      <button key={reciter.id} className={`aq-reciter-garden-card${selectedReciter?.id === reciter.id ? ' aq-reciter-garden-card--active' : ''}`} onClick={() => setSelectedReciter(reciter)} aria-pressed={selectedReciter?.id === reciter.id}>
+                        <span className="aq-reciter-avatar">
+                          {reciter.image_url ? <img src={reciter.image_url} alt="" loading="lazy" /> : <span>{reciter.reciter_name.trim().charAt(0) || 'ق'}</span>}
+                        </span>
+                        <strong>{reciter.reciter_name}</strong>
+                        <small>{reciter.style?.name || 'قارئ القرآن الكريم'}</small>
+                      </button>
+                    ))}
+                  </div>
+                </section>
 
                 {/* ── Dropdowns row ── */}
                 <div className="aq-audio-selectors">
@@ -1188,6 +1282,11 @@ ${devInfoSection}`
                     </div>
                   ) : audioUrl ? (
                     <>
+                      <div className="aq-player-cover" aria-hidden="true">
+                        {selectedReciter?.image_url ? <img src={selectedReciter.image_url} alt="" /> : <span>{selectedReciter?.reciter_name.trim().charAt(0) || 'ق'}</span>}
+                        <i>۞</i>
+                      </div>
+                      <div className="aq-player-kicker">يتلى الآن</div>
                       <div className="aq-player-surah">{selectedChapter?.name_arabic}</div>
                       <div className="aq-player-reciter">{selectedReciter?.reciter_name}</div>
 
@@ -1272,8 +1371,8 @@ ${devInfoSection}`
                     </>
                   ) : (
                     <div className="aq-player-empty">
-                      <Volume2 size={32} />
-                      <span>اختر قارئاً لتشغيل السورة</span>
+                      <div className="aq-player-cover aq-player-cover--empty"><BookOpen size={36} /></div>
+                      <span>اختر قارئاً وسورة لبدء التلاوة</span>
                     </div>
                   )}
                 </div>
@@ -1281,13 +1380,17 @@ ${devInfoSection}`
             )}
           </div>
         </main>
+        </>
+        ) : (
+          <MuslimEncyclopediaHub section={activeLibrarySection} onSectionChange={handleLibrarySectionChange} />
+        )}
 
-        {mobileSidebarOpen && (
+        {mobileSidebarOpen && activeLibrarySection === 'quran' && (
           <div className="aq-overlay" onClick={() => setMobileSidebarOpen(false)} />
         )}
 
         {/* ===== AI ASSISTANT PANEL ===== */}
-        {aiOpen && (
+        {aiOpen && activeLibrarySection === 'quran' && (
           <aside className="aq-ai-panel">
             <div className="aq-ai-panel-header">
               <span className="aq-ai-panel-title">

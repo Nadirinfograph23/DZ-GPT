@@ -1072,9 +1072,9 @@ function App() {
               <button
                 className="model-tab quran-nav-tab"
                 onClick={() => navigate('/quran')}
-                title="القرآن الكريم"
+                title="موسوعة المسلم"
               >
-                📖 القرآن
+                📚 الموسوعة
               </button>
               <button
                 className="model-tab dz-tube-nav-tab"

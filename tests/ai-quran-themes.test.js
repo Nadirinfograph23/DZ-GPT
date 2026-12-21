@@ -23,7 +23,7 @@ assert.match(css, /#4C5E3B/)
 assert.match(css, /#FF8F3A/)
 assert.match(css, /\.aq-root\[data-theme="beige"\]/)
 
-console.log('AI Quran dual-theme regression tests passed')
+console.log('Muslim Encyclopedia Quran theme and player tests passed')
 
 assert.match(page, /quranTheme === 'navy' \? 'ليلي' : 'عادي'/)
 assert.match(page, /التبديل إلى الثيم العادي/)
@@ -44,5 +44,5 @@ assert.match(css, /background: #56371F/)
 
 assert.match(css, /aq-reciter-garden-list/)
 assert.match(css, /aq-player-cover/)
-assert.match(css, /data-theme=\\"emerald\\"/)
-assert.match(css, /data-theme=\\"andalusian\\"/)
+assert.match(css, /data-theme="emerald"/)
+assert.match(css, /data-theme="andalusian"/)

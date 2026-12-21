@@ -989,11 +989,11 @@ export default function DZCinema() {
 
       <footer className="dzc-footer"><span>DZ VISION</span><p>كتالوج مستقل يجمع المصادر الرسمية والمفتوحة. لا نعرض زر تشغيل إلا بعد التحقق من الحقوق والتوفر.</p><button onClick={() => setShowSources(true)}>سياسة المصادر</button></footer>
 
-      <nav className="dzc-bottom-nav" aria-label="التنقل السفلي">
+      <nav className="dzc-bottom-nav" aria-label="التنقل السفلي" tabIndex={0}>
         <button className={activeSection === 'home' ? 'active' : ''} onClick={() => setActiveSection('home')}><Tv size={18} /><span>الرئيسية</span></button>
         {VISIBLE_CINEMA_SECTIONS.map((section) => (
           <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>
-            {section.id === 'podcast' ? <Mic2 size={18} /> : section.id === 'documentary' ? <ShieldCheck size={18} /> : section.id === 'animation-ar' ? <Sparkles size={18} /> : <Film size={18} />}
+            {section.id === 'documentary' ? <ShieldCheck size={18} /> : section.id === 'animation-ar' ? <Sparkles size={18} /> : <Film size={18} />}
             <span>{section.shortLabel}</span>
           </button>
         ))}

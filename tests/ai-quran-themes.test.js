@@ -30,7 +30,7 @@ assert.match(css, /color: #FFF8EF/)
 
 // Assistant output must remove every non-Arabic letter, including one-character Latin fragments.
 assert.match(page, /Keep Arabic-script letters and marks only/)
-assert.match(page, /stripNonArabic\\(systemPrompt\\)/)
+assert.match(page, /stripNonArabic\(systemPrompt\)/)
 assert.match(page, /نذير إنفوغراف/)
 assert.doesNotMatch(page.match(/const devInfoSection = \`[\\s\\S]*?\`/)?.[0] || '', /[A-Za-z]/)
 assert.match(css, /background: #56371F/)

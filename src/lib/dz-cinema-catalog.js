@@ -11,12 +11,12 @@ export const CINEMA_SECTIONS = [
   { id: 'trailers', label: 'CINÉMA — الإعلانات الرسمية', shortLabel: 'CINÉMA' },
   { id: 'animation', label: 'الرسوم المتحركة', shortLabel: 'كرتون' },
   { id: 'documentary', label: 'الوثائقيات', shortLabel: 'وثائقيات' },
+  { id: 'podcast', label: 'البودكاست', shortLabel: 'بودكاست' },
   { id: 'algerian-films', label: 'الأفلام الجزائرية', shortLabel: 'أفلام جزائرية' },
   { id: 'algerian-series', label: 'المسلسلات الجزائرية', shortLabel: 'مسلسلات جزائرية' },
   { id: 'creators-ar', label: 'المدوّنون العرب', shortLabel: 'مدوّنون' },
   { id: 'kids', label: 'الأطفال', shortLabel: 'أطفال' },
   { id: 'open', label: 'المكتبة المفتوحة', shortLabel: 'مفتوح' },
-  { id: 'podcast', label: 'البودكاست', shortLabel: 'بودكاست' },
 ];
 
 export const CINEMA_SOURCES = [

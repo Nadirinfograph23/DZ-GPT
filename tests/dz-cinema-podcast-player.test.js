@@ -8,7 +8,7 @@ const css = readFileSync(new URL('../src/styles/dz-cinema.css', import.meta.url)
 
 assert.match(page, /openPodcastProgram = async \(program: PodcastProgram\)/);
 assert.match(page, /\/api\/dz-vision\/search\?q=\$\{encodeURIComponent\(searchTerm\)\}&category=all&limit=12/);
-assert.match(page, /program\.title\} بودكاست/);
+assert.match(page, /program\\.title\\} \\$\\{program\\.publisher\\} بودكاست/);
 assert.match(page, /officialUrl === `https:\/\/www\.youtube\.com\/watch\?v=\$\{entry\.videoId\}`/);
 assert.match(page, /setPodcastEpisodes\(episodes\)/);
 assert.match(page, /playingPodcastEpisode\?\.videoId && <div className="dzc-podcast-internal-player"><DZYouTubePlayer/);

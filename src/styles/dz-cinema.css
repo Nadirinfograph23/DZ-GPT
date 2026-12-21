@@ -1765,20 +1765,27 @@
 }
 
 
-/* Final unified header must be fully opaque: no hero/side-show artwork bleeding through. */
+/* Unified glass navigation: translucent surface with blur, including the category rail. */
 .dzc-page .dzc-header,
 .dzc-page:has(.dzc-netflix-home) .dzc-header{
-  background:#000 !important;
-  background-color:#000 !important;
+  background:rgba(10,12,18,.54) !important;
+  background-color:rgba(10,12,18,.54) !important;
+  border-bottom:1px solid rgba(255,255,255,.12) !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.22) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(155%) !important;
+  backdrop-filter:blur(22px) saturate(155%) !important;
+}
+.dzc-page .dzc-mobile-tabs{
+  background:transparent !important;
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
 }
 @media(max-width:680px){
   .dzc-page:has(.dzc-netflix-home) .dzc-header{
-    background:#000 !important;
-    background-color:#000 !important;
-    -webkit-backdrop-filter:none !important;
-    backdrop-filter:none !important;
+    background:rgba(10,12,18,.54) !important;
+    background-color:rgba(10,12,18,.54) !important;
+    -webkit-backdrop-filter:blur(22px) saturate(155%) !important;
+    backdrop-filter:blur(22px) saturate(155%) !important;
   }
 }
 

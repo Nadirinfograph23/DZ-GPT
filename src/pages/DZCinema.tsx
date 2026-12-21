@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, Play, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
+import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, Play, PlayCircle, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, ARAB_CREATOR_DIRECTORIES } from '../lib/dz-cinema-documentary.js';

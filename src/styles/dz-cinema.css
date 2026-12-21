@@ -1786,3 +1786,8 @@
 /* Bring the selected podcast episode panel into view below the fixed navigation. */
 .dzc-page .dzc-podcast-episode-panel{scroll-margin-top:148px;}
 @media(max-width:680px){.dzc-page .dzc-podcast-episode-panel{scroll-margin-top:132px;}}
+
+
+/* Render the OpenAI mark locally as inline SVG so it is not lost to remote image loading. */
+.dzc-powered-openai svg{display:block;width:25px;height:25px;flex:0 0 auto;color:#fff}
+@media(max-width:680px){.dzc-powered-openai svg{width:22px;height:22px}}

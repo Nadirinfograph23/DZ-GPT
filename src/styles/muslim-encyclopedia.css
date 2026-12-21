@@ -251,3 +251,5 @@
 }
 
 .me-hub button:focus-visible,.me-hub a:focus-visible,.me-hub input:focus-visible { outline:2px solid var(--aq-accent); outline-offset:3px; }
+
+@media (max-width: 600px) { .aq-header { padding-inline:10px; gap:7px; } .aq-header-left { gap:5px; } .aq-header-left .aq-nav-btn { padding:6px; min-width:32px; justify-content:center; } .aq-header-left .aq-nav-btn span { display:none; } .aq-brand-title { font-size:11px; } }

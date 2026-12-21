@@ -11,7 +11,7 @@ for (const section of ['home', 'quran', 'hadith', 'takhrij', 'hisn', 'nawawi', '
 assert.match(hub, /const kaabaLat = toRad\(21\.4225\)/)
 assert.match(hub, /const direction = \(toDeg\(Math\.atan2\(y, x\)\) \+ 360\) % 360/)
 assert.match(hub, /navigator\.geolocation\.getCurrentPosition/)
-assert.match(hub, /لا نحفظ الإحداثيات/)
+assert.match(hub, /دون إرسال موقعك إلى خدمة خارجية/)
 assert.match(hub, /الشمال الحقيقي/)
 assert.match(hub, /const hadithLibrary/)
 assert.match(hub, /const adhkarLibrary/)

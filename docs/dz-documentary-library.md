@@ -257,3 +257,13 @@ Both use exact publisher video IDs and matching `hqdefault` thumbnails, and are 
 - Existing playlist-index and publisher-feed records that still carry the legacy `animation-ar` value are normalized into `animation` by the DZ VISION page, preserving their videos and playback links.
 - New playlist-index entries default to `animation` when no section is explicitly provided.
 - CINÉMA now includes additional official publisher trailers with their own YouTube IDs and thumbnails; each remains a trailer, not a full film or series episode.
+
+
+## قسم قصص الأنبياء — 21 ديسمبر 2026
+- أضيف رف مستقل داخل صفحة الوثائقيات باسم «قصص الأنبياء | وثائقيات تمثيلية موثّقة».
+- الاختيار الرئيسي هو سلسلة «قصص الأنبياء» من محطة مشكاة للإنتاج التاريخي الموثّق؛ صفحة السلسلة الرسمية تعرض الحلقات وتربط كل حلقة بفيديو YouTube محدد.
+- أضيف الموسم الأول بترتيب الناشر: آدم، ابنا آدم، إدريس، نوح (جزآن)، هود، صالح — سبع حلقات بروابط فيديو ومعرّفات وصور مصغّرة مطابقة.
+- السلسلة تستخدم تمثيلاً فنياً للأحداث وسرداً موثقاً من القرآن وصحيح السنة، مع بيان درجات الأخبار، ومن دون تصوير الأنبياء أو الملائكة.
+- كل حلقة مرتبطة بـ `seriesId` و`seasonNumber` و`episodeNumber` لتظهر ضمن صفحة مواسم وحلقات موحدة، والتشغيل عبر مشغّل YouTube الرسمي داخل DZ VISION.
+- روابط المصدر: https://www.mishkat.qa/anbiya ، https://www.youtube.com/watch?v=KXpeY-UjGSA ، https://www.youtube.com/watch?v=zOzG09U8lt0 ، https://www.youtube.com/watch?v=6IGIS4ZgLp4 ، https://www.youtube.com/watch?v=ihnrT6Sq4J4 ، https://www.youtube.com/watch?v=jdxfrUgEVSE ، https://www.youtube.com/watch?v=sXGtyfB1hsI ، https://www.youtube.com/watch?v=EI1G1u40FTA
+- لا يُفترض أن التضمين أو الإتاحة الجغرافية مضمونة؛ يلزم اختبار التشغيل الفعلي في الجزائر. لا يعاد رفع الفيديو أو تمرير بياناته عبر Worker.

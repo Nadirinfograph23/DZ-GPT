@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 
 const page = readFileSync(new URL('../src/pages/AIQuran.tsx', import.meta.url), 'utf8')
 const css = readFileSync(new URL('../src/styles/ai-quran.css', import.meta.url), 'utf8')
+const home = readFileSync(new URL('../src/pages/DZHome.tsx', import.meta.url), 'utf8')
+const quickNav = readFileSync(new URL('../src/components/QuickNav.tsx', import.meta.url), 'utf8')
 
 assert.match(page, /data-theme=\{quranTheme\}/)
 assert.match(page, /setThemeMenuOpen\(open => !open\)/)
@@ -44,3 +46,8 @@ assert.match(css, /aq-reciter-garden-list/)
 assert.match(css, /aq-player-cover/)
 assert.match(css, /data-theme="emerald"/)
 assert.match(css, /data-theme="andalusian"/)
+
+assert.match(home, /label: 'موسوعة المسلم'/)
+assert.match(home, /BookOpenCheck/)
+assert.match(quickNav, /label: 'موسوعة المسلم'/)
+assert.match(quickNav, /BookOpenCheck/)

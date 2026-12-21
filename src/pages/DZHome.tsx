@@ -91,8 +91,8 @@ const SECTIONS = [
   },
   {
     id: 'quran',
-    label: 'القرآن الكريم',
-    sublabel: 'بحث وتفسير آيات',
+    label: 'موسوعة المسلم',
+    sublabel: 'القرآن • الحديث • الأذكار • القبلة',
     path: '/quran',
     gradient: 'linear-gradient(145deg, #0d7a5a 0%, #0a6672 100%)',
     bgGlow: 'rgba(13,122,90,0.12)',

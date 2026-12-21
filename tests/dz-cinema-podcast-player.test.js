@@ -38,12 +38,16 @@ assert.match(css, /\.dzc-page \.dzc-bottom-nav button\{[\s\S]*?flex:0 0 auto !im
 console.log('DZ VISION internal podcast player tests passed');
 
 
-assert.match(css, /\.dzc-page \.dzc-header,[\s\S]*?background:#000 !important;[\s\S]*?backdrop-filter:none !important;/,
-  'unified header must be fully opaque so Side Show artwork cannot bleed through');
-assert.match(css, /@media\(max-width:680px\)\{[\s\S]*?\.dzc-page:has\(\.dzc-netflix-home\) \.dzc-header\{[\s\S]*?background:#000 !important;/,
-  'mobile homepage header must also remain fully opaque');
+assert.match(page, /description: 'برامج صوتية وحوارات عربية وجزائرية\.'/,
+  'podcast intro must use the concise approved description');
+assert.doesNotMatch(page, /program\.youtubeUrl && <a href=\{program\.youtubeUrl\}[^>]*>[^<]*<ExternalLink[^>]*>[^<]*القناة الرسمية/,
+  'podcast cards must not show the official-channel button');
+assert.match(css, /\.dzc-page \.dzc-header,[\s\S]*?background:rgba\(10,12,18,\.54\) !important;[\s\S]*?backdrop-filter:blur\(22px\) saturate\(155%\) !important;/,
+  'unified header must use a translucent glass surface with blur');
+assert.match(css, /@media\(max-width:680px\)\{[\s\S]*?\.dzc-page:has\(\.dzc-netflix-home\) \.dzc-header\{[\s\S]*?background:rgba\(10,12,18,\.54\) !important;/,
+  'mobile homepage header must also use the glass surface');
 
-console.log('DZ VISION opaque unified header tests passed');
+console.log('DZ VISION glass header and podcast copy tests passed');
 
 
 assert.match(page, /const podcastEpisodePanelRef = useRef<HTMLElement \| null>\(null\)/,

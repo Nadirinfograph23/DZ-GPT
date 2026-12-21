@@ -1392,3 +1392,67 @@
     width:min(44vw,196px);
   }
 }
+
+
+/* One continuous DZ VISION gradient bar: brand, search and category tabs. */
+.dzc-page .dzc-header{
+  display:flex;
+  flex-wrap:wrap;
+  align-content:center;
+}
+.dzc-page .dzc-mobile-tabs{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+@media(max-width:680px){
+  .dzc-page .dzc-header{
+    position:sticky;
+    top:0;
+    height:auto;
+    min-height:0;
+    padding:7px 12px 5px;
+    gap:4px 6px;
+    align-items:center;
+    background:linear-gradient(180deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.82) 64%,rgba(0,0,0,.58) 100%) !important;
+    border:0 !important;
+    box-shadow:0 5px 18px rgba(0,0,0,.12) !important;
+    -webkit-backdrop-filter:blur(12px) !important;
+    backdrop-filter:blur(12px) !important;
+  }
+  .dzc-page .dzc-brand{flex:0 0 auto}
+  .dzc-page .dzc-header-actions{
+    flex:1 1 0;
+    min-width:0;
+    margin-right:auto;
+    justify-content:flex-end;
+  }
+  .dzc-page .dzc-search{width:min(44vw,196px);min-width:0}
+  .dzc-page .dzc-mobile-tabs{
+    position:static !important;
+    inset:auto !important;
+    order:3;
+    display:flex;
+    flex:0 0 100%;
+    width:100%;
+    gap:5px;
+    margin:0;
+    padding:3px 0 5px;
+    overflow-x:auto;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+  .dzc-page .dzc-mobile-tabs button{flex:none}
+  .dzc-page:has(.dzc-netflix-home) .dzc-header{
+    position:fixed;
+    height:auto;
+    min-height:0;
+    z-index:100;
+  }
+  .dzc-page:has(.dzc-netflix-home) .dzc-netflix-home{
+    margin-top:-108px;
+  }
+}

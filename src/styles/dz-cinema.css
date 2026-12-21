@@ -1329,3 +1329,43 @@
   .dzc-page:has(.dzc-netflix-home) .dzc-header{height:64px}
   .dzc-page:has(.dzc-netflix-home) .dzc-mobile-tabs{top:64px}
 }
+
+
+/* Center the featured title actions and stack the library link below Play. */
+.dzc-page .dzc-netflix-home .dzc-hero-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+.dzc-page .dzc-netflix-home .dzc-hero-copy>p{margin-inline:auto}
+.dzc-page .dzc-netflix-home .dzc-hero-actions{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.dzc-page .dzc-netflix-home .dzc-netflix-play{
+  min-width:164px;
+  min-height:48px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  background:#f5f5f5 !important;
+  color:#080808 !important;
+  font-weight:800;
+}
+.dzc-page .dzc-netflix-home .dzc-netflix-play svg{
+  width:19px;
+  height:19px;
+  fill:currentColor;
+}
+.dzc-page .dzc-netflix-home .dzc-hero-actions .dzc-secondary-button{
+  min-height:40px;
+  background:rgba(0,0,0,.38);
+  border:1px solid rgba(255,255,255,.22);
+}
+.dzc-page .dzc-netflix-home .dzc-featured-dots{justify-content:center}

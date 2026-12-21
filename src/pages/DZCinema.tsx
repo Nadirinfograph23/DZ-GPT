@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, PlayCircle, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
+import { ArrowLeft, Bookmark, Check, ChevronRight, ExternalLink, Film, Play, Search, ShieldCheck, Sparkles, Tv, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS, getCinemaSource, searchCinemaItems } from '../lib/dz-cinema-catalog.js';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, ARAB_CREATOR_DIRECTORIES } from '../lib/dz-cinema-documentary.js';
@@ -620,7 +620,7 @@ export default function DZCinema() {
             <div className="dzc-netflix-meta">{[heroItem?.year, heroItem?.kind, heroItem?.language].filter(Boolean).join(' · ')}</div>
             <p>{heroItem?.description || 'وثائقيات مختارة من قنوات موثوقة في التاريخ والطبيعة والعلوم والتكنولوجيا.'}</p>
             <div className="dzc-hero-actions">
-              {heroItem && <button className="dzc-primary-button dzc-netflix-play" onClick={() => selectRelatedItem(heroItem)}><PlayCircle size={19} fill="currentColor" /> تشغيل</button>}
+              {heroItem && <button className="dzc-primary-button dzc-netflix-play" onClick={() => selectRelatedItem(heroItem)}><Play size={18} fill="currentColor" strokeWidth={1.5} /> تشغيل</button>}
               <button className="dzc-secondary-button" onClick={() => document.getElementById('dzc-library-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Film size={18} /> تصفح المكتبة</button>
             </div>
             <div className="dzc-featured-dots" role="group" aria-label="اختيار العمل المميز">

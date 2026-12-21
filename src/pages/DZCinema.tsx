@@ -601,7 +601,13 @@ export default function DZCinema() {
         items: sortCatalogueItems(sectionItems.filter((item) => item.sourceId === sourceId)),
       })).filter((shelf) => shelf.items.length > 0)
     : activeSection === 'documentary'
-    ? DOCUMENTARY_CATEGORIES.map((category) => ({
+    ? [
+        {
+          id: 'prophet-stories',
+          title: 'قصص الأنبياء | وثائقيات تمثيلية موثّقة',
+          items: sortCatalogueItems(sectionItems.filter((item) => item.seriesId === 'prophet-stories-mishkat')),
+        },
+        ...DOCUMENTARY_CATEGORIES.map((category) => ({
         id: category.id,
         title: category.label,
         items: sortCatalogueItems(sectionItems.filter((item) => {
@@ -609,7 +615,8 @@ export default function DZCinema() {
           const searchable = [item.title, item.originalTitle, item.description, item.kind].filter(Boolean).join(' ').toLocaleLowerCase();
           return assigned.includes(category.id) || category.keywords.some((keyword) => searchable.includes(keyword.toLocaleLowerCase()));
         })),
-      })).filter((shelf) => shelf.items.length > 0)
+      })),
+    ].filter((shelf) => shelf.items.length > 0)
     : ['algerian-films', 'algerian-series'].includes(activeSection)
       ? (activeSection === 'algerian-films' ? [{ id: 'comedy', title: 'الأفلام الجزائرية الكوميدية والخالدة', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'historical', title: 'الأفلام الجزائرية الثورية والتاريخية', items: sectionItems.filter((item) => item.shelfId === 'historical') }, { id: 'drama', title: 'الأفلام الجزائرية الاجتماعية والدرامية', items: sectionItems.filter((item) => item.shelfId === 'drama') }] : [{ id: 'comedy', title: 'الكوميديا والسيت كوم', items: sectionItems.filter((item) => item.shelfId === 'comedy') }, { id: 'drama', title: 'الدراما والتاريخ والمجتمع', items: sectionItems.filter((item) => item.shelfId === 'drama') }]).filter((shelf) => shelf.items.length > 0)
     : ['animation-ar', 'animation', 'trailers'].includes(activeSection)

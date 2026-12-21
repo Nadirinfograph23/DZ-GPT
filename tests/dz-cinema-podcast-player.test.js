@@ -38,14 +38,6 @@ assert.match(css, /\.dzc-page \.dzc-bottom-nav button\{[\s\S]*?flex:0 0 auto !im
 console.log('DZ VISION internal podcast player tests passed');
 
 
-assert.match(css, /\.dzc-page \.dzc-header,[\s\S]*?background:#000 !important;[\s\S]*?backdrop-filter:none !important;/,
-  'unified header must be fully opaque so Side Show artwork cannot bleed through');
-assert.match(css, /@media\(max-width:680px\)\{[\s\S]*?\.dzc-page:has\(\.dzc-netflix-home\) \.dzc-header\{[\s\S]*?background:#000 !important;/,
-  'mobile homepage header must also remain fully opaque');
-
-console.log('DZ VISION opaque unified header tests passed');
-
-
 assert.match(page, /const podcastEpisodePanelRef = useRef<HTMLElement \| null>\(null\)/,
   'podcast episode panel must expose a scroll target');
 assert.match(page, /requestAnimationFrame\(\(\) => \{\s*podcastEpisodePanelRef\.current\?\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/,
@@ -66,3 +58,9 @@ assert.doesNotMatch(page, /cdn\.simpleicons\.org\/openai/,
   'homepage OpenAI mark must not depend on the external Simple Icons image CDN');
 assert.match(css, /\.dzc-powered-openai svg\{display:block;width:25px;height:25px/,
   'OpenAI inline mark must have an explicit desktop size');
+
+
+assert.ok(page.includes("description: 'برامج صوتية وحوارات عربية وجزائرية.'"), 'podcast description must use the exact requested concise wording');
+assert.doesNotMatch(page, /href=\{program\.youtubeUrl\}/, 'podcast card must not display the official channel CTA');
+assert.match(css, /\.dzc-page \.dzc-header,[\s\S]*?background:rgba\(8,10,16,\.68\) !important;[\s\S]*?backdrop-filter:blur\(22px\) saturate\(160%\) !important;/, 'unified header must use translucent frosted glass');
+assert.match(css, /\.dzc-page \.dzc-mobile-tabs\{[\s\S]*?background:rgba\(8,10,16,\.62\) !important;[\s\S]*?backdrop-filter:blur\(22px\) saturate\(160%\) !important;/, 'mobile section rail must also use frosted glass');

@@ -862,25 +862,30 @@ ${devInfoSection}`
               </div>
             )}
           </div>
-          <button
-            className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`}
-            onClick={() => setBookmarksPanelOpen(p => !p)}
-            title={`العلامات المرجعية (${bookmarks.length})`}
-          >
-            <BookmarkCheck size={15} />
-            {bookmarks.length > 0 && <span className="aq-bookmarks-count">{bookmarks.length}</span>}
-          </button>
-          <button
-            className={`aq-ai-toggle-header ${aiOpen ? 'aq-ai-toggle-header--active' : ''}`}
-            onClick={() => setAiOpen(p => !p)}
-            title="المساعد الذكي"
-          >
-            <BotIcon size={15} />
-            <span>المساعد الذكي</span>
-          </button>
-          <button className="aq-mobile-menu-btn" onClick={() => setMobileSidebarOpen(true)}>
-            <Menu size={20} />
-          </button>
+          {activeLibrarySection === 'quran' && (
+            <>
+            <button
+              className={`aq-bookmarks-btn ${bookmarksPanelOpen ? 'aq-bookmarks-btn--active' : ''}`}
+              onClick={() => setBookmarksPanelOpen(p => !p)}
+              title={`العلامات المرجعية (${bookmarks.length})`}
+            >
+              <BookmarkCheck size={15} />
+              {bookmarks.length > 0 && <span className="aq-bookmarks-count">{bookmarks.length}</span>}
+            </button>
+            <button
+              className={`aq-ai-toggle-header ${aiOpen ? 'aq-ai-toggle-header--active' : ''}`}
+              onClick={() => setAiOpen(p => !p)}
+              title="المساعد الذكي"
+            >
+              <BotIcon size={15} />
+              <span>المساعد الذكي</span>
+            </button>
+            <button className="aq-mobile-menu-btn" onClick={() => setMobileSidebarOpen(true)}>
+              <Menu size={20} />
+            </button>
+  
+            </>
+          )}
         </div>
       </header>
 

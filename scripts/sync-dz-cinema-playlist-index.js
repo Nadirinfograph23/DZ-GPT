@@ -522,7 +522,12 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
   };
 }
 
-function makePlaylistRecords(target, playlist) {
+export const EDITORIAL_THUMBNAIL_OVERRIDES = Object.freeze({
+  // Curated NASA Juno/Jupiter artwork for this older playlist upload whose YouTube thumbnail is unavailable.
+  '588g6JBGugg': 'https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a011500/a011548/c-1920.jpg',
+});
+
+export function makePlaylistRecords(target, playlist) {
   const isKnownSeries = target.episodeSeries === true || Boolean(target.seriesId && SERIES_TITLE_ALIASES[target.seriesId]);
   const videos = isKnownSeries
     ? playlist.videos.filter((video) => isEpisodeCandidate(target.seriesId, video.title, { strictTitleMatch: target.strictTitleMatch }))
@@ -546,7 +551,7 @@ function makePlaylistRecords(target, playlist) {
       playlistIndexedCount: playlist.totalVideos,
       playlistCountComplete: !playlist.truncated,
       officialUrl: 'https://www.youtube.com/watch?v=' + video.videoId,
-      thumbnailUrl: video.thumbnailUrl,
+      thumbnailUrl: EDITORIAL_THUMBNAIL_OVERRIDES[video.videoId] || video.thumbnailUrl,
       duration: video.duration || undefined,
       description: target.description,
     };

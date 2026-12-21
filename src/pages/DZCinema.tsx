@@ -21,7 +21,7 @@ const SECTION_ARTWORK: Record<string, { imageUrl: string; eyebrow: string; descr
   trailers: { imageUrl: 'https://i.ytimg.com/vi/uJqaGLmZpGo/hqdefault.jpg', eyebrow: 'OFFICIAL TRAILERS', description: 'إعلانات سينمائية رسمية من القنوات والناشرين المعتمدين.' },
   kids: { imageUrl: 'https://i.ytimg.com/vi/gRVIuMe8AXE/hqdefault.jpg', eyebrow: 'KIDS ZONE', description: 'مساحة مرئية للعائلة والصغار، مليئة بالخيال والاكتشاف.' },
   'creators-ar': { imageUrl: 'https://rocketpages.io/images/cef1084a-9ec5-46d4-8bfc-1f7c0c37cab4_best-locations-for-travel-photography-2026.jpg', eyebrow: 'ARAB CREATORS', description: 'رحلات وقصص إنسانية وثقافات ومغامرات من صناع محتوى عرب.' },
-  podcast: { imageUrl: 'https://is1-ssl.mzstatic.com/image/thumb/PodcastSource221/v4/75/54/85/755485f6-866a-d1c6-f3a4-b5233f6ee484/d7996052-6deb-47c0-9329-009704390f90.jpg/1200x1200bf-60.jpg', eyebrow: 'DZ VISION PODCAST', description: 'برامج صوتية وحوارات عربية وجزائرية بأغلفة أصلية وروابط من الناشرين.' },
+  podcast: { imageUrl: 'https://is1-ssl.mzstatic.com/image/thumb/PodcastSource221/v4/75/54/85/755485f6-866a-d1c6-f3a4-b5233f6ee484/d7996052-6deb-47c0-9329-009704390f90.jpg/1200x1200bf-60.jpg', eyebrow: 'DZ VISION PODCAST', description: 'برامج صوتية وحوارات عربية وجزائرية.' },
 };
 const VISIBLE_CINEMA_SECTIONS = CINEMA_SECTIONS.filter((section) => section.id !== 'home' && section.id !== 'anime' && (section.id === 'creators-ar' || section.id === 'kids' || section.id === 'podcast' || CINEMA_ITEMS.some((item) => item.section === section.id)));
 
@@ -425,7 +425,7 @@ export default function DZCinema() {
         })) as CinemaItem[];
       if (requestId !== podcastRequestRef.current) return;
       setPodcastEpisodes(episodes);
-      if (!episodes.length) setPodcastError('لم نعثر على حلقات مطابقة لهذا البرنامج حالياً. جرّب لاحقاً أو افتح القناة الرسمية.');
+      if (!episodes.length) setPodcastError('لم نعثر على حلقات مطابقة لهذا البرنامج حالياً. حاول مجدداً لاحقاً.');
     } catch (error: any) {
       if (requestId === podcastRequestRef.current) setPodcastError(error?.message || 'تعذر تحميل الحلقات حالياً. حاول مجدداً.');
     } finally {
@@ -848,7 +848,7 @@ export default function DZCinema() {
                   <div className="dzc-podcast-feature-copy"><span>{program.publisher}</span><h4>{program.title}</h4><small>{program.subtitle}</small><p>{program.description}</p>
                     <div className="dzc-podcast-actions">
                       <button type="button" onClick={() => { void openPodcastProgram(program); }}><PlayCircle size={16} /> عرض الحلقات وتشغيلها</button>
-                      {program.youtubeUrl && <a href={program.youtubeUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} /> القناة الرسمية</a>}
+                      
                     </div>
                   </div>
                 </article>

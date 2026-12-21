@@ -218,7 +218,7 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
             </div>
             <div className="me-qibla-info"><span>زاوية القبلة من الشمال</span><strong>{qiblaDirection === null ? '— —' : `${qiblaDirection.toFixed(1)}°`}</strong><p>{coordinates ? `الموقع: ${coordinates.lat.toFixed(3)} ، ${coordinates.lon.toFixed(3)}` : 'اسمح بتحديد موقعك لحساب الاتجاه بدقة.'}</p><button onClick={locateQibla} disabled={qiblaLoading}>{qiblaLoading ? 'جارٍ تحديد الموقع...' : <><MapPin size={16} /> تحديد موقعي وحساب القبلة</>}</button>{qiblaError && <small className="me-qibla-error" role="alert">{qiblaError}</small>}</div>
           </div>
-          <div className="me-source-caption">حساب زاوية القبلة عبر خدمة القبلة من <SourceLink href="https://aladhan.com/qibla-api">AlAdhan</SourceLink>. يلزم السماح للموقع الجغرافي.</div>
+          <div className="me-source-caption">الزاوية محسوبة من الشمال الحقيقي؛ طابق أعلى الهاتف مع الشمال قبل اتباع السهم. لا يُطلب موقعك إلا عند الضغط على زر التحديد، ولا نحفظ الإحداثيات.</div><div className="me-source-caption">مصدر الحساب: <SourceLink href="https://aladhan.com/qibla-api">خدمة القبلة من AlAdhan</SourceLink>.</div>
         </div>
       )}
 

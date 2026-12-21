@@ -20,6 +20,10 @@ export interface DocumentaryItem {
   section: string;
   categoryIds: string[];
   sortOrder?: number;
+  seriesId?: string;
+  seasonNumber?: number;
+  episodeNumber?: number;
+  episodeCount?: number;
   sourceId: string;
   language: string;
   duration?: string;

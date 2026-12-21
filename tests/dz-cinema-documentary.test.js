@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { DOCUMENTARY_CATEGORIES, DOCUMENTARY_ITEMS, DOCUMENTARY_SOURCES, DOCUMENTARY_PLAYLIST_DIRECTORIES, ARAB_CREATOR_DIRECTORIES, ARAB_ANIMATION_PLAYLIST_DIRECTORIES, searchDocumentaries } from '../src/lib/dz-cinema-documentary.js';
-import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_TRAILER_PUBLISHERS } from '../src/lib/dz-cinema-catalog.js';
+import { CINEMA_ITEMS, CINEMA_SECTIONS, CINEMA_SOURCES, CINEMA_TRAILER_PUBLISHERS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.ok(DOCUMENTARY_ITEMS.length >= 8, 'documentary catalogue should include multiple title-specific entries');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'free-doc-banda-sea' && item.videoId === 'aHuLeiTBR_U' && item.thumbnailUrl === 'https://i.ytimg.com/vi/aHuLeiTBR_U/hqdefault.jpg' && item.sourceId === 'free-documentary-nature'), 'Banda Sea documentary must use the exact verified publisher video and matching thumbnail');
@@ -214,7 +214,7 @@ assert.ok(CINEMA_ITEMS.filter((item) => item.section === 'trailers' && item.trai
 assert.ok(ARAB_ANIMATION_PLAYLIST_DIRECTORIES.some((source) => source.id === 'sami-amateur-scientist-ar' && source.searchOnly === true), 'Sami search-only directory must remain in the animation directory, not the playable documentary catalogue');
 assert.ok(DOCUMENTARY_ITEMS.every((item) => item.sourceId && item.categoryIds?.length), 'every documentary item must have a publisher and documentary category metadata');
 
-assert.equal(DOCUMENTARY_ITEMS.length, 173, 'documentary directory and title entries should retain all curated records');
+assert.equal(DOCUMENTARY_ITEMS.length, 180, 'documentary directory and title entries should retain all curated records');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'playlist-cities-in-the-sky' && item.playlistId === 'PLSJvCXHN5RFQ' && item.sourceId === 'aljazeera-doc' && item.categoryIds.includes('history') && item.playback === 'catalogue-only'), 'مدن من السماء playlist must be indexed as a discovery-only documentary list');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'playlist-muslim-scholars' && item.playlistId === 'PLmrET10kAE94VLoOE3p5g1qx3gLKIEhwU' && item.sourceId === 'aljazeera-doc' && item.categoryIds.includes('history') && item.playback === 'catalogue-only'), 'العلماء المسلمون playlist must be indexed as a discovery-only documentary list');
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.id === 'playlist-arab-cookbook-manuscripts' && item.playlistId === 'PLmrET10kAE97pBBH01nk700RP9qGP-pck' && item.sourceId === 'aljazeera-doc' && item.categoryIds.includes('culture') && item.playback === 'catalogue-only'), 'موائد الأجداد | أقدم مخطوطات الطبخ العربي playlist must be indexed as a discovery-only documentary list');
@@ -295,3 +295,11 @@ assert.ok(DOCUMENTARY_ITEMS.some((item) => item.categoryIds.includes('exploratio
 assert.ok(DOCUMENTARY_ITEMS.some((item) => item.categoryIds.includes('culture')), 'culture documentaries must be grouped in the culture shelf');
 
 assert.ok(ARAB_CREATOR_DIRECTORIES.every((creator) => creator.shortName && creator.avatarUrl), 'every Arab creator icon must have a visible fallback label and avatar image');
+
+assert.ok(DOCUMENTARY_SOURCES.some((source) => source.id === 'mishkat-prophets' && source.url === 'https://www.mishkat.qa/anbiya'), 'Mishkat prophet stories must be listed as a documented documentary source');
+assert.ok(CINEMA_SOURCES.some((source) => source.id === 'mishkat-prophets' && source.sections.includes('documentary')), 'Mishkat must be available as a DZ VISION documentary source');
+const mishkatEpisodes = CINEMA_ITEMS.filter((item) => item.seriesId === 'prophet-stories-mishkat').sort((a, b) => (a.episodeNumber || 0) - (b.episodeNumber || 0));
+assert.equal(mishkatEpisodes.length, 7, 'Mishkat prophet stories season one must contain seven exact episodes');
+assert.deepEqual(mishkatEpisodes.map((item) => item.episodeNumber), [1, 2, 3, 4, 5, 6, 7], 'Mishkat episodes must preserve publisher order');
+assert.ok(mishkatEpisodes.every((item) => item.seasonNumber === 1 && item.episodeCount === 7 && item.videoId && item.thumbnailUrl === `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`), 'Mishkat episodes need exact video IDs, matching thumbnails and season metadata');
+assert.ok(mishkatEpisodes.every((item) => DOCUMENTARY_ITEMS.some((record) => record.id === item.id && record.playback === 'publisher-embed' && record.sourceId === 'mishkat-prophets')), 'every Mishkat season episode must have a matching publisher-embed documentary record');

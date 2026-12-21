@@ -13,7 +13,7 @@ for (const [id, videoId, sourceId] of [
   ['mehdi-chettah-libya-day', 'BS78fVIleP8', 'mehdi-chettah'],
   ['rahalista-last-soviet-sleeper-train', 'dKrSK_SLGkc', 'rahalista'],
 ]) assert.ok(CINEMA_ITEMS.some((item) => item.id === id && item.videoId === videoId && item.sourceId === sourceId && item.section === 'creators-ar' && item.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`), `${id} must have an exact creator video ID and matching thumbnail`);
-assert.equal(CINEMA_ITEMS.length, 379, 'the visible library should include the existing catalogue, five user-submitted animation playlists, four official trailers, six user-submitted action trailer playlists, and two curated Arab creator videos');
+assert.equal(CINEMA_ITEMS.length, 386, 'the visible library should include the existing catalogue, five user-submitted animation playlists, four official trailers, six user-submitted action trailer playlists, and two curated Arab creator videos');
 const userAnimationPlaylists = [
   ['booba-official-playlist', 'PLwoShHTwFiwTqmtWu007oC6jZDm_hOjHx', 'kids', 'booba-official'],
   ['classic-cartoon-songs-no-music', 'PLyAUkAlOKmamPcQ_l9law7Xc61Y8DWlS0', 'animation', 'youtube-community-playlists'],

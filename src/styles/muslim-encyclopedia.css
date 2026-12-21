@@ -253,3 +253,60 @@
 .me-hub button:focus-visible,.me-hub a:focus-visible,.me-hub input:focus-visible { outline:2px solid var(--aq-accent); outline-offset:3px; }
 
 @media (max-width: 600px) { .aq-header { padding-inline:10px; gap:7px; } .aq-header-left { gap:5px; } .aq-header-left .aq-nav-btn { padding:6px; min-width:32px; justify-content:center; } .aq-header-left .aq-nav-btn span { display:none; } .aq-brand-title { font-size:11px; } }
+
+
+/* ── Fine polish: Arabic-first rhythm, tactile mobile controls ── */
+.me-hub {
+  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Tajawal", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.me-hero h1 { letter-spacing: 0; line-height: 1.38; }
+.me-hero p,.me-detail-heading p,.me-source-notice p,
+.me-knowledge-foot p,.me-hisn-banner p { line-height: 2; }
+.me-section-nav { scroll-padding-inline: 12px; -webkit-overflow-scrolling: touch; }
+.me-nav-chip { min-height: 42px; }
+.me-category-card,.me-book-card,.me-hisn-item,.me-knowledge-card,
+.me-special-book,.me-qibla-card,.me-takhrij-panel {
+  box-shadow: 0 8px 24px rgba(0,0,0,.055);
+}
+.me-category-card,.me-book-card,.me-hisn-item,.me-knowledge-card {
+  -webkit-tap-highlight-color: transparent;
+}
+.me-category-card:active,.me-book-card:active,.me-hisn-item:active,
+.me-knowledge-card:active,.me-primary-action:active,.me-secondary-action:active {
+  transform: scale(.985);
+}
+.me-source-link { text-underline-offset: 3px; }
+.me-search-card:focus-within {
+  border-color: var(--aq-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--aq-accent) 14%,transparent);
+}
+.me-compass {
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 50%,var(--aq-surface-2) 0 52%,transparent 53%),
+    repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--aq-accent) 25%,transparent) 0deg 1deg,transparent 1deg 15deg);
+}
+.me-compass-needle { transform-origin: 50% 50%; }
+.me-footer { line-height: 1.8; }
+@media (max-width: 600px) {
+  .me-nav-chip { min-height: 42px; padding-inline: 12px; font-size: 12px; }
+  .me-category-card { min-height: 112px; padding: 12px 10px; }
+  .me-category-copy strong { font-size: 12px; line-height: 1.65; }
+  .me-category-copy small { font-size: 10px; line-height: 1.7; }
+  .me-feature-strip strong { font-size: 12px; }
+  .me-feature-strip span { font-size: 10px; line-height: 1.7; }
+  .me-detail-heading p,.me-special-book p,.me-hisn-banner p { font-size: 12px; }
+  .me-book-meta em,.me-book-meta small,.me-hisn-item small,
+  .me-knowledge-card small,.me-reading-guides span { font-size: 11px; line-height: 1.7; }
+  .me-search-card { min-height: 52px; }
+  .me-search-card input { font-size: 13px; }
+  .me-search-card a { min-height: 38px; font-size: 11px; }
+  .me-hisn-item { min-height: 122px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .me-category-card,.me-book-card,.me-hisn-item,.me-knowledge-card,
+  .me-nav-chip,.me-primary-action,.me-secondary-action {
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+  }
+}

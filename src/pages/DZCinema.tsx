@@ -286,6 +286,15 @@ export default function DZCinema() {
   const [podcastError, setPodcastError] = useState('');
   const [playingPodcastEpisode, setPlayingPodcastEpisode] = useState<CinemaItem | null>(null);
   const podcastRequestRef = useRef(0);
+  const podcastEpisodePanelRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (activeSection !== 'podcast' || !selectedPodcastProgram) return;
+    const frame = requestAnimationFrame(() => {
+      podcastEpisodePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeSection, selectedPodcastProgram]);
 
   const [sourceChecks, setSourceChecks] = useState<Record<string, SourceCheck>>({});
   const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
@@ -819,7 +828,7 @@ export default function DZCinema() {
         {activeSection === 'podcast' && (
           <section className="dzc-podcast-library" aria-label="مكتبة البودكاست">
             <div className="dzc-podcast-intro"><span><Mic2 size={18} /> DZ VISION AUDIO</span><h3>استمع إلى الحكايات والأفكار</h3><p>برامج مختارة من ناشريها، مع أغلفة أصلية وروابط مشاهدة واستماع رسمية.</p></div>
-            {selectedPodcastProgram && <section className="dzc-podcast-episode-panel" aria-label={`حلقات ${selectedPodcastProgram.title}`}>
+            {selectedPodcastProgram && <section ref={podcastEpisodePanelRef} className="dzc-podcast-episode-panel" aria-label={`حلقات ${selectedPodcastProgram.title}`}>
               <div className="dzc-podcast-selected-heading"><img src={selectedPodcastProgram.imageUrl} alt="" /><div><span>{selectedPodcastProgram.publisher}</span><h4>{selectedPodcastProgram.title}</h4><small>اختر حلقة لتشغيلها داخل DZ VISION</small></div><button type="button" onClick={() => { podcastRequestRef.current += 1; setSelectedPodcastProgram(null); setPodcastEpisodes([]); setPlayingPodcastEpisode(null); setPodcastLoading(false); setPodcastError(''); }} aria-label="إغلاق قائمة الحلقات"><X size={18} /></button></div>
               {playingPodcastEpisode?.videoId && <div className="dzc-podcast-internal-player"><DZYouTubePlayer videoId={playingPodcastEpisode.videoId} title={playingPodcastEpisode.title} attribution={selectedPodcastProgram.publisher} autoplay /></div>}
               {podcastLoading && <p className="dzc-podcast-state" role="status">جارٍ البحث عن حلقات البرنامج...</p>}

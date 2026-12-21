@@ -257,7 +257,7 @@
 
 /* ── Fine polish: Arabic-first rhythm, tactile mobile controls ── */
 .me-hub {
-  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Tajawal", system-ui, sans-serif;
+  font-family: "Noto Naskh Arabic", "Tahoma", "Arial", system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 .me-hero h1 { letter-spacing: 0; line-height: 1.38; }

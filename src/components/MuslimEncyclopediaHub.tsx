@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import type { ReactNode } from 'react'
 import {
-  ArrowUpLeft, BookMarked, BookOpen, BookOpenText, Bookmark, Compass,
-  ExternalLink, Feather, Heart, Landmark, Library, MapPin, MoonStar,
+  ArrowUpLeft, BookMarked, BookOpen, Compass,
+  Feather, Landmark, Library, MapPin, MoonStar,
   Navigation, ScrollText, Search, ShieldCheck, Sparkles, Sun, Stars,
 } from 'lucide-react'
 
@@ -26,30 +25,45 @@ const sections: { id: MuslimLibrarySection; label: string; icon: typeof BookOpen
   { id: 'sciences', label: 'علوم إسلامية', icon: Landmark },
 ]
 
-const collections = [
-  { title: 'صحيح البخاري', subtitle: 'الإمام محمد بن إسماعيل البخاري', count: 'الجامع الصحيح', href: 'https://sunnah.com/bukhari', symbol: 'ب' },
-  { title: 'صحيح مسلم', subtitle: 'الإمام مسلم بن الحجاج', count: 'الجامع الصحيح', href: 'https://sunnah.com/muslim', symbol: 'م' },
-  { title: 'سنن أبي داود', subtitle: 'الإمام أبو داود السجستاني', count: 'من كتب السنن', href: 'https://sunnah.com/abudawud', symbol: 'د' },
-  { title: 'جامع الترمذي', subtitle: 'الإمام محمد الترمذي', count: 'من كتب السنن', href: 'https://sunnah.com/tirmidhi', symbol: 'ت' },
-  { title: 'سنن النسائي', subtitle: 'الإمام أحمد النسائي', count: 'من كتب السنن', href: 'https://sunnah.com/nasai', symbol: 'ن' },
-  { title: 'سنن ابن ماجه', subtitle: 'الإمام ابن ماجه القزويني', count: 'من كتب السنن', href: 'https://sunnah.com/ibnmajah', symbol: 'ج' },
-  { title: 'موطأ الإمام مالك', subtitle: 'الإمام مالك بن أنس', count: 'الموطأ', href: 'https://sunnah.com/malik', symbol: 'و' },
-  { title: 'رياض الصالحين', subtitle: 'الإمام يحيى النووي', count: 'أبواب جامعة', href: 'https://sunnah.com/riyadussalihin', symbol: 'ر' },
-]
-
+type LibraryEntry = { title: string; text: string; source: string; note?: string; category?: string }
+const hadithLibrary: LibraryEntry[] = [
+{title:'إنما الأعمال بالنيات',text:'إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى، فمن كانت هجرته إلى دنيا يصيبها أو إلى امرأة ينكحها فهجرته إلى ما هاجر إليه.',source:'صحيح البخاري، حديث 1؛ وصحيح مسلم، حديث 1907',category:'الإخلاص'},
+{title:'الدين النصيحة',text:'الدين النصيحة. قلنا: لمن؟ قال: لله، ولكتابه، ولرسوله، ولأئمة المسلمين وعامتهم.',source:'صحيح مسلم، حديث 55',category:'النصيحة'},
+{title:'حب الخير للناس',text:'لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه.',source:'صحيح البخاري، حديث 13؛ وصحيح مسلم، حديث 45',category:'الأخلاق'},
+{title:'الكلمة الطيبة',text:'من كان يؤمن بالله واليوم الآخر فليقل خيراً أو ليصمت.',source:'صحيح البخاري، حديث 6018؛ وصحيح مسلم، حديث 47',category:'الأخلاق'},
+{title:'يسروا ولا تعسروا',text:'يسروا ولا تعسروا، وبشروا ولا تنفروا.',source:'صحيح البخاري، حديث 69؛ وصحيح مسلم، حديث 1734',category:'الدعوة'},
+{title:'من حسن إسلام المرء',text:'من حسن إسلام المرء تركه ما لا يعنيه.',source:'جامع الترمذي، حديث 2317',note:'يُعرض النص ومرجعه دون إضافة حكم غير متحقق منه.',category:'الآداب'},
+{title:'الراحمون يرحمهم الرحمن',text:'الراحمون يرحمهم الرحمن، ارحموا من في الأرض يرحمكم من في السماء.',source:'سنن أبي داود، حديث 4941؛ جامع الترمذي، حديث 1924',category:'الرحمة'},
+{title:'لا تغضب',text:'أن رجلاً قال للنبي ﷺ: أوصني. قال: لا تغضب. فردد مراراً، قال: لا تغضب.',source:'صحيح البخاري، حديث 6116',category:'تهذيب النفس'}]
+const adhkarLibrary: LibraryEntry[] = [
+{title:'ذكر الاستيقاظ',text:'الحمد لله الذي أحيانا بعدما أماتنا وإليه النشور.',source:'صحيح البخاري، حديث 6312',category:'الصباح',note:'مرة واحدة عند الاستيقاظ.'},
+{title:'ذكر دخول المسجد',text:'اللهم افتح لي أبواب رحمتك.',source:'صحيح مسلم، حديث 713',category:'المسجد',note:'عند دخول المسجد.'},
+{title:'ذكر الخروج من المسجد',text:'اللهم إني أسألك من فضلك.',source:'صحيح مسلم، حديث 713',category:'المسجد',note:'عند الخروج من المسجد.'},
+{title:'ذكر قبل النوم',text:'باسمك اللهم أموت وأحيا.',source:'صحيح البخاري، حديث 6324',category:'المساء',note:'عند الاضطجاع للنوم.'},
+{title:'ذكر الطعام',text:'بسم الله.',source:'صحيح البخاري، حديث 5376؛ وصحيح مسلم، حديث 2022',category:'الطعام',note:'يقال في بداية الطعام.'},
+{title:'التسبيح والتحميد والتكبير بعد الصلاة',text:'سبحان الله، والحمد لله، والله أكبر.',source:'صحيح مسلم، حديث 595',category:'بعد الصلاة',note:'وردت صيغ صحيحة متعددة؛ لا تختزل الروايات في صيغة واحدة.'},
+{title:'سيد الاستغفار',text:'اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي، فاغفر لي؛ فإنه لا يغفر الذنوب إلا أنت.',source:'صحيح البخاري، حديث 6306',category:'الاستغفار',note:'يقال صباحاً ومساءً.'},
+{title:'دعاء الكرب',text:'لا إله إلا الله العظيم الحليم، لا إله إلا الله رب العرش العظيم، لا إله إلا الله رب السماوات ورب الأرض ورب العرش الكريم.',source:'صحيح البخاري، حديث 6346؛ وصحيح مسلم، حديث 2730',category:'الدعاء',note:'من الأدعية الواردة عند الكرب.'}]
+const nawawiLibrary: LibraryEntry[] = [
+{title:'الحديث الأول: الأعمال بالنيات',text:hadithLibrary[0].text,source:hadithLibrary[0].source,category:'الأربعون النووية'},
+{title:'الحديث الثاني: مراتب الدين',text:'حديث جبريل في الإسلام والإيمان والإحسان وأشراط الساعة.',source:'صحيح مسلم، حديث 8',note:'عرض تعريفي؛ لم يُدرج المتن الكامل في هذه النسخة.',category:'الأربعون النووية'},
+{title:'الحديث الثالث: بني الإسلام على خمس',text:'بني الإسلام على خمس: شهادة أن لا إله إلا الله وأن محمداً رسول الله، وإقام الصلاة، وإيتاء الزكاة، والحج، وصوم رمضان.',source:'صحيح البخاري، حديث 8؛ وصحيح مسلم، حديث 16',category:'الأربعون النووية'},
+{title:'الحديث الرابع: مراحل خلق الإنسان',text:'إن أحدكم يجمع خلقه في بطن أمه أربعين يوماً، ثم يكون علقة مثل ذلك، ثم يكون مضغة مثل ذلك...',source:'صحيح البخاري، حديث 3208؛ وصحيح مسلم، حديث 2643',note:'مقتطف وليس المتن الكامل.',category:'الأربعون النووية'},
+{title:'الحديث الخامس: النهي عن الابتداع',text:'من أحدث في أمرنا هذا ما ليس منه فهو رد.',source:'صحيح البخاري، حديث 2697؛ وصحيح مسلم، حديث 1718',category:'الأربعون النووية'}]
+const qudsiLibrary: LibraryEntry[] = [
+{title:'تحريم الظلم',text:'يا عبادي، إني حرمت الظلم على نفسي، وجعلته بينكم محرماً، فلا تظالموا...',source:'صحيح مسلم، حديث 2577',note:'مطلع من حديث قدسي طويل.'},
+{title:'أنا عند ظن عبدي بي',text:'قال الله تعالى: أنا عند ظن عبدي بي، وأنا معه إذا ذكرني...',source:'صحيح البخاري، حديث 7405؛ وصحيح مسلم، حديث 2675',note:'مطلع من حديث قدسي طويل.'},
+{title:'فضل التقرب إلى الله',text:'وما تقرب إلي عبدي بشيء أحب إلي مما افترضت عليه، وما يزال عبدي يتقرب إلي بالنوافل حتى أحبه...',source:'صحيح البخاري، حديث 6502',note:'مطلع من حديث قدسي طويل.'}]
 const knowledgeCards = [
-  { title: 'العقيدة', detail: 'أصول الإيمان ومباحث الاعتقاد', href: 'https://dorar.net/aqeeda', icon: ShieldCheck },
-  { title: 'الفقه', detail: 'العبادات والمعاملات وأبواب الفقه', href: 'https://dorar.net/feqhia', icon: BookMarked },
-  { title: 'الأخلاق والسلوك', detail: 'تزكية النفس والآداب الإسلامية', href: 'https://dorar.net/alakhlaq', icon: Heart },
-  { title: 'السيرة والتاريخ', detail: 'السيرة النبوية ومحطات التاريخ الإسلامي', href: 'https://dorar.net/history', icon: Landmark },
-]
-
-function SourceLink({ href, children }: { href: string; children: ReactNode }) {
-  return <a className="me-source-link" href={href} target="_blank" rel="noreferrer">{children}<ExternalLink size={13} /></a>
-}
+{title:'العقيدة',detail:'أصول الإيمان ومعاني التوحيد',text:'تتناول العقيدة أركان الإيمان الستة: الإيمان بالله وملائكته وكتبه ورسله واليوم الآخر والقدر خيره وشره. ويُتعلم هذا الباب بالرجوع إلى النصوص المحكمة وفهم أهل العلم، مع تجنب التسرع في الأحكام.'},
+{title:'الفقه والعبادات',detail:'أحكام الطهارة والصلاة والصيام والزكاة',text:'الفقه هو معرفة الأحكام الشرعية العملية من أدلتها. رتّب تعلمك على أبواب الطهارة والصلاة والصيام والزكاة والحج. قد تختلف بعض الفروع بين المذاهب المعتبرة؛ لذا ينبغي عرض الخلاف بأمانة.'},
+{title:'الأخلاق والسلوك',detail:'الصدق والرحمة والأمانة وحسن المعاملة',text:'من جوامع الأخلاق: الصدق، والأمانة، والوفاء، والرحمة، وكف الأذى، وحفظ اللسان. يظهر أثر العبادة في السلوك اليومي وفي حقوق الناس.'},
+{title:'السيرة النبوية',detail:'محطات من حياة النبي ﷺ',text:'تُدرس السيرة بترتيب زمني يبدأ بمكة قبل البعثة، ثم نزول الوحي والدعوة، فالهجرة إلى المدينة وبناء المجتمع، ثم المحطات اللاحقة حتى حجة الوداع. ينبغي التمييز بين الروايات الثابتة والأخبار المختلف في صحتها.'}]
 
 export default function MuslimEncyclopediaHub({ section, onSectionChange }: Props) {
   const [hadithQuery, setHadithQuery] = useState('')
+  const [selectedEntry, setSelectedEntry] = useState<LibraryEntry | null>(null)
+  const [adhkarCounts, setAdhkarCounts] = useState<Record<string, number>>({})
   const [qiblaLoading, setQiblaLoading] = useState(false)
   const [qiblaError, setQiblaError] = useState('')
   const [qiblaDirection, setQiblaDirection] = useState<number | null>(null)
@@ -66,11 +80,14 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
       const lat = position.coords.latitude
       const lon = position.coords.longitude
       try {
-        const response = await fetch(`https://api.aladhan.com/v1/qibla/${lat}/${lon}`)
-        if (!response.ok) throw new Error('تعذر الاتصال بخدمة القبلة')
-        const payload = await response.json()
-        const direction = Number(payload?.data?.direction)
-        if (!Number.isFinite(direction)) throw new Error('لم تصل زاوية القبلة بصورة صحيحة')
+        const toRad = (degrees: number) => degrees * Math.PI / 180
+        const toDeg = (radians: number) => radians * 180 / Math.PI
+        const kaabaLat = toRad(21.4225)
+        const deltaLon = toRad(39.8262 - lon)
+        const userLat = toRad(lat)
+        const y = Math.sin(deltaLon)
+        const x = Math.cos(userLat) * Math.tan(kaabaLat) - Math.sin(userLat) * Math.cos(deltaLon)
+        const direction = (toDeg(Math.atan2(y, x)) + 360) % 360
         setCoordinates({ lat, lon })
         setQiblaDirection(direction)
       } catch (error) {
@@ -154,64 +171,45 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
 
       {section === 'hadith' && (
         <div className="me-detail-view">
-          <div className="me-detail-heading"><span className="me-section-kicker">السنة النبوية</span><h1>مكتبة الحديث الشريف</h1><p>تصفح أمهات كتب السنة ومجاميع الحديث من خلال مراجعها المعروفة.</p></div>
-          <div className="me-search-card"><Search size={18} /><input value={hadithQuery} onChange={e => setHadithQuery(e.target.value)} placeholder="ابحث عن حديث أو كلمة..." /><a href={`https://dorar.net/hadith/search?q=${encodeURIComponent(hadithQuery.trim() || 'الرحمة')}`} target="_blank" rel="noreferrer">بحث موثّق</a></div>
-          <div className="me-collection-grid">{collections.map((book, index) => (
-            <a className="me-book-card" href={book.href} target="_blank" rel="noreferrer" key={book.title}>
-              <span className={`me-book-seal me-seal-${index % 4}`}>{book.symbol}</span>
-              <span className="me-book-meta"><small>{book.count}</small><strong>{book.title}</strong><em>{book.subtitle}</em></span>
-              <ArrowUpLeft size={16} />
-            </a>
-          ))}</div>
-          <div className="me-source-notice"><ShieldCheck size={17} /><div><strong>التوثيق قبل العرض</strong><p>تظهر درجة الحديث وبيانات التخريج مع النص عند توفرها من مصدر موثوق. لا نضع وصف «صحيح» على كتاب أو رواية دون سند مرجعي واضح.</p><SourceLink href="https://dorar.net/api-services">خدمات الدرر السنية</SourceLink></div></div>
+          <div className="me-detail-heading"><span className="me-section-kicker">السنة النبوية</span><h1>مكتبة الحديث الشريف</h1><p>اقرأ النصوص المختارة وابحث فيها داخل موسوعة المسلم دون مغادرة الصفحة.</p></div>
+          <div className="me-search-card"><Search size={18}/><input value={hadithQuery} onChange={e=>setHadithQuery(e.target.value)} placeholder="ابحث في نص الحديث أو عنوانه أو مصدره..."/></div>
+          <div className="me-collection-grid">{hadithLibrary.filter(item=>!hadithQuery.trim()||(item.title+item.text+item.source+(item.category||'')).includes(hadithQuery.trim())).map((item,index)=><button type="button" className="me-book-card" key={item.title} onClick={()=>setSelectedEntry(item)}><span className={`me-book-seal me-seal-${index%4}`}>{index+1}</span><span className="me-book-meta"><small>{item.category}</small><strong>{item.title}</strong><em>{item.source}</em></span><ArrowUpLeft size={16}/></button>)}</div>
+          {selectedEntry&&<article className="me-reading-card"><button className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><span className="me-section-kicker">نص الحديث</span><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p><small>المرجع: {selectedEntry.source}</small>{selectedEntry.note&&<p>{selectedEntry.note}</p>}</article>}
+          <div className="me-source-notice"><ShieldCheck size={17}/><div><strong>منهج التوثيق</strong><p>مكتبة داخلية أولية من نصوص منتقاة ومراجعها. البحث محلي في المحتوى المضمّن، ولا ندّعي أنها تضم جميع روايات كتب السنة.</p></div></div>
         </div>
       )}
-
       {section === 'takhrij' && (
         <div className="me-detail-view">
-          <div className="me-detail-heading"><span className="me-section-kicker">التحقق العلمي</span><h1>تخريج الحديث وشرحه</h1><p>ابحث بعبارة من الحديث للوصول إلى الراوي والمصدر وخلاصة حكم المحدّث.</p></div>
-          <div className="me-takhrij-panel"><div className="me-takhrij-mark"><ScrollText size={28} /></div><h2>تحقق من الرواية قبل نشرها</h2><p>اكتب جزءاً من الحديث، ثم افتح نتيجة البحث في الموسوعة الحديثية.</p><div className="me-search-card"><Search size={18} /><input value={hadithQuery} onChange={e => setHadithQuery(e.target.value)} placeholder="اكتب نص الحديث أو كلمة منه..." /><a href={`https://dorar.net/hadith/search?q=${encodeURIComponent(hadithQuery.trim() || 'النية')}`} target="_blank" rel="noreferrer">تخريج الحديث</a></div><div className="me-integrity-points"><span><ShieldCheck size={15} /> نص الرواية</span><span><BookMarked size={15} /> المصدر والكتاب</span><span><ScrollText size={15} /> خلاصة حكم المحدّث</span></div></div>
-          <div className="me-source-notice"><ShieldCheck size={17} /><div><strong>مرجع التخريج</strong><p>تُعرض أحكام المحدثين كما وردت في المصدر، دون تعديل أو استنتاج آلي.</p><SourceLink href="https://dorar.net/hadith">الموسوعة الحديثية</SourceLink></div></div>
+          <div className="me-detail-heading"><span className="me-section-kicker">التحقق العلمي</span><h1>التخريج والشرح</h1><p>ابحث في الروايات المضمّنة لعرض المرجع وبياناتها داخل الموقع.</p></div>
+          <div className="me-search-card"><Search size={18}/><input value={hadithQuery} onChange={e=>setHadithQuery(e.target.value)} placeholder="اكتب كلمة من الحديث أو عنوانه..."/></div>
+          <div className="me-takhrij-panel"><div className="me-takhrij-mark"><ScrollText size={28}/></div><h2>نتائج البحث الداخلي</h2>
+          {hadithLibrary.filter(item=>hadithQuery.trim()&&(item.title+item.text+item.source).includes(hadithQuery.trim())).map(item=><button className="me-result-row" key={item.title} onClick={()=>setSelectedEntry(item)}><strong>{item.title}</strong><span>{item.source}</span></button>)}
+          {!hadithQuery.trim()&&<p>اكتب عبارة للبحث في النصوص المتاحة محلياً.</p>}
+          {hadithQuery.trim()&&!hadithLibrary.some(item=>(item.title+item.text+item.source).includes(hadithQuery.trim()))&&<p>لا توجد نتيجة في المكتبة الحالية. لا يعني ذلك عدم وجود الحديث في المصادر الأخرى.</p>}</div>
+          {selectedEntry&&<article className="me-reading-card"><button className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p><small>المرجع: {selectedEntry.source}</small></article>}
         </div>
       )}
-
       {section === 'hisn' && (
         <div className="me-detail-view">
-          <div className="me-detail-heading"><span className="me-section-kicker">الذكر والدعاء</span><h1>حصن المسلم</h1><p>أذكار وأدعية مرتبة لتكون قريبة منك في تفاصيل يومك.</p></div>
-          <div className="me-hisn-banner"><div className="me-hisn-ornament">۞</div><div><span>وردك اليومي</span><h2>اذكر الله في كل أحوالك</h2><p>اختر باب الذكر من المرجع، وتحقق من النص وعدد مرات التكرار قبل الحفظ.</p><SourceLink href="https://hisnmuslim.com/">فتح حصن المسلم</SourceLink></div></div>
-          <div className="me-hisn-grid">{[
-            ['أذكار الصباح والمساء', 'ورد بداية اليوم وختامه', Sun, 'https://hisnmuslim.com/i/ar/1'],
-            ['الأذكار بعد الصلاة', 'أذكار ما بعد السلام', BookOpen, 'https://hisnmuslim.com/i/ar/25'],
-            ['أذكار النوم', 'أذكار قبل النوم', MoonStar, 'https://hisnmuslim.com/i/ar/0'],
-            ['أذكار الاستيقاظ', 'ما يقال عند الاستيقاظ', MoonStar, 'https://hisnmuslim.com/i/ar/28'],
-            ['أذكار السفر', 'دعاء السفر', Navigation, 'https://hisnmuslim.com/i/ar/96'],
-            ['دعاء دخول المسجد', 'ذكر دخول المسجد', Landmark, 'https://hisnmuslim.com/i/ar/13'],
-            ['الذكر عند دخول المنزل', 'ذكر الدخول إلى المنزل', Heart, 'https://hisnmuslim.com/i/ar/11'],
-            ['الدعاء قبل الطعام', 'ما يقال قبل تناول الطعام', Bookmark, 'https://hisnmuslim.com/i/ar/69'],
-          ].map(([title, detail, Icon, href]) => {
-            const HisnIcon = Icon as typeof Sun
-            return <a className="me-hisn-item" href={href as string} target="_blank" rel="noreferrer" key={title as string}><span><HisnIcon size={20} /></span><strong>{title as string}</strong><small>{detail as string}</small><ArrowUpLeft size={14} /></a>
-          })}</div>
-          <div className="me-source-caption">المصدر المرجعي: حصن المسلم — <SourceLink href="https://hisnmuslim.com/">الموقع</SourceLink></div>
+          <div className="me-detail-heading"><span className="me-section-kicker">الذكر والدعاء</span><h1>حصن المسلم</h1><p>أذكار مختارة مع نصوصها ومواضعها ومراجعها، داخل الموقع.</p></div>
+          <div className="me-hisn-grid">{adhkarLibrary.map(item=><article className="me-hisn-item me-hisn-entry" key={item.title}><span><Sun size={20}/></span><strong>{item.title}</strong><small>{item.note}</small><p className="me-adhkar-text">{item.text}</p><small>المرجع: {item.source}</small><div className="me-adhkar-counter"><button onClick={()=>setAdhkarCounts(prev=>({...prev,[item.title]:Math.max(0,(prev[item.title]||0)-1)}))}>−</button><b>{adhkarCounts[item.title]||0}</b><button onClick={()=>setAdhkarCounts(prev=>({...prev,[item.title]:(prev[item.title]||0)+1}))}>+</button><button onClick={()=>setAdhkarCounts(prev=>({...prev,[item.title]:0}))}>إعادة</button></div></article>)}</div>
         </div>
       )}
-
       {section === 'nawawi' && (
         <div className="me-detail-view">
-          <div className="me-detail-heading"><span className="me-section-kicker">جوامع الكلم</span><h1>الأربعون النووية</h1><p>أحاديث جامعة في أصول الدين وآدابه، مع إبقاء النص والشرح منسوبين إلى مصادرهما.</p></div>
-          <div className="me-special-book"><span className="me-special-number">٤٠</span><div><small>الإمام يحيى بن شرف النووي</small><h2>الأربعون حديثاً</h2><p>مجموعة مختارة اشتهرت بجمع أصول عظيمة من معاني الإسلام.</p><SourceLink href="https://sunnah.com/nawawi40">قراءة المجموعة</SourceLink></div></div>
-          <div className="me-reading-guides"><div><BookOpenText size={19} /><strong>متن الحديث</strong><span>يُقرأ من مصدره المعتمد.</span></div><div><ScrollText size={19} /><strong>الشرح والفوائد</strong><span>تُنسب الشروح إلى أصحابها.</span></div><div><Bookmark size={19} /><strong>علامات القراءة</strong><span>تساعدك على متابعة موضعك.</span></div></div>
+          <div className="me-detail-heading"><span className="me-section-kicker">جوامع الكلم</span><h1>الأربعون النووية</h1><p>متون مختارة من أبواب الأربعين، مع إظهار المرجع وحالة اكتمال النص.</p></div>
+          <div className="me-collection-grid">{nawawiLibrary.map((item,index)=><button className="me-book-card" key={item.title} onClick={()=>setSelectedEntry(item)}><span className={`me-book-seal me-seal-${index%4}`}>{index+1}</span><span className="me-book-meta"><small>الإمام النووي</small><strong>{item.title}</strong><em>{item.source}</em></span><ArrowUpLeft size={16}/></button>)}</div>
+          {selectedEntry&&<article className="me-reading-card"><button className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p><small>المرجع: {selectedEntry.source}</small>{selectedEntry.note&&<p>{selectedEntry.note}</p>}</article>}
+          <div className="me-source-notice"><ShieldCheck size={17}/><div><strong>حالة المحتوى</strong><p>المعروض حالياً مجموعة أولية من خمسة أحاديث، وبعضها مقتطف أو تعريف لا متن كامل. لن نعرضها على أنها الأربعون كاملة حتى استكمال النصوص ومراجعتها.</p></div></div>
         </div>
       )}
-
       {section === 'qudsi' && (
         <div className="me-detail-view">
-          <div className="me-detail-heading"><span className="me-section-kicker">حديث رباني</span><h1>الأحاديث القدسية</h1><p>مجموعة مستقلة للقراءة والبحث، مع التمييز بين الحديث القدسي والقرآن الكريم.</p></div>
-          <div className="me-special-book me-qudsi-book"><span className="me-special-number">۞</span><div><small>مجموعة الأحاديث القدسية</small><h2>اقرأ مع التوثيق</h2><p>يُعرض كل حديث مع مصدره ودرجة صحته عند توفر حكم موثق، ولا تُسوّى الأحاديث في الدرجة.</p><SourceLink href="https://sunnah.com/qudsi40">فتح مجموعة الأحاديث القدسية</SourceLink></div></div>
-          <div className="me-source-notice"><ShieldCheck size={17} /><div><strong>تنبيه علمي</strong><p>ليس كل ما يُتداول بعنوان حديث قدسي صحيحاً؛ لا بد من التثبت من الإسناد والحكم.</p><SourceLink href="https://dorar.net/hadith">تحقق في الموسوعة الحديثية</SourceLink></div></div>
+          <div className="me-detail-heading"><span className="me-section-kicker">حديث رباني</span><h1>الأحاديث القدسية</h1><p>نصوص مختارة تُقرأ داخل الموسوعة مع بيان المرجع والتنبيه إلى الاقتطاع.</p></div>
+          <div className="me-collection-grid">{qudsiLibrary.map((item,index)=><button className="me-book-card" key={item.title} onClick={()=>setSelectedEntry(item)}><span className={`me-book-seal me-seal-${index%4}`}>۞</span><span className="me-book-meta"><small>حديث قدسي</small><strong>{item.title}</strong><em>{item.source}</em></span><ArrowUpLeft size={16}/></button>)}</div>
+          {selectedEntry&&<article className="me-reading-card"><button className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p><small>المرجع: {selectedEntry.source}</small>{selectedEntry.note&&<p>{selectedEntry.note}</p>}</article>}
         </div>
       )}
-
       {section === 'qibla' && (
         <div className="me-detail-view me-qibla-view">
           <div className="me-detail-heading"><span className="me-section-kicker">دليل العبادة</span><h1>اتجاه القبلة</h1><p>حدد موقعك للحصول على زاوية اتجاه الكعبة المشرفة من موقعك الحالي.</p></div>
@@ -222,15 +220,15 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
             </div>
             <div className="me-qibla-info"><span>زاوية القبلة من الشمال</span><strong>{qiblaDirection === null ? '— —' : `${qiblaDirection.toFixed(1)}°`}</strong><p>{coordinates ? `الموقع: ${coordinates.lat.toFixed(3)} ، ${coordinates.lon.toFixed(3)}` : 'اسمح بتحديد موقعك لحساب الاتجاه بدقة.'}</p><button onClick={locateQibla} disabled={qiblaLoading}>{qiblaLoading ? 'جارٍ تحديد الموقع...' : <><MapPin size={16} /> تحديد موقعي وحساب القبلة</>}</button>{qiblaError && <small className="me-qibla-error" role="alert">{qiblaError}</small>}</div>
           </div>
-          <div className="me-source-caption">الزاوية محسوبة من الشمال الحقيقي؛ طابق أعلى الهاتف مع الشمال قبل اتباع السهم. لا يُطلب موقعك إلا عند الضغط على زر التحديد، ولا نحفظ الإحداثيات.</div><div className="me-source-caption">مصدر الحساب: <SourceLink href="https://aladhan.com/qibla-api">خدمة القبلة من AlAdhan</SourceLink>.</div>
+          <div className="me-source-caption">الزاوية محسوبة محلياً من إحداثيات موقعك إلى الكعبة المشرفة، دون إرسال موقعك إلى خدمة خارجية. طابق أعلى الهاتف مع الشمال الحقيقي قبل اتباع السهم.</div>
         </div>
       )}
 
       {section === 'sciences' && (
         <div className="me-detail-view">
-          <div className="me-detail-heading"><span className="me-section-kicker">مسارات المعرفة</span><h1>علوم إسلامية</h1><p>مداخل منظمة إلى أبواب العلم، مع إحالة القارئ إلى مراجع متخصصة.</p></div>
-          <div className="me-knowledge-grid">{knowledgeCards.map(item => { const Icon = item.icon; return <a className="me-knowledge-card" href={item.href} target="_blank" rel="noreferrer" key={item.title}><span><Icon size={23} /></span><strong>{item.title}</strong><small>{item.detail}</small><ArrowUpLeft size={16} /></a> })}</div>
-          <div className="me-knowledge-foot"><Library size={18} /><div><strong>مكتبة موثوقة ومتدرجة</strong><p>يمكن إضافة السيرة وقصص الأنبياء وأسماء الله الحسنى والتقويم الهجري في وحدات مستقلة، مع مراجعة مصادر كل مادة قبل إدراج نصوصها.</p></div></div>
+          <div className="me-detail-heading"><span className="me-section-kicker">مسارات المعرفة</span><h1>علوم إسلامية</h1><p>مقالات تمهيدية تُقرأ بالكامل داخل الموسوعة.</p></div>
+          <div className="me-knowledge-grid">{knowledgeCards.map((item,index)=><button type="button" className="me-knowledge-card" key={item.title} onClick={()=>setSelectedEntry({title:item.title,text:item.text,source:'مادة تعليمية تمهيدية داخل موسوعة المسلم'})}><span>{index+1}</span><strong>{item.title}</strong><small>{item.detail}</small><ArrowUpLeft size={16}/></button>)}</div>
+          {selectedEntry&&<article className="me-reading-card"><button className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p><small>{selectedEntry.source}</small></article>}
         </div>
       )}
 

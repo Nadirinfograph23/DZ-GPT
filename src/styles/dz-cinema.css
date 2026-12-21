@@ -1639,3 +1639,20 @@
 .dzc-powered-youtube img{width:29px;height:22px}
 .dzc-powered-brand strong{font-size:13px;font-weight:700}
 @media(max-width:680px){.dzc-powered-shelf .dzc-shelf-heading h3{font-size:13px}.dzc-powered-by{gap:9px}.dzc-powered-brand{min-width:120px;padding:9px 12px}.dzc-powered-brand img{width:22px;height:22px}.dzc-powered-youtube img{width:26px;height:20px}.dzc-powered-brand strong{font-size:12px}}
+
+
+/* Keep homepage hero actions compact: buttons should fit their labels, not stretch full-width. */
+@media(max-width:680px){
+  .dzc-page .dzc-netflix-home .dzc-hero-actions{
+    align-items:center;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-actions .dzc-netflix-play,
+  .dzc-page .dzc-netflix-home .dzc-hero-actions .dzc-secondary-button{
+    width:auto;
+    min-width:0;
+    max-width:100%;
+    min-height:38px;
+    align-self:center;
+    padding-inline:14px;
+  }
+}

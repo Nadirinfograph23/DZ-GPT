@@ -180,13 +180,17 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
           <div className="me-detail-heading"><span className="me-section-kicker">الذكر والدعاء</span><h1>حصن المسلم</h1><p>أذكار وأدعية مرتبة لتكون قريبة منك في تفاصيل يومك.</p></div>
           <div className="me-hisn-banner"><div className="me-hisn-ornament">۞</div><div><span>وردك اليومي</span><h2>اذكر الله في كل أحوالك</h2><p>اختر باب الذكر من المرجع، وتحقق من النص وعدد مرات التكرار قبل الحفظ.</p><SourceLink href="https://hisnmuslim.com/">فتح حصن المسلم</SourceLink></div></div>
           <div className="me-hisn-grid">{[
-            ['أذكار الصباح', 'بداية مطمئنة ليومك', Sun], ['أذكار المساء', 'ختام يومك بالذكر', MoonStar],
-            ['أذكار الصلاة', 'قبل الصلاة وبعدها', BookOpen], ['النوم والاستيقاظ', 'أذكار الراحة والاستيقاظ', MoonStar],
-            ['السفر', 'دعاء الخروج والسفر', Navigation], ['الرقية الشرعية', 'آيات وأدعية مأثورة', ShieldCheck],
-            ['الطعام والشراب', 'آداب الذكر عند الطعام', Heart], ['أدعية متنوعة', 'أبواب من الدعاء النبوي', Bookmark],
-          ].map(([title, detail, Icon]) => {
+            ['أذكار الصباح والمساء', 'ورد بداية اليوم وختامه', Sun, 'https://hisnmuslim.com/i/ar/1'],
+            ['الأذكار بعد الصلاة', 'أذكار ما بعد السلام', BookOpen, 'https://hisnmuslim.com/i/ar/25'],
+            ['أذكار النوم', 'أذكار قبل النوم', MoonStar, 'https://hisnmuslim.com/i/ar/0'],
+            ['أذكار الاستيقاظ', 'ما يقال عند الاستيقاظ', MoonStar, 'https://hisnmuslim.com/i/ar/28'],
+            ['أذكار السفر', 'دعاء السفر', Navigation, 'https://hisnmuslim.com/i/ar/96'],
+            ['دعاء دخول المسجد', 'ذكر دخول المسجد', Landmark, 'https://hisnmuslim.com/i/ar/13'],
+            ['الذكر عند دخول المنزل', 'ذكر الدخول إلى المنزل', Heart, 'https://hisnmuslim.com/i/ar/11'],
+            ['الدعاء قبل الطعام', 'ما يقال قبل تناول الطعام', Bookmark, 'https://hisnmuslim.com/i/ar/69'],
+          ].map(([title, detail, Icon, href]) => {
             const HisnIcon = Icon as typeof Sun
-            return <a className="me-hisn-item" href="https://hisnmuslim.com/" target="_blank" rel="noreferrer" key={title as string}><span><HisnIcon size={20} /></span><strong>{title as string}</strong><small>{detail as string}</small><ArrowUpLeft size={14} /></a>
+            return <a className="me-hisn-item" href={href as string} target="_blank" rel="noreferrer" key={title as string}><span><HisnIcon size={20} /></span><strong>{title as string}</strong><small>{detail as string}</small><ArrowUpLeft size={14} /></a>
           })}</div>
           <div className="me-source-caption">المصدر المرجعي: حصن المسلم — <SourceLink href="https://hisnmuslim.com/">الموقع</SourceLink></div>
         </div>

@@ -578,7 +578,7 @@ export default function DZCinema() {
         </button>
         <nav className="dzc-desktop-nav" aria-label="أقسام DZ VISION">
           {VISIBLE_CINEMA_SECTIONS.map((section) => (
-            <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>{section.shortLabel}</button>
+            <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>{section.id === 'podcast' && <Mic2 size={14} />} {section.shortLabel}</button>
           ))}
         </nav>
         <div className="dzc-header-actions">
@@ -588,7 +588,7 @@ export default function DZCinema() {
         </div>
         <div className="dzc-mobile-tabs">
           {VISIBLE_CINEMA_SECTIONS.map((section) => (
-            <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>{section.shortLabel}</button>
+            <button key={section.id} className={activeSection === section.id ? 'active' : ''} onClick={() => setActiveSection(section.id)}>{section.id === 'podcast' && <Mic2 size={14} />} {section.shortLabel}</button>
           ))}
         </div>
       </header>

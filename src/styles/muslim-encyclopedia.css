@@ -327,3 +327,5 @@
 .me-result-row span{color:var(--aq-muted);font-size:11px}
 .me-hisn-entry>small{color:var(--aq-muted);line-height:1.7}
 @media(max-width:600px){.me-reading-text,.me-adhkar-text{font-size:15px;line-height:2.15}.me-hisn-entry{padding:14px}}
+
+.me-book-card.is-selected,.me-book-card[aria-pressed="true"]{border-color:var(--aq-accent);background:linear-gradient(110deg,var(--aq-accent-soft),var(--aq-surface));box-shadow:0 0 0 1px color-mix(in srgb,var(--aq-accent) 24%,transparent)}

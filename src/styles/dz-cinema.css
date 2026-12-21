@@ -1639,3 +1639,127 @@
 .dzc-powered-youtube img{width:29px;height:22px}
 .dzc-powered-brand strong{font-size:13px;font-weight:700}
 @media(max-width:680px){.dzc-powered-shelf .dzc-shelf-heading h3{font-size:13px}.dzc-powered-by{gap:9px}.dzc-powered-brand{min-width:120px;padding:9px 12px}.dzc-powered-brand img{width:22px;height:22px}.dzc-powered-youtube img{width:26px;height:20px}.dzc-powered-brand strong{font-size:12px}}
+
+
+/* Keep homepage hero actions compact: buttons should fit their labels, not stretch full-width. */
+@media(max-width:680px){
+  .dzc-page .dzc-netflix-home .dzc-hero-actions{
+    align-items:center;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-actions .dzc-netflix-play,
+  .dzc-page .dzc-netflix-home .dzc-hero-actions .dzc-secondary-button{
+    width:auto;
+    min-width:0;
+    max-width:100%;
+    min-height:38px;
+    align-self:center;
+    padding-inline:14px;
+  }
+}
+
+
+/* Unified translucent navigation: logo, search and Cinema/Cartoons categories. */
+.dzc-page .dzc-header,
+.dzc-page:has(.dzc-netflix-home) .dzc-header{
+  background:rgba(0,0,0,.8) !important;
+  -webkit-backdrop-filter:blur(16px) !important;
+  backdrop-filter:blur(16px) !important;
+}
+.dzc-page .dzc-mobile-tabs{
+  background:transparent !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+@media(max-width:680px){
+  .dzc-page:has(.dzc-netflix-home) .dzc-header{
+    background:rgba(0,0,0,.8) !important;
+    -webkit-backdrop-filter:blur(16px) !important;
+    backdrop-filter:blur(16px) !important;
+  }
+}
+
+
+/* Make the full section navigation easy to swipe horizontally on touch screens. */
+.dzc-page .dzc-desktop-nav{
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  white-space:nowrap;
+  scrollbar-width:none;
+  overscroll-behavior-inline:contain;
+}
+.dzc-page .dzc-desktop-nav::-webkit-scrollbar{display:none}
+.dzc-page .dzc-mobile-tabs{
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  white-space:nowrap;
+  direction:rtl;
+  flex-wrap:nowrap !important;
+  justify-content:flex-start;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
+}
+.dzc-page .dzc-mobile-tabs::-webkit-scrollbar{display:none}
+.dzc-page .dzc-mobile-tabs button{flex:0 0 auto !important}
+
+
+/* Internal podcast episode browsing and playback. */
+.dzc-podcast-card{width:100%;padding:0;border:0;background:transparent;text-align:right;cursor:pointer}
+.dzc-podcast-cover{width:100%;padding:0;border:0;cursor:pointer}
+.dzc-podcast-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:#f3f4f6;color:#171923;font-size:10px;font-weight:800;cursor:pointer}
+.dzc-podcast-episode-panel{margin:0 0 20px;padding:14px;border:1px solid rgba(229,9,20,.3);border-radius:15px;background:linear-gradient(145deg,rgba(229,9,20,.10),rgba(16,18,26,.94) 45%)}
+.dzc-podcast-selected-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.dzc-podcast-selected-heading>img{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:10px}
+.dzc-podcast-selected-heading>div{min-width:0;flex:1}
+.dzc-podcast-selected-heading>div>span{color:#ff8b9b;font-size:10px;font-weight:800}
+.dzc-podcast-selected-heading h4{margin:3px 0;font-size:16px;font-weight:900}
+.dzc-podcast-selected-heading small{color:#aeb8c8;font-size:10px}
+.dzc-podcast-selected-heading>button{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.dzc-podcast-internal-player{overflow:hidden;margin:0 0 12px;border-radius:11px;background:#000}
+.dzc-podcast-internal-player .dzv-youtube-player{margin:0}
+.dzc-podcast-episode-list{display:flex;flex-direction:column;gap:7px;max-height:360px;overflow-y:auto;overscroll-behavior:contain}
+.dzc-podcast-episode{width:100%;min-height:68px;display:flex;align-items:center;gap:11px;padding:8px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.035);color:#f5f6fa;text-align:right;cursor:pointer}
+.dzc-podcast-episode.active{border-color:rgba(229,9,20,.8);background:rgba(229,9,20,.12)}
+.dzc-podcast-episode>img{width:84px;height:48px;flex:0 0 84px;object-fit:cover;border-radius:6px;background:#151515}
+.dzc-podcast-episode>span{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.dzc-podcast-episode strong{font-size:11px;line-height:1.5}
+.dzc-podcast-episode small{color:#aab5c5;font-size:9px}
+.dzc-podcast-episode>svg{flex:0 0 auto;color:#ff6478}
+.dzc-podcast-state{margin:10px 0;padding:12px;border-radius:9px;background:rgba(255,255,255,.045);color:#c5cfdd;font-size:11px;line-height:1.7}
+.dzc-podcast-state.is-error{color:#ffc0c8;border-right:2px solid #e5253f}
+@media(max-width:680px){
+ .dzc-podcast-episode-panel{padding:10px;margin-bottom:14px}
+ .dzc-podcast-episode>img{width:72px;height:42px;flex-basis:72px}
+ .dzc-podcast-episode strong{font-size:10px}
+}
+
+
+/* Bottom navigation: swipe horizontally to reach every section, including Arabic creators. */
+@media(max-width:680px){
+  .dzc-page .dzc-bottom-nav{
+    justify-content:flex-start !important;
+    gap:8px;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    flex-wrap:nowrap !important;
+    white-space:nowrap;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    touch-action:pan-x pan-y;
+    scrollbar-width:none;
+    scroll-behavior:smooth;
+    padding-left:12px;
+    padding-right:12px;
+  }
+  .dzc-page .dzc-bottom-nav::-webkit-scrollbar{display:none}
+  .dzc-page .dzc-bottom-nav button{
+    flex:0 0 auto !important;
+    min-width:64px;
+    padding:3px 7px;
+  }
+}

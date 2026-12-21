@@ -1628,3 +1628,14 @@
     margin-bottom:4px;
   }
 }
+
+/* Homepage partner attribution: compact, balanced YouTube and OpenAI brand marks. */
+.dzc-powered-shelf .dzc-shelf-heading{justify-content:center;margin-bottom:14px}
+.dzc-powered-shelf .dzc-shelf-heading h3{font-size:14px;letter-spacing:.1px}
+.dzc-powered-by{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.dzc-powered-brand{display:flex;align-items:center;justify-content:center;gap:9px;min-width:132px;padding:10px 16px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.045);color:#f5f6fa;text-decoration:none;transition:background .2s,border-color .2s}
+.dzc-powered-brand:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.25)}
+.dzc-powered-brand img{display:block;width:25px;height:25px;object-fit:contain}
+.dzc-powered-youtube img{width:29px;height:22px}
+.dzc-powered-brand strong{font-size:13px;font-weight:700}
+@media(max-width:680px){.dzc-powered-shelf .dzc-shelf-heading h3{font-size:13px}.dzc-powered-by{gap:9px}.dzc-powered-brand{min-width:120px;padding:9px 12px}.dzc-powered-brand img{width:22px;height:22px}.dzc-powered-youtube img{width:26px;height:20px}.dzc-powered-brand strong{font-size:12px}}

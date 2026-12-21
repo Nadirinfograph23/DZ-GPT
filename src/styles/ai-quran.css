@@ -2170,7 +2170,7 @@
 
 
 /* Muslim Encyclopedia identity, Spotify-inspired Quran player and reciter garden. */
-.aq-root { --aq-bg:#102b24; --aq-surface:#173a30; --aq-surface-2:#20483b; --aq-text:#f5f0e4; --aq-muted:#c1c9bf; --aq-border:rgba(217,188,120,.22); --aq-accent:#d9bc78; --aq-accent-soft:rgba(217,188,120,.14); --aq-on-accent:#17251f; }
+.aq-root[data-theme="emerald"] { --aq-bg:#102b24; --aq-surface:#173a30; --aq-surface-2:#20483b; --aq-text:#f5f0e4; --aq-muted:#c1c9bf; --aq-border:rgba(217,188,120,.22); --aq-accent:#d9bc78; --aq-accent-soft:rgba(217,188,120,.14); --aq-on-accent:#17251f; }
 .aq-root[data-theme="andalusian"] { --aq-bg:#101e34; --aq-surface:#172b48; --aq-surface-2:#213b5e; --aq-text:#f3f0e8; --aq-muted:#c1cad8; --aq-border:rgba(216,189,131,.25); --aq-accent:#d8bd83; --aq-accent-soft:rgba(216,189,131,.15); --aq-on-accent:#17243a; }
 .aq-root[data-theme="parchment"] { --aq-bg:#ede3ce; --aq-surface:#f8f1e4; --aq-surface-2:#e5d6bd; --aq-text:#352719; --aq-muted:#795f45; --aq-border:rgba(121,86,55,.25); --aq-accent:#795637; --aq-accent-soft:rgba(121,86,55,.12); --aq-on-accent:#fff9ef; }
 .aq-root[data-theme="lilac"] { --aq-bg:#29252f; --aq-surface:#37313f; --aq-surface-2:#453c50; --aq-text:#f2edf5; --aq-muted:#c7bdce; --aq-border:rgba(198,165,217,.25); --aq-accent:#c6a5d9; --aq-accent-soft:rgba(198,165,217,.14); --aq-on-accent:#241d2b; }

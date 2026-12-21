@@ -285,6 +285,7 @@ export default function DZCinema() {
   const [podcastLoading, setPodcastLoading] = useState(false);
   const [podcastError, setPodcastError] = useState('');
   const [playingPodcastEpisode, setPlayingPodcastEpisode] = useState<CinemaItem | null>(null);
+  const podcastRequestRef = useRef(0);
 
   const [sourceChecks, setSourceChecks] = useState<Record<string, SourceCheck>>({});
   const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
@@ -373,6 +374,7 @@ export default function DZCinema() {
   };
 
   const openPodcastProgram = async (program: PodcastProgram) => {
+    const requestId = ++podcastRequestRef.current;
     setActiveSection('podcast');
     setSelectedPodcastProgram(program);
     setPodcastEpisodes([]);
@@ -386,6 +388,7 @@ export default function DZCinema() {
         cache: 'no-store',
       });
       const payload = await response.json();
+      if (requestId !== podcastRequestRef.current) return;
       if (!response.ok) throw new Error(payload?.message || payload?.error || `HTTP ${response.status}`);
       const episodes = (Array.isArray(payload?.items) ? payload.items : [])
         .filter((entry: any) => /^[A-Za-z0-9_-]{11}$/.test(String(entry?.videoId || '')) &&
@@ -411,12 +414,13 @@ export default function DZCinema() {
           viewCount: Number(entry.views || 0),
           sortOrder: index,
         })) as CinemaItem[];
+      if (requestId !== podcastRequestRef.current) return;
       setPodcastEpisodes(episodes);
-      if (!episodes.length) setPodcastError('لم نعثر على حلقات متاحة لهذا البرنامج حالياً. جرّب لاحقاً أو افتح القناة الرسمية.');
+      if (!episodes.length) setPodcastError('لم نعثر على حلقات مطابقة لهذا البرنامج حالياً. جرّب لاحقاً أو افتح القناة الرسمية.');
     } catch (error: any) {
-      setPodcastError(error?.message || 'تعذر تحميل الحلقات حالياً. حاول مجدداً.');
+      if (requestId === podcastRequestRef.current) setPodcastError(error?.message || 'تعذر تحميل الحلقات حالياً. حاول مجدداً.');
     } finally {
-      setPodcastLoading(false);
+      if (requestId === podcastRequestRef.current) setPodcastLoading(false);
     }
   };
 
@@ -816,9 +820,9 @@ export default function DZCinema() {
           <section className="dzc-podcast-library" aria-label="مكتبة البودكاست">
             <div className="dzc-podcast-intro"><span><Mic2 size={18} /> DZ VISION AUDIO</span><h3>استمع إلى الحكايات والأفكار</h3><p>برامج مختارة من ناشريها، مع أغلفة أصلية وروابط مشاهدة واستماع رسمية.</p></div>
             {selectedPodcastProgram && <section className="dzc-podcast-episode-panel" aria-label={`حلقات ${selectedPodcastProgram.title}`}>
-              <div className="dzc-podcast-selected-heading"><img src={selectedPodcastProgram.imageUrl} alt="" /><div><span>{selectedPodcastProgram.publisher}</span><h4>{selectedPodcastProgram.title}</h4><small>اختر حلقة لتشغيلها داخل DZ VISION</small></div><button type="button" onClick={() => { setSelectedPodcastProgram(null); setPodcastEpisodes([]); setPlayingPodcastEpisode(null); setPodcastError(''); }} aria-label="إغلاق قائمة الحلقات"><X size={18} /></button></div>
+              <div className="dzc-podcast-selected-heading"><img src={selectedPodcastProgram.imageUrl} alt="" /><div><span>{selectedPodcastProgram.publisher}</span><h4>{selectedPodcastProgram.title}</h4><small>اختر حلقة لتشغيلها داخل DZ VISION</small></div><button type="button" onClick={() => { podcastRequestRef.current += 1; setSelectedPodcastProgram(null); setPodcastEpisodes([]); setPlayingPodcastEpisode(null); setPodcastLoading(false); setPodcastError(''); }} aria-label="إغلاق قائمة الحلقات"><X size={18} /></button></div>
               {playingPodcastEpisode?.videoId && <div className="dzc-podcast-internal-player"><DZYouTubePlayer videoId={playingPodcastEpisode.videoId} title={playingPodcastEpisode.title} attribution={selectedPodcastProgram.publisher} autoplay /></div>}
-              {podcastLoading && <p className="dzc-podcast-state" role="status">جارٍ تحميل الحلقات الرسمية...</p>}
+              {podcastLoading && <p className="dzc-podcast-state" role="status">جارٍ البحث عن حلقات البرنامج...</p>}
               {podcastError && <p className="dzc-podcast-state is-error" role="status">{podcastError}</p>}
               {podcastEpisodes.length > 0 && <div className="dzc-podcast-episode-list" aria-label="قائمة الحلقات">{podcastEpisodes.map((episode, index) => <button type="button" className={`dzc-podcast-episode ${playingPodcastEpisode?.id === episode.id ? 'active' : ''}`} key={episode.id} onClick={() => setPlayingPodcastEpisode(episode)} aria-pressed={playingPodcastEpisode?.id === episode.id}>
                 <img src={episode.thumbnailUrl} alt="" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.src = '/dz-vision-covers/default-poster.svg'; }} /><span><strong>{episode.title}</strong><small>{episode.sourceName || selectedPodcastProgram.publisher} · {episode.embedStatus === 'verified' ? 'قابل للتضمين' : 'تشغيل تجريبي داخل المشغّل'}</small></span><PlayCircle size={19} />
@@ -841,7 +845,7 @@ export default function DZCinema() {
                 </article>
               ))}
             </div>
-            <p className="dzc-podcast-note">تُعرض نتائج الحلقات من مصادر الناشرين الرسمية، ويجري تشغيل فيديوهات YouTube داخل مشغّل DZ VISION دون إعادة رفع المحتوى. قد تختلف الإتاحة حسب البلد وإعدادات التضمين لدى الناشر.</p>
+            <p className="dzc-podcast-note">يعرض DZ VISION نتائج YouTube المرتبطة بكل برنامج، ويشغّل الحلقة المختارة داخل المشغّل المضمّن دون مغادرة الموقع أو إعادة رفع المحتوى. قد تختلف الإتاحة حسب البلد وإعدادات التضمين لدى الناشر.</p>
           </section>
         )}
 

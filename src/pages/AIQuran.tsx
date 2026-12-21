@@ -841,10 +841,10 @@ ${devInfoSection}`
         <div className="aq-header-left">
           <span className="aq-brand-title">موسوعة المسلم</span>
           <button className="aq-nav-btn" onClick={() => navigate('/')} title="الرئيسية">
-            <Home size={15} /> الرئيسية
+            <Home size={15} /><span>الرئيسية</span>
           </button>
           <button className="aq-nav-btn" onClick={() => handleLibrarySectionChange('home')} title="العودة إلى أقسام الموسوعة">
-            <Library size={15} /> الموسوعة
+            <Library size={15} /><span>الموسوعة</span>
           </button>
         </div>
         <div className="aq-header-right">

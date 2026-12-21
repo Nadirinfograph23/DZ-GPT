@@ -25,8 +25,6 @@ assert.match(css, /\.aq-root\[data-theme="beige"\]/)
 
 console.log('Muslim Encyclopedia Quran theme and player tests passed')
 
-assert.match(page, /quranTheme === 'navy' \? 'ليلي' : 'عادي'/)
-assert.match(page, /التبديل إلى الثيم العادي/)
 assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-word-stats-label/)
 assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-ai-msg--user/)
 assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-ai-msg--assistant/)

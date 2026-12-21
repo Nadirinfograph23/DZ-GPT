@@ -766,6 +766,15 @@ ${devInfoSection}`
     }
   }, [chapters])
 
+  const handleLibrarySectionChange = (section: MuslimLibrarySection) => {
+    setActiveLibrarySection(section)
+    if (section !== 'quran') {
+      setAiOpen(false)
+      setBookmarksPanelOpen(false)
+      setMobileSidebarOpen(false)
+    }
+  }
+
   return (
     <div className="aq-root" dir="rtl" data-theme={quranTheme} onClick={() => ayahMenu && closeAyahMenu()}>
       <audio
@@ -834,7 +843,7 @@ ${devInfoSection}`
           <button className="aq-nav-btn" onClick={() => navigate('/')} title="الرئيسية">
             <Home size={15} /> الرئيسية
           </button>
-          <button className="aq-nav-btn" onClick={() => setActiveLibrarySection('home')} title="العودة إلى أقسام الموسوعة">
+          <button className="aq-nav-btn" onClick={() => handleLibrarySectionChange('home')} title="العودة إلى أقسام الموسوعة">
             <Library size={15} /> الموسوعة
           </button>
         </div>
@@ -890,7 +899,7 @@ ${devInfoSection}`
       </header>
 
       {/* ===== BOOKMARKS PANEL ===== */}
-      {bookmarksPanelOpen && (
+      {bookmarksPanelOpen && activeLibrarySection === 'quran' && (
         <div className="aq-bookmarks-panel" dir="rtl">
           <div className="aq-bookmarks-header">
             <span className="aq-bookmarks-title"><BookmarkCheck size={15} /> علاماتي المرجعية</span>
@@ -1342,15 +1351,15 @@ ${devInfoSection}`
         </main>
         </>
         ) : (
-          <MuslimEncyclopediaHub section={activeLibrarySection} onSectionChange={setActiveLibrarySection} />
+          <MuslimEncyclopediaHub section={activeLibrarySection} onSectionChange={handleLibrarySectionChange} />
         )}
 
-        {mobileSidebarOpen && (
+        {mobileSidebarOpen && activeLibrarySection === 'quran' && (
           <div className="aq-overlay" onClick={() => setMobileSidebarOpen(false)} />
         )}
 
         {/* ===== AI ASSISTANT PANEL ===== */}
-        {aiOpen && (
+        {aiOpen && activeLibrarySection === 'quran' && (
           <aside className="aq-ai-panel">
             <div className="aq-ai-panel-header">
               <span className="aq-ai-panel-title">

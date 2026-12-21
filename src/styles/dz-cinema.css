@@ -1456,3 +1456,60 @@
     margin-top:-108px;
   }
 }
+
+
+/* Mobile first-screen fit: keep Play and Library actions visible without scrolling. */
+@media(max-width:760px){
+  .dzc-page .dzc-netflix-home .dzc-hero-art{
+    height:34vh;
+    height:clamp(210px,34svh,270px);
+    min-height:0;
+    flex:0 0 auto;
+    overflow:hidden;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-feature{
+    width:100%;
+    height:100%;
+    min-height:0;
+    aspect-ratio:auto;
+    flex:1 1 auto;
+    overflow:hidden;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-feature>img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center 38%;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-copy{
+    padding:8px 14px 0;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-copy h1{
+    font-size:clamp(20px,5.6vw,24px);
+    line-height:1.16;
+    margin:4px 0;
+  }
+  .dzc-page .dzc-netflix-home .dzc-netflix-meta{margin:3px 0;font-size:10px}
+  .dzc-page .dzc-netflix-home .dzc-hero-copy>p{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    margin:4px auto 0;
+    font-size:10px;
+    line-height:1.45;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-actions{
+    gap:6px;
+    margin-top:8px;
+  }
+  .dzc-page .dzc-netflix-home .dzc-netflix-play{
+    min-height:42px;
+    min-width:150px;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-actions .dzc-secondary-button{
+    min-height:36px;
+    padding-block:6px;
+  }
+  .dzc-page .dzc-netflix-home .dzc-featured-dots{margin-top:7px}
+}

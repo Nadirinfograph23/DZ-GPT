@@ -210,13 +210,6 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
           {selectedEntry&&<article className="me-reading-card"><button className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p><small>المرجع: {selectedEntry.source}</small>{selectedEntry.note&&<p>{selectedEntry.note}</p>}</article>}
         </div>
       )}
-      {section === 'sciences' && (
-        <div className="me-detail-view">
-          <div className="me-detail-heading"><span className="me-section-kicker">مسارات المعرفة</span><h1>علوم إسلامية</h1><p>مقالات تمهيدية تُقرأ بالكامل داخل الموسوعة.</p></div>
-          <div className="me-knowledge-grid">{knowledgeCards.map((item,index)=><button type="button" className="me-knowledge-card" key={item.title} onClick={()=>setSelectedEntry({title:item.title,text:item.text,source:'مادة تعليمية تمهيدية داخل موسوعة المسلم'})}><span>{index+1}</span><strong>{item.title}</strong><small>{item.detail}</small><ArrowUpLeft size={16}/></button>)}</div>
-          {selectedEntry&&<article className="me-reading-card"><button className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p><small>{selectedEntry.source}</small></article>}
-        </div>
-      )}
       {section === 'qibla' && (
         <div className="me-detail-view me-qibla-view">
           <div className="me-detail-heading"><span className="me-section-kicker">دليل العبادة</span><h1>اتجاه القبلة</h1><p>حدد موقعك للحصول على زاوية اتجاه الكعبة المشرفة من موقعك الحالي.</p></div>

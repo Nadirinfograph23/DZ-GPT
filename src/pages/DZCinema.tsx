@@ -894,9 +894,18 @@ export default function DZCinema() {
         )}
 
         {activeSection === 'home' && (
-          <section className="dzc-shelf dzc-source-shelf">
-            <div className="dzc-shelf-heading"><h3>مصادر المحتوى الرسمية</h3><button onClick={() => setShowSources(true)}>عرض المصادر <ChevronRight size={16} /></button></div>
-            <div className="dzc-source-strip">{CINEMA_SOURCES.slice(0, 6).map((source) => <a key={source.id} href={source.url} target="_blank" rel="noreferrer"><span><ShieldCheck size={17} /></span><strong>{source.name}</strong><small>{source.type}</small></a>)}</div>
+          <section className="dzc-shelf dzc-source-shelf dzc-powered-shelf" aria-label="المنصات الداعمة">
+            <div className="dzc-shelf-heading"><h3>DZ VISION مدعوم عبر</h3></div>
+            <div className="dzc-powered-by">
+              <a className="dzc-powered-brand dzc-powered-youtube" href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube">
+                <img src="https://cdn.simpleicons.org/youtube/FF0033" alt="YouTube" loading="lazy" decoding="async" />
+                <strong>YouTube</strong>
+              </a>
+              <a className="dzc-powered-brand dzc-powered-openai" href="https://openai.com/" target="_blank" rel="noreferrer" aria-label="OpenAI">
+                <img src="https://cdn.simpleicons.org/openai/FFFFFF" alt="OpenAI" loading="lazy" decoding="async" />
+                <strong>OpenAI</strong>
+              </a>
+            </div>
           </section>
         )}
 

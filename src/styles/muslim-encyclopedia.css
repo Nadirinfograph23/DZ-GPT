@@ -164,7 +164,7 @@
 .me-compass > span { position:absolute; font-size:11px; font-weight:800; color:var(--aq-muted); }
 .me-compass-north { top:9%; }.me-compass-east { right:10%; }.me-compass-south { bottom:9%; }.me-compass-west { left:10%; }
 .me-compass-ring { width:65%; height:65%; display:grid; place-items:center; position:relative; border:1px solid var(--aq-border); border-radius:50%; background:color-mix(in srgb,var(--aq-surface) 82%,transparent); }
-.me-compass-needle { position:absolute; inset:0; display:grid; place-items:center; transform:rotate(var(--qibla-angle)); color:var(--aq-accent); transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+.me-compass-needle { position:absolute; inset:0; display:grid; place-items:center; transform:rotate(0deg); color:var(--aq-accent); transition:transform .6s cubic-bezier(.2,.8,.2,1); }
 .me-compass-needle svg { filter:drop-shadow(0 4px 5px rgba(0,0,0,.25)); }
 .me-compass-center { position:relative; z-index:1; padding:5px 8px; border:1px solid var(--aq-border); border-radius:999px; background:var(--aq-surface); color:var(--aq-text); font-size:10px; }
 .me-qibla-info { display:flex; flex-direction:column; align-items:flex-start; gap:9px; }
@@ -249,3 +249,5 @@
   .me-home-view,.me-detail-view { animation:none; }
   .me-category-card,.me-book-card,.me-hisn-item,.me-knowledge-card { transition:none; }
 }
+
+.me-hub button:focus-visible,.me-hub a:focus-visible,.me-hub input:focus-visible { outline:2px solid var(--aq-accent); outline-offset:3px; }

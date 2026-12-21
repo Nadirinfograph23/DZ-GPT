@@ -2158,12 +2158,12 @@
 
 /* Keep the word-statistics assistant prompt button coordinated with the beige card. */
 .aq-root[data-theme="beige"] .aq-tafsir-prompt-btn {
-  background: #E3E8D8;
-  border-color: rgba(76,94,59,.34);
-  color: #354329;
+  background: #6B4428;
+  border-color: #56371F;
+  color: #FFF8EF;
 }
 .aq-root[data-theme="beige"] .aq-tafsir-prompt-btn:hover {
-  background: #D7E1C8;
-  border-color: #4C5E3B;
-  color: #2F3D25;
+  background: #56371F;
+  border-color: #432A19;
+  color: #FFFFFF;
 }

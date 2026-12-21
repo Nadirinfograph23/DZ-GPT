@@ -25,5 +25,12 @@ assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-ai-msg--user/)
 assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-ai-msg--assistant/)
 
 assert.match(css, /\.aq-root\[data-theme="beige"\] \.aq-tafsir-prompt-btn/)
-assert.match(css, /background: #E3E8D8/)
-assert.match(css, /color: #354329/)
+assert.match(css, /background: #6B4428/)
+assert.match(css, /color: #FFF8EF/)
+
+// Assistant output must remove every non-Arabic letter, including one-character Latin fragments.
+assert.match(page, /Keep Arabic-script letters and marks only/)
+assert.match(page, /stripNonArabic\(systemPrompt\)/)
+assert.match(page, /نذير إنفوغراف/)
+assert.doesNotMatch(page.match(/const devInfoSection = \`[\\s\\S]*?\`/)?.[0] || '', /[A-Za-z]/)
+assert.match(css, /background: #56371F/)

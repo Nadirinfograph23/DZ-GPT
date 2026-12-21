@@ -5,11 +5,13 @@ import {
   Menu, X, Headphones, Loader2, BookOpen,
   Home, Bot as BotIcon,
   Bookmark, BookmarkCheck, Trash2, MoreVertical,
-  SkipBack, SkipForward, Repeat, RotateCcw,
+  SkipBack, SkipForward, Repeat, RotateCcw, Library,
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { DeveloperCard } from '../components/DeveloperCard'
+import MuslimEncyclopediaHub, { type MuslimLibrarySection } from '../components/MuslimEncyclopediaHub'
+import '../styles/muslim-encyclopedia.css'
 import '../styles/ai-quran.css'
 
 const QURAN_API = 'https://api.quran.com/api/v4'
@@ -115,6 +117,8 @@ export default function AIQuran() {
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null)
 
   const [activeTab, setActiveTab] = useState<'reading' | 'audio'>('reading')
+  const [activeLibrarySection, setActiveLibrarySection] = useState<MuslimLibrarySection>('home')
+  const quranDataLoadedRef = useRef(false)
 
   const [verses, setVerses] = useState<Verse[]>([])
   const [versesLoading, setVersesLoading] = useState(false)
@@ -179,6 +183,8 @@ export default function AIQuran() {
   const [highlightedVerseKey, setHighlightedVerseKey] = useState<string | null>(null)
 
   useEffect(() => {
+    if (activeLibrarySection !== 'quran' || quranDataLoadedRef.current) return
+    quranDataLoadedRef.current = true
     fetch(`${QURAN_API}/chapters?language=ar`)
       .then(r => r.json())
       .then(d => {
@@ -197,7 +203,7 @@ export default function AIQuran() {
         if (list.length > 0) setSelectedReciter(list[0])
       })
       .catch(() => {})
-  }, [])
+  }, [activeLibrarySection])
 
   const loadVerses = useCallback(async (chapterId: number) => {
     setVersesLoading(true)
@@ -217,9 +223,9 @@ export default function AIQuran() {
   }, [])
 
   useEffect(() => {
-    if (!selectedChapter) return
+    if (activeLibrarySection !== 'quran' || !selectedChapter) return
     loadVerses(selectedChapter.id)
-  }, [selectedChapter, loadVerses])
+  }, [activeLibrarySection, selectedChapter, loadVerses])
 
   const loadAudio = useCallback(async (reciterId: number, chapterId: number) => {
     setAudioLoading(true)
@@ -247,10 +253,10 @@ export default function AIQuran() {
   }, [])
 
   useEffect(() => {
-    if (activeTab === 'audio' && selectedChapter && selectedReciter) {
+    if (activeLibrarySection === 'quran' && activeTab === 'audio' && selectedChapter && selectedReciter) {
       loadAudio(selectedReciter.id, selectedChapter.id)
     }
-  }, [activeTab, selectedChapter, selectedReciter, loadAudio])
+  }, [activeLibrarySection, activeTab, selectedChapter, selectedReciter, loadAudio])
 
   useEffect(() => { isPlayingRef.current = isPlaying }, [isPlaying])
 
@@ -825,8 +831,11 @@ ${devInfoSection}`
       <header className="aq-header">
         <div className="aq-header-left">
           <span className="aq-brand-title">موسوعة المسلم</span>
-          <button className="aq-nav-btn" onClick={() => navigate('/')} title="Home">
+          <button className="aq-nav-btn" onClick={() => navigate('/')} title="الرئيسية">
             <Home size={15} /> الرئيسية
+          </button>
+          <button className="aq-nav-btn" onClick={() => setActiveLibrarySection('home')} title="العودة إلى أقسام الموسوعة">
+            <Library size={15} /> الموسوعة
           </button>
         </div>
         <div className="aq-header-right">
@@ -939,7 +948,8 @@ ${devInfoSection}`
 
       {/* ===== LAYOUT ===== */}
       <div className="aq-layout">
-
+        {activeLibrarySection === 'quran' ? (
+        <>
         {/* ===== RIGHT SIDEBAR — SURAH INDEX (first in DOM = rightmost in RTL) ===== */}
         <aside className={`aq-sidebar ${mobileSidebarOpen ? 'aq-sidebar--open' : ''}`}>
           <div className="aq-sidebar-header">
@@ -1325,6 +1335,10 @@ ${devInfoSection}`
             )}
           </div>
         </main>
+        </>
+        ) : (
+          <MuslimEncyclopediaHub section={activeLibrarySection} onSectionChange={setActiveLibrarySection} />
+        )}
 
         {mobileSidebarOpen && (
           <div className="aq-overlay" onClick={() => setMobileSidebarOpen(false)} />

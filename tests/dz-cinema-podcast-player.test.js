@@ -36,3 +36,33 @@ assert.match(css, /\.dzc-page \.dzc-bottom-nav\{[\s\S]*?overflow-x:auto !importa
 assert.match(css, /\.dzc-page \.dzc-bottom-nav button\{[\s\S]*?flex:0 0 auto !important/);
 
 console.log('DZ VISION internal podcast player tests passed');
+
+
+assert.match(css, /\.dzc-page \.dzc-header,[\s\S]*?background:#000 !important;[\s\S]*?backdrop-filter:none !important;/,
+  'unified header must be fully opaque so Side Show artwork cannot bleed through');
+assert.match(css, /@media\(max-width:680px\)\{[\s\S]*?\.dzc-page:has\(\.dzc-netflix-home\) \.dzc-header\{[\s\S]*?background:#000 !important;/,
+  'mobile homepage header must also remain fully opaque');
+
+console.log('DZ VISION opaque unified header tests passed');
+
+
+assert.match(page, /const podcastEpisodePanelRef = useRef<HTMLElement \| null>\(null\)/,
+  'podcast episode panel must expose a scroll target');
+assert.match(page, /requestAnimationFrame\(\(\) => \{\s*podcastEpisodePanelRef\.current\?\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/,
+  'selecting a podcast must smoothly scroll the episode list into view');
+assert.match(page, /<section ref=\{podcastEpisodePanelRef\} className="dzc-podcast-episode-panel"/,
+  'scroll target must be the selected podcast episode panel');
+assert.match(css, /\.dzc-page \.dzc-podcast-episode-panel\{scroll-margin-top:148px;\}/,
+  'desktop auto-scroll must account for the fixed navigation');
+assert.match(css, /@media\(max-width:680px\)\{\.dzc-page \.dzc-podcast-episode-panel\{scroll-margin-top:132px;\}\}/,
+  'mobile auto-scroll must account for the fixed navigation');
+
+console.log('DZ VISION podcast episode auto-scroll tests passed');
+
+
+assert.match(page, /<svg viewBox="0 0 24 24" role="img" aria-label="OpenAI"/,
+  'homepage OpenAI mark must render as inline SVG without a remote image dependency');
+assert.doesNotMatch(page, /cdn\.simpleicons\.org\/openai/,
+  'homepage OpenAI mark must not depend on the external Simple Icons image CDN');
+assert.match(css, /\.dzc-powered-openai svg\{display:block;width:25px;height:25px/,
+  'OpenAI inline mark must have an explicit desktop size');

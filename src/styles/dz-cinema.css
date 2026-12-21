@@ -1763,3 +1763,31 @@
     padding:3px 7px;
   }
 }
+
+
+/* Final unified header must be fully opaque: no hero/side-show artwork bleeding through. */
+.dzc-page .dzc-header,
+.dzc-page:has(.dzc-netflix-home) .dzc-header{
+  background:#000 !important;
+  background-color:#000 !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+@media(max-width:680px){
+  .dzc-page:has(.dzc-netflix-home) .dzc-header{
+    background:#000 !important;
+    background-color:#000 !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+}
+
+
+/* Bring the selected podcast episode panel into view below the fixed navigation. */
+.dzc-page .dzc-podcast-episode-panel{scroll-margin-top:148px;}
+@media(max-width:680px){.dzc-page .dzc-podcast-episode-panel{scroll-margin-top:132px;}}
+
+
+/* Render the OpenAI mark locally as inline SVG so it is not lost to remote image loading. */
+.dzc-powered-openai svg{display:block;width:25px;height:25px;flex:0 0 auto;color:#fff}
+@media(max-width:680px){.dzc-powered-openai svg{width:22px;height:22px}}

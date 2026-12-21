@@ -25,4 +25,12 @@ assert.match(quran, /quranDataLoadedRef\.current = true/)
 assert.match(quran, /setAiOpen\(false\)[\s\S]*setBookmarksPanelOpen\(false\)[\s\S]*setMobileSidebarOpen\(false\)/)
 assert.match(quran, /<MuslimEncyclopediaHub section=\{activeLibrarySection\}/)
 assert.match(quran, /if \(activeLibrarySection !== 'quran' \|\| !selectedChapter\) return/)
-console.log('Muslim Encyclopedia hub, sources, responsive design and lazy Quran loading tests passed')
+
+assert.match(hubCss, /Arabic-first rhythm/)
+assert.match(hubCss, /-webkit-overflow-scrolling: touch/)
+assert.match(hubCss, /me-search-card:focus-within/)
+assert.match(hubCss, /min-height: 42px/)
+assert.match(hubCss, /letter-spacing: 0/)
+assert.match(hubCss, /prefers-reduced-motion: no-preference/)
+
+console.log('Muslim Encyclopedia hub, sources, responsive design, mobile polish and lazy Quran loading tests passed')

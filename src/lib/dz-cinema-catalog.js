@@ -16,6 +16,7 @@ export const CINEMA_SECTIONS = [
   { id: 'creators-ar', label: 'المدوّنون العرب', shortLabel: 'مدوّنون' },
   { id: 'kids', label: 'الأطفال', shortLabel: 'أطفال' },
   { id: 'open', label: 'المكتبة المفتوحة', shortLabel: 'مفتوح' },
+  { id: 'podcast', label: 'البودكاست', shortLabel: 'بودكاست' },
 ];
 
 export const CINEMA_SOURCES = [

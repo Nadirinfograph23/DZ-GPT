@@ -29,4 +29,10 @@ assert.doesNotMatch(page, /<a className="dzc-podcast-cover"/);
 for (const id of ['atheer', 'magharib', 'african-tales', 'daif-shuaib', 'fenjan', 'da7ee7', 'gusra']) {
   assert.ok(catalogue.includes(`id: '${id}'`), `existing podcast programme ${id} must remain`);
 }
+
+assert.match(page, /<nav className="dzc-bottom-nav" aria-label="التنقل السفلي" tabIndex=\{0\}>/);
+assert.doesNotMatch(page, /section\.id === 'podcast' \? <Mic2 size=\{18\}/, 'podcast microphone must not appear in bottom navigation');
+assert.match(css, /\.dzc-page \.dzc-bottom-nav\{[\s\S]*?overflow-x:auto !important/);
+assert.match(css, /\.dzc-page \.dzc-bottom-nav button\{[\s\S]*?flex:0 0 auto !important/);
+
 console.log('DZ VISION internal podcast player tests passed');

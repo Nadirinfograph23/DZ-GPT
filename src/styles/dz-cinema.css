@@ -1546,3 +1546,45 @@
 @media(max-width:900px){.dzc-podcast-grid{grid-template-columns:1fr}.dzc-podcast-feature{grid-template-columns:minmax(130px,30%) minmax(0,1fr)}}
 @media(max-width:680px){.dzc-podcast-rail{grid-auto-columns:140px;gap:11px;margin-inline:-14px;padding-inline:14px}.dzc-podcast-card-art{border-radius:11px}.dzc-podcast-card>strong{font-size:12px}.dzc-podcast-library{padding-top:2px}.dzc-podcast-intro{padding:16px;margin-bottom:15px}.dzc-podcast-intro h3{font-size:20px}.dzc-podcast-intro p{font-size:11px}.dzc-podcast-grid{grid-template-columns:1fr;gap:11px}.dzc-podcast-feature{grid-template-columns:112px minmax(0,1fr);gap:11px;padding:9px;border-radius:12px}.dzc-podcast-feature-copy h4{font-size:16px}.dzc-podcast-feature-copy>p{font-size:10px;line-height:1.6;margin:6px 0 8px}.dzc-podcast-actions{gap:6px}.dzc-podcast-actions a{min-height:31px;padding:0 8px;font-size:9px}.dzc-podcast-cover-play{width:34px;height:34px}.dzc-podcast-note{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.dzc-podcast-card-art img,.dzc-podcast-cover img{transition:none}.dzc-podcast-card:hover img,.dzc-podcast-cover:hover img{transform:none}}
+
+
+/* Final mobile header order: brand/search first, category rail directly below. */
+@media(max-width:680px){
+  .dzc-page:has(.dzc-netflix-home) .dzc-header{
+    display:flex !important;
+    flex-wrap:wrap !important;
+    align-content:flex-start !important;
+    align-items:center !important;
+    height:auto !important;
+    min-height:0 !important;
+    padding:8px 12px 5px !important;
+    gap:4px 6px !important;
+    background:linear-gradient(180deg,rgba(0,0,0,.96) 0%,rgba(0,0,0,.88) 72%,rgba(0,0,0,.72) 100%) !important;
+  }
+  .dzc-page:has(.dzc-netflix-home) .dzc-header>.dzc-brand{order:1}
+  .dzc-page:has(.dzc-netflix-home) .dzc-header>.dzc-header-actions{order:2}
+  .dzc-page:has(.dzc-netflix-home) .dzc-header>.dzc-mobile-tabs{
+    position:static !important;
+    inset:auto !important;
+    top:auto !important;
+    order:3 !important;
+    display:flex !important;
+    flex:0 0 100% !important;
+    width:100% !important;
+    margin:0 !important;
+    padding:5px 0 3px !important;
+    overflow-x:auto !important;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+  .dzc-page:has(.dzc-netflix-home) .dzc-netflix-home{
+    margin-top:0 !important;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-art{
+    height:clamp(250px,39svh,320px) !important;
+    min-height:250px !important;
+  }
+}

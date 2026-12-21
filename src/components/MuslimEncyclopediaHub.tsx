@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
-  ArrowUpLeft, BookMarked, BookOpen, BookOpenText, Bookmark, Compass,
-  Feather, Heart, Landmark, Library, MapPin, MoonStar,
+  ArrowUpLeft, BookMarked, BookOpen, Compass,
+  Feather, Landmark, Library, MapPin, MoonStar,
   Navigation, ScrollText, Search, ShieldCheck, Sparkles, Sun, Stars,
 } from 'lucide-react'
 
@@ -234,8 +234,8 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
       {section === 'sciences' && (
         <div className="me-detail-view">
           <div className="me-detail-heading"><span className="me-section-kicker">مسارات المعرفة</span><h1>علوم إسلامية</h1><p>مقالات تمهيدية تُقرأ بالكامل داخل الموسوعة.</p></div>
-          <div className="me-knowledge-grid">{knowledgeCards.map(item => { const Icon = item.icon; return <a className="me-knowledge-card" href={item.href} target="_blank" rel="noreferrer" key={item.title}><span><Icon size={23} /></span><strong>{item.title}</strong><small>{item.detail}</small><ArrowUpLeft size={16} /></a> })}</div>
-          <div className="me-knowledge-foot"><Library size={18} /><div><strong>مكتبة موثوقة ومتدرجة</strong><p>يمكن إضافة السيرة وقصص الأنبياء وأسماء الله الحسنى والتقويم الهجري في وحدات مستقلة، مع مراجعة مصادر كل مادة قبل إدراج نصوصها.</p></div></div>
+          <div className="me-knowledge-grid">{knowledgeCards.map((item,index)=><button type="button" className="me-knowledge-card" key={item.title} onClick={()=>setSelectedEntry({title:item.title,text:item.text,source:'مادة تعليمية تمهيدية داخل موسوعة المسلم'})}><span>{index+1}</span><strong>{item.title}</strong><small>{item.detail}</small><ArrowUpLeft size={16}/></button>)}</div>
+          {selectedEntry&&<article className="me-reading-card"><button className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p><small>{selectedEntry.source}</small></article>}
         </div>
       )}
 

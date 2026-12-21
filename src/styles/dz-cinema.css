@@ -1297,3 +1297,41 @@
   }
   .dzc-page:has(.dzc-netflix-home) .dzc-netflix-home{margin-top:-64px}
 }
+
+/* DZ VISION: fixed transparent Netflix-style top navigation with a soft black fade. */
+.dzc-page .dzc-header{
+  position:fixed !important;
+  top:0;
+  inset-inline:0;
+  width:100%;
+  z-index:100;
+  background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.58) 42%,rgba(0,0,0,.22) 76%,transparent 100%) !important;
+  background-color:transparent !important;
+  border-bottom:0 !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.dzc-page .dzc-mobile-tabs{
+  position:fixed !important;
+  top:61px;
+  inset-inline:0;
+  z-index:99;
+  background:linear-gradient(180deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.42) 62%,rgba(0,0,0,.12) 100%) !important;
+  background-color:transparent !important;
+  border-bottom:0 !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.dzc-page:has(.dzc-netflix-home) .dzc-header{
+  height:72px;
+  background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.58) 42%,rgba(0,0,0,.22) 76%,transparent 100%) !important;
+}
+.dzc-page:has(.dzc-netflix-home) .dzc-mobile-tabs{top:72px}
+@media(max-width:680px){
+  .dzc-page .dzc-header{height:61px}
+  .dzc-page .dzc-mobile-tabs{top:61px}
+  .dzc-page:has(.dzc-netflix-home) .dzc-header{height:64px}
+  .dzc-page:has(.dzc-netflix-home) .dzc-mobile-tabs{top:64px}
+}

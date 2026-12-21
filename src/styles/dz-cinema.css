@@ -1588,3 +1588,43 @@
     min-height:250px !important;
   }
 }
+
+
+/* Mobile hero actions: preserve the existing artwork and copy, center both
+   primary actions near the lower edge of the first phone viewport. */
+@media(max-width:680px){
+  .dzc-page .dzc-netflix-home{
+    position:relative;
+    min-height:calc(100svh - 112px);
+    padding-bottom:94px !important;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-copy{
+    position:static;
+    padding-bottom:0;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-actions{
+    position:absolute;
+    left:50%;
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    z-index:8;
+    width:calc(100% - 28px);
+    max-width:360px;
+    margin:0 !important;
+    transform:translateX(-50%);
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:center;
+    gap:8px;
+  }
+  .dzc-page .dzc-netflix-home .dzc-hero-actions .dzc-netflix-play,
+  .dzc-page .dzc-netflix-home .dzc-hero-actions .dzc-secondary-button{
+    width:100%;
+    min-height:43px;
+    justify-content:center;
+  }
+  .dzc-page .dzc-netflix-home .dzc-featured-dots{
+    margin-top:8px;
+    margin-bottom:4px;
+  }
+}

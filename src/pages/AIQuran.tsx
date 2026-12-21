@@ -71,13 +71,16 @@ const normalizeQuranSearch = (value: string) =>
 // ── فلتر إزالة الحروف غير العربية من ردود الذكاء الاصطناعي ────────────────
 function stripNonArabic(text: string): string {
   return text
-    // إزالة الأحرف السيريلية (روسي، أوكراني، الخ) — مثل "начинает"
-    .replace(/[\u0400-\u04FF\u0500-\u052F\u2DE0-\u2DFF\uA640-\uA69F]+/g, '')
-    // إزالة كلمات لاتينية بأكثر من حرفين (مع الحفاظ على الأرقام والرموز والـmarkdown)
-    .replace(/\b[A-Za-z]{3,}\b/g, '')
-    // تنظيف مسافات متعددة
+    // Keep Arabic-script letters and marks only; remove Latin and every other writing system.
+    .replace(/[\p{L}\p{M}]/gu, (character) =>
+      /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/u.test(character)
+        ? character
+        : ''
+    )
+    // Normalize spacing after removing foreign-script text.
     .replace(/[ \t]{2,}/g, ' ')
-    // تنظيف سطور فارغة متعددة
+    .replace(/[ \t]+([،؛؟.!:])/g, '$1')
+    .replace(/\n[ \t]+/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
@@ -492,10 +495,10 @@ export default function AIQuran() {
     setAiLoading(true)
     try {
       const context = selectedChapter
-        ? `السورة الحالية: ${selectedChapter.name_arabic} (${selectedChapter.name_simple}) - رقمها: ${selectedChapter.id} - عدد الآيات: ${selectedChapter.verses_count} - نوع السورة: ${selectedChapter.revelation_place === 'makkah' ? 'مكية' : 'مدنية'}`
+        ? `السورة الحالية: ${selectedChapter.name_arabic} - رقمها: ${selectedChapter.id} - عدد الآيات: ${selectedChapter.verses_count} - نوع السورة: ${selectedChapter.revelation_place === 'makkah' ? 'مكية' : 'مدنية'}`
         : ''
       const wordCtx = wordOccurrences
-        ? `الكلمة المُحللة: «${wordOccurrences.word}» — وردت ${wordOccurrences.count} مرة`
+        ? stripNonArabic(`الكلمة المُحللة: «${wordOccurrences.word}» — وردت ${wordOccurrences.count} مرة`)
         : ''
 
       // ── RAG: fetch verified tafsir if ayah reference detected ────────────
@@ -506,7 +509,7 @@ export default function AIQuran() {
 معلومات المطور (استثناء وحيد)
 ━━━━━━━━━━━━━━━━━━
 إذا سألك المستخدم عن المطور أو صاحب التطبيق أو من بناك، أجب فقط بما يلي:
-"المطور هو **نذير حوامرية - Nadir Infograph** 🇩🇿 — خبير في مجال الذكاء الاصطناعي وتطوير تطبيق DZ AGENT."
+"المطور هو **نذير حوامرية — نذير إنفوغراف** 🇩🇿، خبير في الذكاء الاصطناعي وتطوير تطبيق دي زد أجنت."
 ثم عد فوراً إلى تخصصك في القرآن الكريم. لا تُجب عن أي سؤال آخر خارج هذا الاستثناء.
 `
 
@@ -599,7 +602,7 @@ ${tafsirCtx ? tafsirCtx : ''}
 ${devInfoSection}`
 
       const messages = [
-        { role: 'system', content: systemPrompt },
+        { role: 'system', content: stripNonArabic(systemPrompt) },
         ...newMessages.map(m => ({ role: m.role, content: m.content })),
       ]
 

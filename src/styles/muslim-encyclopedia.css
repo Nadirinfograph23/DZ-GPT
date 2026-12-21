@@ -1,0 +1,251 @@
+/* ── Muslim Encyclopedia: quiet luxury, editorial Arabic layout ── */
+.me-hub {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 2.6vw, 30px);
+  color: var(--aq-text);
+  background:
+    radial-gradient(ellipse at 12% 0%, var(--aq-accent-soft), transparent 38%),
+    var(--aq-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--aq-accent) transparent;
+}
+.me-section-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px 2px 13px;
+  margin: 0 auto 20px;
+  max-width: 1220px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.me-section-nav::-webkit-scrollbar { display: none; }
+.me-nav-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid var(--aq-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--aq-surface) 90%, transparent);
+  color: var(--aq-muted);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: .18s ease;
+}
+.me-nav-chip:hover { border-color: var(--aq-accent); color: var(--aq-text); transform: translateY(-1px); }
+.me-nav-chip.is-active { color: var(--aq-on-accent); background: var(--aq-accent); border-color: var(--aq-accent); box-shadow: 0 7px 18px color-mix(in srgb, var(--aq-accent) 20%, transparent); }
+.me-home-view,.me-detail-view { width: min(100%, 1120px); margin: 0 auto; animation: me-fade-in .28s ease both; }
+@keyframes me-fade-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.me-hero {
+  min-height: 260px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 52px);
+  border: 1px solid var(--aq-border);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 85% 22%, color-mix(in srgb, var(--aq-accent) 18%, transparent), transparent 25%),
+    linear-gradient(120deg, var(--aq-surface-2), var(--aq-surface) 65%, var(--aq-bg));
+  box-shadow: 0 22px 48px rgba(0,0,0,.13), inset 0 1px rgba(255,255,255,.035);
+}
+.me-hero-pattern { position:absolute; inset:0; opacity:.11; pointer-events:none; background-image:linear-gradient(45deg,transparent 47%,var(--aq-accent) 48%,var(--aq-accent) 49%,transparent 50%),linear-gradient(-45deg,transparent 47%,var(--aq-accent) 48%,var(--aq-accent) 49%,transparent 50%); background-size:34px 34px; mask-image:linear-gradient(90deg,transparent,black); }
+.me-hero-copy { position:relative; z-index:1; max-width:610px; }
+.me-eyebrow,.me-section-kicker { display:inline-flex; align-items:center; gap:7px; color:var(--aq-accent); font-size:12px; font-weight:700; letter-spacing:.02em; }
+.me-hero h1 { margin:12px 0 7px; color:var(--aq-text); font-size:clamp(30px,5vw,48px); line-height:1.25; font-weight:800; letter-spacing:-.04em; }
+.me-hero p { max-width:540px; margin:0; color:var(--aq-muted); font-size:15px; line-height:2; }
+.me-hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+.me-primary-action,.me-secondary-action { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:43px; padding:9px 16px; border-radius:13px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; transition:.18s ease; }
+.me-primary-action { color:var(--aq-on-accent); background:var(--aq-accent); border:1px solid var(--aq-accent); }
+.me-secondary-action { color:var(--aq-text); background:rgba(255,255,255,.035); border:1px solid var(--aq-border); }
+.me-primary-action:hover,.me-secondary-action:hover { transform:translateY(-2px); filter:brightness(1.05); }
+.me-hero-emblem { position:relative; z-index:1; flex:0 0 185px; width:185px; height:185px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; border:1px solid color-mix(in srgb,var(--aq-accent) 50%,transparent); border-radius:50%; color:var(--aq-accent); box-shadow:0 0 0 11px color-mix(in srgb,var(--aq-accent) 5%,transparent), inset 0 0 30px color-mix(in srgb,var(--aq-accent) 10%,transparent); }
+.me-hero-emblem:before,.me-hero-emblem:after { content:""; position:absolute; inset:13px; border:1px solid color-mix(in srgb,var(--aq-accent) 25%,transparent); border-radius:27px; transform:rotate(45deg); }
+.me-hero-emblem:after { transform:rotate(0); border-radius:50%; inset:25px; }
+.me-hero-emblem span { position:relative; z-index:1; font-size:76px; line-height:1; }
+.me-hero-emblem small { position:relative; z-index:1; font-size:10px; letter-spacing:.08em; }
+.me-welcome-row { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:28px 2px 14px; }
+.me-welcome-row h2 { margin:4px 0 0; color:var(--aq-text); font-size:21px; }
+.me-soft-note { color:var(--aq-muted); font-size:11px; }
+.me-category-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.me-category-card { min-width:0; min-height:116px; display:flex; align-items:center; gap:12px; position:relative; padding:16px 14px; border:1px solid var(--aq-border); border-radius:18px; background:linear-gradient(145deg,color-mix(in srgb,var(--aq-surface) 96%,white 4%),var(--aq-surface)); color:var(--aq-text); text-align:right; font:inherit; cursor:pointer; transition:transform .2s,border-color .2s,box-shadow .2s; }
+.me-category-card:hover { transform:translateY(-3px); border-color:color-mix(in srgb,var(--aq-accent) 75%,var(--aq-border)); box-shadow:0 12px 26px rgba(0,0,0,.12); }
+.me-category-icon { flex:0 0 44px; width:44px; height:44px; display:grid; place-items:center; border-radius:15px; color:var(--aq-accent); background:var(--aq-accent-soft); }
+.me-category-copy { min-width:0; display:flex; flex-direction:column; gap:5px; }
+.me-category-copy strong { font-size:13px; line-height:1.5; }
+.me-category-copy small { color:var(--aq-muted); font-size:10px; line-height:1.65; }
+.me-category-arrow { flex:0 0 auto; margin-right:auto; color:var(--aq-muted); opacity:.7; }
+.me-tone-quran .me-category-icon { color:#a8d4c7; background:rgba(168,212,199,.12); }
+.me-tone-hadith .me-category-icon { color:#d9bc78; }
+.me-tone-takhrij .me-category-icon { color:#c6a5d9; background:rgba(198,165,217,.12); }
+.me-tone-hisn .me-category-icon { color:#9ed2ad; background:rgba(158,210,173,.12); }
+.me-tone-nawawi .me-category-icon { color:#e4c68c; }
+.me-tone-qudsi .me-category-icon { color:#d7b5e6; background:rgba(215,181,230,.12); }
+.me-tone-qibla .me-category-icon { color:#9cc9dc; background:rgba(156,201,220,.12); }
+.me-tone-sciences .me-category-icon { color:#e1b994; background:rgba(225,185,148,.12); }
+.me-feature-strip { display:flex; align-items:center; gap:13px; margin-top:18px; padding:16px 18px; border:1px solid var(--aq-border); border-radius:18px; background:linear-gradient(100deg,var(--aq-accent-soft),transparent 75%),var(--aq-surface); }
+.me-feature-symbol { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; border-radius:14px; background:var(--aq-accent-soft); color:var(--aq-accent); }
+.me-feature-strip div:nth-child(2) { display:flex; flex-direction:column; gap:3px; }
+.me-feature-strip strong { font-size:13px; color:var(--aq-text); }
+.me-feature-strip span { font-size:11px; color:var(--aq-muted); }
+.me-feature-strip button { margin-right:auto; display:flex; align-items:center; gap:6px; border:0; background:none; color:var(--aq-accent); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.me-footer-note { display:flex; align-items:center; gap:8px; margin:15px 2px 0; color:var(--aq-muted); font-size:11px; }
+.me-detail-heading { margin:8px 2px 22px; }
+.me-detail-heading h1 { margin:7px 0 4px; color:var(--aq-text); font-size:clamp(25px,4vw,34px); }
+.me-detail-heading p { margin:0; color:var(--aq-muted); font-size:13px; line-height:1.9; }
+.me-search-card { display:flex; align-items:center; gap:10px; min-height:56px; padding:8px 13px; margin-bottom:18px; border:1px solid var(--aq-border); border-radius:16px; color:var(--aq-accent); background:var(--aq-surface); }
+.me-search-card input { flex:1; min-width:0; border:0; outline:0; color:var(--aq-text); background:transparent; font:inherit; font-size:13px; }
+.me-search-card input::placeholder { color:var(--aq-muted); opacity:.8; }
+.me-search-card a { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 13px; border-radius:11px; color:var(--aq-on-accent); background:var(--aq-accent); text-decoration:none; white-space:nowrap; font-size:12px; font-weight:700; }
+.me-collection-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+.me-book-card { display:flex; align-items:center; gap:13px; min-height:90px; padding:13px; border:1px solid var(--aq-border); border-radius:17px; background:var(--aq-surface); color:var(--aq-text); text-decoration:none; transition:.18s ease; }
+.me-book-card:hover,.me-hisn-item:hover,.me-knowledge-card:hover { transform:translateY(-2px); border-color:var(--aq-accent); }
+.me-book-seal { flex:0 0 48px; width:48px; height:48px; display:grid; place-items:center; border:1px solid var(--aq-border); border-radius:15px 15px 15px 4px; color:var(--aq-accent); background:var(--aq-accent-soft); font-family:'Amiri Quran','Noto Naskh Arabic',serif; font-size:24px; }
+.me-seal-1 { border-radius:50%; color:#a8d4c7; background:rgba(168,212,199,.1); }
+.me-seal-2 { border-radius:15px; color:#c6a5d9; background:rgba(198,165,217,.1); }
+.me-seal-3 { border-radius:50% 50% 8px 50%; color:#e0bd84; }
+.me-book-meta { min-width:0; display:flex; flex-direction:column; gap:3px; flex:1; }
+.me-book-meta small { color:var(--aq-accent); font-size:10px; }
+.me-book-meta strong { font-size:14px; }
+.me-book-meta em { color:var(--aq-muted); font-size:10px; font-style:normal; }
+.me-book-card > svg { color:var(--aq-muted); flex:0 0 auto; }
+.me-source-notice,.me-knowledge-foot { display:flex; align-items:flex-start; gap:12px; margin-top:18px; padding:17px; border:1px solid var(--aq-border); border-radius:17px; background:var(--aq-accent-soft); color:var(--aq-accent); }
+.me-source-notice > div,.me-knowledge-foot > div { min-width:0; }
+.me-source-notice strong,.me-knowledge-foot strong { color:var(--aq-text); font-size:13px; }
+.me-source-notice p,.me-knowledge-foot p { margin:5px 0 8px; color:var(--aq-muted); font-size:11px; line-height:1.9; }
+.me-source-link { display:inline-flex; align-items:center; gap:5px; color:var(--aq-accent); text-decoration:none; font-size:11px; font-weight:700; }
+.me-source-link:hover { text-decoration:underline; }
+.me-takhrij-panel { padding:clamp(18px,4vw,34px); border:1px solid var(--aq-border); border-radius:22px; background:radial-gradient(circle at 50% 0%,var(--aq-accent-soft),transparent 55%),var(--aq-surface); text-align:center; }
+.me-takhrij-mark { width:62px; height:62px; display:grid; place-items:center; margin:0 auto 12px; border:1px solid var(--aq-border); border-radius:20px; color:var(--aq-accent); background:var(--aq-accent-soft); }
+.me-takhrij-panel h2 { margin:0; color:var(--aq-text); font-size:21px; }
+.me-takhrij-panel > p { margin:7px 0 18px; color:var(--aq-muted); font-size:12px; }
+.me-takhrij-panel .me-search-card { max-width:760px; margin:0 auto; text-align:right; }
+.me-integrity-points { display:flex; justify-content:center; flex-wrap:wrap; gap:9px; margin-top:18px; }
+.me-integrity-points span { display:inline-flex; align-items:center; gap:6px; color:var(--aq-muted); font-size:11px; }
+.me-hisn-banner { display:flex; align-items:center; gap:20px; padding:clamp(18px,4vw,30px); border:1px solid var(--aq-border); border-radius:22px; background:linear-gradient(110deg,var(--aq-accent-soft),transparent 80%),var(--aq-surface); }
+.me-hisn-ornament { flex:0 0 88px; width:88px; height:88px; display:grid; place-items:center; border:1px solid var(--aq-border); border-radius:50%; color:var(--aq-accent); font-size:58px; box-shadow:0 0 0 8px var(--aq-accent-soft); }
+.me-hisn-banner span { color:var(--aq-accent); font-size:11px; }
+.me-hisn-banner h2 { margin:4px 0; color:var(--aq-text); font-size:20px; }
+.me-hisn-banner p { margin:0 0 10px; color:var(--aq-muted); font-size:11px; line-height:1.8; }
+.me-hisn-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:16px; }
+.me-hisn-item { min-height:126px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; position:relative; padding:14px; border:1px solid var(--aq-border); border-radius:16px; background:var(--aq-surface); color:var(--aq-text); text-decoration:none; transition:.18s ease; }
+.me-hisn-item > span { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; color:var(--aq-accent); background:var(--aq-accent-soft); }
+.me-hisn-item strong { font-size:12px; }
+.me-hisn-item small { color:var(--aq-muted); font-size:10px; }
+.me-hisn-item > svg { position:absolute; left:12px; top:14px; color:var(--aq-muted); }
+.me-special-book { display:flex; align-items:center; gap:clamp(18px,4vw,36px); padding:clamp(22px,5vw,42px); border:1px solid var(--aq-border); border-radius:24px; background:radial-gradient(circle at 15% 50%,var(--aq-accent-soft),transparent 35%),var(--aq-surface); }
+.me-special-number { flex:0 0 118px; width:118px; height:142px; display:grid; place-items:center; border:1px solid var(--aq-border); border-radius:14px 14px 30px 30px; color:var(--aq-accent); background:linear-gradient(145deg,var(--aq-surface-2),var(--aq-bg)); box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--aq-accent) 6%,transparent),0 12px 25px rgba(0,0,0,.16); font-family:'Amiri Quran','Noto Naskh Arabic',serif; font-size:54px; }
+.me-special-book small { color:var(--aq-accent); font-size:11px; }
+.me-special-book h2 { margin:5px 0; color:var(--aq-text); font-size:24px; }
+.me-special-book p { margin:0 0 12px; color:var(--aq-muted); font-size:12px; line-height:1.9; }
+.me-qudsi-book .me-special-number { border-radius:50%; font-size:64px; }
+.me-reading-guides { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:15px; }
+.me-reading-guides > div { display:flex; flex-direction:column; gap:6px; padding:16px; border:1px solid var(--aq-border); border-radius:15px; background:var(--aq-surface); color:var(--aq-accent); }
+.me-reading-guides strong { color:var(--aq-text); font-size:12px; }
+.me-reading-guides span { color:var(--aq-muted); font-size:10px; }
+.me-qibla-card { display:grid; grid-template-columns:minmax(220px, .85fr) 1.15fr; align-items:center; gap:clamp(20px,5vw,55px); padding:clamp(20px,4vw,42px); border:1px solid var(--aq-border); border-radius:24px; background:radial-gradient(circle at 20% 50%,var(--aq-accent-soft),transparent 42%),var(--aq-surface); }
+.me-compass { width:min(260px,100%); aspect-ratio:1; margin:auto; position:relative; display:grid; place-items:center; border:1px solid var(--aq-border); border-radius:50%; background:radial-gradient(circle,var(--aq-surface-2) 0 53%,transparent 54%),repeating-conic-gradient(from 0deg,var(--aq-border) 0deg 1deg,transparent 1deg 15deg); box-shadow:0 0 0 10px var(--aq-accent-soft),0 18px 40px rgba(0,0,0,.16); color:var(--aq-accent); }
+.me-compass > span { position:absolute; font-size:11px; font-weight:800; color:var(--aq-muted); }
+.me-compass-north { top:9%; }.me-compass-east { right:10%; }.me-compass-south { bottom:9%; }.me-compass-west { left:10%; }
+.me-compass-ring { width:65%; height:65%; display:grid; place-items:center; position:relative; border:1px solid var(--aq-border); border-radius:50%; background:color-mix(in srgb,var(--aq-surface) 82%,transparent); }
+.me-compass-needle { position:absolute; inset:0; display:grid; place-items:center; transform:rotate(var(--qibla-angle)); color:var(--aq-accent); transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+.me-compass-needle svg { filter:drop-shadow(0 4px 5px rgba(0,0,0,.25)); }
+.me-compass-center { position:relative; z-index:1; padding:5px 8px; border:1px solid var(--aq-border); border-radius:999px; background:var(--aq-surface); color:var(--aq-text); font-size:10px; }
+.me-qibla-info { display:flex; flex-direction:column; align-items:flex-start; gap:9px; }
+.me-qibla-info > span { color:var(--aq-muted); font-size:12px; }
+.me-qibla-info > strong { color:var(--aq-accent); font-size:clamp(34px,6vw,54px); line-height:1.1; font-variant-numeric:tabular-nums; }
+.me-qibla-info p { margin:0; color:var(--aq-muted); font-size:11px; }
+.me-qibla-info button { display:inline-flex; align-items:center; gap:8px; margin-top:6px; padding:12px 16px; border:1px solid var(--aq-accent); border-radius:13px; color:var(--aq-on-accent); background:var(--aq-accent); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.me-qibla-info button:disabled { opacity:.65; cursor:wait; }
+.me-qibla-error { color:#f29a8d; font-size:11px; line-height:1.7; }
+.me-source-caption { display:flex; align-items:center; gap:5px; margin-top:14px; color:var(--aq-muted); font-size:10px; }
+.me-knowledge-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.me-knowledge-card { display:grid; grid-template-columns:48px 1fr 18px; grid-template-rows:auto auto; align-items:center; column-gap:12px; padding:17px; border:1px solid var(--aq-border); border-radius:17px; background:var(--aq-surface); color:var(--aq-text); text-decoration:none; transition:.18s ease; }
+.me-knowledge-card > span { grid-row:1 / 3; width:46px; height:46px; display:grid; place-items:center; border-radius:14px; color:var(--aq-accent); background:var(--aq-accent-soft); }
+.me-knowledge-card strong { font-size:13px; }
+.me-knowledge-card small { color:var(--aq-muted); font-size:10px; }
+.me-knowledge-card > svg { grid-column:3; grid-row:1 / 3; color:var(--aq-muted); }
+.me-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; width:min(100%,1120px); margin:28px auto 4px; padding:14px 3px 4px; border-top:1px solid var(--aq-border); color:var(--aq-muted); font-size:10px; }
+.me-footer span:first-child { color:var(--aq-accent); font-weight:800; }
+@media (max-width: 900px) {
+  .me-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .me-hisn-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .me-hero-emblem { flex-basis:145px; width:145px; height:145px; }
+  .me-hero-emblem span { font-size:60px; }
+}
+@media (max-width: 600px) {
+  .me-hub { padding:12px 12px calc(20px + env(safe-area-inset-bottom)); }
+  .me-section-nav { margin-bottom:13px; gap:6px; }
+  .me-nav-chip { min-height:36px; padding:7px 11px; font-size:11px; }
+  .me-hero { min-height:0; padding:23px 19px; border-radius:22px; }
+  .me-hero h1 { font-size:31px; }
+  .me-hero p { font-size:12px; line-height:1.9; }
+  .me-hero-emblem { flex-basis:82px; width:82px; height:82px; box-shadow:0 0 0 6px var(--aq-accent-soft); }
+  .me-hero-emblem:before { inset:7px; border-radius:16px; }
+  .me-hero-emblem:after { inset:15px; }
+  .me-hero-emblem span { font-size:39px; }
+  .me-hero-emblem small { display:none; }
+  .me-primary-action,.me-secondary-action { min-height:39px; padding:8px 11px; font-size:11px; }
+  .me-welcome-row { align-items:flex-start; flex-direction:column; gap:4px; margin-top:22px; }
+  .me-welcome-row h2 { font-size:18px; }
+  .me-soft-note { font-size:10px; }
+  .me-category-grid { gap:8px; }
+  .me-category-card { min-height:104px; gap:9px; padding:11px 9px; border-radius:15px; }
+  .me-category-icon { flex-basis:37px; width:37px; height:37px; border-radius:12px; }
+  .me-category-icon svg { width:19px; height:19px; }
+  .me-category-copy strong { font-size:11px; }
+  .me-category-copy small { font-size:9px; }
+  .me-category-arrow { width:13px; }
+  .me-feature-strip { gap:9px; padding:12px; }
+  .me-feature-strip span { font-size:9px; }
+  .me-feature-strip button { font-size:10px; }
+  .me-footer-note { align-items:flex-start; font-size:9px; line-height:1.7; }
+  .me-detail-heading { margin-bottom:16px; }
+  .me-detail-heading p { font-size:11px; }
+  .me-collection-grid { grid-template-columns:1fr; gap:8px; }
+  .me-book-card { min-height:78px; }
+  .me-book-meta strong { font-size:13px; }
+  .me-search-card { gap:7px; padding:7px 9px; }
+  .me-search-card input { font-size:11px; }
+  .me-search-card a { padding:8px 9px; font-size:10px; }
+  .me-hisn-banner { gap:13px; padding:17px 14px; }
+  .me-hisn-ornament { flex-basis:60px; width:60px; height:60px; font-size:42px; }
+  .me-hisn-banner h2 { font-size:16px; }
+  .me-hisn-banner p { font-size:10px; }
+  .me-hisn-grid { gap:8px; }
+  .me-hisn-item { min-height:114px; padding:11px; }
+  .me-special-book { gap:16px; padding:18px 14px; }
+  .me-special-number { flex-basis:82px; width:82px; height:108px; font-size:43px; }
+  .me-special-book h2 { font-size:18px; }
+  .me-special-book p { font-size:10px; }
+  .me-reading-guides { grid-template-columns:1fr; }
+  .me-reading-guides > div { padding:12px; }
+  .me-qibla-card { grid-template-columns:1fr; gap:25px; padding:22px 16px; }
+  .me-compass { width:min(220px,75vw); }
+  .me-qibla-info { align-items:center; text-align:center; }
+  .me-qibla-info p { line-height:1.7; }
+  .me-knowledge-grid { grid-template-columns:1fr; gap:8px; }
+  .me-knowledge-card { padding:13px; }
+  .me-source-caption { align-items:flex-start; flex-wrap:wrap; line-height:1.7; }
+  .me-footer { flex-direction:column; align-items:flex-start; gap:4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .me-home-view,.me-detail-view { animation:none; }
+  .me-category-card,.me-book-card,.me-hisn-item,.me-knowledge-card { transition:none; }
+}

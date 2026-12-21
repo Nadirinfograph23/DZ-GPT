@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const hub = readFileSync(new URL('../src/components/MuslimEncyclopediaHub.tsx', import.meta.url), 'utf8')
+const hubCss = readFileSync(new URL('../src/styles/muslim-encyclopedia.css', import.meta.url), 'utf8')
+const quran = readFileSync(new URL('../src/pages/AIQuran.tsx', import.meta.url), 'utf8')
+
+for (const section of ['home', 'quran', 'hadith', 'takhrij', 'hisn', 'nawawi', 'qudsi', 'qibla', 'sciences']) {
+  assert.match(hub, new RegExp(`'\u0000${section}'\u0000`.replaceAll('\u0000', '')))
+}
+assert.match(hub, /https:\/\/api\.aladhan\.com\/v1\/qibla\//)
+assert.match(hub, /navigator\.geolocation\.getCurrentPosition/)
+assert.match(hub, /dorar\.net\/hadith\/search/)
+assert.match(hub, /sunnah\.com\/bukhari/)
+assert.match(hub, /hisnmuslim\.com/)
+assert.match(hub, /لا نضع وصف/)
+assert.match(hubCss, /me-hero/)
+assert.match(hubCss, /me-category-grid/)
+assert.match(hubCss, /me-compass/)
+assert.match(hubCss, /prefers-reduced-motion/)
+assert.match(quran, /useState<MuslimLibrarySection>\('home'\)/)
+assert.match(quran, /quranDataLoadedRef\.current = true/)
+assert.match(quran, /<MuslimEncyclopediaHub section=\{activeLibrarySection\}/)
+assert.match(quran, /if \(activeLibrarySection !== 'quran' \|\| !selectedChapter\) return/)
+console.log('Muslim Encyclopedia hub, sources, responsive design and lazy Quran loading tests passed')

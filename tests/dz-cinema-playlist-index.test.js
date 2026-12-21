@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict';
-import { buildPlaylistTargets, normalizeEpisodeNumber, inferPlaylistSeasonNumber, isEpisodeCandidate, extractInitialData, collectRenderers, fetchPublicPlaylist, fetchInvidiousPlaylistPages, syncPlaylistIndex } from '../scripts/sync-dz-cinema-playlist-index.js';
+import { buildPlaylistTargets, normalizeEpisodeNumber, inferPlaylistSeasonNumber, isEpisodeCandidate, extractInitialData, collectRenderers, fetchPublicPlaylist, fetchInvidiousPlaylistPages, syncPlaylistIndex, makePlaylistRecords, EDITORIAL_THUMBNAIL_OVERRIDES } from '../scripts/sync-dz-cinema-playlist-index.js';
 import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 
 assert.equal(normalizeEpisodeNumber('النمر المقنع الحلقة ١٢ كاملة'), 12);
 assert.equal(normalizeEpisodeNumber('Captain Majid Episode 34'), 34);
 assert.equal(normalizeEpisodeNumber('وثائقي عن الطبيعة'), null);
+
+const jupiterCover = 'https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a011500/a011548/c-1920.jpg';
+assert.equal(EDITORIAL_THUMBNAIL_OVERRIDES['588g6JBGugg'], jupiterCover, 'the Jupiter travelogue must use curated, topic-matched artwork');
+const jupiterRecord = makePlaylistRecords(
+  { playlistId: 'PLY5SzOrhanZOF8Bn1cr4hArIsbx9h2cT-', key: 'jupiter-docs', section: 'documentary', kind: 'قائمة تشغيل وثائقية', sourceId: 'youtube-community-playlists' },
+  { totalVideos: 1, truncated: false, videos: [{ videoId: '588g6JBGugg', title: 'وثائقي دليل المسافر بين الكواكب #المشتري HD', position: 1, thumbnailUrl: 'https://i.ytimg.com/vi/588g6JBGugg/hqdefault.jpg' }] },
+)[0];
+assert.equal(jupiterRecord.thumbnailUrl, jupiterCover, 'the generated playlist index must prefer the curated Jupiter cover over the broken YouTube thumbnail');
+
 
 assert.equal(normalizeEpisodeNumber('Voltron Force S01E01 The Trilogy'), 1);
 assert.equal(inferPlaylistSeasonNumber({ title: 'سالي | الجزء الثاني' }), 2);

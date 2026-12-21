@@ -380,7 +380,7 @@ export default function DZCinema() {
     setPodcastError('');
     setPodcastLoading(true);
     try {
-      const searchTerm = `${program.title} بودكاست`;
+      const searchTerm = `${program.title} ${program.publisher} بودكاست`;
       const response = await fetch(`/api/dz-vision/search?q=${encodeURIComponent(searchTerm)}&category=all&limit=12`, {
         headers: { accept: 'application/json' },
         cache: 'no-store',

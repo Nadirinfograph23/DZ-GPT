@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "generatedAt": null,
   "windowDays": 14,
+  "creatorWindowDays": 365,
   "items": [],
-  "channelIds": {}
+  "channelIds": {
+    "khoubai": "UCJgfj0DxWN0k1UuB5wiDf8A",
+    "rahalista": "UC44hIHGE2aJmlnBj8WdtTww",
+    "joe-hattab": "UCe6eisvsctSPvBhmincn6kA",
+    "omar-farooq": "UC7lfpgPpjx7YvuE12_UcGrg"
+  }
 }

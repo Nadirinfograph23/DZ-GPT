@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeft, ExternalLink, Gamepad2, Search, Sparkles, Smartphone, MonitorPlay, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Gamepad2, Pause, Play, Search, Sparkles, Smartphone, MonitorPlay, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { DZ_3D_CATEGORIES, DZ_3D_FEATURED_IDS, DZ_3D_GAMES, type DZ3DCategory, type DZ3DGame } from '../lib/dz-3d-games';
 import '../styles/dz-3d-g.css';
@@ -34,6 +34,9 @@ export default function DZ3DG() {
   const [activeCategory, setActiveCategory] = useState<'all' | DZ3DCategory>('all');
   const [aiOnly, setAiOnly] = useState(false);
   const [embeddedGame, setEmbeddedGame] = useState<DZ3DGame | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
 
   const filteredGames = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
@@ -48,6 +51,20 @@ export default function DZ3DG() {
   const featuredGames = useMemo(() => DZ_3D_FEATURED_IDS
     .map((id) => DZ_3D_GAMES.find((game) => game.id === id))
     .filter((game): game is DZ3DGame => Boolean(game)), []);
+
+  useEffect(() => {
+    const viewport = carouselRef.current;
+    if (!viewport || featuredGames.length < 1) return;
+    viewport.scrollTo({ left: activeSlide * viewport.clientWidth, behavior: 'smooth' });
+  }, [activeSlide, featuredGames.length]);
+
+  useEffect(() => {
+    if (!autoPlay || featuredGames.length < 2) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % featuredGames.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [autoPlay, featuredGames.length]);
 
   return (
     <main className="dz3dg-root" dir="rtl">
@@ -99,10 +116,39 @@ export default function DZ3DG() {
         {DZ_3D_CATEGORIES.map((category) => <button key={category.id} className={`dz3dg-category${activeCategory === category.id ? ' active' : ''}`} onClick={() => setActiveCategory(category.id)}>{category.label}</button>)}
       </nav>
 
-      {!query && activeCategory === 'all' && !aiOnly && (
-        <section className="dz3dg-section">
-          <div className="dz3dg-section-heading"><div><span>CURATED PICKS</span><h2>اختيارات مميزة</h2></div><span className="dz3dg-section-count">{featuredGames.length} ألعاب</span></div>
-          <div className="dz3dg-featured-row">{featuredGames.map((game, index) => <GameCard key={game.id} game={game} index={index} onPlayEmbedded={setEmbeddedGame} />)}</div>
+      {!query && activeCategory === 'all' && !aiOnly && featuredGames.length > 0 && (
+        <section className="dz3dg-section dz3dg-featured-section" aria-label="أفضل الألعاب">
+          <div className="dz3dg-section-heading"><div><span>HAND-PICKED BROWSER GAMES</span><h2>أفضل الألعاب</h2></div><span className="dz3dg-section-count">تتغير تلقائياً · {featuredGames.length} ألعاب</span></div>
+          <div className="dz3dg-carousel-shell">
+            <div className="dz3dg-carousel-viewport" ref={carouselRef} onScroll={(event) => {
+              const width = event.currentTarget.clientWidth;
+              if (width > 0) setActiveSlide(Math.max(0, Math.min(featuredGames.length - 1, Math.round(event.currentTarget.scrollLeft / width))));
+            }} aria-label="اسحب يميناً أو يساراً للتنقل بين الألعاب">
+              {featuredGames.map((game) => (
+                <article className="dz3dg-slide" key={game.id} style={{ background: game.gradient }}>
+                  <div className="dz3dg-slide-glow" />
+                  <div className="dz3dg-slide-art" aria-hidden="true">{game.symbol}</div>
+                  <div className="dz3dg-slide-copy">
+                    <span className="dz3dg-slide-kicker">{game.aiBuilt ? 'AI GAME PICK' : 'FEATURED BROWSER GAME'}</span>
+                    <span className="dz3dg-slide-category">{DZ_3D_CATEGORIES.find((category) => category.id === game.category)?.label}</span>
+                    <h3>{game.title}</h3>
+                    <p>{game.description}</p>
+                    <a className="dz3dg-slide-play" href={game.url} target="_blank" rel="noopener noreferrer"><Gamepad2 size={17} /> العب الآن <ExternalLink size={13} /></a>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="dz3dg-carousel-controls">
+              <div className="dz3dg-carousel-dots" aria-label="اختيار اللعبة المعروضة">
+                {featuredGames.map((game, index) => <button key={game.id} type="button" className={activeSlide === index ? 'active' : ''} onClick={() => setActiveSlide(index)} aria-label={`عرض ${game.title}`} aria-current={activeSlide === index ? 'true' : undefined} />)}
+              </div>
+              <div className="dz3dg-carousel-actions">
+                <button type="button" onClick={() => setAutoPlay((value) => !value)} aria-label={autoPlay ? 'إيقاف العرض التلقائي' : 'تشغيل العرض التلقائي'}>{autoPlay ? <Pause size={16} /> : <Play size={16} />}</button>
+                <button type="button" onClick={() => setActiveSlide((value) => (value - 1 + featuredGames.length) % featuredGames.length)} aria-label="اللعبة السابقة"><ChevronRight size={19} /></button>
+                <button type="button" onClick={() => setActiveSlide((value) => (value + 1) % featuredGames.length)} aria-label="اللعبة التالية"><ChevronLeft size={19} /></button>
+              </div>
+            </div>
+          </div>
         </section>
       )}
 

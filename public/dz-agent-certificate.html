@@ -889,6 +889,20 @@
   .oa-header{padding:34px 46px 26px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid rgba(148,163,184,.16)}
   .oa-brand{display:flex;align-items:center;gap:12px}
   .oa-brand img{width:42px;height:42px;filter:drop-shadow(0 0 12px rgba(16,163,127,.35))}
+  .oa-brand .openai-mark{width:44px;height:44px;flex:0 0 44px;color:#f4fffb;filter:drop-shadow(0 0 12px rgba(16,163,127,.42))}
+  .certificate-tab .openai-mark{width:23px;height:23px;color:#fff;flex:0 0 23px}
+  .oa-certificate-banner{margin:22px 44px 0;padding:17px 20px;border:1px solid rgba(115,223,189,.3);border-radius:14px;background:linear-gradient(100deg,rgba(16,163,127,.13),rgba(255,255,255,.025));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .oa-certificate-banner strong{color:#eafff6;font-size:15px}
+  .oa-certificate-banner span{color:#83cbb1;font-size:11px;letter-spacing:1.2px;font-family:'Space Grotesk',sans-serif}
+  .oa-score-summary{margin:0 44px 26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+  .oa-score-summary>div{padding:15px 13px;border:1px solid rgba(115,223,189,.2);border-radius:12px;background:rgba(16,163,127,.055);text-align:center;min-width:0}
+  .oa-score-summary b{display:block;color:#8ce8c9;font-size:15px;margin-bottom:5px}
+  .oa-score-summary small{display:block;color:#86a399;font-size:11px;line-height:1.6}
+  .oa-method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .oa-method-grid>div{padding:15px;border:1px solid rgba(148,163,184,.15);border-radius:12px;background:rgba(255,255,255,.025)}
+  .oa-method-grid strong{display:block;color:#e8fff5;font-size:13px;margin-bottom:6px}
+  .oa-method-grid p{color:#91a89f;font-size:12px;line-height:1.8}
+
   .oa-brand strong{display:block;font:700 22px 'Space Grotesk',sans-serif;color:#fff}
   .oa-brand small{display:block;color:#829b93;font:500 11px 'Space Grotesk',sans-serif;margin-top:3px}
   .oa-label{border:1px solid rgba(16,163,127,.4);background:rgba(16,163,127,.1);color:#73dfbd;border-radius:30px;padding:8px 15px;font-size:12px;font-weight:800}
@@ -915,7 +929,7 @@
   .oa-list b{color:#e8fff5}
   .oa-note{margin:0 44px 28px;padding:16px 18px;border:1px solid rgba(245,190,90,.28);background:rgba(245,190,90,.06);border-radius:13px;color:#d9c9a8;font-size:12px;line-height:1.9}
   .oa-footer{padding:18px 44px;border-top:1px solid rgba(148,163,184,.16);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#698178;font:11px 'Space Grotesk',sans-serif}
-  @media(max-width:600px){.certificate-tabs{margin-bottom:12px}.certificate-tab{font-size:12px;min-height:48px;gap:7px}.certificate-tab img{width:20px;height:20px}.oa-header{padding:22px 17px}.oa-brand img{width:34px;height:34px}.oa-brand strong{font-size:18px}.oa-label{font-size:10px}.oa-hero{padding:28px 16px 22px}.oa-hero h1{font-size:34px}.oa-hero p{font-size:13px}.oa-meta{margin:0 12px 20px;padding:14px;grid-template-columns:1fr;gap:11px}.oa-section{padding:0 12px 20px}.oa-grid{grid-template-columns:1fr}.oa-note{margin:0 12px 20px}.oa-footer{padding:15px 16px;flex-direction:column}}
+  @media(max-width:600px){.oa-certificate-banner{margin:14px 10px 0;padding:13px}.oa-certificate-banner strong{font-size:12px}.oa-certificate-banner span{font-size:9px}.oa-score-summary{margin:0 10px 19px;grid-template-columns:1fr;gap:8px}.oa-score-summary>div{padding:11px}.oa-method-grid{grid-template-columns:1fr}.oa-brand .openai-mark{width:36px;height:36px;flex-basis:36px}.certificate-tabs{margin-bottom:12px}.certificate-tab{font-size:12px;min-height:48px;gap:7px}.certificate-tab img{width:20px;height:20px}.oa-header{padding:22px 17px}.oa-brand img{width:34px;height:34px}.oa-brand strong{font-size:18px}.oa-label{font-size:10px}.oa-hero{padding:28px 16px 22px}.oa-hero h1{font-size:34px}.oa-hero p{font-size:13px}.oa-meta{margin:0 12px 20px;padding:14px;grid-template-columns:1fr;gap:11px}.oa-section{padding:0 12px 20px}.oa-grid{grid-template-columns:1fr}.oa-note{margin:0 12px 20px}.oa-footer{padding:15px 16px;flex-direction:column}}
   @media print{.certificate-tabs{display:none!important}.certificate-panel[hidden]{display:none!important}.openai-certificate{box-shadow:none}}
 
 
@@ -1016,7 +1030,16 @@
     <span>Replit</span>
   </button>
   <button class="certificate-tab" id="tab-openai" type="button" role="tab" aria-selected="false" aria-controls="panel-openai" data-tab="openai" onclick="switchCertificate('openai')">
-    <img src="https://cdn.simpleicons.org/openai/FFFFFF" alt="" />
+    <svg class="openai-mark" viewBox="0 0 40 40" role="img" aria-label="OpenAI" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 5.2c4.1 0 7.1 3 7.1 7.1v4.1l-7.1 4.1-7.1-4.1v-4.1c0-4.1 3-7.1 7.1-7.1Z"/>
+    <path d="M31.7 11.9c2.1 3.6.9 7.8-2.7 9.9l-3.6 2.1-7.1-4.1v-8.2l3.6-2.1c3.6-2.1 7.8-.9 9.8 2.4Z"/>
+    <path d="M34.8 25.9c-2.1 3.6-6.3 4.8-9.9 2.7l-3.6-2.1v-8.2l7.1-4.1 3.6 2.1c3.6 2.1 4.8 6.3 2.8 9.6Z"/>
+    <path d="M20 34.8c-4.1 0-7.1-3-7.1-7.1v-4.1l7.1-4.1 7.1 4.1v4.1c0 4.1-3 7.1-7.1 7.1Z"/>
+    <path d="M8.3 28.1c-2.1-3.6-.9-7.8 2.7-9.9l3.6-2.1 7.1 4.1v8.2l-3.6 2.1c-3.6 2.1-7.8.9-9.8-2.4Z"/>
+    <path d="M5.2 14.1c2.1-3.6 6.3-4.8 9.9-2.7l3.6 2.1v8.2l-7.1 4.1L8 23.7c-3.6-2.1-4.8-6.3-2.8-9.6Z"/>
+  </g>
+</svg>
     <span>OpenAI</span>
   </button>
 </div>
@@ -1346,9 +1369,19 @@
   <main class="openai-certificate" dir="rtl">
     <div class="oa-glow"></div>
     <header class="oa-header">
-      <div class="oa-brand"><img src="https://cdn.simpleicons.org/openai/FFFFFF" alt=""/><div><strong>ChatGPT</strong><small>INDEPENDENT PROJECT REVIEW · GPT-6</small></div></div>
+      <div class="oa-brand"><svg class="openai-mark" viewBox="0 0 40 40" role="img" aria-label="OpenAI" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 5.2c4.1 0 7.1 3 7.1 7.1v4.1l-7.1 4.1-7.1-4.1v-4.1c0-4.1 3-7.1 7.1-7.1Z"/>
+    <path d="M31.7 11.9c2.1 3.6.9 7.8-2.7 9.9l-3.6 2.1-7.1-4.1v-8.2l3.6-2.1c3.6-2.1 7.8-.9 9.8 2.4Z"/>
+    <path d="M34.8 25.9c-2.1 3.6-6.3 4.8-9.9 2.7l-3.6-2.1v-8.2l7.1-4.1 3.6 2.1c3.6 2.1 4.8 6.3 2.8 9.6Z"/>
+    <path d="M20 34.8c-4.1 0-7.1-3-7.1-7.1v-4.1l7.1-4.1 7.1 4.1v4.1c0 4.1-3 7.1-7.1 7.1Z"/>
+    <path d="M8.3 28.1c-2.1-3.6-.9-7.8 2.7-9.9l3.6-2.1 7.1 4.1v8.2l-3.6 2.1c-3.6 2.1-7.8.9-9.8-2.4Z"/>
+    <path d="M5.2 14.1c2.1-3.6 6.3-4.8 9.9-2.7l3.6 2.1v8.2l-7.1 4.1L8 23.7c-3.6-2.1-4.8-6.3-2.8-9.6Z"/>
+  </g>
+</svg><div><strong>ChatGPT</strong><small>INDEPENDENT PROJECT REVIEW · GPT-6</small></div></div>
       <span class="oa-label">شهادة تقييم مستقلة</span>
     </header>
+    <div class="oa-certificate-banner"><strong>شهادة تقييم تقني مستقلة لمشروع DZ AGENT</strong><span>INDEPENDENT PROJECT CERTIFICATE · 2026</span></div>
     <section class="oa-hero">
       <div class="oa-kicker">INDEPENDENT TECHNICAL ASSESSMENT</div>
       <div class="oa-seal"><span>GPT-6</span><small>REVIEWED</small></div>
@@ -1363,6 +1396,11 @@
       <div><small>جهة التقييم</small><strong>ChatGPT · GPT-6</strong></div>
       <div><small>تاريخ إصدار التقييم</small><strong>22 ديسمبر 2026</strong></div>
       <div><small>الرقم المرجعي</small><strong dir="ltr">DZAG-CHATGPT-2026-1222</strong></div>
+    </section>
+    <section class="oa-score-summary" aria-label="ملخص نتيجة التقييم">
+      <div><b>ممتاز</b><small>التقدير النوعي العام</small></div>
+      <div><b>6 محاور</b><small>مراجعة هندسية وتجربة استخدام</small></div>
+      <div><b>مراجعة مستقلة</b><small>ضمن نطاق الملفات والخصائص المتاحة</small></div>
     </section>
     <section class="oa-section"><h2>مجالات التقييم</h2><div class="oa-grid">
       <article class="oa-card"><strong>هندسة الوكيل وتنسيق المهام</strong><p>يتجاوز المشروع الدردشة التقليدية نحو وكيل ينسّق بين النماذج والأدوات والخدمات. يمنحه ذلك قيمة عملية، مع أهمية مواصلة ضبط الأولويات ومعالجة حالات الفشل.</p><em>التقدير: قوي جداً</em></article>
@@ -1383,6 +1421,14 @@
       <li><b>القياس والمراقبة:</b> توثيق زمن الاستجابة ومعدلات الخطأ والتوافر دون نشر أرقام غير مقاسة.</li>
       <li><b>التوافق الشامل:</b> اختبار الهاتف واللوحي وسطح المكتب مع دعم لوحة المفاتيح وقارئات الشاشة.</li>
     </ul></section>
+    <section class="oa-section"><h2>منهجية ونطاق التقييم</h2>
+      <div class="oa-method-grid">
+        <div><strong>ما شملته المراجعة</strong><p>الهيكل البرمجي المتاح، تجربة المنتج ووظائفه المعلنة، تنظيم الخدمات والتكاملات، وتصميم الواجهات ومسارات الاستخدام.</p></div>
+        <div><strong>طريقة إصدار التقدير</strong><p>تقييم نوعي مبني على الأدلة والملفات التي أمكن الاطلاع عليها، مع تجنب وضع درجات رقمية غير ناتجة عن قياس موثق.</p></div>
+        <div><strong>ما لا تدّعيه الشهادة</strong><p>لا تمثل تدقيقاً كاملاً لكل سطر برمجي، ولا اختبار اختراق، ولا ضماناً للأداء أو التوافر أو سلامة جميع الخدمات.</p></div>
+        <div><strong>خطوة الاعتماد التالية</strong><p>إرفاق نتائج اختبارات آلية موثقة وقياسات أداء وأمان مستقلة عند توفرها، ثم تحديث التقييم وفق تلك الأدلة.</p></div>
+      </div>
+    </section>
     <section class="oa-attestation"><div class="oa-attestation-mark">✦</div><div><strong>إقرار التقييم</strong><p>أُصدر هذا التقييم من ChatGPT بصفته مراجعة نوعية مستقلة للمشروع ضمن حدود المعلومات والملفات المتاحة. وهو تقدير مهني مساعد، وليس تدقيقاً أمنياً شاملاً أو ضماناً للأداء أو الاعتمادية.</p></div></section>
     <section class="oa-signature">
       <div class="oa-signature-line"><strong>ChatGPT · GPT-6</strong><span>مراجع ذكاء اصطناعي — تقييم مستقل</span></div>

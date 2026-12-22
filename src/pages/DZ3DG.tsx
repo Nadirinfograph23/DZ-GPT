@@ -84,9 +84,9 @@ export default function DZ3DG() {
             </div>
           </div>
           <div className="dz3dg-iframe-wrap">
-            <iframe key={embeddedGame.id} src={embeddedGame.embedUrl} title={`لعبة ${embeddedGame.title} من Quenq`} loading="lazy" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads" />
+            <iframe key={embeddedGame.id} src={embeddedGame.embedUrl} title={`لعبة ${embeddedGame.title}`} loading="lazy" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; screen-wake-lock; orientation-lock" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" sandbox={embeddedGame.source === 'MWO' ? undefined : "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads"} />
           </div>
-          <p className="dz3dg-player-note">اللعبة تُحمّل من خوادم Quenq مباشرة. إذا منع الناشر التضمين أو لم تعمل على جهازك، استخدم رابط فتح المصدر.</p>
+          <p className="dz3dg-player-note">{embeddedGame.source === 'MWO' ? 'يتم تشغيل اللعبة من خوادم Most Wanted Online. أول تشغيل قد يستهلك قرابة 2 GB من البيانات؛ استخدم Wi‑Fi، واسمح بالعرض الأفقي على الهاتف. إذا منع الناشر التضمين أو لم تعمل اللعبة داخل الإطار، افتح المصدر في تبويب مستقل.' : 'اللعبة تُحمّل من خوادم الناشر مباشرة. إذا منع الناشر التضمين أو لم تعمل على جهازك، استخدم رابط فتح المصدر.'}</p>
         </section>
       )}
 

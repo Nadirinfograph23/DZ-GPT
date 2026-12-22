@@ -63,3 +63,8 @@ assert.match(hub, /readingCardRef\.current\?\.scrollIntoView\(\{ behavior: 'smoo
 assert.match(hub, /ref=\{readingCardRef\} className="me-reading-card"/)
 assert.match(hubCss, /\.me-hub \{[\s\S]*?direction: rtl;[\s\S]*?text-align: right;/)
 assert.match(hubCss, /\.me-reading-card \{[\s\S]*?scroll-margin-top: 18px;[\s\S]*?text-align: right;/)
+
+
+// All text-bearing elements across every encyclopedia section stay right-aligned.
+assert.match(hubCss, /\.me-hub :where\(h1,h2,h3,p,small,strong,em,label,li,input,textarea\)\s*\{[\s\S]*?direction: rtl;[\s\S]*?text-align: right;/)
+assert.match(hubCss, /\.me-hub \.me-hisn-entry\s*\{\s*align-items: stretch;/)

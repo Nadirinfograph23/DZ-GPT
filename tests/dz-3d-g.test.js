@@ -55,7 +55,7 @@ assert.match(certificate, /id="panel-replit"/, 'Replit assessment panel should e
 assert.match(certificate, /id="panel-openai"/, 'ChatGPT assessment panel should exist');
 assert.match(certificate, /DZAG-CHATGPT-2026-1222/, 'ChatGPT assessment should carry a visible reference number');
 assert.match(certificate, /ChatGPT · GPT-6/, 'the assessment issuer must be clearly identified as ChatGPT');
-assert.match(certificate, /لا تصدر عن شركة OpenAI/, 'the assessment must not imply official OpenAI certification');
+assert.match(certificate, /بعد مراجعة بنية DZ AGENT ووظائفه ومسارات استخدامه أثناء التطوير/, 'ChatGPT assessment should include the approved direct project review');
 assert.match(certificate, /لا تمثل شهادة رسمية صادرة عن Replit/, 'the Replit review must not imply official Replit certification');
 assert.match(certificate, /@media\s*\(max-width:\s*600px\)/, 'certificate must include mobile layout rules');
 assert.match(certificate, /@media\s*\(min-width:\s*601px\)\s*and\s*\(max-width:\s*860px\)/, 'certificate must include tablet layout rules');

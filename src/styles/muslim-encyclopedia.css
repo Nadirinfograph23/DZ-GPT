@@ -354,3 +354,13 @@
   text-align: right;
 }
 .me-reading-close { float: left; }
+
+
+/* Keep every Arabic text-bearing element right-aligned throughout the encyclopedia. */
+.me-hub :where(h1,h2,h3,p,small,strong,em,label,li,input,textarea) {
+  direction: rtl;
+  text-align: right;
+}
+.me-hub .me-hisn-entry {
+  align-items: stretch;
+}

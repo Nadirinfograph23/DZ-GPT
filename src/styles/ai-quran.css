@@ -2215,3 +2215,121 @@
 .aq-theme-check { margin-right:auto; color:var(--aq-accent); }
 .aq-brand-title { color:var(--aq-accent); font-weight:800; font-size:14px; white-space:nowrap; }
 @media(max-width:600px) { .aq-player { padding:18px 14px; border-radius:18px; } .aq-player-cover { width:min(180px,52vw); } .aq-reciter-garden-card { flex-basis:104px; min-height:136px; } .aq-brand-title { font-size:12px; } }
+
+
+/* Full-screen Quran listening experience: clear red playback actions and spacious layout. */
+.aq-center:has(.aq-audio-panel) {
+  width: 100%;
+  min-width: 0;
+  border-inline: 0;
+}
+.aq-center:has(.aq-audio-panel) .aq-surah-banner,
+.aq-center:has(.aq-audio-panel) .aq-verse-search-panel {
+  display: none;
+}
+.aq-center:has(.aq-audio-panel) .aq-tabs {
+  padding-inline: clamp(12px, 3vw, 36px);
+  background: var(--aq-surface);
+}
+.aq-center:has(.aq-audio-panel) .aq-tabs .aq-tab:nth-child(2) {
+  margin: 6px 0;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #e50914;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 6px 20px rgba(229, 9, 20, .28);
+}
+.aq-center:has(.aq-audio-panel) .aq-tabs .aq-tab:nth-child(2) svg {
+  color: #fff;
+}
+.aq-center:has(.aq-audio-panel) .aq-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: clamp(12px, 2.4vw, 28px);
+  overflow-y: auto;
+}
+.aq-center:has(.aq-audio-panel) .aq-audio-panel {
+  display: flex;
+  flex: 1;
+  min-height: 100%;
+  width: 100%;
+  flex-direction: column;
+  gap: clamp(14px, 2vh, 24px);
+}
+.aq-center:has(.aq-audio-panel) .aq-reciter-garden {
+  flex: 0 0 auto;
+}
+.aq-center:has(.aq-audio-panel) .aq-reciter-garden-list {
+  padding: 8px 3px 14px;
+  scroll-padding-inline: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+.aq-center:has(.aq-audio-panel) .aq-audio-selectors {
+  flex: 0 0 auto;
+  gap: 14px;
+  margin: 0;
+}
+.aq-center:has(.aq-audio-panel) .aq-audio-select-wrap {
+  min-width: min(180px, 100%);
+}
+.aq-center:has(.aq-audio-panel) .aq-audio-select {
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.aq-center:has(.aq-audio-panel) .aq-player {
+  flex: 1;
+  min-height: clamp(330px, 48vh, 620px);
+  justify-content: center;
+  padding: clamp(20px, 4vh, 42px) clamp(16px, 4vw, 48px);
+  border-radius: 26px;
+}
+.aq-root .aq-play-btn {
+  width: 72px;
+  height: 72px;
+  border: 0;
+  border-radius: 50%;
+  background: #e50914 !important;
+  color: #fff !important;
+  box-shadow: 0 10px 30px rgba(229, 9, 20, .34);
+}
+.aq-root .aq-play-btn svg { color: #fff; }
+.aq-root .aq-play-btn:hover {
+  background: #c80712 !important;
+  color: #fff !important;
+  transform: scale(1.04);
+}
+.aq-root .aq-play-btn:focus-visible,
+.aq-center:has(.aq-audio-panel) .aq-tabs .aq-tab:nth-child(2):focus-visible {
+  outline: 3px solid rgba(229, 9, 20, .45);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .aq-center:has(.aq-audio-panel) .aq-content {
+    padding: 10px;
+  }
+  .aq-center:has(.aq-audio-panel) .aq-audio-panel {
+    gap: 13px;
+  }
+  .aq-center:has(.aq-audio-panel) .aq-player {
+    min-height: 390px;
+    border-radius: 20px;
+    padding: 22px 14px;
+  }
+  .aq-center:has(.aq-audio-panel) .aq-player-cover {
+    width: min(190px, 48vw);
+  }
+  .aq-center:has(.aq-audio-panel) .aq-player-controls {
+    gap: 30px;
+  }
+  .aq-root .aq-play-btn {
+    width: 68px;
+    height: 68px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aq-root .aq-play-btn { transition: none; }
+}

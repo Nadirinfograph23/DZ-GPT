@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpLeft, BookMarked, BookOpen, Compass,
   Feather, Landmark, Library, MapPin, MoonStar,
@@ -63,6 +63,12 @@ const knowledgeCards = [
 export default function MuslimEncyclopediaHub({ section, onSectionChange }: Props) {
   const [hadithQuery, setHadithQuery] = useState('')
   const [selectedEntry, setSelectedEntry] = useState<LibraryEntry | null>(null)
+  const readingCardRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (!selectedEntry) return
+    readingCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [selectedEntry])
   const [adhkarCounts, setAdhkarCounts] = useState<Record<string, number>>({})
   const [qiblaLoading, setQiblaLoading] = useState(false)
   const [qiblaError, setQiblaError] = useState('')
@@ -173,7 +179,7 @@ export default function MuslimEncyclopediaHub({ section, onSectionChange }: Prop
         <div className="me-detail-view">
           <div className="me-detail-heading"><span className="me-section-kicker">السنة النبوية</span><h1>مكتبة الحديث الشريف</h1><p>اقرأ النصوص المختارة وابحث فيها داخل موسوعة المسلم دون مغادرة الصفحة.</p></div>
           <div className="me-search-card"><Search size={18}/><input value={hadithQuery} onChange={e=>setHadithQuery(e.target.value)} placeholder="ابحث في نص الحديث أو عنوانه أو مصدره..."/></div>
-          {selectedEntry&&<article className="me-reading-card" id="hadith-reading-details" role="region" aria-live="polite" aria-label="تفاصيل الحديث"><button type="button" className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><span className="me-section-kicker">تفاصيل الحديث المحدد</span><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p>{selectedEntry.category&&<p><strong>التصنيف:</strong> {selectedEntry.category}</p>}<small>المرجع: {selectedEntry.source}</small>{selectedEntry.note&&<p>{selectedEntry.note}</p>}</article>}
+          {selectedEntry&&<article ref={readingCardRef} className="me-reading-card" id="hadith-reading-details" role="region" aria-live="polite" aria-label="تفاصيل الحديث"><button type="button" className="me-reading-close" onClick={()=>setSelectedEntry(null)}>إغلاق</button><span className="me-section-kicker">تفاصيل الحديث المحدد</span><h2>{selectedEntry.title}</h2><p className="me-reading-text">{selectedEntry.text}</p>{selectedEntry.category&&<p><strong>التصنيف:</strong> {selectedEntry.category}</p>}<small>المرجع: {selectedEntry.source}</small>{selectedEntry.note&&<p>{selectedEntry.note}</p>}</article>}
           <div className="me-collection-grid">{hadithLibrary.filter(item=>!hadithQuery.trim()||(item.title+item.text+item.source+(item.category||'')).includes(hadithQuery.trim())).map((item,index)=><button type="button" className={`me-book-card ${selectedEntry?.title===item.title?'is-selected':''}`} key={item.title} aria-pressed={selectedEntry?.title===item.title} onClick={()=>setSelectedEntry(item)}><span className={`me-book-seal me-seal-${index%4}`}>{index+1}</span><span className="me-book-meta"><small>{item.category}</small><strong>{item.title}</strong><em>{item.source}</em></span><ArrowUpLeft size={16}/></button>)}</div>
           <div className="me-source-notice"><ShieldCheck size={17}/><div><strong>منهج التوثيق</strong><p>مكتبة داخلية أولية من نصوص منتقاة ومراجعها. البحث محلي في المحتوى المضمّن، ولا ندّعي أنها تضم جميع روايات كتب السنة.</p></div></div>
         </div>

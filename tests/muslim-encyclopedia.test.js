@@ -55,3 +55,16 @@ assert.match(hadithView, /onClick=\{\(\)=>setSelectedEntry\(item\)\}/)
 assert.ok(hadithView.indexOf('id="hadith-reading-details"') < hadithView.indexOf('className="me-collection-grid"'))
 assert.match(hadithView, /aria-live="polite"/)
 assert.match(hadithView, /aria-pressed=\{selectedEntry\?\.title===item\.title\}/)
+
+
+// Arabic content must be right-to-left, and selecting a hadith must scroll its reading panel into view.
+assert.match(hub, /import \{ useEffect, useRef, useState \} from 'react'/)
+assert.match(hub, /readingCardRef\.current\?\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/)
+assert.match(hub, /ref=\{readingCardRef\} className="me-reading-card"/)
+assert.match(hubCss, /\.me-hub \{[\s\S]*?direction: rtl;[\s\S]*?text-align: right;/)
+assert.match(hubCss, /\.me-reading-card \{[\s\S]*?scroll-margin-top: 18px;[\s\S]*?text-align: right;/)
+
+
+// All text-bearing elements across every encyclopedia section stay right-aligned.
+assert.match(hubCss, /\.me-hub :where\(h1,h2,h3,p,small,strong,em,label,li,input,textarea\)\s*\{[\s\S]*?direction: rtl;[\s\S]*?text-align: right;/)
+assert.match(hubCss, /\.me-hub \.me-hisn-entry\s*\{\s*align-items: stretch;/)

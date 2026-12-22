@@ -48,3 +48,10 @@ assert.match(hubCss, /letter-spacing: 0/)
 assert.match(hubCss, /prefers-reduced-motion: no-preference/)
 
 console.log('Muslim Encyclopedia internal content, local qibla calculation, responsive design and lazy Quran loading tests passed')
+
+// Hadith selection must expose the reading panel before the card list so it is immediately visible on mobile.
+const hadithView = hub.slice(hub.indexOf("{section === 'hadith'"), hub.indexOf("{section === 'takhrij'"))
+assert.match(hadithView, /onClick=\{\(\)=>setSelectedEntry\(item\)\}/)
+assert.ok(hadithView.indexOf('id="hadith-reading-details"') < hadithView.indexOf('className="me-collection-grid"'))
+assert.match(hadithView, /aria-live="polite"/)
+assert.match(hadithView, /aria-pressed=\{selectedEntry\?\.title===item\.title\}/)

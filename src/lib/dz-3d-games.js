@@ -1,4 +1,4 @@
-export const DZ_3D_CATEGORIES: { id: 'all' | DZ3DCategory; label: string }[] = [
+export const DZ_3D_CATEGORIES = [
   { id: 'all', label: 'الكل' },
   { id: 'racing', label: 'سباقات وقيادة' },
   { id: 'action', label: 'أكشن وقتال' },

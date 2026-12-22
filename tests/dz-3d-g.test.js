@@ -34,12 +34,20 @@ assert.ok(!DZ_3D_GAMES.some((game) => game.id === 'old-school-runescape'), 'do n
 assert.ok(DZ_3D_CATEGORIES.some((category) => category.id === 'racing') && DZ_3D_CATEGORIES.some((category) => category.id === 'horror'), 'expected game categories should exist');
 
 const page = fs.readFileSync(new URL('../src/pages/DZ3DG.tsx', import.meta.url), 'utf8');
+const styles = fs.readFileSync(new URL('../src/styles/dz-3d-g.css', import.meta.url), 'utf8');
 const routes = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
 const home = fs.readFileSync(new URL('../src/pages/DZHome.tsx', import.meta.url), 'utf8');
 assert.match(page, /<iframe/, 'DZ 3D G should provide an in-page embedded player');
 assert.match(page, /onPlayEmbedded/, 'game cards should expose the embedded player action');
 assert.match(page, /target="_blank"/, 'games should retain direct launch links');
 assert.match(page, /DZ_3D_CATEGORIES/, 'page should render data-driven categories');
+assert.match(page, /dz3dg-carousel-viewport/, 'featured games should use a dedicated swipeable carousel');
+assert.match(styles, /-webkit-overflow-scrolling:touch/, 'horizontal sections should support native momentum scrolling on touch devices');
+assert.match(styles, /touch-action:pan-x pan-y/, 'touch scrolling should preserve both horizontal carousel and vertical page gestures');
+assert.match(page, /setInterval\(\(\) =>/, 'featured carousel should advance automatically');
+assert.match(page, /setActiveSlide\(\(value\) => \(value \+ 1\)/, 'featured carousel should have manual next navigation');
+assert.match(page, /aria-label=\"أفضل الألعاب\"/, 'featured carousel should be accessible');
+
 assert.match(routes, /path="\/dz-3d-g"/, 'the new page route should be registered');
 assert.match(home, /DZ 3D G/, 'the home page should expose the new section');
 assert.ok(home.indexOf("id: 'le3ba'") < home.indexOf("id: 'dz-3d-g'"), 'DZ 3D G should appear immediately after DZ LE3BA');

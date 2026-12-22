@@ -203,7 +203,6 @@ export const DZ_3D_GAMES = [
     subtitle: 'Open-world street racing · MWO',
     category: 'racing',
     url: 'https://web.nfsmwo.com/',
-    embedUrl: 'https://web.nfsmwo.com/',
     source: 'MWO',
     gradient: 'linear-gradient(135deg,#111827 0%,#991b1b 52%,#f59e0b 100%)',
     symbol: '🏁',
@@ -244,8 +243,8 @@ export const DZ_3D_GAMES = [
 
   // Quenq Apps and browser-playable titles
   {"id":"quenq-minecraft","title":"Minecraft Browser Edition","subtitle":"Sandbox survival · Quenq","category":"adventure","url":"https://quenq.com/apps/minecraft/","source":"Quenq","gradient":"linear-gradient(135deg,#365314,#854d0e 55%,#15803d)","symbol":"⛏️","aiBuilt":false,"mobile":"yes","description":"نسخة Minecraft للمتصفح عبر Eaglercraft؛ بناء واستكشاف ولعب فردي ومتعدد. افتح صفحة اللعبة الأصلية لبدء التشغيل."},
-  {"id":"quenq-dr-driving","title":"Dr. Driving","subtitle":"Urban driving · Quenq","category":"racing","url":"https://quenq.com/apps/dr-driving/","embedUrl":"https://static.quenq.com/apps/dr-driving/app","source":"Quenq","gradient":"linear-gradient(135deg,#1e3a8a,#0f766e 55%,#f59e0b)","symbol":"🚘","aiBuilt":false,"mobile":"yes","description":"محاكاة قيادة داخل المدينة مع مهام ركن ومناورات، سيارات متعددة وتحكم باللمس."},
-  {"id":"quenq-hill-climb","title":"Hill Climb Racing","subtitle":"Classic physics racer · Quenq","category":"racing","url":"https://quenq.com/apps/hill-climb-racing/","embedUrl":"https://static.quenq.com/apps/hill-climb-racing/app","source":"Quenq","gradient":"linear-gradient(135deg,#713f12,#a16207 55%,#15803d)","symbol":"🏎️","aiBuilt":false,"mobile":"yes","description":"نسخة المتصفح من لعبة القيادة الكلاسيكية مع المركبات والمراحل والترقيات."},
+  {"id":"quenq-dr-driving","title":"Dr. Driving","subtitle":"Urban driving · Quenq","category":"racing","url":"https://quenq.com/apps/dr-driving/","source":"Quenq","gradient":"linear-gradient(135deg,#1e3a8a,#0f766e 55%,#f59e0b)","symbol":"🚘","aiBuilt":false,"mobile":"yes","description":"محاكاة قيادة داخل المدينة مع مهام ركن ومناورات، سيارات متعددة وتحكم باللمس."},
+  {"id":"quenq-hill-climb","title":"Hill Climb Racing","subtitle":"Classic physics racer · Quenq","category":"racing","url":"https://quenq.com/apps/hill-climb-racing/","source":"Quenq","gradient":"linear-gradient(135deg,#713f12,#a16207 55%,#15803d)","symbol":"🏎️","aiBuilt":false,"mobile":"yes","description":"نسخة المتصفح من لعبة القيادة الكلاسيكية مع المركبات والمراحل والترقيات."},
   {"id":"quenq-diamond-rush","title":"Diamond Rush","subtitle":"Classic mobile adventure · Quenq","category":"adventure","url":"https://quenq.com/apps/diamond-rush/","source":"Quenq","gradient":"linear-gradient(135deg,#0f172a,#155e75 55%,#a16207)","symbol":"💎","aiBuilt":false,"mobile":"yes","description":"مغامرة ألغاز كلاسيكية من Gameloft عبر 40 مرحلة في ثلاثة عوالم."},
   {"id":"quenq-angry-birds","title":"Angry Birds Chrome","subtitle":"Classic browser edition · Quenq","category":"arcade","url":"https://quenq.com/apps/angry-birds-chrome/","source":"Quenq","gradient":"linear-gradient(135deg,#7f1d1d,#dc2626 55%,#f59e0b)","symbol":"🐦","aiBuilt":false,"mobile":"yes","description":"إصدار المتصفح الكلاسيكي من Angry Birds مع مراحلها الأصلية؛ التشغيل من صفحة Quenq."},
   {"id":"quenq-arcade-library","title":"Quenq Arcade — 1300+ Games","subtitle":"Full Flash & retro game library · Quenq","category":"arcade","url":"https://quenq.com/arcade/","source":"Quenq Arcade","gradient":"linear-gradient(135deg,#312e81,#6d28d9 55%,#db2777)","symbol":"🕹️","aiBuilt":false,"mobile":"yes","description":"مدخل مباشر إلى مكتبة Quenq Arcade الكاملة، تضم أكثر من 1300 لعبة كلاسيكية مع البحث والتصنيفات وأزرار لمس."},

@@ -24,8 +24,10 @@ body:has(.dzt-app),
 body:has(.dz-home),
 body:has(.le3ba-root),
 body:has(.dms-root),
-body:has(.dza-page) {
-  overflow: auto;
+body:has(.dza-page),
+body:has(.dz3dg-root) {
+  overflow-x: hidden;
+  overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 

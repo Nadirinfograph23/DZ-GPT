@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { DZ_3D_GAMES, DZ_3D_CATEGORIES } from '../src/lib/dz-3d-games.js';
+import { DZ_3D_GAMES, DZ_3D_CATEGORIES, DZ_3D_FEATURED_IDS } from '../src/lib/dz-3d-games.js';
 
 assert.ok(DZ_3D_GAMES.length >= 20, 'the browser game library should start with a meaningful curated catalogue');
 assert.equal(new Set(DZ_3D_GAMES.map((game) => game.id)).size, DZ_3D_GAMES.length, 'game IDs must be unique');

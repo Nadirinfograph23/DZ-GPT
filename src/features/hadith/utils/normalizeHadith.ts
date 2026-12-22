@@ -13,7 +13,7 @@ export function normalizeFawazBook(data: any, bookId: string, bookName: string):
   return rows.map((row: any, index: number) => {
     const sectionId = String(row?.sectionId ?? row?.section ?? row?.reference?.book ?? '')
     const grades = Array.isArray(row?.grades) ? row.grades : []
-    const grade = grades.map((item: any) => toArabicGrade(first(item?.grade, item?.name))).filter(Boolean).join('، ')
+    const grade = (grades.map((item: any) => toArabicGrade(first(item?.grade, item?.name))).filter(Boolean).join('، ') || toArabicGrade(first(row?.grade, row?.grading)))
     return {
       id: `fawaz:${bookId}:${row?.hadithnumber ?? row?.number ?? index + 1}`,
       number: String(row?.hadithnumber ?? row?.number ?? index + 1),
@@ -34,8 +34,8 @@ export function normalizeAhmedBook(data: any, bookId: string, bookName: string):
     id: `ahmed:${bookId}:${row.id}`, number: String(row.idInBook ?? row.id ?? ''),
     bookId, bookName, chapterId: String(row.chapterId ?? ''),
     chapterName: chapterNames.get(String(row.chapterId)) || '',
-    // Arabic text is stored with isnad and matn together; do not fabricate a split.
-    text: clean(row.arabic), sanad: '', narrator: clean(row?.narrator),
+    // Prefer explicit fields when supplied; otherwise preserve the original combined Arabic text.
+    text: first(row?.matn, row.arabic), sanad: first(row?.sanad, row?.isnad), narrator: first(row?.narratorArabic, row?.narrator),
     grade: first(row.grade, row.hukm, row.grading), source: 'ahmed' as const,
   })).filter((item: HadithRecord) => item.text)
 }

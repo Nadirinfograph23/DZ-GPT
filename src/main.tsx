@@ -19,6 +19,7 @@ const DZWebBuilder   = lazy(() => import('./pages/DZWebBuilder.tsx'))
 const OCRDZ          = lazy(() => import('./pages/OCRDZ.tsx'))
 const DZLe3ba        = lazy(() => import('./pages/DZLe3ba.tsx'))
 const DZ3DG          = lazy(() => import('./pages/DZ3DG.tsx'))
+const DZCertificate  = lazy(() => import('./pages/DZCertificate.tsx'))
 const DZAgentGitHub  = lazy(() => import('./pages/DZAgentGitHub.tsx'))
 const DZExcel        = lazy(() => import('./pages/DZExcel.tsx'))
 const DZRadio        = lazy(() => import('./pages/DZRadio.tsx'))
@@ -230,6 +231,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/ocr-dz"       element={pb('OCR DZ',         <OCRDZ />)} />
             <Route path="/le3ba"        element={pb('DZ Le3ba',       <DZLe3ba />)} />
             <Route path="/dz-3d-g"      element={pb('DZ 3D G',         <DZ3DG />)} />
+            <Route path="/certificate"   element={pb('Certificate',      <DZCertificate />)} />
             <Route path="/github-agent" element={pb('GitHub Agent',   <DZAgentGitHub />)} />
             <Route path="/excel"        element={pb('DZ Excel',       <DZExcel />)} />
             <Route path="/radio"        element={pb('DZ Radio',       <DZRadio />)} />

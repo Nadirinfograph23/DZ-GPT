@@ -45,6 +45,9 @@ const styles = fs.readFileSync(new URL('../src/styles/dz-3d-g.css', import.meta.
 const appStyles = fs.readFileSync(new URL('../src/App.css', import.meta.url), 'utf8');
 const routes = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
 const home = fs.readFileSync(new URL('../src/pages/DZHome.tsx', import.meta.url), 'utf8');
+const quickNav = fs.readFileSync(new URL('../src/components/QuickNav.tsx', import.meta.url), 'utf8');
+const app = fs.readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const certificatePage = fs.readFileSync(new URL('../src/pages/DZCertificate.tsx', import.meta.url), 'utf8');
 const certificate = fs.readFileSync(new URL('../public/dz-agent-certificate.html', import.meta.url), 'utf8');
 assert.match(certificate, /id="tab-replit"/, 'certificate page should provide a Replit assessment tab');
 assert.match(certificate, /id="tab-openai"/, 'certificate page should provide a ChatGPT assessment tab');
@@ -75,4 +78,9 @@ assert.match(page, /aria-label=\"أفضل الألعاب\"/, 'featured carousel 
 assert.match(routes, /path="\/dz-3d-g"/, 'the new page route should be registered');
 assert.match(home, /DZ 3D G/, 'the home page should expose the new section');
 assert.ok(home.indexOf("id: 'le3ba'") < home.indexOf("id: 'dz-3d-g'"), 'DZ 3D G should appear immediately after DZ LE3BA');
+assert.ok(quickNav.indexOf("path: '/le3ba'") < quickNav.indexOf("path: '/dz-3d-g'"), 'floating navigation should place DZ 3D G immediately after DZ LE3BA');
+assert.match(quickNav, /path: '\/dz-3d-g'[\s\S]*?label: 'DZ 3D G'[\s\S]*?<Box size=\{18\}/, 'floating navigation should show a dedicated DZ 3D G icon');
+assert.match(routes, /path="\/certificate"[\s\S]*?<DZCertificate \/>/, 'certificate should have an in-app route');
+assert.match(certificatePage, /iframe[\s\S]*src="\/dz-agent-certificate\.html"/, 'certificate content should render inside the same-site page');
+assert.match(app, /navigate\('\/certificate'\)/, 'header certificate badge should navigate in-app without opening a new tab');
 console.log('DZ 3D G browser game library tests passed');

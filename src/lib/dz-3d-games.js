@@ -10,7 +10,7 @@ export const DZ_3D_CATEGORIES = [
 ];
 
 // Add new games here only after confirming that the destination is playable in a browser.
-export const DZ_3D_GAMES: DZ3DGame[] = [
+export const DZ_3D_GAMES = [
   { id: 'ghostrun-arcade', title: 'GhostRun Arcade', subtitle: '3D Arcade Runner', category: 'arcade', url: 'https://kdcyberdude.github.io/ghostrun-arcade/?view=3d', gradient: 'linear-gradient(135deg,#111827 0%,#312e81 48%,#7c2d12 100%)', symbol: '👻', aiBuilt: false, mobile: 'unknown', featured: true, description: 'تجربة Arcade ثلاثية الأبعاد تعمل مباشرة عبر المتصفح.' },
   { id: 'strada', title: 'STRADA', subtitle: 'Open-road driving', category: 'racing', url: 'https://strada-passo-sera.lexn8.chatgpt.site/', gradient: 'linear-gradient(135deg,#102b3f,#1b6670 55%,#d97706)', symbol: '🏎️', aiBuilt: true, aiLabel: 'GPT Astra', mobile: 'unknown', featured: true, description: 'قيادة على الطرق المفتوحة ضمن تجربة ثلاثية الأبعاد.' },
   { id: 'caldera-quay', title: 'Caldera Quay', subtitle: 'Coastal 3D world', category: 'adventure', url: 'https://caldera-quay.tokyoaivisuals.club/', gradient: 'linear-gradient(135deg,#123047,#0f766e 55%,#e0a458)', symbol: '🌊', aiBuilt: true, aiLabel: 'GPT Astra', mobile: 'unknown', featured: true, description: 'عالم ساحلي ثلاثي الأبعاد للاستكشاف.' },

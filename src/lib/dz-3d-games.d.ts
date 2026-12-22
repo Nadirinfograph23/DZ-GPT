@@ -6,6 +6,8 @@ export interface DZ3DGame {
   subtitle: string;
   category: DZ3DCategory;
   url: string;
+  embedUrl?: string;
+  source?: string;
   gradient: string;
   symbol: string;
   aiBuilt: boolean;

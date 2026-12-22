@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ExternalLink, Gamepad2, Search, Sparkles, Smartphone, MonitorPlay } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Gamepad2, Search, Sparkles, Smartphone, MonitorPlay, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { DZ_3D_CATEGORIES, DZ_3D_FEATURED_IDS, DZ_3D_GAMES, type DZ3DCategory, type DZ3DGame } from '../lib/dz-3d-games';
 import '../styles/dz-3d-g.css';
 
-function GameCard({ game, index }: { game: DZ3DGame; index: number }) {
+function GameCard({ game, index, onPlayEmbedded }: { game: DZ3DGame; index: number; onPlayEmbedded: (game: DZ3DGame) => void }) {
   return (
     <article className="dz3dg-card" style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}>
       <a className="dz3dg-card-art" href={game.url} target="_blank" rel="noopener noreferrer" style={{ background: game.gradient }} aria-label={`العب ${game.title} في المتصفح`}>
@@ -21,7 +21,8 @@ function GameCard({ game, index }: { game: DZ3DGame; index: number }) {
         </div>
         <p className="dz3dg-card-subtitle">{game.subtitle}</p>
         <p className="dz3dg-card-description">{game.description}</p>
-        <a className="dz3dg-play-link" href={game.url} target="_blank" rel="noopener noreferrer">تشغيل في المتصفح <ExternalLink size={14} /></a>
+        {game.embedUrl && <button className="dz3dg-embed-link" type="button" onClick={() => onPlayEmbedded(game)}><MonitorPlay size={15} /> تشغيل داخل DZ 3D G</button>}
+        <a className="dz3dg-play-link" href={game.url} target="_blank" rel="noopener noreferrer">فتح صفحة اللعبة الأصلية <ExternalLink size={14} /></a>
       </div>
     </article>
   );
@@ -32,6 +33,7 @@ export default function DZ3DG() {
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<'all' | DZ3DCategory>('all');
   const [aiOnly, setAiOnly] = useState(false);
+  const [embeddedGame, setEmbeddedGame] = useState<DZ3DGame | null>(null);
 
   const filteredGames = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
@@ -72,6 +74,22 @@ export default function DZ3DG() {
         </a>
       </section>
 
+      {embeddedGame?.embedUrl && (
+        <section className="dz3dg-player-section" aria-label={`مشغل ${embeddedGame.title}`}>
+          <div className="dz3dg-player-heading">
+            <div><span>PLAYING INSIDE DZ 3D G</span><h2>{embeddedGame.title}</h2></div>
+            <div className="dz3dg-player-actions">
+              <a href={embeddedGame.url} target="_blank" rel="noopener noreferrer">فتح المصدر <ExternalLink size={14} /></a>
+              <button type="button" onClick={() => setEmbeddedGame(null)} aria-label="إغلاق المشغل"><X size={18} /> إغلاق</button>
+            </div>
+          </div>
+          <div className="dz3dg-iframe-wrap">
+            <iframe key={embeddedGame.id} src={embeddedGame.embedUrl} title={`لعبة ${embeddedGame.title} من Quenq`} loading="lazy" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-downloads" />
+          </div>
+          <p className="dz3dg-player-note">اللعبة تُحمّل من خوادم Quenq مباشرة. إذا منع الناشر التضمين أو لم تعمل على جهازك، استخدم رابط فتح المصدر.</p>
+        </section>
+      )}
+
       <section className="dz3dg-toolbar" aria-label="البحث والتصنيفات">
         <label className="dz3dg-search"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث عن لعبة..." aria-label="ابحث عن لعبة" /></label>
         <button className={`dz3dg-ai-filter${aiOnly ? ' active' : ''}`} onClick={() => setAiOnly((value) => !value)}><Sparkles size={15} /> ألعاب AI فقط</button>
@@ -84,13 +102,13 @@ export default function DZ3DG() {
       {!query && activeCategory === 'all' && !aiOnly && (
         <section className="dz3dg-section">
           <div className="dz3dg-section-heading"><div><span>CURATED PICKS</span><h2>اختيارات مميزة</h2></div><span className="dz3dg-section-count">{featuredGames.length} ألعاب</span></div>
-          <div className="dz3dg-featured-row">{featuredGames.map((game, index) => <GameCard key={game.id} game={game} index={index} />)}</div>
+          <div className="dz3dg-featured-row">{featuredGames.map((game, index) => <GameCard key={game.id} game={game} index={index} onPlayEmbedded={setEmbeddedGame} />)}</div>
         </section>
       )}
 
       <section className="dz3dg-section dz3dg-library">
         <div className="dz3dg-section-heading"><div><span>THE GAME LIBRARY</span><h2>{activeCategory === 'all' ? 'مكتبة الألعاب' : DZ_3D_CATEGORIES.find((category) => category.id === activeCategory)?.label}</h2></div><span className="dz3dg-section-count">{filteredGames.length} لعبة</span></div>
-        {filteredGames.length ? <div className="dz3dg-grid">{filteredGames.map((game, index) => <GameCard key={game.id} game={game} index={index} />)}</div> : <div className="dz3dg-empty"><Gamepad2 size={30} /><strong>لم نعثر على ألعاب مطابقة</strong><span>جرّب تغيير كلمة البحث أو التصنيف.</span></div>}
+        {filteredGames.length ? <div className="dz3dg-grid">{filteredGames.map((game, index) => <GameCard key={game.id} game={game} index={index} onPlayEmbedded={setEmbeddedGame} />)}</div> : <div className="dz3dg-empty"><Gamepad2 size={30} /><strong>لم نعثر على ألعاب مطابقة</strong><span>جرّب تغيير كلمة البحث أو التصنيف.</span></div>}
       </section>
 
       <footer className="dz3dg-footer">

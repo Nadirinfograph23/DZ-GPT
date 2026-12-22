@@ -883,6 +883,12 @@
   .certificate-tab[aria-selected="true"]{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,255,255,.2);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.2)}
   .certificate-tab[data-tab="openai"][aria-selected="true"]{border-color:rgba(16,163,127,.48);box-shadow:0 0 0 1px rgba(16,163,127,.12),0 5px 22px rgba(16,163,127,.12)}
   .certificate-panel[hidden]{display:none!important}
+  /* Native fragment fallback for embedded pages where inline JavaScript is blocked. */
+  #panel-openai:target{display:block!important}
+  body:has(#panel-openai:target) #panel-replit{display:none!important}
+  body:has(#panel-openai:target) #tab-openai{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(16,163,127,.48);color:#fff}
+  body:has(#panel-openai:target) #tab-replit{background:transparent;border-color:transparent;color:#aab6ca}
+  .certificate-tab{text-decoration:none}
   body{flex-direction:column;align-items:center}
   .openai-certificate{--oa:#10a37f;width:900px;max-width:100%;background:linear-gradient(145deg,#111a1b,#0c1113 58%,#101a1a);border:1px solid rgba(16,163,127,.35);border-radius:24px;overflow:hidden;position:relative;box-shadow:0 40px 110px rgba(0,0,0,.58),0 0 0 1px rgba(16,163,127,.08);color:#e8f2ef}
   .oa-glow{height:4px;background:linear-gradient(90deg,transparent,#10a37f,#8ce8c9,#10a37f,transparent);box-shadow:0 0 18px rgba(16,163,127,.45)}
@@ -1029,14 +1035,14 @@
 <body>
 
 <div class="certificate-tabs" role="tablist" aria-label="اختيار شهادة التقييم">
-  <button class="certificate-tab" id="tab-replit" type="button" role="tab" aria-selected="true" aria-controls="panel-replit" data-tab="replit" onclick="switchCertificate('replit')">
+  <a class="certificate-tab" id="tab-replit" href="#panel-replit" role="tab" aria-selected="true" aria-controls="panel-replit" data-tab="replit" onclick="switchCertificate('replit')">
     <img src="https://cdn.simpleicons.org/replit/F26207" alt="" />
     <span>Replit</span>
-  </button>
-  <button class="certificate-tab" id="tab-openai" type="button" role="tab" aria-selected="false" aria-controls="panel-openai" data-tab="openai" onclick="switchCertificate('openai')">
+  </a>
+  <a class="certificate-tab" id="tab-openai" href="#panel-openai" role="tab" aria-selected="false" aria-controls="panel-openai" data-tab="openai" onclick="switchCertificate('openai')">
     <span class="oa-logo-wrap"><img src="https://upload.wikimedia.org/wikipedia/commons/6/66/OpenAI_logo_2025_%28symbol%29.svg" alt="شعار OpenAI" loading="eager" onerror="this.hidden=true;this.nextElementSibling.hidden=false"/><span class="oa-logo-fallback" aria-hidden="true" hidden>AI</span></span>
     <span>OpenAI</span>
-  </button>
+  </a>
 </div>
 <div class="certificate-panel" id="panel-replit" role="tabpanel" aria-labelledby="tab-replit">
 <div class="certificate">

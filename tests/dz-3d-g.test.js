@@ -9,7 +9,11 @@ assert.ok(DZ_3D_GAMES.every((game) => game.title && game.description && game.gra
 assert.ok(DZ_3D_GAMES.some((game) => game.id === 'ghostrun-arcade' && game.url.startsWith('https://kdcyberdude.github.io/ghostrun-arcade/')), 'GhostRun Arcade must be included');
 assert.ok(DZ_3D_GAMES.some((game) => game.id === 'nfs-most-wanted-online' && game.category === 'racing' && game.url === 'https://web.nfsmwo.com/' && game.embedUrl === 'https://web.nfsmwo.com/'), 'Need for Speed Most Wanted Online must be listed with its browser player URL');
 assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').length >= 5, 'Quenq browser games should be included');
-assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').every((game) => game.embedUrl && /^https:\/\//.test(game.embedUrl)), 'Quenq games should use secure iframe URLs');
+assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').every((game) => /^https:\/\//.test(game.url) && (!game.embedUrl || /^https:\/\//.test(game.embedUrl))), 'Quenq games should use secure source URLs and secure iframe URLs when embedded');
+assert.ok(DZ_3D_GAMES.some((game) => game.id === 'quenq-arcade-library' && game.url === 'https://quenq.com/arcade/'), 'the complete Quenq Arcade library must be accessible');
+assert.ok(['quenq-minecraft','quenq-dr-driving','quenq-hill-climb','quenq-diamond-rush','quenq-angry-birds'].every((id) => DZ_3D_GAMES.some((game) => game.id === id)), 'all additional playable Quenq apps must be listed');
+assert.ok(['quenq-san-andreas','quenq-vice-city','quenq-gta-3'].every((id) => DZ_3D_FEATURED_IDS.includes(id)), 'the complete GTA trilogy should be prioritized in featured games');
+assert.ok(DZ_3D_GAMES.some((game) => game.id === 'quenq-gta-v-external' && !game.embedUrl && /غير رسمي/.test(game.description)), 'GTA V external listing must be clearly marked as unofficial and not embedded');
 assert.ok(DZ_3D_GAMES.some((game) => game.aiBuilt && game.aiLabel), 'the catalogue should identify AI-created games');
 const requestedBrowserGames = [
   ['krunker-io', 'https://krunker.io/'],

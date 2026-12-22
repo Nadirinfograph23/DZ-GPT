@@ -18,6 +18,7 @@ export default function HadithLibrary() {
   const [selected, setSelected] = useState<HadithRecord | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [retryKey, setRetryKey] = useState(0)
   const detailRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export default function HadithLibrary() {
       .catch(reason => active && setError(reason instanceof Error ? reason.message : 'تعذر تحميل أحاديث الكتاب.'))
       .finally(() => active && setLoading(false))
     return () => { active = false }
-  }, [provider, bookId, books])
+  }, [provider, bookId, books, retryKey])
 
   const chapters = useMemo(() => {
     const values = new Map<string, string>()
@@ -70,7 +71,7 @@ export default function HadithLibrary() {
     </div>
     <div className="me-hadith-search"><input value={query} onChange={event => setQuery(event.target.value)} placeholder="ابحث في المتن أو السند أو الراوي أو رقم الحديث..." aria-label="البحث في الأحاديث" /></div>
     {loading && <div className="me-hadith-state" role="status">جارٍ تحميل بيانات الأحاديث...</div>}
-    {error && <div className="me-hadith-error" role="alert">{error}<button type="button" onClick={() => setBookId(value => value)}>إعادة المحاولة</button></div>}
+    {error && <div className="me-hadith-error" role="alert">{error}<button type="button" onClick={() => setRetryKey(value => value + 1)}>إعادة المحاولة</button></div>}
     {!loading && !error && <p className="me-hadith-count">عدد النتائج: {results.length.toLocaleString('ar')} من {records.length.toLocaleString('ar')} حديث</p>}
     {selected && <article ref={detailRef} className="me-reading-card me-hadith-reader" aria-live="polite">
       <button type="button" className="me-reading-close" onClick={() => setSelected(null)}>إغلاق</button>

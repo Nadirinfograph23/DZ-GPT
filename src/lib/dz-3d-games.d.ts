@@ -1,4 +1,4 @@
-export type DZ3DCategory = 'racing' | 'action' | 'arcade' | 'adventure' | 'simulation' | 'sports' | 'horror';
+export type DZ3DCategory = 'racing' | 'action' | 'arcade' | 'adventure' | 'simulation' | 'sports' | 'horror' | 'rpg' | 'survival' | 'strategy' | 'cloud';
 
 export interface DZ3DGame {
   id: string;

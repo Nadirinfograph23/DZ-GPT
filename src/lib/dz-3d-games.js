@@ -243,4 +243,4 @@ export const DZ_3D_GAMES = [
   { id: 'easygolf', title: 'EasyGolf 3D', subtitle: 'Online golf duels', category: 'sports', url: 'https://www.easygolf3d.com/', gradient: 'linear-gradient(135deg,#14532d,#15803d 55%,#a3e635)', symbol: '⛳', aiBuilt: true, aiLabel: 'GPT Astra', mobile: 'unknown', description: 'غولف ثلاثي الأبعاد مع مواجهات مباشرة 1 ضد 1.' },
 ];
 
-export const DZ_3D_FEATURED_IDS = ['ghostrun-arcade', 'strada', 'caldera-quay', 'sunwind', 'black-rain', 'iron-echo'];
+export const DZ_3D_FEATURED_IDS = ['strada', 'nfs-most-wanted-online', 'ghostrun-arcade', 'slow-roads', 'flyff-universe', 'war-brokers', 'zombs-royale', 'iron-echo'];

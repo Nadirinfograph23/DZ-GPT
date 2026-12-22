@@ -33,6 +33,7 @@ export default function DZ3DG() {
   const [activeCategory, setActiveCategory] = useState<'all' | DZ3DCategory>('all');
   const [aiOnly, setAiOnly] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [autoPlay, setAutoPlay] = useState(true);
   const carouselRef = useRef<HTMLDivElement | null>(null);
 
@@ -49,6 +50,13 @@ export default function DZ3DG() {
   const featuredGames = useMemo(() => DZ_3D_FEATURED_IDS
     .map((id) => DZ_3D_GAMES.find((game) => game.id === id))
     .filter((game): game is DZ3DGame => Boolean(game)), []);
+
+  useEffect(() => {
+    const handleScroll = () => setShowBackToTop(window.scrollY > 360);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     const viewport = carouselRef.current;
@@ -138,6 +146,8 @@ export default function DZ3DG() {
         <div className="dz3dg-section-heading"><div><span>THE GAME LIBRARY</span><h2>{activeCategory === 'all' ? 'مكتبة الألعاب' : DZ_3D_CATEGORIES.find((category) => category.id === activeCategory)?.label}</h2></div><span className="dz3dg-section-count">{filteredGames.length} لعبة</span></div>
         {filteredGames.length ? <div className="dz3dg-grid">{filteredGames.map((game, index) => <GameCard key={game.id} game={game} index={index} />)}</div> : <div className="dz3dg-empty"><Gamepad2 size={30} /><strong>لم نعثر على ألعاب مطابقة</strong><span>جرّب تغيير كلمة البحث أو التصنيف.</span></div>}
       </section>
+
+      {showBackToTop && <button className="dz3dg-back-to-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="العودة إلى أعلى الصفحة" title="العودة إلى الأعلى"><ChevronLeft size={21} strokeWidth={2.6} /></button>}
 
       <footer className="dz3dg-footer">
         <div><strong>DZ 3D G</strong><span>مكتبة ألعاب تعمل عبر المتصفح</span></div>

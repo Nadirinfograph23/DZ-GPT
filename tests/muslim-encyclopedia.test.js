@@ -49,18 +49,23 @@ assert.match(hubCss, /prefers-reduced-motion: no-preference/)
 
 console.log('Muslim Encyclopedia internal content, local qibla calculation, responsive design and lazy Quran loading tests passed')
 
-// Hadith selection must expose the reading panel before the card list so it is immediately visible on mobile.
+// Hadith browsing is isolated in its own feature module.
 const hadithView = hub.slice(hub.indexOf("{section === 'hadith'"), hub.indexOf("{section === 'takhrij'"))
-assert.match(hadithView, /onClick=\{\(\)=>setSelectedEntry\(item\)\}/)
-assert.ok(hadithView.indexOf('id="hadith-reading-details"') < hadithView.indexOf('className="me-collection-grid"'))
-assert.match(hadithView, /aria-live="polite"/)
-assert.match(hadithView, /aria-pressed=\{selectedEntry\?\.title===item\.title\}/)
-
-
-// Arabic content must be right-to-left, and selecting a hadith must scroll its reading panel into view.
-assert.match(hub, /import \{ useEffect, useRef, useState \} from 'react'/)
-assert.match(hub, /readingCardRef\.current\?\.scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/)
-assert.match(hub, /ref=\{readingCardRef\} className="me-reading-card"/)
+assert.match(hadithView, /<HadithLibrary \/>/)
+const hadithFeature = readFileSync(new URL('../src/features/hadith/components/HadithLibrary.tsx', import.meta.url), 'utf8')
+const hadithProvider = readFileSync(new URL('../src/features/hadith/api/fawazProvider.ts', import.meta.url), 'utf8')
+const hadithSecondary = readFileSync(new URL('../src/features/hadith/api/ahmedBasetProvider.ts', import.meta.url), 'utf8')
+const hadithNormalizer = readFileSync(new URL('../src/features/hadith/utils/normalizeHadith.ts', import.meta.url), 'utf8')
+const hadithSearch = readFileSync(new URL('../src/features/hadith/utils/searchHadith.ts', import.meta.url), 'utf8')
+assert.match(hadithProvider, /cdn\.jsdelivr\.net\/gh\/fawazahmed0\/hadith-api/)
+assert.match(hadithSecondary, /AhmedBaset\/hadith-json@v1\.2\.0/)
+assert.match(hadithFeature, /جارٍ تحميل بيانات الأحاديث/)
+assert.match(hadithFeature, /aria-live="polite"/)
+assert.match(hadithNormalizer, /normalizeAhmedBook/)
+assert.match(hadithNormalizer, /text: clean\(row\.arabic\)/)
+assert.match(hadithSearch, /item\.sanad/)
+assert.match(hadithSearch, /item\.chapterName/)
+assert.match(hub, /import HadithLibrary/)
 assert.match(hubCss, /\.me-hub \{[\s\S]*?direction: rtl;[\s\S]*?text-align: right;/)
 assert.match(hubCss, /\.me-reading-card \{[\s\S]*?scroll-margin-top: 18px;[\s\S]*?text-align: right;/)
 

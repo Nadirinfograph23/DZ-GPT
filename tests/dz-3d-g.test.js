@@ -11,6 +11,26 @@ assert.ok(DZ_3D_GAMES.some((game) => game.id === 'nfs-most-wanted-online' && gam
 assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').length >= 5, 'Quenq browser games should be included');
 assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').every((game) => game.embedUrl && /^https:\/\//.test(game.embedUrl)), 'Quenq games should use secure iframe URLs');
 assert.ok(DZ_3D_GAMES.some((game) => game.aiBuilt && game.aiLabel), 'the catalogue should identify AI-created games');
+const requestedBrowserGames = [
+  ['krunker-io', 'https://krunker.io/'],
+  ['shell-shockers', 'https://shellshock.io/'],
+  ['deadshot-io', 'https://deadshot.io/'],
+  ['war-brokers', 'https://warbrokers.io/'],
+  ['flyff-universe', 'https://universe.flyff.com/'],
+  ['zombs-royale', 'https://zombsroyale.io/'],
+  ['diep-io', 'https://diep.io/'],
+  ['agar-io', 'https://agar.io/'],
+  ['slow-roads', 'https://slowroads.io/'],
+  ['drift-hunters', 'https://drifthunters.io/'],
+  ['forge-of-empires', 'https://www.forgeofempires.com/'],
+  ['catan-universe', 'https://catanuniverse.com/en/game/'],
+  ['fortnite-xbox-cloud', 'https://www.xbox.com/play/games/fortnite/BT5P2X999VH2'],
+];
+for (const [id, url] of requestedBrowserGames) {
+  assert.ok(DZ_3D_GAMES.some((game) => game.id === id && game.url === url), `requested browser game ${id} must be listed with its direct URL`);
+}
+assert.ok(['rpg', 'survival', 'strategy', 'cloud'].every((id) => DZ_3D_CATEGORIES.some((category) => category.id === id)), 'RPG, survival, strategy, and cloud categories must exist');
+assert.ok(!DZ_3D_GAMES.some((game) => game.id === 'old-school-runescape'), 'do not list the discontinued legacy Java browser client as a modern browser game');
 assert.ok(DZ_3D_CATEGORIES.some((category) => category.id === 'racing') && DZ_3D_CATEGORIES.some((category) => category.id === 'horror'), 'expected game categories should exist');
 
 const page = fs.readFileSync(new URL('../src/pages/DZ3DG.tsx', import.meta.url), 'utf8');

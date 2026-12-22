@@ -100,3 +100,7 @@ assert.equal(creatorFeedSeed.channelIds.khoubai, 'UCJgfj0DxWN0k1UuB5wiDf8A');
 assert.equal(creatorFeedSeed.channelIds.rahalista, 'UC44hIHGE2aJmlnBj8WdtTww');
 assert.equal(creatorFeedSeed.channelIds['joe-hattab'], 'UCe6eisvsctSPvBhmincn6kA');
 assert.equal(creatorFeedSeed.channelIds['omar-farooq'], 'UC7lfpgPpjx7YvuE12_UcGrg');
+assert.equal(creatorFeedSeed.channelIds['mehdi-chettah'], 'UCq-IrehlENdL0yiMD8Og-LA');
+assert.equal(creatorFeedSeed.channelIds['ibra-traveler'], 'UCMOn3NWpsE4Mc9ov5o_PeHw');
+assert.equal(creatorFeedSeed.channelIds['ibn-hattuta'], 'UCwX3zPzHYYxU3qqbH3KVdVw');
+assert.equal(creatorFeedSeed.channelIds.lgawri, 'UC5aP7mujfniKdzs56peJ2xg');

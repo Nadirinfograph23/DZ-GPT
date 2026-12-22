@@ -875,9 +875,64 @@
   .qnav-fab-cert:active { transform: scale(0.96); }
   .qnav-fab-cert:focus-visible { outline: 2px solid #64d2ff; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { .qnav-fab-cert { transition-duration: 0.01ms; } }
+
+  /* Dual assessment tabs */
+  .certificate-tabs{width:min(900px,100%);display:flex;gap:10px;margin:0 auto 16px;padding:7px;border:1px solid rgba(148,163,184,.2);border-radius:16px;background:rgba(15,23,42,.82);box-shadow:0 12px 34px rgba(0,0,0,.28);backdrop-filter:blur(18px)}
+  .certificate-tab{flex:1;min-height:52px;border:1px solid transparent;border-radius:11px;background:transparent;color:#aab6ca;display:flex;align-items:center;justify-content:center;gap:10px;font:700 14px 'Tajawal',sans-serif;cursor:pointer;transition:.2s}
+  .certificate-tab img,.certificate-tab svg{width:23px;height:23px;object-fit:contain}
+  .certificate-tab[aria-selected="true"]{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,255,255,.2);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+  .certificate-tab[data-tab="openai"][aria-selected="true"]{border-color:rgba(16,163,127,.48);box-shadow:0 0 0 1px rgba(16,163,127,.12),0 5px 22px rgba(16,163,127,.12)}
+  .certificate-panel[hidden]{display:none!important}
+  body{flex-direction:column;align-items:center}
+  .openai-certificate{--oa:#10a37f;width:900px;max-width:100%;background:linear-gradient(145deg,#111a1b,#0c1113 58%,#101a1a);border:1px solid rgba(16,163,127,.35);border-radius:24px;overflow:hidden;position:relative;box-shadow:0 40px 110px rgba(0,0,0,.58),0 0 0 1px rgba(16,163,127,.08);color:#e8f2ef}
+  .oa-glow{height:4px;background:linear-gradient(90deg,transparent,#10a37f,#8ce8c9,#10a37f,transparent);box-shadow:0 0 18px rgba(16,163,127,.45)}
+  .oa-header{padding:34px 46px 26px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid rgba(148,163,184,.16)}
+  .oa-brand{display:flex;align-items:center;gap:12px}
+  .oa-brand img{width:42px;height:42px;filter:drop-shadow(0 0 12px rgba(16,163,127,.35))}
+  .oa-brand strong{display:block;font:700 22px 'Space Grotesk',sans-serif;color:#fff}
+  .oa-brand small{display:block;color:#829b93;font:500 11px 'Space Grotesk',sans-serif;margin-top:3px}
+  .oa-label{border:1px solid rgba(16,163,127,.4);background:rgba(16,163,127,.1);color:#73dfbd;border-radius:30px;padding:8px 15px;font-size:12px;font-weight:800}
+  .oa-hero{text-align:center;padding:38px 44px 28px}
+  .oa-kicker{color:#62c9a7;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:2px;margin-bottom:13px}
+  .oa-hero h1{font-size:48px;line-height:1.2;font-weight:900;color:#f4fffb;margin-bottom:8px}
+  .oa-hero p{color:#8ea79e;font-size:15px;line-height:1.8}
+  .oa-verdict{display:inline-flex;align-items:center;gap:13px;margin-top:22px;padding:12px 24px;border:1px solid rgba(16,163,127,.38);border-radius:50px;background:rgba(16,163,127,.09)}
+  .oa-verdict b{font-size:23px;color:#73dfbd}
+  .oa-verdict span{font-size:12px;color:#b8d7cc}
+  .oa-meta{margin:0 44px 26px;padding:20px 22px;border:1px solid rgba(148,163,184,.18);border-radius:15px;background:rgba(255,255,255,.025);display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .oa-meta small{display:block;color:#718b82;font-size:11px;margin-bottom:5px}
+  .oa-meta strong{font-size:13px;color:#e3f3ed;overflow-wrap:anywhere}
+  .oa-section{padding:0 44px 28px}
+  .oa-section h2{font-size:16px;color:#c8e9dd;margin-bottom:15px;display:flex;align-items:center;gap:10px}
+  .oa-section h2:after{content:'';height:1px;background:rgba(148,163,184,.2);flex:1}
+  .oa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .oa-card{padding:17px 18px;border:1px solid rgba(148,163,184,.16);border-radius:13px;background:rgba(255,255,255,.035)}
+  .oa-card strong{display:block;color:#e8f5ef;font-size:14px;margin-bottom:7px}
+  .oa-card p{color:#91a89f;font-size:12px;line-height:1.8}
+  .oa-card em{display:block;color:#68d7b2;font-size:11px;font-style:normal;font-weight:800;margin-top:8px}
+  .oa-list{display:grid;gap:10px}
+  .oa-list li{list-style:none;padding:13px 15px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.13);color:#b8cbc3;font-size:13px;line-height:1.8}
+  .oa-list b{color:#e8fff5}
+  .oa-note{margin:0 44px 28px;padding:16px 18px;border:1px solid rgba(245,190,90,.28);background:rgba(245,190,90,.06);border-radius:13px;color:#d9c9a8;font-size:12px;line-height:1.9}
+  .oa-footer{padding:18px 44px;border-top:1px solid rgba(148,163,184,.16);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#698178;font:11px 'Space Grotesk',sans-serif}
+  @media(max-width:600px){.certificate-tabs{margin-bottom:12px}.certificate-tab{font-size:12px;min-height:48px;gap:7px}.certificate-tab img{width:20px;height:20px}.oa-header{padding:22px 17px}.oa-brand img{width:34px;height:34px}.oa-brand strong{font-size:18px}.oa-label{font-size:10px}.oa-hero{padding:28px 16px 22px}.oa-hero h1{font-size:34px}.oa-hero p{font-size:13px}.oa-meta{margin:0 12px 20px;padding:14px;grid-template-columns:1fr;gap:11px}.oa-section{padding:0 12px 20px}.oa-grid{grid-template-columns:1fr}.oa-note{margin:0 12px 20px}.oa-footer{padding:15px 16px;flex-direction:column}}
+  @media print{.certificate-tabs{display:none!important}.certificate-panel[hidden]{display:none!important}.openai-certificate{box-shadow:none}}
+
 </style>
 </head>
 <body>
+
+<div class="certificate-tabs" role="tablist" aria-label="اختيار شهادة التقييم">
+  <button class="certificate-tab" id="tab-replit" type="button" role="tab" aria-selected="true" aria-controls="panel-replit" data-tab="replit" onclick="switchCertificate('replit')">
+    <img src="https://cdn.simpleicons.org/replit/F26207" alt="" />
+    <span>Replit</span>
+  </button>
+  <button class="certificate-tab" id="tab-openai" type="button" role="tab" aria-selected="false" aria-controls="panel-openai" data-tab="openai" onclick="switchCertificate('openai')">
+    <img src="https://cdn.simpleicons.org/openai/FFFFFF" alt="" />
+    <span>OpenAI</span>
+  </button>
+</div>
+<div class="certificate-panel" id="panel-replit" role="tabpanel" aria-labelledby="tab-replit">
 <div class="certificate">
   <div class="corner corner-tl"></div>
   <div class="corner corner-tr"></div>
@@ -897,11 +952,11 @@
       </svg>
       <div>
         <div class="replit-name">Rep<span>lit</span></div>
-        <div style="font-size:10px; color:#5A6A8A; font-family:'Space Grotesk',sans-serif;">Official Evaluation</div>
+        <div style="font-size:10px; color:#5A6A8A; font-family:'Space Grotesk',sans-serif;">Independent Project Review</div>
       </div>
     </div>
     <div style="text-align:center;">
-      <div class="cert-badge">شهادة تقييم رسمية</div>
+      <div class="cert-badge">تقرير تقييم للمشروع</div>
     </div>
     <div class="cert-number">
       CERT-ID: DZA-2026-0529<br>
@@ -938,7 +993,7 @@
       <div class="dev-meta">
         <span>📍 الجزائر</span>
         <span>🔗 github.com/Nadirinfograph23</span>
-        <span>🌐 dz-gpt.vercel.app</span>
+        <span>🌐 dzagent.app</span>
       </div>
     </div>
     <div class="dev-badge">🏗️ Full-Stack AI Dev</div>
@@ -1143,8 +1198,8 @@
     <div class="opinion-author">
       <div class="opinion-avatar">R</div>
       <div>
-        <div class="opinion-name">Replit AI Evaluation System</div>
-        <div class="opinion-role">Technical Assessment Engine — May 2026</div>
+        <div class="opinion-name">Project Evaluation Summary</div>
+        <div class="opinion-role">Independent technical review</div>
       </div>
     </div>
   </div>
@@ -1167,7 +1222,7 @@
     <div class="sig-center" style="display:flex; flex-direction:column; align-items:center;">
       <div class="sig-stamp">
         <div class="stamp-icon">🏆</div>
-        <div class="stamp-text">REPLIT<br>CERTIFIED<br>2026</div>
+        <div class="stamp-text">PROJECT<br>REVIEW<br>2026</div>
       </div>
     </div>
 
@@ -1179,12 +1234,9 @@
         </svg>
       </div>
       <div class="sig-line" style="direction:ltr;"></div>
-      <div class="sig-name">Replit Evaluation Engine</div>
-      <div class="sig-role">AI Platform Assessor</div>
-      <div class="digital-sig">
-        SHA256: 7f4e2a9b1c8d3f6e5a2b9c4d7e1f3a8b<br>
-        SIGN: RSA-4096/F26207/DZA-2026-0529
-      </div>
+      <div class="sig-name">Project Review</div>
+      <div class="sig-role">Technical Assessment</div>
+      <div class="digital-sig">تقرير وصفي مستقل — لا يتضمن توقيعاً رقمياً أو اعتماداً من Replit</div>
     </div>
   </div>
 
@@ -1195,9 +1247,61 @@
     </div>
     <div class="footer-right">
       <div class="footer-dot"></div>
-      <div class="footer-status">VERIFIED & ACTIVE</div>
+      <div class="footer-status">PROJECT REVIEW</div>
     </div>
   </div>
+
+</div>
+<div class="certificate-panel" id="panel-openai" role="tabpanel" aria-labelledby="tab-openai" hidden>
+  <main class="openai-certificate" dir="rtl">
+    <div class="oa-glow"></div>
+    <header class="oa-header">
+      <div class="oa-brand"><img src="https://cdn.simpleicons.org/openai/FFFFFF" alt="OpenAI"/><div><strong>OpenAI</strong><small>INDEPENDENT AI-ASSISTED REVIEW</small></div></div>
+      <span class="oa-label">تقرير تقييم تقني مستقل</span>
+    </header>
+    <section class="oa-hero">
+      <div class="oa-kicker">PROJECT QUALITY & ENGINEERING REVIEW</div>
+      <h1>DZ AGENT</h1>
+      <p>تقييم شامل لمنظومة وكيل الذكاء الاصطناعي وتجربة الاستخدام والبنية التقنية</p>
+      <div class="oa-verdict"><b>ممتاز</b><span>تقدير نوعي للمشروع وفق مراجعة المستودع والخصائص الموثقة</span></div>
+    </section>
+    <section class="oa-meta">
+      <div><small>المشروع</small><strong>DZ Agent</strong></div>
+      <div><small>المطوّر</small><strong>Nadir Houamria</strong></div>
+      <div><small>المستودع</small><strong>Nadirinfograph23/DZ-GPT</strong></div>
+    </section>
+    <section class="oa-section">
+      <h2>محاور التقييم الرئيسية</h2>
+      <div class="oa-grid">
+        <article class="oa-card"><strong>هندسة الوكيل وتنسيق النماذج</strong><p>تصميم متعدد المزودين مع توجيه المهام بين النماذج والأدوات، بما يمنح النظام مرونة في التعامل مع أنواع مختلفة من الطلبات.</p><em>التقدير: قوي جداً</em></article>
+        <article class="oa-card"><strong>الهوية الجزائرية وفهم اللغة</strong><p>اهتمام واضح بالعربية والدارجة الجزائرية والسياق المحلي، مع دعم احتياجات عملية مرتبطة بالخدمات والمعلومات الجزائرية.</p><em>التقدير: نقطة تميّز أساسية</em></article>
+        <article class="oa-card"><strong>البحث والبيانات المتغيرة</strong><p>فصل مقصود بين الإجابات المعرفية الثابتة والمعلومات التي تتطلب تحديثاً أو تحققاً من مصادر خارجية.</p><em>التقدير: بنية واعدة</em></article>
+        <article class="oa-card"><strong>الأدوات والتكاملات</strong><p>توسيع قدرات الوكيل عبر أدوات متخصصة وتكامل GitHub وسير عمل تطويري، بدلاً من حصره في المحادثة النصية.</p><em>التقدير: متقدم</em></article>
+        <article class="oa-card"><strong>تجربة المستخدم والواجهة</strong><p>منظومة متعددة الأقسام والخدمات، مع هوية DZ واضحة واهتمام بالوصول عبر الهاتف والواجهات العربية.</p><em>التقدير: جيد جداً وقابل للتحسين المستمر</em></article>
+        <article class="oa-card"><strong>البنية والاستضافة</strong><p>اعتماد Cloudflare Workers كبيئة تشغيل للواجهة الخلفية، مع فصل الخدمات والوحدات لتسهيل التطوير والصيانة.</p><em>التقدير: اختيار معماري مناسب</em></article>
+      </div>
+    </section>
+    <section class="oa-section">
+      <h2>نقاط القوة الهندسية</h2>
+      <ul class="oa-list">
+        <li><b>تخصص محلي واضح:</b> المنتج لا يكتفي بواجهة دردشة عامة، بل يستهدف احتياجات المستخدم الجزائري واللغة المحلية.</li>
+        <li><b>تعدد القدرات:</b> الجمع بين المحادثة، البحث، الأدوات، والواجهات المتخصصة يوسّع حالات الاستخدام.</li>
+        <li><b>قابلية التطوير:</b> وجود وحدات وصفحات وخدمات منفصلة يساعد على إضافة الميزات مع تقليل تداخل المسؤوليات.</li>
+        <li><b>الاهتمام بالتحقق:</b> اعتماد الاختبارات قبل الدمج والنشر مبدأ مهم للحفاظ على الاستقرار ومنع التراجعات.</li>
+      </ul>
+    </section>
+    <section class="oa-section">
+      <h2>فرص التطوير ذات الأولوية</h2>
+      <ul class="oa-list">
+        <li><b>قياس الأداء:</b> إضافة اختبارات معيارية موحدة لزمن الاستجابة وجودة الإجابات واستهلاك الموارد عبر سيناريوهات ثابتة.</li>
+        <li><b>التقييم المستمر:</b> بناء مجموعة اختبارات عربية/دارجة تغطي دقة الاسترجاع، صحة المصادر، والتعامل مع الأسئلة الملتبسة.</li>
+        <li><b>الأمان:</b> توسيع اختبارات الصلاحيات والتحقق من المدخلات وحدود المعدل وحماية الأسرار.</li>
+        <li><b>الموثوقية:</b> مراقبة الأخطاء والتوافر وتوثيق سلوك fallback عند تعطل مزود أو أداة خارجية.</li>
+      </ul>
+    </section>
+    <div class="oa-note"><b>منهجية وحدود التقرير:</b> هذا تقييم نوعي مستقل صيغ بمساعدة الذكاء الاصطناعي بالاستناد إلى معلومات المشروع ومراجعة ملفات المستودع المتاحة. لا يمثل اختبار اختراق أو تدقيقاً شاملاً لكل مسار برمجي أو قياساً ميدانياً للأداء، ولا يصدر عن OpenAI ولا يعني اعتماداً أو شراكة أو مصادقة رسمية منها. لا تُعرض درجات رقمية أو أرقام تشغيلية غير متحقق منها.</div>
+    <footer class="oa-footer"><span>DZ AGENT · TECHNICAL PROJECT ASSESSMENT</span><span>Prepared for professional portfolio use</span></footer>
+  </main>
 </div>
 
 <!-- ===== FLOATING QUICK NAV ===== -->
@@ -1221,62 +1325,62 @@
       <span class="qnav-cert-text"><span class="qnav-cert-label">الرئيسية</span><span class="qnav-cert-sub">Home</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/dz-agent">
+    <a class="qnav-cert-item" href="https://dzagent.app/dz-agent">
       <span class="qnav-cert-icon" style="color:#4ade80">🤖</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">DZ Agent</span><span class="qnav-cert-sub">AI Chat</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/dzchat">
+    <a class="qnav-cert-item" href="https://dzagent.app/dzchat">
       <span class="qnav-cert-icon" style="color:#38bdf8">💬</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">DZ Chat</span><span class="qnav-cert-sub">Live Chat</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/quran">
+    <a class="qnav-cert-item" href="https://dzagent.app/quran">
       <span class="qnav-cert-icon" style="color:#fbbf24">📖</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">القرآن AI</span><span class="qnav-cert-sub">AI Quran</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/dz-tube">
+    <a class="qnav-cert-item" href="https://dzagent.app/dz-tube">
       <span class="qnav-cert-icon" style="color:#f87171">▶️</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">DZ Tube</span><span class="qnav-cert-sub">Video AI</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/tools">
+    <a class="qnav-cert-item" href="https://dzagent.app/tools">
       <span class="qnav-cert-icon" style="color:#fb923c">🛠️</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">الأدوات</span><span class="qnav-cert-sub">Tools</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/web-builder">
+    <a class="qnav-cert-item" href="https://dzagent.app/web-builder">
       <span class="qnav-cert-icon" style="color:#a78bfa">🌐</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">Web Builder</span><span class="qnav-cert-sub">Site Builder</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/ocr-dz">
+    <a class="qnav-cert-item" href="https://dzagent.app/ocr-dz">
       <span class="qnav-cert-icon" style="color:#f472b6">🔍</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">OCR DZ</span><span class="qnav-cert-sub">Text Scanner</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/excel">
+    <a class="qnav-cert-item" href="https://dzagent.app/excel">
       <span class="qnav-cert-icon" style="color:#4ade80">📊</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">DZ Excel</span><span class="qnav-cert-sub">Smart Sheets</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/le3ba">
+    <a class="qnav-cert-item" href="https://dzagent.app/le3ba">
       <span class="qnav-cert-icon" style="color:#fb7185">🎮</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">DZ Le3ba</span><span class="qnav-cert-sub">Word Games</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/github-agent">
+    <a class="qnav-cert-item" href="https://dzagent.app/github-agent">
       <span class="qnav-cert-icon" style="color:#60a5fa">🐙</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">DZ GitHub</span><span class="qnav-cert-sub">Git Deploy</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item" href="https://dz-gpt.vercel.app/radio">
+    <a class="qnav-cert-item" href="https://dzagent.app/radio">
       <span class="qnav-cert-icon" style="color:#38bdf8">📻</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">DZ Radio</span><span class="qnav-cert-sub">Live Radio</span></span>
       <span class="qnav-cert-arrow">›</span>
     </a>
-    <a class="qnav-cert-item active" href="https://dz-gpt.vercel.app/dz-agent-certificate.html">
+    <a class="qnav-cert-item active" href="https://dzagent.app/dz-agent-certificate.html">
       <span class="qnav-cert-icon" style="color:#f59e0b">🏆</span>
       <span class="qnav-cert-text"><span class="qnav-cert-label">Certificate</span><span class="qnav-cert-sub">شهادة DZ Agent</span></span>
       <span class="qnav-cert-arrow" style="color:#f59e0b">●</span>
@@ -1312,5 +1416,18 @@
     }
   })
 </script>
+
+<script>
+function switchCertificate(name){
+  const replit=name==='replit';
+  document.getElementById('panel-replit').hidden=!replit;
+  document.getElementById('panel-openai').hidden=replit;
+  document.getElementById('tab-replit').setAttribute('aria-selected',String(replit));
+  document.getElementById('tab-openai').setAttribute('aria-selected',String(!replit));
+  document.title=replit?'شهادة تقييم DZ Agent — Replit':'تقرير تقييم DZ Agent — OpenAI';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+
 </body>
 </html>

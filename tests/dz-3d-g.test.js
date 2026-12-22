@@ -1,15 +1,22 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { DZ_3D_GAMES, DZ_3D_CATEGORIES } from '../src/lib/dz-3d-games.js';
+import { DZ_3D_GAMES, DZ_3D_CATEGORIES, DZ_3D_FEATURED_IDS } from '../src/lib/dz-3d-games.js';
 
 assert.ok(DZ_3D_GAMES.length >= 20, 'the browser game library should start with a meaningful curated catalogue');
 assert.equal(new Set(DZ_3D_GAMES.map((game) => game.id)).size, DZ_3D_GAMES.length, 'game IDs must be unique');
 assert.ok(DZ_3D_GAMES.every((game) => /^https:\/\//.test(game.url)), 'every game must have a secure direct browser URL');
 assert.ok(DZ_3D_GAMES.every((game) => game.title && game.description && game.gradient), 'every game needs complete display metadata');
 assert.ok(DZ_3D_GAMES.some((game) => game.id === 'ghostrun-arcade' && game.url.startsWith('https://kdcyberdude.github.io/ghostrun-arcade/')), 'GhostRun Arcade must be included');
-assert.ok(DZ_3D_GAMES.some((game) => game.id === 'nfs-most-wanted-online' && game.category === 'racing' && game.url === 'https://web.nfsmwo.com/' && game.embedUrl === 'https://web.nfsmwo.com/'), 'Need for Speed Most Wanted Online must be listed with its browser player URL');
+assert.ok(DZ_3D_GAMES.some((game) => game.id === 'nfs-most-wanted-online' && game.category === 'racing' && game.url === 'https://web.nfsmwo.com/'), 'Need for Speed Most Wanted Online must retain its official launch URL');
 assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').length >= 5, 'Quenq browser games should be included');
-assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').every((game) => game.embedUrl && /^https:\/\//.test(game.embedUrl)), 'Quenq games should use secure iframe URLs');
+assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').every((game) => /^https:\/\//.test(game.url)), 'Quenq games should use secure official source URLs');
+assert.ok(DZ_3D_GAMES.some((game) => game.id === 'quenq-arcade-library' && game.url === 'https://quenq.com/arcade/' && !game.embedUrl), 'the Quenq Arcade directory should remain available through its official page until its player frame is verified');
+assert.ok(['quenq-minecraft','quenq-dr-driving','quenq-hill-climb','quenq-diamond-rush','quenq-angry-birds'].every((id) => DZ_3D_GAMES.some((game) => game.id === id)), 'all additional playable Quenq apps must be listed');
+assert.ok(['quenq-san-andreas','quenq-vice-city','quenq-gta-3'].every((id) => DZ_3D_FEATURED_IDS.includes(id)), 'the complete GTA trilogy should be prioritized in featured games');
+assert.ok(DZ_3D_GAMES.every((game) => !game.embedUrl), 'all games must launch from their original source pages, without internal iframe playback');
+
+assert.ok(['quenq-project-igi','quenq-zuma','quenq-diamond-rush','quenq-arcade-library'].every((id) => !DZ_3D_GAMES.find((game) => game.id === id)?.embedUrl), 'unverified Quenq player URLs must not be guessed or embedded');
+assert.ok(DZ_3D_GAMES.some((game) => game.id === 'quenq-gta-v-external' && !game.embedUrl && /غير رسمي/.test(game.description)), 'GTA V external listing must be clearly marked as unofficial and not embedded');
 assert.ok(DZ_3D_GAMES.some((game) => game.aiBuilt && game.aiLabel), 'the catalogue should identify AI-created games');
 const requestedBrowserGames = [
   ['krunker-io', 'https://krunker.io/'],
@@ -38,8 +45,7 @@ const styles = fs.readFileSync(new URL('../src/styles/dz-3d-g.css', import.meta.
 const appStyles = fs.readFileSync(new URL('../src/App.css', import.meta.url), 'utf8');
 const routes = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
 const home = fs.readFileSync(new URL('../src/pages/DZHome.tsx', import.meta.url), 'utf8');
-assert.match(page, /<iframe/, 'DZ 3D G should provide an in-page embedded player');
-assert.match(page, /onPlayEmbedded/, 'game cards should expose the embedded player action');
+assert.doesNotMatch(page, /<iframe|embeddedGame|onPlayEmbedded|embedUrl/, 'games must launch externally without an in-page player');
 assert.match(page, /target="_blank"/, 'games should retain direct launch links');
 assert.match(page, /DZ_3D_CATEGORIES/, 'page should render data-driven categories');
 assert.match(page, /dz3dg-carousel-viewport/, 'featured games should use a dedicated swipeable carousel');

@@ -1,0 +1,51 @@
+name: DZ 3D G and Certificate Regression
+
+on:
+  push:
+    branches:
+      - feat/quenq-browser-games-20261222
+    paths:
+      - 'public/dz-agent-certificate.html'
+      - 'src/pages/DZ3DG.tsx'
+      - 'src/lib/dz-3d-games.js'
+      - 'src/styles/dz-3d-g.css'
+      - 'tests/dz-3d-g.test.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dz3dg-certificate-pr-ci.yml'
+  pull_request:
+    branches:
+      - devin/1774405518-init-dz-gpt
+    paths:
+      - 'public/dz-agent-certificate.html'
+      - 'src/pages/DZ3DG.tsx'
+      - 'src/lib/dz-3d-games.js'
+      - 'src/styles/dz-3d-g.css'
+      - 'tests/dz-3d-g.test.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dz3dg-certificate-pr-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  regression-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Use public npm tarballs
+        run: sed -i 's#http://package-firewall\\.replit\\.local/npm/#https://registry.npmjs.org/#g' package-lock.json
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Apply repository compatibility patches
+        run: npm run postinstall
+      - name: Apply Cloudflare YouTube intent compatibility patch
+        run: node scripts/patch-youtube-worker-intent.js
+      - name: Run full regression suite and production asset build
+        run: npm run build

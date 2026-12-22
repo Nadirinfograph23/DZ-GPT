@@ -81,6 +81,8 @@ assert.ok(home.indexOf("id: 'le3ba'") < home.indexOf("id: 'dz-3d-g'"), 'DZ 3D G 
 assert.ok(quickNav.indexOf("path: '/le3ba'") < quickNav.indexOf("path: '/dz-3d-g'"), 'floating navigation should place DZ 3D G immediately after DZ LE3BA');
 assert.match(quickNav, /path: '\/dz-3d-g'[\s\S]*?label: 'DZ 3D G'[\s\S]*?<Box size=\{18\}/, 'floating navigation should show a dedicated DZ 3D G icon');
 assert.match(routes, /path="\/certificate"[\s\S]*?<DZCertificate \/>/, 'certificate should have an in-app route');
-assert.match(certificatePage, /iframe[\s\S]*src="\/dz-agent-certificate\.html"/, 'certificate content should render inside the same-site page');
+assert.match(certificatePage, /import certificateHtml from ['"]\.\.\/\.\.\/public\/dz-agent-certificate\.html\?raw['"]/, 'certificate HTML should be bundled into the page so it cannot be lost behind SPA fallback');
+assert.match(certificatePage, /srcDoc=\{certificateHtml\}/, 'certificate should render from bundled HTML without a separate static-file request');
+assert.match(certificatePage, /height: 'calc\(100dvh - 58px\)'/, 'certificate frame should fill the available mobile viewport height');
 assert.match(app, /navigate\('\/certificate'\)/, 'header certificate badge should navigate in-app without opening a new tab');
 console.log('DZ 3D G browser game library tests passed');

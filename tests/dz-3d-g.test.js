@@ -43,8 +43,8 @@ assert.match(page, /onPlayEmbedded/, 'game cards should expose the embedded play
 assert.match(page, /target="_blank"/, 'games should retain direct launch links');
 assert.match(page, /DZ_3D_CATEGORIES/, 'page should render data-driven categories');
 assert.match(page, /dz3dg-carousel-viewport/, 'featured games should use a dedicated swipeable carousel');
-assert.match(appStyles, /body:has\\(\\.dz3dg-root\\)[\\s\\S]*?overflow-y:\\s*auto/, 'DZ 3D G must opt out of the global body overflow lock so the page can scroll vertically');
-assert.match(appStyles, /body:has\\(\\.dz3dg-root\\)[\\s\\S]*?-webkit-overflow-scrolling:\\s*touch/, 'DZ 3D G page scrolling should retain native touch momentum');
+assert.match(appStyles, /body:has\(\.dz3dg-root\)[\s\S]*?overflow-y:\s*auto/, 'DZ 3D G must opt out of the global body overflow lock so the page can scroll vertically');
+assert.match(appStyles, /body:has\(\.dz3dg-root\)[\s\S]*?-webkit-overflow-scrolling:\s*touch/, 'DZ 3D G page scrolling should retain native touch momentum');
 assert.match(styles, /-webkit-overflow-scrolling:touch/, 'horizontal sections should support native momentum scrolling on touch devices');
 assert.match(styles, /touch-action:pan-x pan-y/, 'touch scrolling should preserve both horizontal carousel and vertical page gestures');
 assert.match(page, /setInterval\(\(\) =>/, 'featured carousel should advance automatically');

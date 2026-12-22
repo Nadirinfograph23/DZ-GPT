@@ -53,6 +53,9 @@ assert.match(certificate, /id="tab-replit"/, 'certificate page should provide a 
 assert.match(certificate, /id="tab-openai"/, 'certificate page should provide a ChatGPT assessment tab');
 assert.match(certificate, /id="panel-replit"/, 'Replit assessment panel should exist');
 assert.match(certificate, /id="panel-openai"/, 'ChatGPT assessment panel should exist');
+assert.match(certificate, /id="tab-openai" href="#panel-openai"/, 'OpenAI tab should retain a native fragment link when embedded JavaScript is unavailable');
+assert.match(certificate, /#panel-openai:target\{display:block!important\}/, 'OpenAI panel should have a CSS fragment fallback independent of JavaScript');
+assert.match(certificate, /body:has\(#panel-openai:target\) #panel-replit\{display:none!important\}/, 'CSS fallback should hide only the Replit panel while OpenAI is selected');
 assert.match(certificate, /DZAG-CHATGPT-2026-1222/, 'ChatGPT assessment should carry a visible reference number');
 assert.match(certificate, /ChatGPT · GPT-6/, 'the assessment issuer must be clearly identified as ChatGPT');
 assert.match(certificate, /بعد مراجعة بنية DZ AGENT ووظائفه ومسارات استخدامه أثناء التطوير/, 'ChatGPT assessment should include the approved direct project review');

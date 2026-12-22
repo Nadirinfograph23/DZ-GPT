@@ -108,7 +108,7 @@ export default function DZ3DG() {
 
       <section className="dz3dg-section dz3dg-library">
         <div className="dz3dg-section-heading"><div><span>THE GAME LIBRARY</span><h2>{activeCategory === 'all' ? 'مكتبة الألعاب' : DZ_3D_CATEGORIES.find((category) => category.id === activeCategory)?.label}</h2></div><span className="dz3dg-section-count">{filteredGames.length} لعبة</span></div>
-        {filteredGames.length ? <div className="dz3dg-grid">{filteredGames.map((game, index) => <GameCard key={game.id} game={game} index={index} />)}</div> : <div className="dz3dg-empty"><Gamepad2 size={30} /><strong>لم نعثر على ألعاب مطابقة</strong><span>جرّب تغيير كلمة البحث أو التصنيف.</span></div>}
+        {filteredGames.length ? <div className="dz3dg-grid">{filteredGames.map((game, index) => <GameCard key={game.id} game={game} index={index} onPlayEmbedded={setEmbeddedGame} />)}</div> : <div className="dz3dg-empty"><Gamepad2 size={30} /><strong>لم نعثر على ألعاب مطابقة</strong><span>جرّب تغيير كلمة البحث أو التصنيف.</span></div>}
       </section>
 
       <footer className="dz3dg-footer">

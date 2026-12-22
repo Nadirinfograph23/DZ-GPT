@@ -12,27 +12,27 @@ const WINDOW_DAYS = 14;
 const CREATOR_WINDOW_DAYS = 365;
 const MAX_ITEMS = 300;
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
-const TRAILER_TITLE_RE = /(?:\\btrailer\\b|\\bteaser\\b|\\bofficial\\s+preview\\b|\\bfirst\\s+look\\b|\\bsneak\\s+peek\\b|إعلان|تشويقي)/i;
+const TRAILER_TITLE_RE = /(?:\btrailer\b|\bteaser\b|\bofficial\s+preview\b|\bfirst\s+look\b|\bsneak\s+peek\b|إعلان|تشويقي)/i;
 
 export function decodeXml(value = '') {
   return String(value)
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
 }
 
 function xmlText(block, tag) {
-  const escaped = tag.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
-  const match = block.match(new RegExp('<' + escaped + '(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</' + escaped + '>'));
-  return match ? decodeXml(match[1].replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1').trim()) : '';
+  const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = block.match(new RegExp('<' + escaped + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + escaped + '>'));
+  return match ? decodeXml(match[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim()) : '';
 }
 
 export function extractYoutubeChannelId(html = '') {
   const patterns = [
     /<meta[^>]+itemprop=["']channelId["'][^>]+content=["'](UC[A-Za-z0-9_-]{22})["']/i,
-    /["'](?:channelId|externalId|browseId)["']\\s*:\\s*["'](UC[A-Za-z0-9_-]{22})["']/,
-    /feeds\\/videos\\.xml\\?channel_id=(UC[A-Za-z0-9_-]{22})/,
+    /["'](?:channelId|externalId|browseId)["']\s*:\s*["'](UC[A-Za-z0-9_-]{22})["']/,
+    /feeds\/videos\.xml\?channel_id=(UC[A-Za-z0-9_-]{22})/,
   ];
   for (const pattern of patterns) {
     const match = String(html).match(pattern);
@@ -42,7 +42,7 @@ export function extractYoutubeChannelId(html = '') {
 }
 
 export function parseYoutubeFeed(xml = '') {
-  return [...String(xml).matchAll(/<entry>([\\s\\S]*?)<\\/entry>/g)].map((match) => {
+  return [...String(xml).matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((match) => {
     const block = match[1];
     const videoId = xmlText(block, 'yt:videoId');
     const title = xmlText(block, 'title');
@@ -65,7 +65,7 @@ export function isOfficialTrailerTitle(title = '') {
 function youtubeChannelUrl(url) {
   try {
     const parsed = new URL(url);
-    return /(^|\\.)youtube\\.com$/i.test(parsed.hostname) ? parsed.toString() : null;
+    return /(^|\.)youtube\.com$/i.test(parsed.hostname) ? parsed.toString() : null;
   } catch {
     return null;
   }
@@ -146,7 +146,7 @@ export async function discoverFeed({ fetcher = fetch, sources = buildPublisherDi
     const batch = sources.slice(index, index + 3);
     await Promise.all(batch.map(async (source) => {
       try {
-        let channelId = channelIds[source.id] || String(source.url).match(/youtube\\.com\\/channel\\/(UC[A-Za-z0-9_-]{22})/i)?.[1];
+        let channelId = channelIds[source.id] || String(source.url).match(/youtube\.com\/channel\/(UC[A-Za-z0-9_-]{22})/i)?.[1];
         if (!channelId) {
           const response = await fetcher(source.url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; DZVisionFeedBot/1.0)' }, signal: AbortSignal.timeout(15000) });
           if (!response.ok) throw new Error('channel page HTTP ' + response.status);
@@ -198,7 +198,7 @@ export async function runSync() {
   const previous = await loadPrevious();
   const result = await discoverFeed({ previous });
   await mkdir(path.dirname(OUTPUT), { recursive: true });
-  await writeFile(OUTPUT, JSON.stringify(result.payload, null, 2) + '\\n', 'utf8');
+  await writeFile(OUTPUT, JSON.stringify(result.payload, null, 2) + '\n', 'utf8');
   console.log('[DZ VISION feed] sources checked:', result.checked, 'videos:', result.payload.items.length, 'errors:', result.errors.length);
   for (const error of result.errors) console.warn('[DZ VISION feed]', error);
   return result;

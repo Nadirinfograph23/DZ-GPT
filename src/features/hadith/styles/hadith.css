@@ -1,0 +1,15 @@
+.me-hadith-library{display:flex;flex-direction:column;gap:13px}
+.me-hadith-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.me-hadith-toolbar label{display:flex;flex-direction:column;gap:6px;color:var(--aq-muted);font-size:11px}
+.me-hadith-toolbar select,.me-hadith-search input{width:100%;min-width:0;min-height:43px;padding:9px 12px;border:1px solid var(--aq-border);border-radius:12px;background:var(--aq-surface);color:var(--aq-text);font:inherit;font-size:12px}
+.me-hadith-search input{text-align:right}
+.me-hadith-count,.me-hadith-disclaimer{color:var(--aq-muted);font-size:11px;line-height:1.8}
+.me-hadith-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.me-hadith-results>button{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;padding:13px;border:1px solid var(--aq-border);border-radius:14px;background:var(--aq-surface);color:var(--aq-text);text-align:right;cursor:pointer}
+.me-hadith-results>button.is-selected{border-color:var(--aq-accent);background:var(--aq-accent-soft)}
+.me-hadith-result-meta,.me-hadith-results small{color:var(--aq-accent);font-size:10px}
+.me-hadith-result-text{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:4;font-family:'Amiri Quran','Noto Naskh Arabic',serif;font-size:16px;line-height:2}
+.me-hadith-state,.me-hadith-error{padding:18px;border:1px solid var(--aq-border);border-radius:14px;background:var(--aq-surface);color:var(--aq-muted);font-size:12px}
+.me-hadith-error{color:#d77b72}.me-hadith-error button{margin-right:10px}
+.me-hadith-reader{scroll-margin-top:18px}
+@media(max-width:650px){.me-hadith-toolbar,.me-hadith-results{grid-template-columns:1fr}.me-hadith-result-text{-webkit-line-clamp:3}}

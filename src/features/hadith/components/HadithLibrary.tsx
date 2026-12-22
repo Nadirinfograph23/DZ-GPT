@@ -34,7 +34,7 @@ export default function HadithLibrary() {
     }).catch(reason => active && setError(reason instanceof Error ? reason.message : 'تعذر تحميل قائمة الكتب.'))
       .finally(() => active && setLoading(false))
     return () => { active = false }
-  }, [provider])
+  }, [provider, retryKey])
 
   useEffect(() => {
     if (!bookId) return
@@ -64,7 +64,7 @@ export default function HadithLibrary() {
 
   return <div className="me-hadith-library" dir="rtl">
     <div className="me-hadith-toolbar">
-      <label>مصدر البيانات<select value={provider} onChange={event => setProvider(event.target.value as Provider)}><option value="fawaz">المصدر الأساسي — Hadith API</option><option value="ahmed">المصدر الثانوي — الكتب التسعة</option></select></label>
+      <label>مصدر البيانات<select value={provider} onChange={event => setProvider(event.target.value as Provider)}><option value="fawaz">المصدر الأساسي — فواز أحمد</option><option value="ahmed">المصدر الثانوي — أحمد بسيط</option></select></label>
       <label>الكتاب<select value={bookId} onChange={event => setBookId(event.target.value)}>{books.map(book => <option key={book.id} value={book.id}>{book.name}</option>)}</select></label>
       <label>الباب<select value={chapterId} onChange={event => setChapterId(event.target.value)}><option value="">كل الأبواب</option>{chapters.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
       <label>درجة الحديث<select value={grade} onChange={event => setGrade(event.target.value)}><option value="">كل الدرجات المتاحة</option>{grades.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
@@ -82,7 +82,7 @@ export default function HadithLibrary() {
       <p className="me-reading-text">{selected.text}</p>
       {selected.narrator && <p><strong>الراوي:</strong> {selected.narrator}</p>}
       <p><strong>الدرجة:</strong> {selected.grade || 'غير متوفرة في بيانات هذا السجل'}</p>
-      <small>المصدر: {selected.source === 'fawaz' ? 'fawazahmed0/hadith-api' : 'AhmedBaset/hadith-json'}</small>
+      <small>المصدر: {selected.source === 'fawaz' ? 'المصدر الأساسي للأحاديث' : 'المصدر الثانوي للكتب التسعة'}</small>
     </article>}
     {!loading && !error && <div className="me-hadith-results">{results.slice(0, 120).map(item => <button type="button" key={item.id} className={selected?.id === item.id ? 'is-selected' : ''} onClick={() => openRecord(item)}>
       <span className="me-hadith-result-meta">{item.bookName} · رقم {item.number}{item.chapterName ? ` · ${item.chapterName}` : ''}</span>

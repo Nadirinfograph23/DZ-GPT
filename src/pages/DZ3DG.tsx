@@ -1,9 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ExternalLink, Gamepad2, Search, Sparkles, Smartphone, MonitorPlay } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { DZ_3D_CATEGORIES, DZ_3D_FEATURED_IDS, DZ_3D_GAMES } from '../lib/dz-3d-games';
-type DZ3DCategory = 'racing' | 'action' | 'arcade' | 'adventure' | 'simulation' | 'sports' | 'horror';
-type DZ3DGame = typeof DZ_3D_GAMES[number];
+import { DZ_3D_CATEGORIES, DZ_3D_FEATURED_IDS, DZ_3D_GAMES, type DZ3DCategory, type DZ3DGame } from '../lib/dz-3d-games';
 import '../styles/dz-3d-g.css';
 
 function GameCard({ game, index }: { game: DZ3DGame; index: number }) {

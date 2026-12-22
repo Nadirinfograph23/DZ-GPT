@@ -25,7 +25,7 @@ export default function HadithLibrary() {
     let active = true
     setLoading(true); setError('')
     const load = provider === 'fawaz'
-      ? getFawazBooks().then(items => items.map(item => ({ id: item.book, name: item.book, edition: item })))
+      ? getFawazBooks().then(items => items.map(item => ({ id: item.book, name: ({ bukhari: 'صحيح البخاري', muslim: 'صحيح مسلم', abudawud: 'سنن أبي داود', tirmidhi: 'جامع الترمذي', nasai: 'سنن النسائي', ibnmajah: 'سنن ابن ماجه', malik: 'موطأ مالك', ahmad: 'مسند أحمد', darimi: 'سنن الدارمي' } as Record<string, string>)[item.book] || 'كتاب السنة', edition: item })))
       : Promise.resolve(NINE_BOOKS.map(item => ({ id: item.id, name: item.name })))
     load.then(items => {
       if (!active) return

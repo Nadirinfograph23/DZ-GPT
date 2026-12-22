@@ -155,6 +155,22 @@ const SECTIONS = [
     ),
   },
   {
+    id: 'dz-3d-g',
+    label: 'DZ 3D G',
+    sublabel: 'ألعاب متقدمة تعمل عبر المتصفح',
+    path: '/dz-3d-g',
+    gradient: 'linear-gradient(145deg, #e50914 0%, #74151d 100%)',
+    bgGlow: 'rgba(229,9,20,0.16)',
+    icon: (
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="10" width="38" height="28" rx="9" stroke="rgba(255,255,255,0.95)" strokeWidth="2.2"/>
+        <path d="M16 19v10M11 24h10" stroke="rgba(255,255,255,0.95)" strokeWidth="2.8" strokeLinecap="round"/>
+        <circle cx="31" cy="21" r="2" fill="white"/><circle cx="36" cy="27" r="2" fill="white"/>
+        <path d="M24 8l2-4 2 4M24 40l2 4 2-4" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" strokeLinecap="round"/>
+      </svg>
+    ),
+  },
+  {
     id: 'ocr-dz',
     label: 'OCR DZ',
     sublabel: 'استخراج النصوص',

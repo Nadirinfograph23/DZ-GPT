@@ -13,7 +13,7 @@ export default function DZCertificate() {
         <strong style={{ fontSize: 15 }}>شهادة التقييم التقني — DZ AGENT</strong>
       </header>
       <iframe
-        title="شهادة تقييم DZ Agent — Replit وChatGPT"
+        title="شهادة تقييم DZ Agent — Replit وOpenAI"
         srcDoc={certificateHtml}
         loading="eager"
         style={{ width: '100%', maxWidth: '100%', minWidth: 0, height: 'calc(100dvh - 58px)', minHeight: 0, flex: '1 1 0', border: 0, display: 'block', background: '#0e1525', overscrollBehavior: 'contain' }}

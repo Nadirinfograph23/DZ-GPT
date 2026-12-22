@@ -329,3 +329,28 @@
 @media(max-width:600px){.me-reading-text,.me-adhkar-text{font-size:15px;line-height:2.15}.me-hisn-entry{padding:14px}}
 
 .me-book-card.is-selected,.me-book-card[aria-pressed="true"]{border-color:var(--aq-accent);background:linear-gradient(110deg,var(--aq-accent-soft),var(--aq-surface));box-shadow:0 0 0 1px color-mix(in srgb,var(--aq-accent) 24%,transparent)}
+
+
+/* Arabic reading direction and automatic focus on the selected hadith */
+.me-hub {
+  direction: rtl;
+  text-align: right;
+}
+.me-hub .me-detail-view,
+.me-hub .me-reading-card,
+.me-hub .me-reading-card h2,
+.me-hub .me-reading-card p,
+.me-hub .me-reading-card small,
+.me-hub .me-book-meta,
+.me-hub .me-book-meta strong,
+.me-hub .me-book-meta em,
+.me-hub .me-book-meta small,
+.me-hub .me-search-card input {
+  direction: rtl;
+  text-align: right;
+}
+.me-reading-card {
+  scroll-margin-top: 18px;
+  text-align: right;
+}
+.me-reading-close { float: left; }

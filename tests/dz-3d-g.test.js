@@ -45,6 +45,21 @@ const styles = fs.readFileSync(new URL('../src/styles/dz-3d-g.css', import.meta.
 const appStyles = fs.readFileSync(new URL('../src/App.css', import.meta.url), 'utf8');
 const routes = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
 const home = fs.readFileSync(new URL('../src/pages/DZHome.tsx', import.meta.url), 'utf8');
+const certificate = fs.readFileSync(new URL('../public/dz-agent-certificate.html', import.meta.url), 'utf8');
+assert.match(certificate, /id="tab-replit"/, 'certificate page should provide a Replit assessment tab');
+assert.match(certificate, /id="tab-openai"/, 'certificate page should provide a ChatGPT assessment tab');
+assert.match(certificate, /id="panel-replit"/, 'Replit assessment panel should exist');
+assert.match(certificate, /id="panel-openai"/, 'ChatGPT assessment panel should exist');
+assert.match(certificate, /DZAG-CHATGPT-2026-1222/, 'ChatGPT assessment should carry a visible reference number');
+assert.match(certificate, /ChatGPT · GPT-6/, 'the assessment issuer must be clearly identified as ChatGPT');
+assert.match(certificate, /لا تصدر عن شركة OpenAI/, 'the assessment must not imply official OpenAI certification');
+assert.match(certificate, /لا تمثل شهادة رسمية صادرة عن Replit/, 'the Replit review must not imply official Replit certification');
+assert.match(certificate, /@media\s*\(max-width:\s*600px\)/, 'certificate must include mobile layout rules');
+assert.match(certificate, /@media\s*\(min-width:\s*601px\)\s*and\s*\(max-width:\s*860px\)/, 'certificate must include tablet layout rules');
+assert.match(certificate, /@media\s+print/, 'certificate must include print layout rules');
+assert.doesNotMatch(certificate, /RSA-4096|SHA256:\s*[a-f0-9]{16,}/i, 'certificate must not display fabricated cryptographic signatures');
+assert.doesNotMatch(certificate, /dz-gpt\.vercel\.app/, 'certificate navigation must use the current production hostname');
+
 assert.doesNotMatch(page, /<iframe|embeddedGame|onPlayEmbedded|embedUrl/, 'games must launch externally without an in-page player');
 assert.match(page, /target="_blank"/, 'games should retain direct launch links');
 assert.match(page, /DZ_3D_CATEGORIES/, 'page should render data-driven categories');

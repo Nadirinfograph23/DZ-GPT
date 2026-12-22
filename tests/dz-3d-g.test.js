@@ -7,6 +7,7 @@ assert.equal(new Set(DZ_3D_GAMES.map((game) => game.id)).size, DZ_3D_GAMES.lengt
 assert.ok(DZ_3D_GAMES.every((game) => /^https:\/\//.test(game.url)), 'every game must have a secure direct browser URL');
 assert.ok(DZ_3D_GAMES.every((game) => game.title && game.description && game.gradient), 'every game needs complete display metadata');
 assert.ok(DZ_3D_GAMES.some((game) => game.id === 'ghostrun-arcade' && game.url.startsWith('https://kdcyberdude.github.io/ghostrun-arcade/')), 'GhostRun Arcade must be included');
+assert.ok(DZ_3D_GAMES.some((game) => game.id === 'nfs-most-wanted-online' && game.category === 'racing' && game.url === 'https://web.nfsmwo.com/' && game.embedUrl === 'https://web.nfsmwo.com/'), 'Need for Speed Most Wanted Online must be listed with its browser player URL');
 assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').length >= 5, 'Quenq browser games should be included');
 assert.ok(DZ_3D_GAMES.filter((game) => game.source === 'Quenq').every((game) => game.embedUrl && /^https:\/\//.test(game.embedUrl)), 'Quenq games should use secure iframe URLs');
 assert.ok(DZ_3D_GAMES.some((game) => game.aiBuilt && game.aiLabel), 'the catalogue should identify AI-created games');

@@ -5,6 +5,7 @@ export type HadithRecord = {
 }
 const clean = (value: unknown) => typeof value === 'string' ? value.trim() : ''
 const first = (...values: unknown[]) => values.map(clean).find(Boolean) || ''
+const toArabicGrade = (value: string) => { const v = value.toLowerCase(); if (/[\\u0600-\\u06FF]/.test(value)) return value; if (v.includes('sahih')) return 'صحيح'; if (v.includes('hasan')) return 'حسن'; if (v.includes('daif') || v.includes('da\\'if') || v.includes('weak')) return 'ضعيف'; if (v.includes('fabricated') || v.includes('mawdu')) return 'موضوع'; return value }
 
 export function normalizeFawazBook(data: any, bookId: string, bookName: string): HadithRecord[] {
   const sections = data?.metadata?.sections || {}
@@ -12,12 +13,12 @@ export function normalizeFawazBook(data: any, bookId: string, bookName: string):
   return rows.map((row: any, index: number) => {
     const sectionId = String(row?.sectionId ?? row?.section ?? row?.reference?.book ?? '')
     const grades = Array.isArray(row?.grades) ? row.grades : []
-    const grade = grades.map((item: any) => first(item?.grade, item?.name)).filter(Boolean).join('، ')
+    const grade = grades.map((item: any) => toArabicGrade(first(item?.grade, item?.name))).filter(Boolean).join('، ')
     return {
       id: `fawaz:${bookId}:${row?.hadithnumber ?? row?.number ?? index + 1}`,
       number: String(row?.hadithnumber ?? row?.number ?? index + 1),
       bookId, bookName, chapterId: sectionId,
-      chapterName: first(sections[sectionId], row?.chapterName, row?.chapter),
+      chapterName: first(sections[sectionId]).match(/[\\u0600-\\u06FF]/) ? first(sections[sectionId]) : (sectionId ? `الباب رقم ${sectionId}` : first(row?.chapterName, row?.chapter)),
       text: first(row?.text, row?.arabic, row?.hadith),
       sanad: first(row?.sanad, row?.isnad), narrator: first(row?.narrator, row?.rawi),
       grade, source: 'fawaz' as const,
@@ -34,7 +35,7 @@ export function normalizeAhmedBook(data: any, bookId: string, bookName: string):
     bookId, bookName, chapterId: String(row.chapterId ?? ''),
     chapterName: chapterNames.get(String(row.chapterId)) || '',
     // Arabic text is stored with isnad and matn together; do not fabricate a split.
-    text: clean(row.arabic), sanad: '', narrator: clean(row?.english?.narrator),
+    text: clean(row.arabic), sanad: '', narrator: clean(row?.narrator),
     grade: first(row.grade, row.hukm, row.grading), source: 'ahmed' as const,
   })).filter((item: HadithRecord) => item.text)
 }

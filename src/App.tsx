@@ -1117,10 +1117,9 @@ function App() {
 
           {/* Algeria Certificate Badge */}
           <a
-             href="/dz-agent-certificate.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="شهادة DZ Agent الجزائرية"
+            href="/certificate"
+            title="شهادة تقييم DZ Agent"
+            onClick={(e) => { e.preventDefault(); navigate('/certificate') }}
             style={{
               display: 'inline-flex',
               alignItems: 'center',

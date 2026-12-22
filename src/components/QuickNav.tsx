@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import {
   LayoutGrid, Home, Bot, MessageCircle, BookOpenCheck,
   Video, BarChart2, Wrench, Globe, ScanText, X, ChevronRight,
-  FileSpreadsheet, Gamepad2, Github, Radio, Award, Clapperboard, FolderOpen, Image
+  FileSpreadsheet, Gamepad2, Github, Radio, Award, Clapperboard, FolderOpen, Image, Box
 } from 'lucide-react'
 import '../styles/quick-nav.css'
 
@@ -29,17 +29,17 @@ const NAV_ITEMS: NavItem[] = [
   { path: '/ocr-dz',       label: 'OCR DZ',       labelEn: 'Text Scanner', icon: <ScanText size={18} />,        color: '#f472b6' },
   { path: '/excel',        label: 'DZ Excel',     labelEn: 'Smart Sheets', icon: <FileSpreadsheet size={18} />, color: '#4ade80' },
   { path: '/le3ba',        label: 'DZ Le3ba',     labelEn: 'Word Games',   icon: <Gamepad2 size={18} />,        color: '#fb7185' },
+  { path: '/dz-3d-g',       label: 'DZ 3D G',       labelEn: '3D Browser Games', icon: <Box size={18} />,           color: '#a78bfa' },
   { path: '/github-agent', label: 'DZ GitHub',    labelEn: 'Git Deploy',   icon: <Github size={18} />,          color: '#60a5fa' },
   { path: '/radio',        label: 'DZ Radio',     labelEn: 'Live Radio',   icon: <Radio size={18} />,           color: '#38bdf8' },
   { path: '/media',        label: 'DZ Media',     labelEn: 'صور وفيديو AI', icon: <Image size={18} />,           color: '#e879f9' },
   { path: '/my-projects',  label: 'مشاريعي',      labelEn: 'My Projects',  icon: <FolderOpen size={18} />,      color: '#34d399' },
   {
-    path: '/dz-agent-certificate.html',
+    path: '/certificate',
     label: 'Certificate',
     labelEn: 'شهادة DZ Agent',
     icon: <Award size={18} />,
     color: '#f59e0b',
-    external: true,
   },
 ]
 

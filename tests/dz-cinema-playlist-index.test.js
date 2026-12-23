@@ -249,7 +249,7 @@ assert.equal(synced.items[0].videoId, 'abcdefghijk');
 const genericTargets = buildPlaylistTargets([
   { id: 'trailers', title: 'Action trailers', playlistId: 'PL1234567890', section: 'trailers', kind: 'إعلان سينمائي' },
   { id: 'docs', title: 'Documentary list', playlistId: 'PL0987654321', section: 'documentary' },
-]);
+], { includeCreatorUploads: false });
 assert.equal(genericTargets.length, 2, 'standalone trailer and documentary playlists must be indexed without seriesId');
 assert.equal(genericTargets[0].seriesId, null);
 assert.equal(genericTargets[0].section, 'trailers');

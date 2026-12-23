@@ -307,85 +307,61 @@ class ComposeActivity : Activity() {
             setTextColor(AndroidColor.LTGRAY); gravity = android.view.Gravity.RIGHT
             setPadding(0, dp(7), 0, dp(20))
         })
-        val featured = listOf(
-            Triple("✦", "DZ AGENT", "/dz-agent"),
-            Triple("▶", "DZ VISION", "/dz-cinema"),
-            Triple("⚒", "DZ TOOLS", "/tools"),
-            Triple("◌", "DZ CHAT", "/dzchat")
+        // Mirror every destination card on the website's DZHome grid.
+        // DZ CHAT remains in the native header, as it does on the website.
+        val sections = listOf(
+            Triple("🧠", "DZ AGENT", "/dz-agent") to "وكيل الذكاء الاصطناعي",
+            Triple("🛠", "DZ TOOLS", "/tools") to "أدوات ذكية متعددة",
+            Triple("📖", "موسوعة المسلم", "/quran") to "القرآن • الحديث • الأذكار • القبلة",
+            Triple("🌐", "WEB BUILDER", "/web-builder") to "أنشئ موقعك بالـ AI",
+            Triple("▶", "DZ TUBE", "/dz-tube") to "تحليل فيديوهات YouTube",
+            Triple("🎬", "DZ VISION", "/dz-cinema") to "وثائقيات • أفلام • كرتون عربي",
+            Triple("▣", "OCR DZ", "/ocr-dz") to "استخراج النصوص",
+            Triple("📊", "DZ EXCEL", "/excel") to "محرر جداول ذكي + AI",
+            Triple("⌘", "DZ GITHUB", "/github-agent") to "بناء ونشر المستودعات",
+            Triple("🎮", "DZ LE3BA", "/le3ba") to "ألعاب لغوية عربية",
+            Triple("🕹", "DZ 3D G", "/dz-3d-g") to "ألعاب متقدمة تعمل عبر المتصفح",
+            Triple("📻", "DZ RADIO", "/radio") to "إذاعات جزائرية مباشرة",
+            Triple("✨", "DZ MEDIA", "/media") to "نص/صورة → صورة/فيديو",
+            Triple("📁", "مشاريعي", "/my-projects") to "مشاريع Web Builder المحفوظة",
+            Triple("ℹ", "عن DZ Agent", "/about") to "لوحة القدرات والوكلاء",
+            Triple("🏅", "Certificate", "/certificate") to "شهادة DZ Agent"
         )
-        val colors = listOf(0xFF284C91.toInt(), 0xFF9E1420.toInt(), 0xFF8A4C16.toInt(), 0xFF176B70.toInt())
-        featured.forEachIndexed { index, item ->
-            val tile = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(dp(16), dp(12), dp(16), dp(12))
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(colors[index]); cornerRadius = dp(16).toFloat()
-                }
-                isClickable = true
-                setOnClickListener { navigate(item.third) }
-            }
-            tile.addView(TextView(this).apply {
-                text = item.first; textSize = 27f; gravity = android.view.Gravity.CENTER
-                setTextColor(AndroidColor.WHITE)
-            }, LinearLayout.LayoutParams(dp(48), dp(48)))
-            val labels = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(dp(10), 0, dp(8), 0)
-            }
-            labels.addView(TextView(this).apply {
-                text = item.second; textSize = 16f; setTextColor(AndroidColor.WHITE)
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-            })
-            labels.addView(TextView(this).apply {
-                text = when(item.third) {
-                    "/dz-agent" -> "المساعد الذكي والإجابات"
-                    "/dz-cinema" -> "أفلام ووثائقيات ومسلسلات"
-                    "/tools" -> "مجموعة الأدوات والخدمات"
-                    else -> "محادثاتك ومساعداتك"
-                }
-                textSize = 11f; setTextColor(0xFFDCE5F5.toInt())
-                setPadding(0, dp(4), 0, 0)
-            })
-            tile.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-            tile.addView(TextView(this).apply {
-                text = "‹"; textSize = 25f; setTextColor(AndroidColor.WHITE)
-            })
-            val params = LinearLayout.LayoutParams(-1, dp(78))
-            params.bottomMargin = dp(10)
-            body.addView(tile, params)
-        }
-        body.addView(TextView(this).apply {
-            text = "استكشف جميع الأقسام"; textSize = 17f
-            setTextColor(AndroidColor.WHITE); gravity = android.view.Gravity.RIGHT
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setPadding(0, dp(12), 0, dp(10))
-        })
-        val all = listOf(
-            "موسوعة المسلم" to "/quran", "DZ TUBE" to "/dz-tube",
-            "OCR DZ" to "/ocr-dz", "WEB BUILDER" to "/web-builder",
-            "مشاريعي" to "/my-projects", "DZ MEDIA" to "/media",
-            "DZ GITHUB" to "/github-agent", "DZ EXCEL" to "/excel",
-            "DZ LE3BA" to "/le3ba", "DZ 3D G" to "/dz-3d-g",
-            "DZ RADIO" to "/radio", "الإحصائيات" to "/stats",
-            "الشهادة" to "/certificate", "المقارنة" to "/benchmark", "عن DZ AGENT" to "/about"
-        )
-        all.chunked(2).forEach { pair ->
+        sections.chunked(2).forEach { pair ->
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            pair.forEach { item ->
-                val cell = TextView(this).apply {
-                    text = item.first; textSize = 12f; gravity = android.view.Gravity.CENTER
-                    setTextColor(AndroidColor.WHITE); setPadding(dp(5), dp(15), dp(5), dp(15))
+            pair.forEach { entry ->
+                val item = entry.first
+                val cell = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = android.view.Gravity.CENTER
+                    setPadding(dp(5), dp(8), dp(5), dp(8))
                     background = android.graphics.drawable.GradientDrawable().apply {
-                        setColor(0xFF182131.toInt()); cornerRadius = dp(12).toFloat()
+                        setColor(0xFF182131.toInt())
+                        cornerRadius = dp(12).toFloat()
                     }
-                    isClickable = true; setOnClickListener { navigate(item.second) }
+                    isClickable = true
+                    setOnClickListener { navigate(item.third) }
                 }
-                val params = LinearLayout.LayoutParams(0, dp(58), 1f)
+                cell.addView(TextView(this).apply {
+                    text = item.first; textSize = 23f; gravity = android.view.Gravity.CENTER
+                    setTextColor(AndroidColor.WHITE)
+                })
+                cell.addView(TextView(this).apply {
+                    text = item.second; textSize = 12f; gravity = android.view.Gravity.CENTER
+                    setTextColor(AndroidColor.WHITE)
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    setPadding(0, dp(4), 0, 0)
+                })
+                cell.addView(TextView(this).apply {
+                    text = entry.second; textSize = 9f; gravity = android.view.Gravity.CENTER
+                    setTextColor(0xFFADB9CA.toInt())
+                    maxLines = 2
+                })
+                val params = LinearLayout.LayoutParams(0, dp(104), 1f)
                 params.setMargins(dp(4), dp(4), dp(4), dp(4))
                 row.addView(cell, params)
             }
-            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(58), 1f))
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(104), 1f))
             body.addView(row)
         }
         body.addView(TextView(this).apply {

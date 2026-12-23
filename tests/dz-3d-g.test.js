@@ -58,7 +58,13 @@ assert.match(certificate, /<div class="certificate-panel" id="panel-replit"[\s\S
 assert.match(certificate, /function switchCertificate\(name\)[\s\S]*?panel-openai[\s\S]*?hidden=replit/, 'tab switching should explicitly reveal the selected OpenAI panel');
 assert.match(certificate, /id="certificateBackTop"/, 'certificate should use the standard floating back-to-top control');
 assert.match(certificate, /window\.scrollTo\(\{ top: 0, behavior: 'smooth' \}\)/, 'floating arrow should smoothly scroll the certificate to the top');
-assert.doesNotMatch(certificate, /qnav-fab-cert|qnavDrawer|qnavBackdrop|toggleQNav/, 'certificate should not render a separate floating quick-navigation menu');
+assert.match(certificate, /id="qnavCertFab"/, 'standalone certificate should expose the site quick-navigation floating button');
+assert.match(certificate, /id="qnavCertDrawer"/, 'standalone certificate should include the quick-navigation drawer');
+assert.match(certificate, /window\.self !== window\.top/, 'embedded certificate should defer to the shared app-shell QuickNav to avoid duplicate floating buttons');
+assert.match(certificate, /dz-qnav-fab-position/, 'certificate quick-navigation position should share the site preference key');
+assert.match(certificate, /pointermove/, 'certificate quick-navigation button should support touch and pointer dragging');
+assert.match(certificate, /dzagent\.app\/dz-3d-g/, 'certificate quick navigation should include DZ 3D G');
+assert.match(certificate, /Premium certificate refresh/, 'certificate should include the enhanced visual design layer');
 assert.match(certificate, /DZAG-CHATGPT-2026-1222/, 'ChatGPT assessment should carry a visible reference number');
 assert.match(certificate, /ChatGPT · GPT-6/, 'the assessment issuer must be clearly identified as ChatGPT');
 assert.match(certificate, /بعد مراجعة بنية DZ AGENT ووظائفه ومسارات استخدامه أثناء التطوير/, 'ChatGPT assessment should include the approved direct project review');

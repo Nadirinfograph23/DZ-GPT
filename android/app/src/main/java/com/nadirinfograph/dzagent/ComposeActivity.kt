@@ -383,15 +383,19 @@ class ComposeActivity : Activity() {
         val items = listOf(
             Triple("⌂", "الرئيسية", "/"),
             Triple("✦", "المساعد", "/dz-agent"),
+            Triple("▶", "DZ VISION", "/dz-cinema"),
             Triple("⚒", "الأدوات", "/tools"),
-            Triple("◌", "الدردشة", "/dzchat"),
-            Triple("▶", "VISION", "/dz-cinema")
+            Triple("▦", "الخدمات", "__services__")
         )
         items.forEach { item ->
-            val active = currentRoute == item.third
+            val active = if (item.third == "__services__") false else
+                currentRoute == item.third || (item.third != "/" && currentRoute.startsWith(item.third + "/"))
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
-                isClickable = true; setOnClickListener { navigate(item.third) }
+                isClickable = true
+                setOnClickListener {
+                    if (item.third == "__services__") openDrawer() else navigate(item.third)
+                }
             }
             cell.addView(TextView(this).apply {
                 text = item.first; textSize = 21f; gravity = android.view.Gravity.CENTER

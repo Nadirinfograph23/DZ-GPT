@@ -313,7 +313,7 @@ class ComposeActivity : Activity() {
             "DZ GITHUB" to "/github-agent", "DZ EXCEL" to "/excel",
             "DZ LE3BA" to "/le3ba", "DZ 3D G" to "/dz-3d-g",
             "DZ RADIO" to "/radio", "الإحصائيات" to "/stats",
-            "الشهادة" to "/certificate", "عن DZ AGENT" to "/about"
+            "الشهادة" to "/certificate", "المقارنة" to "/benchmark", "عن DZ AGENT" to "/about"
         )
         all.chunked(2).forEach { pair ->
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -390,7 +390,7 @@ class ComposeActivity : Activity() {
             "WEB BUILDER" to "/web-builder", "مشاريعي" to "/my-projects", "DZ MEDIA" to "/media",
             "DZ GITHUB" to "/github-agent", "DZ EXCEL" to "/excel", "DZ LE3BA" to "/le3ba",
             "DZ 3D G" to "/dz-3d-g", "DZ RADIO" to "/radio", "الإحصائيات" to "/stats",
-            "الشهادة" to "/dz-agent-certificate.html", "عن DZ AGENT" to "/about"
+            "الشهادة" to "/certificate", "المقارنة" to "/benchmark", "عن DZ AGENT" to "/about"
         )
         items.forEach { item ->
             list.addView(TextView(this).apply {

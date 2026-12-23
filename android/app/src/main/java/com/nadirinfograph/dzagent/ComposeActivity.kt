@@ -107,7 +107,7 @@ private fun AgentApp(isOnline: () -> Boolean) {
     val context = LocalContext.current
     var tab by remember { mutableStateOf(AppTab.HOME) }
     var online by remember { mutableStateOf(isOnline()) }
-    val chatLines = remember { mutableStateListOf<ChatLine>() }
+    val chatLines = remember { mutableStateListOf<ChatLine>().apply { addAll(loadChatHistory(context)) } }
     var chatDraft by remember { mutableStateOf("") }
     val savedVideos = remember { mutableStateListOf<VisionVideo>().apply { addAll(loadVideos(context, "saved")) } }
     val recentVideos = remember { mutableStateListOf<VisionVideo>().apply { addAll(loadVideos(context, "recent")) } }
@@ -247,7 +247,8 @@ private fun AgentApp(isOnline: () -> Boolean) {
                     selectedVideo = selectedVideo,
                     onSelectVideo = { selectedVideo = it; markRecent(it) },
                     onCloseVideo = { selectedVideo = null },
-                    onToggleSaved = { video -> saveVideo(video, savedVideos.none { it.videoId == video.videoId }) }
+                    onToggleSaved = { video -> saveVideo(video, savedVideos.none { it.videoId == video.videoId }) },
+                    onOpenMenu = { drawerScope.launch { drawerState.open() } }
                 )
             }
         }
@@ -330,6 +331,8 @@ private fun ChatScreen(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    LaunchedEffect(lines.size) { saveChatHistory(context, lines) }
 
     fun send() {
         if (draft.isBlank() || busy || !online) return
@@ -535,7 +538,8 @@ private fun VisionScreen(
     selectedVideo: VisionVideo?,
     onSelectVideo: (VisionVideo) -> Unit,
     onCloseVideo: () -> Unit,
-    onToggleSaved: (VisionVideo) -> Unit
+    onToggleSaved: (VisionVideo) -> Unit,
+    onOpenMenu: () -> Unit
 ) {
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("all") }
@@ -583,7 +587,7 @@ private fun VisionScreen(
             Spacer(Modifier.width(5.dp))
             Text("VISION", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            Icon(Icons.Default.Search, contentDescription = null, tint = Color.White)
+            IconButton(onClick = onOpenMenu) { Icon(Icons.Default.Menu, contentDescription = "القائمة", tint = Color.White) }
         }
         if (!online) {
             Surface(color = Color(0xFF3A2020), modifier = Modifier.fillMaxWidth()) {
@@ -822,6 +826,29 @@ private fun loadVideos(context: Context, key: String): List<VisionVideo> {
                     duration = item.optInt("duration"), views = item.optLong("views"),
                     embedStatus = item.optString("embedStatus", "unverified")
                 ))
+            }
+        }
+    } catch (_: Exception) { emptyList() }
+}
+
+private fun saveChatHistory(context: Context, lines: List<ChatLine>) {
+    val array = JSONArray()
+    lines.takeLast(100).forEach { line ->
+        array.put(JSONObject().put("role", line.role).put("content", line.content))
+    }
+    context.getSharedPreferences("dz-agent-library", Context.MODE_PRIVATE).edit().putString("chat-history", array.toString()).apply()
+}
+
+private fun loadChatHistory(context: Context): List<ChatLine> {
+    val raw = context.getSharedPreferences("dz-agent-library", Context.MODE_PRIVATE).getString("chat-history", "[]") ?: "[]"
+    return try {
+        val array = JSONArray(raw)
+        buildList {
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val role = item.optString("role")
+                val content = item.optString("content")
+                if ((role == "user" || role == "assistant") && content.isNotBlank()) add(ChatLine(role, content))
             }
         }
     } catch (_: Exception) { emptyList() }

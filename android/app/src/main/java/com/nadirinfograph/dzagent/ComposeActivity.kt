@@ -1,42 +1,55 @@
 package com.nadirinfograph.dzagent
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 
 private val AppBg = Color(0xFF0C1118)
 private val Panel = Color(0xFF151D27)
@@ -44,6 +57,7 @@ private val Panel2 = Color(0xFF1B2633)
 private val Accent = Color(0xFF35B6D5)
 private val TextMain = Color(0xFFF4F7FA)
 private val TextMuted = Color(0xFF9AA8B7)
+private val VisionBg = Color(0xFF080808)
 private val VisionRed = Color(0xFFE50914)
 
 class ComposeActivity : ComponentActivity() {
@@ -52,15 +66,10 @@ class ComposeActivity : ComponentActivity() {
         window.statusBarColor = android.graphics.Color.rgb(12, 17, 24)
         window.navigationBarColor = android.graphics.Color.rgb(12, 17, 24)
         setContent {
-            MaterialTheme(
-                colorScheme = darkColorScheme(
-                    primary = Accent,
-                    background = AppBg,
-                    surface = Panel,
-                    onBackground = TextMain,
-                    onSurface = TextMain
-                )
-            ) {
+            MaterialTheme(colorScheme = darkColorScheme(
+                primary = Accent, background = AppBg, surface = Panel,
+                onBackground = TextMain, onSurface = TextMain
+            )) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     AgentApp(isOnline = { onlineNow() })
                 }
@@ -81,39 +90,74 @@ class ComposeActivity : ComponentActivity() {
 
 private enum class AppTab { HOME, CHAT, TOOLS, LIBRARY, VISION }
 private data class ChatLine(val role: String, val content: String)
+private data class VisionVideo(
+    val id: String,
+    val title: String,
+    val videoId: String,
+    val thumbnail: String,
+    val description: String = "",
+    val channel: String = "",
+    val duration: Int = 0,
+    val views: Long = 0,
+    val embedStatus: String = "unverified"
+)
 
 @Composable
 private fun AgentApp(isOnline: () -> Boolean) {
+    val context = LocalContext.current
     var tab by remember { mutableStateOf(AppTab.HOME) }
     var online by remember { mutableStateOf(isOnline()) }
+    val chatLines = remember { mutableStateListOf<ChatLine>() }
+    var chatDraft by remember { mutableStateOf("") }
+    val savedVideos = remember { mutableStateListOf<VisionVideo>().apply { addAll(loadVideos(context, "saved")) } }
+    val recentVideos = remember { mutableStateListOf<VisionVideo>().apply { addAll(loadVideos(context, "recent")) } }
+    var selectedVideo by remember { mutableStateOf<VisionVideo?>(null) }
+
     LaunchedEffect(Unit) {
         while (true) {
             online = isOnline()
-            kotlinx.coroutines.delay(2500)
+            delay(2500)
         }
     }
+
+    fun saveVideo(video: VisionVideo, saved: Boolean) {
+        if (saved) {
+            if (savedVideos.none { it.videoId == video.videoId }) savedVideos.add(0, video)
+        } else savedVideos.removeAll { it.videoId == video.videoId }
+        saveVideos(context, "saved", savedVideos)
+    }
+
+    fun markRecent(video: VisionVideo) {
+        recentVideos.removeAll { it.videoId == video.videoId }
+        recentVideos.add(0, video)
+        while (recentVideos.size > 20) recentVideos.removeAt(recentVideos.lastIndex)
+        saveVideos(context, "recent", recentVideos)
+    }
+
     Scaffold(
         containerColor = AppBg,
         topBar = {
-            Row(
-                modifier = Modifier.fillMaxWidth().background(AppBg).padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Accent), contentAlignment = Alignment.Center) {
-                    Text("DZ", color = Color(0xFF07131A), fontWeight = FontWeight.Black, fontSize = 17.sp)
-                }
-                Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("DZ AGENT", color = TextMain, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Text("مساعدك الذكي", color = TextMuted, fontSize = 11.sp)
-                }
+            if (tab != AppTab.VISION) {
                 Row(
-                    modifier = Modifier.clip(CircleShape).background(if (online) Color(0xFF15352F) else Color(0xFF3A2525)).padding(horizontal = 10.dp, vertical = 7.dp),
+                    modifier = Modifier.fillMaxWidth().background(AppBg).padding(horizontal = 18.dp, vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(7.dp).clip(CircleShape).background(if (online) Color(0xFF39C58A) else Color(0xFFFF7777)))
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (online) "متصل" else "دون اتصال", color = if (online) Color(0xFF7DE0B4) else Color(0xFFFFA0A0), fontSize = 11.sp)
+                    Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Accent), contentAlignment = Alignment.Center) {
+                        Text("DZ", color = Color(0xFF07131A), fontWeight = FontWeight.Black, fontSize = 17.sp)
+                    }
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("DZ AGENT", color = TextMain, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text("مساعدك الذكي", color = TextMuted, fontSize = 11.sp)
+                    }
+                    Row(
+                        modifier = Modifier.clip(CircleShape).background(if (online) Color(0xFF15352F) else Color(0xFF3A2525)).padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(Modifier.size(7.dp).clip(CircleShape).background(if (online) Color(0xFF39C58A) else Color(0xFFFF7777)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (online) "متصل" else "دون اتصال", color = if (online) Color(0xFF7DE0B4) else Color(0xFFFFA0A0), fontSize = 11.sp)
+                    }
                 }
             }
         },
@@ -146,11 +190,26 @@ private fun AgentApp(isOnline: () -> Boolean) {
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (tab) {
-                AppTab.HOME -> HomeScreen(onChat = { tab = AppTab.CHAT }, onTools = { tab = AppTab.TOOLS }, onVision = { tab = AppTab.VISION })
-                AppTab.CHAT -> ChatScreen(online)
-                AppTab.TOOLS -> ToolsScreen()
-                AppTab.LIBRARY -> LibraryScreen()
-                AppTab.VISION -> VisionScreen()
+                AppTab.HOME -> HomeScreen(
+                    onChat = { tab = AppTab.CHAT },
+                    onTools = { tab = AppTab.TOOLS },
+                    onVision = { tab = AppTab.VISION }
+                )
+                AppTab.CHAT -> ChatScreen(chatLines, chatDraft, { chatDraft = it }, online)
+                AppTab.TOOLS -> ToolsScreen { prompt -> chatDraft = prompt; tab = AppTab.CHAT }
+                AppTab.LIBRARY -> LibraryScreen(
+                    savedVideos = savedVideos,
+                    recentVideos = recentVideos,
+                    onOpen = { selectedVideo = it; markRecent(it); tab = AppTab.VISION }
+                )
+                AppTab.VISION -> VisionScreen(
+                    online = online,
+                    savedVideos = savedVideos,
+                    selectedVideo = selectedVideo,
+                    onSelectVideo = { selectedVideo = it; markRecent(it) },
+                    onCloseVideo = { selectedVideo = null },
+                    onToggleSaved = { video -> saveVideo(video, savedVideos.none { it.videoId == video.videoId }) }
+                )
             }
         }
     }
@@ -173,8 +232,7 @@ private fun HomeScreen(onChat: () -> Unit, onTools: () -> Unit, onVision: () -> 
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth().clickable { onChat() },
-                shape = RoundedCornerShape(22.dp),
-                color = Panel2
+                shape = RoundedCornerShape(22.dp), color = Panel2
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -223,12 +281,36 @@ private fun HomeTile(title: String, subtitle: String, icon: androidx.compose.ui.
 }
 
 @Composable
-private fun ChatScreen(online: Boolean) {
-    val lines = remember { mutableStateListOf<ChatLine>() }
-    var draft by remember { mutableStateOf("") }
+private fun ChatScreen(
+    lines: SnapshotStateList<ChatLine>,
+    draft: String,
+    onDraftChange: (String) -> Unit,
+    online: Boolean
+) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+
+    fun send() {
+        if (draft.isBlank() || busy || !online) return
+        val prompt = draft.trim()
+        onDraftChange("")
+        lines.add(ChatLine("user", prompt))
+        val requestHistory = lines.toList()
+        busy = true
+        error = null
+        scope.launch {
+            try {
+                val answer = withContext(Dispatchers.IO) { requestDzAgent(requestHistory) }
+                lines.add(ChatLine("assistant", answer))
+            } catch (_: Exception) {
+                error = "تعذر الحصول على الرد. تحقق من الاتصال وحاول مجدداً."
+            } finally {
+                busy = false
+            }
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         if (!online) {
             Surface(color = Color(0xFF3A2525), modifier = Modifier.fillMaxWidth()) {
@@ -259,65 +341,32 @@ private fun ChatScreen(online: Boolean) {
             }
         }
         error?.let { Text(it, color = Color(0xFFFF9292), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp)) }
-        Row(
-            Modifier.fillMaxWidth().background(Panel).padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BasicTextField(
+        Row(Modifier.fillMaxWidth().background(Panel).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
                 value = draft,
-                onValueChange = { draft = it; error = null },
-                modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 13.dp),
-                textStyle = androidx.compose.ui.text.TextStyle(color = TextMain, fontSize = 14.sp),
+                onValueChange = { onDraftChange(it); error = null },
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("اكتب رسالتك هنا...", color = TextMuted) },
+                singleLine = false,
+                maxLines = 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = {
-                    if (draft.isNotBlank() && !busy && online) {
-                        val prompt = draft.trim()
-                        draft = ""
-                        lines.add(ChatLine("user", prompt))
-                        busy = true
-                        scope.launch {
-                            try {
-                                val answer = withContext(Dispatchers.IO) { requestDzAgent(lines.toList()) }
-                                lines.add(ChatLine("assistant", answer))
-                            } catch (e: Exception) {
-                                error = "تعذر الحصول على الرد. تحقق من الاتصال وحاول مجدداً."
-                            } finally { busy = false }
-                        }
-                    }
-                }),
-                decorationBox = { inner ->
-                    if (draft.isEmpty()) Text("اكتب رسالتك هنا...", color = TextMuted, fontSize = 14.sp)
-                    inner()
-                }
+                keyboardActions = KeyboardActions(onSend = { send() }),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = TextMain, unfocusedTextColor = TextMain,
+                    focusedBorderColor = Accent, unfocusedBorderColor = Color(0xFF344252),
+                    cursorColor = Accent
+                )
             )
-            IconButton(
-                onClick = {
-                    if (draft.isNotBlank() && !busy && online) {
-                        val prompt = draft.trim()
-                        draft = ""
-                        lines.add(ChatLine("user", prompt))
-                        busy = true
-                        scope.launch {
-                            try {
-                                val answer = withContext(Dispatchers.IO) { requestDzAgent(lines.toList()) }
-                                lines.add(ChatLine("assistant", answer))
-                            } catch (e: Exception) {
-                                error = "تعذر الحصول على الرد. تحقق من الاتصال وحاول مجدداً."
-                            } finally { busy = false }
-                        }
-                    }
-                },
-                enabled = draft.isNotBlank() && !busy && online
-            ) {
-                Icon(Icons.Default.Send, contentDescription = "إرسال", tint = if (draft.isNotBlank() && online) Accent else TextMuted)
+            Spacer(Modifier.width(7.dp))
+            FilledIconButton(onClick = { send() }, enabled = draft.isNotBlank() && !busy && online) {
+                Icon(Icons.Default.Send, contentDescription = "إرسال")
             }
         }
     }
 }
 
 private fun requestDzAgent(history: List<ChatLine>): String {
-    val url = URL("https://dzagent.app/api/dz-agent-chat")
-    val connection = (url.openConnection() as HttpURLConnection).apply {
+    val connection = (URL("https://dzagent.app/api/dz-agent-chat").openConnection() as HttpURLConnection).apply {
         requestMethod = "POST"
         connectTimeout = 20000
         readTimeout = 90000
@@ -327,47 +376,50 @@ private fun requestDzAgent(history: List<ChatLine>): String {
     }
     try {
         val messages = JSONArray()
-        history.forEach { line ->
-            messages.put(JSONObject().put("role", line.role).put("content", line.content))
-        }
-        val payload = JSONObject().put("messages", messages).toString()
-        connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+        history.forEach { line -> messages.put(JSONObject().put("role", line.role).put("content", line.content)) }
+        connection.outputStream.use { it.write(JSONObject().put("messages", messages).toString().toByteArray(Charsets.UTF_8)) }
         val status = connection.responseCode
         val stream = if (status in 200..299) connection.inputStream else connection.errorStream
         val body = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-        if (status !in 200..299) throw IllegalStateException("HTTP " + status + ": " + body.take(200))
+        if (status !in 200..299) throw IllegalStateException("HTTP $status")
         val content = JSONObject(body).optString("content", "").trim()
         if (content.isBlank()) throw IllegalStateException("Empty response")
         return content
-    } finally {
-        connection.disconnect()
-    }
+    } finally { connection.disconnect() }
 }
 
+private data class ToolAction(val title: String, val detail: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val prompt: String)
+
 @Composable
-private fun ToolsScreen() {
+private fun ToolsScreen(onToolSelected: (String) -> Unit) {
     val tools = listOf(
-        Triple("البحث الذكي", "العثور على المعلومات والمصادر", Icons.Default.Search),
-        Triple("الطقس والوقت", "معلومات آنية حسب الموقع", Icons.Default.WbSunny),
-        Triple("الرياضة", "متابعة النتائج والمباريات", Icons.Default.SportsSoccer),
-        Triple("الخرائط", "الأماكن والخدمات القريبة", Icons.Default.Map),
-        Triple("الصور والوسائط", "أدوات إنشاء ومعالجة المحتوى", Icons.Default.Image),
-        Triple("التعلّم", "الشروحات والوثائق", Icons.Default.School)
+        ToolAction("البحث الذكي", "ابحث عن معلومة حديثة مع المصادر", Icons.Default.Search, "ابحث على الإنترنت عن: "),
+        ToolAction("الأخبار الجزائرية", "آخر المستجدات من مصادر موثوقة", Icons.Default.Newspaper, "أعطني آخر الأخبار الجزائرية اليوم مع المصادر."),
+        ToolAction("الطقس", "توقعات الطقس حسب الولاية", Icons.Default.WbSunny, "أعطني حالة الطقس وتوقعات اليوم في "),
+        ToolAction("الرياضة", "مباريات ونتائج كرة القدم", Icons.Default.SportsSoccer, "أعطني مباريات ونتائج كرة القدم اليوم في "),
+        ToolAction("مواقيت الصلاة", "المواقيت حسب المدينة", Icons.Default.Mosque, "أعطني مواقيت الصلاة في "),
+        ToolAction("الخرائط والأماكن", "ابحث عن أماكن وخدمات قريبة", Icons.Default.Map, "ابحث عن "),
+        ToolAction("التعلّم والشرح", "شروحات ودروس منظمة", Icons.Default.School, "اشرح لي بالتفصيل: "),
+        ToolAction("الصور والوسائط", "مساعدة في إنشاء ومعالجة الوسائط", Icons.Default.Image, "أريد المساعدة في إنشاء صورة أو معالجة وسيط: "),
+        ToolAction("البرمجة", "مساعدة في الكود والمشاريع", Icons.Default.Code, "ساعدني في البرمجة: ")
     )
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Text("الأدوات والخدمات", color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text("واجهة منظمة للوصول إلى قدرات DZ AGENT.", color = TextMuted, fontSize = 13.sp)
+            Text("اختر الخدمة لفتح محادثة جاهزة، ثم أضف طلبك.", color = TextMuted, fontSize = 13.sp)
             Spacer(Modifier.height(10.dp))
         }
         items(tools) { tool ->
-            Surface(shape = RoundedCornerShape(16.dp), color = Panel, modifier = Modifier.fillMaxWidth()) {
+            Surface(
+                shape = RoundedCornerShape(16.dp), color = Panel,
+                modifier = Modifier.fillMaxWidth().clickable { onToolSelected(tool.prompt) }
+            ) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(tool.third, contentDescription = null, tint = Accent, modifier = Modifier.size(26.dp))
+                    Icon(tool.icon, contentDescription = null, tint = Accent, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(tool.first, color = TextMain, fontWeight = FontWeight.SemiBold)
-                        Text(tool.second, color = TextMuted, fontSize = 12.sp)
+                        Text(tool.title, color = TextMain, fontWeight = FontWeight.SemiBold)
+                        Text(tool.detail, color = TextMuted, fontSize = 12.sp)
                     }
                     Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = TextMuted)
                 }
@@ -377,67 +429,323 @@ private fun ToolsScreen() {
 }
 
 @Composable
-private fun LibraryScreen() {
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(Icons.Default.Bookmarks, contentDescription = null, tint = Accent, modifier = Modifier.size(42.dp))
-        Spacer(Modifier.height(12.dp))
-        Text("المحفوظات", color = TextMain, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-        Text("ستظهر هنا محادثاتك وعناصرك المحفوظة بعد ربط المزامنة الآمنة.", color = TextMuted, fontSize = 13.sp)
+private fun LibraryScreen(
+    savedVideos: List<VisionVideo>,
+    recentVideos: List<VisionVideo>,
+    onOpen: (VisionVideo) -> Unit
+) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Text("مكتبتي", color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text("قائمتك وسجل المشاهدة محفوظان على هذا الجهاز.", color = TextMuted, fontSize = 12.sp)
+        }
+        item { Text("قائمتي", color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+        if (savedVideos.isEmpty()) {
+            item { EmptyLibrary("لم تضف أي فيديو بعد.") }
+        } else {
+            items(savedVideos, key = { "saved-" + it.videoId }) { video -> LibraryVideoRow(video, onOpen) }
+        }
+        item { Text("تابع المشاهدة", color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+        if (recentVideos.isEmpty()) {
+            item { EmptyLibrary("ستظهر هنا الفيديوهات التي فتحتها.") }
+        } else {
+            items(recentVideos, key = { "recent-" + it.videoId }) { video -> LibraryVideoRow(video, onOpen) }
+        }
     }
 }
 
 @Composable
-private fun VisionScreen() {
-    val categories = listOf("أفلام", "مسلسلات", "وثائقيات", "أنمي", "كرتون")
-    Column(Modifier.fillMaxSize().background(Color(0xFF080808))) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("DZ", color = VisionRed, fontSize = 27.sp, fontWeight = FontWeight.Black)
-            Spacer(Modifier.width(5.dp))
-            Text("VISION", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
-            Icon(Icons.Default.Search, contentDescription = "بحث", tint = Color.White)
+private fun EmptyLibrary(message: String) {
+    Surface(shape = RoundedCornerShape(14.dp), color = Panel, modifier = Modifier.fillMaxWidth()) {
+        Text(message, color = TextMuted, fontSize = 13.sp, modifier = Modifier.padding(18.dp))
+    }
+}
+
+@Composable
+private fun LibraryVideoRow(video: VisionVideo, onOpen: (VisionVideo) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Panel).clickable { onOpen(video) }.padding(9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AsyncImage(model = video.thumbnail, contentDescription = null, modifier = Modifier.size(width = 112.dp, height = 68.dp).clip(RoundedCornerShape(9.dp)))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(video.title, color = TextMain, fontWeight = FontWeight.SemiBold, maxLines = 2)
+            Text(video.channel, color = TextMuted, fontSize = 11.sp)
         }
-        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-            item {
-                Box(Modifier.fillMaxWidth().height(220.dp).background(Color(0xFF241014)).padding(20.dp), contentAlignment = Alignment.BottomStart) {
-                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("عالم من المشاهدة", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("اكتشف محتوى DZ VISION", color = Color(0xFFD2D2D2), fontSize = 13.sp)
-                        Button(onClick = {}, colors = ButtonDefaults.buttonColors(containerColor = VisionRed), shape = RoundedCornerShape(8.dp)) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null)
-                            Spacer(Modifier.width(6.dp))
-                            Text("استكشف")
+        Icon(Icons.Default.PlayCircle, contentDescription = "تشغيل", tint = VisionRed)
+    }
+}
+
+private val visionCategories = listOf(
+    "الكل" to ("all" to "أفلام ومسلسلات ووثائقيات"),
+    "إعلانات" to ("trailers" to "إعلانات أفلام رسمية"),
+    "أفلام" to ("movies" to "أفلام متاحة للتضمين"),
+    "كرتون" to ("animation" to "رسوم متحركة"),
+    "جزائري" to ("algerian-series" to "مسلسلات جزائرية"),
+    "تركي تاريخي" to ("turkish-series" to "عثمان والسلطان محمد"),
+    "وثائقيات" to ("documentary" to "أفلام وثائقية")
+)
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun VisionScreen(
+    online: Boolean,
+    savedVideos: List<VisionVideo>,
+    selectedVideo: VisionVideo?,
+    onSelectVideo: (VisionVideo) -> Unit,
+    onCloseVideo: () -> Unit,
+    onToggleSaved: (VisionVideo) -> Unit
+) {
+    var query by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("all") }
+    var results by remember { mutableStateOf<List<VisionVideo>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("اختر قسماً أو ابحث عن عنوان لمشاهدة النتائج المتاحة.") }
+    val scope = rememberCoroutineScope()
+
+    fun search(term: String, categoryId: String = category) {
+        if (term.trim().length < 2 || loading || !online) return
+        loading = true
+        message = "جارٍ البحث في المحتوى المتاح..."
+        category = categoryId
+        scope.launch {
+            try {
+                val payload = withContext(Dispatchers.IO) { requestVisionSearch(term.trim(), categoryId) }
+                results = payload.first
+                message = payload.second
+            } catch (_: Exception) {
+                message = "تعذّر البحث الآن. تحقق من الاتصال ثم أعد المحاولة."
+            } finally { loading = false }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(VisionBg)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("DZ", color = VisionRed, fontSize = 28.sp, fontWeight = FontWeight.Black)
+            Spacer(Modifier.width(5.dp))
+            Text("VISION", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Default.Search, contentDescription = null, tint = Color.White)
+        }
+        if (!online) {
+            Surface(color = Color(0xFF3A2020), modifier = Modifier.fillMaxWidth()) {
+                Text("الاتصال مطلوب للبحث وتشغيل المحتوى.", color = Color(0xFFFFBABA), fontSize = 12.sp, modifier = Modifier.padding(10.dp))
+            }
+        }
+        if (selectedVideo != null) {
+            Column(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onCloseVideo) { Icon(Icons.Default.ArrowForward, contentDescription = "رجوع", tint = Color.White) }
+                    Text(selectedVideo.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
+                }
+                YouTubeEmbed(videoId = selectedVideo.videoId)
+                Text(selectedVideo.title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+                Text(selectedVideo.channel, color = Color(0xFFB5B5B5), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+                if (selectedVideo.description.isNotBlank()) {
+                    Text(selectedVideo.description, color = Color(0xFFBEBEBE), fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(16.dp))
+                }
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val saved = savedVideos.any { it.videoId == selectedVideo.videoId }
+                    OutlinedButton(onClick = { onToggleSaved(selectedVideo) }) {
+                        Icon(if (saved) Icons.Default.BookmarkRemove else Icons.Default.BookmarkAdd, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (saved) "إزالة من قائمتي" else "أضف إلى قائمتي")
+                    }
+                }
+                Text(
+                    if (selectedVideo.embedStatus == "verified") "تم التحقق من قابلية التضمين عبر YouTube Data API؛ الإتاحة الفعلية قد تتغير." else "نتيجة اكتشاف عامة؛ قد يقيّد الناشر التشغيل أو الإتاحة الجغرافية.",
+                    color = Color(0xFF999999), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(16.dp)
+                )
+            }
+        } else {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                item {
+                    Column(Modifier.padding(horizontal = 18.dp)) {
+                        Text("عالم من المشاهدة", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("اكتشف محتوى متاحاً للتشغيل داخل DZ VISION", color = Color(0xFFB8B8B8), fontSize = 12.sp)
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedTextField(
+                            value = query, onValueChange = { query = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("ابحث عن فيلم أو مسلسل أو وثائقي...", color = Color(0xFF999999)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { search(query) }),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                                focusedBorderColor = VisionRed, unfocusedBorderColor = Color(0xFF444444),
+                                cursorColor = VisionRed
+                            ),
+                            trailingIcon = {
+                                IconButton(onClick = { search(query) }, enabled = online && !loading) {
+                                    Icon(Icons.Default.Search, contentDescription = "بحث", tint = Color.White)
+                                }
+                            }
+                        )
+                    }
+                }
+                item {
+                    Column {
+                        Text("التصنيفات", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 18.dp))
+                        Spacer(Modifier.height(9.dp))
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            visionCategories.forEach { item ->
+                                val active = category == item.second.first
+                                Surface(
+                                    shape = CircleShape,
+                                    color = if (active) VisionRed else Color(0xFF242424),
+                                    modifier = Modifier.clickable { query = item.second.second; search(item.second.second, item.second.first) }
+                                ) {
+                                    Text(item.first, color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp))
+                                }
+                            }
                         }
                     }
                 }
-            }
-            item { Row(Modifier.padding(start = 16.dp, top = 18.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                categories.forEach { category ->
-                    Surface(shape = CircleShape, color = Color(0xFF242424)) {
-                        Text(category, color = Color.White, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                item {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("مختارات البحث", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                        if (loading) CircularProgressIndicator(color = VisionRed, modifier = Modifier.size(19.dp), strokeWidth = 2.dp)
                     }
                 }
-            } }
-            item {
-                Text("أقسام DZ VISION", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
-            }
-            item {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    VisionTile("السينما", "أفلام وإعلانات", Modifier.weight(1f))
-                    VisionTile("الوثائقيات", "اكتشف العالم", Modifier.weight(1f))
+                if (results.isEmpty()) {
+                    item {
+                        Surface(shape = RoundedCornerShape(15.dp), color = Color(0xFF171717), modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                            Text(message, color = Color(0xFFB8B8B8), fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(18.dp))
+                        }
+                    }
+                } else {
+                    item {
+                        Text(message, color = Color(0xFF999999), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 18.dp))
+                    }
+                    items(results, key = { it.videoId }) { video ->
+                        VisionVideoCard(video, savedVideos.any { it.videoId == video.videoId }, onSelectVideo)
+                    }
                 }
-            }
-            item {
-                Text("واجهة العرض هذه هي أساس تصميم DZ VISION؛ سيُربط كتالوج الموقع وقوائم التشغيل في مرحلة تكامل المحتوى.", color = Color(0xFFAAAAAA), fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(18.dp))
             }
         }
     }
 }
 
 @Composable
-private fun VisionTile(title: String, subtitle: String, modifier: Modifier) {
-    Column(modifier.height(116.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A1A1A)).padding(13.dp), verticalArrangement = Arrangement.Bottom) {
-        Text(title, color = Color.White, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = Color(0xFFAAAAAA), fontSize = 11.sp)
+private fun VisionVideoCard(video: VisionVideo, saved: Boolean, onClick: (VisionVideo) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(13.dp))
+            .background(Color(0xFF171717)).clickable { onClick(video) }.padding(9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AsyncImage(model = video.thumbnail, contentDescription = null, modifier = Modifier.size(width = 132.dp, height = 78.dp).clip(RoundedCornerShape(8.dp)))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(video.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2)
+            Text(video.channel.ifBlank { "YouTube" }, color = Color(0xFFAAAAAA), fontSize = 11.sp, maxLines = 1)
+            Text(if (saved) "في قائمتك" else "تشغيل داخل DZ VISION", color = Color(0xFF999999), fontSize = 10.sp)
+        }
+        Icon(Icons.Default.PlayCircle, contentDescription = "تشغيل", tint = VisionRed, modifier = Modifier.size(27.dp))
     }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun YouTubeEmbed(videoId: String) {
+    AndroidView(
+        modifier = Modifier.fillMaxWidth().height(220.dp),
+        factory = { context ->
+            WebView(context).apply {
+                setBackgroundColor(android.graphics.Color.BLACK)
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.mediaPlaybackRequiresUserGesture = true
+                settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                webChromeClient = WebChromeClient()
+                webViewClient = WebViewClient()
+                loadUrl("https://www.youtube-nocookie.com/embed/$videoId?playsinline=1&rel=0")
+            }
+        },
+        update = { view ->
+            val current = "https://www.youtube-nocookie.com/embed/$videoId?playsinline=1&rel=0"
+            if (view.url != current) view.loadUrl(current)
+        },
+        onRelease = { it.stopLoading(); it.destroy() }
+    )
+}
+
+private fun requestVisionSearch(query: String, category: String): Pair<List<VisionVideo>, String> {
+    val encoded = URLEncoder.encode(query, "UTF-8")
+    val url = URL("https://dzagent.app/api/dz-vision/search?q=$encoded&category=$category&limit=12")
+    val connection = (url.openConnection() as HttpURLConnection).apply {
+        requestMethod = "GET"
+        connectTimeout = 15000
+        readTimeout = 45000
+        setRequestProperty("Accept", "application/json")
+        setRequestProperty("Cache-Control", "no-store")
+    }
+    try {
+        val status = connection.responseCode
+        val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+        val body = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        if (status !in 200..299) throw IllegalStateException("HTTP $status")
+        val json = JSONObject(body)
+        val array = json.optJSONArray("items") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val videoId = item.optString("videoId", item.optString("id", ""))
+                if (!videoId.matches(Regex("^[A-Za-z0-9_-]{11}$"))) continue
+                val title = item.optString("title", "").trim()
+                if (title.isBlank()) continue
+                add(VisionVideo(
+                    id = item.optString("id", videoId),
+                    title = title,
+                    videoId = videoId,
+                    thumbnail = item.optString("thumbnailUrl", "https://i.ytimg.com/vi/$videoId/hqdefault.jpg"),
+                    description = item.optString("description", ""),
+                    channel = item.optString("channel", ""),
+                    duration = item.optInt("duration", 0),
+                    views = item.optLong("views", 0),
+                    embedStatus = item.optString("embedStatus", "unverified")
+                ))
+            }
+        }
+        return items to json.optString("message", if (items.isEmpty()) "لا توجد نتائج حالياً." else "تم العثور على نتائج.")
+    } finally { connection.disconnect() }
+}
+
+private fun saveVideos(context: Context, key: String, videos: List<VisionVideo>) {
+    val array = JSONArray()
+    videos.forEach { video ->
+        array.put(JSONObject()
+            .put("id", video.id).put("title", video.title).put("videoId", video.videoId)
+            .put("thumbnail", video.thumbnail).put("description", video.description)
+            .put("channel", video.channel).put("duration", video.duration)
+            .put("views", video.views).put("embedStatus", video.embedStatus))
+    }
+    context.getSharedPreferences("dz-agent-library", Context.MODE_PRIVATE).edit().putString(key, array.toString()).apply()
+}
+
+private fun loadVideos(context: Context, key: String): List<VisionVideo> {
+    val raw = context.getSharedPreferences("dz-agent-library", Context.MODE_PRIVATE).getString(key, "[]") ?: "[]"
+    return try {
+        val array = JSONArray(raw)
+        buildList {
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                add(VisionVideo(
+                    id = item.optString("id"), title = item.optString("title"),
+                    videoId = item.optString("videoId"), thumbnail = item.optString("thumbnail"),
+                    description = item.optString("description"), channel = item.optString("channel"),
+                    duration = item.optInt("duration"), views = item.optLong("views"),
+                    embedStatus = item.optString("embedStatus", "unverified")
+                ))
+            }
+        }
+    } catch (_: Exception) { emptyList() }
 }

@@ -10,6 +10,18 @@ import { fileURLToPath } from 'node:url';
 import { CINEMA_ITEMS } from '../src/lib/dz-cinema-catalog.js';
 import { ADDITIONAL_CINEMA_ITEMS } from '../src/lib/dz-cinema-user-playlists-20261216.js';
 import { ADDITIONAL_ANIMATION_PLAYLIST_ITEMS } from '../src/lib/dz-cinema-animation-playlists.js';
+import { ARAB_CREATOR_DIRECTORIES } from '../src/lib/dz-cinema-documentary.js';
+
+const ARAB_CREATOR_CHANNEL_IDS = {
+  khoubai: 'UCJgfj0DxWN0k1UuB5wiDf8A',
+  rahalista: 'UC44hIHGE2aJmlnBj8WdtTww',
+  'joe-hattab': 'UCe6eisvsctSPvBhmincn6kA',
+  'omar-farooq': 'UC7lfpgPpjx7YvuE12_UcGrg',
+  'mehdi-chettah': 'UCq-IrehlENdL0yiMD8Og-LA',
+  'ibra-traveler': 'UCMOn3NWpsE4Mc9ov5o_PeHw',
+  'ibn-hattuta': 'UCwX3zPzHYYxU3qqbH3KVdVw',
+  lgawri: 'UC5aP7mujfniKdzs56peJ2xg',
+};
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = path.join(ROOT, 'public', 'dz-cinema-playlist-index.json');
@@ -231,7 +243,7 @@ export function isEpisodeCandidate(seriesId, videoTitle, { strictTitleMatch = fa
   return true;
 }
 
-export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS, ...ADDITIONAL_ANIMATION_PLAYLIST_ITEMS]) {
+export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS, ...ADDITIONAL_ANIMATION_PLAYLIST_ITEMS], { includeCreatorUploads = true } = {}) {
   const targets = new Map();
   for (const item of items) {
     if (!item?.playlistId || !PLAYLIST_ID_RE.test(item.playlistId)) continue;
@@ -260,6 +272,30 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
       strictTitleMatch: item.strictTitleMatch === true,
       expectedVideoCount: Number.isInteger(item.expectedVideoCount) && item.expectedVideoCount > 0 ? item.expectedVideoCount : undefined,
     });
+  }
+  if (includeCreatorUploads) {
+    for (const creator of ARAB_CREATOR_DIRECTORIES) {
+      const channelId = ARAB_CREATOR_CHANNEL_IDS[creator.id];
+      if (!channelId) continue;
+      const playlistId = 'UU' + channelId.slice(2);
+      const key = 'creator-uploads:' + creator.id;
+      if (targets.has(key)) continue;
+      targets.set(key, {
+        key,
+        seriesId: null,
+        episodeSeries: false,
+        seasonNumber: null,
+        playlistId,
+        title: creator.name + ' — أرشيف القناة الكامل',
+        section: 'creators-ar',
+        kind: 'أرشيف فيديوهات القناة',
+        language: creator.language || 'العربية',
+        sourceId: creator.id,
+        sourceName: creator.name,
+        sourceChannelUrl: creator.channelUrl,
+        description: 'أرشيف فيديوهات القناة الأصلية على YouTube، مرتب حسب ترتيب الناشر. تُفهرس الفيديوهات العامة فقط، ويظل التشغيل خاضعاً لإعدادات التضمين والإتاحة في الجزائر.',
+      });
+    }
   }
   return [...targets.values()];
 }
@@ -568,8 +604,8 @@ async function loadPrevious() {
   catch { return { schemaVersion: 1, generatedAt: null, playlists: [], items: [] }; }
 }
 
-export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS, ...ADDITIONAL_ANIMATION_PLAYLIST_ITEMS], previous = { playlists: [], items: [] }, fetcher = fetch, delay = sleep } = {}) {
-  const targets = buildPlaylistTargets(items);
+export async function syncPlaylistIndex({ items = [...CINEMA_ITEMS, ...ADDITIONAL_CINEMA_ITEMS, ...ADDITIONAL_ANIMATION_PLAYLIST_ITEMS], previous = { playlists: [], items: [] }, fetcher = fetch, delay = sleep, includeCreatorUploads = true } = {}) {
+  const targets = buildPlaylistTargets(items, { includeCreatorUploads });
   const oldPlaylists = new Map((previous.playlists || []).map((entry) => [entry.key, entry]));
   const oldEpisodes = new Map((previous.items || []).map((entry) => [entry.id, entry]));
   const freshEpisodes = [];

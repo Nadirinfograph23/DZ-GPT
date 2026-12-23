@@ -101,6 +101,6 @@ assert.match(certificatePage, /import certificateHtml from ['"]\.\.\/\.\.\/publi
 assert.match(certificatePage, /srcDoc=\{certificateHtml\}/, 'certificate should render from bundled HTML without a separate static-file request');
 assert.match(certificatePage, /height: '100dvh'/, 'certificate frame should use the full viewport without a duplicate header');
 assert.doesNotMatch(certificatePage, /navigate\(-1\)|ArrowRight|aria-label="العودة"/, 'certificate route should not render a second back button above the in-page scroll-to-top arrow');
-assert.match(m.result.content, /<QuickNav \/>/, 'certificate route should use the single shared app-shell floating quick-navigation control');
+assert.match(routes, /<QuickNav \/>/, 'certificate route should use the single shared app-shell floating quick-navigation control');
 assert.match(app, /navigate\('\/certificate'\)/, 'header certificate badge should navigate in-app without opening a new tab');
 console.log('DZ 3D G browser game library tests passed');

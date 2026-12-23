@@ -61,7 +61,7 @@ class ComposeActivity : Activity() {
                 if (lastMainFrameError) {
                     lastMainFrameError = false
                     offlinePanel.visibility = View.GONE
-                    webView.reload()
+                    if (currentRoute != "/") webView.reload()
                 }
             }
         }
@@ -133,7 +133,7 @@ class ComposeActivity : Activity() {
                     if (isOnline()) {
                         visibility = View.GONE
                         lastMainFrameError = false
-                        webView.loadUrl(HOME_URL)
+                        if (currentRoute == "/") navigate("/") else webView.loadUrl("https://dzagent.app" + currentRoute + "?dzapp=android")
                     } else {
                         Toast.makeText(this@ComposeActivity, "لا يوجد اتصال بالإنترنت", Toast.LENGTH_SHORT).show()
                     }
@@ -201,7 +201,7 @@ class ComposeActivity : Activity() {
         bottomBar = createBottomBar()
         shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
         root.addView(shell, FrameLayout.LayoutParams(-1, -1))
-        root.addView(offlinePanel, FrameLayout.LayoutParams(-1, -1))
+        content.addView(offlinePanel, FrameLayout.LayoutParams(-1, -1))
 
         drawerScrim = View(this).apply {
             setBackgroundColor(0x99000000.toInt())
@@ -220,6 +220,8 @@ class ComposeActivity : Activity() {
             currentRoute = savedInstanceState.getString("currentRoute", "/") ?: "/"
             val restored = webView.restoreState(savedInstanceState)
             if (currentRoute == "/" || restored == null) navigate("/") else {
+                refreshHeaderActions()
+                refreshBottomBar()
                 homePanel.visibility = View.GONE
                 webView.visibility = View.VISIBLE
             }
@@ -459,7 +461,7 @@ class ComposeActivity : Activity() {
               if (document.getElementById('dz-android-agent-style')) return;
               var style = document.createElement('style');
               style.id = 'dz-android-agent-style';
-              style.textContent = """
+              style.textContent = `
                 html, body, #root { height:100% !important; min-height:0 !important; overflow:hidden !important; }
                 .dza-layout { height:100% !important; height:100dvh !important; min-height:0 !important; width:100% !important; overflow:hidden !important; background:#0b1220 !important; color:#edf2fa !important; font-family:Roboto,'Noto Sans Arabic','Segoe UI',sans-serif !important; }
                 .dz-agent-header { display:none !important; }
@@ -472,7 +474,7 @@ class ComposeActivity : Activity() {
                 .dza-layout .dz-send-btn { min-width:44px !important; min-height:44px !important; }
                 .dza-layout .dz-chatbox { min-height:0 !important; }
                 .dza-layout button { -webkit-tap-highlight-color:transparent; }
-              """;
+              `;
               document.head.appendChild(style);
             })();
         """.trimIndent()

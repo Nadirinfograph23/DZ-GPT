@@ -43,6 +43,9 @@ class ComposeActivity : Activity() {
     private lateinit var agentHistoryButton: TextView
     private lateinit var agentNewChatButton: TextView
     private lateinit var homeButton: TextView
+    private lateinit var homeFacebookButton: TextView
+    private lateinit var homeCertificateButton: TextView
+    private lateinit var homeChatButton: TextView
     private var currentRoute = "/"
     private lateinit var webView: WebView
     private lateinit var loading: ProgressBar
@@ -181,11 +184,32 @@ class ComposeActivity : Activity() {
             contentDescription = "محادثة جديدة"
             setOnClickListener { webView.evaluateJavascript("document.querySelector('.dz-refresh-chat-btn')?.click()", null) }
         }
+        homeFacebookButton = TextView(this).apply {
+            text = "f"; textSize = 21f; gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE); visibility = View.GONE
+            contentDescription = "صفحة المطور على Facebook"
+            setOnClickListener { openExternal(Uri.parse("https://www.facebook.com/nadir.infograph.2025/")) }
+        }
+        homeCertificateButton = TextView(this).apply {
+            text = "🇩🇿"; textSize = 19f; gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE); visibility = View.GONE
+            contentDescription = "شهادة DZ AGENT الجزائرية"
+            setOnClickListener { navigate("/certificate") }
+        }
+        homeChatButton = TextView(this).apply {
+            text = "▤"; textSize = 21f; gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE); visibility = View.GONE
+            contentDescription = "DZ CHAT"
+            setOnClickListener { navigate("/dzchat") }
+        }
         homeButton = TextView(this).apply {
             text = "⌂"; textSize = 23f; gravity = android.view.Gravity.CENTER
             setTextColor(AndroidColor.WHITE)
             setOnClickListener { navigate("/") }
         }
+        actions.addView(homeFacebookButton, LinearLayout.LayoutParams(dp(34), dp(46)))
+        actions.addView(homeCertificateButton, LinearLayout.LayoutParams(dp(34), dp(46)))
+        actions.addView(homeChatButton, LinearLayout.LayoutParams(dp(34), dp(46)))
         actions.addView(agentHistoryButton, LinearLayout.LayoutParams(dp(40), dp(46)))
         actions.addView(agentNewChatButton, LinearLayout.LayoutParams(dp(40), dp(46)))
         actions.addView(homeButton, LinearLayout.LayoutParams(dp(40), dp(46)))
@@ -333,6 +357,11 @@ class ComposeActivity : Activity() {
             if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(58), 1f))
             body.addView(row)
         }
+        body.addView(TextView(this).apply {
+            text = "تطوير : نذير حوامرية 2026 🇩🇿"; textSize = 11f
+            setTextColor(0xFF8995A8.toInt()); gravity = android.view.Gravity.CENTER
+            setPadding(0, dp(22), 0, dp(8))
+        })
         scroll.addView(body)
         return LinearLayout(this).apply {
             addView(scroll, LinearLayout.LayoutParams(-1, -1))
@@ -410,6 +439,10 @@ class ComposeActivity : Activity() {
 
     private fun refreshHeaderActions() {
         val isAgent = currentRoute == "/dz-agent"
+        val isHome = currentRoute == "/"
+        homeFacebookButton.visibility = if (isHome) View.VISIBLE else View.GONE
+        homeCertificateButton.visibility = if (isHome) View.VISIBLE else View.GONE
+        homeChatButton.visibility = if (isHome) View.VISIBLE else View.GONE
         agentHistoryButton.visibility = if (isAgent) View.VISIBLE else View.GONE
         agentNewChatButton.visibility = if (isAgent) View.VISIBLE else View.GONE
         homeButton.visibility = if (isAgent) View.GONE else View.VISIBLE

@@ -82,9 +82,7 @@ class ComposeActivity : ComponentActivity() {
         val network = manager.activeNetwork ?: return false
         val caps = manager.getNetworkCapabilities(network) ?: return false
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-             caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
-             caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 }
 
@@ -398,7 +396,7 @@ private fun ChatScreen(
                 )
             )
             Spacer(Modifier.width(7.dp))
-            FilledIconButton(onClick = { send() }, enabled = draft.isNotBlank() && !busy && online) {
+            FilledIconButton(onClick = { send() }, enabled = draft.isNotBlank() && !busy && online, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.Send, contentDescription = "إرسال")
             }
         }
@@ -507,7 +505,7 @@ private fun LibraryVideoRow(video: VisionVideo, onOpen: (VisionVideo) -> Unit) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Panel).clickable { onOpen(video) }.padding(9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AsyncImage(model = video.thumbnail, contentDescription = null, modifier = Modifier.size(width = 112.dp, height = 68.dp).clip(RoundedCornerShape(9.dp)))
+        AsyncImage(model = video.thumbnail, contentDescription = "غلاف ${video.title}", modifier = Modifier.size(width = 112.dp, height = 68.dp).clip(RoundedCornerShape(9.dp)))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(video.title, color = TextMain, fontWeight = FontWeight.SemiBold, maxLines = 2)
@@ -633,7 +631,7 @@ private fun VisionScreen(
                                 Text("DZ VISION", color = VisionRed, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("قصص تستحق المشاهدة", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("أفلام، وثائقيات، رسوم متحركة وإعلانات سينمائية.", color = Color(0xFFD0D0D0), fontSize = 12.sp)
-                                Button(onClick = { query = "وثائقيات عربية"; search(query, "documentary") }, colors = ButtonDefaults.buttonColors(containerColor = VisionRed), shape = RoundedCornerShape(8.dp)) {
+                                Button(onClick = { query = "وثائقيات عربية"; search(query, "documentary") }, modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.buttonColors(containerColor = VisionRed), shape = RoundedCornerShape(8.dp)) {
                                     Icon(Icons.Default.PlayArrow, contentDescription = null)
                                     Spacer(Modifier.width(5.dp))
                                     Text("اكتشف الآن")
@@ -671,7 +669,7 @@ private fun VisionScreen(
                                 Surface(
                                     shape = CircleShape,
                                     color = if (active) VisionRed else Color(0xFF242424),
-                                    modifier = Modifier.clickable { query = item.second.second; search(item.second.second, item.second.first) }
+                                    modifier = Modifier.heightIn(min = 48.dp).clickable { query = item.second.second; search(item.second.second, item.second.first) }
                                 ) {
                                     Text(item.first, color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp))
                                 }

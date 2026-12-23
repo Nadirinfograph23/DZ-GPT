@@ -14,8 +14,8 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import android.view.View
-import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
@@ -86,12 +86,10 @@ class ComposeActivity : Activity() {
                 useWideViewPort = true
                 geolocationEnabled = true
                 cacheMode = WebSettings.LOAD_DEFAULT
-                safeBrowsingEnabled = true
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) safeBrowsingEnabled = true
             }
-            CookieManager.getInstance().apply {
-                setAcceptCookie(true)
-                setAcceptThirdPartyCookies(this@apply, true)
-            }
+            CookieManager.getInstance().setAcceptCookie(true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             webChromeClient = AgentChromeClient()
             webViewClient = AgentWebViewClient()
         }
@@ -320,7 +318,8 @@ class ComposeActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == GEO_REQUEST) {
             val granted = grantResults.any { it == PackageManager.PERMISSION_GRANTED }
-            pendingGeoCallback?.invoke(pendingGeoOrigin, granted, false)
+            val origin = pendingGeoOrigin
+            if (origin != null) pendingGeoCallback?.invoke(origin, granted, false)
             pendingGeoCallback = null
             pendingGeoOrigin = null
         } else if (requestCode == MEDIA_REQUEST) {

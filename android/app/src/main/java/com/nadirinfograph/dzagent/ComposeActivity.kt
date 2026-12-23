@@ -112,6 +112,8 @@ private fun AgentApp(isOnline: () -> Boolean) {
     val savedVideos = remember { mutableStateListOf<VisionVideo>().apply { addAll(loadVideos(context, "saved")) } }
     val recentVideos = remember { mutableStateListOf<VisionVideo>().apply { addAll(loadVideos(context, "recent")) } }
     var selectedVideo by remember { mutableStateOf<VisionVideo?>(null) }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val drawerScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -134,6 +136,40 @@ private fun AgentApp(isOnline: () -> Boolean) {
         saveVideos(context, "recent", recentVideos)
     }
 
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(containerColor = Panel) {
+                Text("DZ AGENT", color = TextMain, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 22.dp, vertical = 24.dp))
+                val drawerItems = listOf(
+                    Triple(AppTab.HOME, "الرئيسية", Icons.Default.Home),
+                    Triple(AppTab.CHAT, "المحادثة الذكية", Icons.Default.Chat),
+                    Triple(AppTab.TOOLS, "الأدوات والخدمات", Icons.Default.GridView),
+                    Triple(AppTab.LIBRARY, "مكتبتي", Icons.Default.Bookmarks),
+                    Triple(AppTab.VISION, "DZ VISION", Icons.Default.PlayCircle)
+                )
+                drawerItems.forEach { item ->
+                    NavigationDrawerItem(
+                        label = { Text(item.second) },
+                        selected = tab == item.first,
+                        onClick = {
+                            tab = item.first
+                            drawerScope.launch { drawerState.close() }
+                        },
+                        icon = { Icon(item.third, contentDescription = item.second) },
+                        modifier = Modifier.padding(horizontal = 10.dp),
+                        colors = NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = Panel2,
+                            selectedIconColor = if (item.first == AppTab.VISION) VisionRed else Accent,
+                            selectedTextColor = TextMain,
+                            unselectedIconColor = TextMuted,
+                            unselectedTextColor = TextMuted
+                        )
+                    )
+                }
+            }
+        }
+    ) {
     Scaffold(
         containerColor = AppBg,
         topBar = {
@@ -157,6 +193,9 @@ private fun AgentApp(isOnline: () -> Boolean) {
                         Box(Modifier.size(7.dp).clip(CircleShape).background(if (online) Color(0xFF39C58A) else Color(0xFFFF7777)))
                         Spacer(Modifier.width(6.dp))
                         Text(if (online) "متصل" else "دون اتصال", color = if (online) Color(0xFF7DE0B4) else Color(0xFFFFA0A0), fontSize = 11.sp)
+                    }
+                    IconButton(onClick = { drawerScope.launch { drawerState.open() } }) {
+                        Icon(Icons.Default.Menu, contentDescription = "القائمة", tint = TextMain)
                     }
                 }
             }
@@ -212,6 +251,7 @@ private fun AgentApp(isOnline: () -> Boolean) {
                 )
             }
         }
+    }
     }
 }
 
@@ -394,10 +434,10 @@ private data class ToolAction(val title: String, val detail: String, val icon: a
 private fun ToolsScreen(onToolSelected: (String) -> Unit) {
     val tools = listOf(
         ToolAction("البحث الذكي", "ابحث عن معلومة حديثة مع المصادر", Icons.Default.Search, "ابحث على الإنترنت عن: "),
-        ToolAction("الأخبار الجزائرية", "آخر المستجدات من مصادر موثوقة", Icons.Default.Newspaper, "أعطني آخر الأخبار الجزائرية اليوم مع المصادر."),
+        ToolAction("الأخبار الجزائرية", "آخر المستجدات من مصادر موثوقة", Icons.Default.Feed, "أعطني آخر الأخبار الجزائرية اليوم مع المصادر."),
         ToolAction("الطقس", "توقعات الطقس حسب الولاية", Icons.Default.WbSunny, "أعطني حالة الطقس وتوقعات اليوم في "),
         ToolAction("الرياضة", "مباريات ونتائج كرة القدم", Icons.Default.SportsSoccer, "أعطني مباريات ونتائج كرة القدم اليوم في "),
-        ToolAction("مواقيت الصلاة", "المواقيت حسب المدينة", Icons.Default.Mosque, "أعطني مواقيت الصلاة في "),
+        ToolAction("مواقيت الصلاة", "المواقيت حسب المدينة", Icons.Default.AccessTime, "أعطني مواقيت الصلاة في "),
         ToolAction("الخرائط والأماكن", "ابحث عن أماكن وخدمات قريبة", Icons.Default.Map, "ابحث عن "),
         ToolAction("التعلّم والشرح", "شروحات ودروس منظمة", Icons.Default.School, "اشرح لي بالتفصيل: "),
         ToolAction("الصور والوسائط", "مساعدة في إنشاء ومعالجة الوسائط", Icons.Default.Image, "أريد المساعدة في إنشاء صورة أو معالجة وسيط: "),

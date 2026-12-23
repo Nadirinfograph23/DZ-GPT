@@ -16,6 +16,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
+import android.widget.Toast;
 import android.content.Intent;
 import android.net.Uri;
 
@@ -24,6 +25,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar loading;
     private boolean showingOffline = false;
+    private boolean loadingOfflinePage = false;
     private ConnectivityManager connectivity;
     private ConnectivityManager.NetworkCallback networkCallback;
 
@@ -66,14 +68,25 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView view, String url, Bitmap favicon) {
-                if (!showingOffline) loading.setVisibility(View.VISIBLE);
+                loading.setVisibility(View.VISIBLE);
             }
             @Override public void onPageFinished(WebView view, String url) {
-                showingOffline = false;
                 loading.setVisibility(View.GONE);
+                if (loadingOfflinePage) {
+                    loadingOfflinePage = false;
+                    showingOffline = true;
+                } else {
+                    showingOffline = false;
+                    webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+                    if (!isOnline()) {
+                        Toast.makeText(MainActivity.this,
+                            "تعرض الآن النسخة المحفوظة من DZ AGENT",
+                            Toast.LENGTH_LONG).show();
+                    }
+                }
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame() && !isOnline()) showOffline();
+                if (request.isForMainFrame() && !isOnline() && !showingOffline) showOffline();
             }
         });
 
@@ -88,25 +101,32 @@ public class MainActivity extends Activity {
             Network network = cm.getActiveNetwork();
             if (network == null) return false;
             NetworkCapabilities caps = cm.getNetworkCapabilities(network);
-            return caps != null && (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+            return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
                 || caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
                 || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET));
         } catch (Exception e) { return false; }
     }
 
     private void openHome() {
+        showingOffline = false;
         if (isOnline()) {
-            showingOffline = false;
-            webView.loadUrl(HOME);
-        } else showOffline();
+            webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+        } else {
+            // Prefer a previously cached app page before showing the offline recovery screen.
+            webView.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        }
+        webView.loadUrl(HOME);
     }
 
     private void showOffline() {
         showingOffline = true;
+        loadingOfflinePage = true;
         loading.setVisibility(View.GONE);
+        webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
         try {
             String html = getAssetsText("offline.html");
-            webView.loadDataWithBaseURL("https://dzagent.app/", html, "text/html", "UTF-8", null);
+            webView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
         } catch (Exception e) {
             webView.loadUrl("file:///android_asset/offline.html");
         }

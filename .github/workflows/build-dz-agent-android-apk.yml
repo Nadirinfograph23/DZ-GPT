@@ -7,6 +7,13 @@ on:
     paths:
       - 'android/**'
       - '.github/workflows/build-dz-agent-android-apk.yml'
+  pull_request:
+    branches:
+      - feat/dz-agent-native-android-apk
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-dz-agent-android-apk.yml'
   workflow_dispatch:
 
 permissions:

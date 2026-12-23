@@ -3,7 +3,14 @@ name: Build DZ AGENT Android APK
 on:
   push:
     branches:
+      - 'feat/dz-agent-*'
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-dz-agent-android-apk.yml'
+  pull_request:
+    branches:
       - feat/dz-agent-native-android-apk
+    types: [opened, synchronize, reopened]
     paths:
       - 'android/**'
       - '.github/workflows/build-dz-agent-android-apk.yml'

@@ -1,7 +1,46 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#080A0F" android:pathData="M0,0h108v108h-108z"/>
-    <path android:fillColor="#39B6DA" android:pathData="M54,10a44,44 0,1 0,0.1 0z"/>
-    <path android:fillColor="#080A0F" android:pathData="M28,30h12v48h-12zM48,30h12v48h-12zM68,30h12v48h-12z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M28,30h52v8h-52zM28,70h52v8h-52z"/>
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Official DZ AGENT palette and white badge background -->
+    <path
+        android:fillColor="#F7F7F4"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M7,7h94v94h-94z" />
+    <path
+        android:fillColor="#D7B56D"
+        android:pathData="M10,10h88v88h-88z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M13,13h82v82h-82z" />
+
+    <!-- Blue and gold ornamental corner details -->
+    <path
+        android:fillColor="#1D5688"
+        android:pathData="M13,13h18v3h-15v15h-3zM77,13h18v18h-3v-15h-15zM13,77h3v15h15v3h-18zM92,77h3v18h-18v-3h15z" />
+    <path
+        android:fillColor="#D7B56D"
+        android:pathData="M20,20l4,-4 4,4 -4,4zM80,20l4,-4 4,4 -4,4zM20,88l4,-4 4,4 -4,4zM80,88l4,-4 4,4 -4,4z" />
+    <path
+        android:fillColor="#1D5688"
+        android:pathData="M35,17h3v3h-3zM70,17h3v3h-3zM17,35h3v3h-3zM88,35h3v3h-3zM17,70h3v3h-3zM88,70h3v3h-3zM35,88h3v3h-3zM70,88h3v3h-3z" />
+
+    <!-- DZ monogram inspired by the website emblem -->
+    <path
+        android:fillColor="#1D5688"
+        android:fillType="evenOdd"
+        android:pathData="M25,29h15c14,0 22,9 22,24s-8,24 -22,24h-15zM33,37v32h7c9,0 14,-6 14,-16s-5,-16 -14,-16z" />
+    <path
+        android:fillColor="#D7B56D"
+        android:pathData="M55,29h30v8l-20,32h20v8h-32v-8l20,-32h-18z" />
+    <path
+        android:fillColor="#1D5688"
+        android:pathData="M24,82h61v2h-61z" />
+    <path
+        android:fillColor="#D7B56D"
+        android:pathData="M45,87h19v2h-19z" />
 </vector>

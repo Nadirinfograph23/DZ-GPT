@@ -40,6 +40,9 @@ class ComposeActivity : Activity() {
     private lateinit var bottomBar: LinearLayout
     private lateinit var drawer: LinearLayout
     private lateinit var drawerScrim: View
+    private lateinit var agentHistoryButton: TextView
+    private lateinit var agentNewChatButton: TextView
+    private lateinit var homeButton: TextView
     private var currentRoute = "/"
     private lateinit var webView: WebView
     private lateinit var loading: ProgressBar
@@ -90,7 +93,7 @@ class ComposeActivity : Activity() {
                 displayZoomControls = false
                 loadWithOverviewMode = true
                 useWideViewPort = true
-                geolocationEnabled = true
+                setGeolocationEnabled(true)
                 cacheMode = WebSettings.LOAD_DEFAULT
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) safeBrowsingEnabled = true
             }
@@ -162,10 +165,31 @@ class ComposeActivity : Activity() {
             setTextColor(AndroidColor.LTGRAY)
         })
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(TextView(this).apply {
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+        }
+        agentHistoryButton = TextView(this).apply {
+            text = "☷"; textSize = 22f; gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE); visibility = View.GONE
+            contentDescription = "سجل المحادثات"
+            setOnClickListener { webView.evaluateJavascript("document.querySelector('.dza-menu-btn')?.click()", null) }
+        }
+        agentNewChatButton = TextView(this).apply {
+            text = "＋"; textSize = 26f; gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE); visibility = View.GONE
+            contentDescription = "محادثة جديدة"
+            setOnClickListener { webView.evaluateJavascript("document.querySelector('.dz-refresh-chat-btn')?.click()", null) }
+        }
+        homeButton = TextView(this).apply {
             text = "⌂"; textSize = 23f; gravity = android.view.Gravity.CENTER
-            setTextColor(AndroidColor.WHITE); setOnClickListener { navigate("/") }
-        }, LinearLayout.LayoutParams(dp(44), dp(46)))
+            setTextColor(AndroidColor.WHITE)
+            setOnClickListener { navigate("/") }
+        }
+        actions.addView(agentHistoryButton, LinearLayout.LayoutParams(dp(40), dp(46)))
+        actions.addView(agentNewChatButton, LinearLayout.LayoutParams(dp(40), dp(46)))
+        actions.addView(homeButton, LinearLayout.LayoutParams(dp(40), dp(46)))
+        header.addView(actions, LinearLayout.LayoutParams(-2, dp(46)))
         shell.addView(header, LinearLayout.LayoutParams(-1, dp(60)))
 
         val content = FrameLayout(this)
@@ -287,7 +311,7 @@ class ComposeActivity : Activity() {
             "DZ GITHUB" to "/github-agent", "DZ EXCEL" to "/excel",
             "DZ LE3BA" to "/le3ba", "DZ 3D G" to "/dz-3d-g",
             "DZ RADIO" to "/radio", "الإحصائيات" to "/stats",
-            "الشهادة" to "/dz-agent-certificate.html", "عن DZ AGENT" to "/about"
+            "الشهادة" to "/certificate", "عن DZ AGENT" to "/about"
         )
         all.chunked(2).forEach { pair ->
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -382,6 +406,13 @@ class ComposeActivity : Activity() {
         return panel
     }
 
+    private fun refreshHeaderActions() {
+        val isAgent = currentRoute == "/dz-agent"
+        agentHistoryButton.visibility = if (isAgent) View.VISIBLE else View.GONE
+        agentNewChatButton.visibility = if (isAgent) View.VISIBLE else View.GONE
+        homeButton.visibility = if (isAgent) View.GONE else View.VISIBLE
+    }
+
     private fun refreshBottomBar() {
         shell.removeView(bottomBar)
         bottomBar = createBottomBar()
@@ -391,6 +422,7 @@ class ComposeActivity : Activity() {
     private fun navigate(path: String) {
         currentRoute = path
         refreshBottomBar()
+        refreshHeaderActions()
         if(path == "/") {
             webView.visibility = View.GONE
             homePanel.visibility = View.VISIBLE
@@ -419,6 +451,32 @@ class ComposeActivity : Activity() {
             webView.visibility = View.GONE
             homePanel.visibility = View.VISIBLE
         } else if (isOnline()) webView.loadUrl("https://dzagent.app" + currentRoute + "?dzapp=android") else showOffline()
+    }
+
+    private fun applyAgentAndroidStyle() {
+        val script = """
+            (function() {
+              if (document.getElementById('dz-android-agent-style')) return;
+              var style = document.createElement('style');
+              style.id = 'dz-android-agent-style';
+              style.textContent = """
+                html, body, #root { height:100% !important; min-height:0 !important; overflow:hidden !important; }
+                .dza-layout { height:100% !important; height:100dvh !important; min-height:0 !important; width:100% !important; overflow:hidden !important; background:#0b1220 !important; color:#edf2fa !important; font-family:Roboto,'Noto Sans Arabic','Segoe UI',sans-serif !important; }
+                .dz-agent-header { display:none !important; }
+                .dza-main { flex:1 1 auto !important; width:100% !important; min-width:0 !important; height:100% !important; min-height:0 !important; background:#0b1220 !important; }
+                .dz-agent-body { height:100% !important; min-height:0 !important; padding-top:8px !important; }
+                .dza-sidebar { position:fixed !important; top:0 !important; right:0 !important; left:auto !important; bottom:0 !important; width:min(86vw,340px) !important; max-width:calc(100vw - 28px) !important; height:100% !important; z-index:10001 !important; border-radius:18px 0 0 18px !important; transform:translateX(110%) !important; transition:transform .22s ease !important; box-shadow:-16px 0 42px rgba(0,0,0,.38) !important; background:#111c2d !important; }
+                .dza-sidebar.dza-sidebar--open { transform:translateX(0) !important; }
+                .dza-overlay { position:fixed !important; inset:0 !important; z-index:10000 !important; background:rgba(0,0,0,.58) !important; }
+                .dza-layout .dz-input-area { padding:10px 12px max(12px, env(safe-area-inset-bottom)) !important; }
+                .dza-layout .dz-send-btn { min-width:44px !important; min-height:44px !important; }
+                .dza-layout .dz-chatbox { min-height:0 !important; }
+                .dza-layout button { -webkit-tap-highlight-color:transparent; }
+              """;
+              document.head.appendChild(style);
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(script, null)
     }
 
     private fun showOffline() {
@@ -462,6 +520,7 @@ class ComposeActivity : Activity() {
             lastMainFrameError = false
             offlinePanel.visibility = View.GONE
             CookieManager.getInstance().flush()
+            if (currentRoute == "/dz-agent" && Uri.parse(url).host == "dzagent.app") applyAgentAndroidStyle()
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

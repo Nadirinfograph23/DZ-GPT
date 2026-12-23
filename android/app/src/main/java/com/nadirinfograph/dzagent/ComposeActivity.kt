@@ -110,13 +110,46 @@ private fun AgentApp(isOnline: () -> Boolean) {
     val savedVideos = remember { mutableStateListOf<VisionVideo>().apply { addAll(loadVideos(context, "saved")) } }
     val recentVideos = remember { mutableStateListOf<VisionVideo>().apply { addAll(loadVideos(context, "recent")) } }
     var selectedVideo by remember { mutableStateOf<VisionVideo?>(null) }
+    var visionQuery by remember { mutableStateOf("وثائقيات عربية") }
+    var visionCategory by remember { mutableStateOf("all") }
+    var visionResults by remember { mutableStateOf<List<VisionVideo>>(emptyList()) }
+    var visionLoading by remember { mutableStateOf(false) }
+    var visionMessage by remember { mutableStateOf("اختر قسماً أو ابحث عن عنوان لمشاهدة النتائج المتاحة.") }
+    var visionInitialLoadStarted by remember { mutableStateOf(false) }
+    val appScope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
+
+    fun searchVision(term: String, categoryId: String = visionCategory) {
+        if (term.trim().length < 2 || visionLoading || !online) return
+        visionQuery = term
+        visionCategory = categoryId
+        visionLoading = true
+        visionMessage = "جارٍ البحث في المحتوى المتاح..."
+        appScope.launch {
+            try {
+                val payload = withContext(Dispatchers.IO) { requestVisionSearch(term.trim(), categoryId) }
+                visionResults = payload.first
+                visionMessage = payload.second
+            } catch (_: Exception) {
+                visionMessage = "تعذّر البحث الآن. تحقق من الاتصال ثم أعد المحاولة."
+            } finally {
+                visionLoading = false
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         while (true) {
             online = isOnline()
             delay(2500)
+        }
+    }
+
+    LaunchedEffect(online) {
+        if (online && !visionInitialLoadStarted) {
+            visionInitialLoadStarted = true
+            searchVision("وثائقيات عربية", "documentary")
         }
     }
 
@@ -241,6 +274,13 @@ private fun AgentApp(isOnline: () -> Boolean) {
                 )
                 AppTab.VISION -> VisionScreen(
                     online = online,
+                    query = visionQuery,
+                    onQueryChange = { visionQuery = it },
+                    category = visionCategory,
+                    results = visionResults,
+                    loading = visionLoading,
+                    message = visionMessage,
+                    onSearch = { term, categoryId -> searchVision(term, categoryId) },
                     savedVideos = savedVideos,
                     selectedVideo = selectedVideo,
                     onSelectVideo = { selectedVideo = it; markRecent(it) },
@@ -529,6 +569,13 @@ private val visionCategories = listOf(
 @Composable
 private fun VisionScreen(
     online: Boolean,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    category: String,
+    results: List<VisionVideo>,
+    loading: Boolean,
+    message: String,
+    onSearch: (String, String) -> Unit,
     savedVideos: List<VisionVideo>,
     selectedVideo: VisionVideo?,
     onSelectVideo: (VisionVideo) -> Unit,
@@ -536,42 +583,6 @@ private fun VisionScreen(
     onToggleSaved: (VisionVideo) -> Unit,
     onOpenMenu: () -> Unit
 ) {
-    var query by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("all") }
-    var results by remember { mutableStateOf<List<VisionVideo>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("اختر قسماً أو ابحث عن عنوان لمشاهدة النتائج المتاحة.") }
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(online) {
-        if (online && results.isEmpty() && !loading && selectedVideo == null) {
-            loading = true
-            try {
-                val payload = withContext(Dispatchers.IO) { requestVisionSearch("وثائقيات عربية", "documentary") }
-                results = payload.first
-                message = payload.second
-                category = "documentary"
-            } catch (_: Exception) {
-                message = "اختر قسماً أو ابحث عن عنوان لمشاهدة النتائج المتاحة."
-            } finally { loading = false }
-        }
-    }
-
-    fun search(term: String, categoryId: String = category) {
-        if (term.trim().length < 2 || loading || !online) return
-        loading = true
-        message = "جارٍ البحث في المحتوى المتاح..."
-        category = categoryId
-        scope.launch {
-            try {
-                val payload = withContext(Dispatchers.IO) { requestVisionSearch(term.trim(), categoryId) }
-                results = payload.first
-                message = payload.second
-            } catch (_: Exception) {
-                message = "تعذّر البحث الآن. تحقق من الاتصال ثم أعد المحاولة."
-            } finally { loading = false }
-        }
-    }
 
     Column(Modifier.fillMaxSize().background(VisionBg)) {
         Row(
@@ -631,7 +642,7 @@ private fun VisionScreen(
                                 Text("DZ VISION", color = VisionRed, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("قصص تستحق المشاهدة", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("أفلام، وثائقيات، رسوم متحركة وإعلانات سينمائية.", color = Color(0xFFD0D0D0), fontSize = 12.sp)
-                                Button(onClick = { query = "وثائقيات عربية"; search(query, "documentary") }, modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.buttonColors(containerColor = VisionRed), shape = RoundedCornerShape(8.dp)) {
+                                Button(onClick = { onQueryChange("وثائقيات عربية"); onSearch("وثائقيات عربية", "documentary") }, modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.buttonColors(containerColor = VisionRed), shape = RoundedCornerShape(8.dp)) {
                                     Icon(Icons.Default.PlayArrow, contentDescription = null)
                                     Spacer(Modifier.width(5.dp))
                                     Text("اكتشف الآن")
@@ -640,19 +651,19 @@ private fun VisionScreen(
                         }
                         Spacer(Modifier.height(12.dp))
                         OutlinedTextField(
-                            value = query, onValueChange = { query = it },
+                            value = query, onValueChange = onQueryChange,
                             modifier = Modifier.fillMaxWidth(),
                             placeholder = { Text("ابحث عن فيلم أو مسلسل أو وثائقي...", color = Color(0xFF999999)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            keyboardActions = KeyboardActions(onSearch = { search(query) }),
+                            keyboardActions = KeyboardActions(onSearch = { onSearch(query, category) }),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = Color.White, unfocusedTextColor = Color.White,
                                 focusedBorderColor = VisionRed, unfocusedBorderColor = Color(0xFF444444),
                                 cursorColor = VisionRed
                             ),
                             trailingIcon = {
-                                IconButton(onClick = { search(query) }, enabled = online && !loading) {
+                                IconButton(onClick = { onSearch(query, category) }, enabled = online && !loading) {
                                     Icon(Icons.Default.Search, contentDescription = "بحث", tint = Color.White)
                                 }
                             }
@@ -669,7 +680,7 @@ private fun VisionScreen(
                                 Surface(
                                     shape = CircleShape,
                                     color = if (active) VisionRed else Color(0xFF242424),
-                                    modifier = Modifier.heightIn(min = 48.dp).clickable { query = item.second.second; search(item.second.second, item.second.first) }
+                                    modifier = Modifier.heightIn(min = 48.dp).clickable { onQueryChange(item.second.second); onSearch(item.second.second, item.second.first) }
                                 ) {
                                     Text(item.first, color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp))
                                 }

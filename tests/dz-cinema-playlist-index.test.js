@@ -88,6 +88,20 @@ assert.equal(creatorUploadTargets.length, 8, 'every Arab creator must get a full
 assert.ok(creatorUploadTargets.every((target) => /^UU[A-Za-z0-9_-]{22}$/.test(target.playlistId)), 'creator archive playlists must use the verified channel uploads playlist IDs');
 assert.ok(creatorUploadTargets.every((target) => target.sourceChannelUrl && target.sourceId && target.kind === 'أرشيف فيديوهات القناة'));
 assert.equal(creatorUploadTargets.find((target) => target.sourceId === 'omar-farooq')?.playlistId, 'UU7lfpgPpjx7YvuE12_UcGrg');
+const requestedCreatorPlaylists = [
+  ['joe-hattab', 'PLeYAC_nGqjtk'],
+  ['joe-hattab', 'PLV7eJVm3KPAM'],
+  ['rahalista', 'PLWFX4FODS22c'],
+  ['rahalista', 'PL__DFylExq8-QI5xqVGLkoiAIOGQvJy1K'],
+  ['ibn-hattuta', 'PLHW1mg8QMz9X_ik1mGja4aO-dZwuirqHN'],
+];
+for (const [creatorId, playlistId] of requestedCreatorPlaylists) {
+  const target = discoveredTargets.find((entry) => entry.playlistId === playlistId);
+  assert.ok(target, 'requested creator playlist must be indexed: ' + playlistId);
+  assert.equal(target.section, 'creators-ar');
+  assert.equal(target.sourceId, creatorId);
+}
+assert.equal(discoveredTargets.filter((entry) => entry.playlistId === 'UUe6eisvsctSPvBhmincn6kA').length, 1, 'Joe Hattab uploads playlist must not be duplicated');
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1KEX5dvY6fJ_sQ7_ZTFyGIA' && target.seriesId === 'romeo-and-black-brothers'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1IRvxiYroLT00mLHmwHsJ3s' && target.seriesId === 'adnan-and-lina-ar'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PL7MUR3BzAAjXkLxktMSYUa4Y98N5OQRZz' && target.seriesId === 'flone-swiss-family-robinson'));

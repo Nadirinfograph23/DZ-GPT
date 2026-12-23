@@ -58,7 +58,17 @@ assert.match(certificate, /<div class="certificate-panel" id="panel-replit"[\s\S
 assert.match(certificate, /function switchCertificate\(name\)[\s\S]*?panel-openai[\s\S]*?hidden=replit/, 'tab switching should explicitly reveal the selected OpenAI panel');
 assert.match(certificate, /id="certificateBackTop"/, 'certificate should use the standard floating back-to-top control');
 assert.match(certificate, /window\.scrollTo\(\{ top: 0, behavior: 'smooth' \}\)/, 'floating arrow should smoothly scroll the certificate to the top');
-assert.doesNotMatch(certificate, /qnav-fab-cert|qnavDrawer|qnavBackdrop|toggleQNav/, 'certificate should not render a separate floating quick-navigation menu');
+assert.match(certificate, /id="qnavCertFab"/, 'standalone certificate should expose the site quick-navigation floating button');
+assert.match(certificate, /id="qnavCertDrawer"/, 'standalone certificate should include the quick-navigation drawer');
+assert.match(certificate, /window\.self !== window\.top/, 'embedded certificate should defer to the shared app-shell QuickNav to avoid duplicate floating buttons');
+assert.match(certificate, /dz-qnav-fab-position/, 'certificate quick-navigation position should share the site preference key');
+assert.match(certificate, /pointermove/, 'certificate quick-navigation button should support touch and pointer dragging');
+assert.match(certificate, /dzagent\.app\/dz-3d-g/, 'certificate quick navigation should include DZ 3D G');
+assert.match(certificate, /OpenAI assessment — unmistakable premium redesign/, 'OpenAI certificate should include its dedicated premium redesign layer');
+assert.match(certificate, /#panel-openai \.oa-hero h1/, 'OpenAI hero typography must be explicitly restyled within its panel');
+assert.match(certificate, /#panel-openai \.oa-card:hover/, 'OpenAI assessment cards should receive the premium interaction treatment');
+assert.match(certificate, /#qnavCertRoot\[hidden\] \{ display:none !important; \}/, 'standalone quick navigation must remain hidden when embedded in the app shell');
+assert.match(certificate, /window\.self !== window\.top/, 'embedded certificate should defer to the app-shell quick navigation');
 assert.match(certificate, /DZAG-CHATGPT-2026-1222/, 'ChatGPT assessment should carry a visible reference number');
 assert.match(certificate, /ChatGPT · GPT-6/, 'the assessment issuer must be clearly identified as ChatGPT');
 assert.match(certificate, /بعد مراجعة بنية DZ AGENT ووظائفه ومسارات استخدامه أثناء التطوير/, 'ChatGPT assessment should include the approved direct project review');
@@ -89,6 +99,8 @@ assert.match(quickNav, /path: '\/dz-3d-g'[\s\S]*?label: 'DZ 3D G'[\s\S]*?<Box si
 assert.match(routes, /path="\/certificate"[\s\S]*?<DZCertificate \/>/, 'certificate should have an in-app route');
 assert.match(certificatePage, /import certificateHtml from ['"]\.\.\/\.\.\/public\/dz-agent-certificate\.html\?raw['"]/, 'certificate HTML should be bundled into the page so it cannot be lost behind SPA fallback');
 assert.match(certificatePage, /srcDoc=\{certificateHtml\}/, 'certificate should render from bundled HTML without a separate static-file request');
-assert.match(certificatePage, /height: 'calc\(100dvh - 58px\)'/, 'certificate frame should fill the available mobile viewport height');
+assert.match(certificatePage, /height: '100dvh'/, 'certificate frame should use the full viewport without a duplicate header');
+assert.doesNotMatch(certificatePage, /navigate\(-1\)|ArrowRight|aria-label="العودة"/, 'certificate route should not render a second back button above the in-page scroll-to-top arrow');
+assert.match(routes, /<QuickNav \/>/, 'certificate route should use the single shared app-shell floating quick-navigation control');
 assert.match(app, /navigate\('\/certificate'\)/, 'header certificate badge should navigate in-app without opening a new tab');
 console.log('DZ 3D G browser game library tests passed');

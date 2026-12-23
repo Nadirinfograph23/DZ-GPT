@@ -1,0 +1,330 @@
+name: Dependency security remediation preview
+
+on:
+  push:
+    branches:
+      - security/audit-compatible-remediation-preview-20261216
+  pull_request:
+    branches:
+      - feature/dz-vision-arabic-cartoons-no-anime-v2-20261215
+    paths:
+      - ".github/workflows/dependency-security-remediation-preview.yml"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview-compatible-fixes:
+    name: Preview non-forced npm audit fixes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install current lockfile
+        run: npm ci
+
+      - name: Capture baseline audit
+        shell: bash
+        run: npm audit --json > npm-audit-before.json || true
+
+      - name: Apply compatible fixes to lockfile only (no force)
+        id: audit_fix
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --no-fund
+
+      - name: Reinstall exactly from proposed lockfile
+        id: install_proposal
+        if: always() && (steps.audit_fix.outcome == 'success' || steps.audit_fix.outcome == 'failure')
+        continue-on-error: true
+        run: npm ci
+
+      - name: Capture post-fix audit
+        if: always() && steps.install_proposal.outcome == 'success'
+        shell: bash
+        run: npm audit --json > npm-audit-after.json || true
+
+      - name: Run full application regression and production build
+        if: always() && steps.install_proposal.outcome == 'success'
+        continue-on-error: true
+        run: npm run build
+
+      - name: Save proposed lockfile diff
+        if: always()
+        shell: bash
+        run: |
+          git diff -- package-lock.json > package-lock-proposal.diff
+          printf "audit_fix_step=%s\n" "${{ steps.audit_fix.outcome }}" > remediation-status.txt
+          printf "proposed_lockfile_install=%s\n" "${{ steps.install_proposal.outcome }}" >> remediation-status.txt
+          printf "This workflow does not commit or deploy dependency changes.\n" >> remediation-status.txt
+
+      - name: Upload review bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-remediation-preview
+          path: |
+            package.json
+            package-lock.json
+            package-lock-proposal.diff
+            npm-audit-before.json
+            npm-audit-after.json
+            remediation-status.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  preview-unused-background-removal:
+    name: Test removal of unused background-removal dependency
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install current lockfile
+        run: npm ci
+
+      - name: Apply compatible lockfile fixes (no force)
+        id: audit_fix
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --no-fund
+
+      - name: Record audit after compatible fixes
+        if: always() && (steps.audit_fix.outcome == 'success' || steps.audit_fix.outcome == 'failure')
+        shell: bash
+        run: npm audit --json > npm-audit-before-removal.json || true
+
+      - name: Remove only the unreferenced package from manifest
+        run: npm pkg delete "dependencies.@imgly/background-removal"
+
+      - name: Regenerate lockfile without running install scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Reinstall proposed dependency tree
+        id: candidate_install
+        continue-on-error: true
+        run: npm ci
+
+      - name: Capture audit after candidate removal
+        if: always() && steps.candidate_install.outcome == 'success'
+        shell: bash
+        run: npm audit --json > npm-audit-after-removal.json || true
+
+      - name: Run full application regression and production build
+        if: always() && steps.candidate_install.outcome == 'success'
+        continue-on-error: true
+        run: npm run build
+
+      - name: Save candidate package changes
+        if: always()
+        shell: bash
+        run: |
+          git diff -- package.json package-lock.json > unused-background-removal-proposal.diff
+          printf "compatible_audit_fix=%s\n" "${{ steps.audit_fix.outcome }}" > unused-background-removal-status.txt
+          printf "candidate_install=%s\n" "${{ steps.candidate_install.outcome }}" >> unused-background-removal-status.txt
+          printf "Candidate only; no dependency changes are committed or deployed.\n" >> unused-background-removal-status.txt
+
+      - name: Upload candidate review bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unused-background-removal-candidate
+          path: |
+            package.json
+            package-lock.json
+            unused-background-removal-proposal.diff
+            npm-audit-before-removal.json
+            npm-audit-after-removal.json
+            unused-background-removal-status.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+
+  preview-pdfjs-major-upgrade:
+    name: Test isolated PDF.js major upgrade
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Install current lockfile
+        run: npm ci
+      - name: Apply compatible fixes without force
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --no-fund
+      - name: Upgrade PDF.js only in candidate
+        run: |
+          npm pkg set "dependencies.pdfjs-dist=^6.5.438"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install candidate tree
+        id: install_candidate
+        run: npm ci
+      - name: Record candidate audit
+        if: always() && steps.install_candidate.outcome == 'success'
+        run: npm audit --json > pdfjs-major-audit.json || true
+      - name: Run regression suite and production build
+        if: always() && steps.install_candidate.outcome == 'success'
+        continue-on-error: true
+        run: npm run build
+      - name: Upload PDF.js candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdfjs-major-upgrade-candidate
+          path: |
+            package.json
+            package-lock.json
+            pdfjs-major-audit.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  preview-sharp-major-upgrade:
+    name: Test isolated Sharp major upgrade
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Install current lockfile
+        run: npm ci
+      - name: Apply compatible fixes without force
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --no-fund
+      - name: Upgrade Sharp only in candidate
+        run: |
+          npm pkg set "dependencies.sharp=^0.35.6"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install candidate tree
+        id: install_candidate
+        run: npm ci
+      - name: Record candidate audit
+        if: always() && steps.install_candidate.outcome == 'success'
+        run: npm audit --json > sharp-major-audit.json || true
+      - name: Run regression suite and production build
+        if: always() && steps.install_candidate.outcome == 'success'
+        continue-on-error: true
+        run: npm run build
+      - name: Upload Sharp candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sharp-major-upgrade-candidate
+          path: |
+            package.json
+            package-lock.json
+            sharp-major-audit.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  preview-combined-runtime-smoke:
+    name: Test combined security candidate and PDF/Sharp runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Install current lockfile
+        run: npm ci
+      - name: Apply compatible fixes without force
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --no-fund
+      - name: Prepare combined candidate only
+        run: |
+          npm pkg delete "dependencies.@imgly/background-removal"
+          npm pkg set "dependencies.pdfjs-dist=^6.5.438" "dependencies.sharp=^0.35.6"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install combined candidate
+        id: install_candidate
+        run: npm ci
+      - name: Capture combined candidate audit
+        if: always() && steps.install_candidate.outcome == 'success'
+        shell: bash
+        run: npm audit --json > combined-candidate-audit.json || true
+      - name: Run complete application regression and production build
+        if: always() && steps.install_candidate.outcome == 'success'
+        run: npm run build
+      - name: Runtime smoke test PDF.js parsing and Sharp image conversion
+        if: always() && steps.install_candidate.outcome == 'success'
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import sharp from 'sharp';
+          import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+
+          const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#123456"/></svg>');
+          const png = await sharp(svg).png().toBuffer();
+          const image = await sharp(png).metadata();
+          assert.equal(image.format, 'png');
+          assert.equal(image.width, 2);
+          assert.equal(image.height, 2);
+
+          const objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << >> /Contents 4 0 R >>',
+            '<< /Length 0 >>\nstream\n\nendstream'
+          ];
+          let pdf = '%PDF-1.4\n';
+          const offsets = [0];
+          for (let i = 0; i < objects.length; i++) {
+            offsets.push(Buffer.byteLength(pdf, 'binary'));
+            pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
+          }
+          const xrefOffset = Buffer.byteLength(pdf, 'binary');
+          pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+          for (const offset of offsets.slice(1)) {
+            pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
+          }
+          pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+          const task = pdfjs.getDocument({ data: new Uint8Array(Buffer.from(pdf, 'binary')), isEvalSupported: false });
+          const document = await task.promise;
+          assert.equal(document.numPages, 1);
+          const page = await document.getPage(1);
+          assert.equal(page.pageNumber, 1);
+          assert.equal(page.getViewport({ scale: 1 }).width, 100);
+          await task.destroy();
+          console.log('PDF.js parse smoke test: PASS');
+          console.log('Sharp SVG-to-PNG smoke test: PASS');
+          NODE
+      - name: Upload combined candidate review bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-dependency-runtime-candidate
+          path: |
+            package.json
+            package-lock.json
+            combined-candidate-audit.json
+          if-no-files-found: warn
+          retention-days: 7

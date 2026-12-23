@@ -239,6 +239,7 @@ class ComposeActivity : Activity() {
         root.addView(drawer, drawerParams)
         drawer.visibility = View.GONE
         setContentView(root)
+        root.postDelayed({ showOnboardingStep(0) }, 1200)
 
         if (savedInstanceState != null) {
             currentRoute = savedInstanceState.getString("currentRoute", "/") ?: "/"
@@ -257,6 +258,36 @@ class ComposeActivity : Activity() {
             val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             cm.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), networkCallback)
         } catch (_: Exception) { }
+    }
+
+
+    private fun showOnboardingStep(step: Int) {
+        val prefs = getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("dz-onboarding-v2", false) || isFinishing || isDestroyed) return
+        val steps = listOf(
+            Triple("مرحباً بك في DZ AGENT 🇩🇿", "أول منصة ذكاء اصطناعي جزائرية — تفهم الدارجة والعربية والفرنسية.\\nاسأل بلغتك المفضلة.", "✨"),
+            Triple("بنّاء المواقع بالـ AI", "أنشئ موقعاً احترافياً كاملاً، ثم احفظه أو حمّله مباشرة.", "🌐"),
+            Triple("أخبار الجزائر المباشرة", "تابع آخر الأخبار والمستجدات من مصادر متعددة عبر DZ AGENT.", "📊"),
+            Triple("القرآن الكريم + الأدوات", "استكشف القرآن والأذكار والأدوات الذكية واستخراج النصوص من الصور وأكثر.", "📚"),
+            Triple("أنت جاهز! ابدأ الآن", "اختر أي قسم من الصفحة الرئيسية، أو افتح المساعد الذكي لبدء محادثتك.", "🛠")
+        )
+        val item = steps[step.coerceIn(0, steps.lastIndex)]
+        val builder = android.app.AlertDialog.Builder(this)
+            .setTitle(item.third + "  " + item.first)
+            .setMessage(item.second)
+            .setCancelable(false)
+            .setPositiveButton(if (step == steps.lastIndex) "ابدأ الآن 🚀" else "التالي  ›") { _, _ ->
+                if (step == steps.lastIndex) prefs.edit().putBoolean("dz-onboarding-v2", true).apply()
+                else showOnboardingStep(step + 1)
+            }
+        if (step > 0) {
+            builder.setNegativeButton("‹ السابق") { _, _ -> showOnboardingStep(step - 1) }
+        } else {
+            builder.setNegativeButton("تخطّي") { _, _ ->
+                prefs.edit().putBoolean("dz-onboarding-v2", true).apply()
+            }
+        }
+        builder.show()
     }
 
     private fun createHomePanel(): LinearLayout {

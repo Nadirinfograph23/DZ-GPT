@@ -56,6 +56,13 @@ export default function QuickNav() {
   const suppressClickRef = useRef(false)
   const [fabPosition, setFabPosition] = useState<{ x: number; y: number } | null>(null)
   const [showDragHint, setShowDragHint] = useState(false)
+  // Native Android / installed PWA experience: persistent navigation, no floating FAB.
+  const appMode = typeof window !== 'undefined' && (
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    Boolean((window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) ||
+    new URLSearchParams(window.location.search).get('dzapp') === 'android'
+  )
 
   useEffect(() => {
     try {
@@ -125,14 +132,14 @@ export default function QuickNav() {
 
   // Show the drag hint only on the homepage, for four seconds per visit/reload.
   useEffect(() => {
-    if (pathname !== '/') {
+    if (appMode || pathname !== '/') {
       setShowDragHint(false)
       return
     }
     setShowDragHint(true)
     const timer = window.setTimeout(() => setShowDragHint(false), 4000)
     return () => window.clearTimeout(timer)
-  }, [pathname])
+  }, [pathname, appMode])
 
   useEffect(() => {
     const handler = () => setOpen(true)
@@ -171,6 +178,24 @@ export default function QuickNav() {
     <>
       {open && <div className="qnav-backdrop" onClick={() => setOpen(false)} />}
 
+      {appMode ? (
+        <nav className="qnav-app-bar" aria-label="التنقل الرئيسي">
+          {[
+            { path: '/', label: 'الرئيسية', icon: <Home size={21} /> },
+            { path: '/dz-agent', label: 'المساعد', icon: <Bot size={21} /> },
+            { path: '/dz-cinema', label: 'DZ VISION', icon: <Clapperboard size={21} /> },
+            { path: '/tools', label: 'الأدوات', icon: <Wrench size={21} /> },
+          ].map(item => {
+            const active = item.path === '/' ? pathname === '/' : pathname === item.path || pathname.startsWith(item.path + '/')
+            return <button key={item.path} className={`qnav-app-tab${active ? ' qnav-app-tab--active' : ''}`} onClick={() => navigate(item.path)} aria-current={active ? 'page' : undefined}>
+              <span className="qnav-app-tab-icon">{item.icon}</span><span>{item.label}</span>
+            </button>
+          })}
+          <button className={`qnav-app-tab qnav-app-services${open ? ' qnav-app-tab--active' : ''}`} onClick={() => setOpen(v => !v)} aria-expanded={open}>
+            <span className="qnav-app-tab-icon"><LayoutGrid size={21} /></span><span>الخدمات</span>
+          </button>
+        </nav>
+      ) : (
       <button
         ref={fabRef}
         className={`qnav-fab${open ? ' qnav-fab--open' : ''}`}
@@ -188,6 +213,7 @@ export default function QuickNav() {
       >
         {open ? <X size={20} /> : <LayoutGrid size={20} />}
       </button>
+      )}
 
       {showDragHint && (
         <div
@@ -205,9 +231,9 @@ export default function QuickNav() {
         </div>
       )}
 
-      <div ref={drawerRef} className={`qnav-drawer${open ? ' qnav-drawer--open' : ''}`}>
+      <div ref={drawerRef} className={`qnav-drawer${appMode ? ' qnav-app-drawer' : ''}${open ? ' qnav-drawer--open' : ''}`}>
         <div className="qnav-drawer-header">
-          <span className="qnav-drawer-title">تنقل سريع</span>
+          <span className="qnav-drawer-title">{appMode ? "كل خدمات DZ AGENT" : "تنقل سريع"}</span>
           <button className="qnav-drawer-close" onClick={() => setOpen(false)} aria-label="Close">
             <X size={16} />
           </button>
@@ -237,7 +263,7 @@ export default function QuickNav() {
         </nav>
 
         <div className="qnav-drawer-footer">
-          <span>DZ AGENT</span>
+          <span>{appMode ? "DZ AGENT · مساحة واحدة لكل خدماتك" : "DZ AGENT"}</span>
           <span className="qnav-version">v5</span>
         </div>
       </div>

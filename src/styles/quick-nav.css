@@ -357,3 +357,89 @@ body.dz-lightbox-active .qnav-backdrop {
 @media (prefers-reduced-motion: reduce) {
   .qnav-drag-hint { animation: none; }
 }
+
+
+/* ── Installed Android / PWA navigation: persistent, thumb-friendly bar ── */
+.qnav-app-bar {
+  position: fixed;
+  z-index: 9997;
+  inset-inline: 0;
+  bottom: 0;
+  min-height: calc(68px + env(safe-area-inset-bottom, 0px));
+  padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  direction: rtl;
+  background: linear-gradient(180deg, rgba(21, 23, 29, .96), rgba(8, 9, 13, .99));
+  border-top: 1px solid rgba(255,255,255,.09);
+  box-shadow: 0 -12px 32px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.035);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+.qnav-app-tab {
+  min-width: 0;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: rgba(235,239,247,.58);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: -.1px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+.qnav-app-tab-icon { display: grid; place-items: center; height: 23px; }
+.qnav-app-tab--active {
+  color: #8be7ff;
+  background: linear-gradient(180deg, rgba(57,178,218,.16), rgba(57,178,218,.055));
+}
+.qnav-app-tab--active .qnav-app-tab-icon { filter: drop-shadow(0 0 8px rgba(86,206,245,.34)); }
+.qnav-app-tab:active { transform: scale(.94); }
+.qnav-app-tab:focus-visible { outline: 2px solid #64d2ff; outline-offset: -2px; }
+
+/* The full service catalogue opens as a spacious bottom sheet, never a floating popover. */
+.qnav-app-drawer {
+  top: auto;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  left: 10px;
+  right: 10px;
+  width: auto;
+  max-height: min(72dvh, 680px);
+  border-radius: 24px;
+  transform: translateY(18px) scale(.985);
+  transform-origin: bottom center;
+  background: linear-gradient(160deg, rgba(19,22,29,.99), rgba(8,10,15,.99));
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 26px 80px rgba(0,0,0,.62), 0 0 0 1px rgba(100,210,255,.035);
+}
+.qnav-app-drawer.qnav-drawer--open { transform: translateY(0) scale(1); }
+.qnav-app-drawer .qnav-drawer-header { padding: 17px 18px 14px; }
+.qnav-app-drawer .qnav-drawer-title { color: #f4f7fb; font-size: 15px; font-weight: 800; }
+.qnav-app-drawer .qnav-list { padding: 12px; gap: 5px; overscroll-behavior: contain; }
+.qnav-app-drawer .qnav-item { min-height: 58px; padding: 10px 12px; border-radius: 15px; }
+.qnav-app-drawer .qnav-item-icon { width: 39px; height: 39px; border-radius: 12px; }
+.qnav-app-drawer .qnav-item-label { font-size: 13px; }
+.qnav-app-drawer .qnav-item-sub { font-size: 10px; }
+.qnav-app-drawer .qnav-drawer-footer { padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); }
+body:has(.qnav-app-bar) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+body.dz-lightbox-active .qnav-app-bar { display: none; }
+body.dz-lightbox-active .qnav-app-drawer,
+body.dz-lightbox-active .qnav-backdrop { display: none; }
+@media (min-width: 700px) {
+  .qnav-app-bar { inset-inline: auto 50%; transform: translateX(50%); width: min(620px, calc(100vw - 48px)); border: 1px solid rgba(255,255,255,.1); border-bottom: 0; border-radius: 20px 20px 0 0; }
+  .qnav-app-drawer { left: 50%; right: auto; width: min(520px, calc(100vw - 40px)); transform: translate(-50%, 18px) scale(.985); }
+  .qnav-app-drawer.qnav-drawer--open { transform: translate(-50%, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qnav-app-tab { transition-duration: .01ms; }
+}

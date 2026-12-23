@@ -76,13 +76,18 @@ const targets = buildPlaylistTargets([
   { id: 'b', title: 'سلسلة موسم 1', seriesId: 'series-a', seasonNumber: 1, playlistId: 'PL1234567890', section: 'animation-ar' },
   { id: 'c', title: 'سلسلة موسم 2', seriesId: 'series-a', seasonNumber: 2, playlistId: 'PL0987654321', section: 'animation-ar' },
   { id: 'd', title: 'فيلم منفرد', playlistId: 'PL1111111111' },
-]);
+], { includeCreatorUploads: false });
 assert.equal(targets.length, 3, 'standalone playlists must remain targets alongside distinct series seasons');
 assert.equal(targets[0].seasonNumber, 1);
 assert.equal(targets[1].seasonNumber, 2);
 assert.equal(targets[2].seriesId, null, 'standalone playlist must not be misclassified as a season');
 
 const discoveredTargets = buildPlaylistTargets();
+const creatorUploadTargets = discoveredTargets.filter((target) => target.section === 'creators-ar' && target.key.startsWith('creator-uploads:'));
+assert.equal(creatorUploadTargets.length, 8, 'every Arab creator must get a full channel-uploads archive playlist');
+assert.ok(creatorUploadTargets.every((target) => /^UU[A-Za-z0-9_-]{22}$/.test(target.playlistId)), 'creator archive playlists must use the verified channel uploads playlist IDs');
+assert.ok(creatorUploadTargets.every((target) => target.sourceChannelUrl && target.sourceId && target.kind === 'أرشيف فيديوهات القناة'));
+assert.equal(creatorUploadTargets.find((target) => target.sourceId === 'omar-farooq')?.playlistId, 'UU7lfpgPpjx7YvuE12_UcGrg');
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1KEX5dvY6fJ_sQ7_ZTFyGIA' && target.seriesId === 'romeo-and-black-brothers'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PLS2VXtK8wm1IRvxiYroLT00mLHmwHsJ3s' && target.seriesId === 'adnan-and-lina-ar'));
 assert.ok(discoveredTargets.some((target) => target.playlistId === 'PL7MUR3BzAAjXkLxktMSYUa4Y98N5OQRZz' && target.seriesId === 'flone-swiss-family-robinson'));
@@ -233,6 +238,7 @@ const synced = await syncPlaylistIndex({
   previous: { playlists: [], items: [] },
   fetcher: async () => { syncCalls += 1; return { ok: true, json: async () => syncCalls === 1 ? payload : nextPayload }; },
   delay: async () => {},
+  includeCreatorUploads: false,
 });
 assert.equal(syncCalls, 2);
 assert.equal(synced.playlists[0].status, 'indexed');
@@ -266,6 +272,7 @@ const genericSynced = await syncPlaylistIndex({
     return { ok: true, json: async () => data };
   },
   delay: async () => {},
+  includeCreatorUploads: false,
 });
 assert.equal(genericCalls, 2, 'standalone playlist continuation pages must be fetched');
 assert.equal(genericSynced.playlists[0].status, 'indexed');

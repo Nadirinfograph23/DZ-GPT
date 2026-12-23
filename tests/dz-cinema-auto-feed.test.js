@@ -79,3 +79,28 @@ assert.equal(directChannelResult.checked, 1, 'the direct channel RSS feed must b
 
 const deployWorkflow = readFileSync(new URL('../.github/workflows/deploy-cloudflare-worker.yml', import.meta.url), 'utf8');
 assert.match(deployWorkflow, /name: Refresh DZ VISION publisher trailer feed[\s\S]*?run: node scripts\/sync-dz-cinema-feed\.js[\s\S]*?name: Build application assets/, 'production deployment must refresh public trailer RSS before bundling static assets');
+
+const creatorXml = xml.replace('2026-12-14T12:00:00+00:00', '2026-08-15T12:00:00+00:00')
+  .replace('Official Trailer: Sample Film &amp; More', 'رحلة استكشاف ثقافة محلية');
+const creatorResult = await discoverFeed({
+  fetcher: async (url) => ({ ok: true, text: async () => creatorXml }),
+  sources: [{ id: 'khoubai', name: 'Khoubai | خبيب', url: 'https://www.youtube.com/@Khoubai', section: 'creators-ar', kind: 'creator', language: 'العربية' }],
+  previous: { items: [], channelIds: { khoubai: 'UCJgfj0DxWN0k1UuB5wiDf8A' } },
+  now: Date.parse('2026-12-15T12:00:00Z'),
+});
+assert.equal(creatorResult.checked, 1, 'creator RSS must be fetched using the preverified channel ID');
+assert.equal(creatorResult.payload.items.length, 1, 'creator feed must retain long-form travel episodes older than the general 14-day window');
+assert.equal(creatorResult.payload.items[0].section, 'creators-ar');
+assert.equal(creatorResult.payload.items[0].sourceId, 'khoubai');
+assert.match(creatorResult.payload.items[0].kind, /رحلة وثقافة/);
+assert.equal(creatorResult.payload.creatorWindowDays, 365);
+
+const creatorFeedSeed = JSON.parse(readFileSync(new URL('../public/dz-cinema-feed.json', import.meta.url), 'utf8'));
+assert.equal(creatorFeedSeed.channelIds.khoubai, 'UCJgfj0DxWN0k1UuB5wiDf8A');
+assert.equal(creatorFeedSeed.channelIds.rahalista, 'UC44hIHGE2aJmlnBj8WdtTww');
+assert.equal(creatorFeedSeed.channelIds['joe-hattab'], 'UCe6eisvsctSPvBhmincn6kA');
+assert.equal(creatorFeedSeed.channelIds['omar-farooq'], 'UC7lfpgPpjx7YvuE12_UcGrg');
+assert.equal(creatorFeedSeed.channelIds['mehdi-chettah'], 'UCq-IrehlENdL0yiMD8Og-LA');
+assert.equal(creatorFeedSeed.channelIds['ibra-traveler'], 'UCMOn3NWpsE4Mc9ov5o_PeHw');
+assert.equal(creatorFeedSeed.channelIds['ibn-hattuta'], 'UCwX3zPzHYYxU3qqbH3KVdVw');
+assert.equal(creatorFeedSeed.channelIds.lgawri, 'UC5aP7mujfniKdzs56peJ2xg');

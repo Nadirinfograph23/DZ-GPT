@@ -61,7 +61,7 @@ class ComposeActivity : Activity() {
                 if (lastMainFrameError) {
                     lastMainFrameError = false
                     offlinePanel.visibility = View.GONE
-                    if (currentRoute != "/") webView.reload()
+                    if (currentRoute != "/") webView.loadUrl("https://dzagent.app" + currentRoute + "?dzapp=android")
                 }
             }
         }

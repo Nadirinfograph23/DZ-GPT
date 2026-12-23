@@ -544,6 +544,20 @@ private fun VisionScreen(
     var message by remember { mutableStateOf("اختر قسماً أو ابحث عن عنوان لمشاهدة النتائج المتاحة.") }
     val scope = rememberCoroutineScope()
 
+    LaunchedEffect(online) {
+        if (online && results.isEmpty() && !loading && selectedVideo == null) {
+            loading = true
+            try {
+                val payload = withContext(Dispatchers.IO) { requestVisionSearch("وثائقيات عربية", "documentary") }
+                results = payload.first
+                message = payload.second
+                category = "documentary"
+            } catch (_: Exception) {
+                message = "اختر قسماً أو ابحث عن عنوان لمشاهدة النتائج المتاحة."
+            } finally { loading = false }
+        }
+    }
+
     fun search(term: String, categoryId: String = category) {
         if (term.trim().length < 2 || loading || !online) return
         loading = true
@@ -577,29 +591,33 @@ private fun VisionScreen(
             }
         }
         if (selectedVideo != null) {
-            Column(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onCloseVideo) { Icon(Icons.Default.ArrowForward, contentDescription = "رجوع", tint = Color.White) }
-                    Text(selectedVideo.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+                item {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onCloseVideo) { Icon(Icons.Default.ArrowForward, contentDescription = "رجوع", tint = Color.White) }
+                        Text(selectedVideo.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
+                    }
                 }
-                YouTubeEmbed(videoId = selectedVideo.videoId)
-                Text(selectedVideo.title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
-                Text(selectedVideo.channel, color = Color(0xFFB5B5B5), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+                item { YouTubeEmbed(videoId = selectedVideo.videoId) }
+                item {
+                    Text(selectedVideo.title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+                    Text(selectedVideo.channel, color = Color(0xFFB5B5B5), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+                }
                 if (selectedVideo.description.isNotBlank()) {
-                    Text(selectedVideo.description, color = Color(0xFFBEBEBE), fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(16.dp))
+                    item { Text(selectedVideo.description, color = Color(0xFFBEBEBE), fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(16.dp)) }
                 }
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
                     val saved = savedVideos.any { it.videoId == selectedVideo.videoId }
-                    OutlinedButton(onClick = { onToggleSaved(selectedVideo) }) {
+                    OutlinedButton(onClick = { onToggleSaved(selectedVideo) }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                         Icon(if (saved) Icons.Default.BookmarkRemove else Icons.Default.BookmarkAdd, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text(if (saved) "إزالة من قائمتي" else "أضف إلى قائمتي")
                     }
+                    Text(
+                        if (selectedVideo.embedStatus == "verified") "تم التحقق من قابلية التضمين عبر YouTube Data API؛ الإتاحة الفعلية قد تتغير." else "نتيجة اكتشاف عامة؛ قد يقيّد الناشر التشغيل أو الإتاحة الجغرافية.",
+                        color = Color(0xFF999999), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(16.dp)
+                    )
                 }
-                Text(
-                    if (selectedVideo.embedStatus == "verified") "تم التحقق من قابلية التضمين عبر YouTube Data API؛ الإتاحة الفعلية قد تتغير." else "نتيجة اكتشاف عامة؛ قد يقيّد الناشر التشغيل أو الإتاحة الجغرافية.",
-                    color = Color(0xFF999999), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(16.dp)
-                )
             }
         } else {
             LazyColumn(
@@ -609,8 +627,18 @@ private fun VisionScreen(
             ) {
                 item {
                     Column(Modifier.padding(horizontal = 18.dp)) {
-                        Text("عالم من المشاهدة", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("اكتشف محتوى متاحاً للتشغيل داخل DZ VISION", color = Color(0xFFB8B8B8), fontSize = 12.sp)
+                        Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFF241014), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Text("DZ VISION", color = VisionRed, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("قصص تستحق المشاهدة", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("أفلام، وثائقيات، رسوم متحركة وإعلانات سينمائية.", color = Color(0xFFD0D0D0), fontSize = 12.sp)
+                                Button(onClick = { query = "وثائقيات عربية"; search(query, "documentary") }, colors = ButtonDefaults.buttonColors(containerColor = VisionRed), shape = RoundedCornerShape(8.dp)) {
+                                    Icon(Icons.Default.PlayArrow, contentDescription = null)
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("اكتشف الآن")
+                                }
+                            }
+                        }
                         Spacer(Modifier.height(12.dp))
                         OutlinedTextField(
                             value = query, onValueChange = { query = it },
@@ -664,10 +692,16 @@ private fun VisionScreen(
                     }
                 } else {
                     item {
-                        Text(message, color = Color(0xFF999999), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 18.dp))
-                    }
-                    items(results, key = { it.videoId }) { video ->
-                        VisionVideoCard(video, savedVideos.any { it.videoId == video.videoId }, onSelectVideo)
+                        Text(if (category == "documentary") "وثائقيات مقترحة" else "نتائج البحث", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 18.dp))
+                        Text(message, color = Color(0xFF999999), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(11.dp)
+                        ) {
+                            items(results, key = { it.videoId }) { video ->
+                                VisionPosterCard(video, savedVideos.any { it.videoId == video.videoId }, onSelectVideo)
+                            }
+                        }
                     }
                 }
             }
@@ -676,20 +710,23 @@ private fun VisionScreen(
 }
 
 @Composable
-private fun VisionVideoCard(video: VisionVideo, saved: Boolean, onClick: (VisionVideo) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(13.dp))
-            .background(Color(0xFF171717)).clickable { onClick(video) }.padding(9.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun VisionPosterCard(video: VisionVideo, saved: Boolean, onClick: (VisionVideo) -> Unit) {
+    Column(
+        Modifier.width(164.dp).clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF171717)).clickable { onClick(video) }.padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        AsyncImage(model = video.thumbnail, contentDescription = null, modifier = Modifier.size(width = 132.dp, height = 78.dp).clip(RoundedCornerShape(8.dp)))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(video.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2)
-            Text(video.channel.ifBlank { "YouTube" }, color = Color(0xFFAAAAAA), fontSize = 11.sp, maxLines = 1)
-            Text(if (saved) "في قائمتك" else "تشغيل داخل DZ VISION", color = Color(0xFF999999), fontSize = 10.sp)
+        Box {
+            AsyncImage(
+                model = video.thumbnail,
+                contentDescription = "غلاف ${video.title}",
+                modifier = Modifier.fillMaxWidth().height(126.dp).clip(RoundedCornerShape(8.dp))
+            )
+            Icon(Icons.Default.PlayCircle, contentDescription = "تشغيل", tint = Color.White, modifier = Modifier.align(Alignment.Center).size(34.dp))
         }
-        Icon(Icons.Default.PlayCircle, contentDescription = "تشغيل", tint = VisionRed, modifier = Modifier.size(27.dp))
+        Text(video.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 2, minLines = 2)
+        Text(video.channel.ifBlank { "YouTube" }, color = Color(0xFFAAAAAA), fontSize = 10.sp, maxLines = 1)
+        Text(if (saved) "في قائمتك" else "تشغيل داخل DZ VISION", color = Color(0xFF999999), fontSize = 9.sp)
     }
 }
 

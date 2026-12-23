@@ -1,0 +1,37 @@
+name: Android app navigation UX validation
+
+on:
+  pull_request:
+    branches: [devin/1774405518-init-dz-gpt]
+    paths:
+      - 'src/components/QuickNav.tsx'
+      - 'src/styles/quick-nav.css'
+      - 'tests/android-app-navigation-ux.test.js'
+      - '.github/workflows/android-app-ux-ci.yml'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - name: Use public npm registry in CI
+        run: sed -i 's#http://package-firewall\\.replit\\.local/npm/#https://registry.npmjs.org/#g' package-lock.json
+      - name: Install dependencies
+        run: |
+          npm install --global npm@10.9.3
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Apply repository compatibility patches
+        run: npm run postinstall
+      - name: Validate app navigation behavior
+        run: node tests/android-app-navigation-ux.test.js
+      - name: Run full test and production asset build
+        run: npm run build

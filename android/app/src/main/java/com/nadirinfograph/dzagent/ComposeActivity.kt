@@ -527,7 +527,9 @@ class ComposeActivity : Activity() {
                 val knownRoutes = setOf("/", "/dz-agent", "/dzchat", "/chat", "/tools", "/dz-cinema", "/quran",
                     "/dz-tube", "/stats", "/web-builder", "/ocr-dz", "/le3ba", "/dz-3d-g", "/certificate",
                     "/github-agent", "/excel", "/radio", "/my-projects", "/media", "/benchmark", "/about")
-                if (uri.path in knownRoutes && currentRoute != uri.path) {
+                if (uri.path == "/" && currentRoute != "/") {
+                    navigate("/")
+                } else if (uri.path in knownRoutes && currentRoute != uri.path) {
                     currentRoute = uri.path ?: "/"
                     refreshBottomBar()
                     refreshHeaderActions()

@@ -297,6 +297,36 @@ export function buildPlaylistTargets(items = [...CINEMA_ITEMS, ...ADDITIONAL_CIN
       });
     }
   }
+  const extraCreatorPlaylists = [
+    { creatorId: 'joe-hattab', playlistId: 'PLeYAC_nGqjtk', title: 'جو حطاب — وثائقي الرحالة وصانع المحتوى', kind: 'وثائقيات جو حطاب' },
+    { creatorId: 'joe-hattab', playlistId: 'PLV7eJVm3KPAM', title: 'جو حطاب — قائمة فيديوهات YouTube', kind: 'قائمة فيديوهات جو حطاب' },
+    { creatorId: 'rahalista', playlistId: 'PLWFX4FODS22c', title: 'رحاليستا — قائمة فيديوهات YouTube', kind: 'قائمة فيديوهات رحاليستا' },
+    { creatorId: 'rahalista', playlistId: 'PL__DFylExq8-QI5xqVGLkoiAIOGQvJy1K', title: 'رحاليستا — Rwanda رواندا', kind: 'رحلات رحاليستا' },
+    { creatorId: 'ibn-hattuta', playlistId: 'PLHW1mg8QMz9X_ik1mGja4aO-dZwuirqHN', title: 'ابن حتوتة — حلقات السفر', kind: 'حلقات سفر ابن حتوتة' },
+  ];
+  if (includeCreatorUploads) {
+    for (const playlist of extraCreatorPlaylists) {
+      const creator = ARAB_CREATOR_DIRECTORIES.find((entry) => entry.id === playlist.creatorId);
+      if (!creator) continue;
+      const key = 'creator-playlist:' + playlist.creatorId + ':' + playlist.playlistId;
+      if (targets.has(key)) continue;
+      targets.set(key, {
+        key,
+        seriesId: null,
+        episodeSeries: false,
+        seasonNumber: null,
+        playlistId: playlist.playlistId,
+        title: playlist.title,
+        section: 'creators-ar',
+        kind: playlist.kind,
+        language: 'العربية',
+        sourceId: playlist.creatorId,
+        sourceName: creator.name,
+        sourceChannelUrl: creator.channelUrl,
+        description: 'قائمة تشغيل عامة أضافها المستخدم إلى قسم المدونون العرب. تُفهرس بيانات الفيديوهات العامة فقط، ويظل التشغيل خاضعاً لإعدادات الناشر والإتاحة في الجزائر.',
+      });
+    }
+  }
   return [...targets.values()];
 }
 

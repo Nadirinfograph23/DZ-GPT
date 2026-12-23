@@ -837,6 +837,122 @@
     #panel-replit .cert-number { font-size:9px; }
   }
 
+
+  /* Premium certificate refresh — visual-only layer; assessment copy remains unchanged. */
+  :root { color-scheme: dark; }
+  html { scroll-behavior:smooth; background:#080d18; }
+  body {
+    background:
+      radial-gradient(ellipse at 50% -12%, rgba(54,92,145,.23), transparent 44%),
+      radial-gradient(ellipse at 100% 48%, rgba(16,163,127,.09), transparent 34%),
+      radial-gradient(ellipse at 0% 70%, rgba(242,98,7,.08), transparent 32%),
+      #080d18;
+    padding:clamp(18px,3vw,42px) clamp(10px,2vw,22px) 100px;
+    gap:16px;
+  }
+  .certificate-tabs {
+    position:sticky;top:10px;z-index:30;
+    width:min(980px,100%);padding:8px;gap:8px;margin:0 auto 2px;
+    border:1px solid rgba(148,163,184,.2);border-radius:19px;
+    background:rgba(10,16,29,.84);
+    box-shadow:0 18px 48px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  }
+  .certificate-tab {
+    min-height:54px;border-radius:13px;font-size:14px;
+    letter-spacing:.15px;position:relative;overflow:hidden;
+  }
+  .certificate-tab[aria-selected="true"] {
+    background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.035));
+    border-color:rgba(255,255,255,.22);
+    box-shadow:0 8px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .certificate-tab[data-tab="replit"][aria-selected="true"] { color:#ff9a5c;border-color:rgba(242,98,7,.5); }
+  .certificate-tab[data-tab="openai"][aria-selected="true"] { color:#9af0d0;border-color:rgba(16,163,127,.58); }
+  .certificate-panel { width:min(980px,100%);animation:cert-panel-in .42s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes cert-panel-in { from { opacity:0;transform:translateY(12px) scale(.995) } to { opacity:1;transform:translateY(0) scale(1) } }
+  #panel-replit .certificate,.openai-certificate {
+    width:100%;max-width:980px;border-radius:26px;
+    box-shadow:0 34px 100px rgba(0,0,0,.56),0 0 0 1px rgba(255,255,255,.035);
+  }
+  #panel-replit .certificate { border-color:rgba(242,98,7,.28); }
+  #panel-replit .header,#panel-replit .hero { position:relative; }
+  #panel-replit .header { background:linear-gradient(110deg,rgba(242,98,7,.055),transparent 65%); }
+  #panel-replit .hero { padding-top:clamp(34px,5vw,54px);padding-bottom:38px; }
+  #panel-replit .hero-title { font-size:clamp(38px,6vw,58px); }
+  #panel-replit .overall-score { box-shadow:0 12px 34px rgba(245,200,66,.07),inset 0 1px 0 rgba(255,255,255,.05); }
+  #panel-replit .stat-card,#panel-replit .eval-item,#panel-replit .service-card {
+    box-shadow:0 10px 26px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.025);
+    transition:transform .22s ease,border-color .22s ease,background .22s ease;
+  }
+  #panel-replit .stat-card:hover,#panel-replit .eval-item:hover,#panel-replit .service-card:hover {
+    transform:translateY(-3px);border-color:rgba(255,255,255,.18);
+  }
+  #panel-replit .opinion-section { box-shadow:0 16px 38px rgba(242,98,7,.055); }
+  #panel-replit .footer { background:rgba(0,0,0,.24); }
+  .openai-certificate { border-color:rgba(16,163,127,.38); }
+  .oa-header { background:linear-gradient(110deg,rgba(16,163,127,.08),transparent 65%); }
+  .oa-hero { padding-top:clamp(34px,5vw,52px); }
+  .oa-seal { box-shadow:inset 0 0 0 7px rgba(16,163,127,.07),0 0 42px rgba(16,163,127,.2); }
+  .oa-meta,.oa-score-summary>div,.oa-card,.oa-method-grid>div,.oa-review,.oa-attestation {
+    box-shadow:0 10px 26px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.025);
+  }
+  .oa-card { transition:transform .2s ease,border-color .2s ease,background .2s ease; }
+  .oa-card:hover { transform:translateY(-3px);border-color:rgba(115,223,189,.32);background:rgba(255,255,255,.05); }
+  .oa-footer { background:rgba(0,0,0,.12); }
+  .certificate-back-top { z-index:10020; }
+  @media(max-width:600px) {
+    body { padding:12px 8px 90px;gap:12px; }
+    .certificate-tabs { top:6px;border-radius:15px; }
+    .certificate-tab { min-height:48px;font-size:12px; }
+    #panel-replit .certificate,.openai-certificate { border-radius:18px; }
+    #panel-replit .header { padding:20px 15px 16px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important; }
+  }
+
+  /* The standalone certificate reuses the site's draggable quick-navigation behaviour. */
+  .qnav-cert-backdrop { position:fixed;inset:0;z-index:10030;background:rgba(0,0,0,.58);backdrop-filter:blur(4px); }
+  .qnav-cert-fab {
+    position:fixed;right:max(18px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);
+    z-index:10032;width:50px;height:50px;border-radius:16px;border:1px solid rgba(255,255,255,.25);
+    display:grid;place-items:center;color:#64d2ff;cursor:grab;touch-action:none;user-select:none;
+    background:linear-gradient(145deg,rgba(58,61,69,.98),rgba(14,16,21,.99));
+    box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px rgba(10,132,255,.1);
+    -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  }
+  .qnav-cert-fab:active { cursor:grabbing; }
+  .qnav-cert-fab.is-open { color:#fff;background:linear-gradient(145deg,#1f7ddc,#0a54a0); }
+  .qnav-cert-drawer {
+    position:fixed;z-index:10031;top:50%;right:78px;width:min(290px,calc(100vw - 104px));
+    max-height:min(570px,calc(100dvh - 28px));display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid rgba(255,255,255,.12);border-radius:20px;background:rgba(8,12,22,.97);
+    box-shadow:0 24px 70px rgba(0,0,0,.62);backdrop-filter:blur(22px);
+    opacity:0;visibility:hidden;pointer-events:none;transform:translate(12px,-50%) scale(.97);
+    transition:opacity .2s,transform .2s,visibility .2s;
+  }
+  .qnav-cert-drawer.is-open { opacity:1;visibility:visible;pointer-events:auto;transform:translate(0,-50%) scale(1); }
+  .qnav-cert-head { display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid rgba(255,255,255,.08);color:#fff;font-weight:800; }
+  .qnav-cert-close { border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:#fff;border-radius:8px;width:30px;height:30px;font-size:18px; }
+  .qnav-cert-list { overflow:auto;padding:8px;display:grid;gap:3px; }
+  .qnav-cert-item { display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;text-decoration:none;color:#dbe4f0;border:1px solid transparent;background:transparent; }
+  .qnav-cert-item:hover,.qnav-cert-item:focus-visible { background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);outline:none; }
+  .qnav-cert-icon { width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.06);font-size:17px;flex:0 0 34px; }
+  .qnav-cert-text { display:flex;flex:1;flex-direction:column;gap:1px;min-width:0; }
+  .qnav-cert-label { font-size:13px;font-weight:700; }
+  .qnav-cert-sub { font-size:10px;color:rgba(255,255,255,.42); }
+  .qnav-cert-item.active { background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.22); }
+  .qnav-cert-arrow { color:rgba(255,255,255,.28);font-size:18px; }
+  .qnav-cert-foot { padding:10px 15px;border-top:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;color:rgba(255,255,255,.3);font:11px 'Space Grotesk',sans-serif; }
+  .qnav-cert-hint { position:fixed;z-index:10033;right:76px;top:calc(50% - 70px);padding:8px 11px;border:1px solid rgba(100,210,255,.22);border-radius:10px;background:rgba(8,12,22,.94);color:#b9eaff;font-size:11px;pointer-events:none; }
+  @media(max-width:600px) {
+    .qnav-cert-fab { width:46px;height:46px;right:12px; }
+    .qnav-cert-drawer { right:64px;width:min(270px,calc(100vw - 78px)); }
+    .qnav-cert-hint { right:64px;top:calc(50% - 66px); }
+  }
+  @media print { .qnav-cert-fab,.qnav-cert-drawer,.qnav-cert-backdrop,.qnav-cert-hint { display:none!important; } }
+
 </style>
 </head>
 <body>
@@ -1238,6 +1354,40 @@
     <footer class="oa-footer"><span>DZ AGENT · CHATGPT INDEPENDENT ASSESSMENT</span><span dir="ltr">Reference: DZAG-CHATGPT-2026-1222</span></footer>
   </main>
 </div>
+
+<!-- Standalone global quick navigation: the app shell supplies the same menu when embedded. -->
+<div id="qnavCertRoot" hidden>
+  <button class="qnav-cert-fab" id="qnavCertFab" type="button" aria-label="فتح قائمة التنقل السريع" title="اسحب لتحريك الزر أو اضغط لفتح القائمة">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+  </button>
+  <div class="qnav-cert-hint" id="qnavCertHint" hidden>يمكنك سحب الزر لتغيير مكانه</div>
+  <div class="qnav-cert-backdrop" id="qnavCertBackdrop" hidden></div>
+  <aside class="qnav-cert-drawer" id="qnavCertDrawer" aria-label="قائمة التنقل السريع" aria-hidden="true">
+    <div class="qnav-cert-head"><span>تنقل سريع</span><button class="qnav-cert-close" id="qnavCertClose" type="button" aria-label="إغلاق">×</button></div>
+    <nav class="qnav-cert-list">
+      <a class="qnav-cert-item" href="https://dzagent.app/"><span class="qnav-cert-icon" style="color:#c8ff00">⌂</span><span class="qnav-cert-text"><span class="qnav-cert-label">الرئيسية</span><span class="qnav-cert-sub">Home</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/dz-agent"><span class="qnav-cert-icon" style="color:#4ade80">✧</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ Agent</span><span class="qnav-cert-sub">AI Chat</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/dzchat"><span class="qnav-cert-icon" style="color:#38bdf8">◉</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ Chat</span><span class="qnav-cert-sub">Live Chat</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/quran"><span class="qnav-cert-icon" style="color:#d6b56d">۞</span><span class="qnav-cert-text"><span class="qnav-cert-label">موسوعة المسلم</span><span class="qnav-cert-sub">Muslim Encyclopedia</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/dz-tube"><span class="qnav-cert-icon" style="color:#f87171">▶</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ Tube</span><span class="qnav-cert-sub">Video AI</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/dz-cinema"><span class="qnav-cert-icon" style="color:#c084fc">▣</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ VISION</span><span class="qnav-cert-sub">Cinema & Docs</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/stats"><span class="qnav-cert-icon" style="color:#34d399">▥</span><span class="qnav-cert-text"><span class="qnav-cert-label">الإحصائيات</span><span class="qnav-cert-sub">Stats</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/tools"><span class="qnav-cert-icon" style="color:#fb923c">⚒</span><span class="qnav-cert-text"><span class="qnav-cert-label">الأدوات</span><span class="qnav-cert-sub">Tools</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/web-builder"><span class="qnav-cert-icon" style="color:#a78bfa">⌘</span><span class="qnav-cert-text"><span class="qnav-cert-label">Web Builder</span><span class="qnav-cert-sub">Site Builder</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/ocr-dz"><span class="qnav-cert-icon" style="color:#f472b6">▤</span><span class="qnav-cert-text"><span class="qnav-cert-label">OCR DZ</span><span class="qnav-cert-sub">Text Scanner</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/excel"><span class="qnav-cert-icon" style="color:#4ade80">▦</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ Excel</span><span class="qnav-cert-sub">Smart Sheets</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/le3ba"><span class="qnav-cert-icon" style="color:#fb7185">♟</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ Le3ba</span><span class="qnav-cert-sub">Word Games</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/dz-3d-g"><span class="qnav-cert-icon" style="color:#a78bfa">⬡</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ 3D G</span><span class="qnav-cert-sub">3D Browser Games</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/github-agent"><span class="qnav-cert-icon" style="color:#60a5fa">⌘</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ GitHub</span><span class="qnav-cert-sub">Git Deploy</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/radio"><span class="qnav-cert-icon" style="color:#38bdf8">♫</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ Radio</span><span class="qnav-cert-sub">Live Radio</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/media"><span class="qnav-cert-icon" style="color:#e879f9">✺</span><span class="qnav-cert-text"><span class="qnav-cert-label">DZ Media</span><span class="qnav-cert-sub">صور وفيديو AI</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item" href="https://dzagent.app/my-projects"><span class="qnav-cert-icon" style="color:#34d399">▣</span><span class="qnav-cert-text"><span class="qnav-cert-label">مشاريعي</span><span class="qnav-cert-sub">My Projects</span></span><span class="qnav-cert-arrow">›</span></a>
+      <a class="qnav-cert-item active" href="https://dzagent.app/dz-agent-certificate.html" aria-current="page"><span class="qnav-cert-icon" style="color:#f59e0b">🏆</span><span class="qnav-cert-text"><span class="qnav-cert-label">Certificate</span><span class="qnav-cert-sub">شهادة DZ Agent</span></span><span class="qnav-cert-arrow">●</span></a>
+    </nav>
+    <div class="qnav-cert-foot"><span>DZ AGENT</span><span style="color:#c8ff00;font-weight:700">v5</span></div>
+  </aside>
+</div>
+
 <button class="certificate-back-top" id="certificateBackTop" type="button" aria-label="العودة إلى أعلى الصفحة" title="العودة إلى الأعلى">
   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
@@ -1274,6 +1424,82 @@ function switchCertificate(name){
   document.title=replit?'شهادة تقييم DZ Agent — Replit':'تقرير تقييم DZ Agent — OpenAI';
   window.scrollTo({top:0,behavior:'smooth'});
 }
+</script>
+
+
+<script>
+(() => {
+  const root = document.getElementById('qnavCertRoot');
+  // In the React app, the shared QuickNav already lives above this iframe.
+  if (window.self !== window.top || !root) return;
+  root.hidden = false;
+  const fab = document.getElementById('qnavCertFab');
+  const drawer = document.getElementById('qnavCertDrawer');
+  const backdrop = document.getElementById('qnavCertBackdrop');
+  const close = document.getElementById('qnavCertClose');
+  const hint = document.getElementById('qnavCertHint');
+  let drag = null;
+  let moved = false;
+  let suppressClick = false;
+  const storageKey = 'dz-qnav-fab-position';
+  const clamp = (x,y) => ({
+    x: Math.max(8, Math.min(window.innerWidth - fab.offsetWidth - 8, x)),
+    y: Math.max(8, Math.min(window.innerHeight - fab.offsetHeight - 8, y))
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+      const p = clamp(saved.x,saved.y);
+      fab.style.left = p.x + 'px'; fab.style.top = p.y + 'px';
+      fab.style.right = 'auto'; fab.style.transform = 'none';
+    }
+  } catch {}
+  const setOpen = (value) => {
+    drawer.classList.toggle('is-open',value);
+    fab.classList.toggle('is-open',value);
+    backdrop.hidden = !value;
+    drawer.setAttribute('aria-hidden',String(!value));
+    fab.setAttribute('aria-expanded',String(value));
+    fab.setAttribute('aria-label',value ? 'إغلاق قائمة التنقل السريع' : 'فتح قائمة التنقل السريع');
+  };
+  fab.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    const rect = fab.getBoundingClientRect();
+    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, left:rect.left, top:rect.top, next:{x:rect.left,y:rect.top}, moved:false };
+    fab.setPointerCapture(event.pointerId);
+  });
+  fab.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
+    if (!drag.moved && Math.hypot(dx,dy)<5) return;
+    drag.moved=true; moved=true; suppressClick=true;
+    drag.next=clamp(drag.left+dx,drag.top+dy);
+    fab.style.left=drag.next.x+'px';fab.style.top=drag.next.y+'px';fab.style.right='auto';fab.style.transform='none';
+  });
+  const endDrag = event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (drag.moved) { try { localStorage.setItem(storageKey,JSON.stringify(drag.next)); } catch {} }
+    if (fab.hasPointerCapture(event.pointerId)) fab.releasePointerCapture(event.pointerId);
+    drag=null;
+  };
+  fab.addEventListener('pointerup',endDrag);fab.addEventListener('pointercancel',endDrag);
+  fab.addEventListener('click',() => { if (suppressClick) { suppressClick=false; return; } setOpen(!drawer.classList.contains('is-open')); });
+  close.addEventListener('click',() => setOpen(false));
+  backdrop.addEventListener('click',() => setOpen(false));
+  document.addEventListener('keydown',event => { if (event.key==='Escape') setOpen(false); });
+  window.addEventListener('resize',() => {
+    if (!fab.style.left) return;
+    const p=clamp(parseFloat(fab.style.left),parseFloat(fab.style.top));
+    fab.style.left=p.x+'px';fab.style.top=p.y+'px';
+    try { localStorage.setItem(storageKey,JSON.stringify(p)); } catch {}
+  });
+  try {
+    if (!localStorage.getItem('dz-qnav-certificate-hint-seen')) {
+      hint.hidden=false;
+      window.setTimeout(() => { hint.hidden=true; try { localStorage.setItem('dz-qnav-certificate-hint-seen','1'); } catch {} },3800);
+    }
+  } catch {}
+})();
 </script>
 
 </body>

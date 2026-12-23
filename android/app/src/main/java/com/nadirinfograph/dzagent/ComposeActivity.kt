@@ -35,6 +35,12 @@ import androidx.core.content.ContextCompat
 
 class ComposeActivity : Activity() {
     private lateinit var root: FrameLayout
+    private lateinit var shell: LinearLayout
+    private lateinit var homePanel: LinearLayout
+    private lateinit var bottomBar: LinearLayout
+    private lateinit var drawer: LinearLayout
+    private lateinit var drawerScrim: View
+    private var currentRoute = "/"
     private lateinit var webView: WebView
     private lateinit var loading: ProgressBar
     private lateinit var offlinePanel: LinearLayout
@@ -132,16 +138,69 @@ class ComposeActivity : Activity() {
             }, LinearLayout.LayoutParams(-2, -2))
         }
 
-        root.addView(webView, FrameLayout.LayoutParams(-1, -1))
-        root.addView(loading, FrameLayout.LayoutParams(-1, dp(3), android.view.Gravity.TOP))
+        shell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(AndroidColor.rgb(8, 12, 18))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(7), dp(14), dp(7))
+            setBackgroundColor(AndroidColor.rgb(8, 12, 18))
+        }
+        header.addView(TextView(this).apply {
+            text = "☰"; textSize = 25f; gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE); setOnClickListener { openDrawer() }
+        }, LinearLayout.LayoutParams(dp(48), dp(46)))
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER }
+        brand.addView(TextView(this).apply {
+            text = "DZ AGENT"; textSize = 17f; setTextColor(AndroidColor.WHITE)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        })
+        brand.addView(TextView(this).apply {
+            text = "منصتك الذكية الجزائرية"; textSize = 10f
+            setTextColor(AndroidColor.LTGRAY)
+        })
+        header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(TextView(this).apply {
+            text = "⌂"; textSize = 23f; gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE); setOnClickListener { navigate("/") }
+        }, LinearLayout.LayoutParams(dp(44), dp(46)))
+        shell.addView(header, LinearLayout.LayoutParams(-1, dp(60)))
+
+        val content = FrameLayout(this)
+        homePanel = createHomePanel()
+        content.addView(webView, FrameLayout.LayoutParams(-1, -1))
+        content.addView(homePanel, FrameLayout.LayoutParams(-1, -1))
+        shell.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+        shell.addView(loading, LinearLayout.LayoutParams(-1, dp(3)))
+        bottomBar = createBottomBar()
+        shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
+        root.addView(shell, FrameLayout.LayoutParams(-1, -1))
         root.addView(offlinePanel, FrameLayout.LayoutParams(-1, -1))
+
+        drawerScrim = View(this).apply {
+            setBackgroundColor(0x99000000.toInt())
+            visibility = View.GONE
+            setOnClickListener { closeDrawer() }
+        }
+        root.addView(drawerScrim, FrameLayout.LayoutParams(-1, -1))
+        drawer = createDrawer()
+        val drawerParams = FrameLayout.LayoutParams(dp(292), -1, android.view.Gravity.START)
+        drawerParams.marginEnd = dp(40)
+        root.addView(drawer, drawerParams)
+        drawer.visibility = View.GONE
         setContentView(root)
 
         if (savedInstanceState != null) {
+            currentRoute = savedInstanceState.getString("currentRoute", "/") ?: "/"
             val restored = webView.restoreState(savedInstanceState)
-            if (restored == null) loadHome()
+            if (currentRoute == "/" || restored == null) navigate("/") else {
+                homePanel.visibility = View.GONE
+                webView.visibility = View.VISIBLE
+            }
         } else {
-            loadHome()
+            navigate("/")
         }
 
         try {
@@ -150,8 +209,216 @@ class ComposeActivity : Activity() {
         } catch (_: Exception) { }
     }
 
+    private fun createHomePanel(): LinearLayout {
+        val scroll = android.widget.ScrollView(this)
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(20), dp(18), dp(28))
+            setBackgroundColor(AndroidColor.rgb(8, 12, 18))
+        }
+        body.addView(TextView(this).apply {
+            text = "مرحباً بك في DZ AGENT 🇩🇿"; textSize = 23f
+            setTextColor(AndroidColor.WHITE); gravity = android.view.Gravity.RIGHT
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        })
+        body.addView(TextView(this).apply {
+            text = "كل خدماتك وأدواتك في واجهة واحدة"; textSize = 13f
+            setTextColor(AndroidColor.LTGRAY); gravity = android.view.Gravity.RIGHT
+            setPadding(0, dp(7), 0, dp(20))
+        })
+        val featured = listOf(
+            Triple("✦", "DZ AGENT", "/dz-agent"),
+            Triple("▶", "DZ VISION", "/dz-cinema"),
+            Triple("⚒", "DZ TOOLS", "/tools"),
+            Triple("◌", "DZ CHAT", "/dzchat")
+        )
+        val colors = listOf(0xFF284C91.toInt(), 0xFF9E1420.toInt(), 0xFF8A4C16.toInt(), 0xFF176B70.toInt())
+        featured.forEachIndexed { index, item ->
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(colors[index]); cornerRadius = dp(16).toFloat()
+                }
+                isClickable = true
+                setOnClickListener { navigate(item.third) }
+            }
+            tile.addView(TextView(this).apply {
+                text = item.first; textSize = 27f; gravity = android.view.Gravity.CENTER
+                setTextColor(AndroidColor.WHITE)
+            }, LinearLayout.LayoutParams(dp(48), dp(48)))
+            val labels = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(dp(10), 0, dp(8), 0)
+            }
+            labels.addView(TextView(this).apply {
+                text = item.second; textSize = 16f; setTextColor(AndroidColor.WHITE)
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            })
+            labels.addView(TextView(this).apply {
+                text = when(item.third) {
+                    "/dz-agent" -> "المساعد الذكي والإجابات"
+                    "/dz-cinema" -> "أفلام ووثائقيات ومسلسلات"
+                    "/tools" -> "مجموعة الأدوات والخدمات"
+                    else -> "محادثاتك ومساعداتك"
+                }
+                textSize = 11f; setTextColor(0xFFDCE5F5.toInt())
+                setPadding(0, dp(4), 0, 0)
+            })
+            tile.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+            tile.addView(TextView(this).apply {
+                text = "‹"; textSize = 25f; setTextColor(AndroidColor.WHITE)
+            })
+            val params = LinearLayout.LayoutParams(-1, dp(78))
+            params.bottomMargin = dp(10)
+            body.addView(tile, params)
+        }
+        body.addView(TextView(this).apply {
+            text = "استكشف جميع الأقسام"; textSize = 17f
+            setTextColor(AndroidColor.WHITE); gravity = android.view.Gravity.RIGHT
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setPadding(0, dp(12), 0, dp(10))
+        })
+        val all = listOf(
+            "موسوعة المسلم" to "/quran", "DZ TUBE" to "/dz-tube",
+            "OCR DZ" to "/ocr-dz", "WEB BUILDER" to "/web-builder",
+            "مشاريعي" to "/my-projects", "DZ MEDIA" to "/media",
+            "DZ GITHUB" to "/github-agent", "DZ EXCEL" to "/excel",
+            "DZ LE3BA" to "/le3ba", "DZ 3D G" to "/dz-3d-g",
+            "DZ RADIO" to "/radio", "الإحصائيات" to "/stats",
+            "الشهادة" to "/dz-agent-certificate.html", "عن DZ AGENT" to "/about"
+        )
+        all.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { item ->
+                val cell = TextView(this).apply {
+                    text = item.first; textSize = 12f; gravity = android.view.Gravity.CENTER
+                    setTextColor(AndroidColor.WHITE); setPadding(dp(5), dp(15), dp(5), dp(15))
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(0xFF182131.toInt()); cornerRadius = dp(12).toFloat()
+                    }
+                    isClickable = true; setOnClickListener { navigate(item.second) }
+                }
+                val params = LinearLayout.LayoutParams(0, dp(58), 1f)
+                params.setMargins(dp(4), dp(4), dp(4), dp(4))
+                row.addView(cell, params)
+            }
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(58), 1f))
+            body.addView(row)
+        }
+        scroll.addView(body)
+        return LinearLayout(this).apply {
+            addView(scroll, LinearLayout.LayoutParams(-1, -1))
+        }
+    }
+
+    private fun createBottomBar(): LinearLayout {
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER
+            setPadding(dp(3), dp(3), dp(3), dp(3)); setBackgroundColor(0xFF111A29.toInt())
+        }
+        val items = listOf(
+            Triple("⌂", "الرئيسية", "/"),
+            Triple("✦", "المساعد", "/dz-agent"),
+            Triple("⚒", "الأدوات", "/tools"),
+            Triple("◌", "الدردشة", "/dzchat"),
+            Triple("▶", "VISION", "/dz-cinema")
+        )
+        items.forEach { item ->
+            val active = currentRoute == item.third
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
+                isClickable = true; setOnClickListener { navigate(item.third) }
+            }
+            cell.addView(TextView(this).apply {
+                text = item.first; textSize = 21f; gravity = android.view.Gravity.CENTER
+                setTextColor(if(active) 0xFF4C91FF.toInt() else AndroidColor.LTGRAY)
+            })
+            cell.addView(TextView(this).apply {
+                text = item.second; textSize = 9f; gravity = android.view.Gravity.CENTER
+                setTextColor(if(active) AndroidColor.WHITE else AndroidColor.LTGRAY)
+            })
+            bar.addView(cell, LinearLayout.LayoutParams(0, -1, 1f))
+        }
+        return bar
+    }
+
+    private fun createDrawer(): LinearLayout {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF111A29.toInt())
+            elevation = dp(16).toFloat()
+        }
+        panel.addView(TextView(this).apply {
+            text = "DZ AGENT 🇩🇿\\nالقائمة الرئيسية"; textSize = 19f
+            setTextColor(AndroidColor.WHITE); gravity = android.view.Gravity.RIGHT
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setPadding(dp(18), dp(25), dp(16), dp(20))
+        })
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(10), dp(18)) }
+        val scroll = android.widget.ScrollView(this)
+        val items = listOf(
+            "الرئيسية" to "/", "DZ AGENT" to "/dz-agent", "DZ CHAT" to "/dzchat",
+            "المحادثة" to "/chat", "DZ TOOLS" to "/tools", "DZ VISION" to "/dz-cinema",
+            "موسوعة المسلم" to "/quran", "DZ TUBE" to "/dz-tube", "OCR DZ" to "/ocr-dz",
+            "WEB BUILDER" to "/web-builder", "مشاريعي" to "/my-projects", "DZ MEDIA" to "/media",
+            "DZ GITHUB" to "/github-agent", "DZ EXCEL" to "/excel", "DZ LE3BA" to "/le3ba",
+            "DZ 3D G" to "/dz-3d-g", "DZ RADIO" to "/radio", "الإحصائيات" to "/stats",
+            "الشهادة" to "/dz-agent-certificate.html", "عن DZ AGENT" to "/about"
+        )
+        items.forEach { item ->
+            list.addView(TextView(this).apply {
+                text = item.first; textSize = 14f; gravity = android.view.Gravity.CENTER_VERTICAL
+                setTextColor(if(currentRoute == item.second) AndroidColor.WHITE else 0xFFD2D9E5.toInt())
+                setPadding(dp(15), 0, dp(10), 0)
+                if(currentRoute == item.second) background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(0xFF263B5D.toInt()); cornerRadius = dp(10).toFloat()
+                }
+                isClickable = true; setOnClickListener { closeDrawer(); navigate(item.second) }
+            }, LinearLayout.LayoutParams(-1, dp(46)))
+        }
+        scroll.addView(list)
+        panel.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        return panel
+    }
+
+    private fun refreshBottomBar() {
+        shell.removeView(bottomBar)
+        bottomBar = createBottomBar()
+        shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
+    }
+
+    private fun navigate(path: String) {
+        currentRoute = path
+        refreshBottomBar()
+        if(path == "/") {
+            webView.visibility = View.GONE
+            homePanel.visibility = View.VISIBLE
+            offlinePanel.visibility = View.GONE
+        } else {
+            homePanel.visibility = View.GONE
+            webView.visibility = View.VISIBLE
+            if(isOnline()) webView.loadUrl("https://dzagent.app" + path + "?dzapp=android") else showOffline()
+        }
+    }
+
+    private fun openDrawer() {
+        drawerScrim.visibility = View.VISIBLE
+        drawer.visibility = View.VISIBLE
+        drawerScrim.bringToFront()
+        drawer.bringToFront()
+    }
+
+    private fun closeDrawer() {
+        drawer.visibility = View.GONE
+        drawerScrim.visibility = View.GONE
+    }
+
     private fun loadHome() {
-        if (isOnline()) webView.loadUrl(HOME_URL) else showOffline()
+        if (currentRoute == "/") {
+            webView.visibility = View.GONE
+            homePanel.visibility = View.VISIBLE
+        } else if (isOnline()) webView.loadUrl("https://dzagent.app" + currentRoute + "?dzapp=android") else showOffline()
     }
 
     private fun showOffline() {
@@ -333,6 +600,7 @@ class ComposeActivity : Activity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("currentRoute", currentRoute)
         webView.saveState(outState)
         super.onSaveInstanceState(outState)
     }
@@ -340,6 +608,8 @@ class ComposeActivity : Activity() {
     override fun onBackPressed() {
         when {
             customView != null -> (webView.webChromeClient as? AgentChromeClient)?.onHideCustomView()
+            drawer.visibility == View.VISIBLE -> closeDrawer()
+            currentRoute != "/" -> navigate("/")
             webView.canGoBack() -> webView.goBack()
             else -> super.onBackPressed()
         }

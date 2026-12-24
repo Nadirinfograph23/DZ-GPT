@@ -96,6 +96,9 @@ jobs:
       - name: Refresh DZ VISION publisher trailer feed
         run: node scripts/sync-dz-cinema-feed.js
 
+      - name: Refresh DZ VISION playlist index, including creator archives and user playlists
+        run: node scripts/sync-dz-cinema-playlist-index.js
+
       - name: Build application assets
         run: npm run build
 

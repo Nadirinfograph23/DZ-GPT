@@ -300,7 +300,7 @@ export default function DZCinema() {
   const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
   const [autoFeedItems, setAutoFeedItems] = useState<CinemaItem[]>([]);
   const [playlistIndexItems, setPlaylistIndexItems] = useState<CinemaItem[]>([]);
-  const [playlistSummaryById, setPlaylistSummaryById] = useState<Record<string, { totalVideos: number; indexedVideos: number; status: string; truncated: boolean }>>({});
+  const [playlistSummaryById, setPlaylistSummaryById] = useState<Record<string, { playlistId: string; title: string; totalVideos: number; indexedVideos: number; status: string; truncated: boolean; section?: string; sourceId?: string; sourceName?: string; kind?: string; language?: string; description?: string }>>({});
   const [visibleCountByShelf, setVisibleCountByShelf] = useState<Record<string, number>>({});
   const initialShelfCount = 40;
   const homeShelfCount = 12;
@@ -315,14 +315,22 @@ export default function DZCinema() {
       .then((payload) => {
         if (!active || !Array.isArray(payload?.items)) return;
         if (Array.isArray(payload?.playlists)) {
-          const summaries: Record<string, { totalVideos: number; indexedVideos: number; status: string; truncated: boolean }> = {};
+          const summaries: Record<string, { playlistId: string; title: string; totalVideos: number; indexedVideos: number; status: string; truncated: boolean; section?: string; sourceId?: string; sourceName?: string; kind?: string; language?: string; description?: string }> = {};
           for (const entry of payload.playlists) {
             if (typeof entry?.playlistId === 'string' && /^[-A-Za-z0-9_]{10,}$/.test(entry.playlistId)) {
               summaries[entry.playlistId] = {
+                playlistId: entry.playlistId,
+                title: typeof entry.title === 'string' ? entry.title : entry.playlistId,
                 totalVideos: Number.isInteger(entry.totalVideos) ? entry.totalVideos : 0,
                 indexedVideos: Number.isInteger(entry.indexedVideos) ? entry.indexedVideos : 0,
                 status: typeof entry.status === 'string' ? entry.status : 'unknown',
                 truncated: entry.truncated === true,
+                section: typeof entry.section === 'string' ? entry.section : undefined,
+                sourceId: typeof entry.sourceId === 'string' ? entry.sourceId : undefined,
+                sourceName: typeof entry.sourceName === 'string' ? entry.sourceName : undefined,
+                kind: typeof entry.kind === 'string' ? entry.kind : undefined,
+                language: typeof entry.language === 'string' ? entry.language : undefined,
+                description: typeof entry.description === 'string' ? entry.description : undefined,
               };
             }
           }
@@ -337,9 +345,22 @@ export default function DZCinema() {
                 Number.isInteger(item?.seasonNumber) && item.seasonNumber > 0 &&
                 Number.isInteger(item?.episodeNumber) && item.episodeNumber > 0)) &&
             item?.officialUrl === `https://www.youtube.com/watch?v=${videoId}` &&
-            item?.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` &&
             typeof item?.title === 'string' && item.title.length > 1;
-        }).slice(0, 5000);
+        }).slice(0, 5000).map((item: any) => {
+          const videoId = String(item.videoId);
+          let thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+          if (typeof item.thumbnailUrl === 'string') {
+            try {
+              const candidate = new URL(item.thumbnailUrl);
+              const allowedHost = ['i.ytimg.com', 'img.youtube.com'].includes(candidate.hostname);
+              const expectedPath = `/vi/${videoId}/`;
+              if (candidate.protocol === 'https:' && allowedHost && candidate.pathname.startsWith(expectedPath) && /\.(?:jpg|jpeg|webp)$/i.test(candidate.pathname)) {
+                thumbnailUrl = candidate.href;
+              }
+            } catch {}
+          }
+          return { ...item, thumbnailUrl };
+        });
         setPlaylistIndexItems(safeItems as CinemaItem[]);
       })
       .catch(() => { if (active) setPlaylistIndexItems([]); });
@@ -519,7 +540,24 @@ export default function DZCinema() {
   };
 
   const allItems = useMemo(() => {
-    const curatedItems = CINEMA_ITEMS.filter((item) => item.section !== 'movies').map((item) => {
+    const creatorPlaylistItems: CinemaItem[] = Object.values(playlistSummaryById)
+      .filter((summary) => summary.section === 'creators-ar' && summary.sourceId && summary.playlistId)
+      .map((summary) => ({
+        id: `creator-playlist-${summary.playlistId}`,
+        title: summary.title,
+        originalTitle: summary.title,
+        section: 'creators-ar',
+        kind: summary.kind || 'قائمة تشغيل',
+        language: summary.language || 'العربية',
+        sourceId: summary.sourceId!,
+        sourceName: summary.sourceName,
+        playlistId: summary.playlistId,
+        playlistIndexedCount: summary.totalVideos,
+        playlistCountComplete: summary.status === 'indexed' && !summary.truncated,
+        thumbnailUrl: playlistIndexItems.find((item) => item.playlistId === summary.playlistId)?.thumbnailUrl || '',
+        description: summary.description || 'قائمة تشغيل من قناة المدون. تُعرض عبر مشغّل YouTube المضمن وفق إتاحة الناشر.',
+      }));
+    const curatedItems = [...CINEMA_ITEMS.filter((item) => item.section !== 'movies'), ...creatorPlaylistItems].map((item) => {
       const summary = item.playlistId ? playlistSummaryById[item.playlistId] : undefined;
       return summary ? { ...item, playlistIndexedCount: summary.totalVideos, playlistCountComplete: summary.status === 'indexed' && !summary.truncated } : item;
     });
@@ -595,11 +633,19 @@ export default function DZCinema() {
 
   // Section pages use Netflix-style horizontal shelves instead of a flat poster grid.
   const browseShelves = activeSection === 'creators-ar'
-    ? Array.from(new Set(sectionItems.map((item) => item.sourceId).filter(Boolean))).map((sourceId) => ({
-        id: sourceId,
-        title: ARAB_CREATOR_DIRECTORIES.find((creator) => creator.id === sourceId)?.name || sourceId,
-        items: sortCatalogueItems(sectionItems.filter((item) => item.sourceId === sourceId)),
-      })).filter((shelf) => shelf.items.length > 0)
+    ? ARAB_CREATOR_DIRECTORIES.map((creator) => {
+        const creatorItems = sortCatalogueItems(sectionItems.filter((item) => item.sourceId === creator.id));
+        const playlistItems = creatorItems.filter((item) => item.id.startsWith('creator-playlist-'));
+        const videoItems = creatorItems.filter((item) => !item.id.startsWith('creator-playlist-'));
+        const uniqueVideoCount = new Set(videoItems.map((item) => item.videoId).filter(Boolean)).size;
+        const playlistVideoCount = playlistItems.reduce((sum, item) => sum + (Number(item.playlistIndexedCount) || 0), 0);
+        return {
+          id: creator.id,
+          title: creator.name,
+          countLabel: uniqueVideoCount ? `${uniqueVideoCount} فيديو مفهرس` : playlistVideoCount ? `${playlistVideoCount} فيديو ضمن القوائم` : 'تُحدّث المكتبة',
+          items: [...playlistItems, ...videoItems],
+        };
+      })
     : activeSection === 'documentary'
     ? [
         {
@@ -936,7 +982,7 @@ export default function DZCinema() {
                     {creator.avatarUrl && <img src={creator.avatarUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
                   </span>
                   <strong>{creator.name}</strong>
-                  <small>{creator.region}</small>
+                  <small>{creator.region} · {new Set(allItems.filter((item) => item.section === 'creators-ar' && item.sourceId === creator.id && !item.id.startsWith('creator-playlist-')).map((item) => item.videoId).filter(Boolean)).size} فيديو</small>
                 </a>
               ))}
             </div>
@@ -964,8 +1010,8 @@ export default function DZCinema() {
         )) : browseShelves.length > 0 ? (
           browseShelves.map((shelf) => (
             <section className="dzc-shelf" key={shelf.id}>
-              <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><span>{shelf.items.length} عنواناً</span></div>
-              <div className="dzc-card-row">{shelf.items.slice(0, visibleCountByShelf[shelf.id] || initialShelfCount).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
+              <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><span>{'countLabel' in shelf ? String(shelf.countLabel) : `${shelf.items.length} عنواناً`}</span></div>
+              {shelf.items.length > 0 ? <div className="dzc-card-row">{shelf.items.slice(0, visibleCountByShelf[shelf.id] || initialShelfCount).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div> : <p className="dzc-empty">لم تُفهرس فيديوهات هذا المدون بعد. سيظهر محتواه هنا عند توفر بيانات القناة أو قوائم التشغيل.</p>}
             {shelf.items.length > (visibleCountByShelf[shelf.id] || initialShelfCount) && <div className="dzc-load-more-row"><button className="dzc-secondary-button dzc-load-more" onClick={() => loadMoreShelf(shelf.id, visibleCountByShelf[shelf.id] || initialShelfCount)}>تحميل المزيد · {shelf.items.length - (visibleCountByShelf[shelf.id] || initialShelfCount)} متبقٍ</button></div>}
             </section>
           ))

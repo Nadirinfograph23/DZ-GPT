@@ -632,7 +632,7 @@ export default function DZCinema() {
           countLabel: uniqueVideoCount ? `${uniqueVideoCount} فيديو مفهرس` : playlistVideoCount ? `${playlistVideoCount} فيديو ضمن القوائم` : 'تُحدّث المكتبة',
           items: [...playlistItems, ...videoItems],
         };
-      }).filter((shelf) => shelf.items.length > 0)
+      })
     : activeSection === 'documentary'
     ? [
         {
@@ -998,7 +998,7 @@ export default function DZCinema() {
           browseShelves.map((shelf) => (
             <section className="dzc-shelf" key={shelf.id}>
               <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><span>{'countLabel' in shelf ? String(shelf.countLabel) : `${shelf.items.length} عنواناً`}</span></div>
-              <div className="dzc-card-row">{shelf.items.slice(0, visibleCountByShelf[shelf.id] || initialShelfCount).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
+              {shelf.items.length > 0 ? <div className="dzc-card-row">{shelf.items.slice(0, visibleCountByShelf[shelf.id] || initialShelfCount).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div> : <p className="dzc-empty">لم تُفهرس فيديوهات هذا المدون بعد. سيظهر محتواه هنا عند توفر بيانات القناة أو قوائم التشغيل.</p>}
             {shelf.items.length > (visibleCountByShelf[shelf.id] || initialShelfCount) && <div className="dzc-load-more-row"><button className="dzc-secondary-button dzc-load-more" onClick={() => loadMoreShelf(shelf.id, visibleCountByShelf[shelf.id] || initialShelfCount)}>تحميل المزيد · {shelf.items.length - (visibleCountByShelf[shelf.id] || initialShelfCount)} متبقٍ</button></div>}
             </section>
           ))

@@ -319,10 +319,18 @@ export default function DZCinema() {
           for (const entry of payload.playlists) {
             if (typeof entry?.playlistId === 'string' && /^[-A-Za-z0-9_]{10,}$/.test(entry.playlistId)) {
               summaries[entry.playlistId] = {
+                playlistId: entry.playlistId,
+                title: typeof entry.title === 'string' ? entry.title : entry.playlistId,
                 totalVideos: Number.isInteger(entry.totalVideos) ? entry.totalVideos : 0,
                 indexedVideos: Number.isInteger(entry.indexedVideos) ? entry.indexedVideos : 0,
                 status: typeof entry.status === 'string' ? entry.status : 'unknown',
                 truncated: entry.truncated === true,
+                section: typeof entry.section === 'string' ? entry.section : undefined,
+                sourceId: typeof entry.sourceId === 'string' ? entry.sourceId : undefined,
+                sourceName: typeof entry.sourceName === 'string' ? entry.sourceName : undefined,
+                kind: typeof entry.kind === 'string' ? entry.kind : undefined,
+                language: typeof entry.language === 'string' ? entry.language : undefined,
+                description: typeof entry.description === 'string' ? entry.description : undefined,
               };
             }
           }
@@ -528,7 +536,7 @@ export default function DZCinema() {
         section: 'creators-ar',
         kind: summary.kind || 'قائمة تشغيل',
         language: summary.language || 'العربية',
-        sourceId: summary.sourceId,
+        sourceId: summary.sourceId!,
         sourceName: summary.sourceName,
         playlistId: summary.playlistId,
         playlistIndexedCount: summary.totalVideos,
@@ -989,7 +997,7 @@ export default function DZCinema() {
         )) : browseShelves.length > 0 ? (
           browseShelves.map((shelf) => (
             <section className="dzc-shelf" key={shelf.id}>
-              <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><span>{'countLabel' in shelf ? shelf.countLabel : `${shelf.items.length} عنواناً`}</span></div>
+              <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><span>{'countLabel' in shelf ? String(shelf.countLabel) : `${shelf.items.length} عنواناً`}</span></div>
               <div className="dzc-card-row">{shelf.items.slice(0, visibleCountByShelf[shelf.id] || initialShelfCount).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
             {shelf.items.length > (visibleCountByShelf[shelf.id] || initialShelfCount) && <div className="dzc-load-more-row"><button className="dzc-secondary-button dzc-load-more" onClick={() => loadMoreShelf(shelf.id, visibleCountByShelf[shelf.id] || initialShelfCount)}>تحميل المزيد · {shelf.items.length - (visibleCountByShelf[shelf.id] || initialShelfCount)} متبقٍ</button></div>}
             </section>

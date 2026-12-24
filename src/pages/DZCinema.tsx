@@ -961,7 +961,7 @@ export default function DZCinema() {
                     {creator.avatarUrl && <img src={creator.avatarUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
                   </span>
                   <strong>{creator.name}</strong>
-                  <small>{creator.region}</small>
+                  <small>{creator.region} · {new Set(allItems.filter((item) => item.section === 'creators-ar' && item.sourceId === creator.id && !item.id.startsWith('creator-playlist-')).map((item) => item.videoId).filter(Boolean)).size} فيديو</small>
                 </a>
               ))}
             </div>

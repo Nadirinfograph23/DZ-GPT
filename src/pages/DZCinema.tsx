@@ -345,9 +345,16 @@ export default function DZCinema() {
                 Number.isInteger(item?.seasonNumber) && item.seasonNumber > 0 &&
                 Number.isInteger(item?.episodeNumber) && item.episodeNumber > 0)) &&
             item?.officialUrl === `https://www.youtube.com/watch?v=${videoId}` &&
-            item?.thumbnailUrl === `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` &&
             typeof item?.title === 'string' && item.title.length > 1;
-        }).slice(0, 5000);
+        }).slice(0, 5000).map((item: any) => {
+          const videoId = String(item.videoId);
+          const thumbnailUrl = typeof item.thumbnailUrl === 'string' &&
+            /^https:\/\/(?:i\\.ytimg\\.com|img\\.youtube\\.com)\/vi\/[A-Za-z0-9_-]{11}\/(?:default|mqdefault|hqdefault|sddefault|maxresdefault)\\.jpg(?:\\?.*)?$/.test(item.thumbnailUrl) &&
+            item.thumbnailUrl.includes(`/vi/${videoId}/`)
+            ? item.thumbnailUrl
+            : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+          return { ...item, thumbnailUrl };
+        });
         setPlaylistIndexItems(safeItems as CinemaItem[]);
       })
       .catch(() => { if (active) setPlaylistIndexItems([]); });

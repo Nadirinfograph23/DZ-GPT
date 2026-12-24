@@ -348,11 +348,17 @@ export default function DZCinema() {
             typeof item?.title === 'string' && item.title.length > 1;
         }).slice(0, 5000).map((item: any) => {
           const videoId = String(item.videoId);
-          const thumbnailUrl = typeof item.thumbnailUrl === 'string' &&
-            /^https:\/\/(?:i\\.ytimg\\.com|img\\.youtube\\.com)\/vi\/[A-Za-z0-9_-]{11}\/(?:default|mqdefault|hqdefault|sddefault|maxresdefault)\\.jpg(?:\\?.*)?$/.test(item.thumbnailUrl) &&
-            item.thumbnailUrl.includes(`/vi/${videoId}/`)
-            ? item.thumbnailUrl
-            : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+          let thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+          if (typeof item.thumbnailUrl === 'string') {
+            try {
+              const candidate = new URL(item.thumbnailUrl);
+              const allowedHost = ['i.ytimg.com', 'img.youtube.com'].includes(candidate.hostname);
+              const expectedPath = `/vi/${videoId}/`;
+              if (candidate.protocol === 'https:' && allowedHost && candidate.pathname.startsWith(expectedPath) && /\.(?:jpg|jpeg|webp)$/i.test(candidate.pathname)) {
+                thumbnailUrl = candidate.href;
+              }
+            } catch {}
+          }
           return { ...item, thumbnailUrl };
         });
         setPlaylistIndexItems(safeItems as CinemaItem[]);

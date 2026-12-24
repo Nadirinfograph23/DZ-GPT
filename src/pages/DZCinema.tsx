@@ -300,7 +300,7 @@ export default function DZCinema() {
   const [checkingSourceId, setCheckingSourceId] = useState<string | null>(null);
   const [autoFeedItems, setAutoFeedItems] = useState<CinemaItem[]>([]);
   const [playlistIndexItems, setPlaylistIndexItems] = useState<CinemaItem[]>([]);
-  const [playlistSummaryById, setPlaylistSummaryById] = useState<Record<string, { totalVideos: number; indexedVideos: number; status: string; truncated: boolean }>>({});
+  const [playlistSummaryById, setPlaylistSummaryById] = useState<Record<string, { playlistId: string; title: string; totalVideos: number; indexedVideos: number; status: string; truncated: boolean; section?: string; sourceId?: string; sourceName?: string; kind?: string; language?: string; description?: string }>>({});
   const [visibleCountByShelf, setVisibleCountByShelf] = useState<Record<string, number>>({});
   const initialShelfCount = 40;
   const homeShelfCount = 12;
@@ -315,7 +315,7 @@ export default function DZCinema() {
       .then((payload) => {
         if (!active || !Array.isArray(payload?.items)) return;
         if (Array.isArray(payload?.playlists)) {
-          const summaries: Record<string, { totalVideos: number; indexedVideos: number; status: string; truncated: boolean }> = {};
+          const summaries: Record<string, { playlistId: string; title: string; totalVideos: number; indexedVideos: number; status: string; truncated: boolean; section?: string; sourceId?: string; sourceName?: string; kind?: string; language?: string; description?: string }> = {};
           for (const entry of payload.playlists) {
             if (typeof entry?.playlistId === 'string' && /^[-A-Za-z0-9_]{10,}$/.test(entry.playlistId)) {
               summaries[entry.playlistId] = {
@@ -519,7 +519,24 @@ export default function DZCinema() {
   };
 
   const allItems = useMemo(() => {
-    const curatedItems = CINEMA_ITEMS.filter((item) => item.section !== 'movies').map((item) => {
+    const creatorPlaylistItems: CinemaItem[] = Object.values(playlistSummaryById)
+      .filter((summary) => summary.section === 'creators-ar' && summary.sourceId && summary.playlistId)
+      .map((summary) => ({
+        id: `creator-playlist-${summary.playlistId}`,
+        title: summary.title,
+        originalTitle: summary.title,
+        section: 'creators-ar',
+        kind: summary.kind || 'قائمة تشغيل',
+        language: summary.language || 'العربية',
+        sourceId: summary.sourceId,
+        sourceName: summary.sourceName,
+        playlistId: summary.playlistId,
+        playlistIndexedCount: summary.totalVideos,
+        playlistCountComplete: summary.status === 'indexed' && !summary.truncated,
+        thumbnailUrl: playlistIndexItems.find((item) => item.playlistId === summary.playlistId)?.thumbnailUrl || '',
+        description: summary.description || 'قائمة تشغيل من قناة المدون. تُعرض عبر مشغّل YouTube المضمن وفق إتاحة الناشر.',
+      }));
+    const curatedItems = [...CINEMA_ITEMS.filter((item) => item.section !== 'movies'), ...creatorPlaylistItems].map((item) => {
       const summary = item.playlistId ? playlistSummaryById[item.playlistId] : undefined;
       return summary ? { ...item, playlistIndexedCount: summary.totalVideos, playlistCountComplete: summary.status === 'indexed' && !summary.truncated } : item;
     });
@@ -595,11 +612,19 @@ export default function DZCinema() {
 
   // Section pages use Netflix-style horizontal shelves instead of a flat poster grid.
   const browseShelves = activeSection === 'creators-ar'
-    ? Array.from(new Set(sectionItems.map((item) => item.sourceId).filter(Boolean))).map((sourceId) => ({
-        id: sourceId,
-        title: ARAB_CREATOR_DIRECTORIES.find((creator) => creator.id === sourceId)?.name || sourceId,
-        items: sortCatalogueItems(sectionItems.filter((item) => item.sourceId === sourceId)),
-      })).filter((shelf) => shelf.items.length > 0)
+    ? ARAB_CREATOR_DIRECTORIES.map((creator) => {
+        const creatorItems = sortCatalogueItems(sectionItems.filter((item) => item.sourceId === creator.id));
+        const playlistItems = creatorItems.filter((item) => item.id.startsWith('creator-playlist-'));
+        const videoItems = creatorItems.filter((item) => !item.id.startsWith('creator-playlist-'));
+        const uniqueVideoCount = new Set(videoItems.map((item) => item.videoId).filter(Boolean)).size;
+        const playlistVideoCount = playlistItems.reduce((sum, item) => sum + (Number(item.playlistIndexedCount) || 0), 0);
+        return {
+          id: creator.id,
+          title: creator.name,
+          countLabel: uniqueVideoCount ? `${uniqueVideoCount} فيديو مفهرس` : playlistVideoCount ? `${playlistVideoCount} فيديو ضمن القوائم` : 'تُحدّث المكتبة',
+          items: [...playlistItems, ...videoItems],
+        };
+      }).filter((shelf) => shelf.items.length > 0)
     : activeSection === 'documentary'
     ? [
         {
@@ -964,7 +989,7 @@ export default function DZCinema() {
         )) : browseShelves.length > 0 ? (
           browseShelves.map((shelf) => (
             <section className="dzc-shelf" key={shelf.id}>
-              <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><span>{shelf.items.length} عنواناً</span></div>
+              <div className="dzc-shelf-heading"><h3>{shelf.title}</h3><span>{'countLabel' in shelf ? shelf.countLabel : `${shelf.items.length} عنواناً`}</span></div>
               <div className="dzc-card-row">{shelf.items.slice(0, visibleCountByShelf[shelf.id] || initialShelfCount).map((item, index) => <CinemaCard key={item.id} item={item} index={index} saved={savedIds.includes(item.id)} onToggleSaved={toggleSaved} onOpen={setSelectedItem} />)}</div>
             {shelf.items.length > (visibleCountByShelf[shelf.id] || initialShelfCount) && <div className="dzc-load-more-row"><button className="dzc-secondary-button dzc-load-more" onClick={() => loadMoreShelf(shelf.id, visibleCountByShelf[shelf.id] || initialShelfCount)}>تحميل المزيد · {shelf.items.length - (visibleCountByShelf[shelf.id] || initialShelfCount)} متبقٍ</button></div>}
             </section>

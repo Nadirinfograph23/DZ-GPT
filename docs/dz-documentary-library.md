@@ -267,3 +267,11 @@ Both use exact publisher video IDs and matching `hqdefault` thumbnails, and are 
 - كل حلقة مرتبطة بـ `seriesId` و`seasonNumber` و`episodeNumber` لتظهر ضمن صفحة مواسم وحلقات موحدة، والتشغيل عبر مشغّل YouTube الرسمي داخل DZ VISION.
 - روابط المصدر: https://www.mishkat.qa/anbiya ، https://www.youtube.com/watch?v=KXpeY-UjGSA ، https://www.youtube.com/watch?v=zOzG09U8lt0 ، https://www.youtube.com/watch?v=6IGIS4ZgLp4 ، https://www.youtube.com/watch?v=ihnrT6Sq4J4 ، https://www.youtube.com/watch?v=jdxfrUgEVSE ، https://www.youtube.com/watch?v=sXGtyfB1hsI ، https://www.youtube.com/watch?v=EI1G1u40FTA
 - لا يُفترض أن التضمين أو الإتاحة الجغرافية مضمونة؛ يلزم اختبار التشغيل الفعلي في الجزائر. لا يعاد رفع الفيديو أو تمرير بياناته عبر Worker.
+
+
+## إصلاح غلاف «دليل المسافر بين الكواكب — المشتري» — 21 ديسمبر 2026
+- تم تحديد الفيديو في فهرس قوائم YouTube بالمعرّف `588g6JBGugg`.
+- أضيف غلاف بديل عالي الدقة من NASA/Juno يصوّر مركبة Juno فوق المشتري بدلاً من الاعتماد على صورة YouTube المصغرة غير المتاحة.
+- الاستثناء محفوظ في واجهة البطاقات والواجهة البارزة، وكذلك في مولّد فهرس القوائم حتى لا يختفي عند إعادة التوليد.
+- مصدر الصورة: NASA Science, Jupiter Arrival — https://science.nasa.gov/svs/jupiter-arrival/ (1920×1080: https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a011500/a011548/c-1920.jpg).
+- غلاف DZ VISION الأسود الذي يحمل الشعار يبقى الملاذ الأخير عندما لا توجد صورة مناسبة أو يتعذر تحميلها.

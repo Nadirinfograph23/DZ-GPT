@@ -589,6 +589,7 @@ export async function fetchPublicPlaylist(target, { fetcher = fetch, maxPages = 
 }
 
 function makePlaylistRecords(target, playlist) {
+  const isSeasonCollection = Boolean(target.seriesId && Number.isInteger(target.seasonNumber) && target.seasonNumber > 0);
   const isKnownSeries = target.episodeSeries === true || Boolean(target.seriesId && SERIES_TITLE_ALIASES[target.seriesId]);
   const videos = isKnownSeries
     ? playlist.videos.filter((video) => isEpisodeCandidate(target.seriesId, video.title, { strictTitleMatch: target.strictTitleMatch }))
@@ -616,7 +617,7 @@ function makePlaylistRecords(target, playlist) {
       duration: video.duration || undefined,
       description: target.description,
     };
-    if (!isKnownSeries) return common;
+    if (!isSeasonCollection) return common;
     return {
       ...common,
       id: 'playlist-episode-' + target.seriesId + '-s' + target.seasonNumber + '-' + video.videoId,

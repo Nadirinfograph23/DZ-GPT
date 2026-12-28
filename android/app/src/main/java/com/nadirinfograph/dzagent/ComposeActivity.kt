@@ -267,6 +267,10 @@ class ComposeActivity : Activity() {
         root.addView(drawer, drawerParams)
         drawer.visibility = View.GONE
         setContentView(root)
+        androidx.core.view.WindowInsetsControllerCompat(window, root).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
         ViewCompat.requestApplyInsets(root)
         root.postDelayed({ showOnboardingStep(0) }, 1200)
 
@@ -323,143 +327,190 @@ class ComposeActivity : Activity() {
         val scroll = android.widget.ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
-            setBackgroundColor(0xFF0A1423.toInt())
+            setBackgroundColor(0xFF091321.toInt())
         }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(28))
-            setBackgroundColor(0xFF0A1423.toInt())
+            setPadding(dp(16), dp(16), dp(16), dp(24))
+            setBackgroundColor(0xFF091321.toInt())
         }
 
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.RIGHT
-            setPadding(dp(20), dp(20), dp(20), dp(20))
+            setPadding(dp(20), dp(20), dp(20), dp(18))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF173B62.toInt(), 0xFF10243D.toInt(), 0xFF111B2C.toInt())
+                intArrayOf(0xFF1D4770.toInt(), 0xFF142B46.toInt(), 0xFF101C2E.toInt())
             ).apply {
                 cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), 0xFF31577E.toInt())
+                setStroke(dp(1), 0xFF345A80.toInt())
             }
         }
-        hero.addView(TextView(this).apply {
-            text = "DZ AGENT  •  الذكاء الاصطناعي الجزائري"
+        val heroTop = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        val heroBadge = TextView(this).apply {
+            text = "🇩🇿  منصة جزائرية"
             textSize = 10f
-            letterSpacing = 0.06f
             setTextColor(0xFFFFD98A.toInt())
-            gravity = android.view.Gravity.RIGHT
-        })
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0x332C5680)
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), 0x665F83A8)
+            }
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+        }
+        heroTop.addView(heroBadge)
+        hero.addView(heroTop, LinearLayout.LayoutParams(-1, -2))
         hero.addView(TextView(this).apply {
-            text = "كل عالمك الرقمي،\nفي مكان واحد."
+            text = "كل أدواتك الذكية،\nبتجربة واحدة."
             textSize = 25f
             setTextColor(AndroidColor.WHITE)
             gravity = android.view.Gravity.RIGHT
             typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setPadding(0, dp(12), 0, dp(5))
+            setLineSpacing(dp(2).toFloat(), 1f)
+            setPadding(0, dp(13), 0, dp(5))
         })
         hero.addView(TextView(this).apply {
-            text = "مساعد ذكي، أدوات إنتاجية، مشاهدة وترفيه، ومعرفة."
+            text = "مساعد ذكي، إبداع، معرفة وترفيه — تنقّل بسهولة بين أقسام DZ AGENT."
             textSize = 12f
-            setTextColor(0xFFCFD9E8.toInt())
+            setTextColor(0xFFD0DCEC.toInt())
             gravity = android.view.Gravity.RIGHT
+            setLineSpacing(dp(3).toFloat(), 1f)
         })
+        val heroActions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.RIGHT or android.view.Gravity.CENTER_VERTICAL
+        }
         val startButton = TextView(this).apply {
-            text = "✦   ابدأ محادثة جديدة"
+            text = "✦  ابدأ مع DZ AGENT"
             textSize = 13f
             gravity = android.view.Gravity.CENTER
             typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(0xFF0B1728.toInt())
+            setTextColor(0xFF101A29.toInt())
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xFFE3BD72.toInt())
+                setColor(0xFFE8C47B.toInt())
                 cornerRadius = dp(13).toFloat()
             }
             isClickable = true
+            contentDescription = "فتح المساعد الذكي"
             setOnClickListener { navigate("/dz-agent") }
             setPadding(dp(16), 0, dp(16), 0)
         }
-        val startParams = LinearLayout.LayoutParams(-2, dp(44))
-        startParams.topMargin = dp(16)
-        hero.addView(startButton, startParams)
+        heroActions.addView(startButton, LinearLayout.LayoutParams(-2, dp(44)))
+        val exploreButton = TextView(this).apply {
+            text = "استكشف الأقسام  ←"
+            textSize = 11f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFFE2EAF4.toInt())
+            isClickable = true
+            setOnClickListener { openDrawer() }
+            setPadding(dp(12), 0, dp(12), 0)
+        }
+        heroActions.addView(exploreButton, LinearLayout.LayoutParams(-2, dp(44)))
+        val heroActionParams = LinearLayout.LayoutParams(-1, -2)
+        heroActionParams.topMargin = dp(14)
+        hero.addView(heroActions, heroActionParams)
         body.addView(hero, LinearLayout.LayoutParams(-1, -2))
 
-        data class Destination(val icon: String, val title: String, val route: String, val subtitle: String)
-        data class Group(val title: String, val destinations: List<Destination>)
+        data class Destination(
+            val icon: String,
+            val title: String,
+            val subtitle: String,
+            val route: String,
+            val accent: Int
+        )
+        data class Group(val title: String, val note: String, val destinations: List<Destination>)
         val groups = listOf(
-            Group("المساعد والتواصل", listOf(
-                Destination("✦", "DZ AGENT", "/dz-agent", "المساعد الذكي"),
-                Destination("▤", "DZ CHAT", "/dzchat", "محادثات وتواصل"),
-                Destination("◉", "المحادثة", "/chat", "واجهة الدردشة"),
-                Destination("⚙", "DZ TOOLS", "/tools", "الأدوات الذكية")
+            Group("المساعد والتواصل", "ابدأ محادثتك وتواصل مع المنصة", listOf(
+                Destination("✦", "DZ AGENT", "المساعد الذكي", "/dz-agent", 0xFF63D6A0.toInt()),
+                Destination("◉", "DZ CHAT", "محادثات مباشرة", "/dzchat", 0xFF55BFE8.toInt()),
+                Destination("▤", "المحادثة", "واجهة الدردشة", "/chat", 0xFF8BA9F5.toInt())
             )),
-            Group("الإبداع والإنتاجية", listOf(
-                Destination("⌘", "WEB BUILDER", "/web-builder", "إنشاء المواقع"),
-                Destination("▣", "OCR DZ", "/ocr-dz", "استخراج النصوص"),
-                Destination("▦", "DZ EXCEL", "/excel", "الجداول الذكية"),
-                Destination("⌁", "DZ GITHUB", "/github-agent", "المشاريع البرمجية"),
-                Destination("✧", "DZ MEDIA", "/media", "إنشاء الوسائط"),
-                Destination("▧", "مشاريعي", "/my-projects", "ملفاتك المحفوظة")
+            Group("الإبداع والإنتاجية", "أنجز أعمالك بأدوات متخصصة", listOf(
+                Destination("⚒", "DZ TOOLS", "مجموعة الأدوات", "/tools", 0xFFFFB56B.toInt()),
+                Destination("⌘", "WEB BUILDER", "إنشاء المواقع", "/web-builder", 0xFFB49AFB.toInt()),
+                Destination("▣", "OCR DZ", "استخراج النصوص", "/ocr-dz", 0xFFF08CC2.toInt()),
+                Destination("▦", "DZ EXCEL", "الجداول الذكية", "/excel", 0xFF63D6A0.toInt()),
+                Destination("⌁", "DZ GITHUB", "مشاريع ومستودعات", "/github-agent", 0xFF83B9F5.toInt()),
+                Destination("✧", "DZ MEDIA", "استوديو الوسائط", "/media", 0xFFE09AF2.toInt()),
+                Destination("▧", "مشاريعي", "ملفاتك ومشاريعك", "/my-projects", 0xFF70CDB5.toInt())
             )),
-            Group("المشاهدة والترفيه", listOf(
-                Destination("▶", "DZ VISION", "/dz-cinema", "أفلام ووثائقيات"),
-                Destination("▷", "DZ TUBE", "/dz-tube", "فيديوهات YouTube"),
-                Destination("♟", "DZ LE3BA", "/le3ba", "الألعاب"),
-                Destination("◇", "DZ 3D G", "/dz-3d-g", "ألعاب ثلاثية الأبعاد"),
-                Destination("♫", "DZ RADIO", "/radio", "إذاعات مباشرة")
+            Group("المشاهدة والترفيه", "محتوى مرئي وتجارب تفاعلية", listOf(
+                Destination("▶", "DZ VISION", "أفلام ووثائقيات", "/dz-cinema", 0xFFFF737A.toInt()),
+                Destination("▷", "DZ TUBE", "تحليل فيديوهات YouTube", "/dz-tube", 0xFFFF9B70.toInt()),
+                Destination("♟", "DZ LE3BA", "ألعاب لغوية", "/le3ba", 0xFFF08AB0.toInt()),
+                Destination("◇", "DZ 3D G", "ألعاب ثلاثية الأبعاد", "/dz-3d-g", 0xFFB49AFB.toInt()),
+                Destination("♫", "DZ RADIO", "إذاعات مباشرة", "/radio", 0xFF70C5EF.toInt())
             )),
-            Group("المعرفة وحسابك", listOf(
-                Destination("۞", "موسوعة المسلم", "/quran", "القرآن والحديث والأذكار"),
-                Destination("▥", "الإحصائيات", "/stats", "ملخص الاستخدام"),
-                Destination("★", "الشهادة", "/certificate", "شهادة DZ AGENT"),
-                Destination("≋", "المقارنة", "/benchmark", "اختبارات الأداء"),
-                Destination("ⓘ", "عن DZ AGENT", "/about", "حول المنصة")
+            Group("المعرفة والمنصة", "معلوماتك وإعدادات وتجربة المنصة", listOf(
+                Destination("۞", "موسوعة المسلم", "القرآن والحديث والأذكار", "/quran", 0xFFE4C27C.toInt()),
+                Destination("▥", "الإحصائيات", "ملخص الاستخدام", "/stats", 0xFF67D7AD.toInt()),
+                Destination("★", "الشهادة", "شهادة DZ AGENT", "/certificate", 0xFFFFC56D.toInt()),
+                Destination("≋", "المقارنة", "اختبارات الأداء", "/benchmark", 0xFF8CB9F2.toInt()),
+                Destination("ⓘ", "عن DZ AGENT", "حول المنصة", "/about", 0xFFB1C0D2.toInt())
             ))
         )
 
         groups.forEach { group ->
-            val heading = TextView(this).apply {
+            val headingRow = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.RIGHT
+                setPadding(dp(2), dp(21), dp(2), dp(8))
+            }
+            headingRow.addView(TextView(this).apply {
                 text = group.title
                 textSize = 15f
                 setTextColor(AndroidColor.WHITE)
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
                 gravity = android.view.Gravity.RIGHT
-                setPadding(0, dp(22), 0, dp(9))
-            }
-            body.addView(heading)
+            })
+            headingRow.addView(TextView(this).apply {
+                text = group.note
+                textSize = 10f
+                setTextColor(0xFF8093AB.toInt())
+                gravity = android.view.Gravity.RIGHT
+                setPadding(0, dp(3), 0, 0)
+            })
+            body.addView(headingRow)
+
             group.destinations.chunked(2).forEach { pair ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { destination ->
                     val card = LinearLayout(this).apply {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = android.view.Gravity.CENTER_VERTICAL
-                        setPadding(dp(11), dp(10), dp(10), dp(10))
+                        setPadding(dp(10), dp(9), dp(9), dp(9))
                         background = android.graphics.drawable.GradientDrawable().apply {
-                            setColor(0xFF121F31.toInt())
+                            setColor(0xFF111F31.toInt())
                             cornerRadius = dp(16).toFloat()
-                            setStroke(dp(1), 0xFF24364D.toInt())
+                            setStroke(dp(1), 0xFF263B54.toInt())
                         }
                         isClickable = true
+                        contentDescription = destination.title + "، " + destination.subtitle
                         setOnClickListener { navigate(destination.route) }
                     }
                     val icon = TextView(this).apply {
                         text = destination.icon
-                        textSize = 21f
+                        textSize = 20f
                         gravity = android.view.Gravity.CENTER
-                        setTextColor(0xFFE8C47B.toInt())
+                        setTextColor(destination.accent)
                         background = android.graphics.drawable.GradientDrawable().apply {
-                            setColor(0xFF203B59.toInt())
+                            setColor(0xFF1C3048.toInt())
                             cornerRadius = dp(12).toFloat()
                         }
                     }
-                    card.addView(icon, LinearLayout.LayoutParams(dp(42), dp(42)))
+                    card.addView(icon, LinearLayout.LayoutParams(dp(40), dp(40)))
                     val labels = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
                         gravity = android.view.Gravity.CENTER_VERTICAL
-                        setPadding(dp(10), 0, 0, 0)
+                        setPadding(dp(9), 0, 0, 0)
                     }
                     labels.addView(TextView(this).apply {
                         text = destination.title
-                        textSize = 11f
+                        textSize = 10.5f
                         setTextColor(AndroidColor.WHITE)
                         typeface = android.graphics.Typeface.DEFAULT_BOLD
                         maxLines = 1
@@ -467,25 +518,25 @@ class ComposeActivity : Activity() {
                     labels.addView(TextView(this).apply {
                         text = destination.subtitle
                         textSize = 9f
-                        setTextColor(0xFF9EACC0.toInt())
+                        setTextColor(0xFF9EADC0.toInt())
                         maxLines = 1
                     })
                     card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-                    val params = LinearLayout.LayoutParams(0, dp(68), 1f)
+                    val params = LinearLayout.LayoutParams(0, dp(66), 1f)
                     params.setMargins(dp(4), dp(4), dp(4), dp(4))
                     row.addView(card, params)
                 }
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(68), 1f))
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(66), 1f))
                 body.addView(row)
             }
         }
 
         body.addView(TextView(this).apply {
-            text = "تطوير نذير حوامرية  •  DZ AGENT 2026"
+            text = "نذير حوامرية  •  DZ AGENT  •  الجزائر 🇩🇿"
             textSize = 10f
-            setTextColor(0xFF74849A.toInt())
+            setTextColor(0xFF71849D.toInt())
             gravity = android.view.Gravity.CENTER
-            setPadding(0, dp(28), 0, dp(8))
+            setPadding(0, dp(26), 0, dp(8))
         })
         scroll.addView(body)
         return LinearLayout(this).apply { addView(scroll, LinearLayout.LayoutParams(-1, -1)) }
@@ -686,12 +737,24 @@ class ComposeActivity : Activity() {
         }
         scroll.addView(list)
         panel.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val drawerLinks = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, dp(7), 0, dp(5))
+        }
+        val fbLink = createShellAction("f", "صفحة المطور على Facebook") {
+            openExternal(Uri.parse("https://www.facebook.com/nadir.infograph.2025/"))
+        }
+        val certLink = createShellAction("★", "شهادة DZ AGENT") { navigate("/certificate"); closeDrawer() }
+        drawerLinks.addView(fbLink, LinearLayout.LayoutParams(dp(46), dp(40)).apply { marginEnd = dp(8) })
+        drawerLinks.addView(certLink, LinearLayout.LayoutParams(dp(46), dp(40)))
+        panel.addView(drawerLinks, LinearLayout.LayoutParams(-1, -2))
         panel.addView(TextView(this).apply {
             text = "DZ AGENT  •  صُنع في الجزائر 🇩🇿"
             textSize = 10f
             gravity = android.view.Gravity.CENTER
             setTextColor(0xFF8294AA.toInt())
-            setPadding(0, dp(10), 0, dp(5))
+            setPadding(0, dp(5), 0, dp(2))
         }, LinearLayout.LayoutParams(-1, -2))
         return panel
     }
@@ -716,8 +779,8 @@ class ComposeActivity : Activity() {
     private fun refreshHeaderActions() {
         val isAgent = currentRoute == "/dz-agent"
         val isHome = currentRoute == "/"
-        homeFacebookButton.visibility = if (isHome) View.VISIBLE else View.GONE
-        homeCertificateButton.visibility = if (isHome) View.VISIBLE else View.GONE
+        homeFacebookButton.visibility = View.GONE
+        homeCertificateButton.visibility = View.GONE
         homeChatButton.visibility = if (isHome) View.VISIBLE else View.GONE
         agentHistoryButton.visibility = if (isAgent) View.VISIBLE else View.GONE
         agentNewChatButton.visibility = if (isAgent) View.VISIBLE else View.GONE
@@ -728,6 +791,39 @@ class ComposeActivity : Activity() {
         shell.removeView(bottomBar)
         bottomBar = createBottomBar()
         shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
+        if (::drawer.isInitialized && ::root.isInitialized) refreshDrawer()
+    }
+
+    private fun refreshDrawer() {
+        val wasVisible = ::drawer.isInitialized && drawer.visibility == View.VISIBLE
+        if (::drawer.isInitialized) root.removeView(drawer)
+        drawer = createDrawer()
+        val drawerParams = FrameLayout.LayoutParams(dp(304), -1, android.view.Gravity.START)
+        drawerParams.marginEnd = dp(40)
+        root.addView(drawer, drawerParams)
+        drawer.visibility = if (wasVisible) View.VISIBLE else View.GONE
+    }
+
+    private fun syncNativeRoute(uri: Uri) {
+        if (uri.host != "dzagent.app") return
+        val path = when (uri.path ?: "/") {
+            "/dztube" -> "/dz-tube"
+            "/aiquran" -> "/quran"
+            "/dz-radio" -> "/radio"
+            "/dz-media" -> "/media"
+            "/about-dz-agent" -> "/about"
+            else -> uri.path ?: "/"
+        }
+        val knownRoutes = setOf(
+            "/", "/dz-agent", "/dzchat", "/chat", "/tools", "/dz-cinema", "/quran",
+            "/dz-tube", "/stats", "/web-builder", "/ocr-dz", "/le3ba", "/dz-3d-g",
+            "/certificate", "/github-agent", "/excel", "/radio", "/my-projects",
+            "/media", "/benchmark", "/about"
+        )
+        if (path !in knownRoutes || path == currentRoute) return
+        currentRoute = path
+        refreshBottomBar()
+        refreshHeaderActions()
     }
 
     private fun navigate(path: String) {
@@ -821,6 +917,11 @@ class ComposeActivity : Activity() {
             return openExternal(uri)
         }
 
+        override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+            super.doUpdateVisitedHistory(view, url, isReload)
+            syncNativeRoute(Uri.parse(url))
+        }
+
         override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
             loading.visibility = View.VISIBLE
             offlinePanel.visibility = View.GONE
@@ -833,16 +934,7 @@ class ComposeActivity : Activity() {
             CookieManager.getInstance().flush()
             val uri = Uri.parse(url)
             if (uri.host == "dzagent.app") {
-                val knownRoutes = setOf("/", "/dz-agent", "/dzchat", "/chat", "/tools", "/dz-cinema", "/quran",
-                    "/dz-tube", "/stats", "/web-builder", "/ocr-dz", "/le3ba", "/dz-3d-g", "/certificate",
-                    "/github-agent", "/excel", "/radio", "/my-projects", "/media", "/benchmark", "/about")
-                if (uri.path == "/" && currentRoute != "/") {
-                    navigate("/")
-                } else if (uri.path in knownRoutes && currentRoute != uri.path) {
-                    currentRoute = uri.path ?: "/"
-                    refreshBottomBar()
-                    refreshHeaderActions()
-                }
+                syncNativeRoute(uri)
                 if ((uri.path ?: currentRoute) == "/dz-agent") applyAgentAndroidStyle()
             }
         }
@@ -992,7 +1084,7 @@ class ComposeActivity : Activity() {
         when {
             customView != null -> (webView.webChromeClient as? AgentChromeClient)?.onHideCustomView()
             drawer.visibility == View.VISIBLE -> closeDrawer()
-            webView.canGoBack() -> webView.goBack()
+            currentRoute != "/" && webView.canGoBack() -> webView.goBack()
             currentRoute != "/" -> navigate("/")
             else -> super.onBackPressed()
         }

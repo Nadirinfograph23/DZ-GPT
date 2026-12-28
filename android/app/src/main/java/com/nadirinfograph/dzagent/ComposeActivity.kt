@@ -267,6 +267,7 @@ class ComposeActivity : Activity() {
         root.addView(drawer, drawerParams)
         drawer.visibility = View.GONE
         setContentView(root)
+        ViewCompat.requestApplyInsets(root)
         root.postDelayed({ showOnboardingStep(0) }, 1200)
 
         if (savedInstanceState != null) {

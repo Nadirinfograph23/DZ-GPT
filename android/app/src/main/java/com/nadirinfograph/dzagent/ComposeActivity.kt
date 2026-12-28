@@ -1014,6 +1014,7 @@ class ComposeActivity : Activity() {
             customViewCallback = callback
             webView.visibility = View.GONE
             loading.visibility = View.GONE
+            root.setPadding(0, 0, 0, 0)
             root.addView(view, FrameLayout.LayoutParams(-1, -1))
             window.decorView.systemUiVisibility = (
                 View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
@@ -1028,6 +1029,7 @@ class ComposeActivity : Activity() {
             customViewCallback = null
             webView.visibility = View.VISIBLE
             window.decorView.systemUiVisibility = 0
+            ViewCompat.requestApplyInsets(root)
         }
     }
 

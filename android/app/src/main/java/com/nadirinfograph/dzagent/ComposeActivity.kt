@@ -32,6 +32,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class ComposeActivity : Activity() {
     private lateinit var root: FrameLayout
@@ -73,11 +75,26 @@ class ComposeActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = AndroidColor.rgb(8, 12, 18)
-        window.navigationBarColor = AndroidColor.rgb(8, 12, 18)
+        val shellBase = AndroidColor.rgb(9, 17, 30)
+        window.statusBarColor = shellBase
+        window.navigationBarColor = shellBase
         window.decorView.systemUiVisibility = 0
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
 
-        root = FrameLayout(this).apply { setBackgroundColor(AndroidColor.rgb(8, 12, 18)) }
+        root = FrameLayout(this).apply {
+            setBackgroundColor(shellBase)
+            // Android 15 enforces edge-to-edge for target SDK 35. Keep all native
+            // chrome below the status bar and above the gesture/navigation area.
+            ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                insets
+            }
+            ViewCompat.requestApplyInsets(this)
+        }
         webView = WebView(this).apply {
             setBackgroundColor(AndroidColor.rgb(8, 12, 18))
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
@@ -151,70 +168,81 @@ class ComposeActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(7), dp(14), dp(7))
-            setBackgroundColor(AndroidColor.rgb(8, 12, 18))
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(0xFF101E33.toInt(), 0xFF0B1525.toInt())
+            )
         }
-        header.addView(TextView(this).apply {
-            text = "☰"; textSize = 25f; gravity = android.view.Gravity.CENTER
-            setTextColor(AndroidColor.WHITE); setOnClickListener { openDrawer() }
-        }, LinearLayout.LayoutParams(dp(48), dp(46)))
-        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER }
-        brand.addView(TextView(this).apply {
-            text = "DZ AGENT"; textSize = 17f; setTextColor(AndroidColor.WHITE)
+        val menuButton = createShellAction("☰", "فتح القائمة") { openDrawer() }
+        header.addView(menuButton, LinearLayout.LayoutParams(dp(44), dp(44)))
+
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(10), 0, dp(4), 0)
+        }
+        val brandMark = TextView(this).apply {
+            text = "DZ"
+            textSize = 15f
+            gravity = android.view.Gravity.CENTER
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setTextColor(AndroidColor.WHITE)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1D5688.toInt())
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), 0xFFD7B56D.toInt())
+            }
+        }
+        brand.addView(brandMark, LinearLayout.LayoutParams(dp(42), dp(42)))
+        val brandText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(10), 0, 0, 0)
+        }
+        brandText.addView(TextView(this).apply {
+            text = "DZ AGENT"
+            textSize = 16f
+            letterSpacing = 0.04f
+            setTextColor(AndroidColor.WHITE)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
-        brand.addView(TextView(this).apply {
-            text = "منصتك الذكية الجزائرية"; textSize = 10f
-            setTextColor(AndroidColor.LTGRAY)
+        brandText.addView(TextView(this).apply {
+            text = "منصتك الذكية الجزائرية"
+            textSize = 10f
+            setTextColor(0xFFAAB8CC.toInt())
         })
+        brand.addView(brandText)
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER
         }
-        agentHistoryButton = TextView(this).apply {
-            text = "☷"; textSize = 22f; gravity = android.view.Gravity.CENTER
-            setTextColor(AndroidColor.WHITE); visibility = View.GONE
-            contentDescription = "سجل المحادثات"
-            setOnClickListener { webView.evaluateJavascript("document.querySelector('.dza-menu-btn')?.click()", null) }
-        }
-        agentNewChatButton = TextView(this).apply {
-            text = "＋"; textSize = 26f; gravity = android.view.Gravity.CENTER
-            setTextColor(AndroidColor.WHITE); visibility = View.GONE
-            contentDescription = "محادثة جديدة"
-            setOnClickListener { webView.evaluateJavascript("document.querySelector('.dz-refresh-chat-btn')?.click()", null) }
-        }
-        homeFacebookButton = TextView(this).apply {
-            text = "f"; textSize = 21f; gravity = android.view.Gravity.CENTER
-            setTextColor(AndroidColor.WHITE); visibility = View.GONE
-            contentDescription = "صفحة المطور على Facebook"
-            setOnClickListener { openExternal(Uri.parse("https://www.facebook.com/nadir.infograph.2025/")) }
-        }
-        homeCertificateButton = TextView(this).apply {
-            text = "🇩🇿"; textSize = 19f; gravity = android.view.Gravity.CENTER
-            setTextColor(AndroidColor.WHITE); visibility = View.GONE
-            contentDescription = "شهادة DZ AGENT الجزائرية"
-            setOnClickListener { navigate("/certificate") }
-        }
-        homeChatButton = TextView(this).apply {
-            text = "▤"; textSize = 21f; gravity = android.view.Gravity.CENTER
-            setTextColor(AndroidColor.WHITE); visibility = View.GONE
-            contentDescription = "DZ CHAT"
-            setOnClickListener { navigate("/dzchat") }
-        }
-        homeButton = TextView(this).apply {
-            text = "⌂"; textSize = 23f; gravity = android.view.Gravity.CENTER
-            setTextColor(AndroidColor.WHITE)
-            setOnClickListener { navigate("/") }
-        }
-        actions.addView(homeFacebookButton, LinearLayout.LayoutParams(dp(34), dp(46)))
-        actions.addView(homeCertificateButton, LinearLayout.LayoutParams(dp(34), dp(46)))
-        actions.addView(homeChatButton, LinearLayout.LayoutParams(dp(34), dp(46)))
-        actions.addView(agentHistoryButton, LinearLayout.LayoutParams(dp(40), dp(46)))
-        actions.addView(agentNewChatButton, LinearLayout.LayoutParams(dp(40), dp(46)))
-        actions.addView(homeButton, LinearLayout.LayoutParams(dp(40), dp(46)))
-        header.addView(actions, LinearLayout.LayoutParams(-2, dp(46)))
-        shell.addView(header, LinearLayout.LayoutParams(-1, dp(60)))
+        agentHistoryButton = createShellAction("☷", "سجل المحادثات") {
+            webView.evaluateJavascript("document.querySelector('.dza-menu-btn')?.click()", null)
+        }.apply { visibility = View.GONE }
+        agentNewChatButton = createShellAction("＋", "محادثة جديدة") {
+            webView.evaluateJavascript("document.querySelector('.dz-refresh-chat-btn')?.click()", null)
+        }.apply { textSize = 25f; visibility = View.GONE }
+        homeFacebookButton = createShellAction("f", "صفحة المطور على Facebook") {
+            openExternal(Uri.parse("https://www.facebook.com/nadir.infograph.2025/"))
+        }.apply { textSize = 20f; visibility = View.GONE }
+        homeCertificateButton = createShellAction("★", "شهادة DZ AGENT") {
+            navigate("/certificate")
+        }.apply { visibility = View.GONE }
+        homeChatButton = createShellAction("▤", "DZ CHAT") {
+            navigate("/dzchat")
+        }.apply { visibility = View.GONE }
+        homeButton = createShellAction("⌂", "الرئيسية") { navigate("/") }
+        actions.addView(homeFacebookButton, LinearLayout.LayoutParams(dp(38), dp(44)))
+        actions.addView(homeCertificateButton, LinearLayout.LayoutParams(dp(38), dp(44)))
+        actions.addView(homeChatButton, LinearLayout.LayoutParams(dp(38), dp(44)))
+        actions.addView(agentHistoryButton, LinearLayout.LayoutParams(dp(38), dp(44)))
+        actions.addView(agentNewChatButton, LinearLayout.LayoutParams(dp(38), dp(44)))
+        actions.addView(homeButton, LinearLayout.LayoutParams(dp(38), dp(44)))
+        header.addView(actions, LinearLayout.LayoutParams(-2, dp(44)))
+        shell.addView(header, LinearLayout.LayoutParams(-1, dp(66)))
 
         val content = FrameLayout(this)
         homePanel = createHomePanel()
@@ -291,119 +319,224 @@ class ComposeActivity : Activity() {
     }
 
     private fun createHomePanel(): LinearLayout {
-        val scroll = android.widget.ScrollView(this)
+        val scroll = android.widget.ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            setBackgroundColor(0xFF0A1423.toInt())
+        }
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(20), dp(18), dp(28))
-            setBackgroundColor(AndroidColor.rgb(8, 12, 18))
+            setPadding(dp(18), dp(18), dp(18), dp(28))
+            setBackgroundColor(0xFF0A1423.toInt())
         }
-        body.addView(TextView(this).apply {
-            text = "مرحباً بك في DZ AGENT 🇩🇿"; textSize = 23f
-            setTextColor(AndroidColor.WHITE); gravity = android.view.Gravity.RIGHT
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-        })
-        body.addView(TextView(this).apply {
-            text = "كل خدماتك وأدواتك في واجهة واحدة"; textSize = 13f
-            setTextColor(AndroidColor.LTGRAY); gravity = android.view.Gravity.RIGHT
-            setPadding(0, dp(7), 0, dp(20))
-        })
-        // Mirror every destination card on the website's DZHome grid.
-        // DZ CHAT remains in the native header, as it does on the website.
-        val sections = listOf(
-            Triple("🧠", "DZ AGENT", "/dz-agent") to "وكيل الذكاء الاصطناعي",
-            Triple("🛠", "DZ TOOLS", "/tools") to "أدوات ذكية متعددة",
-            Triple("📖", "موسوعة المسلم", "/quran") to "القرآن • الحديث • الأذكار • القبلة",
-            Triple("🌐", "WEB BUILDER", "/web-builder") to "أنشئ موقعك بالـ AI",
-            Triple("▶", "DZ TUBE", "/dz-tube") to "تحليل فيديوهات YouTube",
-            Triple("🎬", "DZ VISION", "/dz-cinema") to "وثائقيات • أفلام • كرتون عربي",
-            Triple("▣", "OCR DZ", "/ocr-dz") to "استخراج النصوص",
-            Triple("📊", "DZ EXCEL", "/excel") to "محرر جداول ذكي + AI",
-            Triple("⌘", "DZ GITHUB", "/github-agent") to "بناء ونشر المستودعات",
-            Triple("🎮", "DZ LE3BA", "/le3ba") to "ألعاب لغوية عربية",
-            Triple("🕹", "DZ 3D G", "/dz-3d-g") to "ألعاب متقدمة تعمل عبر المتصفح",
-            Triple("📻", "DZ RADIO", "/radio") to "إذاعات جزائرية مباشرة",
-            Triple("✨", "DZ MEDIA", "/media") to "نص/صورة → صورة/فيديو",
-            Triple("📁", "مشاريعي", "/my-projects") to "مشاريع Web Builder المحفوظة",
-            Triple("ℹ", "عن DZ Agent", "/about") to "لوحة القدرات والوكلاء",
-            Triple("🏅", "Certificate", "/certificate") to "شهادة DZ Agent"
-        )
-        sections.chunked(2).forEach { pair ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            pair.forEach { entry ->
-                val item = entry.first
-                val cell = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = android.view.Gravity.CENTER
-                    setPadding(dp(5), dp(8), dp(5), dp(8))
-                    background = android.graphics.drawable.GradientDrawable().apply {
-                        setColor(0xFF182131.toInt())
-                        cornerRadius = dp(12).toFloat()
-                    }
-                    isClickable = true
-                    setOnClickListener { navigate(item.third) }
-                }
-                cell.addView(TextView(this).apply {
-                    text = item.first; textSize = 23f; gravity = android.view.Gravity.CENTER
-                    setTextColor(AndroidColor.WHITE)
-                })
-                cell.addView(TextView(this).apply {
-                    text = item.second; textSize = 12f; gravity = android.view.Gravity.CENTER
-                    setTextColor(AndroidColor.WHITE)
-                    typeface = android.graphics.Typeface.DEFAULT_BOLD
-                    setPadding(0, dp(4), 0, 0)
-                })
-                cell.addView(TextView(this).apply {
-                    text = entry.second; textSize = 9f; gravity = android.view.Gravity.CENTER
-                    setTextColor(0xFFADB9CA.toInt())
-                    maxLines = 2
-                })
-                val params = LinearLayout.LayoutParams(0, dp(104), 1f)
-                params.setMargins(dp(4), dp(4), dp(4), dp(4))
-                row.addView(cell, params)
+
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.RIGHT
+            setPadding(dp(20), dp(20), dp(20), dp(20))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF173B62.toInt(), 0xFF10243D.toInt(), 0xFF111B2C.toInt())
+            ).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), 0xFF31577E.toInt())
             }
-            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(104), 1f))
-            body.addView(row)
         }
+        hero.addView(TextView(this).apply {
+            text = "DZ AGENT  •  الذكاء الاصطناعي الجزائري"
+            textSize = 10f
+            letterSpacing = 0.06f
+            setTextColor(0xFFFFD98A.toInt())
+            gravity = android.view.Gravity.RIGHT
+        })
+        hero.addView(TextView(this).apply {
+            text = "كل عالمك الرقمي،\nفي مكان واحد."
+            textSize = 25f
+            setTextColor(AndroidColor.WHITE)
+            gravity = android.view.Gravity.RIGHT
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setPadding(0, dp(12), 0, dp(5))
+        })
+        hero.addView(TextView(this).apply {
+            text = "مساعد ذكي، أدوات إنتاجية، مشاهدة وترفيه، ومعرفة."
+            textSize = 12f
+            setTextColor(0xFFCFD9E8.toInt())
+            gravity = android.view.Gravity.RIGHT
+        })
+        val startButton = TextView(this).apply {
+            text = "✦   ابدأ محادثة جديدة"
+            textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setTextColor(0xFF0B1728.toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFFE3BD72.toInt())
+                cornerRadius = dp(13).toFloat()
+            }
+            isClickable = true
+            setOnClickListener { navigate("/dz-agent") }
+            setPadding(dp(16), 0, dp(16), 0)
+        }
+        val startParams = LinearLayout.LayoutParams(-2, dp(44))
+        startParams.topMargin = dp(16)
+        hero.addView(startButton, startParams)
+        body.addView(hero, LinearLayout.LayoutParams(-1, -2))
+
+        data class Destination(val icon: String, val title: String, val route: String, val subtitle: String)
+        data class Group(val title: String, val destinations: List<Destination>)
+        val groups = listOf(
+            Group("المساعد والتواصل", listOf(
+                Destination("✦", "DZ AGENT", "/dz-agent", "المساعد الذكي"),
+                Destination("▤", "DZ CHAT", "/dzchat", "محادثات وتواصل"),
+                Destination("◉", "المحادثة", "/chat", "واجهة الدردشة"),
+                Destination("⚙", "DZ TOOLS", "/tools", "الأدوات الذكية")
+            )),
+            Group("الإبداع والإنتاجية", listOf(
+                Destination("⌘", "WEB BUILDER", "/web-builder", "إنشاء المواقع"),
+                Destination("▣", "OCR DZ", "/ocr-dz", "استخراج النصوص"),
+                Destination("▦", "DZ EXCEL", "/excel", "الجداول الذكية"),
+                Destination("⌁", "DZ GITHUB", "/github-agent", "المشاريع البرمجية"),
+                Destination("✧", "DZ MEDIA", "/media", "إنشاء الوسائط"),
+                Destination("▧", "مشاريعي", "/my-projects", "ملفاتك المحفوظة")
+            )),
+            Group("المشاهدة والترفيه", listOf(
+                Destination("▶", "DZ VISION", "/dz-cinema", "أفلام ووثائقيات"),
+                Destination("▷", "DZ TUBE", "/dz-tube", "فيديوهات YouTube"),
+                Destination("♟", "DZ LE3BA", "/le3ba", "الألعاب"),
+                Destination("◇", "DZ 3D G", "/dz-3d-g", "ألعاب ثلاثية الأبعاد"),
+                Destination("♫", "DZ RADIO", "/radio", "إذاعات مباشرة")
+            )),
+            Group("المعرفة وحسابك", listOf(
+                Destination("۞", "موسوعة المسلم", "/quran", "القرآن والحديث والأذكار"),
+                Destination("▥", "الإحصائيات", "/stats", "ملخص الاستخدام"),
+                Destination("★", "الشهادة", "/certificate", "شهادة DZ AGENT"),
+                Destination("≋", "المقارنة", "/benchmark", "اختبارات الأداء"),
+                Destination("ⓘ", "عن DZ AGENT", "/about", "حول المنصة")
+            ))
+        )
+
+        groups.forEach { group ->
+            val heading = TextView(this).apply {
+                text = group.title
+                textSize = 15f
+                setTextColor(AndroidColor.WHITE)
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                gravity = android.view.Gravity.RIGHT
+                setPadding(0, dp(22), 0, dp(9))
+            }
+            body.addView(heading)
+            group.destinations.chunked(2).forEach { pair ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                pair.forEach { destination ->
+                    val card = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(dp(11), dp(10), dp(10), dp(10))
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(0xFF121F31.toInt())
+                            cornerRadius = dp(16).toFloat()
+                            setStroke(dp(1), 0xFF24364D.toInt())
+                        }
+                        isClickable = true
+                        setOnClickListener { navigate(destination.route) }
+                    }
+                    val icon = TextView(this).apply {
+                        text = destination.icon
+                        textSize = 21f
+                        gravity = android.view.Gravity.CENTER
+                        setTextColor(0xFFE8C47B.toInt())
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(0xFF203B59.toInt())
+                            cornerRadius = dp(12).toFloat()
+                        }
+                    }
+                    card.addView(icon, LinearLayout.LayoutParams(dp(42), dp(42)))
+                    val labels = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(dp(10), 0, 0, 0)
+                    }
+                    labels.addView(TextView(this).apply {
+                        text = destination.title
+                        textSize = 11f
+                        setTextColor(AndroidColor.WHITE)
+                        typeface = android.graphics.Typeface.DEFAULT_BOLD
+                        maxLines = 1
+                    })
+                    labels.addView(TextView(this).apply {
+                        text = destination.subtitle
+                        textSize = 9f
+                        setTextColor(0xFF9EACC0.toInt())
+                        maxLines = 1
+                    })
+                    card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+                    val params = LinearLayout.LayoutParams(0, dp(68), 1f)
+                    params.setMargins(dp(4), dp(4), dp(4), dp(4))
+                    row.addView(card, params)
+                }
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(68), 1f))
+                body.addView(row)
+            }
+        }
+
         body.addView(TextView(this).apply {
-            text = "تطوير : نذير حوامرية 2026 🇩🇿"; textSize = 11f
-            setTextColor(0xFF8995A8.toInt()); gravity = android.view.Gravity.CENTER
-            setPadding(0, dp(22), 0, dp(8))
+            text = "تطوير نذير حوامرية  •  DZ AGENT 2026"
+            textSize = 10f
+            setTextColor(0xFF74849A.toInt())
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, dp(28), 0, dp(8))
         })
         scroll.addView(body)
-        return LinearLayout(this).apply {
-            addView(scroll, LinearLayout.LayoutParams(-1, -1))
-        }
+        return LinearLayout(this).apply { addView(scroll, LinearLayout.LayoutParams(-1, -1)) }
     }
 
     private fun createBottomBar(): LinearLayout {
         val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER
-            setPadding(dp(3), dp(3), dp(3), dp(3)); setBackgroundColor(0xFF111A29.toInt())
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(7), dp(7), dp(7), dp(6))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF111E30.toInt(), 0xFF0B1524.toInt())
+            )
         }
         val items = listOf(
             Triple("⌂", "الرئيسية", "/"),
             Triple("✦", "المساعد", "/dz-agent"),
             Triple("▶", "DZ VISION", "/dz-cinema"),
-            Triple("⚒", "الأدوات", "/tools"),
-            Triple("▦", "الخدمات", "__services__")
+            Triple("⚙", "الأدوات", "/tools"),
+            Triple("☷", "الأقسام", "__services__")
         )
         items.forEach { item ->
-            val active = if (item.third == "__services__") false else
-                currentRoute == item.third || (item.third != "/" && currentRoute.startsWith(item.third + "/"))
+            val active = item.third != "__services__" &&
+                (currentRoute == item.third || (item.third != "/" && currentRoute.startsWith(item.third + "/")))
             val cell = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
                 isClickable = true
+                setPadding(dp(2), dp(1), dp(2), dp(1))
                 setOnClickListener {
                     if (item.third == "__services__") openDrawer() else navigate(item.third)
                 }
             }
+            val icon = TextView(this).apply {
+                text = item.first
+                textSize = 19f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(if (active) 0xFFFFD98A.toInt() else 0xFF9EACC0.toInt())
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(if (active) 0xFF27466A.toInt() else AndroidColor.TRANSPARENT)
+                    cornerRadius = dp(11).toFloat()
+                }
+            }
+            cell.addView(icon, LinearLayout.LayoutParams(dp(43), dp(30)))
             cell.addView(TextView(this).apply {
-                text = item.first; textSize = 21f; gravity = android.view.Gravity.CENTER
-                setTextColor(if(active) 0xFF4C91FF.toInt() else AndroidColor.LTGRAY)
-            })
-            cell.addView(TextView(this).apply {
-                text = item.second; textSize = 9f; gravity = android.view.Gravity.CENTER
-                setTextColor(if(active) AndroidColor.WHITE else AndroidColor.LTGRAY)
+                text = item.second
+                textSize = 9f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(if (active) AndroidColor.WHITE else 0xFF9EACC0.toInt())
+                typeface = if (active) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+                setPadding(0, dp(3), 0, 0)
             })
             bar.addView(cell, LinearLayout.LayoutParams(0, -1, 1f))
         }
@@ -412,40 +545,171 @@ class ComposeActivity : Activity() {
 
     private fun createDrawer(): LinearLayout {
         val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF111A29.toInt())
-            elevation = dp(16).toFloat()
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF14243A.toInt(), 0xFF0C1727.toInt())
+            ).apply {
+                cornerRadii = floatArrayOf(dp(22).toFloat(), dp(22).toFloat(), 0f, 0f, 0f, 0f, dp(22).toFloat(), dp(22).toFloat())
+            }
+            elevation = dp(18).toFloat()
         }
-        panel.addView(TextView(this).apply {
-            text = "DZ AGENT 🇩🇿\\nالقائمة الرئيسية"; textSize = 19f
-            setTextColor(AndroidColor.WHITE); gravity = android.view.Gravity.RIGHT
+        val drawerBrand = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(14), dp(12), dp(14))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A3553.toInt())
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), 0xFF34597E.toInt())
+            }
+        }
+        val mark = TextView(this).apply {
+            text = "DZ"
+            textSize = 16f
+            gravity = android.view.Gravity.CENTER
             typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setPadding(dp(18), dp(25), dp(16), dp(20))
+            setTextColor(AndroidColor.WHITE)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1D5688.toInt())
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), 0xFFD7B56D.toInt())
+            }
+        }
+        drawerBrand.addView(mark, LinearLayout.LayoutParams(dp(42), dp(42)))
+        val brandCopy = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(11), 0, 0, 0)
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        brandCopy.addView(TextView(this).apply {
+            text = "DZ AGENT"
+            textSize = 16f
+            setTextColor(AndroidColor.WHITE)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(10), dp(18)) }
-        val scroll = android.widget.ScrollView(this)
-        val items = listOf(
-            "الرئيسية" to "/", "DZ AGENT" to "/dz-agent", "DZ CHAT" to "/dzchat",
-            "المحادثة" to "/chat", "DZ TOOLS" to "/tools", "DZ VISION" to "/dz-cinema",
-            "موسوعة المسلم" to "/quran", "DZ TUBE" to "/dz-tube", "OCR DZ" to "/ocr-dz",
-            "WEB BUILDER" to "/web-builder", "مشاريعي" to "/my-projects", "DZ MEDIA" to "/media",
-            "DZ GITHUB" to "/github-agent", "DZ EXCEL" to "/excel", "DZ LE3BA" to "/le3ba",
-            "DZ 3D G" to "/dz-3d-g", "DZ RADIO" to "/radio", "الإحصائيات" to "/stats",
-            "الشهادة" to "/certificate", "المقارنة" to "/benchmark", "عن DZ AGENT" to "/about"
+        brandCopy.addView(TextView(this).apply {
+            text = "القائمة الرئيسية"
+            textSize = 10f
+            setTextColor(0xFFB4C3D6.toInt())
+        })
+        drawerBrand.addView(brandCopy)
+        panel.addView(drawerBrand, LinearLayout.LayoutParams(-1, -2))
+
+        val scroll = android.widget.ScrollView(this).apply {
+            isFillViewport = false
+            clipToPadding = false
+            setPadding(0, dp(12), 0, dp(8))
+        }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        data class DrawerItem(val icon: String, val title: String, val route: String)
+        data class DrawerGroup(val title: String, val items: List<DrawerItem>)
+        val groups = listOf(
+            DrawerGroup("الرئيسية", listOf(
+                DrawerItem("⌂", "الرئيسية", "/"),
+                DrawerItem("✦", "DZ AGENT", "/dz-agent"),
+                DrawerItem("▤", "DZ CHAT", "/dzchat"),
+                DrawerItem("◉", "المحادثة", "/chat")
+            )),
+            DrawerGroup("الأدوات والإبداع", listOf(
+                DrawerItem("⚙", "DZ TOOLS", "/tools"),
+                DrawerItem("⌘", "WEB BUILDER", "/web-builder"),
+                DrawerItem("▣", "OCR DZ", "/ocr-dz"),
+                DrawerItem("▦", "DZ EXCEL", "/excel"),
+                DrawerItem("⌁", "DZ GITHUB", "/github-agent"),
+                DrawerItem("✧", "DZ MEDIA", "/media"),
+                DrawerItem("▧", "مشاريعي", "/my-projects")
+            )),
+            DrawerGroup("المشاهدة والترفيه", listOf(
+                DrawerItem("▶", "DZ VISION", "/dz-cinema"),
+                DrawerItem("▷", "DZ TUBE", "/dz-tube"),
+                DrawerItem("♟", "DZ LE3BA", "/le3ba"),
+                DrawerItem("◇", "DZ 3D G", "/dz-3d-g"),
+                DrawerItem("♫", "DZ RADIO", "/radio")
+            )),
+            DrawerGroup("المعرفة والمنصة", listOf(
+                DrawerItem("۞", "موسوعة المسلم", "/quran"),
+                DrawerItem("▥", "الإحصائيات", "/stats"),
+                DrawerItem("★", "الشهادة", "/certificate"),
+                DrawerItem("≋", "المقارنة", "/benchmark"),
+                DrawerItem("ⓘ", "عن DZ AGENT", "/about")
+            ))
         )
-        items.forEach { item ->
+        groups.forEach { group ->
             list.addView(TextView(this).apply {
-                text = item.first; textSize = 14f; gravity = android.view.Gravity.CENTER_VERTICAL
-                setTextColor(if(currentRoute == item.second) AndroidColor.WHITE else 0xFFD2D9E5.toInt())
-                setPadding(dp(15), 0, dp(10), 0)
-                if(currentRoute == item.second) background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(0xFF263B5D.toInt()); cornerRadius = dp(10).toFloat()
+                text = group.title
+                textSize = 10f
+                letterSpacing = 0.08f
+                setTextColor(0xFF8FA6C1.toInt())
+                gravity = android.view.Gravity.RIGHT
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setPadding(dp(9), dp(13), dp(9), dp(6))
+            })
+            group.items.forEach { item ->
+                val active = currentRoute == item.route
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(dp(10), 0, dp(10), 0)
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (active) 0xFF23476B.toInt() else AndroidColor.TRANSPARENT)
+                        cornerRadius = dp(12).toFloat()
+                    }
+                    isClickable = true
+                    setOnClickListener { closeDrawer(); navigate(item.route) }
                 }
-                isClickable = true; setOnClickListener { closeDrawer(); navigate(item.second) }
-            }, LinearLayout.LayoutParams(-1, dp(46)))
+                val icon = TextView(this).apply {
+                    text = item.icon
+                    textSize = 17f
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(if (active) 0xFFFFD98A.toInt() else 0xFFB5C4D7.toInt())
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (active) 0xFF315D86.toInt() else 0xFF1A2B41.toInt())
+                        cornerRadius = dp(10).toFloat()
+                    }
+                }
+                row.addView(icon, LinearLayout.LayoutParams(dp(34), dp(34)))
+                row.addView(TextView(this).apply {
+                    text = item.title
+                    textSize = 12f
+                    setTextColor(if (active) AndroidColor.WHITE else 0xFFD4DFEC.toInt())
+                    typeface = if (active) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(dp(12), 0, 0, 0)
+                }, LinearLayout.LayoutParams(0, -1, 1f))
+                list.addView(row, LinearLayout.LayoutParams(-1, dp(46)).apply {
+                    bottomMargin = dp(2)
+                })
+            }
         }
         scroll.addView(list)
         panel.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        panel.addView(TextView(this).apply {
+            text = "DZ AGENT  •  صُنع في الجزائر 🇩🇿"
+            textSize = 10f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFF8294AA.toInt())
+            setPadding(0, dp(10), 0, dp(5))
+        }, LinearLayout.LayoutParams(-1, -2))
         return panel
+    }
+
+    private fun createShellAction(glyph: String, description: String, action: () -> Unit): TextView {
+        return TextView(this).apply {
+            text = glyph
+            textSize = 20f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFFE8C47B.toInt())
+            contentDescription = description
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1A2B41.toInt())
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), 0xFF2A405A.toInt())
+            }
+            isClickable = true
+            setOnClickListener { action() }
+        }
     }
 
     private fun refreshHeaderActions() {

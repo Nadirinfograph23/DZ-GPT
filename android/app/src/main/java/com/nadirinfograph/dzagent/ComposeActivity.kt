@@ -820,7 +820,16 @@ class ComposeActivity : Activity() {
             "/certificate", "/github-agent", "/excel", "/radio", "/my-projects",
             "/media", "/benchmark", "/about"
         )
-        if (path !in knownRoutes || path == currentRoute) return
+        if (path !in knownRoutes) return
+        if (path == "/") {
+            webView.visibility = View.GONE
+            homePanel.visibility = View.VISIBLE
+            offlinePanel.visibility = View.GONE
+        } else {
+            homePanel.visibility = View.GONE
+            webView.visibility = View.VISIBLE
+        }
+        if (path == currentRoute) return
         currentRoute = path
         refreshBottomBar()
         refreshHeaderActions()

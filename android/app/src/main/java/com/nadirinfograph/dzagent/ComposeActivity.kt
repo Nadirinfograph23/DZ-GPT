@@ -551,7 +551,7 @@ class ComposeActivity : Activity() {
                 android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(0xFF14243A.toInt(), 0xFF0C1727.toInt())
             ).apply {
-                cornerRadii = floatArrayOf(dp(22).toFloat(), dp(22).toFloat(), 0f, 0f, 0f, 0f, dp(22).toFloat(), dp(22).toFloat())
+                setCornerRadii(floatArrayOf(dp(22).toFloat(), dp(22).toFloat(), 0f, 0f, 0f, 0f, dp(22).toFloat(), dp(22).toFloat()))
             }
             elevation = dp(18).toFloat()
         }

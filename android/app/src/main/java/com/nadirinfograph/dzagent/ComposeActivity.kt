@@ -133,17 +133,29 @@ class ComposeActivity : Activity() {
             webViewClient = AgentWebViewClient()
             setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
                 try {
+                    val downloadUri = Uri.parse(url)
+                    if (downloadUri.scheme != "https" && downloadUri.scheme != "http") {
+                        Toast.makeText(this@ComposeActivity, tr("نوع رابط التنزيل غير مدعوم"), Toast.LENGTH_SHORT).show()
+                        return@setDownloadListener
+                    }
                     val name = URLUtil.guessFileName(url, contentDisposition, mimeType)
-                    val request = DownloadManager.Request(Uri.parse(url))
+                    val request = DownloadManager.Request(downloadUri)
                         .setMimeType(mimeType)
                         .addRequestHeader("User-Agent", userAgent)
-                        .setTitle(name).setDescription("تنزيل من DZ AGENT")
+                        .setTitle(name)
+                        .setDescription(tr("تنزيل من DZ AGENT"))
                         .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                         .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                    CookieManager.getInstance().getCookie(url)?.takeIf { it.isNotBlank() }?.let {
+                        request.addRequestHeader("Cookie", it)
+                    }
+                    webView.url?.takeIf { it.startsWith("https://") }?.let {
+                        request.addRequestHeader("Referer", it)
+                    }
                     (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
-                    Toast.makeText(this@ComposeActivity, "بدأ التنزيل — تابع حالته من الإشعارات", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@ComposeActivity, tr("بدأ التنزيل — تابع حالته من الإشعارات"), Toast.LENGTH_LONG).show()
                 } catch (_: Exception) {
-                    Toast.makeText(this@ComposeActivity, "تعذّر بدء التنزيل", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@ComposeActivity, tr("تعذّر بدء التنزيل"), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -1186,6 +1198,10 @@ class ComposeActivity : Activity() {
                 "استكشف المساعد الذكي وأقسام المنصة من القائمة الرئيسية." to "Découvrez l’assistant et les sections depuis le menu principal.",
                 "يتم تطوير تجربة Android تدريجياً مع الحفاظ على وظائف الموقع. ستظهر هنا إعلانات المنصة التي تُضاف إلى التطبيق." to "L’expérience Android évolue progressivement sans supprimer les fonctions du site. Les annonces ajoutées à l’application apparaîtront ici.",
                 "حسناً" to "OK", "اختيار ملف" to "Choisir un fichier", "جارٍ تحضير تجربتك..." to "Préparation de votre expérience...",
+                "نوع رابط التنزيل غير مدعوم" to "Type de lien de téléchargement non pris en charge",
+                "تنزيل من DZ AGENT" to "Téléchargement depuis DZ AGENT",
+                "بدأ التنزيل — تابع حالته من الإشعارات" to "Téléchargement démarré — suivez sa progression dans les notifications",
+                "تعذّر بدء التنزيل" to "Impossible de démarrer le téléchargement",
                 "تم حفظ اللغة. تعريب جميع النصوص سيُستكمل ضمن المرحلة التالية." to "Langue enregistrée. L’interface a été actualisée."
             ),
             "en" to mapOf(
@@ -1239,7 +1255,11 @@ class ComposeActivity : Activity() {
                 "رسالة من فريق التطوير" to "Message from the development team",
                 "استكشف المساعد الذكي وأقسام المنصة من القائمة الرئيسية." to "Explore the AI assistant and platform sections from the main menu.",
                 "يتم تطوير تجربة Android تدريجياً مع الحفاظ على وظائف الموقع. ستظهر هنا إعلانات المنصة التي تُضاف إلى التطبيق." to "The Android experience is being improved while preserving website features. Platform announcements added to the app will appear here.",
-                "حسناً" to "OK", "اختيار ملف" to "Choose file", "جارٍ تحضير تجربتك..." to "Preparing your experience..."
+                "حسناً" to "OK", "اختيار ملف" to "Choose file", "جارٍ تحضير تجربتك..." to "Preparing your experience...",
+                "نوع رابط التنزيل غير مدعوم" to "Unsupported download link type",
+                "تنزيل من DZ AGENT" to "Download from DZ AGENT",
+                "بدأ التنزيل — تابع حالته من الإشعارات" to "Download started — track progress in notifications",
+                "تعذّر بدء التنزيل" to "Could not start the download"
             )
         )
         return translations[currentLanguage()]?.get(value) ?: value
@@ -1563,12 +1583,12 @@ class ComposeActivity : Activity() {
             fileChooserCallback = callback
             val intent = params.createIntent().apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
-                type = "*/*"
             }
             return try {
-                startActivityForResult(Intent.createChooser(intent, "اختيار ملف"), FILE_CHOOSER_REQUEST)
+                startActivityForResult(Intent.createChooser(intent, tr("اختيار ملف")), FILE_CHOOSER_REQUEST)
                 true
             } catch (_: ActivityNotFoundException) {
+                fileChooserCallback?.onReceiveValue(null)
                 fileChooserCallback = null
                 false
             }
@@ -1629,11 +1649,7 @@ class ComposeActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == FILE_CHOOSER_REQUEST) {
-            val result = if (resultCode == RESULT_OK) {
-                data?.data?.let { arrayOf(it) } ?: data?.clipData?.let { clip ->
-                    Array(clip.itemCount) { index -> clip.getItemAt(index).uri }
-                }
-            } else null
+            val result = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
             fileChooserCallback?.onReceiveValue(result)
             fileChooserCallback = null
         }

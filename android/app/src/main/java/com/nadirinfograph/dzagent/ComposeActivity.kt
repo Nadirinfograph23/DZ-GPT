@@ -944,6 +944,7 @@ class ComposeActivity : Activity() {
         bottomBar = createBottomBar()
         shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
         if (::drawer.isInitialized && ::root.isInitialized) refreshDrawer()
+        localizeNativeUi()
     }
 
     private fun refreshDrawer() {
@@ -954,6 +955,7 @@ class ComposeActivity : Activity() {
         drawerParams.marginEnd = dp(40)
         root.addView(drawer, drawerParams)
         drawer.visibility = if (wasVisible) View.VISIBLE else View.GONE
+        localizeNativeUi()
     }
 
     private fun syncNativeRoute(uri: Uri) {
@@ -1048,8 +1050,8 @@ class ComposeActivity : Activity() {
             Triple("update", tr("رسالة من فريق التطوير"), tr("يتم تطوير تجربة Android تدريجياً مع الحفاظ على وظائف الموقع. ستظهر هنا إعلانات المنصة التي تُضاف إلى التطبيق."))
         )
         val prefs = getSharedPreferences("dz-agent-app", 0)
-        val labels = messages.map { (_, title, body) ->
-            (if (prefs.getBoolean("inbox-${it.first}-read", false)) "✓ " else "● ") + title + "\\n" + body
+        val labels = messages.map { (id, title, body) ->
+            (if (prefs.getBoolean("inbox-${id}-read", false)) "✓ " else "● ") + title + "\\n" + body
         }.toTypedArray()
         android.app.AlertDialog.Builder(this)
             .setTitle(tr("صندوق الوارد"))
@@ -1158,7 +1160,11 @@ class ComposeActivity : Activity() {
                 "مسح" to "Effacer", "تم مسح الكاش" to "Cache effacé", "إعادة المحاولة" to "Réessayer",
                 "لا يوجد اتصال بالإنترنت" to "Aucune connexion Internet", "تعذّر الاتصال بـ DZ AGENT" to "Connexion à DZ AGENT impossible",
                 "تحقق من اتصال الإنترنت ثم أعد المحاولة. عند عودة الاتصال ستتمكن من استخدام الموقع بكامل وظائفه." to "Vérifiez votre connexion puis réessayez. Le site sera disponible dès le retour du réseau.",
-                "اختيار ملف" to "Choisir un fichier", "جارٍ تحضير تجربتك..." to "Préparation de votre expérience...",
+                "صندوق الوارد" to "Boîte de réception", "مرحباً بك في DZ AGENT" to "Bienvenue sur DZ AGENT",
+                "رسالة من فريق التطوير" to "Message de l’équipe de développement",
+                "استكشف المساعد الذكي وأقسام المنصة من القائمة الرئيسية." to "Découvrez l’assistant et les sections depuis le menu principal.",
+                "يتم تطوير تجربة Android تدريجياً مع الحفاظ على وظائف الموقع. ستظهر هنا إعلانات المنصة التي تُضاف إلى التطبيق." to "L’expérience Android évolue progressivement sans supprimer les fonctions du site. Les annonces ajoutées à l’application apparaîtront ici.",
+                "حسناً" to "OK", "اختيار ملف" to "Choisir un fichier", "جارٍ تحضير تجربتك..." to "Préparation de votre expérience...",
                 "تم حفظ اللغة. تعريب جميع النصوص سيُستكمل ضمن المرحلة التالية." to "Langue enregistrée. L’interface a été actualisée."
             ),
             "en" to mapOf(
@@ -1189,7 +1195,11 @@ class ComposeActivity : Activity() {
                 "تم مسح الكاش" to "Cache cleared", "إعادة المحاولة" to "Retry", "لا يوجد اتصال بالإنترنت" to "No internet connection",
                 "تعذّر الاتصال بـ DZ AGENT" to "Could not connect to DZ AGENT",
                 "تحقق من اتصال الإنترنت ثم أعد المحاولة. عند عودة الاتصال ستتمكن من استخدام الموقع بكامل وظائفه." to "Check your internet connection and try again. The site will be available when connectivity returns.",
-                "اختيار ملف" to "Choose file", "جارٍ تحضير تجربتك..." to "Preparing your experience..."
+                "صندوق الوارد" to "Inbox", "مرحباً بك في DZ AGENT" to "Welcome to DZ AGENT",
+                "رسالة من فريق التطوير" to "Message from the development team",
+                "استكشف المساعد الذكي وأقسام المنصة من القائمة الرئيسية." to "Explore the AI assistant and platform sections from the main menu.",
+                "يتم تطوير تجربة Android تدريجياً مع الحفاظ على وظائف الموقع. ستظهر هنا إعلانات المنصة التي تُضاف إلى التطبيق." to "The Android experience is being improved while preserving website features. Platform announcements added to the app will appear here.",
+                "حسناً" to "OK", "اختيار ملف" to "Choose file", "جارٍ تحضير تجربتك..." to "Preparing your experience..."
             )
         )
         return translations[currentLanguage()]?.get(value) ?: value

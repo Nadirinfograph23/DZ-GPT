@@ -35,6 +35,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import com.google.firebase.auth.FirebaseAuth
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -427,12 +428,37 @@ class ComposeActivity : Activity() {
             cm.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), networkCallback)
         } catch (_: Exception) { }
         localizeNativeUi()
+        initializeFirebaseIdentity()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
         }
     }
 
+
+
+
+    // Establish a Firebase anonymous identity for this installation. The FCM token
+    // remains local until the authenticated Cloudflare registration endpoint is added.
+    private fun initializeFirebaseIdentity() {
+        val auth = FirebaseAuth.getInstance()
+        val user = auth.currentUser
+        if (user != null) {
+            getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)
+                .edit().putString("firebase-anonymous-uid", user.uid).apply()
+            return
+        }
+        auth.signInAnonymously()
+            .addOnSuccessListener { result ->
+                result.user?.uid?.let { uid ->
+                    getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)
+                        .edit().putString("firebase-anonymous-uid", uid).apply()
+                }
+            }
+            .addOnFailureListener { error ->
+                android.util.Log.w("DZAgentFirebase", "Anonymous sign-in unavailable", error)
+            }
+    }
 
     private fun showOnboardingStep(step: Int) {
         val prefs = getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)

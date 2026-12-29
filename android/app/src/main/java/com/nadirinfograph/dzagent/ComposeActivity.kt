@@ -1085,17 +1085,18 @@ class ComposeActivity : Activity() {
     }
 
     private fun showSettings() {
-        val items = arrayOf("الثيمات والألوان", "لغة التطبيق", "سطوع الشاشة", "مسح ذاكرة WebView", "التنزيلات", "حول DZ AGENT").map { tr(it) }.toTypedArray()
+        val items = arrayOf("الثيمات والألوان", "لغة التطبيق", "سطوع الشاشة", "صوت الوسائط", "مسح ذاكرة WebView", "التنزيلات", "حول DZ AGENT").map { tr(it) }.toTypedArray()
         android.app.AlertDialog.Builder(this).setTitle(tr("إعدادات DZ AGENT"))
             .setItems(items) { _, i -> when(i) {
                 0 -> showThemePicker()
                 1 -> showLanguagePicker()
                 2 -> showBrightnessControl()
-                3 -> android.app.AlertDialog.Builder(this).setMessage(tr("مسح الملفات المؤقتة فقط؟ لن تُحذف ملفاتك أو حساباتك."))
+                3 -> showMediaSoundControl()
+                4 -> android.app.AlertDialog.Builder(this).setMessage(tr("مسح الملفات المؤقتة فقط؟ لن تُحذف ملفاتك أو حساباتك."))
                     .setPositiveButton(tr("مسح")) { _, _ -> webView.clearCache(true); Toast.makeText(this,tr("تم مسح الكاش"),Toast.LENGTH_SHORT).show() }
                     .setNegativeButton(tr("إلغاء"),null).show()
-                4 -> showDownloads()
-                5 -> showAboutDeveloper()
+                5 -> showDownloads()
+                6 -> showAboutDeveloper()
             }}.setNegativeButton(tr("إغلاق"),null).show()
     }
 
@@ -1166,7 +1167,7 @@ class ComposeActivity : Activity() {
                 "الأدوات والإبداع" to "Outils et création", "عن DZ AGENT" to "À propos de DZ AGENT",
                 "الأقسام" to "Sections", "المساعد" to "Assistant", "الأدوات" to "Outils",
                 "إعدادات DZ AGENT" to "Paramètres de DZ AGENT", "الثيمات والألوان" to "Thèmes et couleurs",
-                "لغة التطبيق" to "Langue de l’application", "سطوع الشاشة" to "Luminosité de l’écran",
+                "لغة التطبيق" to "Langue de l’application", "سطوع الشاشة" to "Luminosité de l’écran", "صوت الوسائط" to "Son des médias", "يمكنك كتم أو تشغيل صوت عناصر الفيديو والصوت داخل صفحات الموقع." to "Coupez ou activez le son des vidéos et éléments audio du site.", "تشغيل الصوت" to "Activer le son", "كتم الصوت" to "Couper le son",
                 "مسح ذاكرة WebView" to "Vider le cache WebView", "التنزيلات" to "Téléchargements",
                 "حول DZ AGENT" to "À propos de DZ AGENT", "اختر الثيم" to "Choisir un thème",
                 "أزرق ليلي وذهبي" to "Bleu nuit et or", "زمردي" to "Émeraude", "بنفسجي ملكي" to "Violet royal",
@@ -1225,7 +1226,7 @@ class ComposeActivity : Activity() {
                 "حول المنصة" to "About the platform", "القائمة الرئيسية" to "Main menu", "الأدوات والإبداع" to "Tools & creativity",
                 "عن DZ AGENT" to "About DZ AGENT", "الأقسام" to "Sections", "المساعد" to "Assistant", "الأدوات" to "Tools",
                 "إعدادات DZ AGENT" to "DZ AGENT settings", "الثيمات والألوان" to "Themes & colors",
-                "لغة التطبيق" to "App language", "سطوع الشاشة" to "Screen brightness", "مسح ذاكرة WebView" to "Clear WebView cache",
+                "لغة التطبيق" to "App language", "سطوع الشاشة" to "Screen brightness", "صوت الوسائط" to "Media sound", "يمكنك كتم أو تشغيل صوت عناصر الفيديو والصوت داخل صفحات الموقع." to "Mute or enable sound for video and audio elements on website pages.", "تشغيل الصوت" to "Enable sound", "كتم الصوت" to "Mute sound", "مسح ذاكرة WebView" to "Clear WebView cache",
                 "التنزيلات" to "Downloads", "حول DZ AGENT" to "About DZ AGENT", "اختر الثيم" to "Choose theme",
                 "أزرق ليلي وذهبي" to "Midnight blue & gold", "زمردي" to "Emerald", "بنفسجي ملكي" to "Royal purple",
                 "فاتح" to "Light", "إلغاء" to "Cancel", "إغلاق" to "Close", "رجوع" to "Back", "مسح" to "Clear",
@@ -1311,6 +1312,46 @@ class ComposeActivity : Activity() {
                 window.attributes=window.attributes.apply{screenBrightness=value/100f}
             }
             .setNegativeButton(tr("إلغاء"),null).show()
+    }
+
+    private fun showMediaSoundControl() {
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val muted = prefs.getBoolean("mute-web-media", false)
+        android.app.AlertDialog.Builder(this)
+            .setTitle(tr("صوت الوسائط"))
+            .setMessage(tr("يمكنك كتم أو تشغيل صوت عناصر الفيديو والصوت داخل صفحات الموقع."))
+            .setPositiveButton(tr(if (muted) "تشغيل الصوت" else "كتم الصوت")) { _, _ ->
+                prefs.edit().putBoolean("mute-web-media", !muted).apply()
+                applyMediaSoundSetting()
+            }
+            .setNegativeButton(tr("إلغاء"), null)
+            .show()
+    }
+
+    private fun applyMediaSoundSetting() {
+        if (!::webView.isInitialized) return
+        val muted = getSharedPreferences("dz-agent-app", 0).getBoolean("mute-web-media", false)
+        val value = if (muted) "true" else "false"
+        val script = """
+            (function(){
+              var muted = $value;
+              function apply(el){ try { el.muted = muted; if (muted) el.volume = 0; } catch(e){} }
+              document.querySelectorAll('audio,video').forEach(apply);
+              if (!window.__dzAgentMediaObserver) {
+                window.__dzAgentMediaObserver = new MutationObserver(function(records){
+                  records.forEach(function(record){
+                    record.addedNodes.forEach(function(node){
+                      if (node.nodeType !== 1) return;
+                      if (node.matches && node.matches('audio,video')) apply(node);
+                      if (node.querySelectorAll) node.querySelectorAll('audio,video').forEach(apply);
+                    });
+                  });
+                });
+                window.__dzAgentMediaObserver.observe(document.documentElement,{childList:true,subtree:true});
+              }
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(script, null)
     }
 
     private fun showDownloads() {
@@ -1504,6 +1545,7 @@ class ComposeActivity : Activity() {
             if (uri.host == "dzagent.app") {
                 syncNativeRoute(uri)
                 applyAndroidWebStyle()
+                applyMediaSoundSetting()
                 if ((uri.path ?: currentRoute) == "/dz-agent") applyAgentAndroidStyle()
             }
         }

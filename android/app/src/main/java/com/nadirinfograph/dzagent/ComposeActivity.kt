@@ -509,7 +509,7 @@ class ComposeActivity : Activity() {
                 prefs.edit().putBoolean("dz-onboarding-v2", true).apply()
             }
         }
-        styleDialog(builder.show())
+        val welcomeDialog = builder.show()\n        styleDialog(welcomeDialog)
     }
 
     private fun createHomePanel(): LinearLayout {
@@ -1155,7 +1155,7 @@ class ComposeActivity : Activity() {
                 5 -> showDownloads()
                 6 -> showAboutDeveloper()
             }}.setNegativeButton(tr("إغلاق"),null).create()
-        styleDialog(dialog.show())
+        dialog.show()\n        styleDialog(dialog)
     }
 
     private fun showThemePicker() {
@@ -1306,10 +1306,20 @@ class ComposeActivity : Activity() {
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
             setColor(surface); cornerRadius = dp(20).toFloat(); setStroke(dp(1), accent)
         })
-        dialog.findViewById<TextView>(android.R.id.alertTitle)?.apply { setTextColor(foreground); typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD) }
-        dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(foreground)
-        for (id in listOf(-1, -2, -3)) dialog.getButton(id)?.setTextColor(accent)
+        dialog.window?.decorView?.let { styleDialogText(it, foreground) }
+        for (id in listOf(-1, -2, -3)) dialog.getButton(id)?.apply {
+            setTextColor(accent)
+            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+        }
         dialog.listView?.apply { setBackgroundColor(surface); setCacheColorHint(surface) }
+    }
+
+    private fun styleDialogText(view: View, foreground: Int) {
+        if (view is TextView) {
+            view.setTextColor(foreground)
+            view.typeface = android.graphics.Typeface.create("serif", if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        }
+        if (view is android.view.ViewGroup) for (n in 0 until view.childCount) styleDialogText(view.getChildAt(n), foreground)
     }
 
     private fun currentLanguage(): String =

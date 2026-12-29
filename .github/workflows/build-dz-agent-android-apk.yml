@@ -48,6 +48,18 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Download Inter variable font (SIL Open Font License)
+        run: |
+          mkdir -p android/app/src/main/assets
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf" \
+            --output android/app/src/main/assets/Inter-Variable.ttf
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt" \
+            --output android/app/src/main/assets/OFL-Inter.txt
+          test -s android/app/src/main/assets/Inter-Variable.ttf
+          test -s android/app/src/main/assets/OFL-Inter.txt
+
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace assembleDebug
         working-directory: android

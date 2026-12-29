@@ -1380,6 +1380,7 @@ class ComposeActivity : Activity() {
         dashboard.addView(clockRow, LinearLayout.LayoutParams(-1, -2))
         dashboard.addView(TextView(this).apply {
             text = fullyVocalizedWeekday(); textSize = 31f; gravity = android.view.Gravity.CENTER
+            tag = "naskh-date"
             setTextColor(accent); typeface = getNaskhTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
             includeFontPadding = false
             letterSpacing = .015f
@@ -1387,6 +1388,7 @@ class ComposeActivity : Activity() {
         dateLabel = TextView(this).apply {
             text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(java.util.Date())
             textSize = 14f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); alpha = .86f
+            tag = "naskh-date"
             typeface = getNaskhTypeface() ?: arabic
         }
         dashboard.addView(dateLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1); bottomMargin = dp(7) })
@@ -1771,6 +1773,11 @@ class ComposeActivity : Activity() {
     }
 
     private fun applyElegantTypeface(view: TextView) {
+        if (view.tag == "naskh-date") {
+            view.typeface = getNaskhTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
+                ?: android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+            return
+        }
         val style = if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
         val value = view.text?.toString().orEmpty()
         val arabic = value.any { it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\u08A0'..'\u08FF' }

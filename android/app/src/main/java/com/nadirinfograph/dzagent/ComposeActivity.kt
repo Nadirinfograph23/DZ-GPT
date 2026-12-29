@@ -80,6 +80,8 @@ class ComposeActivity : Activity() {
     private var activeThemeIndex = 0
     private var nativeHeader: LinearLayout? = null
     private var clockLabel: TextView? = null
+    private var dateLabel: TextView? = null
+    private var analogClockView: TextView? = null
     private var weatherLabel: TextView? = null
     private var prayerLabel: TextView? = null
     private var cityLocationButton: TextView? = null
@@ -87,7 +89,7 @@ class ComposeActivity : Activity() {
     private var cachedArabicFontBase64: String? = null
     private var dashboardRequestId: Long = 0L
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
-    private val clockTicker = object : Runnable { override fun run() { clockLabel?.text = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date()); dashboardHandler.postDelayed(this, 1000L) } }
+    private val clockTicker = object : Runnable { override fun run() { val now = java.util.Date(); clockLabel?.text = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(now); dateLabel?.text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(now); analogClockView?.text = java.text.SimpleDateFormat("h:mm", java.util.Locale.getDefault()).format(now); dashboardHandler.postDelayed(this, 1000L) } }
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -362,6 +364,7 @@ class ComposeActivity : Activity() {
         root.addView(shell, FrameLayout.LayoutParams(-1, -1))
         applySavedTheme()
         applySavedBrightness()
+        refreshClockStyle()
         dashboardHandler.post(clockTicker)
         refreshDashboardData()
         content.addView(offlinePanel, FrameLayout.LayoutParams(-1, -1))
@@ -1237,6 +1240,7 @@ class ComposeActivity : Activity() {
             Triple("🎨", tr("الثيمات والألوان"), "اختر ألوان التطبيق بالكامل") to { showThemePicker() },
             Triple("🌐", tr("لغة التطبيق"), "العربية والفرنسية والإنجليزية") to { showLanguagePicker() },
             Triple("☀️", tr("سطوع الشاشة"), "ضبط سطوع العرض داخل التطبيق") to { showBrightnessControl() },
+            Triple("◷", tr("نمط الساعة"), "ساعة رقمية أو عرض عقارب") to { showClockStylePicker() },
             Triple("🔊", tr("صوت الوسائط"), "التحكم في صوت الفيديو والصوت") to { showMediaSoundControl() },
             Triple("🧹", tr("مسح ذاكرة WebView"), "مسح الملفات المؤقتة فقط") to {
                 val confirm = android.app.AlertDialog.Builder(this)
@@ -1387,24 +1391,34 @@ class ComposeActivity : Activity() {
             background = glass(surface, 26)
             elevation = dp(3).toFloat()
         }
-        dashboard.addView(TextView(this).apply {
-            text = fullyVocalizedWeekday()
-            textSize = 17f
-            gravity = android.view.Gravity.CENTER
-            setTextColor(foreground)
-            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
-            letterSpacing = 0.01f
-        }, LinearLayout.LayoutParams(-1, -2))
-        clockLabel = TextView(this).apply {
-            text = "00:00:00"
-            textSize = 40f
-            gravity = android.view.Gravity.CENTER
-            setTextColor(accent)
-            typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
-            letterSpacing = .045f
-            includeFontPadding = false
+        val clockRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         }
-        dashboard.addView(clockLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1) })
+        clockLabel = TextView(this).apply {
+            text = "00:00"; textSize = 34f
+            gravity = if (currentLanguage() == "ar") android.view.Gravity.RIGHT or android.view.Gravity.CENTER_VERTICAL else android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL
+            setTextColor(accent); typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
+            letterSpacing = .045f; includeFontPadding = false
+        }
+        clockRow.addView(clockLabel, LinearLayout.LayoutParams(0, dp(66), 1f))
+        analogClockView = TextView(this).apply {
+            text = "◷"; textSize = 54f; gravity = android.view.Gravity.CENTER; setTextColor(accent)
+            background = glass(surface, 40); visibility = View.GONE
+        }
+        clockRow.addView(analogClockView, LinearLayout.LayoutParams(dp(70), dp(70)))
+        dashboard.addView(clockRow, LinearLayout.LayoutParams(-1, -2))
+        dashboard.addView(TextView(this).apply {
+            text = fullyVocalizedWeekday(); textSize = 25f; gravity = android.view.Gravity.CENTER
+            setTextColor(foreground); typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            letterSpacing = .01f
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
+        dateLabel = TextView(this).apply {
+            text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(java.util.Date())
+            textSize = 12f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); alpha = .76f
+        }
+        dashboard.addView(dateLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1); bottomMargin = dp(7) })
         val cityAction = TextView(this).apply {
             text = "📍  ${selectedCity().first}     تغيير الموقع  ⌄"
             textSize = 13f
@@ -1971,6 +1985,27 @@ class ComposeActivity : Activity() {
         dialog.setOnShowListener { styleDialog(dialog) }
         dialog.show()
         styleDialog(dialog)
+    }
+
+    private fun showClockStylePicker() {
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val labels = arrayOf(tr("رقمية"), tr("عقارب"))
+        val values = arrayOf("digital", "analog")
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("نمط الساعة"))
+            .setSingleChoiceItems(labels, values.indexOf(prefs.getString("clock-style", "digital")).coerceAtLeast(0)) { d, which ->
+                prefs.edit().putString("clock-style", values[which]).apply()
+                refreshClockStyle()
+                d.dismiss()
+            }.setNegativeButton(tr("إغلاق"), null).create()
+        dialog.setOnShowListener { styleDialog(dialog) }
+        dialog.show()
+        styleDialog(dialog)
+    }
+
+    private fun refreshClockStyle() {
+        val analog = getSharedPreferences("dz-agent-app", 0).getString("clock-style", "digital") == "analog"
+        clockLabel?.visibility = if (analog) View.GONE else View.VISIBLE
+        analogClockView?.visibility = if (analog) View.VISIBLE else View.GONE
     }
 
     private fun showMediaSoundControl() {

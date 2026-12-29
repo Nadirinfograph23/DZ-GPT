@@ -326,6 +326,7 @@ class ComposeActivity : Activity() {
         shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
         root.addView(shell, FrameLayout.LayoutParams(-1, -1))
         applySavedTheme()
+        applySavedBrightness()
         content.addView(offlinePanel, FrameLayout.LayoutParams(-1, -1))
 
         drawerScrim = View(this).apply {
@@ -1232,11 +1233,25 @@ class ComposeActivity : Activity() {
             }.setNegativeButton(tr("إلغاء"),null).show()
     }
 
+    private fun applySavedBrightness() {
+        val value = getSharedPreferences("dz-agent-app", 0).getInt("screen-brightness", 70)
+        window.attributes = window.attributes.apply {
+            screenBrightness = value.coerceIn(10, 100) / 100f
+        }
+    }
+
     private fun showBrightnessControl() {
-        val seek=android.widget.SeekBar(this).apply{max=100;progress=70}
+        val seek=android.widget.SeekBar(this).apply {
+            max=100
+            progress=getSharedPreferences("dz-agent-app", 0).getInt("screen-brightness", 70)
+        }
         val box=LinearLayout(this).apply{setPadding(dp(24),dp(12),dp(24),dp(8));addView(seek)}
         android.app.AlertDialog.Builder(this).setTitle(tr("سطوع الشاشة")).setView(box)
-            .setPositiveButton(tr("تطبيق")){_,_->window.attributes=window.attributes.apply{screenBrightness=seek.progress.coerceAtLeast(10)/100f}}
+            .setPositiveButton(tr("تطبيق")){_,_->
+                val value = seek.progress.coerceIn(10, 100)
+                getSharedPreferences("dz-agent-app", 0).edit().putInt("screen-brightness", value).apply()
+                window.attributes=window.attributes.apply{screenBrightness=value/100f}
+            }
             .setNegativeButton(tr("إلغاء"),null).show()
     }
 
@@ -1452,6 +1467,11 @@ class ComposeActivity : Activity() {
         }
 
         override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+            val host = Uri.parse(origin).host.orEmpty().lowercase()
+            if (host != "dzagent.app" && !host.endsWith(".dzagent.app")) {
+                callback.invoke(origin, false, false)
+                return
+            }
             val fine = ContextCompat.checkSelfPermission(this@ComposeActivity, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val coarse = ContextCompat.checkSelfPermission(this@ComposeActivity, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
             if (fine || coarse) {
@@ -1465,17 +1485,30 @@ class ComposeActivity : Activity() {
 
         override fun onPermissionRequest(request: PermissionRequest) {
             runOnUiThread {
+                val host = Uri.parse(request.origin.toString()).host.orEmpty().lowercase()
+                if (host != "dzagent.app" && !host.endsWith(".dzagent.app")) {
+                    request.deny()
+                    return@runOnUiThread
+                }
+                val allowedResources = request.resources.filter { resource ->
+                    resource == PermissionRequest.RESOURCE_VIDEO_CAPTURE ||
+                        resource == PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                }.toTypedArray()
+                if (allowedResources.isEmpty() || allowedResources.size != request.resources.size) {
+                    request.deny()
+                    return@runOnUiThread
+                }
                 val needed = mutableListOf<String>()
-                if (request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) &&
+                if (allowedResources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) &&
                     ContextCompat.checkSelfPermission(this@ComposeActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                     needed.add(Manifest.permission.CAMERA)
                 }
-                if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
+                if (allowedResources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
                     ContextCompat.checkSelfPermission(this@ComposeActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                     needed.add(Manifest.permission.RECORD_AUDIO)
                 }
                 if (needed.isEmpty()) {
-                    request.grant(request.resources)
+                    request.grant(allowedResources)
                 } else {
                     pendingWebPermission = request
                     requestPermissions(needed.toTypedArray(), MEDIA_REQUEST)

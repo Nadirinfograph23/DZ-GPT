@@ -2063,6 +2063,7 @@ class ComposeActivity : Activity() {
                 cachedArabicTypeface = null
                 cachedArabicFontBase64 = null
                 applyTheme(activeThemeIndex)
+                applyAgentAndroidStyle()
                 d.dismiss()
                 Toast.makeText(this, "تم تطبيق الخط العربي", Toast.LENGTH_SHORT).show()
             }.setNegativeButton(tr("إغلاق"), null).create()
@@ -2080,6 +2081,7 @@ class ComposeActivity : Activity() {
                 cachedLatinTypeface = null
                 cachedLatinFontBase64 = null
                 applyTheme(activeThemeIndex)
+                applyAgentAndroidStyle()
                 d.dismiss()
                 Toast.makeText(this, "Latin font applied", Toast.LENGTH_SHORT).show()
             }.setNegativeButton(tr("إغلاق"), null).create()

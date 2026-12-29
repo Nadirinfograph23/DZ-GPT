@@ -1040,8 +1040,10 @@ class ComposeActivity : Activity() {
 
     private fun inboxButtonLabel(): String {
         val prefs = getSharedPreferences("dz-agent-app", 0)
-        val read = prefs.getBoolean("inbox-welcome-read", false) && prefs.getBoolean("inbox-update-read", false)
-        return if (read) "🔔" else "🔔 2"
+        val unreadCount = listOf("welcome", "update").count { id ->
+            !prefs.getBoolean("inbox-${id}-read", false)
+        }
+        return if (unreadCount == 0) "🔔" else "🔔 $unreadCount"
     }
 
     private fun showInbox() {
@@ -1081,7 +1083,7 @@ class ComposeActivity : Activity() {
                     .setNegativeButton(tr("إلغاء"),null).show()
                 4 -> showDownloads()
                 5 -> showAboutDeveloper()
-            }}.setNegativeButton("إغلاق",null).show()
+            }}.setNegativeButton(tr("إغلاق"),null).show()
     }
 
     private fun showThemePicker() {

@@ -573,6 +573,7 @@ class ComposeActivity : Activity() {
             }
             setPadding(dp(10), dp(6), dp(10), dp(6))
         }
+        heroTop.visibility = View.GONE
         heroTop.addView(heroBadge)
         hero.addView(heroTop, LinearLayout.LayoutParams(-1, -2))
         hero.addView(TextView(this).apply {
@@ -1251,31 +1252,103 @@ class ComposeActivity : Activity() {
         return days[(day - java.util.Calendar.SUNDAY).coerceIn(0, 6)]
     }
 
+
     private fun addHomeDashboardWidgets(body: LinearLayout) {
-        val surface = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())[activeThemeIndex]
-        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[activeThemeIndex]
-        val foreground = if (activeThemeIndex == 3) 0xFF252B34.toInt() else 0xFFE7EDF5.toInt()
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(surface); cornerRadius = dp(20).toFloat(); setStroke(dp(1), accent) }
-            isClickable = true; setOnClickListener { showCityPicker() }
+        val surfaces = intArrayOf(0xB8203550.toInt(), 0xB819493D.toInt(), 0xB83B2A55.toInt(), 0xCCFFFFFF.toInt())
+        val accents = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
+        val foregrounds = intArrayOf(0xFFF1F5FA.toInt(), 0xFFEAF8F3.toInt(), 0xFFF3ECFF.toInt(), 0xFF252B34.toInt())
+        val muted = intArrayOf(0xFFB9C9DC.toInt(), 0xFFAACFC3.toInt(), 0xFFC8B8DE.toInt(), 0xFF6D6A63.toInt())
+        val i = activeThemeIndex.coerceIn(0, 3)
+        val surface = surfaces[i]
+        val accent = accents[i]
+        val foreground = foregrounds[i]
+        fun glass(color: Int, radius: Int): android.graphics.drawable.Drawable =
+            android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(color, (color and 0x00FFFFFF) or 0x99000000.toInt())
+            ).apply {
+                cornerRadius = dp(radius).toFloat()
+                setStroke(dp(1), (accent and 0x00FFFFFF) or 0x55000000)
+            }
+        val dashboard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(15), dp(14), dp(14))
+            background = glass(surface, 26)
         }
+        dashboard.addView(TextView(this).apply {
+            text = fullyVocalizedWeekday()
+            textSize = 16f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(foreground)
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        }, LinearLayout.LayoutParams(-1, -2))
         clockLabel = TextView(this).apply {
-            text = "00:00:00"; textSize = 31f; gravity = android.view.Gravity.CENTER
-            setTextColor(accent); typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            text = "00:00:00"
+            textSize = 38f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(accent)
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.LIGHT)
+            letterSpacing = .035f
         }
-        card.addView(clockLabel, LinearLayout.LayoutParams(-1, -2))
-        card.addView(TextView(this).apply {
-            text = fullyVocalizedWeekday() + "  •  " + java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("ar", "DZ")).format(java.util.Date())
-            textSize = 11f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); setPadding(0, dp(2), 0, dp(9))
+        dashboard.addView(clockLabel, LinearLayout.LayoutParams(-1, -2))
+        val cityAction = TextView(this).apply {
+            text = "📍  ${selectedCity().first}     تغيير الموقع  ⌄"
+            textSize = 12f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(if (i == 3) foreground else 0xFF101A29.toInt())
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(accent)
+                cornerRadius = dp(15).toFloat()
+            }
+            setPadding(dp(15), dp(10), dp(15), dp(10))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showCityPicker() }
+        }
+        dashboard.addView(cityAction, LinearLayout.LayoutParams(-1, dp(42)).apply {
+            topMargin = dp(8)
+            bottomMargin = dp(8)
         })
-        weatherLabel = TextView(this).apply { text = "الطقس في باتنة: جارٍ التحديث…"; textSize = 12f; gravity = android.view.Gravity.CENTER; setTextColor(foreground) }
-        card.addView(weatherLabel, LinearLayout.LayoutParams(-1, -2))
-        prayerLabel = TextView(this).apply { text = "مواقيت الصلاة والأذان: جارٍ التحديث…"; textSize = 11f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); setPadding(0, dp(7), 0, 0) }
-        card.addView(prayerLabel, LinearLayout.LayoutParams(-1, -2))
-        card.addView(TextView(this).apply { text = "تغيير الموقع  ⌄"; textSize = 12f; gravity = android.view.Gravity.CENTER; setTextColor(surface); typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD); background = android.graphics.drawable.GradientDrawable().apply { setColor(accent); cornerRadius = dp(13).toFloat() }; setPadding(dp(15), dp(9), dp(15), dp(9)); isClickable = true; setOnClickListener { showCityPicker() } })
-        body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(8) })
+        val metricRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+        }
+        weatherLabel = TextView(this).apply {
+            text = "🌤  جارٍ تحميل الطقس"
+            textSize = 12f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(foreground)
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            setPadding(dp(7), dp(13), dp(7), dp(13))
+            background = glass(surface, 17)
+        }
+        prayerLabel = TextView(this).apply {
+            text = "🕌  مواقيت الصلاة"
+            textSize = 11f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(foreground)
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            setPadding(dp(7), dp(13), dp(7), dp(13))
+            background = glass(surface, 17)
+        }
+        metricRow.addView(weatherLabel, LinearLayout.LayoutParams(0, -2, 1f).apply {
+            setMargins(dp(3), dp(2), dp(3), dp(2))
+        })
+        metricRow.addView(prayerLabel, LinearLayout.LayoutParams(0, -2, 1f).apply {
+            setMargins(dp(3), dp(2), dp(3), dp(2))
+        })
+        dashboard.addView(metricRow)
+        body.addView(dashboard, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(11)
+            bottomMargin = dp(8)
+        })
+    }
+
+    private fun fullyVocalizedWeekday(): String {
+        val days = arrayOf("الأَحَدُ", "الاِثْنَيْنِ", "الثُّلَاثَاءُ", "الأَرْبِعَاءُ", "الخَمِيسُ", "الجُمُعَةُ", "السَّبْتُ")
+        val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
+        return days[(day - java.util.Calendar.SUNDAY).coerceIn(0, 6)]
     }
 
     private fun selectedCity(): Triple<String, Double, Double> {

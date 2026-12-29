@@ -1101,7 +1101,7 @@ class ComposeActivity : Activity() {
             if(!s){s=document.createElement('style');s.id='dz-android-shell-style';}
             s.textContent="html,body{font-family:'Noto Naskh Arabic','Noto Sans Arabic',serif!important} nav[aria-label*='bottom' i],nav[aria-label*='mobile' i],[role='navigation'][class*='bottom' i],[class*='bottom-nav' i],[class*='bottom-navigation' i],[class*='mobile-tab-bar' i],[class*='mobile-bottom' i],[id*='bottom-nav' i],[data-mobile-bottom-nav],[class*='quick-nav' i],[id*='quick-nav' i],[class*='bottom-bar' i],[class*='tab-bar' i]{display:none!important}";
             document.head.appendChild(s);
-            function clean(){document.querySelectorAll('body *').forEach(function(e){if(e.closest('video,iframe,.ytp-chrome-bottom,[class*=player-control]'))return;var r=e.getBoundingClientRect(),q=getComputedStyle(e),h=((typeof e.className==='string'?e.className:'')+' '+e.id+' '+(e.getAttribute('aria-label')||'')).toLowerCase();var fixed=(q.position==='fixed'||q.position==='sticky')&&r.height>=28&&r.height<=150&&r.width>=innerWidth*.62&&r.bottom>=innerHeight-10;var semantic=(e.tagName==='NAV'||e.getAttribute('role')==='navigation'||/bottom-nav|bottom-navigation|mobile-nav|quick-nav|tab-bar|bottom-bar|app-dock/.test(h));var links=e.querySelectorAll('a,button,[role=button]').length;if(fixed&&(semantic||links>=3))e.style.setProperty('display','none','important')})}
+            function clean(){document.querySelectorAll('nav,[role=navigation],footer,[class*=bottom],[id*=bottom],[class*=dock],[class*=tab-bar],[class*=quick-nav]').forEach(function(e){if(e.closest('video,iframe,.ytp-chrome-bottom,[class*=player-control]'))return;var r=e.getBoundingClientRect(),q=getComputedStyle(e),h=((typeof e.className==='string'?e.className:'')+' '+e.id+' '+(e.getAttribute('aria-label')||'')).toLowerCase();var fixed=(q.position==='fixed'||q.position==='sticky')&&r.height>=28&&r.height<=150&&r.width>=innerWidth*.62&&r.bottom>=innerHeight-10;var semantic=(e.tagName==='NAV'||e.getAttribute('role')==='navigation'||/bottom-nav|bottom-navigation|mobile-nav|quick-nav|tab-bar|bottom-bar|app-dock/.test(h));var links=e.querySelectorAll('a,button,[role=button]').length;if(fixed&&(semantic||links>=3))e.style.setProperty('display','none','important')})}
             clean(); if(!window.__dzDockObserver){window.__dzDockObserver=new MutationObserver(clean);window.__dzDockObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}
           })();
         """.trimIndent()
@@ -1305,7 +1305,7 @@ class ComposeActivity : Activity() {
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
             setColor(surface); cornerRadius = dp(20).toFloat(); setStroke(dp(1), accent)
         })
-        dialog.findViewById<TextView>(android.R.id.alertTitle)?.setTextColor(foreground)
+        dialog.findViewById<TextView>(android.R.id.alertTitle)?.apply { setTextColor(foreground); typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD) }
         dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(foreground)
         for (id in listOf(-1, -2, -3)) dialog.getButton(id)?.setTextColor(accent)
         dialog.listView?.apply { setBackgroundColor(surface); setCacheColorHint(surface) }

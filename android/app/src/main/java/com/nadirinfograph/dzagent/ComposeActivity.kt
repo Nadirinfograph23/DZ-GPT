@@ -1058,16 +1058,71 @@ class ComposeActivity : Activity() {
     }
 
     private fun showDownloads() {
-        val dm=getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val cursor=dm.query(DownloadManager.Query()); val entries=mutableListOf<Pair<Long,String>>()
-        if(cursor!=null){val idCol=cursor.getColumnIndex(DownloadManager.COLUMN_ID);val t=cursor.getColumnIndex(DownloadManager.COLUMN_TITLE);val s=cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
-            while(cursor.moveToNext()){val id=cursor.getLong(idCol);val title=cursor.getString(t);val status=cursor.getInt(s);entries.add(id to "$title — "+when(status){DownloadManager.STATUS_SUCCESSFUL->"مكتمل";DownloadManager.STATUS_RUNNING->"جارٍ";DownloadManager.STATUS_PENDING->"بانتظار";else->"فشل"})};cursor.close()}
-        val labels=if(entries.isEmpty()) arrayOf("لا توجد تنزيلات") else entries.map{it.second}.toTypedArray()
-        android.app.AlertDialog.Builder(this).setTitle("التنزيلات").setItems(labels){_,i->if(entries.isNotEmpty()){
-            val id=entries[i].first
-            android.app.AlertDialog.Builder(this).setMessage("إدارة الملف المحدد").setPositiveButton("حذف من سجل التنزيلات"){_,_->dm.remove(id);showDownloads()}
-                .setNegativeButton("إغلاق",null).show()
-        }}.setNegativeButton("إغلاق",null).show()
+        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        data class DownloadEntry(val id: Long, val label: String, val completed: Boolean)
+        val entries = mutableListOf<DownloadEntry>()
+        val cursor = dm.query(DownloadManager.Query())
+        if (cursor != null) {
+            val idCol = cursor.getColumnIndex(DownloadManager.COLUMN_ID)
+            val titleCol = cursor.getColumnIndex(DownloadManager.COLUMN_TITLE)
+            val statusCol = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+            val doneCol = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
+            val totalCol = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idCol)
+                val title = cursor.getString(titleCol) ?: "ملف بدون اسم"
+                val status = cursor.getInt(statusCol)
+                val done = if (doneCol >= 0) cursor.getLong(doneCol) else 0L
+                val total = if (totalCol >= 0) cursor.getLong(totalCol) else -1L
+                val state = when (status) {
+                    DownloadManager.STATUS_SUCCESSFUL -> "مكتمل"
+                    DownloadManager.STATUS_RUNNING -> if (total > 0) "جارٍ — ${((done * 100) / total).coerceIn(0, 100)}%" else "جارٍ التنزيل"
+                    DownloadManager.STATUS_PENDING -> "بانتظار البدء"
+                    DownloadManager.STATUS_PAUSED -> "متوقف مؤقتاً"
+                    else -> "تعذّر التنزيل"
+                }
+                entries.add(DownloadEntry(id, "$title\n$state", status == DownloadManager.STATUS_SUCCESSFUL))
+            }
+            cursor.close()
+        }
+        if (entries.isEmpty()) {
+            android.app.AlertDialog.Builder(this).setTitle("التنزيلات")
+                .setMessage("لا توجد تنزيلات حتى الآن.")
+                .setPositiveButton("حسناً", null).show()
+            return
+        }
+        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, entries.map { it.label })
+        android.app.AlertDialog.Builder(this).setTitle("التنزيلات — ${entries.size}")
+            .setAdapter(adapter) { _, position ->
+                val entry = entries[position]
+                val actions = arrayOf("فتح الملف", "حذف الملف والتنزيل", "إغلاق")
+                android.app.AlertDialog.Builder(this).setTitle("إدارة التنزيل")
+                    .setItems(actions) { _, action ->
+                        when (action) {
+                            0 -> {
+                                if (!entry.completed) {
+                                    Toast.makeText(this, "الملف لم يكتمل تنزيله بعد", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    try {
+                                        val uri = dm.getUriForDownloadedFile(entry.id)
+                                        if (uri == null) throw IllegalStateException("Missing download URI")
+                                        val mime = dm.getMimeTypeForDownloadedFile(entry.id) ?: "*/*"
+                                        startActivity(Intent(Intent.ACTION_VIEW).apply {
+                                            setDataAndType(uri, mime)
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        })
+                                    } catch (_: Exception) {
+                                        Toast.makeText(this, "لا يوجد تطبيق مناسب لفتح هذا الملف", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                            1 -> android.app.AlertDialog.Builder(this)
+                                .setMessage("سيُحذف الملف المنزّل نهائياً من سجل التنزيلات والجهاز. هل تريد المتابعة؟")
+                                .setPositiveButton("حذف") { _, _ -> dm.remove(entry.id); showDownloads() }
+                                .setNegativeButton("إلغاء", null).show()
+                        }
+                    }.setNegativeButton("رجوع") { _, _ -> showDownloads() }.show()
+            }.setNegativeButton("إغلاق", null).show()
     }
 
     private fun showAboutDeveloper() {

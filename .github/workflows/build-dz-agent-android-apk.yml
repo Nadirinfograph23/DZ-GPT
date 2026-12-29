@@ -48,6 +48,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Use the exact DZ AGENT website icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp public/dz-agent-icon-192.png android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
+          test -s android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
+
       - name: Download Inter variable font (SIL Open Font License)
         run: |
           mkdir -p android/app/src/main/assets

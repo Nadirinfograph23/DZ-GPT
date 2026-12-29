@@ -82,6 +82,8 @@ class ComposeActivity : Activity() {
     private var clockLabel: TextView? = null
     private var weatherLabel: TextView? = null
     private var prayerLabel: TextView? = null
+    private var cityLocationButton: TextView? = null
+    private var cachedArabicTypeface: android.graphics.Typeface? = null
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val clockTicker = object : Runnable { override fun run() { clockLabel?.text = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date()); dashboardHandler.postDelayed(this, 1000L) } }
 
@@ -1210,6 +1212,7 @@ class ComposeActivity : Activity() {
         val base = backgrounds[i]
         window.statusBarColor = base
         window.navigationBarColor = base
+        window.decorView.systemUiVisibility = if (i == 3) (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
@@ -1434,6 +1437,20 @@ class ComposeActivity : Activity() {
         }.start()
     }
 
+
+    private fun getArabicTypeface(): android.graphics.Typeface? {
+        cachedArabicTypeface?.let { return it }
+        return try {
+            val target = java.io.File(cacheDir, "NotoNaskhArabic-Regular.ttf")
+            if (!target.exists() || target.length() < 100_000L) {
+                assets.open("NotoNaskhArabic-Regular.ttf.b64").bufferedReader().use { reader ->
+                    target.writeBytes(android.util.Base64.decode(reader.readText(), android.util.Base64.DEFAULT))
+                }
+            }
+            android.graphics.Typeface.createFromFile(target).also { cachedArabicTypeface = it }
+        } catch (_: Exception) { null }
+    }
+
     private fun applyNativeThemeTree(view: View, base: Int, surface: Int, accent: Int, light: Boolean) {
         if (view is android.widget.ScrollView) view.setBackgroundColor(base)
         if (view is TextView) {
@@ -1441,8 +1458,7 @@ class ComposeActivity : Activity() {
             val luminance = (0.2126 * AndroidColor.red(color) + 0.7152 * AndroidColor.green(color) + 0.0722 * AndroidColor.blue(color)) / 255.0
             if (luminance > 0.88f) view.setTextColor(if (light) 0xFF252B34.toInt() else AndroidColor.WHITE)
             else if (luminance < 0.06f) view.setTextColor(if (light) 0xFF252B34.toInt() else 0xFFE7EDF5.toInt())
-            view.typeface = android.graphics.Typeface.create("serif",
-                if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            getArabicTypeface()?.let { font -> view.typeface = android.graphics.Typeface.create(font, if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL) }
         }
         if (view is LinearLayout && view !== shell && view !== root && view !== homePanel && view.background != null) {
             view.backgroundTintList = android.content.res.ColorStateList.valueOf(surface)
@@ -1463,7 +1479,7 @@ class ComposeActivity : Activity() {
         dialog.window?.decorView?.let { styleDialogText(it, foreground) }
         for (id in listOf(-1, -2, -3)) dialog.getButton(id)?.apply {
             setTextColor(accent)
-            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+            typeface = getArabicTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD
         }
         dialog.listView?.apply { setBackgroundColor(surface); setCacheColorHint(surface) }
     }
@@ -1471,7 +1487,7 @@ class ComposeActivity : Activity() {
     private fun styleDialogText(view: View, foreground: Int) {
         if (view is TextView) {
             view.setTextColor(foreground)
-            view.typeface = android.graphics.Typeface.create("serif", if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            getArabicTypeface()?.let { font -> view.typeface = android.graphics.Typeface.create(font, if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL) }
         }
         if (view is android.view.ViewGroup) for (n in 0 until view.childCount) styleDialogText(view.getChildAt(n), foreground)
     }

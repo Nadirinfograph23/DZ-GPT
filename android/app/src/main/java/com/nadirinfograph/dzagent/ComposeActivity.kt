@@ -449,6 +449,14 @@ class ComposeActivity : Activity() {
         heroActionParams.topMargin = dp(14)
         hero.addView(heroActions, heroActionParams)
         body.addView(hero, LinearLayout.LayoutParams(-1, -2))
+        body.addView(TextView(this).apply {
+            text = java.text.SimpleDateFormat("EEEE، d MMMM yyyy", java.util.Locale("ar", "DZ")).format(java.util.Date())
+            textSize = 12f
+            gravity = android.view.Gravity.RIGHT
+            setTextColor(0xFFB9C9DC.toInt())
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+            setPadding(dp(4), dp(12), dp(4), dp(2))
+        })
 
         data class Destination(
             val icon: String,
@@ -769,6 +777,15 @@ class ComposeActivity : Activity() {
                     bottomMargin = dp(2)
                 })
             }
+            val ornament = View(this).apply {
+                background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(0x002D557D, 0xFF345A7A.toInt(), 0xFFD7B56D.toInt(), 0xFF345A7A.toInt(), 0x002D557D)
+                )
+            }
+            list.addView(ornament, LinearLayout.LayoutParams(-1, dp(1)).apply {
+                topMargin = dp(9); bottomMargin = dp(5); leftMargin = dp(10); rightMargin = dp(10)
+            })
         }
         scroll.addView(list)
         panel.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))

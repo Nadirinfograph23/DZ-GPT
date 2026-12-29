@@ -1283,7 +1283,8 @@ class ComposeActivity : Activity() {
 
     private fun applyNativeThemeTree(view: View, base: Int, surface: Int, accent: Int, light: Boolean) {
         if (view is TextView) {
-            val luminance = AndroidColor.luminance(view.currentTextColor)
+            val color = view.currentTextColor
+            val luminance = (0.2126 * AndroidColor.red(color) + 0.7152 * AndroidColor.green(color) + 0.0722 * AndroidColor.blue(color)) / 255.0
             if (luminance > 0.88f) view.setTextColor(if (light) 0xFF252B34.toInt() else AndroidColor.WHITE)
             else if (luminance < 0.06f) view.setTextColor(if (light) 0xFF252B34.toInt() else 0xFFE7EDF5.toInt())
             view.typeface = android.graphics.Typeface.create("serif",

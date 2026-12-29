@@ -70,7 +70,7 @@ class ComposeActivity : Activity() {
     private var refreshFab: TextView? = null
     private lateinit var loadingOverlay: LinearLayout
     private var splashOverlay: FrameLayout? = null
-    private var splashLogo: TextView? = null
+    private var splashLogo: View? = null
     private var splashRing: View? = null
     private var splashTitle: TextView? = null
     private var splashSubtitle: TextView? = null
@@ -832,19 +832,6 @@ class ComposeActivity : Activity() {
                 setStroke(dp(1), 0xFF34597E.toInt())
             }
         }
-        val mark = TextView(this).apply {
-            text = "DZ"
-            textSize = 16f
-            gravity = android.view.Gravity.CENTER
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(AndroidColor.WHITE)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xFF1D5688.toInt())
-                cornerRadius = dp(12).toFloat()
-                setStroke(dp(1), 0xFFD7B56D.toInt())
-            }
-        }
-        drawerBrand.addView(mark, LinearLayout.LayoutParams(dp(42), dp(42)))
         val brandCopy = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(11), 0, 0, 0)
@@ -2689,7 +2676,7 @@ class ComposeActivity : Activity() {
             elevation = dp(12).toFloat()
             setPadding(dp(13), dp(13), dp(13), dp(13))
         }
-        splashLogo = null
+        splashLogo = logo
         logoFrame.addView(logo, FrameLayout.LayoutParams(dp(104), dp(104), android.view.Gravity.CENTER))
         content.addView(logoFrame, LinearLayout.LayoutParams(dp(148), dp(148)).apply { bottomMargin = dp(25) })
 

@@ -1680,7 +1680,8 @@ class ComposeActivity : Activity() {
                 val pJson = org.json.JSONObject(pUrl.openConnection().apply { connectTimeout = 8000; readTimeout = 8000 }.getInputStream().bufferedReader().use { it.readText() })
                 val times = pJson.getJSONObject("data").getJSONObject("timings")
                 val prayers = listOf("الفجر" to "Fajr", "الظهر" to "Dhuhr", "العصر" to "Asr", "المغرب" to "Maghrib", "العشاء" to "Isha")
-                val now = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
+                val algeriaClock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("Africa/Algiers") }
+                val now = algeriaClock.format(java.util.Date())
                 val next = prayers.firstOrNull { (_, key) -> times.optString(key).take(5) > now } ?: prayers.first()
                 val summary = prayers.joinToString("  •  ") { (name, key) -> "$name ${times.optString(key).take(5)}" }
                 runOnUiThread {

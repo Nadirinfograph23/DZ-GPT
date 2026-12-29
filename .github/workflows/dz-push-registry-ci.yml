@@ -6,6 +6,10 @@ on:
       - 'feat/dz-agent-*'
     paths:
       - 'workers/dz-push-registry.js'
+      - 'workers/entry.js'
+      - 'wrangler.toml'
+      - 'package.json'
+      - 'package-lock.json'
       - 'tests/dz-push-registry.test.js'
       - 'workers/dz-push-sender.js'
       - 'tests/dz-push-sender.test.js'
@@ -24,6 +28,28 @@ permissions:
   contents: read
 
 jobs:
+  worker-build-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Use public npm tarballs in CI
+        run: sed -i 's#http://package-firewall\\.replit\\.local/npm/#https://registry.npmjs.org/#g' package-lock.json
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefer-online
+      - name: Apply repository compatibility patches
+        run: npm run postinstall
+      - name: Run full application test and build suite
+        run: npm run build
+      - name: Bundle Cloudflare Worker without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --outdir=/tmp/dzagent-worker-dry-run
+
   firebase-token-verification:
     runs-on: ubuntu-latest
     timeout-minutes: 10

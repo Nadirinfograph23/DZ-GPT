@@ -1170,8 +1170,8 @@ class ComposeActivity : Activity() {
                 "أنت جاهز! ابدأ الآن" to "Tout est prêt !", "اختر أي قسم من الصفحة الرئيسية، أو افتح المساعد الذكي لبدء محادثتك." to "Choisissez une section de l’accueil ou ouvrez l’assistant pour commencer.",
                 "ابدأ الآن 🚀" to "Commencer 🚀", "التالي  ›" to "Suivant  ›", "‹ السابق" to "‹ Précédent", "تخطّي" to "Passer",
                 "صندوق الوارد" to "Boîte de réception", "التنزيلات" to "Téléchargements", "لا توجد تنزيلات حتى الآن." to "Aucun téléchargement pour le moment.",
-                "ملف بدون اسم" to "Fichier sans nom", "مكتمل" to "Terminé", "جارٍ التنزيل" to "Téléchargement en cours",
-                "بانتظار البدء" to "En attente", "متوقف مؤقتاً" to "En pause", "تعذّر التنزيل" to "Échec du téléchargement",
+                tr("ملف بدون اسم") to "Fichier sans nom", tr("مكتمل") to "Terminé", "جارٍ التنزيل" to "Téléchargement en cours",
+                tr("بانتظار البدء") to "En attente", tr("متوقف مؤقتاً") to "En pause", "تعذّر التنزيل" to "Échec du téléchargement",
                 "فتح الملف" to "Ouvrir le fichier", "إعادة تسمية / حفظ باسم" to "Renommer / Enregistrer sous",
                 "حذف الملف والتنزيل" to "Supprimer le fichier", "إدارة التنزيل" to "Gérer le téléchargement",
                 "رجوع" to "Retour", "حسناً" to "OK", "حذف" to "Supprimer", "إلغاء" to "Annuler",
@@ -1224,8 +1224,8 @@ class ComposeActivity : Activity() {
                 "أنت جاهز! ابدأ الآن" to "You’re ready!", "اختر أي قسم من الصفحة الرئيسية، أو افتح المساعد الذكي لبدء محادثتك." to "Choose a section on the home screen or open the assistant to start chatting.",
                 "ابدأ الآن 🚀" to "Get started 🚀", "التالي  ›" to "Next  ›", "‹ السابق" to "‹ Previous", "تخطّي" to "Skip",
                 "التنزيلات" to "Downloads", "لا توجد تنزيلات حتى الآن." to "No downloads yet.",
-                "ملف بدون اسم" to "Unnamed file", "مكتمل" to "Completed", "جارٍ التنزيل" to "Downloading",
-                "بانتظار البدء" to "Pending", "متوقف مؤقتاً" to "Paused", "تعذّر التنزيل" to "Download failed",
+                tr("ملف بدون اسم") to "Unnamed file", tr("مكتمل") to "Completed", "جارٍ التنزيل" to "Downloading",
+                tr("بانتظار البدء") to "Pending", tr("متوقف مؤقتاً") to "Paused", "تعذّر التنزيل" to "Download failed",
                 "فتح الملف" to "Open file", "إعادة تسمية / حفظ باسم" to "Rename / Save as",
                 "حذف الملف والتنزيل" to "Delete file and download", "إدارة التنزيل" to "Manage download",
                 "رجوع" to "Back", "حسناً" to "OK", "حذف" to "Delete", "إلغاء" to "Cancel",
@@ -1306,38 +1306,38 @@ class ComposeActivity : Activity() {
             val totalCol = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idCol)
-                val title = cursor.getString(titleCol) ?: "ملف بدون اسم"
+                val title = cursor.getString(titleCol) ?: tr("ملف بدون اسم")
                 val status = cursor.getInt(statusCol)
                 val done = if (doneCol >= 0) cursor.getLong(doneCol) else 0L
                 val total = if (totalCol >= 0) cursor.getLong(totalCol) else -1L
                 val state = when (status) {
-                    DownloadManager.STATUS_SUCCESSFUL -> "مكتمل"
-                    DownloadManager.STATUS_RUNNING -> if (total > 0) "جارٍ — ${((done * 100) / total).coerceIn(0, 100)}%" else "جارٍ التنزيل"
-                    DownloadManager.STATUS_PENDING -> "بانتظار البدء"
-                    DownloadManager.STATUS_PAUSED -> "متوقف مؤقتاً"
-                    else -> "تعذّر التنزيل"
+                    DownloadManager.STATUS_SUCCESSFUL -> tr("مكتمل")
+                    DownloadManager.STATUS_RUNNING -> if (total > 0) "${tr("جارٍ")} — ${((done * 100) / total).coerceIn(0, 100)}%" else tr("جارٍ التنزيل")
+                    DownloadManager.STATUS_PENDING -> tr("بانتظار البدء")
+                    DownloadManager.STATUS_PAUSED -> tr("متوقف مؤقتاً")
+                    else -> tr("تعذّر التنزيل")
                 }
                 entries.add(DownloadEntry(id, "$title\n$state", status == DownloadManager.STATUS_SUCCESSFUL))
             }
             cursor.close()
         }
         if (entries.isEmpty()) {
-            android.app.AlertDialog.Builder(this).setTitle("التنزيلات")
-                .setMessage("لا توجد تنزيلات حتى الآن.")
-                .setPositiveButton("حسناً", null).show()
+            android.app.AlertDialog.Builder(this).setTitle(tr("التنزيلات"))
+                .setMessage(tr("لا توجد تنزيلات حتى الآن."))
+                .setPositiveButton(tr("حسناً"), null).show()
             return
         }
         val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, entries.map { it.label })
-        android.app.AlertDialog.Builder(this).setTitle("التنزيلات — ${entries.size}")
+        android.app.AlertDialog.Builder(this).setTitle("${tr("التنزيلات")} — ${entries.size}")
             .setAdapter(adapter) { _, position ->
                 val entry = entries[position]
-                val actions = arrayOf("فتح الملف", "إعادة تسمية / حفظ باسم", "حذف الملف والتنزيل", "إغلاق")
-                android.app.AlertDialog.Builder(this).setTitle("إدارة التنزيل")
+                val actions = arrayOf("فتح الملف", "إعادة تسمية / حفظ باسم", "حذف الملف والتنزيل", "إغلاق").map { tr(it) }.toTypedArray()
+                android.app.AlertDialog.Builder(this).setTitle(tr("إدارة التنزيل"))
                     .setItems(actions) { _, action ->
                         when (action) {
                             0 -> {
                                 if (!entry.completed) {
-                                    Toast.makeText(this, "الملف لم يكتمل تنزيله بعد", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(this, tr("الملف لم يكتمل تنزيله بعد"), Toast.LENGTH_SHORT).show()
                                 } else {
                                     try {
                                         val uri = dm.getUriForDownloadedFile(entry.id)
@@ -1348,17 +1348,17 @@ class ComposeActivity : Activity() {
                                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                         })
                                     } catch (_: Exception) {
-                                        Toast.makeText(this, "لا يوجد تطبيق مناسب لفتح هذا الملف", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(this, tr("لا يوجد تطبيق مناسب لفتح هذا الملف"), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
                             1 -> {
                                 if (!entry.completed) {
-                                    Toast.makeText(this, "انتظر حتى يكتمل التنزيل قبل إعادة التسمية", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(this, tr("انتظر حتى يكتمل التنزيل قبل إعادة التسمية"), Toast.LENGTH_SHORT).show()
                                 } else {
                                     val source = dm.getUriForDownloadedFile(entry.id)
                                     if (source == null) {
-                                        Toast.makeText(this, "تعذّر الوصول إلى الملف", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(this, tr("تعذّر الوصول إلى الملف"), Toast.LENGTH_SHORT).show()
                                     } else {
                                         pendingRenameDownloadId = entry.id
                                         pendingRenameSource = source
@@ -1378,18 +1378,18 @@ class ComposeActivity : Activity() {
                                         } catch (_: ActivityNotFoundException) {
                                             pendingRenameDownloadId = null
                                             pendingRenameSource = null
-                                            Toast.makeText(this, "مدير الملفات غير متاح", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(this, tr("مدير الملفات غير متاح"), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }
                             }
                             2 -> android.app.AlertDialog.Builder(this)
-                                .setMessage("سيُحذف الملف المنزّل نهائياً من سجل التنزيلات والجهاز. هل تريد المتابعة؟")
-                                .setPositiveButton("حذف") { _, _ -> dm.remove(entry.id); showDownloads() }
-                                .setNegativeButton("إلغاء", null).show()
+                                .setMessage(tr("سيُحذف الملف المنزّل نهائياً من سجل التنزيلات والجهاز. هل تريد المتابعة؟"))
+                                .setPositiveButton(tr("حذف")) { _, _ -> dm.remove(entry.id); showDownloads() }
+                                .setNegativeButton(tr("إلغاء"), null).show()
                         }
-                    }.setNegativeButton("رجوع") { _, _ -> showDownloads() }.show()
-            }.setNegativeButton("إغلاق", null).show()
+                    }.setNegativeButton(tr("رجوع")) { _, _ -> showDownloads() }.show()
+            }.setNegativeButton(tr("إغلاق"), null).show()
     }
 
     private fun showAboutDeveloper() {
@@ -1649,10 +1649,10 @@ class ComposeActivity : Activity() {
                         ?: throw IllegalStateException("Cannot write destination file")
                     input.use { src -> output.use { dst -> src.copyTo(dst) } }
                     (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).remove(downloadId)
-                    Toast.makeText(this, "تم حفظ النسخة بالاسم والمكان الجديدين", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, tr("تم حفظ النسخة بالاسم والمكان الجديدين"), Toast.LENGTH_LONG).show()
                 }
             } catch (_: Exception) {
-                Toast.makeText(this, "تعذّر نسخ الملف؛ احتفظنا بالنسخة الأصلية", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, tr("تعذّر نسخ الملف؛ احتفظنا بالنسخة الأصلية"), Toast.LENGTH_LONG).show()
             } finally {
                 pendingRenameDownloadId = null
                 pendingRenameSource = null

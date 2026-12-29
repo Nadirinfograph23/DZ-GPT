@@ -20,7 +20,7 @@ async function getFirebaseJwks() {
   return firebaseJwksCache
 }
 
-async function verifyFirebaseIdToken(request) {
+export async function verifyFirebaseIdToken(request) {
   const authorization = request.headers.get('authorization') || ''
   const match = authorization.match(/^Bearer\s+(.+)$/i)
   if (!match) throw new Error('Missing Firebase ID token')
@@ -46,7 +46,8 @@ async function verifyFirebaseIdToken(request) {
     const refreshed = await getFirebaseJwks()
     const freshKey = refreshed.find(key => key.kid === header.kid && key.kty === 'RSA')
     if (!freshKey) throw new Error('Unknown Firebase signing key')
-    return verifyFirebaseSignature(parts, freshKey, claims)
+    await verifyFirebaseSignature(parts, freshKey, claims)
+    return claims
   }
   await verifyFirebaseSignature(parts, jwk, claims)
   return claims

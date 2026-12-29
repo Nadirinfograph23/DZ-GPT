@@ -1504,7 +1504,7 @@ class ComposeActivity : Activity() {
         val search = android.widget.EditText(this).apply {
             hint = "ابحث عن الولاية..."
             textSize = 14f
-            singleLine = true
+            setSingleLine(true)
             setTextColor(foreground)
             setHintTextColor(if (activeThemeIndex == 3) 0xFF777777.toInt() else 0xFF9EACC0.toInt())
             typeface = getArabicTypeface() ?: android.graphics.Typeface.DEFAULT

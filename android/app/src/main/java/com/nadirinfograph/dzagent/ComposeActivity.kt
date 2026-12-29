@@ -64,6 +64,9 @@ class ComposeActivity : Activity() {
     private var lastMainFrameError = false
     private var refreshFab: TextView? = null
     private lateinit var loadingOverlay: LinearLayout
+    private var pendingRenameDownloadId: Long? = null
+    private var pendingRenameSource: Uri? = null
+    private var pendingRenameMime: String = "application/octet-stream"
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -1095,7 +1098,7 @@ class ComposeActivity : Activity() {
         android.app.AlertDialog.Builder(this).setTitle("التنزيلات — ${entries.size}")
             .setAdapter(adapter) { _, position ->
                 val entry = entries[position]
-                val actions = arrayOf("فتح الملف", "حذف الملف والتنزيل", "إغلاق")
+                val actions = arrayOf("فتح الملف", "إعادة تسمية / حفظ باسم", "حذف الملف والتنزيل", "إغلاق")
                 android.app.AlertDialog.Builder(this).setTitle("إدارة التنزيل")
                     .setItems(actions) { _, action ->
                         when (action) {
@@ -1116,7 +1119,38 @@ class ComposeActivity : Activity() {
                                     }
                                 }
                             }
-                            1 -> android.app.AlertDialog.Builder(this)
+                            1 -> {
+                                if (!entry.completed) {
+                                    Toast.makeText(this, "انتظر حتى يكتمل التنزيل قبل إعادة التسمية", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    val source = dm.getUriForDownloadedFile(entry.id)
+                                    if (source == null) {
+                                        Toast.makeText(this, "تعذّر الوصول إلى الملف", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        pendingRenameDownloadId = entry.id
+                                        pendingRenameSource = source
+                                        pendingRenameMime = dm.getMimeTypeForDownloadedFile(entry.id) ?: "application/octet-stream"
+                                        val titleCursor = dm.query(DownloadManager.Query().setFilterById(entry.id))
+                                        val fileTitle = if (titleCursor != null && titleCursor.moveToFirst()) {
+                                            titleCursor.getString(titleCursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TITLE))
+                                        } else "download"
+                                        titleCursor?.close()
+                                        val create = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                                            addCategory(Intent.CATEGORY_OPENABLE)
+                                            type = pendingRenameMime
+                                            putExtra(Intent.EXTRA_TITLE, fileTitle)
+                                        }
+                                        try {
+                                            startActivityForResult(create, RENAME_DOWNLOAD_REQUEST)
+                                        } catch (_: ActivityNotFoundException) {
+                                            pendingRenameDownloadId = null
+                                            pendingRenameSource = null
+                                            Toast.makeText(this, "مدير الملفات غير متاح", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
+                            }
+                            2 -> android.app.AlertDialog.Builder(this)
                                 .setMessage("سيُحذف الملف المنزّل نهائياً من سجل التنزيلات والجهاز. هل تريد المتابعة؟")
                                 .setPositiveButton("حذف") { _, _ -> dm.remove(entry.id); showDownloads() }
                                 .setNegativeButton("إلغاء", null).show()
@@ -1339,6 +1373,28 @@ class ComposeActivity : Activity() {
             fileChooserCallback?.onReceiveValue(result)
             fileChooserCallback = null
         }
+        else if (requestCode == RENAME_DOWNLOAD_REQUEST) {
+            val destination = if (resultCode == RESULT_OK) data?.data else null
+            val source = pendingRenameSource
+            val downloadId = pendingRenameDownloadId
+            try {
+                if (destination != null && source != null && downloadId != null) {
+                    val input = contentResolver.openInputStream(source)
+                        ?: throw IllegalStateException("Cannot read downloaded file")
+                    val output = contentResolver.openOutputStream(destination, "w")
+                        ?: throw IllegalStateException("Cannot write destination file")
+                    input.use { src -> output.use { dst -> src.copyTo(dst) } }
+                    (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).remove(downloadId)
+                    Toast.makeText(this, "تم حفظ النسخة بالاسم والمكان الجديدين", Toast.LENGTH_LONG).show()
+                }
+            } catch (_: Exception) {
+                Toast.makeText(this, "تعذّر نسخ الملف؛ احتفظنا بالنسخة الأصلية", Toast.LENGTH_LONG).show()
+            } finally {
+                pendingRenameDownloadId = null
+                pendingRenameSource = null
+                if (destination != null) showDownloads()
+            }
+        }
     }
 
     @Deprecated("Deprecated in Java")
@@ -1391,6 +1447,7 @@ class ComposeActivity : Activity() {
     companion object {
         private const val HOME_URL = "https://dzagent.app/"
         private const val FILE_CHOOSER_REQUEST = 4101
+        private const val RENAME_DOWNLOAD_REQUEST = 4104
         private const val GEO_REQUEST = 4102
         private const val MEDIA_REQUEST = 4103
     }

@@ -1455,7 +1455,7 @@ class ComposeActivity : Activity() {
         metricRow.addView(prayerLabel, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
         dashboard.addView(metricRow)
         dashboard.addView(TextView(this).apply {
-            text = "◇ ◆ ◇ ◆ ◇ ◆ ◇ ◆ ◇"
+            text = "۞   ✥   ❖   ✥   ۞"
             textSize = 13f
             gravity = android.view.Gravity.CENTER
             setTextColor(accent)
@@ -1758,10 +1758,15 @@ class ComposeActivity : Activity() {
     private fun getArabicFontBase64(): String? {
         cachedArabicFontBase64?.let { return it }
         return try {
-            getArabicFontFile()?.let { file ->
-                android.util.Base64.encodeToString(file.readBytes(), android.util.Base64.NO_WRAP)
-                    .also { cachedArabicFontBase64 = it }
+            val key = getSharedPreferences("dz-agent-app", 0).getString("arabic-font", "ibm") ?: "ibm"
+            val bytes = when (key) {
+                "naskh" -> getArabicFontFile()?.readBytes()
+                "tajawal" -> assets.open("Tajawal-Variable.ttf").use { it.readBytes() }
+                "cairo" -> assets.open("Cairo-Variable.ttf").use { it.readBytes() }
+                "amiri" -> assets.open("Amiri-Regular.ttf").use { it.readBytes() }
+                else -> assets.open("IBMPlexSansArabic-Variable.ttf").use { it.readBytes() }
             }
+            bytes?.let { android.util.Base64.encodeToString(it, android.util.Base64.NO_WRAP).also { encoded -> cachedArabicFontBase64 = encoded } }
         } catch (_: Exception) { null }
     }
 
@@ -1833,7 +1838,7 @@ class ComposeActivity : Activity() {
     private fun styleDialogText(view: View, foreground: Int) {
         if (view is TextView) {
             view.setTextColor(foreground)
-            getArabicTypeface()?.let { font -> view.typeface = android.graphics.Typeface.create(font, if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL) }
+            applyElegantTypeface(view)
         }
         if (view is android.view.ViewGroup) for (n in 0 until view.childCount) styleDialogText(view.getChildAt(n), foreground)
     }

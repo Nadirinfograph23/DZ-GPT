@@ -427,6 +427,10 @@ class ComposeActivity : Activity() {
             cm.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), networkCallback)
         } catch (_: Exception) { }
         localizeNativeUi()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
+        }
     }
 
 
@@ -1773,5 +1777,6 @@ class ComposeActivity : Activity() {
         private const val RENAME_DOWNLOAD_REQUEST = 4104
         private const val GEO_REQUEST = 4102
         private const val MEDIA_REQUEST = 4103
+        private const val NOTIFICATION_REQUEST = 4105
     }
 }

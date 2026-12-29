@@ -85,6 +85,7 @@ class ComposeActivity : Activity() {
     private var cityLocationButton: TextView? = null
     private var cachedArabicTypeface: android.graphics.Typeface? = null
     private var dashboardRequestId: Long = 0L
+    private var dashboardRequestId: Long = 0L
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val clockTicker = object : Runnable { override fun run() { clockLabel?.text = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date()); dashboardHandler.postDelayed(this, 1000L) } }
 
@@ -1368,97 +1369,85 @@ class ComposeActivity : Activity() {
         val surfaces = intArrayOf(0xB8203550.toInt(), 0xB819493D.toInt(), 0xB83B2A55.toInt(), 0xCCFFFFFF.toInt())
         val accents = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
         val foregrounds = intArrayOf(0xFFF1F5FA.toInt(), 0xFFEAF8F3.toInt(), 0xFFF3ECFF.toInt(), 0xFF252B34.toInt())
-        val muted = intArrayOf(0xFFB9C9DC.toInt(), 0xFFAACFC3.toInt(), 0xFFC8B8DE.toInt(), 0xFF6D6A63.toInt())
         val i = activeThemeIndex.coerceIn(0, 3)
         val surface = surfaces[i]
         val accent = accents[i]
         val foreground = foregrounds[i]
+        val arabic = getArabicTypeface() ?: android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL)
         fun glass(color: Int, radius: Int): android.graphics.drawable.Drawable =
-            android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(color, (color and 0x00FFFFFF) or 0x99000000.toInt())
-            ).apply {
+            android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(color, (color and 0x00FFFFFF) or 0x99000000.toInt())).apply {
                 cornerRadius = dp(radius).toFloat()
                 setStroke(dp(1), (accent and 0x00FFFFFF) or 0x55000000)
             }
         val dashboard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(15), dp(14), dp(14))
+            setPadding(dp(15), dp(16), dp(15), dp(15))
             background = glass(surface, 26)
+            elevation = dp(3).toFloat()
         }
         dashboard.addView(TextView(this).apply {
             text = fullyVocalizedWeekday()
-            textSize = 16f
+            textSize = 17f
             gravity = android.view.Gravity.CENTER
             setTextColor(foreground)
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            letterSpacing = 0.01f
         }, LinearLayout.LayoutParams(-1, -2))
         clockLabel = TextView(this).apply {
             text = "00:00:00"
-            textSize = 38f
+            textSize = 40f
             gravity = android.view.Gravity.CENTER
             setTextColor(accent)
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
-            letterSpacing = .035f
+            typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
+            letterSpacing = .045f
+            includeFontPadding = false
         }
-        dashboard.addView(clockLabel, LinearLayout.LayoutParams(-1, -2))
+        dashboard.addView(clockLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1) })
         val cityAction = TextView(this).apply {
             text = "📍  ${selectedCity().first}     تغيير الموقع  ⌄"
-            textSize = 12f
+            textSize = 13f
             gravity = android.view.Gravity.CENTER
             setTextColor(if (i == 3) foreground else 0xFF101A29.toInt())
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(accent)
-                cornerRadius = dp(15).toFloat()
-            }
-            setPadding(dp(15), dp(10), dp(15), dp(10))
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(accent); cornerRadius = dp(16).toFloat() }
+            setPadding(dp(15), dp(11), dp(15), dp(11))
             isClickable = true
             isFocusable = true
             setOnClickListener { showCityPicker() }
         }
         cityLocationButton = cityAction
-        dashboard.addView(cityAction, LinearLayout.LayoutParams(-1, dp(42)).apply {
-            topMargin = dp(8)
-            bottomMargin = dp(8)
+        dashboard.addView(cityAction, LinearLayout.LayoutParams(-1, dp(46)).apply {
+            topMargin = dp(9); bottomMargin = dp(9)
         })
-        val metricRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER
-        }
+        val metricRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER }
         weatherLabel = TextView(this).apply {
             text = "🌤  جارٍ تحميل الطقس"
             textSize = 12f
             gravity = android.view.Gravity.CENTER
             setTextColor(foreground)
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            setPadding(dp(7), dp(13), dp(7), dp(13))
-            background = glass(surface, 17)
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            setLineSpacing(dp(2).toFloat(), 1.05f)
+            minHeight = dp(74)
+            setPadding(dp(8), dp(12), dp(8), dp(12))
+            background = glass(surface, 18)
         }
         prayerLabel = TextView(this).apply {
             text = "🕌  مواقيت الصلاة"
-            textSize = 11f
+            textSize = 12f
             gravity = android.view.Gravity.CENTER
             setTextColor(foreground)
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            setPadding(dp(7), dp(13), dp(7), dp(13))
-            background = glass(surface, 17)
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            setLineSpacing(dp(2).toFloat(), 1.05f)
+            minHeight = dp(74)
+            setPadding(dp(8), dp(12), dp(8), dp(12))
+            background = glass(surface, 18)
         }
-        metricRow.addView(weatherLabel, LinearLayout.LayoutParams(0, -2, 1f).apply {
-            setMargins(dp(3), dp(2), dp(3), dp(2))
-        })
-        metricRow.addView(prayerLabel, LinearLayout.LayoutParams(0, -2, 1f).apply {
-            setMargins(dp(3), dp(2), dp(3), dp(2))
-        })
+        metricRow.addView(weatherLabel, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
+        metricRow.addView(prayerLabel, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
         dashboard.addView(metricRow)
-        body.addView(dashboard, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(11)
-            bottomMargin = dp(8)
-        })
+        body.addView(dashboard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(11); bottomMargin = dp(8) })
     }
-
-
-
 
     private val algerianWilayas = listOf(
         Triple("أدرار",27.8743,-0.2939),Triple("الشلف",36.1654,1.3345),Triple("الأغواط",33.8000,2.8650),Triple("أم البواقي",35.8750,7.1130),
@@ -1479,48 +1468,123 @@ class ComposeActivity : Activity() {
     )
 
     private fun selectedCity(): Triple<String, Double, Double> {
-        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val prefs = getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)
         if (prefs.getBoolean("gps-city", false)) {
             val lat = prefs.getString("gps-lat", null)?.toDoubleOrNull()
             val lon = prefs.getString("gps-lon", null)?.toDoubleOrNull()
-            if (lat != null && lon != null) return Triple("موقعي الحالي", lat, lon)
+            if (lat != null && lon != null) {
+                val label = prefs.getString("gps-city-name", null)?.takeIf { it.isNotBlank() } ?: "موقعي الحالي"
+                return Triple(label, lat, lon)
+            }
         }
         val city = prefs.getString("city", "باتنة") ?: "باتنة"
         return algerianWilayas.firstOrNull { it.first == city } ?: algerianWilayas[4]
     }
 
     private fun showCityPicker() {
-        val prefs = getSharedPreferences("dz-agent-app", 0)
-        val options = arrayOf("🛰️ تحديد موقعي تلقائياً عبر GPS") + algerianWilayas.map { it.first }.toTypedArray()
-        android.app.AlertDialog.Builder(this).setTitle("اختر الولاية الجزائرية أو فعّل GPS")
-            .setItems(options) { dialog, which ->
-                dialog.dismiss()
-                if (which == 0) requestGpsCity() else {
-                    prefs.edit().putString("city", algerianWilayas[which - 1].first).putBoolean("gps-city", false).apply()
-                    refreshDashboardData()
-                }
+        val prefs = getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)
+        val options = algerianWilayas.map { it.first }
+        val surface = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())[activeThemeIndex]
+        val foreground = if (activeThemeIndex == 3) 0xFF252B34.toInt() else AndroidColor.WHITE
+        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[activeThemeIndex]
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setBackgroundColor(surface)
+        }
+        val gpsButton = TextView(this).apply {
+            text = "🛰️  تحديد موقعي تلقائياً عبر GPS"
+            textSize = 14f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(if (activeThemeIndex == 3) foreground else 0xFF101A29.toInt())
+            typeface = getArabicTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(accent); cornerRadius = dp(14).toFloat() }
+            setPadding(dp(12), dp(13), dp(12), dp(13))
+        }
+        container.addView(gpsButton, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+        val search = android.widget.EditText(this).apply {
+            hint = "ابحث عن الولاية..."
+            textSize = 14f
+            singleLine = true
+            setTextColor(foreground)
+            setHintTextColor(if (activeThemeIndex == 3) 0xFF777777.toInt() else 0xFF9EACC0.toInt())
+            typeface = getArabicTypeface() ?: android.graphics.Typeface.DEFAULT
+            setPadding(dp(13), dp(10), dp(13), dp(10))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor((accent and 0x00FFFFFF) or 0x14000000)
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), (accent and 0x00FFFFFF) or 0x77000000)
             }
-            .setNegativeButton("إلغاء", null)
-            .show().also { styleDialog(it) }
+        }
+        container.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        val filtered = options.toMutableList()
+        val adapter = object : android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, filtered) {
+            override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                val row = super.getView(position, convertView, parent) as TextView
+                row.text = getItem(position)
+                row.setTextColor(foreground)
+                row.typeface = getArabicTypeface() ?: android.graphics.Typeface.DEFAULT
+                row.textSize = 14f
+                row.gravity = android.view.Gravity.RIGHT or android.view.Gravity.CENTER_VERTICAL
+                row.setPadding(dp(12), dp(8), dp(12), dp(8))
+                row.setBackgroundColor(surface)
+                return row
+            }
+        }
+        lateinit var locationDialog: android.app.AlertDialog
+        val list = android.widget.ListView(this).apply {
+            divider = android.graphics.drawable.ColorDrawable((accent and 0x00FFFFFF) or 0x33000000)
+            dividerHeight = dp(1)
+            adapter = this@ComposeActivity.let { adapter }
+            setBackgroundColor(surface)
+            setOnItemClickListener { _, _, position, _ ->
+                val selected = filtered[position]
+                prefs.edit().putString("city", selected).putBoolean("gps-city", false)
+                    .remove("gps-lat").remove("gps-lon").remove("gps-city-name").apply()
+                locationDialog.dismiss()
+                refreshDashboardData()
+            }
+        }
+        container.addView(list, LinearLayout.LayoutParams(-1, dp(300)))
+        locationDialog = android.app.AlertDialog.Builder(this)
+            .setTitle("اختر الولاية الجزائرية")
+            .setView(container)
+            .setNegativeButton("إغلاق", null)
+            .create()
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                filtered.clear()
+                filtered.addAll(options.filter { it.contains(s?.toString()?.trim().orEmpty(), ignoreCase = true) })
+                adapter.notifyDataSetChanged()
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+        gpsButton.setOnClickListener { locationDialog.dismiss(); requestGpsCity() }
+        locationDialog.setOnShowListener { styleDialog(locationDialog) }
+        locationDialog.show()
+        styleDialog(locationDialog)
     }
-
 
     private fun requestGpsCity() {
         val fine = Manifest.permission.ACCESS_FINE_LOCATION
         val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
         if (ContextCompat.checkSelfPermission(this, fine) != PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(this, coarse) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(fine, coarse), 4106)
-            Toast.makeText(this, "اسمح للتطبيق بالموقع ثم اضغط GPS مجدداً", Toast.LENGTH_LONG).show()
+            requestPermissions(arrayOf(fine, coarse), GPS_CITY_REQUEST)
+            Toast.makeText(this, "اسمح للتطبيق بالوصول إلى الموقع وسيبدأ التحديد تلقائياً.", Toast.LENGTH_LONG).show()
             return
         }
         val manager = getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
-        val provider = manager.getBestProvider(android.location.Criteria().apply {
-            accuracy = android.location.Criteria.ACCURACY_COARSE
-            isCostAllowed = false
-        }, true)
+        val enabledProviders = try { manager.getProviders(true) } catch (_: Exception) { emptyList<String>() }
+        val provider = try {
+            manager.getBestProvider(android.location.Criteria().apply {
+                accuracy = android.location.Criteria.ACCURACY_COARSE
+                isCostAllowed = false
+            }, true) ?: enabledProviders.firstOrNull()
+        } catch (_: SecurityException) { null }
         if (provider == null) {
-            Toast.makeText(this, "فعّل خدمة الموقع GPS وحاول مجدداً", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "فعّل خدمة الموقع في الهاتف ثم أعد المحاولة.", Toast.LENGTH_LONG).show()
             return
         }
         Toast.makeText(this, "جارٍ تحديد موقعك الحالي…", Toast.LENGTH_SHORT).show()
@@ -1530,10 +1594,7 @@ class ComposeActivity : Activity() {
                 if (completed) return
                 completed = true
                 try { manager.removeUpdates(this) } catch (_: Exception) {}
-                getSharedPreferences("dz-agent-app", 0).edit()
-                    .putBoolean("gps-city", true).putString("gps-lat", location.latitude.toString())
-                    .putString("gps-lon", location.longitude.toString()).apply()
-                refreshDashboardData()
+                saveGpsLocation(location)
             }
             @Deprecated("Deprecated by Android")
             override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
@@ -1541,39 +1602,80 @@ class ComposeActivity : Activity() {
             override fun onProviderDisabled(provider: String) {}
         }
         try {
+            val recent = enabledProviders.mapNotNull { name ->
+                try { manager.getLastKnownLocation(name) } catch (_: Exception) { null }
+            }.filter { System.currentTimeMillis() - it.time < 15 * 60 * 1000L }.maxByOrNull { it.time }
+            if (recent != null && System.currentTimeMillis() - recent.time < 90 * 1000L) {
+                completed = true
+                saveGpsLocation(recent)
+                return
+            }
             manager.requestSingleUpdate(provider, listener, android.os.Looper.getMainLooper())
             dashboardHandler.postDelayed({
                 if (!completed) {
                     completed = true
                     try { manager.removeUpdates(listener) } catch (_: Exception) {}
-                    val recent = try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null }
-                    if (recent != null && System.currentTimeMillis() - recent.time < 10 * 60 * 1000L) {
-                        getSharedPreferences("dz-agent-app", 0).edit()
-                            .putBoolean("gps-city", true).putString("gps-lat", recent.latitude.toString())
-                            .putString("gps-lon", recent.longitude.toString()).apply()
-                        refreshDashboardData()
-                    } else Toast.makeText(this, "لم يصل موقع حديث. تحقق من GPS وصلاحية الموقع.", Toast.LENGTH_LONG).show()
+                    val fallback = enabledProviders.mapNotNull { name ->
+                        try { manager.getLastKnownLocation(name) } catch (_: Exception) { null }
+                    }.filter { System.currentTimeMillis() - it.time < 15 * 60 * 1000L }.maxByOrNull { it.time }
+                    if (fallback != null) saveGpsLocation(fallback)
+                    else Toast.makeText(this, "لم يصل موقع حديث. تحقق من تفعيل GPS وصلاحية الموقع.", Toast.LENGTH_LONG).show()
                 }
             }, 18000L)
         } catch (_: SecurityException) {
-            Toast.makeText(this, "تعذّر الوصول إلى الموقع", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "تعذّر الوصول إلى الموقع. تحقق من الصلاحيات.", Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
-            Toast.makeText(this, "تعذّر تشغيل تحديد الموقع على هذا الجهاز", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "تعذّر تشغيل تحديد الموقع على هذا الجهاز.", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun saveGpsLocation(location: android.location.Location) {
+        val prefs = getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("gps-city", true)
+            .putString("gps-lat", location.latitude.toString())
+            .putString("gps-lon", location.longitude.toString())
+            .putString("gps-city-name", "موقعي الحالي").apply()
+        refreshDashboardData()
+        Thread {
+            val label = try {
+                if (android.location.Geocoder.isPresent()) {
+                    @Suppress("DEPRECATION")
+                    android.location.Geocoder(this, java.util.Locale("ar"))
+                        .getFromLocation(location.latitude, location.longitude, 1)
+                        ?.firstOrNull()?.let { address -> address.locality ?: address.subAdminArea ?: address.adminArea }
+                } else null
+            } catch (_: Exception) { null }
+            if (!label.isNullOrBlank()) {
+                prefs.edit().putString("gps-city-name", label).apply()
+                runOnUiThread {
+                    val selected = selectedCity()
+                    if (prefs.getBoolean("gps-city", false) &&
+                        kotlin.math.abs(selected.second - location.latitude) < 0.000001 &&
+                        kotlin.math.abs(selected.third - location.longitude) < 0.000001) refreshDashboardData()
+                }
+            }
+        }.start()
     }
 
     private fun refreshDashboardData() {
         val city = selectedCity()
+        val requestId = ++dashboardRequestId
         cityLocationButton?.text = "📍  ${city.first}     تغيير الموقع  ⌄"
         weatherLabel?.text = "الطقس في ${city.first}: جارٍ التحديث…"
-        prayerLabel?.text = "مواقيت الصلاة والأذان: جارٍ التحديث…"
+        prayerLabel?.text = "مواقيت الصلاة في ${city.first}: جارٍ التحديث…"
         Thread {
             try {
                 val wUrl = java.net.URL("https://api.open-meteo.com/v1/forecast?latitude=${city.second}&longitude=${city.third}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto")
                 val wJson = org.json.JSONObject(wUrl.openConnection().apply { connectTimeout = 8000; readTimeout = 8000 }.getInputStream().bufferedReader().use { it.readText() })
                 val current = wJson.getJSONObject("current")
-                val temp = current.optDouble("temperature_2m"); val humidity = current.optInt("relative_humidity_2m"); val code = current.optInt("weather_code")
-                val condition = when (code) { 0 -> "صافٍ"; 1,2 -> "غائم جزئياً"; 3 -> "غائم"; 45,48 -> "ضباب"; 51,53,55,56,57 -> "رذاذ"; 61,63,65,66,67 -> "أمطار"; 71,73,75,77 -> "ثلوج"; 80,81,82 -> "زخات مطر"; 95,96,99 -> "عواصف رعدية"; else -> "حالة جوية متغيرة" }
+                val temp = current.optDouble("temperature_2m")
+                val humidity = current.optInt("relative_humidity_2m")
+                val code = current.optInt("weather_code")
+                val condition = when (code) {
+                    0 -> "صافٍ"; 1,2 -> "غائم جزئياً"; 3 -> "غائم"; 45,48 -> "ضباب"
+                    51,53,55,56,57 -> "رذاذ"; 61,63,65,66,67 -> "أمطار"; 71,73,75,77 -> "ثلوج"
+                    80,81,82 -> "زخات مطر"; 95,96,99 -> "عواصف رعدية"; else -> "حالة جوية متغيرة"
+                }
                 val pUrl = java.net.URL("https://api.aladhan.com/v1/timings?latitude=${city.second}&longitude=${city.third}&method=19")
                 val pJson = org.json.JSONObject(pUrl.openConnection().apply { connectTimeout = 8000; readTimeout = 8000 }.getInputStream().bufferedReader().use { it.readText() })
                 val times = pJson.getJSONObject("data").getJSONObject("timings")
@@ -1582,15 +1684,20 @@ class ComposeActivity : Activity() {
                 val next = prayers.firstOrNull { (_, key) -> times.optString(key).take(5) > now } ?: prayers.first()
                 val summary = prayers.joinToString("  •  ") { (name, key) -> "$name ${times.optString(key).take(5)}" }
                 runOnUiThread {
+                    if (requestId != dashboardRequestId) return@runOnUiThread
                     weatherLabel?.text = "🌤 ${city.first}  •  ${"%.1f".format(java.util.Locale.US, temp)}°  •  $condition  •  رطوبة $humidity%"
                     prayerLabel?.text = "🕌 $summary\nالأذان القادم: ${next.first} ${times.optString(next.second).take(5)}"
                 }
             } catch (_: Exception) {
-                runOnUiThread { weatherLabel?.text = "تعذّر تحديث الطقس حالياً"; prayerLabel?.text = "تعذّر تحميل مواقيت الصلاة حالياً" }
+                runOnUiThread {
+                    if (requestId == dashboardRequestId) {
+                        weatherLabel?.text = "تعذّر تحديث الطقس في ${city.first} حالياً"
+                        prayerLabel?.text = "تعذّر تحميل مواقيت الصلاة في ${city.first} حالياً"
+                    }
+                }
             }
         }.start()
     }
-
 
     private fun getArabicTypeface(): android.graphics.Typeface? {
         cachedArabicTypeface?.let { return it }
@@ -1973,24 +2080,32 @@ class ComposeActivity : Activity() {
     private fun applyAgentAndroidStyle() {
         val script = """
             (function() {
-              if (document.getElementById('dz-android-agent-style')) return;
-              var style = document.createElement('style');
-              style.id = 'dz-android-agent-style';
-              style.textContent = `
-                html, body, #root { height:100% !important; min-height:0 !important; overflow:hidden !important; }
-                .dza-layout { height:100% !important; height:100dvh !important; min-height:0 !important; width:100% !important; overflow:hidden !important; background:#0b1220 !important; color:#edf2fa !important; font-family:Roboto,'Noto Sans Arabic','Segoe UI',sans-serif !important; }
-                .dz-agent-header { display:none !important; }
-                .dza-main { flex:1 1 auto !important; width:100% !important; min-width:0 !important; height:100% !important; min-height:0 !important; background:#0b1220 !important; }
-                .dz-agent-body { height:100% !important; min-height:0 !important; padding-top:8px !important; }
-                .dza-sidebar { position:fixed !important; top:0 !important; right:0 !important; left:auto !important; bottom:0 !important; width:min(86vw,340px) !important; max-width:calc(100vw - 28px) !important; height:100% !important; z-index:10001 !important; border-radius:18px 0 0 18px !important; transform:translateX(110%) !important; transition:transform .22s ease !important; box-shadow:-16px 0 42px rgba(0,0,0,.38) !important; background:#111c2d !important; }
-                .dza-sidebar.dza-sidebar--open { transform:translateX(0) !important; }
-                .dza-overlay { position:fixed !important; inset:0 !important; z-index:10000 !important; background:rgba(0,0,0,.58) !important; }
-                .dza-layout .dz-input-area { padding:10px 12px max(12px, env(safe-area-inset-bottom)) !important; }
-                .dza-layout .dz-send-btn { min-width:44px !important; min-height:44px !important; }
-                .dza-layout .dz-chatbox { min-height:0 !important; }
-                .dza-layout button { -webkit-tap-highlight-color:transparent; }
-              `;
-              document.head.appendChild(style);
+              var style = document.getElementById('dz-android-agent-style');
+              if (!style) {
+                style = document.createElement('style');
+                style.id = 'dz-android-agent-style';
+                document.head.appendChild(style);
+              }
+              style.textContent = [
+                "html,body,#root{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important}",
+                ".dza-layout{display:flex!important;flex-direction:row!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important;color:#edf2fa!important;font-family:Roboto,'Noto Sans Arabic','Segoe UI',sans-serif!important}",
+                ".dza-sidebar{flex:0 0 auto!important}",
+                ".dza-main{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important}",
+                ".dz-agent-header{display:none!important}",
+                ".dz-agent-body{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-height:0!important;height:100%!important;overflow:hidden!important;padding:0!important}",
+                ".dz-agent-body>.dz-chatbox{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-height:0!important;height:100%!important;overflow:hidden!important}",
+                ".dz-chatbox{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}",
+                ".dz-messages,.dz-welcome{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}",
+                ".dz-input-area{display:flex!important;flex:0 0 auto!important;flex-shrink:0!important;position:relative!important;bottom:auto!important;z-index:20!important;visibility:visible!important;opacity:1!important;transform:none!important;width:100%!important;box-sizing:border-box!important;padding:10px 12px max(12px,env(safe-area-inset-bottom))!important;background:rgba(15,23,42,.98)!important;border-top:1px solid rgba(215,181,109,.28)!important}",
+                ".dz-input-container{display:flex!important;visibility:visible!important;opacity:1!important;min-height:54px!important}",
+                ".dz-chat-input{display:block!important;visibility:visible!important;opacity:1!important;min-height:28px!important;max-height:120px!important;color:#f1f5f9!important}",
+                ".dz-input-actions,.dz-send-btn{display:flex!important;visibility:visible!important;opacity:1!important}",
+                ".dz-send-btn{min-width:44px!important;min-height:44px!important}",
+                ".dza-sidebar{position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(86vw,340px)!important;max-width:calc(100vw - 28px)!important;height:100%!important;z-index:10001!important;border-radius:18px 0 0 18px!important;transform:translateX(110%)!important;transition:transform .22s ease!important;box-shadow:-16px 0 42px rgba(0,0,0,.38)!important;background:#111c2d!important}",
+                ".dza-sidebar.dza-sidebar--open{transform:translateX(0)!important}",
+                ".dza-overlay{position:fixed!important;inset:0!important;z-index:10000!important;background:rgba(0,0,0,.58)!important}",
+                ".dza-layout button{-webkit-tap-highlight-color:transparent}"
+              ].join("");
             })();
         """.trimIndent()
         webView.evaluateJavascript(script, null)
@@ -2421,7 +2536,10 @@ class ComposeActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == GEO_REQUEST) {
+        if (requestCode == GPS_CITY_REQUEST) {
+            if (grantResults.any { it == PackageManager.PERMISSION_GRANTED }) requestGpsCity()
+            else Toast.makeText(this, "لم يتم منح صلاحية الموقع. يمكنك اختيار الولاية يدوياً.", Toast.LENGTH_LONG).show()
+        } else if (requestCode == GEO_REQUEST) {
             val granted = grantResults.any { it == PackageManager.PERMISSION_GRANTED }
             val origin = pendingGeoOrigin
             if (origin != null) pendingGeoCallback?.invoke(origin, granted, false)
@@ -2473,5 +2591,6 @@ class ComposeActivity : Activity() {
         private const val GEO_REQUEST = 4102
         private const val MEDIA_REQUEST = 4103
         private const val NOTIFICATION_REQUEST = 4105
+        private const val GPS_CITY_REQUEST = 4106
     }
 }

@@ -460,8 +460,16 @@ class ComposeActivity : Activity() {
 
 
 
-    // Establish a Firebase anonymous identity for this installation. The FCM token
-    // remains local until the authenticated Cloudflare registration endpoint is added.
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized && !isFinishing && !isDestroyed) {
+            refreshDashboardData()
+            if (FirebaseAuth.getInstance().currentUser != null) registerCurrentPushToken()
+        }
+    }
+
+    // Establish a Firebase anonymous identity for this installation. Push tokens are
+    // registered with the authenticated Cloudflare endpoint after Firebase identity is ready.
     private fun initializeFirebaseIdentity() {
         val auth = FirebaseAuth.getInstance()
         val user = auth.currentUser

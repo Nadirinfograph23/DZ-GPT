@@ -579,8 +579,8 @@ class ComposeActivity : Activity() {
         heroTop.addView(heroBadge)
         hero.addView(heroTop, LinearLayout.LayoutParams(-1, -2))
         hero.addView(TextView(this).apply {
-            text = "كل أدواتك الذكية،\nبتجربة واحدة."
-            textSize = 25f
+            text = "أهلاً بك في DZ AGENT"
+            textSize = 21f
             setTextColor(AndroidColor.WHITE)
             gravity = android.view.Gravity.RIGHT
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -588,8 +588,8 @@ class ComposeActivity : Activity() {
             setPadding(0, dp(13), 0, dp(5))
         })
         hero.addView(TextView(this).apply {
-            text = "مساعد ذكي، إبداع، معرفة وترفيه — تنقّل بسهولة بين أقسام DZ AGENT."
-            textSize = 12f
+            text = "مساعدك الذكي وأدواتك في مكان واحد."
+            textSize = 11f
             setTextColor(0xFFD0DCEC.toInt())
             gravity = android.view.Gravity.RIGHT
             setLineSpacing(dp(3).toFloat(), 1f)
@@ -599,7 +599,7 @@ class ComposeActivity : Activity() {
             gravity = android.view.Gravity.RIGHT or android.view.Gravity.CENTER_VERTICAL
         }
         val startButton = TextView(this).apply {
-            text = "✦  ابدأ مع DZ AGENT"
+            text = "✦  ابدأ المحادثة"
             textSize = 13f
             gravity = android.view.Gravity.CENTER
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -615,7 +615,7 @@ class ComposeActivity : Activity() {
         }
         heroActions.addView(startButton, LinearLayout.LayoutParams(-2, dp(44)))
         val exploreButton = TextView(this).apply {
-            text = "استكشف الأقسام  ←"
+            text = "كل الأقسام  ←"
             textSize = 11f
             gravity = android.view.Gravity.CENTER
             setTextColor(0xFFE2EAF4.toInt())
@@ -628,15 +628,6 @@ class ComposeActivity : Activity() {
         heroActionParams.topMargin = dp(14)
         hero.addView(heroActions, heroActionParams)
         body.addView(hero, LinearLayout.LayoutParams(-1, -2))
-        body.addView(TextView(this).apply {
-            text = java.text.SimpleDateFormat(if (currentLanguage() == "fr") "EEEE d MMMM yyyy" else if (currentLanguage() == "en") "EEEE, MMMM d, yyyy" else "EEEE، d MMMM yyyy", when (currentLanguage()) { "fr" -> java.util.Locale.FRANCE; "en" -> java.util.Locale.US; else -> java.util.Locale("ar", "DZ") }).format(java.util.Date())
-            textSize = 12f
-            gravity = android.view.Gravity.RIGHT
-            setTextColor(0xFFB9C9DC.toInt())
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
-            setPadding(dp(4), dp(12), dp(4), dp(2))
-        })
-
         addHomeDashboardWidgets(body)
 
         data class Destination(
@@ -751,14 +742,14 @@ class ComposeActivity : Activity() {
                     }
                     labels.addView(TextView(this).apply {
                         text = destination.title
-                        textSize = 10.5f
+                        textSize = 12f
                         setTextColor(AndroidColor.WHITE)
                         typeface = android.graphics.Typeface.DEFAULT_BOLD
                         maxLines = 1
                     })
                     labels.addView(TextView(this).apply {
                         text = destination.subtitle
-                        textSize = 9f
+                        textSize = 10f
                         setTextColor(0xFF9EADC0.toInt())
                         maxLines = 1
                     })

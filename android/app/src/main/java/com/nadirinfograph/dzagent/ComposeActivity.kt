@@ -551,7 +551,7 @@ class ComposeActivity : Activity() {
         hero.addView(heroActions, heroActionParams)
         body.addView(hero, LinearLayout.LayoutParams(-1, -2))
         body.addView(TextView(this).apply {
-            text = java.text.SimpleDateFormat("EEEE، d MMMM yyyy", java.util.Locale("ar", "DZ")).format(java.util.Date())
+            text = java.text.SimpleDateFormat(if (currentLanguage() == "fr") "EEEE d MMMM yyyy" else if (currentLanguage() == "en") "EEEE, MMMM d, yyyy" else "EEEE، d MMMM yyyy", when (currentLanguage()) { "fr" -> java.util.Locale.FRANCE; "en" -> java.util.Locale.US; else -> java.util.Locale("ar", "DZ") }).format(java.util.Date())
             textSize = 12f
             gravity = android.view.Gravity.RIGHT
             setTextColor(0xFFB9C9DC.toInt())
@@ -1164,7 +1164,7 @@ class ComposeActivity : Activity() {
                 "ألعاب ثلاثية الأبعاد" to "Jeux 3D", "إذاعات مباشرة" to "Radios en direct",
                 "القرآن والحديث والأذكار" to "Coran, hadiths et invocations", "ملخص الاستخدام" to "Résumé d’utilisation",
                 "حول المنصة" to "À propos de la plateforme", "القائمة الرئيسية" to "Menu principal",
-                "الأدوات والإبداع" to "Outils et création", "عن DZ AGENT" to "À propos de DZ AGENT",
+                "الأدوات والإبداع" to "Outils et création", "المشاهدة والترفيه" to "Visionnage et divertissement", "المعرفة والمنصة" to "Connaissances et plateforme", "الرئيسية" to "Accueil", "DZ AGENT" to "DZ AGENT", "DZ CHAT" to "DZ CHAT", "المحادثة" to "Discussion", "WEB BUILDER" to "Créateur de sites", "OCR DZ" to "OCR DZ", "DZ EXCEL" to "DZ EXCEL", "DZ GITHUB" to "DZ GITHUB", "DZ MEDIA" to "DZ MEDIA", "مشاريعي" to "Mes projets", "DZ VISION" to "DZ VISION", "DZ TUBE" to "DZ TUBE", "DZ LE3BA" to "DZ LE3BA", "DZ 3D G" to "DZ 3D G", "DZ RADIO" to "DZ RADIO", "موسوعة المسلم" to "Encyclopédie du musulman", "الإحصائيات" to "Statistiques", "الشهادة" to "Certificat", "المقارنة" to "Comparaison", "صفحة المطور على Facebook" to "Page du développeur sur Facebook", "صُنع في الجزائر 🇩🇿" to "Fait en Algérie 🇩🇿", "منصتك الذكية الجزائرية" to "Votre plateforme intelligente algérienne", "عن DZ AGENT" to "À propos de DZ AGENT",
                 "الأقسام" to "Sections", "المساعد" to "Assistant", "الأدوات" to "Outils",
                 "إعدادات DZ AGENT" to "Paramètres de DZ AGENT", "الثيمات والألوان" to "Thèmes et couleurs",
                 "لغة التطبيق" to "Langue de l’application", "سطوع الشاشة" to "Luminosité de l’écran", "صوت الوسائط" to "Son des médias", "يمكنك كتم أو تشغيل صوت عناصر الفيديو والصوت داخل صفحات الموقع." to "Coupez ou activez le son des vidéos et éléments audio du site.", "تشغيل الصوت" to "Activer le son", "كتم الصوت" to "Couper le son",
@@ -1224,6 +1224,7 @@ class ComposeActivity : Activity() {
                 "ألعاب ثلاثية الأبعاد" to "3D games", "إذاعات مباشرة" to "Live radio",
                 "القرآن والحديث والأذكار" to "Quran, hadith & supplications", "ملخص الاستخدام" to "Usage overview",
                 "حول المنصة" to "About the platform", "القائمة الرئيسية" to "Main menu", "الأدوات والإبداع" to "Tools & creativity",
+                "المشاهدة والترفيه" to "Watch & entertainment", "المعرفة والمنصة" to "Knowledge & platform", "الرئيسية" to "Home", "DZ AGENT" to "DZ AGENT", "DZ CHAT" to "DZ CHAT", "المحادثة" to "Chat", "WEB BUILDER" to "WEB BUILDER", "OCR DZ" to "OCR DZ", "DZ EXCEL" to "DZ EXCEL", "DZ GITHUB" to "DZ GITHUB", "DZ MEDIA" to "DZ MEDIA", "مشاريعي" to "My projects", "DZ VISION" to "DZ VISION", "DZ TUBE" to "DZ TUBE", "DZ LE3BA" to "DZ LE3BA", "DZ 3D G" to "DZ 3D G", "DZ RADIO" to "DZ RADIO", "موسوعة المسلم" to "Muslim encyclopedia", "الإحصائيات" to "Statistics", "الشهادة" to "Certificate", "المقارنة" to "Comparison", "صفحة المطور على Facebook" to "Developer Facebook page", "صُنع في الجزائر 🇩🇿" to "Made in Algeria 🇩🇿", "منصتك الذكية الجزائرية" to "Your Algerian AI platform",
                 "عن DZ AGENT" to "About DZ AGENT", "الأقسام" to "Sections", "المساعد" to "Assistant", "الأدوات" to "Tools",
                 "إعدادات DZ AGENT" to "DZ AGENT settings", "الثيمات والألوان" to "Themes & colors",
                 "لغة التطبيق" to "App language", "سطوع الشاشة" to "Screen brightness", "صوت الوسائط" to "Media sound", "يمكنك كتم أو تشغيل صوت عناصر الفيديو والصوت داخل صفحات الموقع." to "Mute or enable sound for video and audio elements on website pages.", "تشغيل الصوت" to "Enable sound", "كتم الصوت" to "Mute sound", "مسح ذاكرة WebView" to "Clear WebView cache",

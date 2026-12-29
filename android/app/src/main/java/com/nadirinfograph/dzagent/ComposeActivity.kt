@@ -271,7 +271,7 @@ class ComposeActivity : Activity() {
             textSize = 10f
             setTextColor(0xFFAAB8CC.toInt())
         })
-        val brandIcon = android.widget.ImageView(this).apply { setImageResource(R.drawable.ic_launcher); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; contentDescription = "DZ AGENT" }
+        val brandIcon = android.widget.ImageView(this).apply { setImageResource(R.drawable.dz_agent_icon); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; contentDescription = "DZ AGENT" }
         brand.addView(brandIcon, LinearLayout.LayoutParams(dp(46), dp(46)))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
 

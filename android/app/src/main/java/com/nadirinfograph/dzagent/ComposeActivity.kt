@@ -1350,9 +1350,26 @@ class ComposeActivity : Activity() {
 
 
 
+
+    private val algerianWilayas = listOf(
+        Triple("أدرار",27.8743,-0.2939),Triple("الشلف",36.1654,1.3345),Triple("الأغواط",33.8000,2.8650),Triple("أم البواقي",35.8750,7.1130),
+        Triple("باتنة",35.5550,6.1741),Triple("بجاية",36.7510,5.0560),Triple("بسكرة",34.8500,5.7330),Triple("بشار",31.6167,-2.2167),
+        Triple("البليدة",36.4700,2.8300),Triple("البويرة",36.3749,3.9020),Triple("تمنراست",22.7850,5.5220),Triple("تبسة",35.4042,8.1242),
+        Triple("تلمسان",34.8888,-1.3169),Triple("تيارت",35.3710,1.3170),Triple("تيزي وزو",36.7167,4.0500),Triple("الجزائر",36.7538,3.0588),
+        Triple("الجلفة",34.6700,3.2500),Triple("جيجل",36.8200,5.7700),Triple("سطيف",36.1900,5.4100),Triple("سعيدة",34.8300,0.1500),
+        Triple("سكيكدة",36.8700,6.9100),Triple("سيدي بلعباس",35.1900,-0.6300),Triple("عنابة",36.9000,7.7667),Triple("قالمة",36.4600,7.4300),
+        Triple("قسنطينة",36.3650,6.6147),Triple("المدية",36.2670,2.7500),Triple("مستغانم",35.9330,0.0900),Triple("المسيلة",35.7058,4.5419),
+        Triple("معسكر",35.4000,0.1400),Triple("ورقلة",31.9500,5.3250),Triple("وهران",35.6971,-0.6308),Triple("البيض",33.6830,1.0190),
+        Triple("إليزي",26.5000,8.4800),Triple("برج بوعريريج",36.0730,4.7610),Triple("بومرداس",36.7590,3.4770),Triple("الطارف",36.7670,8.3130),
+        Triple("تندوف",27.6740,-8.1470),Triple("تيسمسيلت",35.6070,1.8100),Triple("الوادي",33.3680,6.8670),Triple("خنشلة",35.4350,7.1430),
+        Triple("سوق أهراس",36.2860,7.9510),Triple("تيبازة",36.5890,2.4480),Triple("ميلة",36.4500,6.2600),Triple("عين الدفلى",36.2640,1.9680),
+        Triple("النعامة",33.2660,-0.3160),Triple("عين تموشنت",35.3000,-1.1400),Triple("غرداية",32.4900,3.6700),Triple("غليزان",35.7370,0.5550),
+        Triple("تيميمون",29.2600,0.2300),Triple("برج باجي مختار",21.3300,0.9500),Triple("أولاد جلال",34.4330,5.0670),Triple("بني عباس",30.1330,-2.1670),
+        Triple("عين صالح",27.1970,2.4830),Triple("عين قزام",19.5700,5.7700),Triple("تقرت",33.1000,6.0600),Triple("جانت",24.5500,9.4800),
+        Triple("المغير",33.9500,5.9200),Triple("المنيعة",30.5800,2.8800)
+    )
+
     private fun selectedCity(): Triple<String, Double, Double> {
-        val names = arrayOf("باتنة", "الجزائر", "وهران", "قسنطينة", "سطيف", "عنابة", "بسكرة", "ورقلة", "تلمسان", "تيزي وزو")
-        val coordinates = arrayOf(Pair(35.5550, 6.1741), Pair(36.7538, 3.0588), Pair(35.6971, -0.6308), Pair(36.3650, 6.6147), Pair(36.1900, 5.4100), Pair(36.9000, 7.7667), Pair(34.8500, 5.7333), Pair(31.9500, 5.3250), Pair(34.8888, -1.3169), Pair(36.7167, 4.0500))
         val prefs = getSharedPreferences("dz-agent-app", 0)
         if (prefs.getBoolean("gps-city", false)) {
             val lat = prefs.getString("gps-lat", null)?.toDoubleOrNull()
@@ -1360,53 +1377,22 @@ class ComposeActivity : Activity() {
             if (lat != null && lon != null) return Triple("موقعي الحالي", lat, lon)
         }
         val city = prefs.getString("city", "باتنة") ?: "باتنة"
-        val index = names.indexOf(city).coerceAtLeast(0)
-        return Triple(names[index], coordinates[index].first, coordinates[index].second)
+        return algerianWilayas.firstOrNull { it.first == city } ?: algerianWilayas[4]
     }
 
     private fun showCityPicker() {
-        val names = arrayOf("باتنة", "الجزائر", "وهران", "قسنطينة", "سطيف", "عنابة", "بسكرة", "ورقلة", "تلمسان", "تيزي وزو")
-        val selected = names.indexOf(selectedCity().first).coerceAtLeast(0)
-        val options = names.toMutableList().apply { add(0, "🛰️ تحديد موقعي تلقائياً عبر GPS") }
-        val dialog = android.app.AlertDialog.Builder(this).setTitle("اختر الولاية أو فعّل تحديد الموقع")
-            .setItems(options.toTypedArray()) { d, which ->
-                d.dismiss()
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val options = arrayOf("🛰️ تحديد موقعي تلقائياً عبر GPS") + algerianWilayas.map { it.first }.toTypedArray()
+        android.app.AlertDialog.Builder(this).setTitle("اختر الولاية الجزائرية أو فعّل GPS")
+            .setItems(options) { dialog, which ->
+                dialog.dismiss()
                 if (which == 0) requestGpsCity() else {
-                    getSharedPreferences("dz-agent-app", 0).edit().putString("city", names[which - 1]).putBoolean("gps-city", false).apply()
+                    prefs.edit().putString("city", algerianWilayas[which - 1].first).putBoolean("gps-city", false).apply()
                     refreshDashboardData()
                 }
             }
-            .setNegativeButton("إغلاق", null).create()
-        dialog.show()
-        styleDialog(dialog)
-    }
-
-
-    private fun requestGpsCity() {
-        val fine = Manifest.permission.ACCESS_FINE_LOCATION
-        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
-        if (ContextCompat.checkSelfPermission(this, fine) != PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, coarse) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(fine, coarse), 4106)
-            Toast.makeText(this, "اسمح بالموقع ثم اختر GPS مجدداً", Toast.LENGTH_LONG).show()
-            return
-        }
-        try {
-            val manager = getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
-            val location = manager.getProviders(true).mapNotNull { provider ->
-                try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null }
-            }.maxByOrNull { it.time }
-            if (location == null) {
-                Toast.makeText(this, "لم يتوفر موقع حديث. فعّل GPS وحاول مجدداً.", Toast.LENGTH_LONG).show()
-                return
-            }
-            getSharedPreferences("dz-agent-app", 0).edit()
-                .putBoolean("gps-city", true).putString("gps-lat", location.latitude.toString())
-                .putString("gps-lon", location.longitude.toString()).apply()
-            refreshDashboardData()
-        } catch (_: SecurityException) {
-            Toast.makeText(this, "تعذّر الوصول إلى الموقع", Toast.LENGTH_SHORT).show()
-        }
+            .setNegativeButton("إلغاء", null)
+            .show().also { styleDialog(it) }
     }
 
     private fun refreshDashboardData() {

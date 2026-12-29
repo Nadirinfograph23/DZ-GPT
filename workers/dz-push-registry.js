@@ -36,7 +36,8 @@ async function verifyFirebaseIdToken(request) {
       typeof claims.sub !== 'string' || !claims.sub || claims.sub.length > 128 ||
       !Number.isFinite(claims.exp) || claims.exp <= now ||
       !Number.isFinite(claims.iat) || claims.iat > now + 300 ||
-      !Number.isFinite(claims.auth_time) || claims.auth_time > now + 300) {
+      !Number.isFinite(claims.auth_time) || claims.auth_time > now + 300 ||
+      claims.firebase?.sign_in_provider !== 'anonymous') {
     throw new Error('Invalid or expired Firebase identity')
   }
   const jwk = (await getFirebaseJwks()).find(key => key.kid === header.kid && key.kty === 'RSA')

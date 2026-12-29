@@ -430,17 +430,17 @@ class ComposeActivity : Activity() {
         )
         val item = steps[step.coerceIn(0, steps.lastIndex)]
         val builder = android.app.AlertDialog.Builder(this)
-            .setTitle(item.third + "  " + item.first)
-            .setMessage(item.second)
+            .setTitle(item.third + "  " + tr(item.first))
+            .setMessage(tr(item.second))
             .setCancelable(false)
-            .setPositiveButton(if (step == steps.lastIndex) "ابدأ الآن 🚀" else "التالي  ›") { _, _ ->
+            .setPositiveButton(tr(if (step == steps.lastIndex) "ابدأ الآن 🚀" else "التالي  ›")) { _, _ ->
                 if (step == steps.lastIndex) prefs.edit().putBoolean("dz-onboarding-v2", true).apply()
                 else showOnboardingStep(step + 1)
             }
         if (step > 0) {
-            builder.setNegativeButton("‹ السابق") { _, _ -> showOnboardingStep(step - 1) }
+            builder.setNegativeButton(tr("‹ السابق")) { _, _ -> showOnboardingStep(step - 1) }
         } else {
-            builder.setNegativeButton("تخطّي") { _, _ ->
+            builder.setNegativeButton(tr("تخطّي")) { _, _ ->
                 prefs.edit().putBoolean("dz-onboarding-v2", true).apply()
             }
         }
@@ -1163,6 +1163,25 @@ class ComposeActivity : Activity() {
                 "لا يوجد اتصال بالإنترنت" to "Aucune connexion Internet", "تعذّر الاتصال بـ DZ AGENT" to "Connexion à DZ AGENT impossible",
                 "تحقق من اتصال الإنترنت ثم أعد المحاولة. عند عودة الاتصال ستتمكن من استخدام الموقع بكامل وظائفه." to "Vérifiez votre connexion puis réessayez. Le site sera disponible dès le retour du réseau.",
                 "صندوق الوارد" to "Boîte de réception", "مرحباً بك في DZ AGENT" to "Bienvenue sur DZ AGENT",
+                "أول منصة ذكاء اصطناعي جزائرية — تفهم الدارجة والعربية والفرنسية.\\nاسأل بلغتك المفضلة." to "La première plateforme IA algérienne — elle comprend la darija, l’arabe et le français.\\nPosez vos questions dans votre langue.",
+                "بنّاء المواقع بالـ AI" to "Créateur de sites par IA", "أنشئ موقعاً احترافياً كاملاً، ثم احفظه أو حمّله مباشرة." to "Créez un site professionnel complet, puis enregistrez-le ou téléchargez-le.",
+                "أخبار الجزائر المباشرة" to "Actualités algériennes en direct", "تابع آخر الأخبار والمستجدات من مصادر متعددة عبر DZ AGENT." to "Suivez les dernières actualités de plusieurs sources avec DZ AGENT.",
+                "القرآن الكريم + الأدوات" to "Coran et outils", "استكشف القرآن والأذكار والأدوات الذكية واستخراج النصوص من الصور وأكثر." to "Découvrez le Coran, les invocations, les outils IA, l’extraction de texte et plus.",
+                "أنت جاهز! ابدأ الآن" to "Tout est prêt !", "اختر أي قسم من الصفحة الرئيسية، أو افتح المساعد الذكي لبدء محادثتك." to "Choisissez une section de l’accueil ou ouvrez l’assistant pour commencer.",
+                "ابدأ الآن 🚀" to "Commencer 🚀", "التالي  ›" to "Suivant  ›", "‹ السابق" to "‹ Précédent", "تخطّي" to "Passer",
+                "صندوق الوارد" to "Boîte de réception", "التنزيلات" to "Téléchargements", "لا توجد تنزيلات حتى الآن." to "Aucun téléchargement pour le moment.",
+                "ملف بدون اسم" to "Fichier sans nom", "مكتمل" to "Terminé", "جارٍ التنزيل" to "Téléchargement en cours",
+                "بانتظار البدء" to "En attente", "متوقف مؤقتاً" to "En pause", "تعذّر التنزيل" to "Échec du téléchargement",
+                "فتح الملف" to "Ouvrir le fichier", "إعادة تسمية / حفظ باسم" to "Renommer / Enregistrer sous",
+                "حذف الملف والتنزيل" to "Supprimer le fichier", "إدارة التنزيل" to "Gérer le téléchargement",
+                "رجوع" to "Retour", "حسناً" to "OK", "حذف" to "Supprimer", "إلغاء" to "Annuler",
+                "الملف لم يكتمل تنزيله بعد" to "Le téléchargement n’est pas terminé",
+                "لا يوجد تطبيق مناسب لفتح هذا الملف" to "Aucune application compatible pour ouvrir ce fichier",
+                "انتظر حتى يكتمل التنزيل قبل إعادة التسمية" to "Attendez la fin du téléchargement avant de renommer",
+                "تعذّر الوصول إلى الملف" to "Impossible d’accéder au fichier", "مدير الملفات غير متاح" to "Gestionnaire de fichiers indisponible",
+                "سيُحذف الملف المنزّل نهائياً من سجل التنزيلات والجهاز. هل تريد المتابعة؟" to "Le fichier sera définitivement supprimé de l’appareil et de l’historique. Continuer ?",
+                "تم حفظ النسخة بالاسم والمكان الجديدين" to "Le fichier a été enregistré sous le nouveau nom et emplacement",
+                "تعذّر نسخ الملف؛ احتفظنا بالنسخة الأصلية" to "Copie impossible ; le fichier original a été conservé",
                 "رسالة من فريق التطوير" to "Message de l’équipe de développement",
                 "استكشف المساعد الذكي وأقسام المنصة من القائمة الرئيسية." to "Découvrez l’assistant et les sections depuis le menu principal.",
                 "يتم تطوير تجربة Android تدريجياً مع الحفاظ على وظائف الموقع. ستظهر هنا إعلانات المنصة التي تُضاف إلى التطبيق." to "L’expérience Android évolue progressivement sans supprimer les fonctions du site. Les annonces ajoutées à l’application apparaîtront ici.",
@@ -1198,6 +1217,25 @@ class ComposeActivity : Activity() {
                 "تعذّر الاتصال بـ DZ AGENT" to "Could not connect to DZ AGENT",
                 "تحقق من اتصال الإنترنت ثم أعد المحاولة. عند عودة الاتصال ستتمكن من استخدام الموقع بكامل وظائفه." to "Check your internet connection and try again. The site will be available when connectivity returns.",
                 "صندوق الوارد" to "Inbox", "مرحباً بك في DZ AGENT" to "Welcome to DZ AGENT",
+                "أول منصة ذكاء اصطناعي جزائرية — تفهم الدارجة والعربية والفرنسية.\\nاسأل بلغتك المفضلة." to "Algeria’s AI platform — understands Darija, Arabic and French.\\nAsk in your preferred language.",
+                "بنّاء المواقع بالـ AI" to "AI website builder", "أنشئ موقعاً احترافياً كاملاً، ثم احفظه أو حمّله مباشرة." to "Create a complete professional website, then save or download it.",
+                "أخبار الجزائر المباشرة" to "Live Algerian news", "تابع آخر الأخبار والمستجدات من مصادر متعددة عبر DZ AGENT." to "Follow the latest updates from multiple sources with DZ AGENT.",
+                "القرآن الكريم + الأدوات" to "Quran & tools", "استكشف القرآن والأذكار والأدوات الذكية واستخراج النصوص من الصور وأكثر." to "Explore Quran, supplications, AI tools, image text extraction and more.",
+                "أنت جاهز! ابدأ الآن" to "You’re ready!", "اختر أي قسم من الصفحة الرئيسية، أو افتح المساعد الذكي لبدء محادثتك." to "Choose a section on the home screen or open the assistant to start chatting.",
+                "ابدأ الآن 🚀" to "Get started 🚀", "التالي  ›" to "Next  ›", "‹ السابق" to "‹ Previous", "تخطّي" to "Skip",
+                "التنزيلات" to "Downloads", "لا توجد تنزيلات حتى الآن." to "No downloads yet.",
+                "ملف بدون اسم" to "Unnamed file", "مكتمل" to "Completed", "جارٍ التنزيل" to "Downloading",
+                "بانتظار البدء" to "Pending", "متوقف مؤقتاً" to "Paused", "تعذّر التنزيل" to "Download failed",
+                "فتح الملف" to "Open file", "إعادة تسمية / حفظ باسم" to "Rename / Save as",
+                "حذف الملف والتنزيل" to "Delete file and download", "إدارة التنزيل" to "Manage download",
+                "رجوع" to "Back", "حسناً" to "OK", "حذف" to "Delete", "إلغاء" to "Cancel",
+                "الملف لم يكتمل تنزيله بعد" to "The download is not complete yet",
+                "لا يوجد تطبيق مناسب لفتح هذا الملف" to "No compatible app can open this file",
+                "انتظر حتى يكتمل التنزيل قبل إعادة التسمية" to "Wait for the download to finish before renaming",
+                "تعذّر الوصول إلى الملف" to "Could not access the file", "مدير الملفات غير متاح" to "File manager unavailable",
+                "سيُحذف الملف المنزّل نهائياً من سجل التنزيلات والجهاز. هل تريد المتابعة؟" to "This will permanently delete the downloaded file from the device and download history. Continue?",
+                "تم حفظ النسخة بالاسم والمكان الجديدين" to "The file was saved with the new name and location",
+                "تعذّر نسخ الملف؛ احتفظنا بالنسخة الأصلية" to "Could not copy the file; the original was kept",
                 "رسالة من فريق التطوير" to "Message from the development team",
                 "استكشف المساعد الذكي وأقسام المنصة من القائمة الرئيسية." to "Explore the AI assistant and platform sections from the main menu.",
                 "يتم تطوير تجربة Android تدريجياً مع الحفاظ على وظائف الموقع. ستظهر هنا إعلانات المنصة التي تُضاف إلى التطبيق." to "The Android experience is being improved while preserving website features. Platform announcements added to the app will appear here.",

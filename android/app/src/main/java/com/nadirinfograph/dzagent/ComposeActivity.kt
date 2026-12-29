@@ -1287,7 +1287,7 @@ class ComposeActivity : Activity() {
             textSize = 38f
             gravity = android.view.Gravity.CENTER
             setTextColor(accent)
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.LIGHT)
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
             letterSpacing = .035f
         }
         dashboard.addView(clockLabel, LinearLayout.LayoutParams(-1, -2))
@@ -1345,11 +1345,7 @@ class ComposeActivity : Activity() {
         })
     }
 
-    private fun fullyVocalizedWeekday(): String {
-        val days = arrayOf("الأَحَدُ", "الاِثْنَيْنِ", "الثُّلَاثَاءُ", "الأَرْبِعَاءُ", "الخَمِيسُ", "الجُمُعَةُ", "السَّبْتُ")
-        val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
-        return days[(day - java.util.Calendar.SUNDAY).coerceIn(0, 6)]
-    }
+
 
     private fun selectedCity(): Triple<String, Double, Double> {
         val names = arrayOf("باتنة", "الجزائر", "وهران", "قسنطينة", "سطيف", "عنابة", "بسكرة", "ورقلة", "تلمسان", "تيزي وزو")

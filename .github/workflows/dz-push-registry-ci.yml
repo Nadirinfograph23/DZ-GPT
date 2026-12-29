@@ -7,6 +7,8 @@ on:
     paths:
       - 'workers/dz-push-registry.js'
       - 'tests/dz-push-registry.test.js'
+      - 'workers/dz-push-sender.js'
+      - 'tests/dz-push-sender.test.js'
       - '.github/workflows/dz-push-registry-ci.yml'
   pull_request:
     branches:
@@ -32,5 +34,7 @@ jobs:
         with:
           node-version: '26'
 
-      - name: Test Firebase signing-key rotation
+      - name: Test Firebase signing-key rotation and registry lifecycle
         run: node tests/dz-push-registry.test.js
+      - name: Test protected FCM sender
+        run: node tests/dz-push-sender.test.js

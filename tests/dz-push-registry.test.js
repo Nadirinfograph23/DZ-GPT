@@ -45,3 +45,46 @@ try {
 } finally {
   globalThis.fetch = originalFetch
 }
+
+import { DZPushRegistry } from '../workers/dz-push-registry.js'
+
+const stored = new Map()
+const storage = {
+  async put(key, value) { stored.set(key, value) },
+  async get(key) { return stored.get(key) },
+  async deleteAll() { stored.clear() },
+}
+const registry = new DZPushRegistry({ storage })
+
+const invalidToken = await registry.fetch(new Request('https://dz-push-registry/register', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ token: 'short' }),
+}))
+assert.equal(invalidToken.status, 400, 'short FCM tokens must be rejected')
+assert.equal((await invalidToken.json()).error, 'invalid_fcm_token')
+
+const register = await registry.fetch(new Request('https://dz-push-registry/register', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ token: 'f'.repeat(40 ) }),
+}))
+assert.equal(register.status, 200)
+assert.equal((await register.json()).ok, true)
+assert.equal(stored.get('fcm_token'), 'f'.repeat(40))
+assert.equal(stored.get('platform'), 'android')
+assert.ok(stored.get('updated_at'), 'registration timestamp must be stored')
+
+const status = await registry.fetch(new Request('https://dz-push-registry/status'))
+assert.equal((await status.json()).registered, true)
+
+const unregister = await registry.fetch(new Request('https://dz-push-registry/register', { method: 'DELETE' }))
+assert.equal((await unregister.json()).ok, true)
+assert.equal(stored.size, 0, 'unregister must clear the device registration')
+
+const statusAfterDelete = await registry.fetch(new Request('https://dz-push-registry/status'))
+assert.equal((await statusAfterDelete.json()).registered, false)
+
+const unknownRoute = await registry.fetch(new Request('https://dz-push-registry/unknown'))
+assert.equal(unknownRoute.status, 404)
+console.log('Firebase push registry: register, invalid token, status, unregister and 404 tests passed')

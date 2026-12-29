@@ -2635,11 +2635,13 @@ class ComposeActivity : Activity() {
     private fun createSplashOverlay(): FrameLayout {
         val splashBases = intArrayOf(0xFF071426.toInt(), 0xFF08251F.toInt(), 0xFF1B1230.toInt(), 0xFFF4F1EA.toInt())
         val splashAccents = intArrayOf(0xFFD9B66F.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
-        val gold = splashAccents[activeThemeIndex.coerceIn(0, 3)]
+        val themeIndex = activeThemeIndex.coerceIn(0, 3)
+        val gold = splashAccents[themeIndex]
+        val splashEnd = intArrayOf(0xFF030A13.toInt(), 0xFF051712.toInt(), 0xFF100A1C.toInt(), 0xFFE5D8C3.toInt())[themeIndex]
         val overlay = FrameLayout(this).apply {
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(splashBases[activeThemeIndex.coerceIn(0, 3)], (splashBases[activeThemeIndex.coerceIn(0, 3)] and 0x00FFFFFF) or 0xFF000000.toInt())
+                intArrayOf(splashBases[themeIndex], splashEnd)
             )
             isClickable = true
             isFocusable = true
@@ -2648,7 +2650,7 @@ class ComposeActivity : Activity() {
             private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 style = android.graphics.Paint.Style.STROKE
                 strokeWidth = dp(1).toFloat()
-                color = 0x28D9B66F
+                color = (gold and 0x00FFFFFF) or 0x28000000
             }
             override fun onDraw(canvas: android.graphics.Canvas) {
                 super.onDraw(canvas)

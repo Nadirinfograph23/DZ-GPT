@@ -1241,6 +1241,7 @@ class ComposeActivity : Activity() {
             Triple("🌐", tr("لغة التطبيق"), "العربية والفرنسية والإنجليزية") to { showLanguagePicker() },
             Triple("☀️", tr("سطوع الشاشة"), "ضبط سطوع العرض داخل التطبيق") to { showBrightnessControl() },
             Triple("◷", tr("نمط الساعة"), "ساعة رقمية أو عرض عقارب") to { showClockStylePicker() },
+            Triple("▦", tr("أيقونة التطبيق"), "تغيير أيقونة المشغّل مستقلاً عن الثيم") to { showAppIconPicker() },
             Triple("🔊", tr("صوت الوسائط"), "التحكم في صوت الفيديو والصوت") to { showMediaSoundControl() },
             Triple("🧹", tr("مسح ذاكرة WebView"), "مسح الملفات المؤقتة فقط") to {
                 val confirm = android.app.AlertDialog.Builder(this)
@@ -2006,6 +2007,32 @@ class ComposeActivity : Activity() {
         val analog = getSharedPreferences("dz-agent-app", 0).getString("clock-style", "digital") == "analog"
         clockLabel?.visibility = if (analog) View.GONE else View.VISIBLE
         analogClockView?.visibility = if (analog) View.VISIBLE else View.GONE
+    }
+
+    private fun showAppIconPicker() {
+        val labels = arrayOf(tr("الهوية الرسمية"), tr("الأزرق الملكي"), tr("الزليج الجزائري"))
+        val aliases = arrayOf("LauncherOfficial", "LauncherRoyal", "LauncherZellige")
+        val selected = getSharedPreferences("dz-agent-app", 0).getInt("app-icon", 0).coerceIn(0, 2)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("أيقونة التطبيق"))
+            .setSingleChoiceItems(labels, selected) { d, which ->
+                try {
+                    aliases.forEachIndexed { index, alias ->
+                        packageManager.setComponentEnabledSetting(
+                            android.content.ComponentName(this, "$packageName.$alias"),
+                            if (index == which) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            PackageManager.DONT_KILL_APP
+                        )
+                    }
+                    getSharedPreferences("dz-agent-app", 0).edit().putInt("app-icon", which).apply()
+                    Toast.makeText(this, tr("تم تغيير الأيقونة. قد تحتاج إلى تحديث الشاشة الرئيسية."), Toast.LENGTH_LONG).show()
+                } catch (_: Exception) {
+                    Toast.makeText(this, tr("تعذّر تغيير الأيقونة على هذا المشغّل."), Toast.LENGTH_LONG).show()
+                }
+                d.dismiss()
+            }.setNegativeButton(tr("إلغاء"), null).create()
+        dialog.setOnShowListener { styleDialog(dialog) }
+        dialog.show()
+        styleDialog(dialog)
     }
 
     private fun showMediaSoundControl() {

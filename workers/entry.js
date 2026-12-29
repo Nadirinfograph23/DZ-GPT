@@ -23,6 +23,7 @@ import { DZChatRoom } from './dz-chat-room.js'
 import { checkCinemaSource } from '../lib/dz-cinema-source-manager.js'
 import { handleDzVisionSearch } from '../lib/dz-vision-search.js'
 import { handleDzPushRegistration, DZPushRegistry } from './dz-push-registry.js'
+import { handleDzPushSend } from './dz-push-sender.js'
 
 export { DZChatRoom, DZPushRegistry }
 import { parseWorkerRss, dedupeWorkerNews } from '../lib/worker-news-rss.js'
@@ -2907,6 +2908,9 @@ async function handleWorkerOrionDownload(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+
+    // Admin-secret protected, single-device FCM delivery endpoint. Never public/broadcast.
+    if (url.pathname === '/api/dz-agent/push/send') return handleDzPushSend(request, env)
 
     // Authenticated Android push-token registration; isolated from existing app APIs.
     if (url.pathname === '/api/dz-agent/push/register' || url.pathname === '/api/dz-agent/push/unregister') {

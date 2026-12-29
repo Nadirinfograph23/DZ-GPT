@@ -71,6 +71,8 @@ class ComposeActivity : Activity() {
     private var pendingRenameDownloadId: Long? = null
     private var pendingRenameSource: Uri? = null
     private var pendingRenameMime: String = "application/octet-stream"
+    private var activeThemeIndex = 0
+    private var nativeHeader: LinearLayout? = null
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -283,6 +285,7 @@ class ComposeActivity : Activity() {
         actions.addView(homeButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         actions.addView(settingsButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         header.addView(actions, LinearLayout.LayoutParams(-2, dp(44)))
+        nativeHeader = header
         shell.addView(header, LinearLayout.LayoutParams(-1, dp(66)))
 
         val content = FrameLayout(this)
@@ -1082,11 +1085,11 @@ class ComposeActivity : Activity() {
     private fun applyAndroidWebStyle() {
         val js = """
           (function(){
-            if(document.getElementById('dz-android-shell-style')) return;
-            var s=document.createElement('style'); s.id='dz-android-shell-style';
-            s.textContent="html,body{font-family:'Noto Naskh Arabic','Noto Sans Arabic',Roboto,sans-serif!important} nav[aria-label*='bottom' i],nav[aria-label*='mobile' i],[role='navigation'][class*='bottom' i],[class*='bottom-nav' i],[class*='bottom-navigation' i],[class*='mobile-tab-bar' i],[class*='mobile-bottom' i],[id*='bottom-nav' i],[data-mobile-bottom-nav]{display:none!important}";
+            var s=document.getElementById('dz-android-shell-style');
+            if(!s){s=document.createElement('style');s.id='dz-android-shell-style';}
+            s.textContent="html,body{font-family:'Noto Naskh Arabic','Noto Sans Arabic',serif!important} nav[aria-label*='bottom' i],nav[aria-label*='mobile' i],[role='navigation'][class*='bottom' i],[class*='bottom-nav' i],[class*='bottom-navigation' i],[class*='mobile-tab-bar' i],[class*='mobile-bottom' i],[id*='bottom-nav' i],[data-mobile-bottom-nav],[class*='quick-nav' i],[id*='quick-nav' i],[class*='bottom-bar' i],[class*='tab-bar' i]{display:none!important}";
             document.head.appendChild(s);
-            function clean(){document.querySelectorAll('nav,[role=navigation]').forEach(function(e){var r=e.getBoundingClientRect(),q=getComputedStyle(e),h=((e.className||'')+' '+e.id+' '+(e.getAttribute('aria-label')||'')).toLowerCase();if(r.height>0&&r.top>innerHeight-190&&(q.position==='fixed'||q.position==='sticky')&&/bottom|mobile|tab|dock|navigation/.test(h))e.style.setProperty('display','none','important')})}
+            function clean(){document.querySelectorAll('body *').forEach(function(e){if(e.closest('video,iframe,.ytp-chrome-bottom,[class*=player-control]'))return;var r=e.getBoundingClientRect(),q=getComputedStyle(e),h=((typeof e.className==='string'?e.className:'')+' '+e.id+' '+(e.getAttribute('aria-label')||'')).toLowerCase();var fixed=(q.position==='fixed'||q.position==='sticky')&&r.height>=28&&r.height<=150&&r.width>=innerWidth*.62&&r.bottom>=innerHeight-10;var semantic=(e.tagName==='NAV'||e.getAttribute('role')==='navigation'||/bottom-nav|bottom-navigation|mobile-nav|quick-nav|tab-bar|bottom-bar|app-dock/.test(h));var links=e.querySelectorAll('a,button,[role=button]').length;if(fixed&&(semantic||links>=3))e.style.setProperty('display','none','important')})}
             clean(); if(!window.__dzDockObserver){window.__dzDockObserver=new MutationObserver(clean);window.__dzDockObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}
           })();
         """.trimIndent()
@@ -1159,6 +1162,7 @@ class ComposeActivity : Activity() {
     }
 
     private fun applyTheme(index: Int) {
+        activeThemeIndex = index.coerceIn(0, 3)
         val backgrounds = intArrayOf(0xFF091321.toInt(), 0xFF071B18.toInt(), 0xFF160F25.toInt(), 0xFFF4F1EA.toInt())
         val surfaces = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())
         val accents = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
@@ -1175,11 +1179,36 @@ class ComposeActivity : Activity() {
             setStroke(dp(1), accents[i])
         }
         homePanel.setBackgroundColor(base)
-        bottomBar.setBackgroundColor(surfaces[i])
+        nativeHeader?.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(surfaces[i], base)
+        )
+        drawer.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaces[i])
+        bottomBar.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(surfaces[i], base)
+        )
+        applyNativeThemeTree(root, base, surfaces[i], accents[i], i == 3)
         refreshFab?.background = android.graphics.drawable.GradientDrawable().apply {
             setColor(surfaces[i]); cornerRadius = dp(28).toFloat(); setStroke(dp(1), accents[i])
         }
         refreshFab?.setTextColor(accents[i])
+    }
+
+    private fun applyNativeThemeTree(view: View, base: Int, surface: Int, accent: Int, light: Boolean) {
+        if (view is TextView) {
+            val luminance = AndroidColor.luminance(view.currentTextColor)
+            if (luminance > 0.88f) view.setTextColor(if (light) 0xFF252B34.toInt() else AndroidColor.WHITE)
+            else if (luminance < 0.06f) view.setTextColor(if (light) 0xFF252B34.toInt() else 0xFFE7EDF5.toInt())
+            view.typeface = android.graphics.Typeface.create("serif",
+                if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        }
+        if (view is LinearLayout && view !== shell && view !== root && view !== homePanel && view.background != null) {
+            view.backgroundTintList = android.content.res.ColorStateList.valueOf(surface)
+        }
+        if (view is android.view.ViewGroup) {
+            for (n in 0 until view.childCount) applyNativeThemeTree(view.getChildAt(n), base, surface, accent, light)
+        }
     }
 
     private fun currentLanguage(): String =

@@ -268,7 +268,8 @@ class ComposeActivity : Activity() {
             textSize = 10f
             setTextColor(0xFFAAB8CC.toInt())
         })
-        brand.addView(brandText)
+        val brandIcon = android.widget.ImageView(this).apply { setImageResource(R.drawable.ic_launcher); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; contentDescription = "DZ AGENT" }
+        brand.addView(brandIcon, LinearLayout.LayoutParams(dp(46), dp(46)))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
 
         val actions = LinearLayout(this).apply {
@@ -1731,6 +1732,15 @@ class ComposeActivity : Activity() {
         } catch (_: Exception) { null }
     }
 
+    private fun applyElegantTypeface(view: TextView) {
+        val style = if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
+        val value = view.text?.toString().orEmpty()
+        val arabic = value.any { it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\u08A0'..'\u08FF' }
+        view.typeface = if (arabic) getArabicTypeface()?.let { android.graphics.Typeface.create(it, style) }
+            ?: android.graphics.Typeface.create("sans-serif", style)
+        else android.graphics.Typeface.create("sans-serif", style)
+    }
+
     private fun applyNativeThemeTree(view: View, base: Int, surface: Int, accent: Int, light: Boolean) {
         if (view is android.widget.ScrollView) view.setBackgroundColor(base)
         if (view is TextView) {
@@ -1738,7 +1748,7 @@ class ComposeActivity : Activity() {
             val luminance = (0.2126 * AndroidColor.red(color) + 0.7152 * AndroidColor.green(color) + 0.0722 * AndroidColor.blue(color)) / 255.0
             if (luminance > 0.88f) view.setTextColor(if (light) 0xFF252B34.toInt() else AndroidColor.WHITE)
             else if (luminance < 0.06f) view.setTextColor(if (light) 0xFF252B34.toInt() else 0xFFE7EDF5.toInt())
-            getArabicTypeface()?.let { font -> view.typeface = android.graphics.Typeface.create(font, if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL) }
+            applyElegantTypeface(view)
         }
         if (view is LinearLayout && view !== shell && view !== root && view !== homePanel && view.background != null) {
             view.backgroundTintList = android.content.res.ColorStateList.valueOf(surface)

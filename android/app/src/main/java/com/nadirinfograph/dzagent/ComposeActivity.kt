@@ -73,6 +73,11 @@ class ComposeActivity : Activity() {
     private var pendingRenameMime: String = "application/octet-stream"
     private var activeThemeIndex = 0
     private var nativeHeader: LinearLayout? = null
+    private var clockLabel: TextView? = null
+    private var weatherLabel: TextView? = null
+    private var prayerLabel: TextView? = null
+    private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val clockTicker = object : Runnable { override fun run() { clockLabel?.text = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date()); dashboardHandler.postDelayed(this, 1000L) } }
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -344,6 +349,8 @@ class ComposeActivity : Activity() {
         root.addView(shell, FrameLayout.LayoutParams(-1, -1))
         applySavedTheme()
         applySavedBrightness()
+        dashboardHandler.post(clockTicker)
+        refreshDashboardData()
         content.addView(offlinePanel, FrameLayout.LayoutParams(-1, -1))
 
         drawerScrim = View(this).apply {
@@ -603,6 +610,8 @@ class ComposeActivity : Activity() {
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
             setPadding(dp(4), dp(12), dp(4), dp(2))
         })
+
+        addHomeDashboardWidgets(body)
 
         data class Destination(
             val icon: String,
@@ -1193,6 +1202,78 @@ class ComposeActivity : Activity() {
             setColor(surfaces[i]); cornerRadius = dp(28).toFloat(); setStroke(dp(1), accents[i])
         }
         refreshFab?.setTextColor(accents[i])
+    }
+
+    private fun addHomeDashboardWidgets(body: LinearLayout) {
+        val surface = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())[activeThemeIndex]
+        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[activeThemeIndex]
+        val foreground = if (activeThemeIndex == 3) 0xFF252B34.toInt() else 0xFFE7EDF5.toInt()
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(surface); cornerRadius = dp(20).toFloat(); setStroke(dp(1), accent) }
+            isClickable = true; setOnClickListener { showCityPicker() }
+        }
+        clockLabel = TextView(this).apply {
+            text = "00:00:00"; textSize = 31f; gravity = android.view.Gravity.CENTER
+            setTextColor(accent); typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+        }
+        card.addView(clockLabel, LinearLayout.LayoutParams(-1, -2))
+        card.addView(TextView(this).apply {
+            text = java.text.SimpleDateFormat("EEEE، d MMMM yyyy", java.util.Locale("ar", "DZ")).format(java.util.Date())
+            textSize = 11f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); setPadding(0, dp(2), 0, dp(9))
+        })
+        weatherLabel = TextView(this).apply { text = "الطقس في باتنة: جارٍ التحديث…"; textSize = 12f; gravity = android.view.Gravity.CENTER; setTextColor(foreground) }
+        card.addView(weatherLabel, LinearLayout.LayoutParams(-1, -2))
+        prayerLabel = TextView(this).apply { text = "مواقيت الصلاة والأذان: جارٍ التحديث…"; textSize = 11f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); setPadding(0, dp(7), 0, 0) }
+        card.addView(prayerLabel, LinearLayout.LayoutParams(-1, -2))
+        card.addView(TextView(this).apply { text = "اضغط لتغيير المدينة"; textSize = 9f; gravity = android.view.Gravity.CENTER; setTextColor(accent); setPadding(0, dp(7), 0, 0) })
+        body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(8) })
+    }
+
+    private fun selectedCity(): Triple<String, Double, Double> {
+        val names = arrayOf("باتنة", "الجزائر", "وهران", "قسنطينة", "سطيف", "عنابة", "بسكرة", "ورقلة", "تلمسان", "تيزي وزو")
+        val coordinates = arrayOf(Pair(35.5550, 6.1741), Pair(36.7538, 3.0588), Pair(35.6971, -0.6308), Pair(36.3650, 6.6147), Pair(36.1900, 5.4100), Pair(36.9000, 7.7667), Pair(34.8500, 5.7333), Pair(31.9500, 5.3250), Pair(34.8888, -1.3169), Pair(36.7167, 4.0500))
+        val city = getSharedPreferences("dz-agent-app", 0).getString("city", "باتنة") ?: "باتنة"
+        val index = names.indexOf(city).coerceAtLeast(0)
+        return Triple(names[index], coordinates[index].first, coordinates[index].second)
+    }
+
+    private fun showCityPicker() {
+        val names = arrayOf("باتنة", "الجزائر", "وهران", "قسنطينة", "سطيف", "عنابة", "بسكرة", "ورقلة", "تلمسان", "تيزي وزو")
+        val selected = names.indexOf(selectedCity().first).coerceAtLeast(0)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle("اختر المدينة للطقس ومواقيت الصلاة")
+            .setSingleChoiceItems(names, selected) { d, which -> getSharedPreferences("dz-agent-app", 0).edit().putString("city", names[which]).apply(); d.dismiss(); refreshDashboardData() }
+            .setNegativeButton("إغلاق", null).create()
+        styleDialog(dialog.show())
+    }
+
+    private fun refreshDashboardData() {
+        val city = selectedCity()
+        weatherLabel?.text = "الطقس في ${city.first}: جارٍ التحديث…"
+        prayerLabel?.text = "مواقيت الصلاة والأذان: جارٍ التحديث…"
+        Thread {
+            try {
+                val wUrl = java.net.URL("https://api.open-meteo.com/v1/forecast?latitude=${city.second}&longitude=${city.third}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto")
+                val wJson = org.json.JSONObject(wUrl.openConnection().apply { connectTimeout = 8000; readTimeout = 8000 }.getInputStream().bufferedReader().use { it.readText() })
+                val current = wJson.getJSONObject("current")
+                val temp = current.optDouble("temperature_2m"); val humidity = current.optInt("relative_humidity_2m"); val code = current.optInt("weather_code")
+                val condition = when (code) { 0 -> "صافٍ"; 1,2 -> "غائم جزئياً"; 3 -> "غائم"; 45,48 -> "ضباب"; 51,53,55,56,57 -> "رذاذ"; 61,63,65,66,67 -> "أمطار"; 71,73,75,77 -> "ثلوج"; 80,81,82 -> "زخات مطر"; 95,96,99 -> "عواصف رعدية"; else -> "حالة جوية متغيرة" }
+                val pUrl = java.net.URL("https://api.aladhan.com/v1/timings?latitude=${city.second}&longitude=${city.third}&method=3")
+                val pJson = org.json.JSONObject(pUrl.openConnection().apply { connectTimeout = 8000; readTimeout = 8000 }.getInputStream().bufferedReader().use { it.readText() })
+                val times = pJson.getJSONObject("data").getJSONObject("timings")
+                val prayers = listOf("الفجر" to "Fajr", "الظهر" to "Dhuhr", "العصر" to "Asr", "المغرب" to "Maghrib", "العشاء" to "Isha")
+                val now = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
+                val next = prayers.firstOrNull { (_, key) -> times.optString(key).take(5) > now } ?: prayers.first()
+                val summary = prayers.joinToString("  •  ") { (name, key) -> "$name ${times.optString(key).take(5)}" }
+                runOnUiThread {
+                    weatherLabel?.text = "🌤 ${city.first}  •  ${"%.1f".format(java.util.Locale.US, temp)}°  •  $condition  •  رطوبة $humidity%"
+                    prayerLabel?.text = "🕌 $summary\nالأذان القادم: ${next.first} ${times.optString(next.second).take(5)}"
+                }
+            } catch (_: Exception) {
+                runOnUiThread { weatherLabel?.text = "تعذّر تحديث الطقس حالياً"; prayerLabel?.text = "تعذّر تحميل مواقيت الصلاة حالياً" }
+            }
+        }.start()
     }
 
     private fun applyNativeThemeTree(view: View, base: Int, surface: Int, accent: Int, light: Boolean) {
@@ -1827,6 +1908,7 @@ class ComposeActivity : Activity() {
     }
 
     override fun onDestroy() {
+        dashboardHandler.removeCallbacks(clockTicker)
         try {
             (getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(networkCallback)
         } catch (_: Exception) { }

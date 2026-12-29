@@ -1,0 +1,36 @@
+name: DZ Push Registry Regression Tests
+
+on:
+  push:
+    branches:
+      - 'feat/dz-agent-*'
+    paths:
+      - 'workers/dz-push-registry.js'
+      - 'tests/dz-push-registry.test.js'
+      - '.github/workflows/dz-push-registry-ci.yml'
+  pull_request:
+    branches:
+      - 'feat/dz-agent-*'
+    paths:
+      - 'workers/dz-push-registry.js'
+      - 'tests/dz-push-registry.test.js'
+      - '.github/workflows/dz-push-registry-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  firebase-token-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Test Firebase signing-key rotation
+        run: node tests/dz-push-registry.test.js

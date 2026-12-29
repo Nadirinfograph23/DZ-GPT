@@ -274,6 +274,7 @@ class ComposeActivity : Activity() {
         bottomBar = createBottomBar()
         shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
         root.addView(shell, FrameLayout.LayoutParams(-1, -1))
+        applySavedTheme()
         content.addView(offlinePanel, FrameLayout.LayoutParams(-1, -1))
 
         drawerScrim = View(this).apply {
@@ -958,9 +959,33 @@ class ComposeActivity : Activity() {
         android.app.AlertDialog.Builder(this).setTitle("اختر الثيم")
             .setSingleChoiceItems(names,selected){d,i->
                 getSharedPreferences("dz-agent-app",0).edit().putInt("theme",i).apply()
-                window.statusBarColor=colors[i]; window.navigationBarColor=colors[i]
-                shell.setBackgroundColor(colors[i]); d.dismiss()
+                applyTheme(i)
+                d.dismiss()
             }.setNegativeButton("إلغاء",null).show()
+    }
+
+    private fun applySavedTheme() {
+        val index = getSharedPreferences("dz-agent-app", 0).getInt("theme", 0)
+        applyTheme(index)
+    }
+
+    private fun applyTheme(index: Int) {
+        val backgrounds = intArrayOf(0xFF091321.toInt(), 0xFF071B18.toInt(), 0xFF160F25.toInt(), 0xFFF4F1EA.toInt())
+        val surfaces = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())
+        val accents = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
+        val i = index.coerceIn(0, backgrounds.lastIndex)
+        val base = backgrounds[i]
+        window.statusBarColor = base
+        window.navigationBarColor = base
+        root.setBackgroundColor(base)
+        shell.setBackgroundColor(base)
+        webView.setBackgroundColor(base)
+        homePanel.setBackgroundColor(base)
+        bottomBar.setBackgroundColor(surfaces[i])
+        refreshFab?.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(surfaces[i]); cornerRadius = dp(28).toFloat(); setStroke(dp(1), accents[i])
+        }
+        refreshFab?.setTextColor(accents[i])
     }
 
     private fun showLanguagePicker() {

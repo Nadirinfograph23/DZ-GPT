@@ -364,6 +364,7 @@ class ComposeActivity : Activity() {
         drawerParams.marginEnd = dp(40)
         root.addView(drawer, drawerParams)
         drawer.visibility = View.GONE
+        applyTheme(getSharedPreferences("dz-agent-app", 0).getInt("theme", 0))
         refreshFab = createShellAction("↻", "تحديث الصفحة") {
             if (currentRoute != "/") webView.reload() else loadHome()
         }.apply {
@@ -508,7 +509,7 @@ class ComposeActivity : Activity() {
                 prefs.edit().putBoolean("dz-onboarding-v2", true).apply()
             }
         }
-        builder.show()
+        styleDialog(builder.show())
     }
 
     private fun createHomePanel(): LinearLayout {
@@ -1140,7 +1141,7 @@ class ComposeActivity : Activity() {
 
     private fun showSettings() {
         val items = arrayOf("الثيمات والألوان", "لغة التطبيق", "سطوع الشاشة", "صوت الوسائط", "مسح ذاكرة WebView", "التنزيلات", "حول DZ AGENT").map { tr(it) }.toTypedArray()
-        android.app.AlertDialog.Builder(this).setTitle(tr("إعدادات DZ AGENT"))
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("إعدادات DZ AGENT"))
             .setItems(items) { _, i -> when(i) {
                 0 -> showThemePicker()
                 1 -> showLanguagePicker()
@@ -1151,7 +1152,8 @@ class ComposeActivity : Activity() {
                     .setNegativeButton(tr("إلغاء"),null).show()
                 5 -> showDownloads()
                 6 -> showAboutDeveloper()
-            }}.setNegativeButton(tr("إغلاق"),null).show()
+            }}.setNegativeButton(tr("إغلاق"),null).create()
+        styleDialog(dialog.show())
     }
 
     private fun showThemePicker() {
@@ -1162,7 +1164,8 @@ class ComposeActivity : Activity() {
                 getSharedPreferences("dz-agent-app",0).edit().putInt("theme",i).apply()
                 applyTheme(i)
                 d.dismiss()
-            }.setNegativeButton(tr("إلغاء"),null).show()
+            }.setNegativeButton(tr("إلغاء"),null).create()
+        styleDialog(dialog.show())
     }
 
     private fun applySavedTheme() {
@@ -1192,7 +1195,7 @@ class ComposeActivity : Activity() {
             android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
             intArrayOf(surfaces[i], base)
         )
-        drawer.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaces[i])
+        if (::drawer.isInitialized) drawer.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaces[i])
         bottomBar.background = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(surfaces[i], base)
@@ -1290,6 +1293,20 @@ class ComposeActivity : Activity() {
         if (view is android.view.ViewGroup) {
             for (n in 0 until view.childCount) applyNativeThemeTree(view.getChildAt(n), base, surface, accent, light)
         }
+    }
+
+    private fun styleDialog(dialog: android.app.AlertDialog) {
+        val light = activeThemeIndex == 3
+        val surface = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())[activeThemeIndex]
+        val foreground = if (light) 0xFF252B34.toInt() else AndroidColor.WHITE
+        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[activeThemeIndex]
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
+            setColor(surface); cornerRadius = dp(20).toFloat(); setStroke(dp(1), accent)
+        })
+        dialog.findViewById<TextView>(android.R.id.alertTitle)?.setTextColor(foreground)
+        dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(foreground)
+        for (id in listOf(-1, -2, -3)) dialog.getButton(id)?.setTextColor(accent)
+        dialog.listView?.apply { setBackgroundColor(surface); setCacheColorHint(surface) }
     }
 
     private fun currentLanguage(): String =

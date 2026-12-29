@@ -419,8 +419,9 @@ class ComposeActivity : Activity() {
             android.view.Gravity.BOTTOM or android.view.Gravity.END).apply {
             marginEnd = dp(16); bottomMargin = dp(82)
         })
-        splashOverlay = createSplashOverlay()
-        root.addView(splashOverlay, FrameLayout.LayoutParams(-1, -1))
+        val initialSplash = createSplashOverlay()
+        splashOverlay = initialSplash
+        root.addView(initialSplash, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
         playSplashEntrance()
         root.postDelayed({ dismissSplashOverlay() }, 2450L)

@@ -5,11 +5,11 @@ function base64Url(bytes) {
   const binary = typeof bytes === 'string'
     ? bytes
     : String.fromCharCode(...new Uint8Array(bytes))
-  return btoa(binary).replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_')
+  return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
 }
 
 function pemToArrayBuffer(pem) {
-  const normalized = String(pem || '').replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, '')
+  const normalized = String(pem || '').replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, '')
   if (!normalized) throw new Error('Invalid service account private key')
   const binary = atob(normalized)
   const bytes = Uint8Array.from(binary, char => char.charCodeAt(0))
@@ -73,7 +73,7 @@ export async function handleDzPushSend(request, env, fetchImpl = fetch) {
   }
   const expectedSecret = env.DZ_PUSH_ADMIN_SECRET
   const authorization = request.headers.get('authorization') || ''
-  const match = authorization.match(/^Bearer\\s+(.+)$/i)
+  const match = authorization.match(/^Bearer\s+(.+)$/i)
   if (!match || !await constantTimeSecretMatch(expectedSecret, match[1])) {
     return Response.json({ ok: false, error: 'unauthorized' }, { status: 401, headers: { 'cache-control': 'no-store' } })
   }

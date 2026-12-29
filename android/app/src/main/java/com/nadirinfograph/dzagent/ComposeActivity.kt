@@ -2073,6 +2073,7 @@ class ComposeActivity : Activity() {
             .setSingleChoiceItems(labels, selected) { d, which ->
                 prefs.edit().putString("arabic-font", keys[which]).apply()
                 cachedArabicTypeface = null
+                cachedArabicFontBase64 = null
                 applyTheme(activeThemeIndex)
                 d.dismiss()
                 Toast.makeText(this, "تم تطبيق الخط العربي", Toast.LENGTH_SHORT).show()

@@ -84,6 +84,7 @@ class ComposeActivity : Activity() {
     private var prayerLabel: TextView? = null
     private var cityLocationButton: TextView? = null
     private var cachedArabicTypeface: android.graphics.Typeface? = null
+    private var dashboardRequestId: Long = 0L
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val clockTicker = object : Runnable { override fun run() { clockLabel?.text = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date()); dashboardHandler.postDelayed(this, 1000L) } }
 
@@ -103,9 +104,9 @@ class ComposeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val shellBase = AndroidColor.rgb(9, 17, 30)
-        window.statusBarColor = shellBase
+        window.statusBarColor = AndroidColor.TRANSPARENT
         window.navigationBarColor = shellBase
-        window.decorView.systemUiVisibility = 0
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
             window.isStatusBarContrastEnforced = false
@@ -455,6 +456,7 @@ class ComposeActivity : Activity() {
             cm.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), networkCallback)
         } catch (_: Exception) { }
         localizeNativeUi()
+        root.post { applyTheme(activeThemeIndex) }
         initializeFirebaseIdentity()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -1154,43 +1156,140 @@ class ComposeActivity : Activity() {
             Triple("welcome", tr("مرحباً بك في DZ AGENT"), tr("استكشف المساعد الذكي وأقسام المنصة من القائمة الرئيسية.")),
             Triple("update", tr("رسالة من فريق التطوير"), tr("يتم تطوير تجربة Android تدريجياً مع الحفاظ على وظائف الموقع. ستظهر هنا إعلانات المنصة التي تُضاف إلى التطبيق."))
         )
-        val prefs = getSharedPreferences("dz-agent-app", 0)
-        val labels = messages.map { (id, title, body) ->
-            (if (prefs.getBoolean("inbox-${id}-read", false)) "✓ " else "● ") + title + "\\n" + body
-        }.toTypedArray()
-        android.app.AlertDialog.Builder(this)
-            .setTitle(tr("صندوق الوارد"))
-            .setItems(labels) { dialog, index ->
-                val id = messages[index].first
-                prefs.edit().putBoolean("inbox-${id}-read", true).apply()
-                notificationButton.text = inboxButtonLabel()
-                if (::headerNotificationButton.isInitialized) headerNotificationButton.text = inboxButtonLabel()
-                android.app.AlertDialog.Builder(this)
-                    .setTitle(messages[index].second)
-                    .setMessage(messages[index].third)
-                    .setPositiveButton(tr("حسناً"), null)
-                    .show()
+        val prefs = getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)
+        val light = activeThemeIndex == 3
+        val surface = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())[activeThemeIndex]
+        val foreground = if (light) 0xFF252B34.toInt() else AndroidColor.WHITE
+        val muted = if (light) 0xFF6D6A63.toInt() else 0xFFB9C9DC.toInt()
+        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[activeThemeIndex]
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setBackgroundColor(surface)
+        }
+        lateinit var inboxDialog: android.app.AlertDialog
+        messages.forEach { (id, title, body) ->
+            val read = prefs.getBoolean("inbox-${id}-read", false)
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(if (read) surface else ((accent and 0x00FFFFFF) or 0x1A000000))
+                    cornerRadius = dp(15).toFloat()
+                    setStroke(dp(1), if (read) 0x334F647D else accent)
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    prefs.edit().putBoolean("inbox-${id}-read", true).apply()
+                    notificationButton.text = inboxButtonLabel()
+                    if (::headerNotificationButton.isInitialized) headerNotificationButton.text = inboxButtonLabel()
+                    inboxDialog.dismiss()
+                    val detail = android.app.AlertDialog.Builder(this@ComposeActivity)
+                        .setTitle(title).setMessage(body)
+                        .setPositiveButton(tr("حسناً"), null).create()
+                    detail.setOnShowListener { styleDialog(detail) }
+                    detail.show()
+                    styleDialog(detail)
+                }
             }
-            .setNegativeButton(tr("إغلاق"), null)
-            .show()
+            card.addView(TextView(this).apply {
+                text = (if (read) "✓  " else "●  ") + title
+                textSize = 15f
+                setTextColor(foreground)
+                typeface = getArabicTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD
+                gravity = android.view.Gravity.RIGHT
+            })
+            card.addView(TextView(this).apply {
+                text = body
+                textSize = 12f
+                setTextColor(muted)
+                typeface = getArabicTypeface() ?: android.graphics.Typeface.DEFAULT
+                gravity = android.view.Gravity.RIGHT
+                setPadding(0, dp(6), 0, 0)
+                maxLines = 3
+            })
+            list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+        }
+        inboxDialog = android.app.AlertDialog.Builder(this)
+            .setTitle(tr("صندوق الوارد")).setView(list)
+            .setNegativeButton(tr("إغلاق"), null).create()
+        inboxDialog.setOnShowListener { styleDialog(inboxDialog) }
+        inboxDialog.show()
+        styleDialog(inboxDialog)
     }
 
     private fun showSettings() {
-        val items = arrayOf("الثيمات والألوان", "لغة التطبيق", "سطوع الشاشة", "صوت الوسائط", "مسح ذاكرة WebView", "التنزيلات", "حول DZ AGENT").map { tr(it) }.toTypedArray()
-        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("إعدادات DZ AGENT"))
-            .setItems(items) { _, i -> when(i) {
-                0 -> showThemePicker()
-                1 -> showLanguagePicker()
-                2 -> showBrightnessControl()
-                3 -> showMediaSoundControl()
-                4 -> android.app.AlertDialog.Builder(this).setMessage(tr("مسح الملفات المؤقتة فقط؟ لن تُحذف ملفاتك أو حساباتك."))
-                    .setPositiveButton(tr("مسح")) { _, _ -> webView.clearCache(true); Toast.makeText(this,tr("تم مسح الكاش"),Toast.LENGTH_SHORT).show() }
-                    .setNegativeButton(tr("إلغاء"),null).show()
-                5 -> showDownloads()
-                6 -> showAboutDeveloper()
-            }}.setNegativeButton(tr("إغلاق"),null).create()
-        dialog.show()
-        styleDialog(dialog)
+        val light = activeThemeIndex == 3
+        val surface = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())[activeThemeIndex]
+        val foreground = if (light) 0xFF252B34.toInt() else AndroidColor.WHITE
+        val muted = if (light) 0xFF6D6A63.toInt() else 0xFFB9C9DC.toInt()
+        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[activeThemeIndex]
+        val scroll = android.widget.ScrollView(this).apply { isFillViewport = true; setBackgroundColor(surface) }
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setBackgroundColor(surface)
+        }
+        val entries = listOf(
+            Triple("🎨", tr("الثيمات والألوان"), "اختر ألوان التطبيق بالكامل") to { showThemePicker() },
+            Triple("🌐", tr("لغة التطبيق"), "العربية والفرنسية والإنجليزية") to { showLanguagePicker() },
+            Triple("☀️", tr("سطوع الشاشة"), "ضبط سطوع العرض داخل التطبيق") to { showBrightnessControl() },
+            Triple("🔊", tr("صوت الوسائط"), "التحكم في صوت الفيديو والصوت") to { showMediaSoundControl() },
+            Triple("🧹", tr("مسح ذاكرة WebView"), "مسح الملفات المؤقتة فقط") to {
+                val confirm = android.app.AlertDialog.Builder(this)
+                    .setMessage(tr("مسح الملفات المؤقتة فقط؟ لن تُحذف ملفاتك أو حساباتك."))
+                    .setPositiveButton(tr("مسح")) { _, _ ->
+                        webView.clearCache(true)
+                        Toast.makeText(this, tr("تم مسح الكاش"), Toast.LENGTH_SHORT).show()
+                    }.setNegativeButton(tr("إلغاء"), null).create()
+                confirm.setOnShowListener { styleDialog(confirm) }
+                confirm.show()
+                styleDialog(confirm)
+            },
+            Triple("⬇️", tr("التنزيلات"), "إدارة الملفات التي حمّلتها") to { showDownloads() },
+            Triple("ℹ️", tr("حول DZ AGENT"), "معلومات التطبيق والمطوّر") to { showAboutDeveloper() }
+        )
+        lateinit var settingsDialog: android.app.AlertDialog
+        entries.forEach { (entry, action) ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(11), dp(12), dp(11))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor((accent and 0x00FFFFFF) or 0x12000000)
+                    cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), (accent and 0x00FFFFFF) or 0x44000000)
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { settingsDialog.dismiss(); action() }
+            }
+            row.addView(TextView(this).apply {
+                text = entry.first; textSize = 22f; gravity = android.view.Gravity.CENTER; setTextColor(accent)
+            }, LinearLayout.LayoutParams(dp(42), dp(46)))
+            val copy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(dp(10), 0, 0, 0) }
+            copy.addView(TextView(this).apply {
+                text = entry.second; textSize = 14f; setTextColor(foreground)
+                typeface = getArabicTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD
+                gravity = android.view.Gravity.RIGHT
+            })
+            copy.addView(TextView(this).apply {
+                text = entry.third; textSize = 11f; setTextColor(muted)
+                typeface = getArabicTypeface() ?: android.graphics.Typeface.DEFAULT
+                gravity = android.view.Gravity.RIGHT; setPadding(0, dp(3), 0, 0)
+            })
+            row.addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(TextView(this).apply { text = "‹"; textSize = 24f; setTextColor(accent); gravity = android.view.Gravity.CENTER }, LinearLayout.LayoutParams(dp(26), -1))
+            list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        }
+        scroll.addView(list)
+        settingsDialog = android.app.AlertDialog.Builder(this)
+            .setTitle(tr("إعدادات DZ AGENT")).setView(scroll)
+            .setNegativeButton(tr("إغلاق"), null).create()
+        settingsDialog.setOnShowListener { styleDialog(settingsDialog) }
+        settingsDialog.show()
+        styleDialog(settingsDialog)
     }
 
     private fun showThemePicker() {
@@ -1218,9 +1317,10 @@ class ComposeActivity : Activity() {
         val accents = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
         val i = index.coerceIn(0, backgrounds.lastIndex)
         val base = backgrounds[i]
-        window.statusBarColor = base
+        window.statusBarColor = AndroidColor.TRANSPARENT
         window.navigationBarColor = base
-        window.decorView.systemUiVisibility = if (i == 3) (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
+        val edgeFlags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        window.decorView.systemUiVisibility = edgeFlags or if (i == 3) (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
@@ -1530,7 +1630,7 @@ class ComposeActivity : Activity() {
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
             setColor(surface); cornerRadius = dp(20).toFloat(); setStroke(dp(1), accent)
         })
-        dialog.window?.decorView?.let { styleDialogText(it, foreground) }
+        dialog.window?.decorView?.post { dialog.window?.decorView?.let { styleDialogText(it, foreground) } }
         for (id in listOf(-1, -2, -3)) dialog.getButton(id)?.apply {
             setTextColor(accent)
             typeface = getArabicTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD

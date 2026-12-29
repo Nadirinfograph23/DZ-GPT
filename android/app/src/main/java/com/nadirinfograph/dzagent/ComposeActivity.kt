@@ -1309,6 +1309,7 @@ class ComposeActivity : Activity() {
             isFocusable = true
             setOnClickListener { showCityPicker() }
         }
+        cityLocationButton = cityAction
         dashboard.addView(cityAction, LinearLayout.LayoutParams(-1, dp(42)).apply {
             topMargin = dp(8)
             bottomMargin = dp(8)
@@ -1395,8 +1396,67 @@ class ComposeActivity : Activity() {
             .show().also { styleDialog(it) }
     }
 
+
+    private fun requestGpsCity() {
+        val fine = Manifest.permission.ACCESS_FINE_LOCATION
+        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
+        if (ContextCompat.checkSelfPermission(this, fine) != PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(this, coarse) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(fine, coarse), 4106)
+            Toast.makeText(this, "اسمح للتطبيق بالموقع ثم اضغط GPS مجدداً", Toast.LENGTH_LONG).show()
+            return
+        }
+        val manager = getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+        val provider = manager.getBestProvider(android.location.Criteria().apply {
+            accuracy = android.location.Criteria.ACCURACY_COARSE
+            isCostAllowed = false
+        }, true)
+        if (provider == null) {
+            Toast.makeText(this, "فعّل خدمة الموقع GPS وحاول مجدداً", Toast.LENGTH_LONG).show()
+            return
+        }
+        Toast.makeText(this, "جارٍ تحديد موقعك الحالي…", Toast.LENGTH_SHORT).show()
+        var completed = false
+        val listener = object : android.location.LocationListener {
+            override fun onLocationChanged(location: android.location.Location) {
+                if (completed) return
+                completed = true
+                try { manager.removeUpdates(this) } catch (_: Exception) {}
+                getSharedPreferences("dz-agent-app", 0).edit()
+                    .putBoolean("gps-city", true).putString("gps-lat", location.latitude.toString())
+                    .putString("gps-lon", location.longitude.toString()).apply()
+                refreshDashboardData()
+            }
+            @Deprecated("Deprecated by Android")
+            override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
+            override fun onProviderEnabled(provider: String) {}
+            override fun onProviderDisabled(provider: String) {}
+        }
+        try {
+            manager.requestSingleUpdate(provider, listener, android.os.Looper.getMainLooper())
+            dashboardHandler.postDelayed({
+                if (!completed) {
+                    completed = true
+                    try { manager.removeUpdates(listener) } catch (_: Exception) {}
+                    val recent = try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null }
+                    if (recent != null && System.currentTimeMillis() - recent.time < 10 * 60 * 1000L) {
+                        getSharedPreferences("dz-agent-app", 0).edit()
+                            .putBoolean("gps-city", true).putString("gps-lat", recent.latitude.toString())
+                            .putString("gps-lon", recent.longitude.toString()).apply()
+                        refreshDashboardData()
+                    } else Toast.makeText(this, "لم يصل موقع حديث. تحقق من GPS وصلاحية الموقع.", Toast.LENGTH_LONG).show()
+                }
+            }, 18000L)
+        } catch (_: SecurityException) {
+            Toast.makeText(this, "تعذّر الوصول إلى الموقع", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "تعذّر تشغيل تحديد الموقع على هذا الجهاز", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun refreshDashboardData() {
         val city = selectedCity()
+        cityLocationButton?.text = "📍  ${city.first}     تغيير الموقع  ⌄"
         weatherLabel?.text = "الطقس في ${city.first}: جارٍ التحديث…"
         prayerLabel?.text = "مواقيت الصلاة والأذان: جارٍ التحديث…"
         Thread {

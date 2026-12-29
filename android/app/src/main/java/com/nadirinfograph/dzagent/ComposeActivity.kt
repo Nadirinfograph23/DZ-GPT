@@ -703,6 +703,7 @@ class ComposeActivity : Activity() {
                 pair.forEach { destination ->
                     val card = LinearLayout(this).apply {
                         orientation = LinearLayout.HORIZONTAL
+                        layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
                         gravity = android.view.Gravity.CENTER_VERTICAL
                         setPadding(dp(10), dp(9), dp(9), dp(9))
                         background = android.graphics.drawable.GradientDrawable().apply {
@@ -744,6 +745,7 @@ class ComposeActivity : Activity() {
                     card.addView(icon, LinearLayout.LayoutParams(dp(62), dp(62)))
                     val labels = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
+                        layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
                         gravity = android.view.Gravity.CENTER_VERTICAL
                         setPadding(dp(9), 0, 0, 0)
                     }
@@ -1971,21 +1973,46 @@ class ComposeActivity : Activity() {
     }
 
     private fun showBrightnessControl() {
-        val seek=android.widget.SeekBar(this).apply {
-            max=100
-            progress=getSharedPreferences("dz-agent-app", 0).getInt("screen-brightness", 70)
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val seek = android.widget.SeekBar(this).apply {
+            max = 100
+            progress = prefs.getInt("screen-brightness", 70).coerceIn(10, 100)
         }
-        val box=LinearLayout(this).apply{setPadding(dp(24),dp(12),dp(24),dp(8));addView(seek)}
-        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("سطوع الشاشة")).setView(box)
-            .setPositiveButton(tr("تطبيق")){_,_->
-                val value = seek.progress.coerceIn(10, 100)
-                getSharedPreferences("dz-agent-app", 0).edit().putInt("screen-brightness", value).apply()
-                window.attributes=window.attributes.apply{screenBrightness=value/100f}
+        val valueLabel = TextView(this).apply {
+            text = seek.progress.toString() + "%"
+            gravity = android.view.Gravity.CENTER
+            textSize = 13f
+        }
+        seek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: android.widget.SeekBar?, value: Int, fromUser: Boolean) {
+                val safe = value.coerceIn(10, 100)
+                valueLabel.text = safe.toString() + "%"
+                if (fromUser) setWindowBrightness(safe)
             }
-            .setNegativeButton(tr("إلغاء"),null).create()
+            override fun onStartTrackingTouch(bar: android.widget.SeekBar?) {}
+            override fun onStopTrackingTouch(bar: android.widget.SeekBar?) {}
+        })
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(12), dp(22), dp(8))
+            addView(valueLabel)
+            addView(seek)
+        }
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("سطوع الشاشة")).setView(box)
+            .setPositiveButton(tr("حفظ")) { _, _ ->
+                prefs.edit().putInt("screen-brightness", seek.progress.coerceIn(10, 100)).apply()
+                setWindowBrightness(seek.progress)
+            }
+            .setNegativeButton(tr("إلغاء")) { _, _ -> applySavedBrightness() }.create()
         dialog.setOnShowListener { styleDialog(dialog) }
         dialog.show()
         styleDialog(dialog)
+    }
+
+    private fun setWindowBrightness(value: Int) {
+        val params = window.attributes
+        params.screenBrightness = value.coerceIn(10, 100) / 100f
+        window.attributes = params
     }
 
     private fun showClockStylePicker() {
@@ -2178,13 +2205,53 @@ class ComposeActivity : Activity() {
     }
 
     private fun showAboutDeveloper() {
-        val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=android.view.Gravity.CENTER;setPadding(dp(20),dp(16),dp(20),dp(16))}
-        val avatar=TextView(this).apply{text="NI";textSize=24f;gravity=android.view.Gravity.CENTER;setTextColor(AndroidColor.WHITE);background=android.graphics.drawable.GradientDrawable().apply{shape=android.graphics.drawable.GradientDrawable.OVAL;setColor(0xFF1D5688.toInt());setStroke(dp(2),0xFFD7B56D.toInt())}}
-        box.addView(avatar,LinearLayout.LayoutParams(dp(72),dp(72)))
-        box.addView(TextView(this).apply{text="نذير حوامرية\\nالمطوّر ومؤسس DZ AGENT\\nNADIR INFOGRAPH • الجزائر";gravity=android.view.Gravity.CENTER;textSize=15f;setTextColor(0xFFE8C47B.toInt());setPadding(0,dp(12),0,0)})
-        android.app.AlertDialog.Builder(this).setTitle("حول DZ AGENT").setView(box)
-            .setPositiveButton("صفحة المطوّر على Facebook"){_,_->openFacebookPage()}
-            .setNegativeButton("إغلاق",null).show()
+        val light = activeThemeIndex == 3
+        val surface = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())[activeThemeIndex]
+        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[activeThemeIndex]
+        val foreground = if (light) 0xFF252B34.toInt() else AndroidColor.WHITE
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(22), dp(20), dp(22), dp(18))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(surface, (surface and 0x00FFFFFF) or 0xEE000000.toInt())
+            ).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), accent) }
+        }
+        val avatar = TextView(this).apply {
+            text = "NI"; textSize = 26f; gravity = android.view.Gravity.CENTER
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            setTextColor(AndroidColor.WHITE)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFF1D5688.toInt()); setStroke(dp(3), accent)
+            }
+            elevation = dp(5).toFloat()
+        }
+        box.addView(avatar, LinearLayout.LayoutParams(dp(82), dp(82)))
+        box.addView(TextView(this).apply {
+            text = "نذير حوامرية"; textSize = 21f; gravity = android.view.Gravity.CENTER
+            setTextColor(accent)
+            typeface = getArabicTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD
+            setPadding(0, dp(14), 0, dp(4))
+        })
+        box.addView(TextView(this).apply {
+            text = tr("المطوّر ومؤسس DZ AGENT") + "\nNADIR INFOGRAPH • الجزائر"
+            gravity = android.view.Gravity.CENTER; textSize = 13f; setTextColor(foreground)
+            setLineSpacing(dp(4).toFloat(), 1f)
+        })
+        box.addView(View(this).apply { setBackgroundColor((accent and 0x00FFFFFF) or 0x66000000) },
+            LinearLayout.LayoutParams(dp(90), dp(1)).apply { topMargin = dp(16); bottomMargin = dp(14) })
+        box.addView(TextView(this).apply {
+            text = "ذكاء • معرفة • إبداع"; gravity = android.view.Gravity.CENTER
+            textSize = 12f; setTextColor(foreground); alpha = .78f
+        })
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("حول DZ AGENT")).setView(box)
+            .setPositiveButton(tr("صفحة المطوّر على Facebook")) { _, _ -> openFacebookPage() }
+            .setNegativeButton(tr("إغلاق"), null).create()
+        dialog.setOnShowListener { styleDialog(dialog) }
+        dialog.show()
+        styleDialog(dialog)
     }
 
     private fun applyAgentAndroidStyle() {

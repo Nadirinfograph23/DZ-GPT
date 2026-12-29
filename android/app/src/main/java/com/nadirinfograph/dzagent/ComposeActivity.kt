@@ -716,17 +716,34 @@ class ComposeActivity : Activity() {
                         contentDescription = destination.title + "، " + destination.subtitle
                         setOnClickListener { navigate(destination.route) }
                     }
-                    val icon = TextView(this).apply {
-                        text = destination.icon
-                        textSize = 29f
-                        gravity = android.view.Gravity.CENTER
-                        setTextColor(destination.accent)
-                        background = android.graphics.drawable.GradientDrawable().apply {
-                            setColor(0xFF1C3048.toInt())
-                            cornerRadius = dp(12).toFloat()
+                    val icon = FrameLayout(this).apply {
+                        background = android.graphics.drawable.GradientDrawable(
+                            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                            intArrayOf(0xFF527CA8.toInt(), destination.accent, 0xFF14263D.toInt())
+                        ).apply {
+                            cornerRadius = dp(17).toFloat()
+                            setStroke(dp(1), 0x88FFFFFF.toInt())
                         }
+                        elevation = dp(5).toFloat()
                     }
-                    card.addView(icon, LinearLayout.LayoutParams(dp(54), dp(54)))
+                    icon.addView(TextView(this).apply {
+                        text = destination.icon
+                        textSize = 31f
+                        gravity = android.view.Gravity.CENTER
+                        setTextColor(AndroidColor.WHITE)
+                        setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), 0x99000000.toInt())
+                        typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    }, FrameLayout.LayoutParams(-1, -1))
+                    icon.addView(View(this).apply {
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            shape = android.graphics.drawable.GradientDrawable.OVAL
+                            setColor(0x38FFFFFF)
+                        }
+                        alpha = .8f
+                    }, FrameLayout.LayoutParams(dp(16), dp(8), android.view.Gravity.TOP or android.view.Gravity.START).apply {
+                        leftMargin = dp(7); topMargin = dp(6)
+                    })
+                    card.addView(icon, LinearLayout.LayoutParams(dp(62), dp(62)))
                     val labels = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
                         gravity = android.view.Gravity.CENTER_VERTICAL

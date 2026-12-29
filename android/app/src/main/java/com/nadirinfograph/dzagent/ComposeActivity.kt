@@ -52,6 +52,7 @@ class ComposeActivity : Activity() {
     private lateinit var homeFacebookButton: TextView
     private lateinit var homeCertificateButton: TextView
     private lateinit var homeChatButton: TextView
+    private lateinit var notificationButton: TextView
     private var currentRoute = "/"
     private lateinit var webView: WebView
     private lateinit var loading: ProgressBar
@@ -881,10 +882,22 @@ class ComposeActivity : Activity() {
             gravity = android.view.Gravity.CENTER
             setPadding(0, dp(7), 0, dp(5))
         }
+        notificationButton = createShellAction(inboxButtonLabel(), "الإشعارات والرسائل") {
+            showInbox()
+        }.apply {
+            textSize = 14f
+            setTextColor(0xFFFF7777.toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF3A2029.toInt())
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), 0xFF8D3C4A.toInt())
+            }
+        }
         val fbLink = createShellAction("f", "صفحة المطور على Facebook") {
             openFacebookPage()
         }
         val certLink = createShellAction("★", "شهادة DZ AGENT") { navigate("/certificate"); closeDrawer() }
+        drawerLinks.addView(notificationButton, LinearLayout.LayoutParams(dp(66), dp(40)).apply { marginEnd = dp(8) })
         drawerLinks.addView(fbLink, LinearLayout.LayoutParams(dp(46), dp(40)).apply { marginEnd = dp(8) })
         drawerLinks.addView(certLink, LinearLayout.LayoutParams(dp(46), dp(40)))
         panel.addView(drawerLinks, LinearLayout.LayoutParams(-1, -2))
@@ -1021,6 +1034,37 @@ class ComposeActivity : Activity() {
           })();
         """.trimIndent()
         webView.evaluateJavascript(js, null)
+    }
+
+    private fun inboxButtonLabel(): String {
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val read = prefs.getBoolean("inbox-welcome-read", false) && prefs.getBoolean("inbox-update-read", false)
+        return if (read) "🔔" else "🔔 2"
+    }
+
+    private fun showInbox() {
+        val messages = listOf(
+            Triple("welcome", tr("مرحباً بك في DZ AGENT"), tr("استكشف المساعد الذكي وأقسام المنصة من القائمة الرئيسية.")),
+            Triple("update", tr("رسالة من فريق التطوير"), tr("يتم تطوير تجربة Android تدريجياً مع الحفاظ على وظائف الموقع. ستظهر هنا إعلانات المنصة التي تُضاف إلى التطبيق."))
+        )
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val labels = messages.map { (_, title, body) ->
+            (if (prefs.getBoolean("inbox-${it.first}-read", false)) "✓ " else "● ") + title + "\\n" + body
+        }.toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(tr("صندوق الوارد"))
+            .setItems(labels) { dialog, index ->
+                val id = messages[index].first
+                prefs.edit().putBoolean("inbox-${id}-read", true).apply()
+                notificationButton.text = inboxButtonLabel()
+                android.app.AlertDialog.Builder(this)
+                    .setTitle(messages[index].second)
+                    .setMessage(messages[index].third)
+                    .setPositiveButton(tr("حسناً"), null)
+                    .show()
+            }
+            .setNegativeButton(tr("إغلاق"), null)
+            .show()
     }
 
     private fun showSettings() {

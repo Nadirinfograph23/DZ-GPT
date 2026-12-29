@@ -249,7 +249,7 @@ class ComposeActivity : Activity() {
             webView.evaluateJavascript("document.querySelector('.dz-refresh-chat-btn')?.click()", null)
         }.apply { textSize = 25f; visibility = View.GONE }
         homeFacebookButton = createShellAction("f", "صفحة المطور على Facebook") {
-            openExternal(Uri.parse("https://www.facebook.com/nadir.infograph.2025/"))
+            openFacebookPage()
         }.apply { textSize = 20f; visibility = View.GONE }
         homeCertificateButton = createShellAction("★", "شهادة DZ AGENT") {
             navigate("/certificate")
@@ -845,7 +845,7 @@ class ComposeActivity : Activity() {
             setPadding(0, dp(7), 0, dp(5))
         }
         val fbLink = createShellAction("f", "صفحة المطور على Facebook") {
-            openExternal(Uri.parse("https://www.facebook.com/nadir.infograph.2025/"))
+            openFacebookPage()
         }
         val certLink = createShellAction("★", "شهادة DZ AGENT") { navigate("/certificate"); closeDrawer() }
         drawerLinks.addView(fbLink, LinearLayout.LayoutParams(dp(46), dp(40)).apply { marginEnd = dp(8) })
@@ -1165,7 +1165,7 @@ class ComposeActivity : Activity() {
         box.addView(avatar,LinearLayout.LayoutParams(dp(72),dp(72)))
         box.addView(TextView(this).apply{text="نذير حوامرية\\nالمطوّر ومؤسس DZ AGENT\\nNADIR INFOGRAPH • الجزائر";gravity=android.view.Gravity.CENTER;textSize=15f;setTextColor(0xFFE8C47B.toInt());setPadding(0,dp(12),0,0)})
         android.app.AlertDialog.Builder(this).setTitle("حول DZ AGENT").setView(box)
-            .setPositiveButton("صفحة المطوّر على Facebook"){_,_->openExternal(Uri.parse("https://www.facebook.com/nadir.infograph.2025/"))}
+            .setPositiveButton("صفحة المطوّر على Facebook"){_,_->openFacebookPage()}
             .setNegativeButton("إغلاق",null).show()
     }
 
@@ -1349,6 +1349,19 @@ class ComposeActivity : Activity() {
             window.decorView.systemUiVisibility = 0
             ViewCompat.requestApplyInsets(root)
         }
+    }
+
+    private fun openFacebookPage() {
+        val page = Uri.parse("https://www.facebook.com/nadir.infograph.2025/")
+        // Prefer the installed Facebook app, then Facebook Lite, then the browser.
+        val packages = listOf("com.facebook.katana", "com.facebook.lite")
+        for (packageName in packages) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, page).setPackage(packageName))
+                return
+            } catch (_: ActivityNotFoundException) { }
+        }
+        openExternal(page)
     }
 
     private fun openExternal(uri: Uri): Boolean {

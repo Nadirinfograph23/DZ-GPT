@@ -1161,7 +1161,7 @@ class ComposeActivity : Activity() {
     private fun showThemePicker() {
         val names=arrayOf("أزرق ليلي وذهبي","زمردي","بنفسجي ملكي","فاتح").map { tr(it) }.toTypedArray()
         val selected=getSharedPreferences("dz-agent-app",0).getInt("theme",0)
-        android.app.AlertDialog.Builder(this).setTitle(tr("اختر الثيم"))
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("اختر الثيم"))
             .setSingleChoiceItems(names,selected){d,i->
                 getSharedPreferences("dz-agent-app",0).edit().putInt("theme",i).apply()
                 applyTheme(i)

@@ -16,6 +16,8 @@ on:
     paths:
       - 'workers/dz-push-registry.js'
       - 'tests/dz-push-registry.test.js'
+      - 'workers/dz-push-sender.js'
+      - 'tests/dz-push-sender.test.js'
       - '.github/workflows/dz-push-registry-ci.yml'
 
 permissions:

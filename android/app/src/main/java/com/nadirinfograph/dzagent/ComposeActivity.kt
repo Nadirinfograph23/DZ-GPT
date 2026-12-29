@@ -1334,8 +1334,8 @@ class ComposeActivity : Activity() {
         val value = if (muted) "true" else "false"
         val script = """
             (function(){
-              var muted = $value;
-              function apply(el){ try { el.muted = muted; if (muted) el.volume = 0; } catch(e){} }
+              window.__dzAgentMediaMuted = $value;
+              function apply(el){ try { el.muted = window.__dzAgentMediaMuted; } catch(e){} }
               document.querySelectorAll('audio,video').forEach(apply);
               if (!window.__dzAgentMediaObserver) {
                 window.__dzAgentMediaObserver = new MutationObserver(function(records){

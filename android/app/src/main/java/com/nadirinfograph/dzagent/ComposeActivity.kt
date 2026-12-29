@@ -63,6 +63,7 @@ class ComposeActivity : Activity() {
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var lastMainFrameError = false
     private var refreshFab: TextView? = null
+    private lateinit var loadingOverlay: LinearLayout
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -269,6 +270,51 @@ class ComposeActivity : Activity() {
         homePanel = createHomePanel()
         content.addView(webView, FrameLayout.LayoutParams(-1, -1))
         content.addView(homePanel, FrameLayout.LayoutParams(-1, -1))
+        loadingOverlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(26), dp(22), dp(26), dp(22))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xF0101E33.toInt())
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), 0xFFD7B56D.toInt())
+            }
+            elevation = dp(12).toFloat()
+            visibility = View.GONE
+            alpha = 0f
+            addView(TextView(this@ComposeActivity).apply {
+                text = "DZ"
+                textSize = 30f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                gravity = android.view.Gravity.CENTER
+                setTextColor(AndroidColor.WHITE)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(0xFF1D5688.toInt())
+                    setStroke(dp(2), 0xFFD7B56D.toInt())
+                }
+            }, LinearLayout.LayoutParams(dp(76), dp(76)))
+            addView(TextView(this@ComposeActivity).apply {
+                text = "DZ AGENT"
+                textSize = 17f
+                letterSpacing = 0.12f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(0xFFE8C47B.toInt())
+                gravity = android.view.Gravity.CENTER
+                setPadding(0, dp(12), 0, dp(5))
+            })
+            addView(TextView(this@ComposeActivity).apply {
+                text = "جارٍ تحضير تجربتك..."
+                textSize = 13f
+                setTextColor(0xFFD3DCE9.toInt())
+                gravity = android.view.Gravity.CENTER
+            })
+            addView(ProgressBar(this@ComposeActivity).apply {
+                isIndeterminate = true
+                indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFFD7B56D.toInt())
+            }, LinearLayout.LayoutParams(dp(116), dp(4)).apply { topMargin = dp(18) })
+        }
+        content.addView(loadingOverlay, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER))
         shell.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
         shell.addView(loading, LinearLayout.LayoutParams(-1, dp(3)))
         bottomBar = createBottomBar()
@@ -980,6 +1026,11 @@ class ComposeActivity : Activity() {
         root.setBackgroundColor(base)
         shell.setBackgroundColor(base)
         webView.setBackgroundColor(base)
+        loadingOverlay.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(when (i) { 1 -> 0xF010352D.toInt(); 2 -> 0xF02B1D40.toInt(); 3 -> 0xF0FFFFFF.toInt(); else -> 0xF0101E33.toInt() })
+            cornerRadius = dp(22).toFloat()
+            setStroke(dp(1), accents[i])
+        }
         homePanel.setBackgroundColor(base)
         bottomBar.setBackgroundColor(surfaces[i])
         refreshFab?.background = android.graphics.drawable.GradientDrawable().apply {
@@ -1093,11 +1144,17 @@ class ComposeActivity : Activity() {
 
         override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
             loading.visibility = View.VISIBLE
+            loadingOverlay.visibility = View.VISIBLE
+            loadingOverlay.alpha = 0f
+            loadingOverlay.animate().alpha(1f).setDuration(180).start()
             offlinePanel.visibility = View.GONE
         }
 
         override fun onPageFinished(view: WebView, url: String) {
             loading.visibility = View.GONE
+            loadingOverlay.animate().alpha(0f).setDuration(140).withEndAction {
+                loadingOverlay.visibility = View.GONE
+            }.start()
             lastMainFrameError = false
             offlinePanel.visibility = View.GONE
             CookieManager.getInstance().flush()
@@ -1112,6 +1169,8 @@ class ComposeActivity : Activity() {
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
             if (request.isForMainFrame) {
                 loading.visibility = View.GONE
+                loadingOverlay.animate().cancel()
+                loadingOverlay.visibility = View.GONE
                 showOffline()
             }
         }

@@ -2240,7 +2240,7 @@ class ComposeActivity : Activity() {
                 intArrayOf(surface, (surface and 0x00FFFFFF) or 0xEE000000.toInt())
             ).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), accent) }
         }
-        val avatar = TextView(this).apply {
+        val avatarFallback = TextView(this).apply {
             text = "NI"; textSize = 26f; gravity = android.view.Gravity.CENTER
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             setTextColor(AndroidColor.WHITE)
@@ -2250,7 +2250,22 @@ class ComposeActivity : Activity() {
             }
             elevation = dp(5).toFloat()
         }
-        box.addView(avatar, LinearLayout.LayoutParams(dp(82), dp(82)))
+        val avatarFrame = FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFF1D5688.toInt()); setStroke(dp(3), accent)
+            }
+            clipToOutline = true
+            elevation = dp(5).toFloat()
+            addView(avatarFallback, FrameLayout.LayoutParams(-1, -1))
+        }
+        val avatarImage = android.widget.ImageView(this).apply {
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            visibility = View.GONE
+        }
+        avatarFrame.addView(avatarImage, FrameLayout.LayoutParams(-1, -1))
+        box.addView(avatarFrame, LinearLayout.LayoutParams(dp(92), dp(92)))
+        loadDeveloperFacebookAvatar(avatarImage, avatarFallback)
         box.addView(TextView(this).apply {
             text = "نذير حوامرية"; textSize = 21f; gravity = android.view.Gravity.CENTER
             setTextColor(accent)
@@ -2274,6 +2289,34 @@ class ComposeActivity : Activity() {
         dialog.setOnShowListener { styleDialog(dialog) }
         dialog.show()
         styleDialog(dialog)
+    }
+
+    private fun loadDeveloperFacebookAvatar(
+        imageView: android.widget.ImageView,
+        fallbackView: TextView
+    ) {
+        // Public profile-picture redirect; if Facebook blocks anonymous access, keep the initials.
+        Thread {
+            try {
+                val connection = java.net.URL("https://www.facebook.com/nadir.infograph.2025/picture?type=large")
+                    .openConnection() as java.net.HttpURLConnection
+                connection.instanceFollowRedirects = true
+                connection.connectTimeout = 9000
+                connection.readTimeout = 9000
+                connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+                connection.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+                connection.connect()
+                val bitmap = connection.inputStream.use { android.graphics.BitmapFactory.decodeStream(it) }
+                connection.disconnect()
+                if (bitmap != null) dashboardHandler.post {
+                    imageView.setImageBitmap(bitmap)
+                    imageView.visibility = View.VISIBLE
+                    fallbackView.visibility = View.GONE
+                }
+            } catch (_: Exception) {
+                // Preserve the designed NI avatar when the profile is private or Facebook blocks hotlinking.
+            }
+        }.start()
     }
 
     private fun applyAgentAndroidStyle() {

@@ -88,6 +88,7 @@ class ComposeActivity : Activity() {
     private var cachedArabicTypeface: android.graphics.Typeface? = null
     private var cachedLatinTypeface: android.graphics.Typeface? = null
     private var cachedArabicFontBase64: String? = null
+    private var cachedLatinFontBase64: String? = null
     private var dashboardRequestId: Long = 0L
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val clockTicker = object : Runnable { override fun run() { val now = java.util.Date(); clockLabel?.text = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(now); dateLabel?.text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(now); dashboardHandler.postDelayed(this, 1000L) } }
@@ -2077,6 +2078,7 @@ class ComposeActivity : Activity() {
             .setSingleChoiceItems(labels, selected) { d, which ->
                 prefs.edit().putString("latin-font", keys[which]).apply()
                 cachedLatinTypeface = null
+                cachedLatinFontBase64 = null
                 applyTheme(activeThemeIndex)
                 d.dismiss()
                 Toast.makeText(this, "Latin font applied", Toast.LENGTH_SHORT).show()
@@ -2386,14 +2388,35 @@ class ComposeActivity : Activity() {
         }.start()
     }
 
+    private fun getLatinFontBase64(): String? {
+        cachedLatinFontBase64?.let { return it }
+        val key = getSharedPreferences("dz-agent-app", 0).getString("latin-font", "inter") ?: "inter"
+        val asset = when (key) {
+            "figtree" -> "Figtree-Variable.ttf"
+            "rubik" -> "Rubik-Variable.ttf"
+            "montserrat" -> "Montserrat-Variable.ttf"
+            else -> "Inter-Variable.ttf"
+        }
+        return try {
+            assets.open(asset).use { input ->
+                android.util.Base64.encodeToString(input.readBytes(), android.util.Base64.NO_WRAP)
+                    .also { cachedLatinFontBase64 = it }
+            }
+        } catch (_: Exception) { null }
+    }
+
     private fun applyAgentAndroidStyle() {
-        val embeddedFont = getArabicFontBase64()?.let { encoded ->
-            "@font-face{font-family:'DZ Naskh';src:url(data:font/ttf;base64,$encoded) format('truetype');font-style:normal;font-weight:100 900;font-display:swap}"
+        val arabicFace = getArabicFontBase64()?.let { encoded ->
+            "@font-face{font-family:'DZ Arabic';src:url(data:font/ttf;base64,$encoded) format('truetype');font-style:normal;font-weight:100 900;font-display:swap}"
         }.orEmpty()
+        val latinFace = getLatinFontBase64()?.let { encoded ->
+            "@font-face{font-family:'DZ Latin';src:url(data:font/ttf;base64,$encoded) format('truetype');font-style:normal;font-weight:100 900;font-display:swap}"
+        }.orEmpty()
+        val embeddedFont = arabicFace + latinFace
         val css = embeddedFont + """
             html,body,#root{width:100%!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;overflow:hidden!important}
             .dza-layout{display:flex!important;flex-direction:row!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;background:#0b1220!important;color:#edf2fa!important}
-            .dza-layout,.dza-layout *:not(svg):not(path){font-family:'DZ Naskh','Noto Naskh Arabic','Noto Naskh',serif!important}
+            .dza-layout,.dza-layout *:not(svg):not(path){font-family:'DZ Latin','DZ Arabic','Noto Naskh Arabic',sans-serif!important}
             .dza-sidebar{flex:0 0 auto!important}
             .dza-main{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important}
             .dz-agent-header{display:none!important}

@@ -55,6 +55,7 @@ class ComposeActivity : Activity() {
     private lateinit var homeCertificateButton: TextView
     private lateinit var homeChatButton: TextView
     private lateinit var notificationButton: TextView
+    private lateinit var headerNotificationButton: TextView
     private var currentRoute = "/"
     private lateinit var webView: WebView
     private lateinit var loading: ProgressBar
@@ -237,7 +238,7 @@ class ComposeActivity : Activity() {
             text = "DZ"
             textSize = 15f
             gravity = android.view.Gravity.CENTER
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             setTextColor(AndroidColor.WHITE)
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1D5688.toInt())
@@ -259,7 +260,7 @@ class ComposeActivity : Activity() {
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
         brandText.addView(TextView(this).apply {
-            text = "منصتك الذكية الجزائرية"
+            text = ""
             textSize = 10f
             setTextColor(0xFFAAB8CC.toInt())
         })
@@ -287,6 +288,8 @@ class ComposeActivity : Activity() {
         }.apply { visibility = View.GONE }
         homeButton = createShellAction("⌂", "الرئيسية") { navigate("/") }
         val settingsButton = createShellAction("⚙", "إعدادات التطبيق") { showSettings() }
+        headerNotificationButton = createShellAction("🔔", "الإشعارات والرسائل") { showInbox() }.apply { textSize = 22f }
+        actions.addView(headerNotificationButton, LinearLayout.LayoutParams(dp(44), dp(44)))
         actions.addView(homeFacebookButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         actions.addView(homeCertificateButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         actions.addView(homeChatButton, LinearLayout.LayoutParams(dp(38), dp(44)))
@@ -560,7 +563,7 @@ class ComposeActivity : Activity() {
             gravity = android.view.Gravity.CENTER_VERTICAL
         }
         val heroBadge = TextView(this).apply {
-            text = "🇩🇿  منصة جزائرية"
+            text = ""
             textSize = 10f
             setTextColor(0xFFFFD98A.toInt())
             background = android.graphics.drawable.GradientDrawable().apply {
@@ -712,7 +715,7 @@ class ComposeActivity : Activity() {
                     }
                     val icon = TextView(this).apply {
                         text = destination.icon
-                        textSize = 20f
+                        textSize = 29f
                         gravity = android.view.Gravity.CENTER
                         setTextColor(destination.accent)
                         background = android.graphics.drawable.GradientDrawable().apply {
@@ -720,7 +723,7 @@ class ComposeActivity : Activity() {
                             cornerRadius = dp(12).toFloat()
                         }
                     }
-                    card.addView(icon, LinearLayout.LayoutParams(dp(40), dp(40)))
+                    card.addView(icon, LinearLayout.LayoutParams(dp(54), dp(54)))
                     val labels = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
                         gravity = android.view.Gravity.CENTER_VERTICAL
@@ -740,7 +743,7 @@ class ComposeActivity : Activity() {
                         maxLines = 1
                     })
                     card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-                    val params = LinearLayout.LayoutParams(0, dp(66), 1f)
+                    val params = LinearLayout.LayoutParams(0, dp(78), 1f)
                     params.setMargins(dp(4), dp(4), dp(4), dp(4))
                     row.addView(card, params)
                 }
@@ -1150,6 +1153,7 @@ class ComposeActivity : Activity() {
                 val id = messages[index].first
                 prefs.edit().putBoolean("inbox-${id}-read", true).apply()
                 notificationButton.text = inboxButtonLabel()
+                if (::headerNotificationButton.isInitialized) headerNotificationButton.text = inboxButtonLabel()
                 android.app.AlertDialog.Builder(this)
                     .setTitle(messages[index].second)
                     .setMessage(messages[index].third)
@@ -1205,6 +1209,10 @@ class ComposeActivity : Activity() {
         val base = backgrounds[i]
         window.statusBarColor = base
         window.navigationBarColor = base
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
         root.setBackgroundColor(base)
         shell.setBackgroundColor(base)
         webView.setBackgroundColor(base)
@@ -1236,6 +1244,13 @@ class ComposeActivity : Activity() {
         }
     }
 
+
+    private fun fullyVocalizedWeekday(): String {
+        val days = arrayOf("الأَحَدُ", "الاِثْنَيْنِ", "الثُّلَاثَاءُ", "الأَرْبِعَاءُ", "الخَمِيسُ", "الجُمُعَةُ", "السَّبْتُ")
+        val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
+        return days[(day - java.util.Calendar.SUNDAY).coerceIn(0, 6)]
+    }
+
     private fun addHomeDashboardWidgets(body: LinearLayout) {
         val surface = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())[activeThemeIndex]
         val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[activeThemeIndex]
@@ -1248,25 +1263,31 @@ class ComposeActivity : Activity() {
         }
         clockLabel = TextView(this).apply {
             text = "00:00:00"; textSize = 31f; gravity = android.view.Gravity.CENTER
-            setTextColor(accent); typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+            setTextColor(accent); typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }
         card.addView(clockLabel, LinearLayout.LayoutParams(-1, -2))
         card.addView(TextView(this).apply {
-            text = java.text.SimpleDateFormat("EEEE، d MMMM yyyy", java.util.Locale("ar", "DZ")).format(java.util.Date())
+            text = fullyVocalizedWeekday() + "  •  " + java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("ar", "DZ")).format(java.util.Date())
             textSize = 11f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); setPadding(0, dp(2), 0, dp(9))
         })
         weatherLabel = TextView(this).apply { text = "الطقس في باتنة: جارٍ التحديث…"; textSize = 12f; gravity = android.view.Gravity.CENTER; setTextColor(foreground) }
         card.addView(weatherLabel, LinearLayout.LayoutParams(-1, -2))
         prayerLabel = TextView(this).apply { text = "مواقيت الصلاة والأذان: جارٍ التحديث…"; textSize = 11f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); setPadding(0, dp(7), 0, 0) }
         card.addView(prayerLabel, LinearLayout.LayoutParams(-1, -2))
-        card.addView(TextView(this).apply { text = "اضغط لتغيير المدينة"; textSize = 9f; gravity = android.view.Gravity.CENTER; setTextColor(accent); setPadding(0, dp(7), 0, 0) })
+        card.addView(TextView(this).apply { text = "تغيير الموقع  ⌄"; textSize = 12f; gravity = android.view.Gravity.CENTER; setTextColor(surface); typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD); background = android.graphics.drawable.GradientDrawable().apply { setColor(accent); cornerRadius = dp(13).toFloat() }; setPadding(dp(15), dp(9), dp(15), dp(9)); isClickable = true; setOnClickListener { showCityPicker() } })
         body.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(8) })
     }
 
     private fun selectedCity(): Triple<String, Double, Double> {
         val names = arrayOf("باتنة", "الجزائر", "وهران", "قسنطينة", "سطيف", "عنابة", "بسكرة", "ورقلة", "تلمسان", "تيزي وزو")
         val coordinates = arrayOf(Pair(35.5550, 6.1741), Pair(36.7538, 3.0588), Pair(35.6971, -0.6308), Pair(36.3650, 6.6147), Pair(36.1900, 5.4100), Pair(36.9000, 7.7667), Pair(34.8500, 5.7333), Pair(31.9500, 5.3250), Pair(34.8888, -1.3169), Pair(36.7167, 4.0500))
-        val city = getSharedPreferences("dz-agent-app", 0).getString("city", "باتنة") ?: "باتنة"
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        if (prefs.getBoolean("gps-city", false)) {
+            val lat = prefs.getString("gps-lat", null)?.toDoubleOrNull()
+            val lon = prefs.getString("gps-lon", null)?.toDoubleOrNull()
+            if (lat != null && lon != null) return Triple("موقعي الحالي", lat, lon)
+        }
+        val city = prefs.getString("city", "باتنة") ?: "باتنة"
         val index = names.indexOf(city).coerceAtLeast(0)
         return Triple(names[index], coordinates[index].first, coordinates[index].second)
     }
@@ -1274,11 +1295,46 @@ class ComposeActivity : Activity() {
     private fun showCityPicker() {
         val names = arrayOf("باتنة", "الجزائر", "وهران", "قسنطينة", "سطيف", "عنابة", "بسكرة", "ورقلة", "تلمسان", "تيزي وزو")
         val selected = names.indexOf(selectedCity().first).coerceAtLeast(0)
-        val dialog = android.app.AlertDialog.Builder(this).setTitle("اختر المدينة للطقس ومواقيت الصلاة")
-            .setSingleChoiceItems(names, selected) { d, which -> getSharedPreferences("dz-agent-app", 0).edit().putString("city", names[which]).apply(); d.dismiss(); refreshDashboardData() }
+        val options = names.toMutableList().apply { add(0, "🛰️ تحديد موقعي تلقائياً عبر GPS") }
+        val dialog = android.app.AlertDialog.Builder(this).setTitle("اختر الولاية أو فعّل تحديد الموقع")
+            .setItems(options.toTypedArray()) { d, which ->
+                d.dismiss()
+                if (which == 0) requestGpsCity() else {
+                    getSharedPreferences("dz-agent-app", 0).edit().putString("city", names[which - 1]).putBoolean("gps-city", false).apply()
+                    refreshDashboardData()
+                }
+            }
             .setNegativeButton("إغلاق", null).create()
         dialog.show()
         styleDialog(dialog)
+    }
+
+
+    private fun requestGpsCity() {
+        val fine = Manifest.permission.ACCESS_FINE_LOCATION
+        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
+        if (ContextCompat.checkSelfPermission(this, fine) != PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(this, coarse) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(fine, coarse), 4106)
+            Toast.makeText(this, "اسمح بالموقع ثم اختر GPS مجدداً", Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            val manager = getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+            val location = manager.getProviders(true).mapNotNull { provider ->
+                try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null }
+            }.maxByOrNull { it.time }
+            if (location == null) {
+                Toast.makeText(this, "لم يتوفر موقع حديث. فعّل GPS وحاول مجدداً.", Toast.LENGTH_LONG).show()
+                return
+            }
+            getSharedPreferences("dz-agent-app", 0).edit()
+                .putBoolean("gps-city", true).putString("gps-lat", location.latitude.toString())
+                .putString("gps-lon", location.longitude.toString()).apply()
+            refreshDashboardData()
+        } catch (_: SecurityException) {
+            Toast.makeText(this, "تعذّر الوصول إلى الموقع", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun refreshDashboardData() {

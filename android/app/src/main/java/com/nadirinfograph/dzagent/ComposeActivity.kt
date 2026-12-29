@@ -86,6 +86,7 @@ class ComposeActivity : Activity() {
     private var prayerLabel: TextView? = null
     private var cityLocationButton: TextView? = null
     private var cachedArabicTypeface: android.graphics.Typeface? = null
+    private var cachedLatinTypeface: android.graphics.Typeface? = null
     private var cachedArabicFontBase64: String? = null
     private var dashboardRequestId: Long = 0L
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -1749,13 +1750,25 @@ class ComposeActivity : Activity() {
         } catch (_: Exception) { null }
     }
 
+    private fun getLatinTypeface(): android.graphics.Typeface? {
+        cachedLatinTypeface?.let { return it }
+        return try {
+            assets.open("Inter-Variable.ttf").use { input ->
+                val file = java.io.File(cacheDir, "Inter-Variable.ttf")
+                file.outputStream().use { output -> input.copyTo(output) }
+                android.graphics.Typeface.createFromFile(file).also { cachedLatinTypeface = it }
+            }
+        } catch (_: Exception) { null }
+    }
+
     private fun applyElegantTypeface(view: TextView) {
         val style = if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
         val value = view.text?.toString().orEmpty()
         val arabic = value.any { it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\u08A0'..'\u08FF' }
         view.typeface = if (arabic) getArabicTypeface()?.let { android.graphics.Typeface.create(it, style) }
             ?: android.graphics.Typeface.create("sans-serif", style)
-        else android.graphics.Typeface.create("sans-serif", style)
+        else getLatinTypeface()?.let { android.graphics.Typeface.create(it, style) }
+            ?: android.graphics.Typeface.create("sans-serif", style)
     }
 
     private fun applyNativeThemeTree(view: View, base: Int, surface: Int, accent: Int, light: Boolean) {

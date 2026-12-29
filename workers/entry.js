@@ -22,8 +22,9 @@ import { buildNewsAnswer } from '../lib/news-answer.js'
 import { DZChatRoom } from './dz-chat-room.js'
 import { checkCinemaSource } from '../lib/dz-cinema-source-manager.js'
 import { handleDzVisionSearch } from '../lib/dz-vision-search.js'
+import { handleDzPushRegistration, DZPushRegistry } from './dz-push-registry.js'
 
-export { DZChatRoom }
+export { DZChatRoom, DZPushRegistry }
 import { parseWorkerRss, dedupeWorkerNews } from '../lib/worker-news-rss.js'
 import { extractWorkerNewsArticle, isAllowedNewsArticleUrl } from '../lib/worker-news-article.js'
 import { isAiNewsIntent, fetchAiNewsItems, buildAiNewsAnswer } from '../lib/ai-news.js'
@@ -2906,6 +2907,11 @@ async function handleWorkerOrionDownload(request, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+
+    // Authenticated Android push-token registration; isolated from existing app APIs.
+    if (url.pathname === '/api/dz-agent/push/register' || url.pathname === '/api/dz-agent/push/unregister') {
+      return handleDzPushRegistration(request, env)
+    }
 
     // Isolated live-search skill endpoint for DZ Agent only.
     if (url.pathname === '/api/skills/live-search') return handleWorkerLiveSearchSkill(request, env);

@@ -81,7 +81,7 @@ class ComposeActivity : Activity() {
     private var nativeHeader: LinearLayout? = null
     private var clockLabel: TextView? = null
     private var dateLabel: TextView? = null
-    private var analogClockView: TextView? = null
+    private var analogClockView: android.widget.AnalogClock? = null
     private var weatherLabel: TextView? = null
     private var prayerLabel: TextView? = null
     private var cityLocationButton: TextView? = null
@@ -90,7 +90,7 @@ class ComposeActivity : Activity() {
     private var cachedArabicFontBase64: String? = null
     private var dashboardRequestId: Long = 0L
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
-    private val clockTicker = object : Runnable { override fun run() { val now = java.util.Date(); clockLabel?.text = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(now); dateLabel?.text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(now); analogClockView?.text = java.text.SimpleDateFormat("h:mm", java.util.Locale.getDefault()).format(now); dashboardHandler.postDelayed(this, 1000L) } }
+    private val clockTicker = object : Runnable { override fun run() { val now = java.util.Date(); clockLabel?.text = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(now); dateLabel?.text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(now); dashboardHandler.postDelayed(this, 1000L) } }
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -1407,9 +1407,10 @@ class ComposeActivity : Activity() {
             letterSpacing = .045f; includeFontPadding = false
         }
         clockRow.addView(clockLabel, LinearLayout.LayoutParams(0, dp(66), 1f))
-        analogClockView = TextView(this).apply {
-            text = "◷"; textSize = 54f; gravity = android.view.Gravity.CENTER; setTextColor(accent)
-            background = glass(surface, 40); visibility = View.GONE
+        analogClockView = android.widget.AnalogClock(this).apply {
+            background = glass(surface, 40)
+            visibility = View.GONE
+            elevation = dp(2).toFloat()
         }
         clockRow.addView(analogClockView, LinearLayout.LayoutParams(dp(70), dp(70)))
         dashboard.addView(clockRow, LinearLayout.LayoutParams(-1, -2))
@@ -1465,7 +1466,15 @@ class ComposeActivity : Activity() {
         metricRow.addView(weatherLabel, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
         metricRow.addView(prayerLabel, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
         dashboard.addView(metricRow)
-        body.addView(dashboard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(11); bottomMargin = dp(8) })
+        dashboard.addView(TextView(this).apply {
+            text = "◇ ◆ ◇ ◆ ◇ ◆ ◇ ◆ ◇"
+            textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(accent)
+            alpha = .58f
+            letterSpacing = .12f
+        }, LinearLayout.LayoutParams(-1, dp(20)).apply { topMargin = dp(8) })
+        body.addView(dashboard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(8) })
     }
 
     private val algerianWilayas = listOf(

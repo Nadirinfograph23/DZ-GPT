@@ -1076,24 +1076,23 @@ class ComposeActivity : Activity() {
                 0 -> showThemePicker()
                 1 -> showLanguagePicker()
                 2 -> showBrightnessControl()
-                3 -> android.app.AlertDialog.Builder(this).setMessage("مسح الملفات المؤقتة فقط؟ لن تُحذف ملفاتك أو حساباتك.")
-                    .setPositiveButton("مسح") { _, _ -> webView.clearCache(true); Toast.makeText(this,"تم مسح الكاش",Toast.LENGTH_SHORT).show() }
-                    .setNegativeButton("إلغاء",null).show()
+                3 -> android.app.AlertDialog.Builder(this).setMessage(tr("مسح الملفات المؤقتة فقط؟ لن تُحذف ملفاتك أو حساباتك."))
+                    .setPositiveButton(tr("مسح")) { _, _ -> webView.clearCache(true); Toast.makeText(this,tr("تم مسح الكاش"),Toast.LENGTH_SHORT).show() }
+                    .setNegativeButton(tr("إلغاء"),null).show()
                 4 -> showDownloads()
                 5 -> showAboutDeveloper()
             }}.setNegativeButton("إغلاق",null).show()
     }
 
     private fun showThemePicker() {
-        val names=arrayOf("أزرق ليلي وذهبي","زمردي","بنفسجي ملكي","فاتح")
-        val colors=arrayOf(0xFF091321.toInt(),0xFF071B18.toInt(),0xFF160F25.toInt(),0xFFF4F1EA.toInt())
+        val names=arrayOf("أزرق ليلي وذهبي","زمردي","بنفسجي ملكي","فاتح").map { tr(it) }.toTypedArray()
         val selected=getSharedPreferences("dz-agent-app",0).getInt("theme",0)
-        android.app.AlertDialog.Builder(this).setTitle("اختر الثيم")
+        android.app.AlertDialog.Builder(this).setTitle(tr("اختر الثيم"))
             .setSingleChoiceItems(names,selected){d,i->
                 getSharedPreferences("dz-agent-app",0).edit().putInt("theme",i).apply()
                 applyTheme(i)
                 d.dismiss()
-            }.setNegativeButton("إلغاء",null).show()
+            }.setNegativeButton(tr("إلغاء"),null).show()
     }
 
     private fun applySavedTheme() {
@@ -1234,9 +1233,9 @@ class ComposeActivity : Activity() {
     private fun showBrightnessControl() {
         val seek=android.widget.SeekBar(this).apply{max=100;progress=70}
         val box=LinearLayout(this).apply{setPadding(dp(24),dp(12),dp(24),dp(8));addView(seek)}
-        android.app.AlertDialog.Builder(this).setTitle("سطوع الشاشة").setView(box)
-            .setPositiveButton("تطبيق"){_,_->window.attributes=window.attributes.apply{screenBrightness=seek.progress.coerceAtLeast(10)/100f}}
-            .setNegativeButton("إلغاء",null).show()
+        android.app.AlertDialog.Builder(this).setTitle(tr("سطوع الشاشة")).setView(box)
+            .setPositiveButton(tr("تطبيق")){_,_->window.attributes=window.attributes.apply{screenBrightness=seek.progress.coerceAtLeast(10)/100f}}
+            .setNegativeButton(tr("إلغاء"),null).show()
     }
 
     private fun showDownloads() {

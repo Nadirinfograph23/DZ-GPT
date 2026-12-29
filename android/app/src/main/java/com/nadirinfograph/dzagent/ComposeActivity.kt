@@ -68,6 +68,11 @@ class ComposeActivity : Activity() {
     private var lastMainFrameError = false
     private var refreshFab: TextView? = null
     private lateinit var loadingOverlay: LinearLayout
+    private var splashOverlay: FrameLayout? = null
+    private var splashLogo: TextView? = null
+    private var splashRing: View? = null
+    private var splashTitle: TextView? = null
+    private var splashSubtitle: TextView? = null
     private var pendingRenameDownloadId: Long? = null
     private var pendingRenameSource: Uri? = null
     private var pendingRenameMime: String = "application/octet-stream"
@@ -414,13 +419,17 @@ class ComposeActivity : Activity() {
             android.view.Gravity.BOTTOM or android.view.Gravity.END).apply {
             marginEnd = dp(16); bottomMargin = dp(82)
         })
+        splashOverlay = createSplashOverlay()
+        root.addView(splashOverlay, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        playSplashEntrance()
+        root.postDelayed({ dismissSplashOverlay() }, 2450L)
         androidx.core.view.WindowInsetsControllerCompat(window, root).apply {
             isAppearanceLightStatusBars = (activeThemeIndex == 3)
             isAppearanceLightNavigationBars = (activeThemeIndex == 3)
         }
         ViewCompat.requestApplyInsets(root)
-        root.postDelayed({ showOnboardingStep(0) }, 1200)
+        root.postDelayed({ showOnboardingStep(0) }, 2900L)
 
         if (savedInstanceState != null) {
             currentRoute = savedInstanceState.getString("currentRoute", "/") ?: "/"
@@ -1856,6 +1865,198 @@ class ComposeActivity : Activity() {
             window.decorView.systemUiVisibility = 0
             ViewCompat.requestApplyInsets(root)
         }
+    }
+
+    private fun createSplashOverlay(): FrameLayout {
+        val gold = 0xFFD9B66F.toInt()
+        val overlay = FrameLayout(this).apply {
+            setBackgroundColor(0xFF071426.toInt())
+            isClickable = true
+            isFocusable = true
+        }
+        val ornament = object : View(this) {
+            private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                style = android.graphics.Paint.Style.STROKE
+                strokeWidth = dp(1).toFloat()
+                color = 0x28D9B66F
+            }
+            override fun onDraw(canvas: android.graphics.Canvas) {
+                super.onDraw(canvas)
+                val step = dp(78).toFloat()
+                var y = -step
+                while (y < height + step) {
+                    var x = -step
+                    while (x < width + step) {
+                        canvas.save()
+                        canvas.translate(x, y)
+                        val d = dp(19).toFloat()
+                        val path = android.graphics.Path().apply {
+                            moveTo(0f, -d); lineTo(d, 0f); lineTo(0f, d); lineTo(-d, 0f); close()
+                            moveTo(0f, -d * 0.58f); lineTo(d * 0.58f, 0f); lineTo(0f, d * 0.58f); lineTo(-d * 0.58f, 0f); close()
+                        }
+                        canvas.drawPath(path, paint)
+                        canvas.drawCircle(0f, 0f, d * 1.45f, paint)
+                        canvas.restore()
+                        x += step
+                    }
+                    y += step
+                }
+                paint.alpha = 72
+                val inset = dp(17).toFloat()
+                canvas.drawRoundRect(inset, inset, width - inset, height - inset, dp(18).toFloat(), dp(18).toFloat(), paint)
+                val corner = dp(30).toFloat()
+                val edge = dp(24).toFloat()
+                val corners = arrayOf(
+                    floatArrayOf(edge, edge, 1f, 1f),
+                    floatArrayOf(width - edge, edge, -1f, 1f),
+                    floatArrayOf(edge, height - edge, 1f, -1f),
+                    floatArrayOf(width - edge, height - edge, -1f, -1f)
+                )
+                corners.forEach { p ->
+                    canvas.drawLine(p[0], p[1], p[0] + corner * p[2], p[1], paint)
+                    canvas.drawLine(p[0], p[1], p[0], p[1] + corner * p[3], paint)
+                }
+            }
+        }
+        overlay.addView(ornament, FrameLayout.LayoutParams(-1, -1))
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(28), dp(24), dp(28), dp(24))
+        }
+        val logoFrame = FrameLayout(this)
+        val ring = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(AndroidColor.TRANSPARENT)
+                setStroke(dp(2), gold)
+            }
+            alpha = 0.78f
+        }
+        splashRing = ring
+        logoFrame.addView(ring, FrameLayout.LayoutParams(dp(132), dp(132), android.view.Gravity.CENTER))
+        val logo = TextView(this).apply {
+            text = "DZ"
+            textSize = 35f
+            letterSpacing = 0.08f
+            gravity = android.view.Gravity.CENTER
+            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+            setTextColor(AndroidColor.WHITE)
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF28618E.toInt(), 0xFF102D4B.toInt())
+            ).apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setStroke(dp(2), gold)
+            }
+            elevation = dp(12).toFloat()
+        }
+        splashLogo = logo
+        logoFrame.addView(logo, FrameLayout.LayoutParams(dp(104), dp(104), android.view.Gravity.CENTER))
+        content.addView(logoFrame, LinearLayout.LayoutParams(dp(148), dp(148)).apply { bottomMargin = dp(25) })
+
+        val title = TextView(this).apply {
+            text = "DZ AGENT"
+            textSize = 27f
+            letterSpacing = 0.16f
+            gravity = android.view.Gravity.CENTER
+            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+            setTextColor(0xFFF0D18B.toInt())
+        }
+        splashTitle = title
+        content.addView(title, LinearLayout.LayoutParams(-2, -2))
+
+        val subtitle = TextView(this).apply {
+            text = "منصتك الذكية الجزائرية"
+            textSize = 15f
+            gravity = android.view.Gravity.CENTER
+            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL)
+            setTextColor(0xFFD6DFEB.toInt())
+            letterSpacing = 0.025f
+        }
+        splashSubtitle = subtitle
+        content.addView(subtitle, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(10) })
+
+        val divider = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0x99D9B66F.toInt())
+                cornerRadius = dp(2).toFloat()
+            }
+        }
+        content.addView(divider, LinearLayout.LayoutParams(dp(72), dp(2)).apply { topMargin = dp(24) })
+        content.addView(TextView(this).apply {
+            text = "ذكاء • معرفة • إبداع"
+            textSize = 11f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFFAABBD0.toInt())
+            letterSpacing = 0.12f
+        }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(13) })
+        overlay.addView(content, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.CENTER))
+
+        overlay.addView(TextView(this).apply {
+            text = "WELCOME TO DZ AGENT"
+            textSize = 9f
+            letterSpacing = 0.22f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0x7798B0C8)
+        }, FrameLayout.LayoutParams(-1, dp(36), android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL).apply {
+            bottomMargin = dp(28)
+        })
+        return overlay
+    }
+
+    private fun playSplashEntrance() {
+        splashLogo?.apply {
+            alpha = 0f
+            scaleX = 0.58f
+            scaleY = 0.58f
+            rotation = -16f
+            animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f)
+                .setDuration(780L)
+                .setInterpolator(android.view.animation.OvershootInterpolator(1.15f))
+                .start()
+        }
+        splashRing?.apply {
+            alpha = 0f
+            scaleX = 0.72f
+            scaleY = 0.72f
+            animate().alpha(0.82f).scaleX(1f).scaleY(1f).setDuration(900L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+            android.animation.ObjectAnimator.ofFloat(this, View.ROTATION, 0f, 360f).apply {
+                duration = 12000L
+                repeatCount = android.animation.ValueAnimator.INFINITE
+                interpolator = android.view.animation.LinearInterpolator()
+                start()
+            }
+        }
+        splashTitle?.apply {
+            alpha = 0f
+            translationY = dp(18).toFloat()
+            animate().alpha(1f).translationY(0f).setStartDelay(300L).setDuration(620L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        }
+        splashSubtitle?.apply {
+            alpha = 0f
+            translationY = dp(12).toFloat()
+            animate().alpha(1f).translationY(0f).setStartDelay(520L).setDuration(650L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        }
+    }
+
+    private fun dismissSplashOverlay() {
+        val overlay = splashOverlay ?: return
+        overlay.animate().alpha(0f).setDuration(460L)
+            .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
+            .withEndAction {
+                (overlay.parent as? android.view.ViewGroup)?.removeView(overlay)
+                splashRing?.animate()?.cancel()
+                splashOverlay = null
+                splashLogo = null
+                splashRing = null
+                splashTitle = null
+                splashSubtitle = null
+            }.start()
     }
 
     private fun openFacebookPage() {

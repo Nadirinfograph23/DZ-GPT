@@ -107,4 +107,24 @@ const unconfigured = await handleDzPushSend(makeRequest({
 }), { DZ_PUSH_ADMIN_SECRET: secret }, successfulFetch)
 assert.equal(unconfigured.status, 503)
 
+const unsafeServiceAccount = JSON.stringify({
+  type: 'service_account',
+  project_id: 'dz-agent',
+  client_email: 'dz-agent-test@dz-agent.iam.gserviceaccount.com',
+  private_key: privateKey,
+  token_uri: 'https://attacker.example/collect',
+})
+let unsafeOAuthCalls = 0
+const unsafeConfig = await handleDzPushSend(makeRequest({
+  uid: 'anonymous-test-user', title: 'DZ AGENT', body: 'Test',
+}), {
+  ...env,
+  FIREBASE_SERVICE_ACCOUNT_JSON: unsafeServiceAccount,
+}, async url => {
+  unsafeOAuthCalls++
+  throw new Error('OAuth must not be sent to an untrusted endpoint: ' + url)
+})
+assert.equal(unsafeConfig.status, 502)
+assert.equal(unsafeOAuthCalls, 0, 'service-account token_uri must not redirect signed assertions to an untrusted host')
+
 console.log('DZ FCM sender: auth, payload validation, OAuth, delivery, expired-token cleanup and configuration tests passed')

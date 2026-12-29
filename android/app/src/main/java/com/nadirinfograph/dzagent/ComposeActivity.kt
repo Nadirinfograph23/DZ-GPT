@@ -1320,7 +1320,7 @@ class ComposeActivity : Activity() {
         window.statusBarColor = AndroidColor.TRANSPARENT
         window.navigationBarColor = base
         val edgeFlags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        window.decorView.systemUiVisibility = edgeFlags or if (i == 3) (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
+        window.decorView.systemUiVisibility = edgeFlags or (if (i == 3) (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
@@ -1736,12 +1736,22 @@ class ComposeActivity : Activity() {
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
             setColor(surface); cornerRadius = dp(20).toFloat(); setStroke(dp(1), accent)
         })
-        dialog.window?.decorView?.post { dialog.window?.decorView?.let { styleDialogText(it, foreground) } }
-        for (id in listOf(-1, -2, -3)) dialog.getButton(id)?.apply {
-            setTextColor(accent)
-            typeface = getArabicTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD
+        dialog.listView?.apply {
+            setBackgroundColor(surface)
+            setCacheColorHint(surface)
+            divider = android.graphics.drawable.ColorDrawable((accent and 0x00FFFFFF) or 0x33000000)
         }
-        dialog.listView?.apply { setBackgroundColor(surface); setCacheColorHint(surface) }
+        dialog.window?.decorView?.post {
+            dialog.window?.decorView?.let { styleDialogText(it, foreground) }
+            for (id in listOf(-1, -2, -3)) dialog.getButton(id)?.apply {
+                setTextColor(accent)
+                typeface = getArabicTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.DEFAULT_BOLD
+            }
+            dialog.listView?.post {
+                val list = dialog.listView
+                if (list != null) for (index in 0 until list.childCount) styleDialogText(list.getChildAt(index), foreground)
+            }
+        }
     }
 
     private fun styleDialogText(view: View, foreground: Int) {

@@ -85,7 +85,6 @@ class ComposeActivity : Activity() {
     private var cityLocationButton: TextView? = null
     private var cachedArabicTypeface: android.graphics.Typeface? = null
     private var dashboardRequestId: Long = 0L
-    private var dashboardRequestId: Long = 0L
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val clockTicker = object : Runnable { override fun run() { clockLabel?.text = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date()); dashboardHandler.postDelayed(this, 1000L) } }
 
@@ -1535,7 +1534,7 @@ class ComposeActivity : Activity() {
         val list = android.widget.ListView(this).apply {
             divider = android.graphics.drawable.ColorDrawable((accent and 0x00FFFFFF) or 0x33000000)
             dividerHeight = dp(1)
-            adapter = this@ComposeActivity.let { adapter }
+            this.adapter = adapter
             setBackgroundColor(surface)
             setOnItemClickListener { _, _, position, _ ->
                 val selected = filtered[position]
@@ -2089,6 +2088,7 @@ class ComposeActivity : Activity() {
               style.textContent = [
                 "html,body,#root{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important}",
                 ".dza-layout{display:flex!important;flex-direction:row!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important;color:#edf2fa!important;font-family:Roboto,'Noto Sans Arabic','Segoe UI',sans-serif!important}",
+                ".dza-layout,.dza-layout *:not(svg):not(path){font-family:'Noto Naskh Arabic','Noto Naskh',serif!important}",
                 ".dza-sidebar{flex:0 0 auto!important}",
                 ".dza-main{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important}",
                 ".dz-agent-header{display:none!important}",

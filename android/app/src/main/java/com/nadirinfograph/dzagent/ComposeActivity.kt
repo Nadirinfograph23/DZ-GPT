@@ -416,8 +416,8 @@ class ComposeActivity : Activity() {
         })
         setContentView(root)
         androidx.core.view.WindowInsetsControllerCompat(window, root).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+            isAppearanceLightStatusBars = (activeThemeIndex == 3)
+            isAppearanceLightNavigationBars = (activeThemeIndex == 3)
         }
         ViewCompat.requestApplyInsets(root)
         root.postDelayed({ showOnboardingStep(0) }, 1200)
@@ -1210,6 +1210,12 @@ class ComposeActivity : Activity() {
             setColor(surfaces[i]); cornerRadius = dp(28).toFloat(); setStroke(dp(1), accents[i])
         }
         refreshFab?.setTextColor(accents[i])
+        if (ViewCompat.isAttachedToWindow(root)) {
+            androidx.core.view.WindowInsetsControllerCompat(window, root).apply {
+                isAppearanceLightStatusBars = (i == 3)
+                isAppearanceLightNavigationBars = (i == 3)
+            }
+        }
     }
 
     private fun addHomeDashboardWidgets(body: LinearLayout) {
@@ -1286,6 +1292,7 @@ class ComposeActivity : Activity() {
     }
 
     private fun applyNativeThemeTree(view: View, base: Int, surface: Int, accent: Int, light: Boolean) {
+        if (view is android.widget.ScrollView) view.setBackgroundColor(base)
         if (view is TextView) {
             val color = view.currentTextColor
             val luminance = (0.2126 * AndroidColor.red(color) + 0.7152 * AndroidColor.green(color) + 0.0722 * AndroidColor.blue(color)) / 255.0

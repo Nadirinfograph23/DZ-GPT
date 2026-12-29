@@ -17,6 +17,9 @@ import android.os.Bundle
 import android.os.Build
 import android.view.View
 import android.webkit.CookieManager
+import android.app.DownloadManager
+import android.os.Environment
+import android.webkit.URLUtil
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
@@ -59,6 +62,7 @@ class ComposeActivity : Activity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var lastMainFrameError = false
+    private var refreshFab: TextView? = null
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -121,6 +125,21 @@ class ComposeActivity : Activity() {
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             webChromeClient = AgentChromeClient()
             webViewClient = AgentWebViewClient()
+            setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+                try {
+                    val name = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                    val request = DownloadManager.Request(Uri.parse(url))
+                        .setMimeType(mimeType)
+                        .addRequestHeader("User-Agent", userAgent)
+                        .setTitle(name).setDescription("تنزيل من DZ AGENT")
+                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                        .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+                    (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                    Toast.makeText(this@ComposeActivity, "بدأ التنزيل — تابع حالته من الإشعارات", Toast.LENGTH_LONG).show()
+                } catch (_: Exception) {
+                    Toast.makeText(this@ComposeActivity, "تعذّر بدء التنزيل", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         loading = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -235,12 +254,14 @@ class ComposeActivity : Activity() {
             navigate("/dzchat")
         }.apply { visibility = View.GONE }
         homeButton = createShellAction("⌂", "الرئيسية") { navigate("/") }
+        val settingsButton = createShellAction("⚙", "إعدادات التطبيق") { showSettings() }
         actions.addView(homeFacebookButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         actions.addView(homeCertificateButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         actions.addView(homeChatButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         actions.addView(agentHistoryButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         actions.addView(agentNewChatButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         actions.addView(homeButton, LinearLayout.LayoutParams(dp(38), dp(44)))
+        actions.addView(settingsButton, LinearLayout.LayoutParams(dp(38), dp(44)))
         header.addView(actions, LinearLayout.LayoutParams(-2, dp(44)))
         shell.addView(header, LinearLayout.LayoutParams(-1, dp(66)))
 
@@ -266,6 +287,20 @@ class ComposeActivity : Activity() {
         drawerParams.marginEnd = dp(40)
         root.addView(drawer, drawerParams)
         drawer.visibility = View.GONE
+        refreshFab = createShellAction("↻", "تحديث الصفحة") {
+            if (currentRoute != "/") webView.reload() else loadHome()
+        }.apply {
+            textSize = 25f
+            elevation = dp(8).toFloat()
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF1D5688.toInt()); cornerRadius = dp(28).toFloat()
+                setStroke(dp(1), 0xFFD7B56D.toInt())
+            }
+        }
+        root.addView(refreshFab, FrameLayout.LayoutParams(dp(52), dp(52),
+            android.view.Gravity.BOTTOM or android.view.Gravity.END).apply {
+            marginEnd = dp(16); bottomMargin = dp(82)
+        })
         setContentView(root)
         androidx.core.view.WindowInsetsControllerCompat(window, root).apply {
             isAppearanceLightStatusBars = false
@@ -869,6 +904,89 @@ class ComposeActivity : Activity() {
         } else if (isOnline()) webView.loadUrl("https://dzagent.app" + currentRoute + "?dzapp=android") else showOffline()
     }
 
+
+    private fun applyAndroidWebStyle() {
+        val js = """
+          (function(){
+            if(document.getElementById('dz-android-shell-style')) return;
+            var s=document.createElement('style'); s.id='dz-android-shell-style';
+            s.textContent="html,body{font-family:'Noto Naskh Arabic','Noto Sans Arabic',Roboto,sans-serif!important} nav[aria-label*='bottom' i],nav[aria-label*='mobile' i],[role='navigation'][class*='bottom' i],[class*='bottom-nav' i],[class*='bottom-navigation' i],[class*='mobile-tab-bar' i],[class*='mobile-bottom' i],[id*='bottom-nav' i],[data-mobile-bottom-nav]{display:none!important}";
+            document.head.appendChild(s);
+            function clean(){document.querySelectorAll('nav,[role=navigation]').forEach(function(e){var r=e.getBoundingClientRect(),q=getComputedStyle(e),h=((e.className||'')+' '+e.id+' '+(e.getAttribute('aria-label')||'')).toLowerCase();if(r.height>0&&r.top>innerHeight-190&&(q.position==='fixed'||q.position==='sticky')&&/bottom|mobile|tab|dock|navigation/.test(h))e.style.setProperty('display','none','important')})}
+            clean(); if(!window.__dzDockObserver){window.__dzDockObserver=new MutationObserver(clean);window.__dzDockObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})}
+          })();
+        """.trimIndent()
+        webView.evaluateJavascript(js, null)
+    }
+
+    private fun showSettings() {
+        val items = arrayOf("الثيمات والألوان", "لغة التطبيق", "سطوع الشاشة", "مسح ذاكرة WebView", "التنزيلات", "حول DZ AGENT")
+        android.app.AlertDialog.Builder(this).setTitle("إعدادات DZ AGENT")
+            .setItems(items) { _, i -> when(i) {
+                0 -> showThemePicker()
+                1 -> showLanguagePicker()
+                2 -> showBrightnessControl()
+                3 -> android.app.AlertDialog.Builder(this).setMessage("مسح الملفات المؤقتة فقط؟ لن تُحذف ملفاتك أو حساباتك.")
+                    .setPositiveButton("مسح") { _, _ -> webView.clearCache(true); Toast.makeText(this,"تم مسح الكاش",Toast.LENGTH_SHORT).show() }
+                    .setNegativeButton("إلغاء",null).show()
+                4 -> showDownloads()
+                5 -> showAboutDeveloper()
+            }}.setNegativeButton("إغلاق",null).show()
+    }
+
+    private fun showThemePicker() {
+        val names=arrayOf("أزرق ليلي وذهبي","زمردي","بنفسجي ملكي","فاتح")
+        val colors=arrayOf(0xFF091321.toInt(),0xFF071B18.toInt(),0xFF160F25.toInt(),0xFFF4F1EA.toInt())
+        val selected=getSharedPreferences("dz-agent-app",0).getInt("theme",0)
+        android.app.AlertDialog.Builder(this).setTitle("اختر الثيم")
+            .setSingleChoiceItems(names,selected){d,i->
+                getSharedPreferences("dz-agent-app",0).edit().putInt("theme",i).apply()
+                window.statusBarColor=colors[i]; window.navigationBarColor=colors[i]
+                shell.setBackgroundColor(colors[i]); d.dismiss()
+            }.setNegativeButton("إلغاء",null).show()
+    }
+
+    private fun showLanguagePicker() {
+        val names=arrayOf("العربية","Français","English"); val codes=arrayOf("ar","fr","en")
+        val old=getSharedPreferences("dz-agent-app",0).getString("language","ar")
+        android.app.AlertDialog.Builder(this).setTitle("لغة التطبيق")
+            .setSingleChoiceItems(names,codes.indexOf(old).coerceAtLeast(0)){d,i->
+                getSharedPreferences("dz-agent-app",0).edit().putString("language",codes[i]).apply()
+                Toast.makeText(this,"تم حفظ اللغة. تعريب جميع النصوص سيُستكمل ضمن المرحلة التالية.",Toast.LENGTH_LONG).show(); d.dismiss()
+            }.setNegativeButton("إلغاء",null).show()
+    }
+
+    private fun showBrightnessControl() {
+        val seek=android.widget.SeekBar(this).apply{max=100;progress=70}
+        val box=LinearLayout(this).apply{setPadding(dp(24),dp(12),dp(24),dp(8));addView(seek)}
+        android.app.AlertDialog.Builder(this).setTitle("سطوع الشاشة").setView(box)
+            .setPositiveButton("تطبيق"){_,_->window.attributes=window.attributes.apply{screenBrightness=seek.progress.coerceAtLeast(10)/100f}}
+            .setNegativeButton("إلغاء",null).show()
+    }
+
+    private fun showDownloads() {
+        val dm=getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        val cursor=dm.query(DownloadManager.Query()); val entries=mutableListOf<Pair<Long,String>>()
+        if(cursor!=null){val idCol=cursor.getColumnIndex(DownloadManager.COLUMN_ID);val t=cursor.getColumnIndex(DownloadManager.COLUMN_TITLE);val s=cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+            while(cursor.moveToNext()){val id=cursor.getLong(idCol);val title=cursor.getString(t);val status=cursor.getInt(s);entries.add(id to "$title — "+when(status){DownloadManager.STATUS_SUCCESSFUL->"مكتمل";DownloadManager.STATUS_RUNNING->"جارٍ";DownloadManager.STATUS_PENDING->"بانتظار";else->"فشل"})};cursor.close()}
+        val labels=if(entries.isEmpty()) arrayOf("لا توجد تنزيلات") else entries.map{it.second}.toTypedArray()
+        android.app.AlertDialog.Builder(this).setTitle("التنزيلات").setItems(labels){_,i->if(entries.isNotEmpty()){
+            val id=entries[i].first
+            android.app.AlertDialog.Builder(this).setMessage("إدارة الملف المحدد").setPositiveButton("حذف من سجل التنزيلات"){_,_->dm.remove(id);showDownloads()}
+                .setNegativeButton("إغلاق",null).show()
+        }}.setNegativeButton("إغلاق",null).show()
+    }
+
+    private fun showAboutDeveloper() {
+        val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=android.view.Gravity.CENTER;setPadding(dp(20),dp(16),dp(20),dp(16))}
+        val avatar=TextView(this).apply{text="NI";textSize=24f;gravity=android.view.Gravity.CENTER;setTextColor(AndroidColor.WHITE);background=android.graphics.drawable.GradientDrawable().apply{shape=android.graphics.drawable.GradientDrawable.OVAL;setColor(0xFF1D5688.toInt());setStroke(dp(2),0xFFD7B56D.toInt())}}
+        box.addView(avatar,LinearLayout.LayoutParams(dp(72),dp(72)))
+        box.addView(TextView(this).apply{text="نذير حوامرية\\nالمطوّر ومؤسس DZ AGENT\\nNADIR INFOGRAPH • الجزائر";gravity=android.view.Gravity.CENTER;textSize=15f;setTextColor(0xFFE8C47B.toInt());setPadding(0,dp(12),0,0)})
+        android.app.AlertDialog.Builder(this).setTitle("حول DZ AGENT").setView(box)
+            .setPositiveButton("صفحة المطوّر على Facebook"){_,_->openExternal(Uri.parse("https://www.facebook.com/nadir.infograph.2025/"))}
+            .setNegativeButton("إغلاق",null).show()
+    }
+
     private fun applyAgentAndroidStyle() {
         val script = """
             (function() {
@@ -944,6 +1062,7 @@ class ComposeActivity : Activity() {
             val uri = Uri.parse(url)
             if (uri.host == "dzagent.app") {
                 syncNativeRoute(uri)
+                applyAndroidWebStyle()
                 if ((uri.path ?: currentRoute) == "/dz-agent") applyAgentAndroidStyle()
             }
         }

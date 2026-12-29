@@ -16,6 +16,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Build
 import android.view.View
+import android.view.MotionEvent
 import android.webkit.CookieManager
 import android.app.DownloadManager
 import android.os.Environment
@@ -345,6 +346,41 @@ class ComposeActivity : Activity() {
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF1D5688.toInt()); cornerRadius = dp(28).toFloat()
                 setStroke(dp(1), 0xFFD7B56D.toInt())
+            }
+            var downRawX = 0f
+            var downRawY = 0f
+            var startX = 0f
+            var startY = 0f
+            var dragged = false
+            setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        downRawX = event.rawX
+                        downRawY = event.rawY
+                        startX = view.x
+                        startY = view.y
+                        dragged = false
+                        true
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = event.rawX - downRawX
+                        val dy = event.rawY - downRawY
+                        if (kotlin.math.abs(dx) > dp(6) || kotlin.math.abs(dy) > dp(6)) dragged = true
+                        if (dragged) {
+                            val maxX = (root.width - view.width).coerceAtLeast(0).toFloat()
+                            val maxY = (root.height - view.height).coerceAtLeast(0).toFloat()
+                            view.x = (startX + dx).coerceIn(0f, maxX)
+                            view.y = (startY + dy).coerceIn(0f, maxY)
+                        }
+                        true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        if (!dragged) view.performClick()
+                        true
+                    }
+                    MotionEvent.ACTION_CANCEL -> true
+                    else -> true
+                }
             }
         }
         root.addView(refreshFab, FrameLayout.LayoutParams(dp(52), dp(52),

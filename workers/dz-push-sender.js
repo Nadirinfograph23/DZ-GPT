@@ -20,12 +20,14 @@ async function createGoogleAccessToken(serviceAccount, fetchImpl = fetch) {
   if (!serviceAccount?.client_email || !serviceAccount?.private_key) {
     throw new Error('Firebase service account is incomplete')
   }
+  const tokenUri = serviceAccount.token_uri || DEFAULT_TOKEN_URI
+  if (tokenUri !== DEFAULT_TOKEN_URI) throw new Error('Unsupported Google OAuth token endpoint')
   const now = Math.floor(Date.now() / 1000)
   const header = base64Url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
   const claims = base64Url(JSON.stringify({
     iss: serviceAccount.client_email,
     scope: FIREBASE_SCOPE,
-    aud: serviceAccount.token_uri || DEFAULT_TOKEN_URI,
+    aud: tokenUri,
     iat: now,
     exp: now + 3600,
   }))
@@ -39,7 +41,7 @@ async function createGoogleAccessToken(serviceAccount, fetchImpl = fetch) {
   )
   const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(unsigned))
   const assertion = unsigned + '.' + base64Url(signature)
-  const response = await fetchImpl(serviceAccount.token_uri || DEFAULT_TOKEN_URI, {
+  const response = await fetchImpl(tokenUri, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({

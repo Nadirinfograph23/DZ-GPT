@@ -36,6 +36,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.messaging.FirebaseMessaging
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -446,6 +447,7 @@ class ComposeActivity : Activity() {
         if (user != null) {
             getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)
                 .edit().putString("firebase-anonymous-uid", user.uid).apply()
+            registerCurrentPushToken()
             return
         }
         auth.signInAnonymously()
@@ -453,10 +455,20 @@ class ComposeActivity : Activity() {
                 result.user?.uid?.let { uid ->
                     getSharedPreferences("dz-agent-app", Context.MODE_PRIVATE)
                         .edit().putString("firebase-anonymous-uid", uid).apply()
+                    registerCurrentPushToken()
                 }
             }
             .addOnFailureListener { error ->
                 android.util.Log.w("DZAgentFirebase", "Anonymous sign-in unavailable", error)
+            }
+    }
+
+
+    private fun registerCurrentPushToken() {
+        FirebaseMessaging.getInstance().token
+            .addOnSuccessListener { token -> PushTokenRegistrar.register(this, token) }
+            .addOnFailureListener { error ->
+                android.util.Log.w("DZAgentFirebase", "Could not obtain FCM token", error)
             }
     }
 

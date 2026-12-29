@@ -51,12 +51,13 @@ jobs:
       - name: Use the exact DZ AGENT website icon
         run: |
           mkdir -p android/app/src/main/res/drawable-nodpi
-          if [ -f public/dzagentlogo.png ]; then
-            cp public/dzagentlogo.png android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
-            echo "Using the supplied transparent dzagentlogo.png asset."
+          if [ -f data/dzagentlogo.png ]; then
+            cp data/dzagentlogo.png android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
+            echo "Using the supplied transparent data/dzagentlogo.png asset."
           else
             cp public/dz-agent-icon-192.png android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
-            echo "::warning::public/dzagentlogo.png is not present; using the existing repository icon until it is supplied."
+            echo "::error::data/dzagentlogo.png is missing; refusing to silently substitute another logo."
+            exit 1
           fi
           test -s android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
 

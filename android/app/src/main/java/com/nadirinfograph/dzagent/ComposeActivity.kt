@@ -241,19 +241,6 @@ class ComposeActivity : Activity() {
             gravity = android.view.Gravity.CENTER_VERTICAL
             setPadding(dp(10), 0, dp(4), 0)
         }
-        val brandMark = TextView(this).apply {
-            text = "DZ"
-            textSize = 15f
-            gravity = android.view.Gravity.CENTER
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            setTextColor(AndroidColor.WHITE)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xFF1D5688.toInt())
-                cornerRadius = dp(13).toFloat()
-                setStroke(dp(1), 0xFFD7B56D.toInt())
-            }
-        }
-        brand.addView(brandMark, LinearLayout.LayoutParams(dp(42), dp(42)))
         val brandText = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER_VERTICAL
@@ -271,8 +258,6 @@ class ComposeActivity : Activity() {
             textSize = 10f
             setTextColor(0xFFAAB8CC.toInt())
         })
-        val brandIcon = android.widget.ImageView(this).apply { setImageResource(R.drawable.dz_agent_icon); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; contentDescription = "DZ AGENT" }
-        brand.addView(brandIcon, LinearLayout.LayoutParams(dp(46), dp(46)))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
 
         val actions = LinearLayout(this).apply {
@@ -325,18 +310,6 @@ class ComposeActivity : Activity() {
             elevation = dp(12).toFloat()
             visibility = View.GONE
             alpha = 0f
-            addView(TextView(this@ComposeActivity).apply {
-                text = "DZ"
-                textSize = 30f
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                gravity = android.view.Gravity.CENTER
-                setTextColor(AndroidColor.WHITE)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(0xFF1D5688.toInt())
-                    setStroke(dp(2), 0xFFD7B56D.toInt())
-                }
-            }, LinearLayout.LayoutParams(dp(76), dp(76)))
             addView(TextView(this@ComposeActivity).apply {
                 text = "DZ AGENT"
                 textSize = 17f
@@ -727,7 +700,7 @@ class ComposeActivity : Activity() {
                         elevation = dp(5).toFloat()
                     }
                     icon.addView(TextView(this).apply {
-                        text = destination.icon
+                        text = styledServiceIcon(destination.icon, destination.route)
                         textSize = 31f
                         gravity = android.view.Gravity.CENTER
                         setTextColor(AndroidColor.WHITE)
@@ -954,7 +927,7 @@ class ComposeActivity : Activity() {
                     setOnClickListener { closeDrawer(); navigate(item.route) }
                 }
                 val icon = TextView(this).apply {
-                    text = item.icon
+                    text = styledServiceIcon(item.icon, item.route)
                     textSize = 17f
                     gravity = android.view.Gravity.CENTER
                     setTextColor(if (active) 0xFFFFD98A.toInt() else 0xFFB5C4D7.toInt())
@@ -1244,6 +1217,9 @@ class ComposeActivity : Activity() {
             Triple("🌐", tr("لغة التطبيق"), "العربية والفرنسية والإنجليزية") to { showLanguagePicker() },
             Triple("☀️", tr("سطوع الشاشة"), "ضبط سطوع العرض داخل التطبيق") to { showBrightnessControl() },
             Triple("◷", tr("نمط الساعة"), "ساعة رقمية أو عرض عقارب") to { showClockStylePicker() },
+            Triple("Aa", tr("الخط العربي"), "IBM Plex وTajawal وCairo وNaskh وAmiri") to { showArabicFontPicker() },
+            Triple("Aa", tr("الخط اللاتيني"), "Inter وFigtree وRubik وMontserrat") to { showLatinFontPicker() },
+            Triple("✥", tr("نوع أيقونات الخدمات"), "رموز حديثة أو زخارف الزليج أو أيقونات ملونة") to { showServiceIconPicker() },
             Triple("▦", tr("أيقونة التطبيق"), "تغيير أيقونة المشغّل مستقلاً عن الثيم") to { showAppIconPicker() },
             Triple("🔊", tr("صوت الوسائط"), "التحكم في صوت الفيديو والصوت") to { showMediaSoundControl() },
             Triple("🧹", tr("مسح ذاكرة WebView"), "مسح الملفات المؤقتة فقط") to {
@@ -1415,13 +1391,15 @@ class ComposeActivity : Activity() {
         clockRow.addView(analogClockView, LinearLayout.LayoutParams(dp(70), dp(70)))
         dashboard.addView(clockRow, LinearLayout.LayoutParams(-1, -2))
         dashboard.addView(TextView(this).apply {
-            text = fullyVocalizedWeekday(); textSize = 25f; gravity = android.view.Gravity.CENTER
-            setTextColor(foreground); typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
-            letterSpacing = .01f
+            text = fullyVocalizedWeekday(); textSize = 31f; gravity = android.view.Gravity.CENTER
+            setTextColor(accent); typeface = getNaskhTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            includeFontPadding = false
+            letterSpacing = .015f
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
         dateLabel = TextView(this).apply {
             text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(java.util.Date())
-            textSize = 12f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); alpha = .76f
+            textSize = 14f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); alpha = .86f
+            typeface = getNaskhTypeface() ?: arabic
         }
         dashboard.addView(dateLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1); bottomMargin = dp(7) })
         val cityAction = TextView(this).apply {
@@ -1448,9 +1426,14 @@ class ComposeActivity : Activity() {
             setTextColor(foreground)
             typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
             setLineSpacing(dp(2).toFloat(), 1.05f)
-            minHeight = dp(74)
-            setPadding(dp(8), dp(12), dp(8), dp(12))
-            background = glass(surface, 18)
+            minHeight = dp(92)
+            setPadding(dp(10), dp(15), dp(10), dp(15))
+            elevation = dp(5).toFloat()
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf((surface and 0x00FFFFFF) or 0xD9000000.toInt(), (surface and 0x00FFFFFF) or 0x99000000.toInt())).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), (accent and 0x00FFFFFF) or 0x88000000.toInt())
+            }
         }
         prayerLabel = TextView(this).apply {
             text = "🕌  مواقيت الصلاة"
@@ -1459,9 +1442,14 @@ class ComposeActivity : Activity() {
             setTextColor(foreground)
             typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
             setLineSpacing(dp(2).toFloat(), 1.05f)
-            minHeight = dp(74)
-            setPadding(dp(8), dp(12), dp(8), dp(12))
-            background = glass(surface, 18)
+            minHeight = dp(92)
+            setPadding(dp(10), dp(15), dp(10), dp(15))
+            elevation = dp(5).toFloat()
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf((surface and 0x00FFFFFF) or 0xD9000000.toInt(), (surface and 0x00FFFFFF) or 0x99000000.toInt())).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), (accent and 0x00FFFFFF) or 0x88000000.toInt())
+            }
         }
         metricRow.addView(weatherLabel, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
         metricRow.addView(prayerLabel, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
@@ -1740,13 +1728,31 @@ class ComposeActivity : Activity() {
         } catch (_: Exception) { null }
     }
 
+    private fun getTypefaceFromAsset(assetName: String): android.graphics.Typeface? {
+        return try {
+            val target = java.io.File(cacheDir, assetName)
+            if (!target.exists() || target.length() < 20_000L) {
+                assets.open(assetName).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+            }
+            android.graphics.Typeface.createFromFile(target)
+        } catch (_: Exception) { null }
+    }
+
+    private fun getNaskhTypeface(): android.graphics.Typeface? =
+        getArabicFontFile()?.let { try { android.graphics.Typeface.createFromFile(it) } catch (_: Exception) { null } }
+
     private fun getArabicTypeface(): android.graphics.Typeface? {
         cachedArabicTypeface?.let { return it }
-        return try {
-            getArabicFontFile()?.let { file ->
-                android.graphics.Typeface.createFromFile(file).also { cachedArabicTypeface = it }
-            }
-        } catch (_: Exception) { null }
+        val key = getSharedPreferences("dz-agent-app", 0).getString("arabic-font", "ibm") ?: "ibm"
+        val asset = when (key) {
+            "tajawal" -> "Tajawal-Variable.ttf"
+            "cairo" -> "Cairo-Variable.ttf"
+            "amiri" -> "Amiri-Regular.ttf"
+            "naskh" -> null
+            else -> "IBMPlexSansArabic-Variable.ttf"
+        }
+        val font = if (asset == null) getNaskhTypeface() else getTypefaceFromAsset(asset)
+        return (font ?: getNaskhTypeface())?.also { cachedArabicTypeface = it }
     }
 
     private fun getArabicFontBase64(): String? {
@@ -1761,13 +1767,14 @@ class ComposeActivity : Activity() {
 
     private fun getLatinTypeface(): android.graphics.Typeface? {
         cachedLatinTypeface?.let { return it }
-        return try {
-            assets.open("Inter-Variable.ttf").use { input ->
-                val file = java.io.File(cacheDir, "Inter-Variable.ttf")
-                file.outputStream().use { output -> input.copyTo(output) }
-                android.graphics.Typeface.createFromFile(file).also { cachedLatinTypeface = it }
-            }
-        } catch (_: Exception) { null }
+        val key = getSharedPreferences("dz-agent-app", 0).getString("latin-font", "inter") ?: "inter"
+        val asset = when (key) {
+            "figtree" -> "Figtree-Variable.ttf"
+            "rubik" -> "Rubik-Variable.ttf"
+            "montserrat" -> "Montserrat-Variable.ttf"
+            else -> "Inter-Variable.ttf"
+        }
+        return getTypefaceFromAsset(asset)?.also { cachedLatinTypeface = it }
     }
 
     private fun applyElegantTypeface(view: TextView) {
@@ -2050,6 +2057,73 @@ class ComposeActivity : Activity() {
         dialog.setOnShowListener { styleDialog(dialog) }
         dialog.show()
         styleDialog(dialog)
+    }
+
+    private fun showArabicFontPicker() {
+        val labels = arrayOf("IBM Plex Sans Arabic — افتراضي", "Tajawal", "Cairo", "Noto Naskh Arabic", "Amiri")
+        val keys = arrayOf("ibm", "tajawal", "cairo", "naskh", "amiri")
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val selected = keys.indexOf(prefs.getString("arabic-font", "ibm")).coerceAtLeast(0)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle("اختر الخط العربي")
+            .setSingleChoiceItems(labels, selected) { d, which ->
+                prefs.edit().putString("arabic-font", keys[which]).apply()
+                cachedArabicTypeface = null
+                applyTheme(activeThemeIndex)
+                d.dismiss()
+                Toast.makeText(this, "تم تطبيق الخط العربي", Toast.LENGTH_SHORT).show()
+            }.setNegativeButton(tr("إغلاق"), null).create()
+        dialog.show(); styleDialog(dialog)
+    }
+
+    private fun showLatinFontPicker() {
+        val labels = arrayOf("Inter — افتراضي", "Figtree", "Rubik", "Montserrat")
+        val keys = arrayOf("inter", "figtree", "rubik", "montserrat")
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val selected = keys.indexOf(prefs.getString("latin-font", "inter")).coerceAtLeast(0)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle("Choose Latin font")
+            .setSingleChoiceItems(labels, selected) { d, which ->
+                prefs.edit().putString("latin-font", keys[which]).apply()
+                cachedLatinTypeface = null
+                applyTheme(activeThemeIndex)
+                d.dismiss()
+                Toast.makeText(this, "Latin font applied", Toast.LENGTH_SHORT).show()
+            }.setNegativeButton(tr("إغلاق"), null).create()
+        dialog.show(); styleDialog(dialog)
+    }
+
+    private fun showServiceIconPicker() {
+        val labels = arrayOf("أيقونات بسيطة", "زخارف الزليج الجزائري", "أيقونات ملونة")
+        val keys = arrayOf("classic", "zellige", "emoji")
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val selected = keys.indexOf(prefs.getString("service-icons", "classic")).coerceAtLeast(0)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle("نوع أيقونات الخدمات")
+            .setSingleChoiceItems(labels, selected) { d, which ->
+                prefs.edit().putString("service-icons", keys[which]).apply()
+                d.dismiss()
+                recreate()
+            }.setNegativeButton(tr("إغلاق"), null).create()
+        dialog.show(); styleDialog(dialog)
+    }
+
+    private fun styledServiceIcon(defaultIcon: String, route: String): String {
+        return when (getSharedPreferences("dz-agent-app", 0).getString("service-icons", "classic")) {
+            "zellige" -> when (route) {
+                "/dz-agent" -> "۞"; "/dzchat" -> "✥"; "/chat" -> "❖"; "/tools" -> "✣"
+                "/web-builder" -> "✧"; "/ocr-dz" -> "◇"; "/excel" -> "✦"; "/github-agent" -> "۞"
+                "/media" -> "✺"; "/my-projects" -> "❈"; "/dz-cinema" -> "✹"; "/dz-tube" -> "✧"
+                "/le3ba" -> "✥"; "/dz-3d-g" -> "✺"; "/radio" -> "❋"; "/quran" -> "۞"
+                "/stats" -> "❖"; "/certificate" -> "✦"; "/benchmark" -> "✣"; "/about" -> "❈"
+                else -> "✥"
+            }
+            "emoji" -> when (route) {
+                "/dz-agent" -> "🤖"; "/dzchat", "/chat" -> "💬"; "/tools" -> "🧰"; "/web-builder" -> "🌐"
+                "/ocr-dz" -> "📷"; "/excel" -> "📊"; "/github-agent" -> "⌘"; "/media" -> "🎨"
+                "/my-projects" -> "📁"; "/dz-cinema" -> "🎬"; "/dz-tube" -> "▶"; "/le3ba", "/dz-3d-g" -> "🎮"
+                "/radio" -> "📻"; "/quran" -> "📖"; "/stats" -> "📈"; "/certificate" -> "🏅"
+                "/benchmark" -> "⚡"; "/about" -> "ℹ️"; "/" -> "⌂"; else -> defaultIcon
+            }
+            else -> defaultIcon
+        }
     }
 
     private fun refreshClockStyle() {
@@ -2602,23 +2676,14 @@ class ComposeActivity : Activity() {
         }
         splashRing = ring
         logoFrame.addView(ring, FrameLayout.LayoutParams(dp(132), dp(132), android.view.Gravity.CENTER))
-        val logo = TextView(this).apply {
-            text = "DZ"
-            textSize = 35f
-            letterSpacing = 0.08f
-            gravity = android.view.Gravity.CENTER
-            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
-            setTextColor(AndroidColor.WHITE)
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF28618E.toInt(), 0xFF102D4B.toInt())
-            ).apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setStroke(dp(2), gold)
-            }
+        val logo = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.dz_agent_icon)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            contentDescription = "DZ AGENT"
             elevation = dp(12).toFloat()
+            setPadding(dp(13), dp(13), dp(13), dp(13))
         }
-        splashLogo = logo
+        splashLogo = null
         logoFrame.addView(logo, FrameLayout.LayoutParams(dp(104), dp(104), android.view.Gravity.CENTER))
         content.addView(logoFrame, LinearLayout.LayoutParams(dp(148), dp(148)).apply { bottomMargin = dp(25) })
 

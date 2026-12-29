@@ -97,7 +97,7 @@ export async function handleDzPushRegistration(request, env) {
     const claims = await verifyFirebaseIdToken(request)
     const id = env.DZ_PUSH_REGISTRY.idFromName(claims.sub)
     const stub = env.DZ_PUSH_REGISTRY.get(id)
-    const path = new URL(request.url).pathname.endsWith('/unregister') ? '/register' : '/register'
+    const path = '/register'
     if (request.method === 'POST') {
       const body = await request.json().catch(() => null)
       const token = typeof body?.token === 'string' ? body.token : ''

@@ -412,6 +412,7 @@ class ComposeActivity : Activity() {
             val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             cm.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), networkCallback)
         } catch (_: Exception) { }
+        localizeNativeUi()
     }
 
 
@@ -1023,8 +1024,8 @@ class ComposeActivity : Activity() {
     }
 
     private fun showSettings() {
-        val items = arrayOf("الثيمات والألوان", "لغة التطبيق", "سطوع الشاشة", "مسح ذاكرة WebView", "التنزيلات", "حول DZ AGENT")
-        android.app.AlertDialog.Builder(this).setTitle("إعدادات DZ AGENT")
+        val items = arrayOf("الثيمات والألوان", "لغة التطبيق", "سطوع الشاشة", "مسح ذاكرة WebView", "التنزيلات", "حول DZ AGENT").map { tr(it) }.toTypedArray()
+        android.app.AlertDialog.Builder(this).setTitle(tr("إعدادات DZ AGENT"))
             .setItems(items) { _, i -> when(i) {
                 0 -> showThemePicker()
                 1 -> showLanguagePicker()
@@ -1078,14 +1079,102 @@ class ComposeActivity : Activity() {
         refreshFab?.setTextColor(accents[i])
     }
 
+    private fun currentLanguage(): String =
+        getSharedPreferences("dz-agent-app", 0).getString("language", "ar") ?: "ar"
+
+    private fun tr(value: String): String {
+        val translations = mapOf(
+            "fr" to mapOf(
+                "فتح القائمة" to "Ouvrir le menu", "سجل المحادثات" to "Historique des conversations",
+                "محادثة جديدة" to "Nouvelle conversation", "صفحة المطور على Facebook" to "Page du développeur sur Facebook",
+                "شهادة DZ AGENT" to "Certificat DZ AGENT", "الرئيسية" to "Accueil", "إعدادات التطبيق" to "Paramètres",
+                "منصتك الذكية الجزائرية" to "Votre plateforme intelligente algérienne", "كل أدواتك الذكية،\\nبتجربة واحدة." to "Tous vos outils intelligents,\\nune seule expérience.",
+                "مساعد ذكي، إبداع، معرفة وترفيه — تنقّل بسهولة بين أقسام DZ AGENT." to "IA, création, savoir et divertissement — explorez DZ AGENT.",
+                "✦  ابدأ مع DZ AGENT" to "✦  Commencer avec DZ AGENT", "استكشف الأقسام  ←" to "Explorer les sections  ←",
+                "المساعد والتواصل" to "Assistant et communication", "ابدأ محادثتك وتواصل مع المنصة" to "Discutez et contactez la plateforme",
+                "الإبداع والإنتاجية" to "Créativité et productivité", "أنجز أعمالك بأدوات متخصصة" to "Réalisez vos projets avec des outils dédiés",
+                "المشاهدة والترفيه" to "Vidéo et divertissement", "محتوى مرئي وتجارب تفاعلية" to "Vidéos et expériences interactives",
+                "المعرفة والمنصة" to "Savoir et plateforme", "معلوماتك وإعدادات وتجربة المنصة" to "Informations, paramètres et expérience",
+                "المساعد الذكي" to "Assistant intelligent", "محادثات مباشرة" to "Discussions en direct", "واجهة الدردشة" to "Interface de chat",
+                "مجموعة الأدوات" to "Boîte à outils", "إنشاء المواقع" to "Création de sites", "استخراج النصوص" to "Extraction de texte",
+                "الجداول الذكية" to "Tableurs intelligents", "مشاريع ومستودعات" to "Projets et dépôts", "استوديو الوسائط" to "Studio multimédia",
+                "ملفاتك ومشاريعك" to "Vos fichiers et projets", "أفلام ووثائقيات" to "Films et documentaires",
+                "تحليل فيديوهات YouTube" to "Analyse de vidéos YouTube", "ألعاب لغوية" to "Jeux linguistiques",
+                "ألعاب ثلاثية الأبعاد" to "Jeux 3D", "إذاعات مباشرة" to "Radios en direct",
+                "القرآن والحديث والأذكار" to "Coran, hadiths et invocations", "ملخص الاستخدام" to "Résumé d’utilisation",
+                "حول المنصة" to "À propos de la plateforme", "القائمة الرئيسية" to "Menu principal",
+                "الأدوات والإبداع" to "Outils et création", "عن DZ AGENT" to "À propos de DZ AGENT",
+                "الأقسام" to "Sections", "المساعد" to "Assistant", "الأدوات" to "Outils",
+                "إعدادات DZ AGENT" to "Paramètres de DZ AGENT", "الثيمات والألوان" to "Thèmes et couleurs",
+                "لغة التطبيق" to "Langue de l’application", "سطوع الشاشة" to "Luminosité de l’écran",
+                "مسح ذاكرة WebView" to "Vider le cache WebView", "التنزيلات" to "Téléchargements",
+                "حول DZ AGENT" to "À propos de DZ AGENT", "اختر الثيم" to "Choisir un thème",
+                "أزرق ليلي وذهبي" to "Bleu nuit et or", "زمردي" to "Émeraude", "بنفسجي ملكي" to "Violet royal",
+                "فاتح" to "Clair", "إلغاء" to "Annuler", "إغلاق" to "Fermer", "رجوع" to "Retour",
+                "مسح" to "Effacer", "تم مسح الكاش" to "Cache effacé", "إعادة المحاولة" to "Réessayer",
+                "لا يوجد اتصال بالإنترنت" to "Aucune connexion Internet", "تعذّر الاتصال بـ DZ AGENT" to "Connexion à DZ AGENT impossible",
+                "تحقق من اتصال الإنترنت ثم أعد المحاولة. عند عودة الاتصال ستتمكن من استخدام الموقع بكامل وظائفه." to "Vérifiez votre connexion puis réessayez. Le site sera disponible dès le retour du réseau.",
+                "اختيار ملف" to "Choisir un fichier", "جارٍ تحضير تجربتك..." to "Préparation de votre expérience...",
+                "تم حفظ اللغة. تعريب جميع النصوص سيُستكمل ضمن المرحلة التالية." to "Langue enregistrée. L’interface a été actualisée."
+            ),
+            "en" to mapOf(
+                "فتح القائمة" to "Open menu", "سجل المحادثات" to "Chat history", "محادثة جديدة" to "New chat",
+                "صفحة المطور على Facebook" to "Developer Facebook page", "شهادة DZ AGENT" to "DZ AGENT certificate",
+                "الرئيسية" to "Home", "إعدادات التطبيق" to "App settings", "منصتك الذكية الجزائرية" to "Your Algerian AI platform",
+                "كل أدواتك الذكية،\\nبتجربة واحدة." to "All your smart tools,\\nin one experience.",
+                "مساعد ذكي، إبداع، معرفة وترفيه — تنقّل بسهولة بين أقسام DZ AGENT." to "AI, creativity, knowledge and entertainment — explore DZ AGENT.",
+                "✦  ابدأ مع DZ AGENT" to "✦  Start with DZ AGENT", "استكشف الأقسام  ←" to "Explore sections  ←",
+                "المساعد والتواصل" to "Assistant & communication", "ابدأ محادثتك وتواصل مع المنصة" to "Start a chat and connect with the platform",
+                "الإبداع والإنتاجية" to "Creativity & productivity", "أنجز أعمالك بأدوات متخصصة" to "Get things done with specialized tools",
+                "المشاهدة والترفيه" to "Watch & entertainment", "محتوى مرئي وتجارب تفاعلية" to "Video content and interactive experiences",
+                "المعرفة والمنصة" to "Knowledge & platform", "معلوماتك وإعدادات وتجربة المنصة" to "Information, settings and platform experience",
+                "المساعد الذكي" to "AI assistant", "محادثات مباشرة" to "Live conversations", "واجهة الدردشة" to "Chat interface",
+                "مجموعة الأدوات" to "Toolbox", "إنشاء المواقع" to "Website builder", "استخراج النصوص" to "Text extraction",
+                "الجداول الذكية" to "Smart spreadsheets", "مشاريع ومستودعات" to "Projects & repositories", "استوديو الوسائط" to "Media studio",
+                "ملفاتك ومشاريعك" to "Your files and projects", "أفلام ووثائقيات" to "Movies & documentaries",
+                "تحليل فيديوهات YouTube" to "YouTube video analysis", "ألعاب لغوية" to "Language games",
+                "ألعاب ثلاثية الأبعاد" to "3D games", "إذاعات مباشرة" to "Live radio",
+                "القرآن والحديث والأذكار" to "Quran, hadith & supplications", "ملخص الاستخدام" to "Usage overview",
+                "حول المنصة" to "About the platform", "القائمة الرئيسية" to "Main menu", "الأدوات والإبداع" to "Tools & creativity",
+                "عن DZ AGENT" to "About DZ AGENT", "الأقسام" to "Sections", "المساعد" to "Assistant", "الأدوات" to "Tools",
+                "إعدادات DZ AGENT" to "DZ AGENT settings", "الثيمات والألوان" to "Themes & colors",
+                "لغة التطبيق" to "App language", "سطوع الشاشة" to "Screen brightness", "مسح ذاكرة WebView" to "Clear WebView cache",
+                "التنزيلات" to "Downloads", "حول DZ AGENT" to "About DZ AGENT", "اختر الثيم" to "Choose theme",
+                "أزرق ليلي وذهبي" to "Midnight blue & gold", "زمردي" to "Emerald", "بنفسجي ملكي" to "Royal purple",
+                "فاتح" to "Light", "إلغاء" to "Cancel", "إغلاق" to "Close", "رجوع" to "Back", "مسح" to "Clear",
+                "تم مسح الكاش" to "Cache cleared", "إعادة المحاولة" to "Retry", "لا يوجد اتصال بالإنترنت" to "No internet connection",
+                "تعذّر الاتصال بـ DZ AGENT" to "Could not connect to DZ AGENT",
+                "تحقق من اتصال الإنترنت ثم أعد المحاولة. عند عودة الاتصال ستتمكن من استخدام الموقع بكامل وظائفه." to "Check your internet connection and try again. The site will be available when connectivity returns.",
+                "اختيار ملف" to "Choose file", "جارٍ تحضير تجربتك..." to "Preparing your experience..."
+            )
+        )
+        return translations[currentLanguage()]?.get(value) ?: value
+    }
+
+    private fun localizeNativeUi() {
+        if (currentLanguage() == "ar" || !::root.isInitialized) return
+        fun visit(view: View) {
+            if (view is TextView) {
+                val original = view.text?.toString() ?: return
+                view.text = tr(original)
+                view.contentDescription = view.contentDescription?.toString()?.let { tr(it) }
+            }
+            if (view is android.view.ViewGroup) {
+                for (index in 0 until view.childCount) visit(view.getChildAt(index))
+            }
+        }
+        visit(root)
+    }
+
     private fun showLanguagePicker() {
         val names=arrayOf("العربية","Français","English"); val codes=arrayOf("ar","fr","en")
-        val old=getSharedPreferences("dz-agent-app",0).getString("language","ar")
-        android.app.AlertDialog.Builder(this).setTitle("لغة التطبيق")
+        val old=currentLanguage()
+        android.app.AlertDialog.Builder(this).setTitle(tr("لغة التطبيق"))
             .setSingleChoiceItems(names,codes.indexOf(old).coerceAtLeast(0)){d,i->
                 getSharedPreferences("dz-agent-app",0).edit().putString("language",codes[i]).apply()
-                Toast.makeText(this,"تم حفظ اللغة. تعريب جميع النصوص سيُستكمل ضمن المرحلة التالية.",Toast.LENGTH_LONG).show(); d.dismiss()
-            }.setNegativeButton("إلغاء",null).show()
+                d.dismiss()
+                recreate()
+            }.setNegativeButton(tr("إلغاء"),null).show()
     }
 
     private fun showBrightnessControl() {

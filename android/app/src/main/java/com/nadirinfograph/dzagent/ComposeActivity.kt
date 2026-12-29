@@ -2624,9 +2624,14 @@ class ComposeActivity : Activity() {
     }
 
     private fun createSplashOverlay(): FrameLayout {
-        val gold = 0xFFD9B66F.toInt()
+        val splashBases = intArrayOf(0xFF071426.toInt(), 0xFF08251F.toInt(), 0xFF1B1230.toInt(), 0xFFF4F1EA.toInt())
+        val splashAccents = intArrayOf(0xFFD9B66F.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
+        val gold = splashAccents[activeThemeIndex.coerceIn(0, 3)]
         val overlay = FrameLayout(this).apply {
-            setBackgroundColor(0xFF071426.toInt())
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(splashBases[activeThemeIndex.coerceIn(0, 3)], (splashBases[activeThemeIndex.coerceIn(0, 3)] and 0x00FFFFFF) or 0xFF000000.toInt())
+            )
             isClickable = true
             isFocusable = true
         }

@@ -83,7 +83,7 @@ export class DZPushRegistry {
       await this.state.storage.deleteAll()
       return Response.json({ ok: true })
     }
-    if (request.method === 'GET' && url.pathname === '/status') {
+    if (request.method === 'GET' && url.pathname === '/token') {\n      const token = await this.state.storage.get('fcm_token')\n      return Response.json({ token: token || null }, { headers: { 'cache-control': 'no-store' } })\n    }\n    if (request.method === 'GET' && url.pathname === '/status') {
       const token = await this.state.storage.get('fcm_token')
       return Response.json({ registered: Boolean(token), updated_at: await this.state.storage.get('updated_at') || null })
     }

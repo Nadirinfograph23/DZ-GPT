@@ -15,6 +15,7 @@ class DZAgentFirebaseMessagingService : FirebaseMessagingService() {
             .edit()
             .putString(TOKEN_KEY, token)
             .apply()
+        PushTokenRegistrar.register(this, token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {

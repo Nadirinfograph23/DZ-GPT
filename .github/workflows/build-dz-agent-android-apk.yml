@@ -51,14 +51,12 @@ jobs:
       - name: Use the exact DZ AGENT website icon
         run: |
           mkdir -p android/app/src/main/res/drawable-nodpi
-          if [ -f data/dzagentlogo.png ]; then
-            cp data/dzagentlogo.png android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
-            echo "Using the supplied transparent data/dzagentlogo.png asset."
-          else
-            cp public/dz-agent-icon-192.png android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
-            echo "::error::data/dzagentlogo.png is missing; refusing to silently substitute another logo."
-            exit 1
-          fi
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/Nadirinfograph23/DZ-GPT/devin/1774405518-init-dz-gpt/data/dzagentlogo.png" \
+            --output android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
+          test -s android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
+          file android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
+          echo "Using the original DZ AGENT logo from the repository data directory."
           test -s android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
 
       - name: Download Inter variable font (SIL Open Font License)

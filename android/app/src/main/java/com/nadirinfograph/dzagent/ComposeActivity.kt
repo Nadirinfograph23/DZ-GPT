@@ -2272,8 +2272,8 @@ class ComposeActivity : Activity() {
             "@font-face{font-family:'DZ Naskh';src:url(data:font/ttf;base64,$encoded) format('truetype');font-style:normal;font-weight:100 900;font-display:swap}"
         }.orEmpty()
         val css = embeddedFont + """
-            html,body,#root{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important}
-            .dza-layout{display:flex!important;flex-direction:row!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important;color:#edf2fa!important}
+            html,body,#root{width:100%!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;overflow:hidden!important}
+            .dza-layout{display:flex!important;flex-direction:row!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;background:#0b1220!important;color:#edf2fa!important}
             .dza-layout,.dza-layout *:not(svg):not(path){font-family:'DZ Naskh','Noto Naskh Arabic','Noto Naskh',serif!important}
             .dza-sidebar{flex:0 0 auto!important}
             .dza-main{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important}

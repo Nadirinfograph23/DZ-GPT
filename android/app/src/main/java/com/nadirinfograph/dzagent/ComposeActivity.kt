@@ -1012,6 +1012,7 @@ class ComposeActivity : Activity() {
         bottomBar = createBottomBar()
         shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
         if (::drawer.isInitialized && ::root.isInitialized) refreshDrawer()
+        applyTheme(activeThemeIndex)
         localizeNativeUi()
     }
 
@@ -1023,6 +1024,7 @@ class ComposeActivity : Activity() {
         drawerParams.marginEnd = dp(40)
         root.addView(drawer, drawerParams)
         drawer.visibility = if (wasVisible) View.VISIBLE else View.GONE
+        applyTheme(activeThemeIndex)
         localizeNativeUi()
     }
 
@@ -1262,7 +1264,7 @@ class ComposeActivity : Activity() {
                 val current = wJson.getJSONObject("current")
                 val temp = current.optDouble("temperature_2m"); val humidity = current.optInt("relative_humidity_2m"); val code = current.optInt("weather_code")
                 val condition = when (code) { 0 -> "صافٍ"; 1,2 -> "غائم جزئياً"; 3 -> "غائم"; 45,48 -> "ضباب"; 51,53,55,56,57 -> "رذاذ"; 61,63,65,66,67 -> "أمطار"; 71,73,75,77 -> "ثلوج"; 80,81,82 -> "زخات مطر"; 95,96,99 -> "عواصف رعدية"; else -> "حالة جوية متغيرة" }
-                val pUrl = java.net.URL("https://api.aladhan.com/v1/timings?latitude=${city.second}&longitude=${city.third}&method=3")
+                val pUrl = java.net.URL("https://api.aladhan.com/v1/timings?latitude=${city.second}&longitude=${city.third}&method=19")
                 val pJson = org.json.JSONObject(pUrl.openConnection().apply { connectTimeout = 8000; readTimeout = 8000 }.getInputStream().bufferedReader().use { it.readText() })
                 val times = pJson.getJSONObject("data").getJSONObject("timings")
                 val prayers = listOf("الفجر" to "Fajr", "الظهر" to "Dhuhr", "العصر" to "Asr", "المغرب" to "Maghrib", "العشاء" to "Isha")

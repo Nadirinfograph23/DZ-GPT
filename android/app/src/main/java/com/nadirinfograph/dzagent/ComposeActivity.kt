@@ -84,6 +84,7 @@ class ComposeActivity : Activity() {
     private var prayerLabel: TextView? = null
     private var cityLocationButton: TextView? = null
     private var cachedArabicTypeface: android.graphics.Typeface? = null
+    private var cachedArabicFontBase64: String? = null
     private var dashboardRequestId: Long = 0L
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val clockTicker = object : Runnable { override fun run() { clockLabel?.text = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date()); dashboardHandler.postDelayed(this, 1000L) } }
@@ -1698,16 +1699,34 @@ class ComposeActivity : Activity() {
         }.start()
     }
 
-    private fun getArabicTypeface(): android.graphics.Typeface? {
-        cachedArabicTypeface?.let { return it }
+    private fun getArabicFontFile(): java.io.File? {
+        val target = java.io.File(cacheDir, "NotoNaskhArabic-Regular.ttf")
         return try {
-            val target = java.io.File(cacheDir, "NotoNaskhArabic-Regular.ttf")
             if (!target.exists() || target.length() < 100_000L) {
                 assets.open("NotoNaskhArabic-Regular.ttf.b64").bufferedReader().use { reader ->
                     target.writeBytes(android.util.Base64.decode(reader.readText(), android.util.Base64.DEFAULT))
                 }
             }
-            android.graphics.Typeface.createFromFile(target).also { cachedArabicTypeface = it }
+            target.takeIf { it.exists() && it.length() >= 100_000L }
+        } catch (_: Exception) { null }
+    }
+
+    private fun getArabicTypeface(): android.graphics.Typeface? {
+        cachedArabicTypeface?.let { return it }
+        return try {
+            getArabicFontFile()?.let { file ->
+                android.graphics.Typeface.createFromFile(file).also { cachedArabicTypeface = it }
+            }
+        } catch (_: Exception) { null }
+    }
+
+    private fun getArabicFontBase64(): String? {
+        cachedArabicFontBase64?.let { return it }
+        return try {
+            getArabicFontFile()?.let { file ->
+                android.util.Base64.encodeToString(file.readBytes(), android.util.Base64.NO_WRAP)
+                    .also { cachedArabicFontBase64 = it }
+            }
         } catch (_: Exception) { null }
     }
 
@@ -1907,12 +1926,15 @@ class ComposeActivity : Activity() {
     private fun showLanguagePicker() {
         val names=arrayOf("العربية","Français","English"); val codes=arrayOf("ar","fr","en")
         val old=currentLanguage()
-        android.app.AlertDialog.Builder(this).setTitle(tr("لغة التطبيق"))
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("لغة التطبيق"))
             .setSingleChoiceItems(names,codes.indexOf(old).coerceAtLeast(0)){d,i->
                 getSharedPreferences("dz-agent-app",0).edit().putString("language",codes[i]).apply()
                 d.dismiss()
                 recreate()
-            }.setNegativeButton(tr("إلغاء"),null).show()
+            }.setNegativeButton(tr("إلغاء"),null).create()
+        dialog.setOnShowListener { styleDialog(dialog) }
+        dialog.show()
+        styleDialog(dialog)
     }
 
     private fun applySavedBrightness() {
@@ -1928,19 +1950,22 @@ class ComposeActivity : Activity() {
             progress=getSharedPreferences("dz-agent-app", 0).getInt("screen-brightness", 70)
         }
         val box=LinearLayout(this).apply{setPadding(dp(24),dp(12),dp(24),dp(8));addView(seek)}
-        android.app.AlertDialog.Builder(this).setTitle(tr("سطوع الشاشة")).setView(box)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("سطوع الشاشة")).setView(box)
             .setPositiveButton(tr("تطبيق")){_,_->
                 val value = seek.progress.coerceIn(10, 100)
                 getSharedPreferences("dz-agent-app", 0).edit().putInt("screen-brightness", value).apply()
                 window.attributes=window.attributes.apply{screenBrightness=value/100f}
             }
-            .setNegativeButton(tr("إلغاء"),null).show()
+            .setNegativeButton(tr("إلغاء"),null).create()
+        dialog.setOnShowListener { styleDialog(dialog) }
+        dialog.show()
+        styleDialog(dialog)
     }
 
     private fun showMediaSoundControl() {
         val prefs = getSharedPreferences("dz-agent-app", 0)
         val muted = prefs.getBoolean("mute-web-media", false)
-        android.app.AlertDialog.Builder(this)
+        val dialog = android.app.AlertDialog.Builder(this)
             .setTitle(tr("صوت الوسائط"))
             .setMessage(tr("يمكنك كتم أو تشغيل صوت عناصر الفيديو والصوت داخل صفحات الموقع."))
             .setPositiveButton(tr(if (muted) "تشغيل الصوت" else "كتم الصوت")) { _, _ ->
@@ -1948,7 +1973,10 @@ class ComposeActivity : Activity() {
                 applyMediaSoundSetting()
             }
             .setNegativeButton(tr("إلغاء"), null)
-            .show()
+            .create()
+        dialog.setOnShowListener { styleDialog(dialog) }
+        dialog.show()
+        styleDialog(dialog)
     }
 
     private fun applyMediaSoundSetting() {
@@ -2087,6 +2115,31 @@ class ComposeActivity : Activity() {
     }
 
     private fun applyAgentAndroidStyle() {
+        val embeddedFont = getArabicFontBase64()?.let { encoded ->
+            "@font-face{font-family:'DZ Naskh';src:url(data:font/ttf;base64,$encoded) format('truetype');font-style:normal;font-weight:100 900;font-display:swap}"
+        }.orEmpty()
+        val css = embeddedFont + """
+            html,body,#root{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important}
+            .dza-layout{display:flex!important;flex-direction:row!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important;color:#edf2fa!important}
+            .dza-layout,.dza-layout *:not(svg):not(path){font-family:'DZ Naskh','Noto Naskh Arabic','Noto Naskh',serif!important}
+            .dza-sidebar{flex:0 0 auto!important}
+            .dza-main{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important}
+            .dz-agent-header{display:none!important}
+            .dz-agent-body{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-height:0!important;height:100%!important;overflow:hidden!important;padding:0!important}
+            .dz-agent-body>.dz-chatbox{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+            .dz-chatbox{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+            .dz-messages,.dz-welcome{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+            .dz-input-area{display:flex!important;flex:0 0 auto!important;flex-shrink:0!important;position:relative!important;bottom:auto!important;z-index:20!important;visibility:visible!important;opacity:1!important;transform:none!important;width:100%!important;box-sizing:border-box!important;padding:10px 12px max(12px,env(safe-area-inset-bottom))!important;background:rgba(15,23,42,.98)!important;border-top:1px solid rgba(215,181,109,.28)!important}
+            .dz-input-container{display:flex!important;visibility:visible!important;opacity:1!important;min-height:54px!important}
+            .dz-chat-input{display:block!important;visibility:visible!important;opacity:1!important;min-height:28px!important;max-height:120px!important;color:#f1f5f9!important}
+            .dz-input-actions,.dz-send-btn{display:flex!important;visibility:visible!important;opacity:1!important}
+            .dz-send-btn{min-width:44px!important;min-height:44px!important}
+            .dza-sidebar{position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(86vw,340px)!important;max-width:calc(100vw - 28px)!important;height:100%!important;z-index:10001!important;border-radius:18px 0 0 18px!important;transform:translateX(110%)!important;transition:transform .22s ease!important;box-shadow:-16px 0 42px rgba(0,0,0,.38)!important;background:#111c2d!important}
+            .dza-sidebar.dza-sidebar--open{transform:translateX(0)!important}
+            .dza-overlay{position:fixed!important;inset:0!important;z-index:10000!important;background:rgba(0,0,0,.58)!important}
+            .dza-layout button{-webkit-tap-highlight-color:transparent}
+        """.trimIndent()
+        val quotedCss = org.json.JSONObject.quote(css)
         val script = """
             (function() {
               var style = document.getElementById('dz-android-agent-style');
@@ -2095,32 +2148,11 @@ class ComposeActivity : Activity() {
                 style.id = 'dz-android-agent-style';
                 document.head.appendChild(style);
               }
-              style.textContent = [
-                "html,body,#root{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important}",
-                ".dza-layout{display:flex!important;flex-direction:row!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important;color:#edf2fa!important;font-family:Roboto,'Noto Sans Arabic','Segoe UI',sans-serif!important}",
-                ".dza-layout,.dza-layout *:not(svg):not(path){font-family:'Noto Naskh Arabic','Noto Naskh',serif!important}",
-                ".dza-sidebar{flex:0 0 auto!important}",
-                ".dza-main{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;overflow:hidden!important;background:#0b1220!important}",
-                ".dz-agent-header{display:none!important}",
-                ".dz-agent-body{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-height:0!important;height:100%!important;overflow:hidden!important;padding:0!important}",
-                ".dz-agent-body>.dz-chatbox{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-height:0!important;height:100%!important;overflow:hidden!important}",
-                ".dz-chatbox{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}",
-                ".dz-messages,.dz-welcome{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}",
-                ".dz-input-area{display:flex!important;flex:0 0 auto!important;flex-shrink:0!important;position:relative!important;bottom:auto!important;z-index:20!important;visibility:visible!important;opacity:1!important;transform:none!important;width:100%!important;box-sizing:border-box!important;padding:10px 12px max(12px,env(safe-area-inset-bottom))!important;background:rgba(15,23,42,.98)!important;border-top:1px solid rgba(215,181,109,.28)!important}",
-                ".dz-input-container{display:flex!important;visibility:visible!important;opacity:1!important;min-height:54px!important}",
-                ".dz-chat-input{display:block!important;visibility:visible!important;opacity:1!important;min-height:28px!important;max-height:120px!important;color:#f1f5f9!important}",
-                ".dz-input-actions,.dz-send-btn{display:flex!important;visibility:visible!important;opacity:1!important}",
-                ".dz-send-btn{min-width:44px!important;min-height:44px!important}",
-                ".dza-sidebar{position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(86vw,340px)!important;max-width:calc(100vw - 28px)!important;height:100%!important;z-index:10001!important;border-radius:18px 0 0 18px!important;transform:translateX(110%)!important;transition:transform .22s ease!important;box-shadow:-16px 0 42px rgba(0,0,0,.38)!important;background:#111c2d!important}",
-                ".dza-sidebar.dza-sidebar--open{transform:translateX(0)!important}",
-                ".dza-overlay{position:fixed!important;inset:0!important;z-index:10000!important;background:rgba(0,0,0,.58)!important}",
-                ".dza-layout button{-webkit-tap-highlight-color:transparent}"
-              ].join("");
+              style.textContent = $quotedCss;
             })();
         """.trimIndent()
         webView.evaluateJavascript(script, null)
     }
-
     private fun showOffline() {
         lastMainFrameError = true
         offlinePanel.visibility = View.VISIBLE

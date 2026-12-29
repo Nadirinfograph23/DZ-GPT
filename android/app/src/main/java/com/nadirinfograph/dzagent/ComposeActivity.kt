@@ -2126,9 +2126,9 @@ class ComposeActivity : Activity() {
     }
 
     private fun showAppIconPicker() {
-        val labels = arrayOf(tr("الهوية الرسمية"), tr("الأزرق الملكي"), tr("الزليج الجزائري"))
-        val aliases = arrayOf("LauncherOfficial", "LauncherRoyal", "LauncherZellige")
-        val selected = getSharedPreferences("dz-agent-app", 0).getInt("app-icon", 0).coerceIn(0, 2)
+        val labels = arrayOf(tr("الهوية الرسمية"), tr("الأزرق الملكي"), tr("الزليج الجزائري"), tr("الزليج الذهبي"), tr("الزليج الزمردي"))
+        val aliases = arrayOf("LauncherOfficial", "LauncherRoyal", "LauncherZellige", "LauncherZelligeGold", "LauncherZelligeEmerald")
+        val selected = getSharedPreferences("dz-agent-app", 0).getInt("app-icon", 0).coerceIn(0, 4)
         val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("أيقونة التطبيق"))
             .setSingleChoiceItems(labels, selected) { d, which ->
                 try {

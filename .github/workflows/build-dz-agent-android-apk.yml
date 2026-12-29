@@ -58,7 +58,15 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.nadirinfograph.dzagent'|application-label:'DZ AGENT'"
+          BADGING=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")
+          echo "$BADGING"
+          echo "$BADGING" | grep -q "package: name='com.nadirinfograph.dzagent'"
+          echo "$BADGING" | grep -q "application-label:'DZ AGENT'"
+          echo "$BADGING" | grep -q "sdkVersion:'23'"
+          echo "$BADGING" | grep -q "targetSdkVersion:'35'"
+          for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
+            echo "$BADGING" | grep -q "native-code:.*'$ABI'" || { echo "Missing ABI: $ABI"; exit 1; }
+          done
           file "$APK"
           sha256sum "$APK"
 

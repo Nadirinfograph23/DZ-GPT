@@ -509,7 +509,8 @@ class ComposeActivity : Activity() {
                 prefs.edit().putBoolean("dz-onboarding-v2", true).apply()
             }
         }
-        val welcomeDialog = builder.show()\n        styleDialog(welcomeDialog)
+        val welcomeDialog = builder.show()
+        styleDialog(welcomeDialog)
     }
 
     private fun createHomePanel(): LinearLayout {
@@ -1155,7 +1156,8 @@ class ComposeActivity : Activity() {
                 5 -> showDownloads()
                 6 -> showAboutDeveloper()
             }}.setNegativeButton(tr("إغلاق"),null).create()
-        dialog.show()\n        styleDialog(dialog)
+        dialog.show()
+        styleDialog(dialog)
     }
 
     private fun showThemePicker() {
@@ -1167,7 +1169,8 @@ class ComposeActivity : Activity() {
                 applyTheme(i)
                 d.dismiss()
             }.setNegativeButton(tr("إلغاء"),null).create()
-        styleDialog(dialog.show())
+        dialog.show()
+        styleDialog(dialog)
     }
 
     private fun applySavedTheme() {
@@ -1250,7 +1253,8 @@ class ComposeActivity : Activity() {
         val dialog = android.app.AlertDialog.Builder(this).setTitle("اختر المدينة للطقس ومواقيت الصلاة")
             .setSingleChoiceItems(names, selected) { d, which -> getSharedPreferences("dz-agent-app", 0).edit().putString("city", names[which]).apply(); d.dismiss(); refreshDashboardData() }
             .setNegativeButton("إغلاق", null).create()
-        styleDialog(dialog.show())
+        dialog.show()
+        styleDialog(dialog)
     }
 
     private fun refreshDashboardData() {

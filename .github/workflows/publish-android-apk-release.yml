@@ -22,7 +22,7 @@ jobs:
           name: DZ-AGENT-Android-Release-APK
           path: downloaded
           repository: Nadirinfograph23/DZ-GPT
-          run-id: 52666531439
+          run-id: 52670064728
           github-token: ${{ github.token }}
 
       - name: Extract and validate APK
@@ -36,7 +36,7 @@ jobs:
             find downloaded -maxdepth 3 -type f -print
             exit 1
           fi
-          cp "${apks[0]}" release/DZ-AGENT-Android-1.4.4.apk
+          cp "${apks[0]}" release/DZ-AGENT-Android-1.4.5.apk
           test -s release/DZ-AGENT-Android-1.4.4.apk
           file release/DZ-AGENT-Android-1.4.4.apk
           sha256sum release/DZ-AGENT-Android-1.4.4.apk
@@ -44,8 +44,8 @@ jobs:
       - name: Publish GitHub Release with standalone APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.4
-          name: DZ AGENT Android v1.4.4
-          target_commitish: a86505006195ada6958d6b006025e69033eee0ef
+          tag_name: v1.4.5
+          name: DZ AGENT Android v1.4.5
+          target_commitish: 40ccc0c6a35d6e92de773c62cb251f40332b8f53
           generate_release_notes: true
           files: release/DZ-AGENT-Android-1.4.4.apk

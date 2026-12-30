@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build installable Android APK
+    name: Build signed Android release APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -48,16 +48,47 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Use the exact DZ AGENT website icon
+      - name: Download and generate complete launcher icon resources
+        shell: bash
         run: |
-          mkdir -p android/app/src/main/res/drawable-nodpi
+          set -euo pipefail
+          RES=android/app/src/main/res
+          mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-mdpi" "$RES/mipmap-hdpi" "$RES/mipmap-xhdpi" "$RES/mipmap-xxhdpi" "$RES/mipmap-xxxhdpi" "$RES/mipmap-anydpi-v26"
           curl --fail --location --retry 3 \
             "https://raw.githubusercontent.com/Nadirinfograph23/DZ-GPT/devin/1774405518-init-dz-gpt/data/dzagentlogo.png" \
-            --output android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
-          test -s android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
-          file android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
-          echo "Using the original DZ AGENT logo from the repository data directory."
-          test -s android/app/src/main/res/drawable-nodpi/dz_agent_icon.png
+            --output /tmp/dzagentlogo.png
+          test -s /tmp/dzagentlogo.png
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import os
+          src = Image.open('/tmp/dzagentlogo.png').convert('RGBA')
+          sizes = {'mipmap-mdpi':48,'mipmap-hdpi':72,'mipmap-xhdpi':96,'mipmap-xxhdpi':144,'mipmap-xxxhdpi':192}
+          for folder, px in sizes.items():
+              out = Path('android/app/src/main/res')/folder/'ic_launcher.png'
+              out.parent.mkdir(parents=True, exist_ok=True)
+              src.resize((px,px), Image.Resampling.LANCZOS).save(out, optimize=True)
+          # Adaptive-icon foreground: preserve the full logo inside Android's safe zone.
+          canvas = Image.new('RGBA',(432,432),(0,0,0,0))
+          logo = src.copy()
+          logo.thumbnail((300,300), Image.Resampling.LANCZOS)
+          canvas.alpha_composite(logo,((432-logo.width)//2,(432-logo.height)//2))
+          canvas.save('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png', optimize=True)
+          PY
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/dz_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+          cat > "$RES/values/dz_launcher_colors.xml" <<'XML'
+          <resources><color name="dz_launcher_background">#F7F7F4</color></resources>
+          XML
+          test -s "$RES/mipmap-mdpi/ic_launcher.png"
+          test -s "$RES/mipmap-xxxhdpi/ic_launcher.png"
+          test -s "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
+          echo "Launcher icon PNGs and adaptive icon resources generated."
 
       - name: Download Inter variable font (SIL Open Font License)
         run: |
@@ -94,13 +125,15 @@ jobs:
             curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/$family/OFL.txt" --output "$ASSETS/OFL-$family.txt"
           done
 
-      - name: Build debug APK
-        run: gradle --no-daemon --stacktrace assembleDebug
+      - name: Build signed release APK
+        run: gradle --no-daemon --stacktrace assembleRelease
         working-directory: android
 
-      - name: Verify APK output and signature
+      - name: Verify APK, launcher icon, manifest entry and signature
+        shell: bash
         run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
@@ -110,16 +143,19 @@ jobs:
           echo "$BADGING" | grep -q "application-label:'DZ AGENT'"
           echo "$BADGING" | grep -q "sdkVersion:'23'"
           echo "$BADGING" | grep -q "targetSdkVersion:'35'"
+          echo "$BADGING" | grep -q "application-icon-"
           for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
             echo "$BADGING" | grep -q "native-code:.*'$ABI'" || { echo "Missing ABI: $ABI"; exit 1; }
           done
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | grep -q "LauncherOfficial"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | grep -q "android.intent.category.LAUNCHER"
           file "$APK"
           sha256sum "$APK"
 
-      - name: Upload installable APK
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: DZ-AGENT-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: DZ-AGENT-Android-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30

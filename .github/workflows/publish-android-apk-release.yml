@@ -41,6 +41,21 @@ jobs:
           file release/DZ-AGENT-Android-1.4.5.apk
           sha256sum release/DZ-AGENT-Android-1.4.5.apk
 
+      - name: Ensure the version tag exists
+        uses: actions/checkout@v4
+        with:
+          ref: 40ccc0c6a35d6e92de773c62cb251f40332b8f53
+          fetch-depth: 0
+
+      - name: Create version tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git rev-parse -q --verify refs/tags/v1.4.5 >/dev/null; then
+            git tag -a v1.4.5 40ccc0c6a35d6e92de773c62cb251f40332b8f53 -m "DZ AGENT Android v1.4.5"
+            git push origin refs/tags/v1.4.5
+          fi
+
       - name: Publish GitHub Release with standalone APK
         uses: softprops/action-gh-release@v2
         with:

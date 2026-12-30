@@ -1538,7 +1538,7 @@ class ComposeActivity : Activity() {
             textSize = 11f
             gravity = android.view.Gravity.CENTER
             setTextColor(foreground)
-            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.MEDIUM)
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             maxLines = 2
         }
         weatherCard.addView(weatherDetailLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })

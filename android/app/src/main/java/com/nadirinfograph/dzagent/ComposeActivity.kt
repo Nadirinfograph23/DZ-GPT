@@ -1993,6 +1993,113 @@ class ComposeActivity : Activity() {
         }
     }
 
+
+    private fun applyHomePanelTheme(index: Int) {
+        if (!::homePanel.isInitialized) return
+        val bases = intArrayOf(0xFF091321.toInt(), 0xFF071B18.toInt(), 0xFF160F25.toInt(), 0xFFF4F1EA.toInt())
+        val accents = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
+        val heroColors = arrayOf(
+            intArrayOf(0xFF1D4770.toInt(), 0xFF142B46.toInt(), 0xFF101C2E.toInt()),
+            intArrayOf(0xFF1D5B4B.toInt(), 0xFF123A31.toInt(), 0xFF0B2822.toInt()),
+            intArrayOf(0xFF513477.toInt(), 0xFF34234F.toInt(), 0xFF211735.toInt()),
+            intArrayOf(0xFFFFFBF4.toInt(), 0xFFF4EBDD.toInt(), 0xFFE9DDCA.toInt())
+        )
+        val i = index.coerceIn(0, 3)
+        val light = i == 3
+        val primary = if (light) 0xFF30291F.toInt() else 0xFFF4F7FB.toInt()
+        val secondary = if (light) 0xFF756A5B.toInt() else 0xFFAABBD0.toInt()
+        val card = if (light) 0xFFFFFDF9.toInt() else intArrayOf(0xFF111F31.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt())[i]
+        val cardStroke = if (light) 0xFFD8C9B5.toInt() else intArrayOf(0xFF263B54.toInt(), 0xFF28594B.toInt(), 0xFF59436F.toInt())[i]
+        fun walk(view: View) {
+            when (view.tag as? String) {
+                "dz-home-scroll", "dz-home-body" -> view.setBackgroundColor(bases[i])
+                "dz-home-hero" -> view.background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR, heroColors[i]
+                ).apply {
+                    cornerRadius = dp(22).toFloat()
+                    setStroke(dp(1), if (light) 0xFFD6C2A5.toInt() else accents[i])
+                }
+                "dz-home-hero-title", "dz-home-section-title", "dz-home-service-title" ->
+                    (view as? TextView)?.setTextColor(primary)
+                "dz-home-hero-subtitle", "dz-home-section-note", "dz-home-service-subtitle", "dz-home-footer" ->
+                    (view as? TextView)?.setTextColor(secondary)
+                "dz-home-hero-link" -> (view as? TextView)?.setTextColor(if (light) 0xFF6E5637.toInt() else 0xFFE2EAF4.toInt())
+                "dz-home-service-card" -> view.background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(card)
+                    cornerRadius = dp(16).toFloat()
+                    setStroke(dp(1), cardStroke)
+                }
+            }
+            if (view is android.view.ViewGroup) for (n in 0 until view.childCount) walk(view.getChildAt(n))
+        }
+        walk(homePanel)
+    }
+
+    private fun applyDrawerTheme(index: Int) {
+        if (!::drawer.isInitialized) return
+        val light = index == 3
+        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[index]
+        val panelTop = if (light) 0xFFFFFCF6.toInt() else intArrayOf(0xFF14243A.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt())[index]
+        val panelBottom = if (light) 0xFFF0E8DA.toInt() else intArrayOf(0xFF0C1727.toInt(), 0xFF071B18.toInt(), 0xFF160F25.toInt())[index]
+        val brandSurface = if (light) 0xFFE9DDCA.toInt() else intArrayOf(0xFF1A3553.toInt(), 0xFF17483D.toInt(), 0xFF3B2855.toInt())[index]
+        fun walk(view: View) {
+            when (view.tag as? String) {
+                "dz-drawer-panel" -> view.background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(panelTop, panelBottom)
+                ).apply { setCornerRadii(floatArrayOf(dp(22).toFloat(), dp(22).toFloat(), 0f, 0f, 0f, 0f, dp(22).toFloat(), dp(22).toFloat())) }
+                "dz-drawer-brand" -> view.background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(brandSurface); cornerRadius = dp(17).toFloat()
+                    setStroke(dp(1), if (light) 0xFFD0BFA6.toInt() else 0x665F83A8)
+                }
+                "dz-drawer-brand-title" -> (view as? TextView)?.setTextColor(if (light) 0xFF30291F.toInt() else AndroidColor.WHITE)
+                "dz-drawer-brand-subtitle" -> (view as? TextView)?.setTextColor(if (light) 0xFF766A5A.toInt() else 0xFFB4C3D6.toInt())
+                "dz-drawer-section" -> (view as? TextView)?.setTextColor(if (light) 0xFF8B6330.toInt() else 0xFF9CB1C9.toInt())
+                "dz-drawer-row-active" -> view.background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(if (light) 0xFFE5D6C1.toInt() else 0xFF23476B.toInt()); cornerRadius = dp(12).toFloat()
+                }
+                "dz-drawer-row" -> view.background = android.graphics.drawable.ColorDrawable(AndroidColor.TRANSPARENT)
+                "dz-drawer-icon-active" -> {
+                    (view as? TextView)?.setTextColor(if (light) accent else 0xFFFFD98A.toInt())
+                    view.background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (light) 0xFFF4E9D8.toInt() else 0xFF315D86.toInt()); cornerRadius = dp(10).toFloat()
+                    }
+                }
+                "dz-drawer-icon" -> {
+                    (view as? TextView)?.setTextColor(if (light) 0xFF756A5B.toInt() else 0xFFB5C4D7.toInt())
+                    view.background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (light) 0xFFE9E1D5.toInt() else 0xFF1A2B41.toInt()); cornerRadius = dp(10).toFloat()
+                    }
+                }
+                "dz-drawer-item-active" -> (view as? TextView)?.setTextColor(if (light) 0xFF352B20.toInt() else AndroidColor.WHITE)
+                "dz-drawer-item" -> (view as? TextView)?.setTextColor(if (light) 0xFF40382F.toInt() else 0xFFD4DFEC.toInt())
+                "dz-drawer-footer" -> (view as? TextView)?.setTextColor(if (light) 0xFF766A5B.toInt() else 0xFF8294AA.toInt())
+            }
+            if (view is android.view.ViewGroup) for (n in 0 until view.childCount) walk(view.getChildAt(n))
+        }
+        walk(drawer)
+    }
+
+    private fun applyBottomBarTheme(index: Int) {
+        if (!::bottomBar.isInitialized) return
+        val light = index == 3
+        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[index]
+        fun walk(view: View) {
+            when (view.tag as? String) {
+                "dz-bottom-icon-active" -> {
+                    (view as? TextView)?.setTextColor(accent)
+                    view.background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (light) 0xFFE9DDCA.toInt() else 0xFF27466A.toInt()); cornerRadius = dp(11).toFloat()
+                    }
+                }
+                "dz-bottom-icon" -> (view as? TextView)?.setTextColor(if (light) 0xFF756A5B.toInt() else 0xFF9EACC0.toInt())
+                "dz-bottom-label-active" -> (view as? TextView)?.setTextColor(if (light) 0xFF352B20.toInt() else AndroidColor.WHITE)
+                "dz-bottom-label" -> (view as? TextView)?.setTextColor(if (light) 0xFF71685D.toInt() else 0xFF9EACC0.toInt())
+            }
+            if (view is android.view.ViewGroup) for (n in 0 until view.childCount) walk(view.getChildAt(n))
+        }
+        walk(bottomBar)
+    }
+
     private fun styleDialog(dialog: android.app.AlertDialog) {
         val light = activeThemeIndex == 3
         val surface = intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFFFF.toInt())[activeThemeIndex]

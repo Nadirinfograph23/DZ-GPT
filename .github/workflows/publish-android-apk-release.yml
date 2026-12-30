@@ -1,9 +1,10 @@
 name: Publish DZ AGENT Android APK Release
 
 on:
+  workflow_dispatch:
   push:
     branches:
-      - feat/dz-agent-android-polish-2026-12-29
+      - feat/dz-agent-android-typography-zellige-2026-12-29
     paths:
       - .github/workflows/publish-android-apk-release.yml
 
@@ -18,10 +19,10 @@ jobs:
       - name: Download successful Android build artifact
         uses: actions/download-artifact@v4
         with:
-          name: DZ-AGENT-Android-APK
+          name: DZ-AGENT-Android-Release-APK
           path: downloaded
           repository: Nadirinfograph23/DZ-GPT
-          run-id: 52538208527
+          run-id: 52666531439
           github-token: ${{ github.token }}
 
       - name: Extract and validate APK
@@ -35,16 +36,16 @@ jobs:
             find downloaded -maxdepth 3 -type f -print
             exit 1
           fi
-          cp "${apks[0]}" release/DZ-AGENT-Android-1.4.0.apk
-          test -s release/DZ-AGENT-Android-1.4.0.apk
-          file release/DZ-AGENT-Android-1.4.0.apk
-          sha256sum release/DZ-AGENT-Android-1.4.0.apk
+          cp "${apks[0]}" release/DZ-AGENT-Android-1.4.4.apk
+          test -s release/DZ-AGENT-Android-1.4.4.apk
+          file release/DZ-AGENT-Android-1.4.4.apk
+          sha256sum release/DZ-AGENT-Android-1.4.4.apk
 
       - name: Publish GitHub Release with standalone APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.0
-          name: DZ AGENT Android v1.4.0
-          target_commitish: 78a0f2906477eb0f81a45d1ffa3820c3c62b1ff2
+          tag_name: v1.4.4
+          name: DZ AGENT Android v1.4.4
+          target_commitish: a86505006195ada6958d6b006025e69033eee0ef
           generate_release_notes: true
-          files: release/DZ-AGENT-Android-1.4.0.apk
+          files: release/DZ-AGENT-Android-1.4.4.apk

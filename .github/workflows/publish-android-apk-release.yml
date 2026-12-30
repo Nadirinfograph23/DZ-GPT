@@ -32,9 +32,9 @@ jobs:
             exit 1
           fi
           cp "${apks[0]}" release/DZ-AGENT-Android-1.4.3.apk
-          test -s release/DZ-AGENT-Android-1.4.2.apk
-          file release/DZ-AGENT-Android-1.4.2.apk
-          sha256sum release/DZ-AGENT-Android-1.4.2.apk
+          test -s release/DZ-AGENT-Android-1.4.3.apk
+          file release/DZ-AGENT-Android-1.4.3.apk
+          sha256sum release/DZ-AGENT-Android-1.4.3.apk
 
       - name: Publish GitHub Release with standalone APK
         uses: softprops/action-gh-release@v2
@@ -43,4 +43,4 @@ jobs:
           name: DZ AGENT Android v1.4.3
           target_commitish: 0e396b3d436a9e398c80386132fa11662e126d0b
           generate_release_notes: true
-          files: release/DZ-AGENT-Android-1.4.2.apk
+          files: release/DZ-AGENT-Android-1.4.3.apk

@@ -2709,7 +2709,7 @@ class ComposeActivity : Activity() {
         splashRing = ring
         logoFrame.addView(ring, FrameLayout.LayoutParams(dp(132), dp(132), android.view.Gravity.CENTER))
         val logo = android.widget.ImageView(this).apply {
-            setImageResource(R.drawable.dz_agent_icon)
+            setImageResource(R.mipmap.ic_launcher)
             scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
             contentDescription = "DZ AGENT"
             elevation = dp(12).toFloat()

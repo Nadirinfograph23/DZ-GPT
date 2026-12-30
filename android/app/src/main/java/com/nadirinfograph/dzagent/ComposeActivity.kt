@@ -525,17 +525,20 @@ class ComposeActivity : Activity() {
 
     private fun createHomePanel(): LinearLayout {
         val scroll = android.widget.ScrollView(this).apply {
+            tag = "dz-home-scroll"
             isFillViewport = true
             clipToPadding = false
             setBackgroundColor(0xFF091321.toInt())
         }
         val body = LinearLayout(this).apply {
+            tag = "dz-home-body"
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(24))
             setBackgroundColor(0xFF091321.toInt())
         }
 
         val hero = LinearLayout(this).apply {
+            tag = "dz-home-hero"
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.RIGHT
             setPadding(dp(20), dp(20), dp(20), dp(18))
@@ -566,6 +569,7 @@ class ComposeActivity : Activity() {
         heroTop.addView(heroBadge)
         hero.addView(heroTop, LinearLayout.LayoutParams(-1, -2))
         hero.addView(TextView(this).apply {
+            tag = "dz-home-hero-title"
             text = "أهلاً بك في DZ AGENT"
             textSize = 21f
             setTextColor(AndroidColor.WHITE)
@@ -575,6 +579,7 @@ class ComposeActivity : Activity() {
             setPadding(0, dp(13), 0, dp(5))
         })
         hero.addView(TextView(this).apply {
+            tag = "dz-home-hero-subtitle"
             text = "مساعدك الذكي وأدواتك في مكان واحد."
             textSize = 11f
             setTextColor(0xFFD0DCEC.toInt())
@@ -602,6 +607,7 @@ class ComposeActivity : Activity() {
         }
         heroActions.addView(startButton, LinearLayout.LayoutParams(-2, dp(44)))
         val exploreButton = TextView(this).apply {
+            tag = "dz-home-hero-link"
             text = "كل الأقسام  ←"
             textSize = 11f
             gravity = android.view.Gravity.CENTER
@@ -663,6 +669,7 @@ class ComposeActivity : Activity() {
                 setPadding(dp(2), dp(21), dp(2), dp(8))
             }
             headingRow.addView(TextView(this).apply {
+                tag = "dz-home-section-title"
                 text = group.title
                 textSize = 15f
                 setTextColor(AndroidColor.WHITE)
@@ -670,6 +677,7 @@ class ComposeActivity : Activity() {
                 gravity = android.view.Gravity.RIGHT
             })
             headingRow.addView(TextView(this).apply {
+                tag = "dz-home-section-note"
                 text = group.note
                 textSize = 10f
                 setTextColor(0xFF8093AB.toInt())
@@ -682,6 +690,7 @@ class ComposeActivity : Activity() {
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 pair.forEach { destination ->
                     val card = LinearLayout(this).apply {
+                        tag = "dz-home-service-card"
                         orientation = LinearLayout.HORIZONTAL
                         layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
                         gravity = android.view.Gravity.CENTER_VERTICAL
@@ -731,6 +740,7 @@ class ComposeActivity : Activity() {
                         if (currentLanguage() == "ar") setPadding(0, 0, dp(15), 0) else setPadding(dp(15), 0, 0, 0)
                     }
                     labels.addView(TextView(this).apply {
+                        tag = "dz-home-service-title"
                         text = destination.title
                         textSize = 12f
                         setTextColor(AndroidColor.WHITE)
@@ -738,6 +748,7 @@ class ComposeActivity : Activity() {
                         maxLines = 1
                     })
                     labels.addView(TextView(this).apply {
+                        tag = "dz-home-service-subtitle"
                         text = destination.subtitle
                         textSize = 10f
                         setTextColor(0xFF9EADC0.toInt())
@@ -754,6 +765,7 @@ class ComposeActivity : Activity() {
         }
 
         body.addView(TextView(this).apply {
+            tag = "dz-home-footer"
             text = "نذير حوامرية  •  DZ AGENT  •  الجزائر 🇩🇿"
             textSize = 10f
             setTextColor(0xFF71849D.toInt())
@@ -794,6 +806,7 @@ class ComposeActivity : Activity() {
                 }
             }
             val icon = TextView(this).apply {
+                tag = if (active) "dz-bottom-icon-active" else "dz-bottom-icon"
                 text = item.first
                 textSize = 19f
                 gravity = android.view.Gravity.CENTER
@@ -805,6 +818,7 @@ class ComposeActivity : Activity() {
             }
             cell.addView(icon, LinearLayout.LayoutParams(dp(43), dp(30)))
             cell.addView(TextView(this).apply {
+                tag = if (active) "dz-bottom-label-active" else "dz-bottom-label"
                 text = item.second
                 textSize = 9f
                 gravity = android.view.Gravity.CENTER
@@ -819,6 +833,7 @@ class ComposeActivity : Activity() {
 
     private fun createDrawer(): LinearLayout {
         val panel = LinearLayout(this).apply {
+            tag = "dz-drawer-panel"
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(12), dp(12), dp(12))
             background = android.graphics.drawable.GradientDrawable(
@@ -830,6 +845,7 @@ class ComposeActivity : Activity() {
             elevation = dp(18).toFloat()
         }
         val drawerBrand = LinearLayout(this).apply {
+            tag = "dz-drawer-brand"
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(14), dp(12), dp(14))
@@ -845,12 +861,14 @@ class ComposeActivity : Activity() {
             gravity = android.view.Gravity.CENTER_VERTICAL
         }
         brandCopy.addView(TextView(this).apply {
+            tag = "dz-drawer-brand-title"
             text = "DZ AGENT"
             textSize = 16f
             setTextColor(AndroidColor.WHITE)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
         brandCopy.addView(TextView(this).apply {
+            tag = "dz-drawer-brand-subtitle"
             text = "القائمة الرئيسية"
             textSize = 10f
             setTextColor(0xFFB4C3D6.toInt())
@@ -899,6 +917,7 @@ class ComposeActivity : Activity() {
         )
         groups.forEach { group ->
             list.addView(TextView(this).apply {
+                tag = "dz-drawer-section"
                 text = group.title
                 textSize = 10f
                 letterSpacing = 0.08f
@@ -910,6 +929,7 @@ class ComposeActivity : Activity() {
             group.items.forEach { item ->
                 val active = currentRoute == item.route
                 val row = LinearLayout(this).apply {
+                    tag = if (active) "dz-drawer-row-active" else "dz-drawer-row"
                     orientation = LinearLayout.HORIZONTAL
                     gravity = android.view.Gravity.CENTER_VERTICAL
                     setPadding(dp(10), 0, dp(10), 0)
@@ -921,6 +941,7 @@ class ComposeActivity : Activity() {
                     setOnClickListener { closeDrawer(); navigate(item.route) }
                 }
                 val icon = TextView(this).apply {
+                    tag = if (active) "dz-drawer-icon-active" else "dz-drawer-icon"
                     text = styledServiceIcon(item.icon, item.route)
                     textSize = 17f
                     gravity = android.view.Gravity.CENTER
@@ -932,6 +953,7 @@ class ComposeActivity : Activity() {
                 }
                 row.addView(icon, LinearLayout.LayoutParams(dp(34), dp(34)))
                 row.addView(TextView(this).apply {
+                    tag = if (active) "dz-drawer-item-active" else "dz-drawer-item"
                     text = item.title
                     textSize = 12f
                     setTextColor(if (active) AndroidColor.WHITE else 0xFFD4DFEC.toInt())
@@ -980,6 +1002,7 @@ class ComposeActivity : Activity() {
         drawerLinks.addView(certLink, LinearLayout.LayoutParams(dp(46), dp(40)))
         panel.addView(drawerLinks, LinearLayout.LayoutParams(-1, -2))
         panel.addView(TextView(this).apply {
+            tag = "dz-drawer-footer"
             text = "DZ AGENT  •  صُنع في الجزائر 🇩🇿"
             textSize = 10f
             gravity = android.view.Gravity.CENTER
@@ -1323,6 +1346,9 @@ class ComposeActivity : Activity() {
             intArrayOf(surfaces[i], base)
         )
         applyNativeThemeTree(root, base, surfaces[i], accents[i], i == 3)
+        applyHomePanelTheme(i)
+        applyDrawerTheme(i)
+        applyBottomBarTheme(i)
         refreshFab?.background = android.graphics.drawable.GradientDrawable().apply {
             setColor(surfaces[i]); cornerRadius = dp(28).toFloat(); setStroke(dp(1), accents[i])
         }

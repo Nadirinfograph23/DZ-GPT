@@ -12,11 +12,18 @@ android {
         applicationId 'com.nadirinfograph.dzagent'
         minSdk 23
         targetSdk 35
-        versionCode 8
-        versionName '1.4.2'
-        // One APK carries all common Android CPU architectures.
+        versionCode 9
+        versionName '1.4.3'
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+        }
+    }
+
+    buildTypes {
+        release {
+            // Signed for direct installation; replace with a private release key for store distribution.
+            signingConfig signingConfigs.debug
+            minifyEnabled false
         }
     }
 
@@ -27,7 +34,6 @@ android {
 
     kotlinOptions { jvmTarget = '17' }
 
-    // Extract JNI libraries at install time for better compatibility with older Android releases.
     packaging {
         jniLibs {
             useLegacyPackaging true

@@ -80,10 +80,15 @@ class ComposeActivity : Activity() {
     private var activeThemeIndex = 0
     private var nativeHeader: LinearLayout? = null
     private var clockLabel: TextView? = null
+    private var clockSecondsLabel: TextView? = null
     private var dateLabel: TextView? = null
     private var analogClockView: android.widget.AnalogClock? = null
     private var weatherLabel: TextView? = null
+    private var weatherDetailLabel: TextView? = null
+    private var weatherCityLabel: TextView? = null
     private var prayerLabel: TextView? = null
+    private var prayerDetailLabel: TextView? = null
+    private var prayerCityLabel: TextView? = null
     private var cityLocationButton: TextView? = null
     private var cachedArabicTypeface: android.graphics.Typeface? = null
     private var cachedLatinTypeface: android.graphics.Typeface? = null
@@ -91,7 +96,7 @@ class ComposeActivity : Activity() {
     private var cachedLatinFontBase64: String? = null
     private var dashboardRequestId: Long = 0L
     private val dashboardHandler = android.os.Handler(android.os.Looper.getMainLooper())
-    private val clockTicker = object : Runnable { override fun run() { val now = java.util.Date(); clockLabel?.text = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(now); dateLabel?.text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(now); dashboardHandler.postDelayed(this, 1000L) } }
+    private val clockTicker = object : Runnable { override fun run() { val now = java.util.Date(); clockLabel?.text = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(now); clockSecondsLabel?.text = java.text.SimpleDateFormat("ss", java.util.Locale.US).format(now); dateLabel?.text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(now); dashboardHandler.postDelayed(this, 1000L) } }
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -722,7 +727,8 @@ class ComposeActivity : Activity() {
                         orientation = LinearLayout.VERTICAL
                         layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
                         gravity = android.view.Gravity.CENTER_VERTICAL
-                        setPadding(dp(9), 0, 0, 0)
+                        // In RTL the label's right edge faces the icon; add the gap on that side.
+                        if (currentLanguage() == "ar") setPadding(0, 0, dp(15), 0) else setPadding(dp(15), 0, 0, 0)
                     }
                     labels.addView(TextView(this).apply {
                         text = destination.title
@@ -1359,39 +1365,102 @@ class ComposeActivity : Activity() {
             background = glass(surface, 26)
             elevation = dp(3).toFloat()
         }
-        val clockRow = LinearLayout(this).apply {
+        val clockPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(16), dp(15), dp(16), dp(15))
+            background = glass((surface and 0x00FFFFFF) or 0xC8000000.toInt(), 22)
+            elevation = dp(3).toFloat()
+        }
+        clockPanel.addView(TextView(this).apply {
+            text = "الوقت المحلي  •  توقيت الجزائر"
+            textSize = 12f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(foreground)
+            alpha = .78f
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            letterSpacing = .035f
+        }, LinearLayout.LayoutParams(-1, -2))
+        val clockDigits = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            gravity = android.view.Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
         }
         clockLabel = TextView(this).apply {
-            text = "00:00"; textSize = 34f
-            gravity = if (currentLanguage() == "ar") android.view.Gravity.RIGHT or android.view.Gravity.CENTER_VERTICAL else android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL
-            setTextColor(accent); typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
-            letterSpacing = .045f; includeFontPadding = false
-        }
-        clockRow.addView(clockLabel, LinearLayout.LayoutParams(0, dp(66), 1f))
-        analogClockView = android.widget.AnalogClock(this).apply {
-            background = glass(surface, 40)
-            visibility = View.GONE
-            elevation = dp(2).toFloat()
-        }
-        clockRow.addView(analogClockView, LinearLayout.LayoutParams(dp(70), dp(70)))
-        dashboard.addView(clockRow, LinearLayout.LayoutParams(-1, -2))
-        dashboard.addView(TextView(this).apply {
-            text = fullyVocalizedWeekday(); textSize = 31f; gravity = android.view.Gravity.CENTER
-            tag = "naskh-date"
-            setTextColor(accent); typeface = getNaskhTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) } ?: android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            text = "00:00"
+            textSize = 43f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(accent)
+            typeface = getLatinTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
+                ?: android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            letterSpacing = -.025f
             includeFontPadding = false
-            letterSpacing = .015f
+        }
+        clockDigits.addView(clockLabel, LinearLayout.LayoutParams(-2, dp(58)))
+        clockSecondsLabel = TextView(this).apply {
+            text = "00"
+            textSize = 17f
+            gravity = android.view.Gravity.BOTTOM
+            setTextColor(foreground)
+            alpha = .8f
+            typeface = getLatinTypeface() ?: android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            includeFontPadding = false
+            setPadding(dp(5), 0, 0, dp(8))
+        }
+        clockDigits.addView(clockSecondsLabel, LinearLayout.LayoutParams(-2, dp(48)))
+        clockPanel.addView(clockDigits, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(3) })
+        clockPanel.addView(TextView(this).apply {
+            text = "DZ  •  GMT+1"
+            textSize = 10f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(foreground)
+            alpha = .62f
+            letterSpacing = .18f
+            typeface = getLatinTypeface() ?: android.graphics.Typeface.DEFAULT
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
+        dashboard.addView(clockPanel, LinearLayout.LayoutParams(-1, -2))
+
+        val todayRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+            layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            setPadding(0, dp(12), 0, dp(2))
+        }
+        todayRow.addView(TextView(this).apply {
+            text = "اليوم"
+            textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(if (i == 3) foreground else 0xFF101A29.toInt())
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(accent)
+                cornerRadius = dp(12).toFloat()
+            }
+            setPadding(dp(11), dp(5), dp(11), dp(5))
+        }, LinearLayout.LayoutParams(-2, -2).apply { if (currentLanguage() == "ar") leftMargin = dp(11) else rightMargin = dp(11) })
+        todayRow.addView(TextView(this).apply {
+            text = fullyVocalizedWeekday()
+            textSize = 32f
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            tag = "naskh-date"
+            setTextColor(accent)
+            typeface = getNaskhTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
+                ?: android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            includeFontPadding = false
+            letterSpacing = .01f
+        }, LinearLayout.LayoutParams(-2, -2))
+        dashboard.addView(todayRow, LinearLayout.LayoutParams(-1, -2))
         dateLabel = TextView(this).apply {
             text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(java.util.Date())
-            textSize = 14f; gravity = android.view.Gravity.CENTER; setTextColor(foreground); alpha = .86f
+            textSize = 15f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(foreground)
+            alpha = .88f
             tag = "naskh-date"
             typeface = getNaskhTypeface() ?: arabic
+            includeFontPadding = false
         }
-        dashboard.addView(dateLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1); bottomMargin = dp(7) })
+        dashboard.addView(dateLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(9) })
         val cityAction = TextView(this).apply {
             text = "📍  ${selectedCity().first}     تغيير الموقع  ⌄"
             textSize = 13f
@@ -1406,43 +1475,123 @@ class ComposeActivity : Activity() {
         }
         cityLocationButton = cityAction
         dashboard.addView(cityAction, LinearLayout.LayoutParams(-1, dp(46)).apply {
-            topMargin = dp(9); bottomMargin = dp(9)
+            topMargin = dp(8); bottomMargin = dp(11)
         })
-        val metricRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER }
+
+        fun createMetricCard(): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            setPadding(dp(12), dp(13), dp(12), dp(13))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf((surface and 0x00FFFFFF) or 0xE0000000.toInt(), (surface and 0x00FFFFFF) or 0xA8000000.toInt())
+            ).apply {
+                cornerRadius = dp(21).toFloat()
+                setStroke(dp(1), (accent and 0x00FFFFFF) or 0x77000000)
+            }
+            elevation = dp(4).toFloat()
+        }
+        val metricRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+        }
+        val weatherCard = createMetricCard()
+        val weatherHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+        }
+        weatherHeader.addView(TextView(this).apply {
+            text = "☀"
+            textSize = 21f
+            setTextColor(accent)
+        })
+        weatherHeader.addView(TextView(this).apply {
+            text = "الطقس الآن"
+            textSize = 13f
+            setTextColor(foreground)
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            setPadding(dp(6), 0, dp(6), 0)
+        })
+        weatherCard.addView(weatherHeader, LinearLayout.LayoutParams(-1, -2))
+        weatherCityLabel = TextView(this).apply {
+            text = selectedCity().first
+            textSize = 10f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(foreground)
+            alpha = .72f
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.NORMAL)
+        }
+        weatherCard.addView(weatherCityLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         weatherLabel = TextView(this).apply {
-            text = "🌤  جارٍ تحميل الطقس"
-            textSize = 12f
+            text = "—°"
+            textSize = 30f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(accent)
+            typeface = getLatinTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
+                ?: android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            includeFontPadding = false
+        }
+        weatherCard.addView(weatherLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
+        weatherDetailLabel = TextView(this).apply {
+            text = "جارٍ تحديث الأحوال الجوية"
+            textSize = 11f
             gravity = android.view.Gravity.CENTER
             setTextColor(foreground)
-            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
-            setLineSpacing(dp(2).toFloat(), 1.05f)
-            minHeight = dp(92)
-            setPadding(dp(10), dp(15), dp(10), dp(15))
-            elevation = dp(5).toFloat()
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf((surface and 0x00FFFFFF) or 0xD9000000.toInt(), (surface and 0x00FFFFFF) or 0x99000000.toInt())).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), (accent and 0x00FFFFFF) or 0x88000000.toInt())
-            }
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.MEDIUM)
+            maxLines = 2
         }
+        weatherCard.addView(weatherDetailLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
+
+        val prayerCard = createMetricCard()
+        val prayerHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+        }
+        prayerHeader.addView(TextView(this).apply {
+            text = "۞"
+            textSize = 21f
+            setTextColor(accent)
+        })
+        prayerHeader.addView(TextView(this).apply {
+            text = "مواقيت الصلاة"
+            textSize = 13f
+            setTextColor(foreground)
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            setPadding(dp(6), 0, dp(6), 0)
+        })
+        prayerCard.addView(prayerHeader, LinearLayout.LayoutParams(-1, -2))
+        prayerCityLabel = TextView(this).apply {
+            text = selectedCity().first
+            textSize = 10f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(foreground)
+            alpha = .72f
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.NORMAL)
+        }
+        prayerCard.addView(prayerCityLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         prayerLabel = TextView(this).apply {
-            text = "🕌  مواقيت الصلاة"
-            textSize = 12f
+            text = "بانتظار التحديث"
+            textSize = 20f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(accent)
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            includeFontPadding = false
+            maxLines = 1
+        }
+        prayerCard.addView(prayerLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        prayerDetailLabel = TextView(this).apply {
+            text = "الفجر  •  الظهر  •  العصر"
+            textSize = 10f
             gravity = android.view.Gravity.CENTER
             setTextColor(foreground)
-            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
-            setLineSpacing(dp(2).toFloat(), 1.05f)
-            minHeight = dp(92)
-            setPadding(dp(10), dp(15), dp(10), dp(15))
-            elevation = dp(5).toFloat()
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf((surface and 0x00FFFFFF) or 0xD9000000.toInt(), (surface and 0x00FFFFFF) or 0x99000000.toInt())).apply {
-                cornerRadius = dp(22).toFloat()
-                setStroke(dp(1), (accent and 0x00FFFFFF) or 0x88000000.toInt())
-            }
+            alpha = .88f
+            typeface = android.graphics.Typeface.create(arabic, android.graphics.Typeface.NORMAL)
+            maxLines = 2
         }
-        metricRow.addView(weatherLabel, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
-        metricRow.addView(prayerLabel, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) })
+        prayerCard.addView(prayerDetailLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        metricRow.addView(weatherCard, LinearLayout.LayoutParams(0, dp(164), 1f).apply { setMargins(dp(3), dp(2), dp(5), dp(2)) })
+        metricRow.addView(prayerCard, LinearLayout.LayoutParams(0, dp(164), 1f).apply { setMargins(dp(5), dp(2), dp(3), dp(2)) })
         dashboard.addView(metricRow)
         dashboard.addView(TextView(this).apply {
             text = "۞   ✥   ❖   ✥   ۞"
@@ -1667,8 +1816,12 @@ class ComposeActivity : Activity() {
         val city = selectedCity()
         val requestId = ++dashboardRequestId
         cityLocationButton?.text = "📍  ${city.first}     تغيير الموقع  ⌄"
-        weatherLabel?.text = "الطقس في ${city.first}: جارٍ التحديث…"
-        prayerLabel?.text = "مواقيت الصلاة في ${city.first}: جارٍ التحديث…"
+        weatherCityLabel?.text = city.first
+        prayerCityLabel?.text = city.first
+        weatherLabel?.text = "—°"
+        weatherDetailLabel?.text = "جارٍ تحديث الأحوال الجوية…"
+        prayerLabel?.text = "جارٍ التحديث"
+        prayerDetailLabel?.text = "يتم جلب المواقيت لمدينتك…"
         Thread {
             try {
                 val wUrl = java.net.URL("https://api.open-meteo.com/v1/forecast?latitude=${city.second}&longitude=${city.third}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto")
@@ -1692,14 +1845,22 @@ class ComposeActivity : Activity() {
                 val summary = prayers.joinToString("  •  ") { (name, key) -> "$name ${times.optString(key).take(5)}" }
                 runOnUiThread {
                     if (requestId != dashboardRequestId) return@runOnUiThread
-                    weatherLabel?.text = "🌤 ${city.first}  •  ${"%.1f".format(java.util.Locale.US, temp)}°  •  $condition  •  رطوبة $humidity%"
-                    prayerLabel?.text = "🕌 $summary\nالأذان القادم: ${next.first} ${times.optString(next.second).take(5)}"
+                    weatherCityLabel?.text = city.first
+                    prayerCityLabel?.text = city.first
+                    weatherLabel?.text = "${"%.1f".format(java.util.Locale.US, temp)}°"
+                    weatherDetailLabel?.text = "$condition  •  الرطوبة $humidity%"
+                    prayerLabel?.text = "${next.first}  ${times.optString(next.second).take(5)}"
+                    prayerDetailLabel?.text = summary
                 }
             } catch (_: Exception) {
                 runOnUiThread {
                     if (requestId == dashboardRequestId) {
-                        weatherLabel?.text = "تعذّر تحديث الطقس في ${city.first} حالياً"
-                        prayerLabel?.text = "تعذّر تحميل مواقيت الصلاة في ${city.first} حالياً"
+                        weatherCityLabel?.text = city.first
+                        prayerCityLabel?.text = city.first
+                        weatherLabel?.text = "—°"
+                        weatherDetailLabel?.text = "تعذّر تحديث الطقس حالياً"
+                        prayerLabel?.text = "غير متاح"
+                        prayerDetailLabel?.text = "تعذّر تحميل المواقيت حالياً"
                     }
                 }
             }
@@ -2046,8 +2207,8 @@ class ComposeActivity : Activity() {
 
     private fun showClockStylePicker() {
         val prefs = getSharedPreferences("dz-agent-app", 0)
-        val labels = arrayOf(tr("رقمية"), tr("عقارب"))
-        val values = arrayOf("digital", "analog")
+        val labels = arrayOf(tr("رقمية أنيقة"))
+        val values = arrayOf("digital")
         val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("نمط الساعة"))
             .setSingleChoiceItems(labels, values.indexOf(prefs.getString("clock-style", "digital")).coerceAtLeast(0)) { d, which ->
                 prefs.edit().putString("clock-style", values[which]).apply()
@@ -2131,9 +2292,9 @@ class ComposeActivity : Activity() {
     }
 
     private fun refreshClockStyle() {
-        val analog = getSharedPreferences("dz-agent-app", 0).getString("clock-style", "digital") == "analog"
-        clockLabel?.visibility = if (analog) View.GONE else View.VISIBLE
-        analogClockView?.visibility = if (analog) View.VISIBLE else View.GONE
+        clockLabel?.visibility = View.VISIBLE
+        clockSecondsLabel?.visibility = View.VISIBLE
+        analogClockView?.visibility = View.GONE
     }
 
     private fun showAppIconPicker() {
@@ -2707,17 +2868,24 @@ class ComposeActivity : Activity() {
             alpha = 0.78f
         }
         splashRing = ring
-        logoFrame.addView(ring, FrameLayout.LayoutParams(dp(132), dp(132), android.view.Gravity.CENTER))
+        logoFrame.addView(ring, FrameLayout.LayoutParams(dp(138), dp(138), android.view.Gravity.CENTER))
         val logo = android.widget.ImageView(this).apply {
             setImageResource(R.mipmap.ic_launcher)
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            // Clip the square launcher artwork to a true circle so it sits cleanly inside the splash ring.
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(if (themeIndex == 3) 0xFFF5F0E8.toInt() else 0xFF101B2B.toInt())
+                setStroke(dp(2), gold)
+            }
+            clipToOutline = true
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
             contentDescription = "DZ AGENT"
             elevation = dp(12).toFloat()
-            setPadding(dp(13), dp(13), dp(13), dp(13))
+            setPadding(dp(2), dp(2), dp(2), dp(2))
         }
         splashLogo = logo
-        logoFrame.addView(logo, FrameLayout.LayoutParams(dp(104), dp(104), android.view.Gravity.CENTER))
-        content.addView(logoFrame, LinearLayout.LayoutParams(dp(148), dp(148)).apply { bottomMargin = dp(25) })
+        logoFrame.addView(logo, FrameLayout.LayoutParams(dp(112), dp(112), android.view.Gravity.CENTER))
+        content.addView(logoFrame, LinearLayout.LayoutParams(dp(152), dp(152)).apply { bottomMargin = dp(25) })
 
         val title = TextView(this).apply {
             text = "DZ AGENT"

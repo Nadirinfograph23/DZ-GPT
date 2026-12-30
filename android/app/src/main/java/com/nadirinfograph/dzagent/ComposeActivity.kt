@@ -1318,7 +1318,6 @@ class ComposeActivity : Activity() {
             android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
             intArrayOf(surfaces[i], base)
         )
-        if (::drawer.isInitialized) drawer.backgroundTintList = android.content.res.ColorStateList.valueOf(surfaces[i])
         bottomBar.background = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(surfaces[i], base)
@@ -1338,7 +1337,7 @@ class ComposeActivity : Activity() {
 
 
     private fun fullyVocalizedWeekday(): String {
-        val days = arrayOf("الأَحَدُ", "الاِثْنَيْنِ", "الثُّلَاثَاءُ", "الأَرْبِعَاءُ", "الخَمِيسُ", "الجُمُعَةُ", "السَّبْتُ")
+        val days = arrayOf("الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
         val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
         return days[(day - java.util.Calendar.SUNDAY).coerceIn(0, 6)]
     }
@@ -1440,7 +1439,7 @@ class ComposeActivity : Activity() {
         }, LinearLayout.LayoutParams(-2, -2).apply { if (currentLanguage() == "ar") leftMargin = dp(11) else rightMargin = dp(11) })
         todayRow.addView(TextView(this).apply {
             text = fullyVocalizedWeekday()
-            textSize = 32f
+            textSize = 34f
             gravity = android.view.Gravity.CENTER_VERTICAL
             tag = "naskh-date"
             setTextColor(accent)
@@ -1448,8 +1447,8 @@ class ComposeActivity : Activity() {
                 ?: android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
             includeFontPadding = false
             letterSpacing = .01f
-        }, LinearLayout.LayoutParams(-2, -2))
-        dashboard.addView(todayRow, LinearLayout.LayoutParams(-1, -2))
+        }, LinearLayout.LayoutParams(-2, dp(48)))
+        dashboard.addView(todayRow, LinearLayout.LayoutParams(-1, dp(52)))
         dateLabel = TextView(this).apply {
             text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(java.util.Date())
             textSize = 15f
@@ -1949,16 +1948,19 @@ class ComposeActivity : Activity() {
     }
 
     private fun applyNativeThemeTree(view: View, base: Int, surface: Int, accent: Int, light: Boolean) {
+        // Home, loading and offline surfaces use their own coordinated palettes.
+        if (view === homePanel || view === loadingOverlay || view === offlinePanel) return
         if (view is android.widget.ScrollView) view.setBackgroundColor(base)
         if (view is TextView) {
             val color = view.currentTextColor
             val luminance = (0.2126 * AndroidColor.red(color) + 0.7152 * AndroidColor.green(color) + 0.0722 * AndroidColor.blue(color)) / 255.0
-            if (luminance > 0.88f) view.setTextColor(if (light) 0xFF252B34.toInt() else AndroidColor.WHITE)
-            else if (luminance < 0.06f) view.setTextColor(if (light) 0xFF252B34.toInt() else 0xFFE7EDF5.toInt())
+            // Recolor free-standing labels on light surfaces, not glyphs on colored chips.
+            if (view.background == null) {
+                if (light && luminance > 0.52f) view.setTextColor(0xFF342D25.toInt())
+                else if (light && luminance < 0.07f) view.setTextColor(0xFF342D25.toInt())
+                else if (!light && luminance < 0.06f) view.setTextColor(0xFFE7EDF5.toInt())
+            }
             applyElegantTypeface(view)
-        }
-        if (view is LinearLayout && view !== shell && view !== root && view !== homePanel && view.background != null) {
-            view.backgroundTintList = android.content.res.ColorStateList.valueOf(surface)
         }
         if (view is android.view.ViewGroup) {
             for (n in 0 until view.childCount) applyNativeThemeTree(view.getChildAt(n), base, surface, accent, light)

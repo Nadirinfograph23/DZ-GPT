@@ -82,3 +82,18 @@ assert 'androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfig
 # CI coverage for the latest Android source revision.
 
 # Validate this feature branch head in CI.
+
+# Regression checks for the navigation FAB and drawer iconography.
+assert 'fontFeatureSettings = "\'liga\'"' in source
+assert 'includeFontPadding = false' in source
+assert 'dz-drawer-app-logo' in source and 'setImageResource(R.mipmap.ic_launcher)' in source
+assert 'dz-drawer-facebook-brand-icon' in source
+assert 'R.drawable.ic_facebook_brand' in source
+facebook_icon = Path("android/app/src/main/res/drawable/ic_facebook_brand.xml").read_text(encoding="utf-8")
+assert 'android:pathData=' in facebook_icon and '#FFFFFFFF' in facebook_icon
+assert 'dz-drawer-notification-badge' in source
+assert 'textSize = 9f' in source
+assert '9+' in source
+assert 'refreshNotificationBadge()' in source
+assert 'notificationWrap.addView(notificationBadge' in source
+assert 'text = "explore"' in source and 'text = icon' in source

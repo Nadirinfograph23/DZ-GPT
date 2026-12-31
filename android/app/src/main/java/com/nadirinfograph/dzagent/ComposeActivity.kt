@@ -709,6 +709,7 @@ class ComposeActivity : Activity() {
                         setOnClickListener { navigate(destination.route) }
                     }
                     val icon = FrameLayout(this).apply {
+                        tag = "dz-home-service-icon-frame"
                         background = android.graphics.drawable.GradientDrawable(
                             android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
                             intArrayOf(0xFF527CA8.toInt(), destination.accent, 0xFF14263D.toInt())
@@ -2132,6 +2133,10 @@ class ComposeActivity : Activity() {
                     cornerRadius = dp(16).toFloat()
                     setStroke(dp(1), cardStroke)
                 }
+                "dz-home-service-icon-frame" -> view.background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(if (light) 0xFFB18A57.toInt() else accents[i], if (light) 0xFF8B6330.toInt() else cardStroke, bases[i])
+                ).apply { cornerRadius = dp(17).toFloat(); setStroke(dp(1), if (light) 0xFFD8C9B5.toInt() else (accents[i] and 0x00FFFFFF) or 0x88000000.toInt()) }
             }
             if (view is android.view.ViewGroup) for (n in 0 until view.childCount) walk(view.getChildAt(n))
         }

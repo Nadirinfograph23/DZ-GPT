@@ -2014,7 +2014,8 @@ class ComposeActivity : Activity() {
         cachedDayScriptTypeface?.let { return it }
         val key = getSharedPreferences("dz-agent-app", 0).getString("day-font", "thuluth") ?: "thuluth"
         val asset = when (key) {
-            "thuluth" -> "Katibeh-Regular.ttf"
+            "thuluth" -> "LaylaThuluthRegular.ttf"
+            "katibeh" -> "Katibeh-Regular.ttf"
             "aref" -> "ArefRuqaa-Regular.ttf"
             "amiri" -> "Amiri-Regular.ttf"
             "naskh" -> "NotoNaskhArabic-Regular.ttf"
@@ -2663,8 +2664,8 @@ class ComposeActivity : Activity() {
     }
 
     private fun showDayFontPicker() {
-        val labels = arrayOf("Katibeh — طابع الثلث الفني (افتراضي)", "Aref Ruqaa — رقعة زخرفي", "Amiri — نسخي أنيق", "Noto Naskh Arabic", "Cairo — هندسي عصري")
-        val keys = arrayOf("thuluth", "aref", "amiri", "naskh", "cairo")
+        val labels = arrayOf("Layla Thuluth — خط الثلث الحقيقي (افتراضي)", "Katibeh — نسخي بلمسات ثلث", "Aref Ruqaa — رقعة زخرفي", "Amiri — نسخي أنيق", "Noto Naskh Arabic", "Cairo — هندسي عصري")
+        val keys = arrayOf("thuluth", "katibeh", "aref", "amiri", "naskh", "cairo")
         val prefs = getSharedPreferences("dz-agent-app", 0)
         val selected = keys.indexOf(prefs.getString("day-font", "thuluth")).coerceAtLeast(0)
         val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("اختر خط اليوم"))

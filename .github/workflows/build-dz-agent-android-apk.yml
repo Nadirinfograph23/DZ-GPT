@@ -127,7 +127,7 @@ jobs:
           fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/figtree/Figtree%5Bwght%5D.ttf" "Figtree-Variable.ttf"
           fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/rubik/Rubik%5Bwght%5D.ttf" "Rubik-Variable.ttf"
           fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" "Montserrat-Variable.ttf"
-          for family in ibmplexsansarabic tajawal cairo amiri arefruqaa figtree rubik montserrat; do
+          for family in ibmplexsansarabic tajawal cairo amiri arefruqaa katibeh orbitron sharetechmono figtree rubik montserrat; do
             curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/$family/OFL.txt" --output "$ASSETS/OFL-$family.txt"
           done
 

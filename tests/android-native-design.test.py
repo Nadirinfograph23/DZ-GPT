@@ -77,3 +77,5 @@ assert 'ShareTechMono-Regular.ttf' in workflow
 assert 'androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration' in source
 
 # CI coverage for the latest Android source revision.
+
+# Validate this feature branch head in CI.

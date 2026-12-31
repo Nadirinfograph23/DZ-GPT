@@ -31,6 +31,13 @@ assert 'tag = "dz-shell-action"' in source
 assert 'private fun applyDrawerTheme(index: Int)' in source
 assert 'activeSurface' in source and 'iconSurface' in source
 assert 'private fun applyBottomBarTheme(index: Int)' in source
+assert 'dz-home-dashboard' in source
+assert 'dz-home-clock-panel' in source
+assert 'dz-home-today-row' in source
+assert 'dz-home-metric-card' in source
+assert 'clock-script-primary' in source and 'clock-script-secondary' in source
+assert 'dz-home-service-icon-frame' in source
+assert 'applyHomePanelTheme(i)' in source
 
 # Typography controls independently persist the weekday and clock fonts.
 assert 'showDayFontPicker()' in source

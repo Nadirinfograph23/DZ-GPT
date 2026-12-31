@@ -2162,7 +2162,7 @@ class ComposeActivity : Activity() {
                         cornerRadius = dp(13).toFloat()
                         setStroke(dp(1), (accent and 0x00FFFFFF) or 0x66000000)
                     }
-                    view.typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                    view.typeface = if (view.text?.toString() == "f") android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD) else getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
                 }
                 if (view is android.view.ViewGroup) for (n in 0 until view.childCount) walk(view.getChildAt(n))
             }
@@ -2241,7 +2241,7 @@ class ComposeActivity : Activity() {
         }
         fun applyIconFonts(view: View) {
             if (view is TextView && (view.tag as? String)?.startsWith("dz-bottom-icon") == true) {
-                view.typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                view.typeface = if (view.text?.toString() == "f") android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD) else getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
             } else if (view is TextView) applyElegantTypeface(view)
             if (view is android.view.ViewGroup) for (n in 0 until view.childCount) applyIconFonts(view.getChildAt(n))
         }

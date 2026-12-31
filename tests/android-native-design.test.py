@@ -21,8 +21,33 @@ assert 'arefruqaa' in workflow and 'for family in' in workflow
 # Check the refreshed home visual hierarchy and release identity.
 assert 'heroTop.visibility = View.VISIBLE' in source
 assert 'card.elevation = dp(3).toFloat()' in source
-assert "versionCode 12" in gradle
-assert "versionName '1.4.6'" in gradle
+
+assert "versionCode 13" in gradle
+assert "versionName '1.4.7'" in gradle
+
+# Theme changes are propagated to native header actions, drawer, and bottom navigation.
+assert 'applyShellChromeTheme(i)' in source
+assert 'tag = "dz-shell-action"' in source
+assert 'private fun applyDrawerTheme(index: Int)' in source
+assert 'activeSurface' in source and 'iconSurface' in source
+assert 'private fun applyBottomBarTheme(index: Int)' in source
+
+# Typography controls independently persist the weekday and clock fonts.
+assert 'showDayFontPicker()' in source
+assert 'showClockFontPicker()' in source
+assert 'getString("day-font", "aref")' in source
+assert 'getString("clock-font", "montserrat")' in source
+assert 'tag = "clock-script"' in source
+assert 'ArefRuqaa-Regular.ttf' in source
+
+# Rounded Material iconography and Algerian zellige ornament are included.
+assert 'MaterialSymbolsRounded.ttf' in source
+assert 'MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf' in workflow
+assert 'createZelligeDivider()' in source
+assert 'زخرفة زليج جزائري' in source
+assert 'getString("service-icons", "material")' in source
+assert 'showAppIconPicker()' in source
+assert 'LauncherZelligeEmerald' in Path("android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 assert "cornerRadius = dp(19).toFloat()" in source
 assert "todayRow, LinearLayout.LayoutParams(-1, dp(64))" in source
 

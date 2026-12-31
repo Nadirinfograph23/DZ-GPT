@@ -6,6 +6,7 @@ on:
       - 'feat/dz-agent-*'
     paths:
       - 'android/**'
+      - 'tests/android-native-design.test.py'
       - '.github/workflows/build-dz-agent-android-apk.yml'
   pull_request:
     branches:
@@ -13,6 +14,7 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'android/**'
+      - 'tests/android-native-design.test.py'
       - '.github/workflows/build-dz-agent-android-apk.yml'
   workflow_dispatch:
 

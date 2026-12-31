@@ -624,6 +624,7 @@ class ComposeActivity : Activity() {
         val heroActionParams = LinearLayout.LayoutParams(-1, -2)
         heroActionParams.topMargin = dp(14)
         hero.addView(heroActions, heroActionParams)
+        body.addView(createZelligeDivider(), LinearLayout.LayoutParams(-1, dp(24)).apply { bottomMargin = dp(7) })
         body.addView(hero, LinearLayout.LayoutParams(-1, -2))
         addHomeDashboardWidgets(body)
 
@@ -718,6 +719,7 @@ class ComposeActivity : Activity() {
                         elevation = dp(7).toFloat()
                     }
                     icon.addView(TextView(this).apply {
+                        tag = "dz-service-icon"
                         text = styledServiceIcon(destination.icon, destination.route)
                         typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
                         textSize = 31f
@@ -780,6 +782,26 @@ class ComposeActivity : Activity() {
         scroll.addView(body)
         return LinearLayout(this).apply { addView(scroll, LinearLayout.LayoutParams(-1, -1)) }
     }
+
+    private fun createZelligeDivider(): View = object : View(this) {
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = dp(1).toFloat() }
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            super.onDraw(canvas)
+            val accents = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
+            paint.color = accents[activeThemeIndex.coerceIn(0, 3)]; paint.alpha = 105
+            val cy = height / 2f; val step = dp(44).toFloat(); var cx = dp(12).toFloat()
+            while (cx < width + step) {
+                val radius = dp(8).toFloat(); val path = android.graphics.Path()
+                for (point in 0 until 8) {
+                    val angle = Math.PI * point / 4.0 - Math.PI / 2.0
+                    val r = if (point % 2 == 0) radius else radius * .48f
+                    val x = cx + (kotlin.math.cos(angle) * r).toFloat(); val y = cy + (kotlin.math.sin(angle) * r).toFloat()
+                    if (point == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                path.close(); canvas.drawPath(path, paint); canvas.drawCircle(cx, cy, radius * 1.35f, paint); cx += step
+            }
+        }
+    }.apply { tag = "dz-zellige-divider"; contentDescription = "زخرفة زليج جزائري" }
 
     private fun createBottomBar(): LinearLayout {
         val bar = LinearLayout(this).apply {
@@ -1279,7 +1301,8 @@ class ComposeActivity : Activity() {
                 setOnClickListener { settingsDialog.dismiss(); action() }
             }
             row.addView(TextView(this).apply {
-                text = entry.first; textSize = 22f; gravity = android.view.Gravity.CENTER; setTextColor(accent)
+                text = entry.first; tag = "dz-settings-icon"; textSize = 22f; gravity = android.view.Gravity.CENTER; setTextColor(accent)
+                typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
             }, LinearLayout.LayoutParams(dp(42), dp(46)))
             val copy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(dp(10), 0, 0, 0) }
             copy.addView(TextView(this).apply {
@@ -1947,7 +1970,8 @@ class ComposeActivity : Activity() {
             "cairo" -> "Cairo-Variable.ttf"
             else -> "ArefRuqaa-Regular.ttf"
         }
-        return getTypefaceFromAsset(asset)?.also { cachedDayScriptTypeface = it }
+        val font = if (key == "naskh") getNaskhTypeface() else getTypefaceFromAsset(asset)
+        return (font ?: getNaskhTypeface())?.also { cachedDayScriptTypeface = it }
     }
 
     private fun getClockTypeface(): android.graphics.Typeface? {
@@ -2015,6 +2039,12 @@ class ComposeActivity : Activity() {
     }
 
     private fun applyElegantTypeface(view: TextView) {
+        val tag = view.tag as? String
+        if (tag == "dz-shell-action" || tag == "dz-settings-icon" || tag == "dz-service-icon" || tag?.startsWith("dz-drawer-icon") == true || tag?.startsWith("dz-bottom-icon") == true) {
+            val useMaterial = tag == "dz-shell-action" || tag == "dz-settings-icon" || tag?.startsWith("dz-bottom-icon") == true || getSharedPreferences("dz-agent-app", 0).getString("service-icons", "material") == "material"
+            view.typeface = if (useMaterial) getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD) else android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+            return
+        }
         if (view.tag == "day-script") {
             view.typeface = getDayScriptTypeface() ?: android.graphics.Typeface.create("cursive", android.graphics.Typeface.NORMAL)
             return
@@ -2525,7 +2555,7 @@ class ComposeActivity : Activity() {
     }
 
     private fun styledServiceIcon(defaultIcon: String, route: String): String {
-        return when (getSharedPreferences("dz-agent-app", 0).getString("service-icons", "classic")) {
+        return when (getSharedPreferences("dz-agent-app", 0).getString("service-icons", "material")) {
             "zellige" -> when (route) {
                 "/dz-agent" -> "۞"; "/dzchat" -> "✥"; "/chat" -> "❖"; "/tools" -> "✣"
                 "/web-builder" -> "✧"; "/ocr-dz" -> "◇"; "/excel" -> "✦"; "/github-agent" -> "۞"

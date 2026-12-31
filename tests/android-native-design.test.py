@@ -63,7 +63,7 @@ assert "todayRow, LinearLayout.LayoutParams(-1, dp(64))" in source
 print("Android native design checks passed")
 
 # Fit the calligraphic weekday within its row and verify the animated navigation FAB.
-assert 'setAutoSizeTextTypeUniformWithConfiguration(dp(20), dp(34), dp(1)' in source
+assert 'androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, dp(20), dp(34), dp(1)' in source
 assert 'LinearLayout.LayoutParams(0, dp(56), 1f)' in source
 assert 'LaylaThuluthRegular.ttf' in source and 'day-font", "thuluth"' in source
 assert 'Layla Thuluth — خط الثلث الحقيقي (افتراضي)' in source

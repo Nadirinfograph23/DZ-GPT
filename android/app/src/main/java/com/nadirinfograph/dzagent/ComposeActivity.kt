@@ -1581,7 +1581,7 @@ class ComposeActivity : Activity() {
         }
         weatherHeader.addView(TextView(this).apply {
             tag = "dz-home-metric-icon"
-            text = "☀"
+            text = "wb_sunny"
             textSize = 21f
             setTextColor(accent)
         })
@@ -1633,7 +1633,7 @@ class ComposeActivity : Activity() {
         }
         prayerHeader.addView(TextView(this).apply {
             tag = "dz-home-metric-icon"
-            text = "۞"
+            text = "mosque"
             textSize = 21f
             setTextColor(accent)
         })
@@ -2059,8 +2059,8 @@ class ComposeActivity : Activity() {
 
     private fun applyElegantTypeface(view: TextView) {
         val tag = view.tag as? String
-        if (tag == "dz-shell-action" || tag == "dz-settings-icon" || tag == "dz-service-icon" || tag?.startsWith("dz-drawer-icon") == true || tag?.startsWith("dz-bottom-icon") == true) {
-            val useMaterial = (tag == "dz-shell-action" && view.text?.toString() != "f") || tag == "dz-settings-icon" || tag?.startsWith("dz-bottom-icon") == true || getSharedPreferences("dz-agent-app", 0).getString("service-icons", "material") == "material"
+        if (tag == "dz-shell-action" || tag == "dz-settings-icon" || tag == "dz-service-icon" || tag == "dz-home-metric-icon" || tag?.startsWith("dz-drawer-icon") == true || tag?.startsWith("dz-bottom-icon") == true) {
+            val useMaterial = (tag == "dz-shell-action" && view.text?.toString() != "f") || tag == "dz-settings-icon" || tag == "dz-home-metric-icon" || tag?.startsWith("dz-bottom-icon") == true || getSharedPreferences("dz-agent-app", 0).getString("service-icons", "material") == "material"
             view.typeface = if (useMaterial) getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD) else android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             return
         }
@@ -2621,8 +2621,8 @@ class ComposeActivity : Activity() {
         clockLabel?.visibility = View.VISIBLE
         clockSecondsLabel?.visibility = View.VISIBLE
         analogClockView?.visibility = View.GONE
-        clockLabel?.tag = "clock-script"
-        clockSecondsLabel?.tag = "clock-script"
+        clockLabel?.tag = "clock-script-primary"
+        clockSecondsLabel?.tag = "clock-script-secondary"
         clockLabel?.typeface = getClockTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
             ?: android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         clockSecondsLabel?.typeface = getClockTypeface() ?: android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)

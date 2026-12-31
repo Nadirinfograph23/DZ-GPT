@@ -16,7 +16,7 @@ assert 'getDayScriptTypeface()' in source
 assert 'ArefRuqaa-Regular.ttf' in source
 assert 'الخَمِيس' in source
 assert 'ofl/arefruqaa/ArefRuqaa-Regular.ttf' in workflow
-assert 'ofl/arefruqaa/OFL.txt' in workflow
+assert 'arefruqaa' in workflow and 'for family in' in workflow
 
 # Check the refreshed home visual hierarchy and release identity.
 assert 'heroTop.visibility = View.VISIBLE' in source

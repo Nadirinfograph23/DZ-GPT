@@ -12,9 +12,9 @@ android {
         applicationId 'com.nadirinfograph.dzagent'
         minSdk 23
         targetSdk 35
-        versionCode 12
-        versionName '1.4.6'
-        // Native visual refresh: the Arabic weekday display uses the bundled Aref Ruqaa font.
+        versionCode 13
+        versionName '1.4.7'
+        // Native visual refresh: selectable Arabic day/clock typography, zellige ornament, and Material Symbols Rounded icons.
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
         }

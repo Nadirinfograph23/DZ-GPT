@@ -75,3 +75,5 @@ assert 'Katibeh-Regular.ttf' in workflow and 'Orbitron%5Bwght%5D.ttf' in workflo
 assert 'ShareTechMono-Regular.ttf' in workflow
 
 assert 'androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration' in source
+
+# CI coverage for the latest Android source revision.

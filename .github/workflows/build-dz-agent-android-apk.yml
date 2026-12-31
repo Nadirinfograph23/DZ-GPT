@@ -104,6 +104,19 @@ jobs:
           test -s android/app/src/main/assets/Inter-Variable.ttf
           test -s android/app/src/main/assets/OFL-Inter.txt
 
+      - name: Download authentic Layla Thuluth font and its SIL OFL license
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASSETS=android/app/src/main/assets
+          curl --fail --location --retry 3 \
+            "https://fontlibrary.org/assets/fonts/layla-thuluth/51787362b708714d8a4b97fc9eff3c1d/1b94da2b3fe635bf74c41479142a68d7/LaylaThuluthRegular.ttf" \
+            --output "$ASSETS/LaylaThuluthRegular.ttf"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/AwwaObi/mithana/master/app/src/main/assets/licenses/LaylaThuluth-OFL.txt" \
+            --output "$ASSETS/OFL-LaylaThuluth.txt"
+          test -s "$ASSETS/LaylaThuluthRegular.ttf"
+          test -s "$ASSETS/OFL-LaylaThuluth.txt"
       - name: Download curated Arabic and Latin font families (SIL Open Font License)
         shell: bash
         run: |

@@ -92,6 +92,7 @@ class ComposeActivity : Activity() {
     private var cityLocationButton: TextView? = null
     private var cachedArabicTypeface: android.graphics.Typeface? = null
     private var cachedLatinTypeface: android.graphics.Typeface? = null
+    private var cachedDayScriptTypeface: android.graphics.Typeface? = null
     private var cachedArabicFontBase64: String? = null
     private var cachedLatinFontBase64: String? = null
     private var dashboardRequestId: Long = 0L
@@ -565,13 +566,14 @@ class ComposeActivity : Activity() {
             }
             setPadding(dp(10), dp(6), dp(10), dp(6))
         }
-        heroTop.visibility = View.GONE
+        heroBadge.text = "تجربة ذكية متكاملة"
+        heroTop.visibility = View.VISIBLE
         heroTop.addView(heroBadge)
         hero.addView(heroTop, LinearLayout.LayoutParams(-1, -2))
         hero.addView(TextView(this).apply {
             tag = "dz-home-hero-title"
             text = "أهلاً بك في DZ AGENT"
-            textSize = 21f
+            textSize = 24f
             setTextColor(AndroidColor.WHITE)
             gravity = android.view.Gravity.RIGHT
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -581,7 +583,7 @@ class ComposeActivity : Activity() {
         hero.addView(TextView(this).apply {
             tag = "dz-home-hero-subtitle"
             text = "مساعدك الذكي وأدواتك في مكان واحد."
-            textSize = 11f
+            textSize = 13f
             setTextColor(0xFFD0DCEC.toInt())
             gravity = android.view.Gravity.RIGHT
             setLineSpacing(dp(3).toFloat(), 1f)
@@ -635,7 +637,6 @@ class ComposeActivity : Activity() {
             Group("المساعد والتواصل", "ابدأ محادثتك وتواصل مع المنصة", listOf(
                 Destination("✦", "DZ AGENT", "المساعد الذكي", "/dz-agent", 0xFF63D6A0.toInt()),
                 Destination("◉", "DZ CHAT", "محادثات مباشرة", "/dzchat", 0xFF55BFE8.toInt()),
-                Destination("▤", "المحادثة", "واجهة الدردشة", "/chat", 0xFF8BA9F5.toInt())
             )),
             Group("الإبداع والإنتاجية", "أنجز أعمالك بأدوات متخصصة", listOf(
                 Destination("⚒", "DZ TOOLS", "مجموعة الأدوات", "/tools", 0xFFFFB56B.toInt()),
@@ -694,11 +695,11 @@ class ComposeActivity : Activity() {
                         orientation = LinearLayout.HORIZONTAL
                         layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
                         gravity = android.view.Gravity.CENTER_VERTICAL
-                        setPadding(dp(10), dp(9), dp(9), dp(9))
+                        setPadding(dp(11), dp(10), dp(10), dp(10))
                         background = android.graphics.drawable.GradientDrawable().apply {
                             setColor(0xFF111F31.toInt())
-                            cornerRadius = dp(16).toFloat()
-                            setStroke(dp(1), 0xFF263B54.toInt())
+                            cornerRadius = dp(19).toFloat()
+                            setStroke(dp(1), 0xFF304966.toInt())
                         }
                         isClickable = true
                         contentDescription = destination.title + "، " + destination.subtitle
@@ -712,7 +713,7 @@ class ComposeActivity : Activity() {
                             cornerRadius = dp(17).toFloat()
                             setStroke(dp(1), 0x88FFFFFF.toInt())
                         }
-                        elevation = dp(5).toFloat()
+                        elevation = dp(7).toFloat()
                     }
                     icon.addView(TextView(this).apply {
                         text = styledServiceIcon(destination.icon, destination.route)
@@ -755,8 +756,9 @@ class ComposeActivity : Activity() {
                         maxLines = 1
                     })
                     card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-                    val params = LinearLayout.LayoutParams(0, dp(78), 1f)
-                    params.setMargins(dp(4), dp(4), dp(4), dp(4))
+                    card.elevation = dp(3).toFloat()
+                    val params = LinearLayout.LayoutParams(0, dp(86), 1f)
+                    params.setMargins(dp(5), dp(5), dp(5), dp(5))
                     row.addView(card, params)
                 }
                 if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(66), 1f))
@@ -889,7 +891,6 @@ class ComposeActivity : Activity() {
                 DrawerItem("⌂", "الرئيسية", "/"),
                 DrawerItem("✦", "DZ AGENT", "/dz-agent"),
                 DrawerItem("▤", "DZ CHAT", "/dzchat"),
-                DrawerItem("◉", "المحادثة", "/chat")
             )),
             DrawerGroup("الأدوات والإبداع", listOf(
                 DrawerItem("⚙", "DZ TOOLS", "/tools"),
@@ -1363,7 +1364,7 @@ class ComposeActivity : Activity() {
 
 
     private fun fullyVocalizedWeekday(): String {
-        val days = arrayOf("الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
+        val days = arrayOf("الأَحَد", "الإِثْنَيْن", "الثُّلَاثَاء", "الأَرْبِعَاء", "الخَمِيس", "الجُمُعَة", "السَّبْت")
         val day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
         return days[(day - java.util.Calendar.SUNDAY).coerceIn(0, 6)]
     }
@@ -1449,7 +1450,14 @@ class ComposeActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER
             layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-            setPadding(0, dp(12), 0, dp(2))
+            setPadding(dp(12), dp(5), dp(12), dp(5))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf((accent and 0x00FFFFFF) or 0x1E000000, (accent and 0x00FFFFFF) or 0x0D000000)
+            ).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), (accent and 0x00FFFFFF) or 0x55000000)
+            }
         }
         todayRow.addView(TextView(this).apply {
             text = "اليوم"
@@ -1465,16 +1473,17 @@ class ComposeActivity : Activity() {
         }, LinearLayout.LayoutParams(-2, -2).apply { if (currentLanguage() == "ar") leftMargin = dp(11) else rightMargin = dp(11) })
         todayRow.addView(TextView(this).apply {
             text = fullyVocalizedWeekday()
-            textSize = 34f
+            textSize = 40f
             gravity = android.view.Gravity.CENTER_VERTICAL
-            tag = "naskh-date"
+            tag = "day-script"
             setTextColor(accent)
-            typeface = getNaskhTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
-                ?: android.graphics.Typeface.create(arabic, android.graphics.Typeface.BOLD)
+            typeface = getDayScriptTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.NORMAL) }
+                ?: android.graphics.Typeface.create("cursive", android.graphics.Typeface.NORMAL)
             includeFontPadding = false
-            letterSpacing = .01f
-        }, LinearLayout.LayoutParams(-2, dp(48)))
-        dashboard.addView(todayRow, LinearLayout.LayoutParams(-1, dp(52)))
+            letterSpacing = .005f
+            setShadowLayer(dp(1).toFloat(), 0f, dp(1).toFloat(), 0x33000000)
+        }, LinearLayout.LayoutParams(-2, dp(56)))
+        dashboard.addView(todayRow, LinearLayout.LayoutParams(-1, dp(64)))
         dateLabel = TextView(this).apply {
             text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(java.util.Date())
             textSize = 15f
@@ -1917,6 +1926,11 @@ class ComposeActivity : Activity() {
     private fun getNaskhTypeface(): android.graphics.Typeface? =
         getArabicFontFile()?.let { try { android.graphics.Typeface.createFromFile(it) } catch (_: Exception) { null } }
 
+    private fun getDayScriptTypeface(): android.graphics.Typeface? {
+        cachedDayScriptTypeface?.let { return it }
+        return getTypefaceFromAsset("ArefRuqaa-Regular.ttf")?.also { cachedDayScriptTypeface = it }
+    }
+
     private fun getArabicTypeface(): android.graphics.Typeface? {
         cachedArabicTypeface?.let { return it }
         val key = getSharedPreferences("dz-agent-app", 0).getString("arabic-font", "ibm") ?: "ibm"
@@ -1959,6 +1973,10 @@ class ComposeActivity : Activity() {
     }
 
     private fun applyElegantTypeface(view: TextView) {
+        if (view.tag == "day-script") {
+            view.typeface = getDayScriptTypeface() ?: android.graphics.Typeface.create("cursive", android.graphics.Typeface.NORMAL)
+            return
+        }
         if (view.tag == "naskh-date") {
             view.typeface = getNaskhTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
                 ?: android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)

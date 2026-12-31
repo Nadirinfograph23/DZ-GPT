@@ -93,6 +93,8 @@ class ComposeActivity : Activity() {
     private var cachedArabicTypeface: android.graphics.Typeface? = null
     private var cachedLatinTypeface: android.graphics.Typeface? = null
     private var cachedDayScriptTypeface: android.graphics.Typeface? = null
+    private var cachedClockTypeface: android.graphics.Typeface? = null
+    private var cachedMaterialIconTypeface: android.graphics.Typeface? = null
     private var cachedArabicFontBase64: String? = null
     private var cachedLatinFontBase64: String? = null
     private var dashboardRequestId: Long = 0L
@@ -717,6 +719,7 @@ class ComposeActivity : Activity() {
                     }
                     icon.addView(TextView(this).apply {
                         text = styledServiceIcon(destination.icon, destination.route)
+                        typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
                         textSize = 31f
                         gravity = android.view.Gravity.CENTER
                         setTextColor(AndroidColor.WHITE)
@@ -789,11 +792,11 @@ class ComposeActivity : Activity() {
             )
         }
         val items = listOf(
-            Triple("⌂", "الرئيسية", "/"),
-            Triple("✦", "المساعد", "/dz-agent"),
-            Triple("▶", "DZ VISION", "/dz-cinema"),
-            Triple("⚙", "الأدوات", "/tools"),
-            Triple("☷", "الأقسام", "__services__")
+            Triple("home", "الرئيسية", "/"),
+            Triple("smart_toy", "المساعد", "/dz-agent"),
+            Triple("movie", "DZ VISION", "/dz-cinema"),
+            Triple("build", "الأدوات", "/tools"),
+            Triple("apps", "الأقسام", "__services__")
         )
         items.forEach { item ->
             val active = item.third != "__services__" &&
@@ -810,6 +813,7 @@ class ComposeActivity : Activity() {
             val icon = TextView(this).apply {
                 tag = if (active) "dz-bottom-icon-active" else "dz-bottom-icon"
                 text = item.first
+                typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
                 textSize = 19f
                 gravity = android.view.Gravity.CENTER
                 setTextColor(if (active) 0xFFFFD98A.toInt() else 0xFF9EACC0.toInt())
@@ -944,6 +948,7 @@ class ComposeActivity : Activity() {
                 val icon = TextView(this).apply {
                     tag = if (active) "dz-drawer-icon-active" else "dz-drawer-icon"
                     text = styledServiceIcon(item.icon, item.route)
+                    typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
                     textSize = 17f
                     gravity = android.view.Gravity.CENTER
                     setTextColor(if (active) 0xFFFFD98A.toInt() else 0xFFB5C4D7.toInt())
@@ -1015,7 +1020,9 @@ class ComposeActivity : Activity() {
 
     private fun createShellAction(glyph: String, description: String, action: () -> Unit): TextView {
         return TextView(this).apply {
-            text = glyph
+            text = shellMaterialIcon(glyph) ?: glyph
+            tag = "dz-shell-action"
+            typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
             textSize = 20f
             gravity = android.view.Gravity.CENTER
             setTextColor(0xFFE8C47B.toInt())
@@ -1234,11 +1241,13 @@ class ComposeActivity : Activity() {
             Triple("🎨", tr("الثيمات والألوان"), "اختر ألوان التطبيق بالكامل") to { showThemePicker() },
             Triple("🌐", tr("لغة التطبيق"), "العربية والفرنسية والإنجليزية") to { showLanguagePicker() },
             Triple("☀️", tr("سطوع الشاشة"), "ضبط سطوع العرض داخل التطبيق") to { showBrightnessControl() },
-            Triple("◷", tr("نمط الساعة"), "ساعة رقمية أو عرض عقارب") to { showClockStylePicker() },
-            Triple("Aa", tr("الخط العربي"), "IBM Plex وTajawal وCairo وNaskh وAmiri") to { showArabicFontPicker() },
-            Triple("Aa", tr("الخط اللاتيني"), "Inter وFigtree وRubik وMontserrat") to { showLatinFontPicker() },
-            Triple("✥", tr("نوع أيقونات الخدمات"), "رموز حديثة أو زخارف الزليج أو أيقونات ملونة") to { showServiceIconPicker() },
-            Triple("▦", tr("أيقونة التطبيق"), "تغيير أيقونة المشغّل مستقلاً عن الثيم") to { showAppIconPicker() },
+            Triple("schedule", tr("نمط الساعة"), "ساعة رقمية أنيقة") to { showClockStylePicker() },
+            Triple("font_download", tr("الخط العربي الافتراضي"), "Cairo وTajawal وAmiri وNaskh") to { showArabicFontPicker() },
+            Triple("font_download", tr("الخط اللاتيني الافتراضي"), "Figtree وInter وRubik وMontserrat") to { showLatinFontPicker() },
+            Triple("edit_calendar", tr("خط اليوم"), "اختر الخط الفني لاسم اليوم") to { showDayFontPicker() },
+            Triple("timer", tr("خط الساعة"), "اختر طابع الأرقام في الساعة الرقمية") to { showClockFontPicker() },
+            Triple("palette", tr("أيقونات الواجهة"), "أيقونات Material أو زخارف الزليج أو رموز ملونة") to { showServiceIconPicker() },
+            Triple("apps", tr("أيقونة التطبيق"), "تغيير أيقونة المشغّل مستقلاً عن الثيم") to { showAppIconPicker() },
             Triple("🔊", tr("صوت الوسائط"), "التحكم في صوت الفيديو والصوت") to { showMediaSoundControl() },
             Triple("🧹", tr("مسح ذاكرة WebView"), "مسح الملفات المؤقتة فقط") to {
                 val confirm = android.app.AlertDialog.Builder(this)
@@ -1347,6 +1356,7 @@ class ComposeActivity : Activity() {
             intArrayOf(surfaces[i], base)
         )
         applyNativeThemeTree(root, base, surfaces[i], accents[i], i == 3)
+        applyShellChromeTheme(i)
         applyHomePanelTheme(i)
         applyDrawerTheme(i)
         applyBottomBarTheme(i)
@@ -1414,6 +1424,7 @@ class ComposeActivity : Activity() {
         }
         clockLabel = TextView(this).apply {
             text = "00:00"
+            tag = "clock-script"
             textSize = 43f
             gravity = android.view.Gravity.CENTER
             setTextColor(accent)
@@ -1425,6 +1436,7 @@ class ComposeActivity : Activity() {
         clockDigits.addView(clockLabel, LinearLayout.LayoutParams(-2, dp(58)))
         clockSecondsLabel = TextView(this).apply {
             text = "00"
+            tag = "clock-script"
             textSize = 17f
             gravity = android.view.Gravity.BOTTOM
             setTextColor(foreground)
@@ -1928,12 +1940,42 @@ class ComposeActivity : Activity() {
 
     private fun getDayScriptTypeface(): android.graphics.Typeface? {
         cachedDayScriptTypeface?.let { return it }
-        return getTypefaceFromAsset("ArefRuqaa-Regular.ttf")?.also { cachedDayScriptTypeface = it }
+        val key = getSharedPreferences("dz-agent-app", 0).getString("day-font", "aref") ?: "aref"
+        val asset = when (key) {
+            "amiri" -> "Amiri-Regular.ttf"
+            "naskh" -> "NotoNaskhArabic-Regular.ttf"
+            "cairo" -> "Cairo-Variable.ttf"
+            else -> "ArefRuqaa-Regular.ttf"
+        }
+        return getTypefaceFromAsset(asset)?.also { cachedDayScriptTypeface = it }
+    }
+
+    private fun getClockTypeface(): android.graphics.Typeface? {
+        cachedClockTypeface?.let { return it }
+        val key = getSharedPreferences("dz-agent-app", 0).getString("clock-font", "montserrat") ?: "montserrat"
+        val asset = when (key) {
+            "figtree" -> "Figtree-Variable.ttf"
+            "rubik" -> "Rubik-Variable.ttf"
+            "inter" -> "Inter-Variable.ttf"
+            else -> "Montserrat-Variable.ttf"
+        }
+        return getTypefaceFromAsset(asset)?.also { cachedClockTypeface = it }
+    }
+
+    private fun getMaterialIconTypeface(): android.graphics.Typeface? {
+        cachedMaterialIconTypeface?.let { return it }
+        return getTypefaceFromAsset("MaterialSymbolsRounded.ttf")?.also { cachedMaterialIconTypeface = it }
+    }
+
+    private fun shellMaterialIcon(glyph: String): String? = when (glyph) {
+        "☰" -> "menu"; "☷" -> "history"; "＋" -> "add"; "⌂" -> "home"; "⚙" -> "settings"
+        "🔔" -> "notifications"; "↻" -> "refresh"; "★" -> "star"; "▤" -> "chat"; "◷" -> "schedule"
+        else -> null
     }
 
     private fun getArabicTypeface(): android.graphics.Typeface? {
         cachedArabicTypeface?.let { return it }
-        val key = getSharedPreferences("dz-agent-app", 0).getString("arabic-font", "ibm") ?: "ibm"
+        val key = getSharedPreferences("dz-agent-app", 0).getString("arabic-font", "cairo") ?: "cairo"
         val asset = when (key) {
             "tajawal" -> "Tajawal-Variable.ttf"
             "cairo" -> "Cairo-Variable.ttf"
@@ -1948,7 +1990,7 @@ class ComposeActivity : Activity() {
     private fun getArabicFontBase64(): String? {
         cachedArabicFontBase64?.let { return it }
         return try {
-            val key = getSharedPreferences("dz-agent-app", 0).getString("arabic-font", "ibm") ?: "ibm"
+            val key = getSharedPreferences("dz-agent-app", 0).getString("arabic-font", "cairo") ?: "cairo"
             val bytes = when (key) {
                 "naskh" -> getArabicFontFile()?.readBytes()
                 "tajawal" -> assets.open("Tajawal-Variable.ttf").use { it.readBytes() }
@@ -1962,7 +2004,7 @@ class ComposeActivity : Activity() {
 
     private fun getLatinTypeface(): android.graphics.Typeface? {
         cachedLatinTypeface?.let { return it }
-        val key = getSharedPreferences("dz-agent-app", 0).getString("latin-font", "inter") ?: "inter"
+        val key = getSharedPreferences("dz-agent-app", 0).getString("latin-font", "figtree") ?: "figtree"
         val asset = when (key) {
             "figtree" -> "Figtree-Variable.ttf"
             "rubik" -> "Rubik-Variable.ttf"
@@ -1975,6 +2017,12 @@ class ComposeActivity : Activity() {
     private fun applyElegantTypeface(view: TextView) {
         if (view.tag == "day-script") {
             view.typeface = getDayScriptTypeface() ?: android.graphics.Typeface.create("cursive", android.graphics.Typeface.NORMAL)
+            return
+        }
+        if (view.tag == "clock-script") {
+            val style = if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
+            view.typeface = getClockTypeface()?.let { android.graphics.Typeface.create(it, style) }
+                ?: android.graphics.Typeface.create("sans-serif", style)
             return
         }
         if (view.tag == "naskh-date") {
@@ -1999,7 +2047,14 @@ class ComposeActivity : Activity() {
             val color = view.currentTextColor
             val luminance = (0.2126 * AndroidColor.red(color) + 0.7152 * AndroidColor.green(color) + 0.0722 * AndroidColor.blue(color)) / 255.0
             // Recolor free-standing labels on light surfaces, not glyphs on colored chips.
-            if (view.background == null) {
+            if (view.tag == "dz-shell-action") {
+                view.setTextColor(accent)
+                view.background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(if (light) 0xFFFFFCF6.toInt() else surface)
+                    cornerRadius = dp(13).toFloat()
+                    setStroke(dp(1), (accent and 0x00FFFFFF) or 0x66000000)
+                }
+            } else if (view.background == null) {
                 if (light && luminance > 0.52f) view.setTextColor(0xFF342D25.toInt())
                 else if (light && luminance < 0.07f) view.setTextColor(0xFF342D25.toInt())
                 else if (!light && luminance < 0.06f) view.setTextColor(0xFFE7EDF5.toInt())
@@ -2050,7 +2105,39 @@ class ComposeActivity : Activity() {
             }
             if (view is android.view.ViewGroup) for (n in 0 until view.childCount) walk(view.getChildAt(n))
         }
+        fun applyFonts(view: View) {
+            if (view is TextView) applyElegantTypeface(view)
+            if (view is android.view.ViewGroup) for (n in 0 until view.childCount) applyFonts(view.getChildAt(n))
+        }
         walk(homePanel)
+        applyFonts(homePanel)
+    }
+
+    private fun applyShellChromeTheme(index: Int) {
+        val light = index == 3
+        val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[index]
+        nativeHeader?.let { header ->
+            header.background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(
+                    intArrayOf(0xFF101E33.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt(), 0xFFFFFCF6.toInt())[index],
+                    intArrayOf(0xFF091321.toInt(), 0xFF071B18.toInt(), 0xFF160F25.toInt(), 0xFFF0E8DA.toInt())[index]
+                )
+            )
+            fun walk(view: View) {
+                if (view.tag == "dz-shell-action" && view is TextView) {
+                    view.setTextColor(accent)
+                    view.background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (light) 0xFFFFFCF6.toInt() else intArrayOf(0xFF1A2B41.toInt(), 0xFF17483D.toInt(), 0xFF3B2855.toInt(), 0xFFFFF7EB.toInt())[index])
+                        cornerRadius = dp(13).toFloat()
+                        setStroke(dp(1), (accent and 0x00FFFFFF) or 0x66000000)
+                    }
+                    view.typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                }
+                if (view is android.view.ViewGroup) for (n in 0 until view.childCount) walk(view.getChildAt(n))
+            }
+            walk(header)
+        }
     }
 
     private fun applyDrawerTheme(index: Int) {
@@ -2059,6 +2146,8 @@ class ComposeActivity : Activity() {
         val accent = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())[index]
         val panelTop = if (light) 0xFFFFFCF6.toInt() else intArrayOf(0xFF14243A.toInt(), 0xFF10352D.toInt(), 0xFF2B1D40.toInt())[index]
         val panelBottom = if (light) 0xFFF0E8DA.toInt() else intArrayOf(0xFF0C1727.toInt(), 0xFF071B18.toInt(), 0xFF160F25.toInt())[index]
+        val activeSurface = if (light) 0xFFE8D8C1.toInt() else intArrayOf(0xFF23476B.toInt(), 0xFF1C5A4B.toInt(), 0xFF4A3268.toInt())[index]
+        val iconSurface = if (light) 0xFFEDE3D5.toInt() else intArrayOf(0xFF1A2B41.toInt(), 0xFF164338.toInt(), 0xFF3B2855.toInt())[index]
         val brandSurface = if (light) 0xFFE9DDCA.toInt() else intArrayOf(0xFF1A3553.toInt(), 0xFF17483D.toInt(), 0xFF3B2855.toInt())[index]
         fun walk(view: View) {
             when (view.tag as? String) {
@@ -2073,19 +2162,19 @@ class ComposeActivity : Activity() {
                 "dz-drawer-brand-subtitle" -> (view as? TextView)?.setTextColor(if (light) 0xFF766A5A.toInt() else 0xFFB4C3D6.toInt())
                 "dz-drawer-section" -> (view as? TextView)?.setTextColor(if (light) 0xFF8B6330.toInt() else 0xFF9CB1C9.toInt())
                 "dz-drawer-row-active" -> view.background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(if (light) 0xFFE5D6C1.toInt() else 0xFF23476B.toInt()); cornerRadius = dp(12).toFloat()
+                    setColor(activeSurface); cornerRadius = dp(12).toFloat()
                 }
                 "dz-drawer-row" -> view.background = android.graphics.drawable.ColorDrawable(AndroidColor.TRANSPARENT)
                 "dz-drawer-icon-active" -> {
                     (view as? TextView)?.setTextColor(if (light) accent else 0xFFFFD98A.toInt())
                     view.background = android.graphics.drawable.GradientDrawable().apply {
-                        setColor(if (light) 0xFFF4E9D8.toInt() else 0xFF315D86.toInt()); cornerRadius = dp(10).toFloat()
+                        setColor(if (light) 0xFFF4E9D8.toInt() else activeSurface); cornerRadius = dp(10).toFloat()
                     }
                 }
                 "dz-drawer-icon" -> {
                     (view as? TextView)?.setTextColor(if (light) 0xFF756A5B.toInt() else 0xFFB5C4D7.toInt())
                     view.background = android.graphics.drawable.GradientDrawable().apply {
-                        setColor(if (light) 0xFFE9E1D5.toInt() else 0xFF1A2B41.toInt()); cornerRadius = dp(10).toFloat()
+                        setColor(iconSurface); cornerRadius = dp(10).toFloat()
                     }
                 }
                 "dz-drawer-item-active" -> (view as? TextView)?.setTextColor(if (light) 0xFF352B20.toInt() else AndroidColor.WHITE)
@@ -2094,7 +2183,12 @@ class ComposeActivity : Activity() {
             }
             if (view is android.view.ViewGroup) for (n in 0 until view.childCount) walk(view.getChildAt(n))
         }
+        fun applyFonts(view: View) {
+            if (view is TextView) applyElegantTypeface(view)
+            if (view is android.view.ViewGroup) for (n in 0 until view.childCount) applyFonts(view.getChildAt(n))
+        }
         walk(drawer)
+        applyFonts(drawer)
     }
 
     private fun applyBottomBarTheme(index: Int) {
@@ -2115,7 +2209,14 @@ class ComposeActivity : Activity() {
             }
             if (view is android.view.ViewGroup) for (n in 0 until view.childCount) walk(view.getChildAt(n))
         }
+        fun applyIconFonts(view: View) {
+            if (view is TextView && (view.tag as? String)?.startsWith("dz-bottom-icon") == true) {
+                view.typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+            } else if (view is TextView) applyElegantTypeface(view)
+            if (view is android.view.ViewGroup) for (n in 0 until view.childCount) applyIconFonts(view.getChildAt(n))
+        }
         walk(bottomBar)
+        applyIconFonts(bottomBar)
     }
 
     private fun styleDialog(dialog: android.app.AlertDialog) {
@@ -2374,10 +2475,10 @@ class ComposeActivity : Activity() {
     }
 
     private fun showArabicFontPicker() {
-        val labels = arrayOf("IBM Plex Sans Arabic — افتراضي", "Tajawal", "Cairo", "Noto Naskh Arabic", "Amiri")
-        val keys = arrayOf("ibm", "tajawal", "cairo", "naskh", "amiri")
+        val labels = arrayOf("Cairo — الافتراضي", "Tajawal", "IBM Plex Sans Arabic", "Noto Naskh Arabic", "Amiri")
+        val keys = arrayOf("cairo", "tajawal", "ibm", "naskh", "amiri")
         val prefs = getSharedPreferences("dz-agent-app", 0)
-        val selected = keys.indexOf(prefs.getString("arabic-font", "ibm")).coerceAtLeast(0)
+        val selected = keys.indexOf(prefs.getString("arabic-font", "cairo")).coerceAtLeast(0)
         val dialog = android.app.AlertDialog.Builder(this).setTitle("اختر الخط العربي")
             .setSingleChoiceItems(labels, selected) { d, which ->
                 prefs.edit().putString("arabic-font", keys[which]).apply()
@@ -2392,10 +2493,10 @@ class ComposeActivity : Activity() {
     }
 
     private fun showLatinFontPicker() {
-        val labels = arrayOf("Inter — افتراضي", "Figtree", "Rubik", "Montserrat")
-        val keys = arrayOf("inter", "figtree", "rubik", "montserrat")
+        val labels = arrayOf("Figtree — الافتراضي", "Inter", "Rubik", "Montserrat")
+        val keys = arrayOf("figtree", "inter", "rubik", "montserrat")
         val prefs = getSharedPreferences("dz-agent-app", 0)
-        val selected = keys.indexOf(prefs.getString("latin-font", "inter")).coerceAtLeast(0)
+        val selected = keys.indexOf(prefs.getString("latin-font", "figtree")).coerceAtLeast(0)
         val dialog = android.app.AlertDialog.Builder(this).setTitle("Choose Latin font")
             .setSingleChoiceItems(labels, selected) { d, which ->
                 prefs.edit().putString("latin-font", keys[which]).apply()
@@ -2410,10 +2511,10 @@ class ComposeActivity : Activity() {
     }
 
     private fun showServiceIconPicker() {
-        val labels = arrayOf("أيقونات بسيطة", "زخارف الزليج الجزائري", "أيقونات ملونة")
-        val keys = arrayOf("classic", "zellige", "emoji")
+        val labels = arrayOf("Material Symbols Rounded", "زخارف الزليج الجزائري", "أيقونات بسيطة", "أيقونات ملونة")
+        val keys = arrayOf("material", "zellige", "classic", "emoji")
         val prefs = getSharedPreferences("dz-agent-app", 0)
-        val selected = keys.indexOf(prefs.getString("service-icons", "classic")).coerceAtLeast(0)
+        val selected = keys.indexOf(prefs.getString("service-icons", "material")).coerceAtLeast(0)
         val dialog = android.app.AlertDialog.Builder(this).setTitle("نوع أيقونات الخدمات")
             .setSingleChoiceItems(labels, selected) { d, which ->
                 prefs.edit().putString("service-icons", keys[which]).apply()
@@ -2433,6 +2534,13 @@ class ComposeActivity : Activity() {
                 "/stats" -> "❖"; "/certificate" -> "✦"; "/benchmark" -> "✣"; "/about" -> "❈"
                 else -> "✥"
             }
+            "material" -> when (route) {
+                "/dz-agent" -> "smart_toy"; "/dzchat", "/chat" -> "forum"; "/tools" -> "build"; "/web-builder" -> "language"
+                "/ocr-dz" -> "document_scanner"; "/excel" -> "table_chart"; "/github-agent" -> "code"; "/media" -> "palette"
+                "/my-projects" -> "folder_open"; "/dz-cinema" -> "movie"; "/dz-tube" -> "smart_display"; "/le3ba", "/dz-3d-g" -> "sports_esports"
+                "/radio" -> "radio"; "/quran" -> "menu_book"; "/stats" -> "analytics"; "/certificate" -> "workspace_premium"
+                "/benchmark" -> "speed"; "/about" -> "info"; "/" -> "home"; else -> "apps"
+            }
             "emoji" -> when (route) {
                 "/dz-agent" -> "🤖"; "/dzchat", "/chat" -> "💬"; "/tools" -> "🧰"; "/web-builder" -> "🌐"
                 "/ocr-dz" -> "📷"; "/excel" -> "📊"; "/github-agent" -> "⌘"; "/media" -> "🎨"
@@ -2448,6 +2556,43 @@ class ComposeActivity : Activity() {
         clockLabel?.visibility = View.VISIBLE
         clockSecondsLabel?.visibility = View.VISIBLE
         analogClockView?.visibility = View.GONE
+        clockLabel?.tag = "clock-script"
+        clockSecondsLabel?.tag = "clock-script"
+        clockLabel?.typeface = getClockTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
+            ?: android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        clockSecondsLabel?.typeface = getClockTypeface() ?: android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+    }
+
+    private fun showDayFontPicker() {
+        val labels = arrayOf("Aref Ruqaa — خط مغربي فني", "Amiri — نسخي أنيق", "Noto Naskh Arabic", "Cairo — هندسي عصري")
+        val keys = arrayOf("aref", "amiri", "naskh", "cairo")
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val selected = keys.indexOf(prefs.getString("day-font", "aref")).coerceAtLeast(0)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("اختر خط اليوم"))
+            .setSingleChoiceItems(labels, selected) { d, which ->
+                prefs.edit().putString("day-font", keys[which]).apply()
+                cachedDayScriptTypeface = null
+                applyTheme(activeThemeIndex)
+                d.dismiss()
+                Toast.makeText(this, tr("تم تطبيق خط اليوم"), Toast.LENGTH_SHORT).show()
+            }.setNegativeButton(tr("إغلاق"), null).create()
+        dialog.show(); styleDialog(dialog)
+    }
+
+    private fun showClockFontPicker() {
+        val labels = arrayOf("Montserrat — Elegant", "Figtree — Modern", "Rubik — Rounded", "Inter — Clean")
+        val keys = arrayOf("montserrat", "figtree", "rubik", "inter")
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val selected = keys.indexOf(prefs.getString("clock-font", "montserrat")).coerceAtLeast(0)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("اختر خط الساعة"))
+            .setSingleChoiceItems(labels, selected) { d, which ->
+                prefs.edit().putString("clock-font", keys[which]).apply()
+                cachedClockTypeface = null
+                refreshClockStyle()
+                d.dismiss()
+                Toast.makeText(this, tr("تم تطبيق خط الساعة"), Toast.LENGTH_SHORT).show()
+            }.setNegativeButton(tr("إغلاق"), null).create()
+        dialog.show(); styleDialog(dialog)
     }
 
     private fun showAppIconPicker() {
@@ -2713,7 +2858,7 @@ class ComposeActivity : Activity() {
 
     private fun getLatinFontBase64(): String? {
         cachedLatinFontBase64?.let { return it }
-        val key = getSharedPreferences("dz-agent-app", 0).getString("latin-font", "inter") ?: "inter"
+        val key = getSharedPreferences("dz-agent-app", 0).getString("latin-font", "figtree") ?: "figtree"
         val asset = when (key) {
             "figtree" -> "Figtree-Variable.ttf"
             "rubik" -> "Rubik-Variable.ttf"

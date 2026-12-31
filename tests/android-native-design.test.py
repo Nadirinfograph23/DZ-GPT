@@ -44,7 +44,7 @@ assert 'showDayFontPicker()' in source
 assert 'showClockFontPicker()' in source
 assert 'getString("day-font", "aref")' in source
 assert 'getString("clock-font", "montserrat")' in source
-assert 'tag = "clock-script"' in source
+assert 'clock-script-primary' in source and 'clock-script-secondary' in source
 assert 'ArefRuqaa-Regular.ttf' in source
 
 # Rounded Material iconography and Algerian zellige ornament are included.

@@ -128,6 +128,19 @@ jobs:
             curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/$family/OFL.txt" --output "$ASSETS/OFL-$family.txt"
           done
 
+      - name: Download Material Symbols Rounded icon font (Apache 2.0)
+        run: |
+          set -euo pipefail
+          ASSETS=android/app/src/main/assets
+          curl --fail --location --retry 3 \\
+            "https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf" \\
+            --output "$ASSETS/MaterialSymbolsRounded.ttf"
+          curl --fail --location --retry 3 \\
+            "https://raw.githubusercontent.com/google/material-design-icons/master/LICENSE" \\
+            --output "$ASSETS/LICENSE-MaterialSymbols-Apache-2.0.txt"
+          test -s "$ASSETS/MaterialSymbolsRounded.ttf"
+          test -s "$ASSETS/LICENSE-MaterialSymbols-Apache-2.0.txt"
+
       - name: Validate Android native visual design invariants
         run: python3 tests/android-native-design.test.py
 

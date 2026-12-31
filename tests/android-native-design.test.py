@@ -65,7 +65,10 @@ print("Android native design checks passed")
 # Fit the calligraphic weekday within its row and verify the animated navigation FAB.
 assert 'setAutoSizeTextTypeUniformWithConfiguration(dp(20), dp(34), dp(1)' in source
 assert 'LinearLayout.LayoutParams(0, dp(56), 1f)' in source
-assert 'Katibeh-Regular.ttf' in source and 'day-font", "thuluth"' in source
+assert 'LaylaThuluthRegular.ttf' in source and 'day-font", "thuluth"' in source
+assert 'Layla Thuluth — خط الثلث الحقيقي (افتراضي)' in source
+assert 'Katibeh-Regular.ttf' in source and 'katibeh' in source
+assert 'LaylaThuluthRegular.ttf' in workflow and 'OFL-LaylaThuluth.txt' in workflow
 assert 'Orbitron-Variable.ttf' in source and 'ShareTechMono-Regular.ttf' in source
 assert 'createNavigationFab()' in source
 assert 'expandNavigationFab()' in source and 'collapseNavigationFab()' in source

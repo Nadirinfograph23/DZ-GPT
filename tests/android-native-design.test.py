@@ -49,7 +49,7 @@ assert 'ArefRuqaa-Regular.ttf' in source
 
 # Rounded Material iconography and Algerian zellige ornament are included.
 assert 'MaterialSymbolsRounded.ttf' in source
-assert 'MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf' in workflow
+assert 'MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf' in workflow
 assert 'instantiateVariableFont' in workflow
 assert "'wght': 500" in workflow
 assert 'createZelligeDivider()' in source

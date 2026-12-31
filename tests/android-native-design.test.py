@@ -23,5 +23,7 @@ assert 'heroTop.visibility = View.VISIBLE' in source
 assert 'card.elevation = dp(3).toFloat()' in source
 assert "versionCode 12" in gradle
 assert "versionName '1.4.6'" in gradle
+assert "cornerRadius = dp(19).toFloat()" in source
+assert "todayRow, LinearLayout.LayoutParams(-1, dp(64))" in source
 
 print("Android native design checks passed")

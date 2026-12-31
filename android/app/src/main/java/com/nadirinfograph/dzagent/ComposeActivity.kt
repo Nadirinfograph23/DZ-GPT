@@ -1420,12 +1420,14 @@ class ComposeActivity : Activity() {
                 setStroke(dp(1), (accent and 0x00FFFFFF) or 0x55000000)
             }
         val dashboard = LinearLayout(this).apply {
+            tag = "dz-home-dashboard"
             orientation = LinearLayout.VERTICAL
             setPadding(dp(15), dp(16), dp(15), dp(15))
             background = glass(surface, 26)
             elevation = dp(3).toFloat()
         }
         val clockPanel = LinearLayout(this).apply {
+            tag = "dz-home-clock-panel"
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
             setPadding(dp(16), dp(15), dp(16), dp(15))
@@ -1433,6 +1435,7 @@ class ComposeActivity : Activity() {
             elevation = dp(3).toFloat()
         }
         clockPanel.addView(TextView(this).apply {
+            tag = "dz-home-clock-secondary"
             text = "الوقت المحلي  •  توقيت الجزائر"
             textSize = 12f
             gravity = android.view.Gravity.CENTER
@@ -1448,7 +1451,7 @@ class ComposeActivity : Activity() {
         }
         clockLabel = TextView(this).apply {
             text = "00:00"
-            tag = "clock-script"
+            tag = "clock-script-primary"
             textSize = 43f
             gravity = android.view.Gravity.CENTER
             setTextColor(accent)
@@ -1460,7 +1463,7 @@ class ComposeActivity : Activity() {
         clockDigits.addView(clockLabel, LinearLayout.LayoutParams(-2, dp(58)))
         clockSecondsLabel = TextView(this).apply {
             text = "00"
-            tag = "clock-script"
+            tag = "clock-script-secondary"
             textSize = 17f
             gravity = android.view.Gravity.BOTTOM
             setTextColor(foreground)
@@ -1472,6 +1475,7 @@ class ComposeActivity : Activity() {
         clockDigits.addView(clockSecondsLabel, LinearLayout.LayoutParams(-2, dp(48)))
         clockPanel.addView(clockDigits, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(3) })
         clockPanel.addView(TextView(this).apply {
+            tag = "dz-home-clock-secondary"
             text = "DZ  •  GMT+1"
             textSize = 10f
             gravity = android.view.Gravity.CENTER
@@ -1495,7 +1499,9 @@ class ComposeActivity : Activity() {
                 setStroke(dp(1), (accent and 0x00FFFFFF) or 0x55000000)
             }
         }
+        todayRow.tag = "dz-home-today-row"
         todayRow.addView(TextView(this).apply {
+            tag = "dz-home-today-badge"
             text = "اليوم"
             textSize = 13f
             gravity = android.view.Gravity.CENTER
@@ -1532,6 +1538,7 @@ class ComposeActivity : Activity() {
         }
         dashboard.addView(dateLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(9) })
         val cityAction = TextView(this).apply {
+            tag = "dz-home-city-action"
             text = "📍  ${selectedCity().first}     تغيير الموقع  ⌄"
             textSize = 13f
             gravity = android.view.Gravity.CENTER
@@ -1549,6 +1556,7 @@ class ComposeActivity : Activity() {
         })
 
         fun createMetricCard(): LinearLayout = LinearLayout(this).apply {
+            tag = "dz-home-metric-card"
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
             layoutDirection = if (currentLanguage() == "ar") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
@@ -1572,11 +1580,13 @@ class ComposeActivity : Activity() {
             gravity = android.view.Gravity.CENTER
         }
         weatherHeader.addView(TextView(this).apply {
+            tag = "dz-home-metric-icon"
             text = "☀"
             textSize = 21f
             setTextColor(accent)
         })
         weatherHeader.addView(TextView(this).apply {
+            tag = "dz-home-metric-title"
             text = "الطقس الآن"
             textSize = 13f
             setTextColor(foreground)
@@ -1585,6 +1595,7 @@ class ComposeActivity : Activity() {
         })
         weatherCard.addView(weatherHeader, LinearLayout.LayoutParams(-1, -2))
         weatherCityLabel = TextView(this).apply {
+            tag = "dz-home-metric-secondary"
             text = selectedCity().first
             textSize = 10f
             gravity = android.view.Gravity.CENTER
@@ -1594,6 +1605,7 @@ class ComposeActivity : Activity() {
         }
         weatherCard.addView(weatherCityLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         weatherLabel = TextView(this).apply {
+            tag = "dz-home-metric-accent"
             text = "—°"
             textSize = 30f
             gravity = android.view.Gravity.CENTER
@@ -1604,6 +1616,7 @@ class ComposeActivity : Activity() {
         }
         weatherCard.addView(weatherLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
         weatherDetailLabel = TextView(this).apply {
+            tag = "dz-home-metric-secondary"
             text = "جارٍ تحديث الأحوال الجوية"
             textSize = 11f
             gravity = android.view.Gravity.CENTER
@@ -1619,11 +1632,13 @@ class ComposeActivity : Activity() {
             gravity = android.view.Gravity.CENTER
         }
         prayerHeader.addView(TextView(this).apply {
+            tag = "dz-home-metric-icon"
             text = "۞"
             textSize = 21f
             setTextColor(accent)
         })
         prayerHeader.addView(TextView(this).apply {
+            tag = "dz-home-metric-title"
             text = "مواقيت الصلاة"
             textSize = 13f
             setTextColor(foreground)
@@ -1632,6 +1647,7 @@ class ComposeActivity : Activity() {
         })
         prayerCard.addView(prayerHeader, LinearLayout.LayoutParams(-1, -2))
         prayerCityLabel = TextView(this).apply {
+            tag = "dz-home-metric-secondary"
             text = selectedCity().first
             textSize = 10f
             gravity = android.view.Gravity.CENTER
@@ -1641,6 +1657,7 @@ class ComposeActivity : Activity() {
         }
         prayerCard.addView(prayerCityLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         prayerLabel = TextView(this).apply {
+            tag = "dz-home-metric-accent"
             text = "بانتظار التحديث"
             textSize = 20f
             gravity = android.view.Gravity.CENTER
@@ -1651,6 +1668,7 @@ class ComposeActivity : Activity() {
         }
         prayerCard.addView(prayerLabel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         prayerDetailLabel = TextView(this).apply {
+            tag = "dz-home-metric-secondary"
             text = "الفجر  •  الظهر  •  العصر"
             textSize = 10f
             gravity = android.view.Gravity.CENTER
@@ -2050,7 +2068,7 @@ class ComposeActivity : Activity() {
             view.typeface = getDayScriptTypeface() ?: android.graphics.Typeface.create("cursive", android.graphics.Typeface.NORMAL)
             return
         }
-        if (view.tag == "clock-script") {
+        if (view.tag == "clock-script-primary" || view.tag == "clock-script-secondary") {
             val style = if (view.typeface?.isBold == true) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
             view.typeface = getClockTypeface()?.let { android.graphics.Typeface.create(it, style) }
                 ?: android.graphics.Typeface.create("sans-serif", style)
@@ -2117,6 +2135,18 @@ class ComposeActivity : Activity() {
         fun walk(view: View) {
             when (view.tag as? String) {
                 "dz-home-scroll", "dz-home-body" -> view.setBackgroundColor(bases[i])
+                "dz-home-dashboard" -> view.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(if (light) 0xFFF4EBDD.toInt() else card, bases[i])).apply { cornerRadius = dp(26).toFloat(); setStroke(dp(1), cardStroke) }
+                "dz-home-clock-panel" -> view.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(if (light) 0xFFFFFCF6.toInt() else cardStroke, card)).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), accents[i]) }
+                "dz-home-today-row" -> view.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf((accents[i] and 0x00FFFFFF) or 0x2A000000, (accents[i] and 0x00FFFFFF) or 0x10000000)).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), (accents[i] and 0x00FFFFFF) or 0x66000000) }
+                "dz-home-today-badge", "dz-home-city-action" -> {
+                    (view as? TextView)?.setTextColor(0xFF101A29.toInt())
+                    view.background = android.graphics.drawable.GradientDrawable().apply { setColor(accents[i]); cornerRadius = dp(if (view.tag == "dz-home-today-badge") 12 else 16).toFloat() }
+                }
+                "dz-home-metric-card" -> view.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(card, bases[i])).apply { cornerRadius = dp(21).toFloat(); setStroke(dp(1), accents[i]) }
+                "dz-home-metric-icon" -> (view as? TextView)?.setTextColor(accents[i])
+                "dz-home-metric-title" -> (view as? TextView)?.setTextColor(primary)
+                "dz-home-metric-accent", "clock-script-primary", "day-script" -> (view as? TextView)?.setTextColor(accents[i])
+                "clock-script-secondary", "naskh-date", "dz-home-clock-secondary", "dz-home-metric-secondary" -> (view as? TextView)?.setTextColor(secondary)
                 "dz-home-hero" -> view.background = android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.TL_BR, heroColors[i]
                 ).apply {

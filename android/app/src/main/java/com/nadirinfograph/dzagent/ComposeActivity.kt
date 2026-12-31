@@ -1545,7 +1545,7 @@ class ComposeActivity : Activity() {
             textSize = 32f
             gravity = android.view.Gravity.CENTER_VERTICAL
             tag = "day-script"
-            setAutoSizeTextTypeUniformWithConfiguration(dp(20), dp(34), dp(1), android.util.TypedValue.COMPLEX_UNIT_PX)
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, dp(20), dp(34), dp(1), android.util.TypedValue.COMPLEX_UNIT_PX)
             maxLines = 1
             includeFontPadding = false
             setTextColor(accent)

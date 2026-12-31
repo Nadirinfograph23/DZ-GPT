@@ -42,8 +42,8 @@ assert 'applyHomePanelTheme(i)' in source
 # Typography controls independently persist the weekday and clock fonts.
 assert 'showDayFontPicker()' in source
 assert 'showClockFontPicker()' in source
-assert 'getString("day-font", "aref")' in source
-assert 'getString("clock-font", "montserrat")' in source
+assert 'getString("day-font", "thuluth")' in source
+assert 'getString("clock-font", "orbitron")' in source
 assert 'clock-script-primary' in source and 'clock-script-secondary' in source
 assert 'ArefRuqaa-Regular.ttf' in source
 

@@ -22,8 +22,8 @@ assert 'arefruqaa' in workflow and 'for family in' in workflow
 assert 'heroTop.visibility = View.VISIBLE' in source
 assert 'card.elevation = dp(3).toFloat()' in source
 
-assert "versionCode 13" in gradle
-assert "versionName '1.4.7'" in gradle
+assert "versionCode 14" in gradle
+assert "versionName '1.4.8'" in gradle
 
 # Theme changes are propagated to native header actions, drawer, and bottom navigation.
 assert 'applyShellChromeTheme(i)' in source
@@ -61,3 +61,15 @@ assert "cornerRadius = dp(19).toFloat()" in source
 assert "todayRow, LinearLayout.LayoutParams(-1, dp(64))" in source
 
 print("Android native design checks passed")
+
+# Fit the calligraphic weekday within its row and verify the animated navigation FAB.
+assert 'setAutoSizeTextTypeUniformWithConfiguration(dp(20), dp(34), dp(1)' in source
+assert 'LinearLayout.LayoutParams(0, dp(56), 1f)' in source
+assert 'Katibeh-Regular.ttf' in source and 'day-font", "thuluth"' in source
+assert 'Orbitron-Variable.ttf' in source and 'ShareTechMono-Regular.ttf' in source
+assert 'createNavigationFab()' in source
+assert 'expandNavigationFab()' in source and 'collapseNavigationFab()' in source
+assert 'arrow_back' in source and 'arrow_forward' in source and 'refresh' in source
+assert 'window.statusBarColor = base' in source
+assert 'Katibeh-Regular.ttf' in workflow and 'Orbitron%5Bwght%5D.ttf' in workflow
+assert 'ShareTechMono-Regular.ttf' in workflow

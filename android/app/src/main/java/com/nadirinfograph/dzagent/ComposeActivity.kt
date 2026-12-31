@@ -55,6 +55,7 @@ class ComposeActivity : Activity() {
     private lateinit var homeCertificateButton: TextView
     private lateinit var homeChatButton: TextView
     private lateinit var notificationButton: TextView
+    private var notificationBadge: TextView? = null
     private lateinit var headerNotificationButton: TextView
     private var currentRoute = "/"
     private lateinit var webView: WebView
@@ -841,6 +842,20 @@ class ComposeActivity : Activity() {
                 setStroke(dp(1), 0xFF34597E.toInt())
             }
         }
+        val drawerLogo = android.widget.ImageView(this).apply {
+            tag = "dz-drawer-app-logo"
+            setImageResource(R.mipmap.ic_launcher)
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            contentDescription = "DZ AGENT"
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFF10243A.toInt())
+                setStroke(dp(1), 0xFFD7B56D.toInt())
+            }
+            clipToOutline = true
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+        }
+        drawerBrand.addView(drawerLogo, LinearLayout.LayoutParams(dp(42), dp(42)))
         val brandCopy = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(11), 0, 0, 0)
@@ -929,6 +944,8 @@ class ComposeActivity : Activity() {
                     tag = if (active) "dz-drawer-icon-active" else "dz-drawer-icon"
                     text = styledServiceIcon(item.icon, item.route)
                     typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+                    fontFeatureSettings = "'liga'"
+                    includeFontPadding = false
                     textSize = 17f
                     gravity = android.view.Gravity.CENTER
                     setTextColor(if (active) 0xFFFFD98A.toInt() else 0xFFB5C4D7.toInt())
@@ -968,22 +985,64 @@ class ComposeActivity : Activity() {
             gravity = android.view.Gravity.CENTER
             setPadding(0, dp(7), 0, dp(5))
         }
-        notificationButton = createShellAction(inboxButtonLabel(), "الإشعارات والرسائل") {
+        notificationButton = createShellAction("🔔", "الإشعارات والرسائل") {
             showInbox()
         }.apply {
-            textSize = 14f
-            setTextColor(0xFFFF7777.toInt())
+            tag = "dz-drawer-notification-icon"
+            text = "notifications"
+            textSize = 21f
+            fontFeatureSettings = "'liga'"
+            includeFontPadding = false
+            setTextColor(0xFFFFFFFF.toInt())
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(0xFF3A2029.toInt())
                 cornerRadius = dp(13).toFloat()
                 setStroke(dp(1), 0xFF8D3C4A.toInt())
             }
         }
-        val fbLink = createShellAction("f", "صفحة المطور على Facebook") {
-            openFacebookPage()
+        val notificationWrap = FrameLayout(this).apply {
+            tag = "dz-drawer-notification-wrap"
+            clipChildren = false
+            clipToPadding = false
+        }
+        notificationWrap.addView(notificationButton, FrameLayout.LayoutParams(-1, -1))
+        notificationBadge = TextView(this).apply {
+            tag = "dz-drawer-notification-badge"
+            textSize = 9f
+            includeFontPadding = false
+            gravity = android.view.Gravity.CENTER
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            setTextColor(AndroidColor.WHITE)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFFE53945.toInt())
+                setStroke(dp(1), 0xFFFFD5D8.toInt())
+            }
+            elevation = dp(4).toFloat()
+            visibility = View.GONE
+        }
+        notificationWrap.addView(notificationBadge, FrameLayout.LayoutParams(dp(18), dp(18), android.view.Gravity.TOP or android.view.Gravity.END).apply {
+            topMargin = -dp(4); marginEnd = -dp(4)
+        })
+        val fbLink = android.widget.ImageView(this).apply {
+            tag = "dz-drawer-facebook-brand-icon"
+            setImageResource(R.drawable.ic_facebook_brand)
+            imageTintList = android.content.res.ColorStateList.valueOf(AndroidColor.WHITE)
+            scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+            contentDescription = "صفحة المطور على Facebook"
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFF1877F2.toInt())
+                setStroke(dp(1), 0xFF5B9DF5.toInt())
+            }
+            setPadding(dp(9), dp(7), dp(9), dp(7))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openFacebookPage() }
         }
         val certLink = createShellAction("★", "شهادة DZ AGENT") { navigate("/certificate"); closeDrawer() }
-        drawerLinks.addView(notificationButton, LinearLayout.LayoutParams(dp(66), dp(40)).apply { marginEnd = dp(8) })
+        drawerLinks.addView(notificationWrap, LinearLayout.LayoutParams(dp(66), dp(40)).apply { marginEnd = dp(8) })
+        refreshNotificationBadge()
         drawerLinks.addView(fbLink, LinearLayout.LayoutParams(dp(46), dp(40)).apply { marginEnd = dp(8) })
         drawerLinks.addView(certLink, LinearLayout.LayoutParams(dp(46), dp(40)))
         panel.addView(drawerLinks, LinearLayout.LayoutParams(-1, -2))
@@ -1003,6 +1062,8 @@ class ComposeActivity : Activity() {
             text = shellMaterialIcon(glyph) ?: glyph
             tag = "dz-shell-action"
             typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.create("sans-serif-rounded", android.graphics.Typeface.BOLD)
+            fontFeatureSettings = "'liga'"
+            includeFontPadding = false
             textSize = 20f
             gravity = android.view.Gravity.CENTER
             setTextColor(0xFFE8C47B.toInt())
@@ -1134,7 +1195,19 @@ class ComposeActivity : Activity() {
         val unreadCount = listOf("welcome", "update").count { id ->
             !prefs.getBoolean("inbox-${id}-read", false)
         }
-        return if (unreadCount == 0) "🔔" else "🔔 $unreadCount"
+        return "notifications"
+    }
+
+    private fun refreshNotificationBadge() {
+        val prefs = getSharedPreferences("dz-agent-app", 0)
+        val unreadCount = listOf("welcome", "update").count { id ->
+            !prefs.getBoolean("inbox-${id}-read", false)
+        }
+        notificationBadge?.apply {
+            text = if (unreadCount > 9) "9+" else unreadCount.toString()
+            visibility = if (unreadCount > 0) View.VISIBLE else View.GONE
+            contentDescription = if (unreadCount > 0) "$unreadCount إشعارات غير مقروءة" else "لا توجد إشعارات غير مقروءة"
+        }
     }
 
     private fun showInbox() {
@@ -1168,7 +1241,7 @@ class ComposeActivity : Activity() {
                 isFocusable = true
                 setOnClickListener {
                     prefs.edit().putBoolean("inbox-${id}-read", true).apply()
-                    notificationButton.text = inboxButtonLabel()
+                    refreshNotificationBadge()
                     if (::headerNotificationButton.isInitialized) headerNotificationButton.text = inboxButtonLabel()
                     inboxDialog.dismiss()
                     val detail = android.app.AlertDialog.Builder(this@ComposeActivity)
@@ -1367,6 +1440,8 @@ class ComposeActivity : Activity() {
         fun mini(icon: String, label: String, action: () -> Unit) = TextView(this).apply {
             text = icon; contentDescription = label; gravity = android.view.Gravity.CENTER; textSize = 20f
             typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.DEFAULT_BOLD
+            fontFeatureSettings = "'liga'"
+            includeFontPadding = false
             elevation = dp(7).toFloat(); visibility = View.GONE; alpha = 0f; scaleX = .72f; scaleY = .72f
             background = android.graphics.drawable.GradientDrawable().apply { setColor(0xFF101E33.toInt()); cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0xFFD7B56D.toInt()) }
             setOnClickListener { collapseNavigationFab(); action() }
@@ -1377,7 +1452,10 @@ class ComposeActivity : Activity() {
         listOf(next, back, reload).forEach { column.addView(it, LinearLayout.LayoutParams(dp(46), dp(46)).apply { bottomMargin = dp(8) }) }
         val main = TextView(this).apply {
             text = "explore"; contentDescription = "قائمة التصفح"; gravity = android.view.Gravity.CENTER; textSize = 25f
-            typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.DEFAULT_BOLD; elevation = dp(10).toFloat()
+            typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.DEFAULT_BOLD
+            fontFeatureSettings = "'liga'"
+            includeFontPadding = false
+            elevation = dp(10).toFloat()
             background = android.graphics.drawable.GradientDrawable().apply { setColor(0xFF101E33.toInt()); cornerRadius = dp(29).toFloat(); setStroke(dp(1), 0xFFD7B56D.toInt()) }
             setOnClickListener { if (fabExpanded) collapseNavigationFab() else expandNavigationFab() }
         }

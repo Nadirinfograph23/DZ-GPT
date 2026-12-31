@@ -128,16 +128,24 @@ jobs:
             curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/$family/OFL.txt" --output "$ASSETS/OFL-$family.txt"
           done
 
-      - name: Download Material Symbols Rounded icon font (Apache 2.0)
+      - name: Download and prepare Material Symbols Rounded icons (Apache 2.0)
         run: |
           set -euo pipefail
           ASSETS=android/app/src/main/assets
-          curl --fail --location --retry 3 \\
-            "https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf" \\
-            --output "$ASSETS/MaterialSymbolsRounded.ttf"
-          curl --fail --location --retry 3 \\
-            "https://raw.githubusercontent.com/google/material-design-icons/master/LICENSE" \\
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf" \
+            --output /tmp/MaterialSymbolsRounded-variable.ttf
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/google/material-design-icons/master/LICENSE" \
             --output "$ASSETS/LICENSE-MaterialSymbols-Apache-2.0.txt"
+          python3 -m pip install --quiet fonttools
+          python3 - <<'PY'
+          from fontTools.ttLib import TTFont
+          from fontTools.varLib.instancer import instantiateVariableFont
+          font = TTFont('/tmp/MaterialSymbolsRounded-variable.ttf')
+          instantiateVariableFont(font, {'FILL': 0, 'GRAD': 0, 'opsz': 24, 'wght': 500}, inplace=True)
+          font.save('android/app/src/main/assets/MaterialSymbolsRounded.ttf')
+          PY
           test -s "$ASSETS/MaterialSymbolsRounded.ttf"
           test -s "$ASSETS/LICENSE-MaterialSymbols-Apache-2.0.txt"
 

@@ -67,7 +67,9 @@ class ComposeActivity : Activity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var lastMainFrameError = false
-    private var refreshFab: TextView? = null
+    private var refreshFab: FrameLayout? = null
+    private var fabMainButton: TextView? = null
+    private var fabExpanded = false
     private lateinit var loadingOverlay: LinearLayout
     private var splashOverlay: FrameLayout? = null
     private var splashLogo: View? = null
@@ -364,53 +366,8 @@ class ComposeActivity : Activity() {
         root.addView(drawer, drawerParams)
         drawer.visibility = View.GONE
         applyTheme(getSharedPreferences("dz-agent-app", 0).getInt("theme", 0))
-        refreshFab = createShellAction("↻", "تحديث الصفحة") {
-            if (currentRoute != "/") webView.reload() else loadHome()
-        }.apply {
-            textSize = 25f
-            elevation = dp(8).toFloat()
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xFF1D5688.toInt()); cornerRadius = dp(28).toFloat()
-                setStroke(dp(1), 0xFFD7B56D.toInt())
-            }
-            var downRawX = 0f
-            var downRawY = 0f
-            var startX = 0f
-            var startY = 0f
-            var dragged = false
-            setOnTouchListener { view, event ->
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        downRawX = event.rawX
-                        downRawY = event.rawY
-                        startX = view.x
-                        startY = view.y
-                        dragged = false
-                        true
-                    }
-                    MotionEvent.ACTION_MOVE -> {
-                        val dx = event.rawX - downRawX
-                        val dy = event.rawY - downRawY
-                        if (kotlin.math.abs(dx) > dp(6) || kotlin.math.abs(dy) > dp(6)) dragged = true
-                        if (dragged) {
-                            val maxX = (root.width - view.width).coerceAtLeast(0).toFloat()
-                            val maxY = (root.height - view.height).coerceAtLeast(0).toFloat()
-                            view.x = (startX + dx).coerceIn(0f, maxX)
-                            view.y = (startY + dy).coerceIn(0f, maxY)
-                        }
-                        true
-                    }
-                    MotionEvent.ACTION_UP -> {
-                        if (!dragged) view.performClick()
-                        true
-                    }
-                    MotionEvent.ACTION_CANCEL -> true
-                    else -> true
-                }
-            }
-        }
-        root.addView(refreshFab, FrameLayout.LayoutParams(dp(52), dp(52),
-            android.view.Gravity.BOTTOM or android.view.Gravity.END).apply {
+        refreshFab = createNavigationFab()
+        root.addView(refreshFab, FrameLayout.LayoutParams(dp(58), dp(58), android.view.Gravity.BOTTOM or android.view.Gravity.END).apply {
             marginEnd = dp(16); bottomMargin = dp(82)
         })
         val initialSplash = createSplashOverlay()
@@ -1267,8 +1224,8 @@ class ComposeActivity : Activity() {
             Triple("schedule", tr("نمط الساعة"), "ساعة رقمية أنيقة") to { showClockStylePicker() },
             Triple("font_download", tr("الخط العربي الافتراضي"), "Cairo وTajawal وAmiri وNaskh") to { showArabicFontPicker() },
             Triple("font_download", tr("الخط اللاتيني الافتراضي"), "Figtree وInter وRubik وMontserrat") to { showLatinFontPicker() },
-            Triple("edit_calendar", tr("خط اليوم"), "اختر الخط الفني لاسم اليوم") to { showDayFontPicker() },
-            Triple("timer", tr("خط الساعة"), "اختر طابع الأرقام في الساعة الرقمية") to { showClockFontPicker() },
+            Triple("edit_calendar", tr("خط اليوم"), "خط فني مستوحى من الثلث مع خيارات إضافية") to { showDayFontPicker() },
+            Triple("timer", tr("خط الساعة"), "خط رقمي Orbitron مع أنماط توقيت إضافية") to { showClockFontPicker() },
             Triple("palette", tr("أيقونات الواجهة"), "أيقونات Material أو زخارف الزليج أو رموز ملونة") to { showServiceIconPicker() },
             Triple("apps", tr("أيقونة التطبيق"), "تغيير أيقونة المشغّل مستقلاً عن الثيم") to { showAppIconPicker() },
             Triple("🔊", tr("صوت الوسائط"), "التحكم في صوت الفيديو والصوت") to { showMediaSoundControl() },
@@ -1354,7 +1311,8 @@ class ComposeActivity : Activity() {
         val accents = intArrayOf(0xFFD7B56D.toInt(), 0xFF69D6B2.toInt(), 0xFFC6A0FF.toInt(), 0xFF8B6330.toInt())
         val i = index.coerceIn(0, backgrounds.lastIndex)
         val base = backgrounds[i]
-        window.statusBarColor = AndroidColor.TRANSPARENT
+        // The root paints the edge-to-edge status area using the active theme.
+        window.statusBarColor = base
         window.navigationBarColor = base
         val edgeFlags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         window.decorView.systemUiVisibility = edgeFlags or (if (i == 3) (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0)
@@ -1384,10 +1342,16 @@ class ComposeActivity : Activity() {
         applyHomePanelTheme(i)
         applyDrawerTheme(i)
         applyBottomBarTheme(i)
-        refreshFab?.background = android.graphics.drawable.GradientDrawable().apply {
-            setColor(surfaces[i]); cornerRadius = dp(28).toFloat(); setStroke(dp(1), accents[i])
+        fabMainButton?.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(surfaces[i]); cornerRadius = dp(29).toFloat(); setStroke(dp(1), accents[i])
         }
-        refreshFab?.setTextColor(accents[i])
+        fabMainButton?.setTextColor(accents[i])
+        (refreshFab?.tag as? List<*>)?.filterIsInstance<TextView>()?.forEach { item ->
+            item.setTextColor(if (i == 3) 0xFF342A1E.toInt() else accents[i])
+            item.background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(surfaces[i]); cornerRadius = dp(24).toFloat(); setStroke(dp(1), accents[i])
+            }
+        }
         if (ViewCompat.isAttachedToWindow(root)) {
             androidx.core.view.WindowInsetsControllerCompat(window, root).apply {
                 isAppearanceLightStatusBars = (i == 3)
@@ -1396,6 +1360,69 @@ class ComposeActivity : Activity() {
         }
     }
 
+
+    private fun createNavigationFab(): FrameLayout {
+        val container = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
+        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER }
+        fun mini(icon: String, label: String, action: () -> Unit) = TextView(this).apply {
+            text = icon; contentDescription = label; gravity = android.view.Gravity.CENTER; textSize = 20f
+            typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.DEFAULT_BOLD
+            elevation = dp(7).toFloat(); visibility = View.GONE; alpha = 0f; scaleX = .72f; scaleY = .72f
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(0xFF101E33.toInt()); cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0xFFD7B56D.toInt()) }
+            setOnClickListener { collapseNavigationFab(); action() }
+        }
+        val next = mini("arrow_forward", "الصفحة التالية") { if (webView.canGoForward()) webView.goForward() }
+        val back = mini("arrow_back", "الصفحة السابقة") { if (webView.canGoBack()) webView.goBack() else if (currentRoute != "/") navigate("/") }
+        val reload = mini("refresh", "تحديث الصفحة") { if (currentRoute != "/") webView.reload() else loadHome() }
+        listOf(next, back, reload).forEach { column.addView(it, LinearLayout.LayoutParams(dp(46), dp(46)).apply { bottomMargin = dp(8) }) }
+        val main = TextView(this).apply {
+            text = "explore"; contentDescription = "قائمة التصفح"; gravity = android.view.Gravity.CENTER; textSize = 25f
+            typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.DEFAULT_BOLD; elevation = dp(10).toFloat()
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(0xFF101E33.toInt()); cornerRadius = dp(29).toFloat(); setStroke(dp(1), 0xFFD7B56D.toInt()) }
+            setOnClickListener { if (fabExpanded) collapseNavigationFab() else expandNavigationFab() }
+        }
+        fabMainButton = main
+        column.addView(main, LinearLayout.LayoutParams(dp(58), dp(58)))
+        container.addView(column, FrameLayout.LayoutParams(dp(58), -2, android.view.Gravity.BOTTOM or android.view.Gravity.END))
+        container.tag = listOf(next, back, reload)
+        var sx=0f; var sy=0f; var ox=0f; var oy=0f; var dragged=false
+        main.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { sx=event.rawX; sy=event.rawY; ox=container.x; oy=container.y; dragged=false; true }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx=event.rawX-sx; val dy=event.rawY-sy
+                    if (kotlin.math.abs(dx)>dp(7)||kotlin.math.abs(dy)>dp(7)) dragged=true
+                    if (dragged) { container.x=(ox+dx).coerceIn(0f,(root.width-container.width).coerceAtLeast(0).toFloat()); container.y=(oy+dy).coerceIn(0f,(root.height-container.height).coerceAtLeast(0).toFloat()) }
+                    true
+                }
+                MotionEvent.ACTION_UP -> { if (!dragged) view.performClick(); true }
+                MotionEvent.ACTION_CANCEL -> true
+                else -> true
+            }
+        }
+        return container
+    }
+
+    private fun expandNavigationFab() {
+        val container=refreshFab ?: return
+        fabExpanded=true
+        container.layoutParams=container.layoutParams.apply { height=dp(58+3*54) }
+        (container.tag as? List<*>)?.filterIsInstance<View>()?.forEachIndexed { index, item ->
+            item.visibility=View.VISIBLE; item.translationY=dp(18).toFloat()
+            item.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setStartDelay(index*35L).setDuration(210L).setInterpolator(android.view.animation.OvershootInterpolator(1.05f)).start()
+        }
+        fabMainButton?.animate()?.rotation(45f)?.setDuration(220L)?.start()
+    }
+
+    private fun collapseNavigationFab() {
+        val container=refreshFab ?: return
+        fabExpanded=false
+        (container.tag as? List<*>)?.filterIsInstance<View>()?.forEachIndexed { index, item ->
+            item.animate().alpha(0f).scaleX(.72f).scaleY(.72f).translationY(dp(18).toFloat()).setStartDelay(index*20L).setDuration(140L).withEndAction { item.visibility=View.GONE }.start()
+        }
+        fabMainButton?.animate()?.rotation(0f)?.setDuration(180L)?.start()
+        container.postDelayed({ if (!fabExpanded) container.layoutParams=container.layoutParams.apply { height=dp(58) } },180L)
+    }
 
     private fun fullyVocalizedWeekday(): String {
         val days = arrayOf("الأَحَد", "الإِثْنَيْن", "الثُّلَاثَاء", "الأَرْبِعَاء", "الخَمِيس", "الجُمُعَة", "السَّبْت")
@@ -1515,16 +1542,19 @@ class ComposeActivity : Activity() {
         }, LinearLayout.LayoutParams(-2, -2).apply { if (currentLanguage() == "ar") leftMargin = dp(11) else rightMargin = dp(11) })
         todayRow.addView(TextView(this).apply {
             text = fullyVocalizedWeekday()
-            textSize = 40f
+            textSize = 32f
             gravity = android.view.Gravity.CENTER_VERTICAL
             tag = "day-script"
+            setAutoSizeTextTypeUniformWithConfiguration(dp(20), dp(34), dp(1), android.util.TypedValue.COMPLEX_UNIT_PX)
+            maxLines = 1
+            includeFontPadding = false
             setTextColor(accent)
             typeface = getDayScriptTypeface()?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.NORMAL) }
                 ?: android.graphics.Typeface.create("cursive", android.graphics.Typeface.NORMAL)
             includeFontPadding = false
             letterSpacing = .005f
             setShadowLayer(dp(1).toFloat(), 0f, dp(1).toFloat(), 0x33000000)
-        }, LinearLayout.LayoutParams(-2, dp(56)))
+        }, LinearLayout.LayoutParams(0, dp(56), 1f))
         dashboard.addView(todayRow, LinearLayout.LayoutParams(-1, dp(64)))
         dateLabel = TextView(this).apply {
             text = java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale(currentLanguage())).format(java.util.Date())
@@ -1982,8 +2012,10 @@ class ComposeActivity : Activity() {
 
     private fun getDayScriptTypeface(): android.graphics.Typeface? {
         cachedDayScriptTypeface?.let { return it }
-        val key = getSharedPreferences("dz-agent-app", 0).getString("day-font", "aref") ?: "aref"
+        val key = getSharedPreferences("dz-agent-app", 0).getString("day-font", "thuluth") ?: "thuluth"
         val asset = when (key) {
+            "thuluth" -> "Katibeh-Regular.ttf"
+            "aref" -> "ArefRuqaa-Regular.ttf"
             "amiri" -> "Amiri-Regular.ttf"
             "naskh" -> "NotoNaskhArabic-Regular.ttf"
             "cairo" -> "Cairo-Variable.ttf"
@@ -1995,12 +2027,14 @@ class ComposeActivity : Activity() {
 
     private fun getClockTypeface(): android.graphics.Typeface? {
         cachedClockTypeface?.let { return it }
-        val key = getSharedPreferences("dz-agent-app", 0).getString("clock-font", "montserrat") ?: "montserrat"
+        val key = getSharedPreferences("dz-agent-app", 0).getString("clock-font", "orbitron") ?: "orbitron"
         val asset = when (key) {
+            "sharetech" -> "ShareTechMono-Regular.ttf"
+            "montserrat" -> "Montserrat-Variable.ttf"
             "figtree" -> "Figtree-Variable.ttf"
             "rubik" -> "Rubik-Variable.ttf"
             "inter" -> "Inter-Variable.ttf"
-            else -> "Montserrat-Variable.ttf"
+            else -> "Orbitron-Variable.ttf"
         }
         return getTypefaceFromAsset(asset)?.also { cachedClockTypeface = it }
     }
@@ -2629,10 +2663,10 @@ class ComposeActivity : Activity() {
     }
 
     private fun showDayFontPicker() {
-        val labels = arrayOf("Aref Ruqaa — خط مغربي فني", "Amiri — نسخي أنيق", "Noto Naskh Arabic", "Cairo — هندسي عصري")
-        val keys = arrayOf("aref", "amiri", "naskh", "cairo")
+        val labels = arrayOf("Katibeh — طابع الثلث الفني (افتراضي)", "Aref Ruqaa — رقعة زخرفي", "Amiri — نسخي أنيق", "Noto Naskh Arabic", "Cairo — هندسي عصري")
+        val keys = arrayOf("thuluth", "aref", "amiri", "naskh", "cairo")
         val prefs = getSharedPreferences("dz-agent-app", 0)
-        val selected = keys.indexOf(prefs.getString("day-font", "aref")).coerceAtLeast(0)
+        val selected = keys.indexOf(prefs.getString("day-font", "thuluth")).coerceAtLeast(0)
         val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("اختر خط اليوم"))
             .setSingleChoiceItems(labels, selected) { d, which ->
                 prefs.edit().putString("day-font", keys[which]).apply()
@@ -2645,10 +2679,10 @@ class ComposeActivity : Activity() {
     }
 
     private fun showClockFontPicker() {
-        val labels = arrayOf("Montserrat — Elegant", "Figtree — Modern", "Rubik — Rounded", "Inter — Clean")
-        val keys = arrayOf("montserrat", "figtree", "rubik", "inter")
+        val labels = arrayOf("Orbitron — Digital Display (افتراضي)", "Share Tech Mono — Digital", "Montserrat — Elegant", "Figtree — Modern", "Rubik — Rounded", "Inter — Clean")
+        val keys = arrayOf("orbitron", "sharetech", "montserrat", "figtree", "rubik", "inter")
         val prefs = getSharedPreferences("dz-agent-app", 0)
-        val selected = keys.indexOf(prefs.getString("clock-font", "montserrat")).coerceAtLeast(0)
+        val selected = keys.indexOf(prefs.getString("clock-font", "orbitron")).coerceAtLeast(0)
         val dialog = android.app.AlertDialog.Builder(this).setTitle(tr("اختر خط الساعة"))
             .setSingleChoiceItems(labels, selected) { d, which ->
                 prefs.edit().putString("clock-font", keys[which]).apply()

@@ -73,3 +73,5 @@ assert 'arrow_back' in source and 'arrow_forward' in source and 'refresh' in sou
 assert 'window.statusBarColor = base' in source
 assert 'Katibeh-Regular.ttf' in workflow and 'Orbitron%5Bwght%5D.ttf' in workflow
 assert 'ShareTechMono-Regular.ttf' in workflow
+
+assert 'androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration' in source

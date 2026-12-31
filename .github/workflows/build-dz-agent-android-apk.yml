@@ -118,12 +118,16 @@ jobs:
           fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-Regular.ttf" "Tajawal-Variable.ttf"
           fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf" "Cairo-Variable.ttf"
           fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf" "Amiri-Regular.ttf"
+          fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/arefruqaa/ArefRuqaa-Regular.ttf" "ArefRuqaa-Regular.ttf"
           fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/figtree/Figtree%5Bwght%5D.ttf" "Figtree-Variable.ttf"
           fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/rubik/Rubik%5Bwght%5D.ttf" "Rubik-Variable.ttf"
           fetch_font "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" "Montserrat-Variable.ttf"
-          for family in ibmplexsansarabic tajawal cairo amiri figtree rubik montserrat; do
+          for family in ibmplexsansarabic tajawal cairo amiri arefruqaa figtree rubik montserrat; do
             curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/$family/OFL.txt" --output "$ASSETS/OFL-$family.txt"
           done
+
+      - name: Validate Android native visual design invariants
+        run: python3 tests/android-native-design.test.py
 
       - name: Build signed release APK
         run: gradle --no-daemon --stacktrace assembleRelease

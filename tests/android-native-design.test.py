@@ -130,6 +130,7 @@ assert 'android:name=".DZMediaSessionService"' in manifest
 assert 'android:foregroundServiceType="mediaPlayback"' in manifest
 assert "MediaSessionService" in media_service and "ExoPlayer.Builder(this)" in media_service
 assert "MediaSession.Builder(this, exo)" in media_service
+assert "setWakeMode(C.WAKE_MODE_NETWORK)" in media_service
 assert "ACTION_STOP" in media_service and "stopForeground(STOP_FOREGROUND_REMOVE)" in media_service
 assert "setSessionActivity" in media_service
 assert "createMediaMiniPlayer()" in source and 'dz-native-media-mini-player' in source

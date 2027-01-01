@@ -193,6 +193,32 @@ jobs:
           file "$APK"
           sha256sum "$APK"
 
+      - name: Install APK on Android 6.0 emulator (API 23)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 23
+          target: default
+          arch: x86
+          profile: Nexus 6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            adb install android/app/build/outputs/apk/release/app-release.apk
+            adb shell pm path com.nadirinfograph.dzagent
+
+      - name: Install APK on modern Android emulator (API 35)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: Pixel 2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            adb install android/app/build/outputs/apk/release/app-release.apk
+            adb shell pm path com.nadirinfograph.dzagent
+
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:

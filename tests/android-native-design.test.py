@@ -136,3 +136,6 @@ assert "setSessionActivity" in media_service
 assert "createMediaMiniPlayer()" in source and 'dz-native-media-mini-player' in source
 assert "installMediaHooks(view)" in source and "DZMediaBridge" in source
 assert "ACTION_STOP" in source and "ACTION_PAUSE" in source and "ACTION_RESUME" in source
+
+# Ensure the bottom navigation is attached before the mini-player reorders it.
+assert source.index("shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))") < source.index("createMediaMiniPlayer()")

@@ -54,7 +54,7 @@ class ComposeActivity : Activity() {
     private lateinit var homeFacebookButton: TextView
     private lateinit var homeCertificateButton: TextView
     private lateinit var homeChatButton: TextView
-    private lateinit var notificationButton: TextView
+    private lateinit var notificationButton: android.widget.ImageView
     private var notificationBadge: TextView? = null
     private lateinit var headerNotificationButton: TextView
     private var currentRoute = "/"
@@ -985,27 +985,28 @@ class ComposeActivity : Activity() {
             gravity = android.view.Gravity.CENTER
             setPadding(0, dp(7), 0, dp(5))
         }
-        notificationButton = createShellAction("🔔", "الإشعارات والرسائل") {
-            showInbox()
-        }.apply {
+        notificationButton = android.widget.ImageView(this).apply {
             tag = "dz-drawer-notification-icon"
-            text = "notifications"
-            textSize = 21f
-            fontFeatureSettings = "'liga'"
-            includeFontPadding = false
-            setTextColor(0xFFFFFFFF.toInt())
+            setImageResource(R.drawable.ic_notification_bell)
+            imageTintList = android.content.res.ColorStateList.valueOf(AndroidColor.WHITE)
+            scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+            contentDescription = "الإشعارات والرسائل"
             background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(0xFF3A2029.toInt())
-                cornerRadius = dp(13).toFloat()
                 setStroke(dp(1), 0xFF8D3C4A.toInt())
             }
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showInbox() }
         }
         val notificationWrap = FrameLayout(this).apply {
             tag = "dz-drawer-notification-wrap"
             clipChildren = false
             clipToPadding = false
         }
-        notificationWrap.addView(notificationButton, FrameLayout.LayoutParams(-1, -1))
+        notificationWrap.addView(notificationButton, FrameLayout.LayoutParams(dp(40), dp(40), android.view.Gravity.CENTER))
         notificationBadge = TextView(this).apply {
             tag = "dz-drawer-notification-badge"
             textSize = 9f
@@ -1021,8 +1022,8 @@ class ComposeActivity : Activity() {
             elevation = dp(4).toFloat()
             visibility = View.GONE
         }
-        notificationWrap.addView(notificationBadge, FrameLayout.LayoutParams(dp(18), dp(18), android.view.Gravity.TOP or android.view.Gravity.END).apply {
-            topMargin = -dp(4); marginEnd = -dp(4)
+        notificationWrap.addView(notificationBadge, FrameLayout.LayoutParams(dp(16), dp(16), android.view.Gravity.TOP or android.view.Gravity.END).apply {
+            topMargin = 0; marginEnd = dp(1)
         })
         val fbLink = android.widget.ImageView(this).apply {
             tag = "dz-drawer-facebook-brand-icon"
@@ -1035,15 +1036,15 @@ class ComposeActivity : Activity() {
                 setColor(0xFF1877F2.toInt())
                 setStroke(dp(1), 0xFF5B9DF5.toInt())
             }
-            setPadding(dp(9), dp(7), dp(9), dp(7))
+            setPadding(dp(11), dp(9), dp(11), dp(9))
             isClickable = true
             isFocusable = true
             setOnClickListener { openFacebookPage() }
         }
         val certLink = createShellAction("★", "شهادة DZ AGENT") { navigate("/certificate"); closeDrawer() }
-        drawerLinks.addView(notificationWrap, LinearLayout.LayoutParams(dp(66), dp(40)).apply { marginEnd = dp(8) })
+        drawerLinks.addView(notificationWrap, LinearLayout.LayoutParams(dp(46), dp(40)).apply { marginEnd = dp(8) })
         refreshNotificationBadge()
-        drawerLinks.addView(fbLink, LinearLayout.LayoutParams(dp(46), dp(40)).apply { marginEnd = dp(8) })
+        drawerLinks.addView(fbLink, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(8) })
         drawerLinks.addView(certLink, LinearLayout.LayoutParams(dp(46), dp(40)))
         panel.addView(drawerLinks, LinearLayout.LayoutParams(-1, -2))
         panel.addView(TextView(this).apply {

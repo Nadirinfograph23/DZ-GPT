@@ -2,6 +2,7 @@ package com.nadirinfograph.dzagent
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Build
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -78,7 +79,12 @@ class DZMediaSessionService : MediaSessionService() {
         player?.stop()
         player?.clearMediaItems()
         sendState("", false)
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
         stopSelf()
     }
 

@@ -96,6 +96,16 @@ assert 'textSize = 9f' in source
 assert '9+' in source
 assert 'refreshNotificationBadge()' in source
 assert 'notificationWrap.addView(notificationBadge' in source
+assert 'private lateinit var notificationButton: android.widget.ImageView' in source
+assert 'R.drawable.ic_notification_bell' in source
+assert 'notificationWrap.addView(notificationButton, FrameLayout.LayoutParams(dp(40), dp(40), android.view.Gravity.CENTER))' in source
+assert 'FrameLayout.LayoutParams(dp(16), dp(16), android.view.Gravity.TOP or android.view.Gravity.END)' in source
+assert 'drawerLinks.addView(notificationWrap, LinearLayout.LayoutParams(dp(46), dp(40))' in source
+assert 'text = "notifications"' not in source
+bell_icon = Path("android/app/src/main/res/drawable/ic_notification_bell.xml").read_text(encoding="utf-8")
+assert '<vector' in bell_icon and 'android:pathData=' in bell_icon
+assert 'android:width="18dp"' in facebook_icon and 'android:height="22dp"' in facebook_icon
+assert 'drawerLinks.addView(fbLink, LinearLayout.LayoutParams(dp(40), dp(40))' in source
 # FAB uses dedicated vector drawables, never Material Symbols ligature text.
 assert 'setImageResource(R.drawable.ic_fab_explore)' in source
 assert 'setImageResource(drawable)' in source

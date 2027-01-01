@@ -59,6 +59,10 @@ class ComposeActivity : Activity() {
     private lateinit var headerNotificationButton: TextView
     private var currentRoute = "/"
     private lateinit var webView: WebView
+    private var mediaMiniPlayer: LinearLayout? = null
+    private var mediaTitleLabel: TextView? = null
+    private var mediaPlayButton: TextView? = null
+    private var mediaReceiver: android.content.BroadcastReceiver? = null
     private lateinit var loading: ProgressBar
     private lateinit var offlinePanel: LinearLayout
     private var fileChooserCallback: android.webkit.ValueCallback<Array<Uri>>? = null
@@ -165,6 +169,7 @@ class ComposeActivity : Activity() {
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             webChromeClient = AgentChromeClient()
             webViewClient = AgentWebViewClient()
+            addJavascriptInterface(DZMediaBridge(), "DZMedia")
             setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
                 try {
                     val downloadUri = Uri.parse(url)
@@ -346,6 +351,7 @@ class ComposeActivity : Activity() {
         shell.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
         shell.addView(loading, LinearLayout.LayoutParams(-1, dp(3)))
         bottomBar = createBottomBar()
+        createMediaMiniPlayer()
         shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
         root.addView(shell, FrameLayout.LayoutParams(-1, -1))
         applySavedTheme()
@@ -3144,6 +3150,119 @@ class ComposeActivity : Activity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
+    private fun createMediaMiniPlayer() {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(5), dp(10), dp(5))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xF018263B.toInt())
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), 0x66D7B56D)
+            }
+            visibility = View.GONE
+            elevation = dp(8).toFloat()
+            tag = "dz-native-media-mini-player"
+        }
+        val title = TextView(this).apply {
+            text = "لا يوجد تشغيل"
+            textSize = 12f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(AndroidColor.WHITE)
+        }
+        mediaTitleLabel = title
+        panel.addView(title, LinearLayout.LayoutParams(0, dp(40), 1f))
+        val play = TextView(this).apply {
+            text = "Ⅱ"
+            textSize = 21f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(0xFFD7B56D.toInt())
+            contentDescription = "إيقاف مؤقت أو استئناف"
+            setOnClickListener {
+                val action = if (tag == "playing") DZMediaSessionService.ACTION_PAUSE else DZMediaSessionService.ACTION_RESUME
+                startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(action))
+            }
+        }
+        mediaPlayButton = play
+        panel.addView(play, LinearLayout.LayoutParams(dp(42), dp(42)))
+        val close = TextView(this).apply {
+            text = "×"
+            textSize = 25f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE)
+            contentDescription = "إغلاق المشغل وإيقاف الصوت"
+            setOnClickListener {
+                startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(DZMediaSessionService.ACTION_STOP))
+                panel.visibility = View.GONE
+            }
+        }
+        panel.addView(close, LinearLayout.LayoutParams(dp(38), dp(42)))
+        mediaMiniPlayer = panel
+        shell.addView(panel, LinearLayout.LayoutParams(-1, dp(54)))
+        shell.removeView(bottomBar)
+        shell.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(64)))
+        val filter = android.content.IntentFilter(DZMediaSessionService.ACTION_STATE)
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                val titleValue = intent?.getStringExtra(DZMediaSessionService.EXTRA_TITLE).orEmpty()
+                val playing = intent?.getBooleanExtra(DZMediaSessionService.EXTRA_PLAYING, false) == true
+                panel.visibility = if (titleValue.isBlank()) View.GONE else View.VISIBLE
+                title.text = titleValue
+                play.tag = if (playing) "playing" else "paused"
+                play.text = if (playing) "Ⅱ" else "▶"
+            }
+        }
+        mediaReceiver = receiver
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else @Suppress("DEPRECATION") registerReceiver(receiver, filter)
+    }
+
+    private fun installMediaHooks(view: WebView) {
+        val script = """
+            (function(){
+              if(window.__dzNativeMediaHooked) return;
+              window.__dzNativeMediaHooked=true;
+              function bind(el){
+                if(el.__dzBound) return; el.__dzBound=true;
+                el.addEventListener('play',function(){
+                  if(el.tagName!=='AUDIO') return;
+                  var src=el.currentSrc||el.src||(el.querySelector('source')||{}).src||'';
+                  if(!src || !/^https:\/\//i.test(src) || !window.DZMedia) return;
+                  var title=document.title||'DZ AGENT';
+                  try { window.DZMedia.onAudioPlay(src,title,location.hostname); } catch(e){}
+                  setTimeout(function(){ try{el.pause();}catch(e){} },150);
+                },{passive:true});
+              }
+              document.querySelectorAll('audio').forEach(bind);
+              new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){
+                if(n.nodeType!==1)return; if(n.tagName==='AUDIO')bind(n);
+                n.querySelectorAll&&n.querySelectorAll('audio').forEach(bind);
+              });});}).observe(document.documentElement,{childList:true,subtree:true});
+            })();
+        """.trimIndent()
+        view.evaluateJavascript(script, null)
+    }
+
+    private inner class DZMediaBridge {
+        @android.webkit.JavascriptInterface
+        fun onAudioPlay(url: String, title: String, source: String) {
+            if (!url.startsWith("https://") || url.length > 4096) return
+            runOnUiThread {
+                val intent = Intent(this@ComposeActivity, DZMediaSessionService::class.java)
+                    .setAction(DZMediaSessionService.ACTION_PLAY)
+                    .putExtra(DZMediaSessionService.EXTRA_URL, url)
+                    .putExtra(DZMediaSessionService.EXTRA_TITLE, title.take(160))
+                    .putExtra(DZMediaSessionService.EXTRA_SOURCE, source.take(100))
+                try {
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+                } catch (_: Exception) {
+                    Toast.makeText(this@ComposeActivity, "تعذّر بدء التشغيل في الخلفية", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     private inner class AgentWebViewClient : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val uri = request.url
@@ -3183,6 +3302,7 @@ class ComposeActivity : Activity() {
             CookieManager.getInstance().flush()
             val uri = Uri.parse(url)
             if (uri.host == "dzagent.app") {
+                installMediaHooks(view)
                 syncNativeRoute(uri)
                 applyAndroidWebStyle()
                 applyMediaSoundSetting()
@@ -3595,6 +3715,8 @@ class ComposeActivity : Activity() {
     }
 
     override fun onDestroy() {
+        mediaReceiver?.let { try { unregisterReceiver(it) } catch (_: Exception) { } }
+        mediaReceiver = null
         dashboardHandler.removeCallbacks(clockTicker)
         try {
             (getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(networkCallback)

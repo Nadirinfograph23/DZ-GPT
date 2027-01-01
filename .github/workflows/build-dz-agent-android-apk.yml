@@ -195,6 +195,8 @@ jobs:
 
       - name: Install APK on Android 6.0 emulator (API 23)
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 23
           target: default
@@ -208,6 +210,8 @@ jobs:
 
       - name: Install APK on modern Android emulator (API 35)
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           target: google_apis

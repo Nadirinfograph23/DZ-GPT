@@ -96,4 +96,16 @@ assert 'textSize = 9f' in source
 assert '9+' in source
 assert 'refreshNotificationBadge()' in source
 assert 'notificationWrap.addView(notificationBadge' in source
-assert 'text = "explore"' in source and 'text = icon' in source
+# FAB uses dedicated vector drawables, never Material Symbols ligature text.
+assert 'setImageResource(R.drawable.ic_fab_explore)' in source
+assert 'setImageResource(drawable)' in source
+assert 'text = "explore"' not in source
+assert 'mini("arrow_forward"' not in source and 'mini("arrow_back"' not in source
+assert 'R.drawable.ic_fab_back' in source
+assert 'R.drawable.ic_fab_forward' in source
+assert 'R.drawable.ic_fab_refresh' in source
+for icon_name in ("ic_fab_explore.xml", "ic_fab_back.xml", "ic_fab_forward.xml", "ic_fab_refresh.xml"):
+    icon_path = Path("android/app/src/main/res/drawable") / icon_name
+    assert icon_path.exists(), f"Missing FAB vector drawable: {icon_name}"
+    icon_xml = icon_path.read_text(encoding="utf-8")
+    assert '<vector' in icon_xml and 'android:pathData=' in icon_xml

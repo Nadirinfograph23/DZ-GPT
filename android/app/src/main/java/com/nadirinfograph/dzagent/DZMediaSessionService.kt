@@ -82,7 +82,7 @@ class DZMediaSessionService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        mediaSession?.run { player.release(); release() }
+        mediaSession?.run { this@DZMediaSessionService.player?.release(); release() }
         mediaSession = null
         player = null
         super.onDestroy()

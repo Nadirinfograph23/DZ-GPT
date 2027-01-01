@@ -69,7 +69,7 @@ class ComposeActivity : Activity() {
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var lastMainFrameError = false
     private var refreshFab: FrameLayout? = null
-    private var fabMainButton: TextView? = null
+    private var fabMainButton: android.widget.ImageView? = null
     private var fabExpanded = false
     private lateinit var loadingOverlay: LinearLayout
     private var splashOverlay: FrameLayout? = null
@@ -1418,9 +1418,9 @@ class ComposeActivity : Activity() {
         fabMainButton?.background = android.graphics.drawable.GradientDrawable().apply {
             setColor(surfaces[i]); cornerRadius = dp(29).toFloat(); setStroke(dp(1), accents[i])
         }
-        fabMainButton?.setTextColor(accents[i])
-        (refreshFab?.tag as? List<*>)?.filterIsInstance<TextView>()?.forEach { item ->
-            item.setTextColor(if (i == 3) 0xFF342A1E.toInt() else accents[i])
+        fabMainButton?.imageTintList = android.content.res.ColorStateList.valueOf(accents[i])
+        (refreshFab?.tag as? List<*>)?.filterIsInstance<android.widget.ImageView>()?.forEach { item ->
+            item.imageTintList = android.content.res.ColorStateList.valueOf(if (i == 3) 0xFF342A1E.toInt() else accents[i])
             item.background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(surfaces[i]); cornerRadius = dp(24).toFloat(); setStroke(dp(1), accents[i])
             }
@@ -1436,41 +1436,75 @@ class ComposeActivity : Activity() {
 
     private fun createNavigationFab(): FrameLayout {
         val container = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
-        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER }
-        fun mini(icon: String, label: String, action: () -> Unit) = TextView(this).apply {
-            text = icon; contentDescription = label; gravity = android.view.Gravity.CENTER; textSize = 20f
-            typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.DEFAULT_BOLD
-            fontFeatureSettings = "'liga'"
-            includeFontPadding = false
-            elevation = dp(7).toFloat(); visibility = View.GONE; alpha = 0f; scaleX = .72f; scaleY = .72f
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(0xFF101E33.toInt()); cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0xFFD7B56D.toInt()) }
-            setOnClickListener { collapseNavigationFab(); action() }
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
         }
-        val next = mini("arrow_forward", "الصفحة التالية") { if (webView.canGoForward()) webView.goForward() }
-        val back = mini("arrow_back", "الصفحة السابقة") { if (webView.canGoBack()) webView.goBack() else if (currentRoute != "/") navigate("/") }
-        val reload = mini("refresh", "تحديث الصفحة") { if (currentRoute != "/") webView.reload() else loadHome() }
-        listOf(next, back, reload).forEach { column.addView(it, LinearLayout.LayoutParams(dp(46), dp(46)).apply { bottomMargin = dp(8) }) }
-        val main = TextView(this).apply {
-            text = "explore"; contentDescription = "قائمة التصفح"; gravity = android.view.Gravity.CENTER; textSize = 25f
-            typeface = getMaterialIconTypeface() ?: android.graphics.Typeface.DEFAULT_BOLD
-            fontFeatureSettings = "'liga'"
-            includeFontPadding = false
+        val fabTint = if (activeThemeIndex == 3) 0xFF342A1E.toInt() else 0xFFD7B56D.toInt()
+        fun iconButton(drawable: Int, label: String, size: Int, action: () -> Unit) =
+            android.widget.ImageView(this).apply {
+                setImageResource(drawable)
+                imageTintList = android.content.res.ColorStateList.valueOf(fabTint)
+                contentDescription = label
+                scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                elevation = dp(7).toFloat()
+                visibility = View.GONE
+                alpha = 0f
+                scaleX = .72f
+                scaleY = .72f
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(0xFF101E33.toInt())
+                    cornerRadius = dp(24).toFloat()
+                    setStroke(dp(1), 0xFFD7B56D.toInt())
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { collapseNavigationFab(); action() }
+            }
+        val next = iconButton(R.drawable.ic_fab_forward, "الصفحة التالية", 46) {
+            if (webView.canGoForward()) webView.goForward()
+        }
+        val back = iconButton(R.drawable.ic_fab_back, "الصفحة السابقة", 46) {
+            if (webView.canGoBack()) webView.goBack() else if (currentRoute != "/") navigate("/")
+        }
+        val reload = iconButton(R.drawable.ic_fab_refresh, "تحديث الصفحة", 46) {
+            if (currentRoute != "/") webView.reload() else loadHome()
+        }
+        listOf(next, back, reload).forEach {
+            column.addView(it, LinearLayout.LayoutParams(dp(46), dp(46)).apply { bottomMargin = dp(8) })
+        }
+        val main = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ic_fab_explore)
+            imageTintList = android.content.res.ColorStateList.valueOf(fabTint)
+            contentDescription = "قائمة التصفح"
+            scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+            setPadding(dp(16), dp(16), dp(16), dp(16))
             elevation = dp(10).toFloat()
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(0xFF101E33.toInt()); cornerRadius = dp(29).toFloat(); setStroke(dp(1), 0xFFD7B56D.toInt()) }
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF101E33.toInt())
+                cornerRadius = dp(29).toFloat()
+                setStroke(dp(1), 0xFFD7B56D.toInt())
+            }
+            isClickable = true
+            isFocusable = true
             setOnClickListener { if (fabExpanded) collapseNavigationFab() else expandNavigationFab() }
         }
         fabMainButton = main
         column.addView(main, LinearLayout.LayoutParams(dp(58), dp(58)))
         container.addView(column, FrameLayout.LayoutParams(dp(58), -2, android.view.Gravity.BOTTOM or android.view.Gravity.END))
         container.tag = listOf(next, back, reload)
-        var sx=0f; var sy=0f; var ox=0f; var oy=0f; var dragged=false
+        var sx = 0f; var sy = 0f; var ox = 0f; var oy = 0f; var dragged = false
         main.setOnTouchListener { view, event ->
             when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { sx=event.rawX; sy=event.rawY; ox=container.x; oy=container.y; dragged=false; true }
+                MotionEvent.ACTION_DOWN -> { sx = event.rawX; sy = event.rawY; ox = container.x; oy = container.y; dragged = false; true }
                 MotionEvent.ACTION_MOVE -> {
-                    val dx=event.rawX-sx; val dy=event.rawY-sy
-                    if (kotlin.math.abs(dx)>dp(7)||kotlin.math.abs(dy)>dp(7)) dragged=true
-                    if (dragged) { container.x=(ox+dx).coerceIn(0f,(root.width-container.width).coerceAtLeast(0).toFloat()); container.y=(oy+dy).coerceIn(0f,(root.height-container.height).coerceAtLeast(0).toFloat()) }
+                    val dx = event.rawX - sx; val dy = event.rawY - sy
+                    if (kotlin.math.abs(dx) > dp(7) || kotlin.math.abs(dy) > dp(7)) dragged = true
+                    if (dragged) {
+                        container.x = (ox + dx).coerceIn(0f, (root.width - container.width).coerceAtLeast(0).toFloat())
+                        container.y = (oy + dy).coerceIn(0f, (root.height - container.height).coerceAtLeast(0).toFloat())
+                    }
                     true
                 }
                 MotionEvent.ACTION_UP -> { if (!dragged) view.performClick(); true }

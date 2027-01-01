@@ -2,6 +2,7 @@ package com.nadirinfograph.dzagent
 
 import android.app.PendingIntent
 import android.content.Intent
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.exoplayer.ExoPlayer
@@ -18,7 +19,7 @@ class DZMediaSessionService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        val exo = ExoPlayer.Builder(this).build()
+        val exo = ExoPlayer.Builder(this).setWakeMode(C.WAKE_MODE_NETWORK).build()
         player = exo
         mediaSession = MediaSession.Builder(this, exo)
             .setSessionActivity(

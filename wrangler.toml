@@ -11,6 +11,14 @@ class_name = "DZChatRoom"
 tag = "v1"
 new_sqlite_classes = ["DZChatRoom"]
 
+[[durable_objects.bindings]]
+name = "DZ_PUSH_REGISTRY"
+class_name = "DZPushRegistry"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["DZPushRegistry"]
+
 # ── Static assets served via ASSETS binding ────────────────────────────────────
 [ai]
 binding = "AI"

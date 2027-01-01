@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "666153726381",
+    "project_id": "dz-agent",
+    "storage_bucket": "dz-agent.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:666153726381:android:7d884228932a1936d57124",
+        "android_client_info": {
+          "package_name": "com.nadirinfograph.dzagent"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDDkW4vO3Nfg4_TEc48JwJ4mSGJLK0soGk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

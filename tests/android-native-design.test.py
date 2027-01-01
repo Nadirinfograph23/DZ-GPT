@@ -119,3 +119,19 @@ for icon_name in ("ic_fab_explore.xml", "ic_fab_back.xml", "ic_fab_forward.xml",
     assert icon_path.exists(), f"Missing FAB vector drawable: {icon_name}"
     icon_xml = icon_path.read_text(encoding="utf-8")
     assert '<vector' in icon_xml and 'android:pathData=' in icon_xml
+
+# Native background media: foreground service, MediaSession, lock-screen controls and persistent mini-player.
+media_service = Path("android/app/src/main/java/com/nadirinfograph/dzagent/DZMediaSessionService.kt").read_text(encoding="utf-8")
+manifest = Path("android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+assert "androidx.media3:media3-exoplayer:1.5.1" in gradle
+assert "androidx.media3:media3-session:1.5.1" in gradle
+assert "FOREGROUND_SERVICE_MEDIA_PLAYBACK" in manifest and "WAKE_LOCK" in manifest
+assert 'android:name=".DZMediaSessionService"' in manifest
+assert 'android:foregroundServiceType="mediaPlayback"' in manifest
+assert "MediaSessionService" in media_service and "ExoPlayer.Builder(this)" in media_service
+assert "MediaSession.Builder(this, exo)" in media_service
+assert "ACTION_STOP" in media_service and "stopForeground(STOP_FOREGROUND_REMOVE)" in media_service
+assert "setSessionActivity" in media_service
+assert "createMediaMiniPlayer()" in source and 'dz-native-media-mini-player' in source
+assert "installMediaHooks(view)" in source and "DZMediaBridge" in source
+assert "ACTION_STOP" in source and "ACTION_PAUSE" in source and "ACTION_RESUME" in source

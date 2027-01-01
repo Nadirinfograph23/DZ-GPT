@@ -72,7 +72,7 @@ assert 'LaylaThuluthRegular.ttf' in workflow and 'OFL-LaylaThuluth.txt' in workf
 assert 'Orbitron-Variable.ttf' in source and 'ShareTechMono-Regular.ttf' in source
 assert 'createNavigationFab()' in source
 assert 'expandNavigationFab()' in source and 'collapseNavigationFab()' in source
-assert 'arrow_back' in source and 'arrow_forward' in source and 'refresh' in source
+assert 'R.drawable.ic_fab_back' in source and 'R.drawable.ic_fab_forward' in source and 'R.drawable.ic_fab_refresh' in source
 assert 'window.statusBarColor = base' in source
 assert 'Katibeh-Regular.ttf' in workflow and 'Orbitron%5Bwght%5D.ttf' in workflow
 assert 'ShareTechMono-Regular.ttf' in workflow

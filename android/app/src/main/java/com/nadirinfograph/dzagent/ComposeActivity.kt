@@ -3294,10 +3294,12 @@ class ComposeActivity : Activity() {
                 } else if(style){style.remove();}
               }
               window.__dzNativeMediaSetOwned=function(active){setNativeChrome(!!active);};
-              // Video/YouTube stays in WebView; compatible audio is handed to native Media3.
+              // YouTube owns its own in-page controls. Never create the native
+              // mini-player or hide page controls for iframe/video state changes.
+              // Direct audio is transferred separately through onAudioPlay().
               function notify(state,kind,title){
+                if(kind==='youtube'||kind==='video')return;
                 try { if(window.DZMedia) window.DZMedia.onWebMediaState(state,kind,title||document.title||'DZ AGENT'); } catch(e){}
-                setNativeChrome(state!=='ended');
               }
               function transferAudio(el){
                 if(!el||el.tagName!=='AUDIO'||!window.DZMedia)return;
@@ -3443,6 +3445,9 @@ class ComposeActivity : Activity() {
     private inner class DZMediaBridge {
         @android.webkit.JavascriptInterface
         fun onWebMediaState(state: String, kind: String, title: String) {
+            // YouTube/video remains fully owned by the embedded player. Media3
+            // notifications are reserved for native audio and radio streams.
+            if (kind == "youtube" || kind == "video") return
             if (state !in setOf("play", "pause", "ended")) return
             runOnUiThread {
                 // A muted YouTube iframe may remain visible while its audio is

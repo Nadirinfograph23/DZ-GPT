@@ -7,6 +7,7 @@ on:
     paths:
       - 'android/**'
       - 'tests/android-native-design.test.py'
+      - 'tests/android-media-architecture.test.py'
       - '.github/workflows/build-dz-agent-android-apk.yml'
   pull_request:
     branches:

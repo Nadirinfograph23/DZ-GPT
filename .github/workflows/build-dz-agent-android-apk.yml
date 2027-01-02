@@ -209,7 +209,7 @@ jobs:
             set -euo pipefail
             timeout 180s adb wait-for-device
             for attempt in $(seq 1 60); do
-              BOOTED="$(timeout 15s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
+              BOOTED="$(timeout 15s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
               [ "$BOOTED" = "1" ] && break
               if [ "$attempt" -eq 60 ]; then echo "Android 6.0 emulator did not finish booting"; adb devices -l; exit 1; fi
               sleep 5

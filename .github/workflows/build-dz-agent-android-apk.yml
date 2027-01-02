@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -229,3 +229,21 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish verified APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.4.9-api23-api35
+          name: DZ AGENT Android 1.4.9 — Android 6.0 and 15 verified
+          body: |
+            Release APK built from commit ${{ github.sha }}.
+
+            Installation smoke tests passed on Android 6.0 (API 23) and Android 15 (API 35).
+            Minimum Android version: 6.0. Supported ABIs: armeabi-v7a, arm64-v8a, x86, x86_64.
+
+            Note: This CI build uses the Android debug signing configuration. A clean install is supported; signing-key continuity for future in-place upgrades is not guaranteed.
+          files: android/app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

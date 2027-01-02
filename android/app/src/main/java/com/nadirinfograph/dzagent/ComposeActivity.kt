@@ -3249,7 +3249,7 @@ class ComposeActivity : Activity() {
                 document.querySelectorAll('iframe').forEach(function(frame){
                   try {
                     var u=frame.src||'';
-                    if(/youtube(-nocookie)?\\.com\\/embed\\//i.test(u)){
+                    if(/youtube(-nocookie)?\.com\/embed\//i.test(u)){
                       frame.contentWindow.postMessage(JSON.stringify({event:'command',func:command==='pause'?'pauseVideo':'playVideo',args:[]}), '*');
                     }
                   } catch(e){}
@@ -3282,7 +3282,7 @@ class ComposeActivity : Activity() {
                 .observe(document.documentElement,{childList:true,subtree:true});
               // Observe YouTube IFrame API state messages when the embed exposes its official JS API.
               window.addEventListener('message',function(event){
-                if(!/youtube(-nocookie)?\\.com$/.test((function(){try{return new URL(event.origin).hostname;}catch(e){return '';}})()))return;
+                if(!/youtube(-nocookie)?\.com$/.test((function(){try{return new URL(event.origin).hostname;}catch(e){return '';}})()))return;
                 var data=event.data;
                 try{if(typeof data==='string')data=JSON.parse(data);}catch(e){return;}
                 var state=data&&((data.info&&data.info.playerState)??data.info);

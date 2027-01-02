@@ -3337,7 +3337,7 @@ class ComposeActivity : Activity() {
                   }catch(e){}
                   return;
                 }
-                document.querySelectorAll('audio,video').forEach(function(el){
+                Array.prototype.forEach.call(document.querySelectorAll('audio,video'),function(el){
                   try{
                     if(command==='pause')el.pause();
                     else if(command==='play'){var p=el.play();if(p&&p.catch)p.catch(function(){});}
@@ -3345,7 +3345,7 @@ class ComposeActivity : Activity() {
                     else if(command==='seekforward')el.currentTime=(el.currentTime||0)+15;
                   }catch(e){}
                 });
-                document.querySelectorAll('iframe').forEach(function(frame){
+                Array.prototype.forEach.call(document.querySelectorAll('iframe'),function(frame){
                   try{
                     var u=frame.src||'';
                     if(/youtube(-nocookie)?\.com\/embed\//i.test(u)){
@@ -3413,24 +3413,25 @@ class ComposeActivity : Activity() {
                 frame.addEventListener('load',function(){
                   try{frame.contentWindow.postMessage(JSON.stringify({event:'command',func:'addEventListener',args:['onStateChange']}),'*');}catch(e){}
                 });
-                if(u.searchParams.get('enablejsapi')!=='1'){
-                  u.searchParams.set('enablejsapi','1');u.searchParams.set('origin',location.origin);frame.setAttribute('src',u.toString());
+                if(!/[?&]enablejsapi=1(?:&|$)/.test(u.search)){
+                  u.search+=(u.search?'&':'?')+'enablejsapi=1&origin='+encodeURIComponent(location.origin);
+                  frame.setAttribute('src',u.toString());
                 }
               }
               function scan(node){
                 if(!node||node.nodeType!==1)return;
                 if(node.matches&&node.matches('audio,video'))bind(node);
                 if(node.matches&&node.matches('iframe'))bindYoutube(node);
-                if(node.querySelectorAll){node.querySelectorAll('audio,video').forEach(bind);node.querySelectorAll('iframe').forEach(bindYoutube);}
+                if(node.querySelectorAll){Array.prototype.forEach.call(node.querySelectorAll('audio,video'),bind);Array.prototype.forEach.call(node.querySelectorAll('iframe'),bindYoutube);}
               }
-              document.querySelectorAll('audio,video').forEach(bind);
-              document.querySelectorAll('iframe').forEach(bindYoutube);
-              new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(scan);});})
+              Array.prototype.forEach.call(document.querySelectorAll('audio,video'),bind);
+              Array.prototype.forEach.call(document.querySelectorAll('iframe'),bindYoutube);
+              new MutationObserver(function(ms){Array.prototype.forEach.call(ms,function(m){Array.prototype.forEach.call(m.addedNodes,scan);});})
                 .observe(document.documentElement,{childList:true,subtree:true});
               window.addEventListener('message',function(event){
                 if(!/youtube(-nocookie)?\.com$/.test((function(){try{return new URL(event.origin).hostname;}catch(e){return '';}})()))return;
                 var data=event.data;try{if(typeof data==='string')data=JSON.parse(data);}catch(e){return;}
-                var state=data&&((data.info&&data.info.playerState)??data.info);
+                var state=data&&data.info?(typeof data.info.playerState==='number'?data.info.playerState:data.info):null;
                 if(state===1)notify('play','youtube',document.title||'YouTube');
                 else if(state===2||state===0)notify(state===0?'ended':'pause','youtube',document.title||'YouTube');
               });

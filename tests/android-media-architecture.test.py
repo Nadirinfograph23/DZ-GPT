@@ -12,6 +12,7 @@ ACTIVITY = (ROOT / "android/app/src/main/java/com/nadirinfograph/dzagent/Compose
 checks = {
     "Media3 HLS module is included": "media3-exoplayer-hls:1.5.1" in GRADLE,
     "MediaSessionService owns native playback": "class DZMediaSessionService : MediaSessionService()" in SERVICE,
+    "native playback handles Android audio focus": "setAudioAttributes(AudioAttributes.DEFAULT, true)" in SERVICE,
     "15-second native seek controls are configured": "setSeekBackIncrementMs(SEEK_INCREMENT_MS)" in SERVICE and "setSeekForwardIncrementMs(SEEK_INCREMENT_MS)" in SERVICE,
     "native playback notification service is declared": 'android:foregroundServiceType="mediaPlayback"' in MANIFEST and "androidx.media3.session.MediaSessionService" in MANIFEST,
     "detached Audio() instances are intercepted": "HTMLMediaElement.prototype" in ACTIVITY and "transferAudio(this)" in ACTIVITY,

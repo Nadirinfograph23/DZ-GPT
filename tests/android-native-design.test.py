@@ -140,7 +140,7 @@ assert "ACTION_STOP" in source and "ACTION_PAUSE" in source and "ACTION_RESUME" 
 # WebView media bridge covers HTML5 audio/video and keeps YouTube playback in its own player.
 assert "el.tagName==='AUDIO'?'audio':'video'" in source
 assert "document.querySelectorAll('audio,video')" in source
-assert "onWebMediaState(state,kind,title)" in source
+assert "fun onWebMediaState(state: String, kind: String, title: String)" in source
 assert "window.__dzNativeMediaCommand" in source
 assert "playVideo" in source and "pauseVideo" in source
 assert "youtube(-nocookie)?\\.com" in source

@@ -3280,6 +3280,11 @@ class ComposeActivity : Activity() {
                 if(!src)return;
                 try{src=new URL(src,location.href).href;}catch(e){}
                 if(!/^https:\/\//i.test(src))return;
+                if(!el.__dzNativeEventBridge){
+                  el.__dzNativeEventBridge=true;
+                  el.addEventListener('pause',function(){if(el.__dzNativeTransferred){try{window.DZMedia.onAudioPause();}catch(e){}}},{passive:true});
+                  el.addEventListener('play',function(){if(el.__dzNativeTransferred){try{window.DZMedia.onAudioResume();}catch(e){}}},{passive:true});
+                }
                 if(el.__dzNativeTransferred&&el.__dzNativeUrl===src)return;
                 el.__dzNativeTransferred=true;
                 el.__dzNativeUrl=src;
@@ -3293,7 +3298,7 @@ class ComposeActivity : Activity() {
               }
               window.__dzNativeMediaCommand=function(command){
                 var audio=window.__dzNativeActiveAudio;
-                if(audio&&audio.isConnected!==false){
+                if(audio){
                   try{
                     if(command==='pause')audio.pause();
                     else if(command==='play'){var p=audio.play();if(p&&p.catch)p.catch(function(){});}

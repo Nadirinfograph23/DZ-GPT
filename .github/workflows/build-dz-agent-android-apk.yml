@@ -165,6 +165,9 @@ jobs:
       - name: Validate Android native visual design invariants
         run: python3 tests/android-native-design.test.py
 
+      - name: Validate unified media architecture
+        run: python3 tests/android-media-architecture.test.py
+
       - name: Build signed release APK
         run: gradle --no-daemon --stacktrace assembleRelease
         working-directory: android
@@ -236,12 +239,12 @@ jobs:
       - name: Publish verified APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.10-media-fix-api23-api35
-          name: DZ AGENT Android 1.4.10 — Native media fix
+          tag_name: v1.4.11-unified-media-center
+          name: DZ AGENT Android 1.4.11 — Unified media center
           body: |
             Release APK built from commit ${{ github.sha }}.
 
-            Installation smoke tests passed on Android 6.0 (API 23) and Android 15 (API 35). This release includes the WebView-to-native media bridge fix.
+            Installation smoke tests passed on Android 6.0 (API 23) and Android 15 (API 35). This release includes native HLS/audio playback, detached Web Audio interception, synchronized page controls, and a unified Android media session.
             Minimum Android version: 6.0. Supported ABIs: armeabi-v7a, arm64-v8a, x86, x86_64.
 
             Note: This CI build uses the Android debug signing configuration. A clean install is supported; signing-key continuity for future in-place upgrades is not guaranteed.

@@ -63,7 +63,7 @@ class ComposeActivity : Activity() {
     private var mediaTitleLabel: TextView? = null
     private var mediaPlayButton: TextView? = null
     private var mediaReceiver: android.content.BroadcastReceiver? = null
-    // `native` audio is owned by Media3; `web` video remains in the page's player.
+    // Native audio is owned by Media3; embedded YouTube video remains in WebView.
     @Volatile private var mediaMode: String = "native"
     private lateinit var loading: ProgressBar
     private lateinit var offlinePanel: LinearLayout
@@ -3200,9 +3200,7 @@ class ComposeActivity : Activity() {
             setTextColor(AndroidColor.WHITE)
             contentDescription = "إغلاق المشغل وإيقاف الصوت"
             setOnClickListener {
-                if (mediaMode == "web") {
-                    webView.evaluateJavascript("window.__dzNativeMediaCommand && window.__dzNativeMediaCommand('pause')", null)
-                }
+                webView.evaluateJavascript("window.__dzNativeMediaRelease && window.__dzNativeMediaRelease()", null)
                 startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(DZMediaSessionService.ACTION_STOP))
                 mediaMode = "native"
                 panel.visibility = View.GONE
@@ -3222,6 +3220,12 @@ class ComposeActivity : Activity() {
                 title.text = titleValue
                 play.tag = if (playing) "playing" else "paused"
                 play.text = if (playing) "Ⅱ" else "▶"
+                // Keep the page's muted HTMLAudioElement in the same state as the
+                // native session so its own queue and station UI remain synchronized.
+                if (mediaMode == "native" && titleValue.isNotBlank()) {
+                    val command = if (playing) "play" else "pause"
+                    webView.evaluateJavascript("window.__dzNativeMediaCommand && window.__dzNativeMediaCommand('$command')", null)
+                }
             }
         }
         mediaReceiver = receiver
@@ -3234,78 +3238,130 @@ class ComposeActivity : Activity() {
             (function(){
               if(window.__dzNativeMediaHooked) return;
               window.__dzNativeMediaHooked=true;
+              function setNativeChrome(active){
+                var id='dz-native-media-page-controls';
+                var style=document.getElementById(id);
+                if(active){
+                  if(!style){style=document.createElement('style');style.id=id;style.textContent='.mini-player,.rmp-bar{display:none!important;visibility:hidden!important;pointer-events:none!important;}';(document.head||document.documentElement).appendChild(style);}
+                } else if(style){style.remove();}
+              }
+              window.__dzNativeMediaSetOwned=function(active){setNativeChrome(!!active);};
               function notify(state,kind,title){
                 try { if(window.DZMedia) window.DZMedia.onWebMediaState(state,kind,title||document.title||'DZ AGENT'); } catch(e){}
+                setNativeChrome(state!=='ended');
               }
-              // The mini-player controls page-owned media without replacing YouTube's player.
+              function transferAudio(el){
+                if(!el||el.tagName!=='AUDIO'||!window.DZMedia)return;
+                var src=el.currentSrc||el.src||(el.querySelector('source')||{}).src||'';
+                if(!src)return;
+                try{src=new URL(src,location.href).href;}catch(e){}
+                if(!/^https:\/\//i.test(src))return;
+                if(el.__dzNativeTransferred&&el.__dzNativeUrl===src)return;
+                el.__dzNativeTransferred=true;
+                el.__dzNativeUrl=src;
+                el.__dzPreviousMuted=el.muted;
+                el.muted=true;
+                window.__dzNativeActiveAudio=el;
+                var title=el.dataset.dzMediaTitle||el.getAttribute('aria-label')||el.getAttribute('title')||document.title||'DZ AGENT';
+                var source=el.dataset.dzMediaSource||location.hostname||'DZ AGENT';
+                try{window.DZMedia.onAudioPlay(src,title,source);}catch(e){}
+                setNativeChrome(true);
+              }
               window.__dzNativeMediaCommand=function(command){
-                var active=document.querySelectorAll('audio,video');
-                active.forEach(function(el){
-                  try {
-                    if(command==='pause') el.pause();
-                    else if(command==='play'){ var p=el.play(); if(p&&p.catch)p.catch(function(){}); }
-                  } catch(e){}
+                var audio=window.__dzNativeActiveAudio;
+                if(audio&&audio.isConnected!==false){
+                  try{
+                    if(command==='pause')audio.pause();
+                    else if(command==='play'){var p=audio.play();if(p&&p.catch)p.catch(function(){});}
+                    else if(command==='seekback')audio.currentTime=Math.max(0,(audio.currentTime||0)-15);
+                    else if(command==='seekforward')audio.currentTime=(audio.currentTime||0)+15;
+                  }catch(e){}
+                  return;
+                }
+                document.querySelectorAll('audio,video').forEach(function(el){
+                  try{
+                    if(command==='pause')el.pause();
+                    else if(command==='play'){var p=el.play();if(p&&p.catch)p.catch(function(){});}
+                    else if(command==='seekback')el.currentTime=Math.max(0,(el.currentTime||0)-15);
+                    else if(command==='seekforward')el.currentTime=(el.currentTime||0)+15;
+                  }catch(e){}
                 });
                 document.querySelectorAll('iframe').forEach(function(frame){
-                  try {
+                  try{
                     var u=frame.src||'';
                     if(/youtube(-nocookie)?\.com\/embed\//i.test(u)){
-                      frame.contentWindow.postMessage(JSON.stringify({event:'command',func:command==='pause'?'pauseVideo':'playVideo',args:[]}), '*');
+                      var func=command==='pause'?'pauseVideo':command==='play'?'playVideo':command==='seekback'?'seekTo':'seekTo';
+                      var args=(command==='seekback'||command==='seekforward')?[Math.max(0,((window.__dzYoutubeTime||0)+(command==='seekback'?-15:15))),true]:[];
+                      frame.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args}),'*');
                     }
-                  } catch(e){}
+                  }catch(e){}
                 });
               };
+              window.__dzNativeMediaRelease=function(){
+                var audio=window.__dzNativeActiveAudio;
+                if(audio){
+                  try{audio.pause();audio.muted=!!audio.__dzPreviousMuted;audio.__dzNativeTransferred=false;}catch(e){}
+                }
+                window.__dzNativeActiveAudio=null;
+                setNativeChrome(false);
+              };
+              // Audio() elements created by RadioPlayerContext and DZ Tube are detached
+              // from the DOM, so MutationObserver alone cannot discover them. Hook the
+              // media play method as well as regular DOM insertion.
+              try{
+                var proto=window.HTMLMediaElement&&HTMLMediaElement.prototype;
+                if(proto&&proto.play&&!proto.__dzNativeWrapped){
+                  var originalPlay=proto.play;
+                  proto.play=function(){
+                    if(this.tagName==='AUDIO')transferAudio(this);
+                    return originalPlay.apply(this,arguments);
+                  };
+                  proto.__dzNativeWrapped=true;
+                }
+              }catch(e){}
               function bind(el){
-                if(el.__dzBound) return; el.__dzBound=true;
+                if(el.__dzBound)return;el.__dzBound=true;
                 var kind=el.tagName==='AUDIO'?'audio':'video';
                 el.addEventListener('play',function(){
-                  var src=el.currentSrc||el.src||(el.querySelector('source')||{}).src||'';
-                  var title=el.getAttribute('aria-label')||el.getAttribute('title')||document.title||'DZ AGENT';
-                  // Only direct audio sources are handed to Media3. Video/YouTube stays in WebView.
-                  if(kind==='audio' && src && /^https:\/\//i.test(src) && window.DZMedia){
-                    el.__dzNativeTransferred=true;
-                    try { window.DZMedia.onAudioPlay(src,title,location.hostname); } catch(e){}
-                    setTimeout(function(){ try{el.pause();}catch(e){} },180);
-                  } else {
-                    notify('play',kind,title);
-                  }
+                  var title=el.dataset.dzMediaTitle||el.getAttribute('aria-label')||el.getAttribute('title')||document.title||'DZ AGENT';
+                  if(kind==='audio'){transferAudio(el);return;}
+                  notify('play',kind,title);
                 },{passive:true});
-                el.addEventListener('pause',function(){ if(!el.__dzNativeTransferred)notify('pause',kind,document.title||'DZ AGENT'); },{passive:true});
-                el.addEventListener('ended',function(){ if(!el.__dzNativeTransferred)notify('ended',kind,document.title||'DZ AGENT'); },{passive:true});
+                el.addEventListener('pause',function(){
+                  if(el.__dzNativeTransferred){
+                    try{if(window.DZMedia)window.DZMedia.onAudioPause();}catch(e){}
+                  }else notify('pause',kind,document.title||'DZ AGENT');
+                },{passive:true});
+                el.addEventListener('ended',function(){
+                  if(!el.__dzNativeTransferred)notify('ended',kind,document.title||'DZ AGENT');
+                },{passive:true});
               }
               function bindYoutube(frame){
                 if(!frame||frame.__dzYoutubeBridge)return;
                 var raw=frame.getAttribute('src')||'';
-                var u; try{u=new URL(raw,location.href);}catch(e){return;}
+                var u;try{u=new URL(raw,location.href);}catch(e){return;}
                 if(!/(^|\.)youtube(-nocookie)?\.com$/i.test(u.hostname)||!/^\/embed\//.test(u.pathname))return;
                 frame.__dzYoutubeBridge=true;
                 frame.addEventListener('load',function(){
                   try{frame.contentWindow.postMessage(JSON.stringify({event:'command',func:'addEventListener',args:['onStateChange']}),'*');}catch(e){}
                 });
                 if(u.searchParams.get('enablejsapi')!=='1'){
-                  u.searchParams.set('enablejsapi','1');
-                  u.searchParams.set('origin',location.origin);
-                  frame.setAttribute('src',u.toString());
+                  u.searchParams.set('enablejsapi','1');u.searchParams.set('origin',location.origin);frame.setAttribute('src',u.toString());
                 }
               }
               function scan(node){
                 if(!node||node.nodeType!==1)return;
                 if(node.matches&&node.matches('audio,video'))bind(node);
                 if(node.matches&&node.matches('iframe'))bindYoutube(node);
-                if(node.querySelectorAll){
-                  node.querySelectorAll('audio,video').forEach(bind);
-                  node.querySelectorAll('iframe').forEach(bindYoutube);
-                }
+                if(node.querySelectorAll){node.querySelectorAll('audio,video').forEach(bind);node.querySelectorAll('iframe').forEach(bindYoutube);}
               }
               document.querySelectorAll('audio,video').forEach(bind);
               document.querySelectorAll('iframe').forEach(bindYoutube);
               new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(scan);});})
                 .observe(document.documentElement,{childList:true,subtree:true});
-              // Observe YouTube IFrame API state messages when the embed exposes its official JS API.
               window.addEventListener('message',function(event){
                 if(!/youtube(-nocookie)?\.com$/.test((function(){try{return new URL(event.origin).hostname;}catch(e){return '';}})()))return;
-                var data=event.data;
-                try{if(typeof data==='string')data=JSON.parse(data);}catch(e){return;}
+                var data=event.data;try{if(typeof data==='string')data=JSON.parse(data);}catch(e){return;}
                 var state=data&&((data.info&&data.info.playerState)??data.info);
                 if(state===1)notify('play','youtube',document.title||'YouTube');
                 else if(state===2||state===0)notify(state===0?'ended':'pause','youtube',document.title||'YouTube');
@@ -3325,6 +3381,20 @@ class ComposeActivity : Activity() {
                 sendBroadcast(Intent(DZMediaSessionService.ACTION_STATE).setPackage(packageName)
                     .putExtra(DZMediaSessionService.EXTRA_TITLE, if (state == "ended") "" else visibleTitle.take(160))
                     .putExtra(DZMediaSessionService.EXTRA_PLAYING, state == "play"))
+            }
+        }
+
+        @android.webkit.JavascriptInterface
+        fun onAudioPause() {
+            runOnUiThread {
+                startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(DZMediaSessionService.ACTION_PAUSE))
+            }
+        }
+
+        @android.webkit.JavascriptInterface
+        fun onAudioResume() {
+            runOnUiThread {
+                startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(DZMediaSessionService.ACTION_RESUME))
             }
         }
 

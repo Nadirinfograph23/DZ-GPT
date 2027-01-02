@@ -3263,21 +3263,42 @@ class ComposeActivity : Activity() {
                   var title=el.getAttribute('aria-label')||el.getAttribute('title')||document.title||'DZ AGENT';
                   // Only direct audio sources are handed to Media3. Video/YouTube stays in WebView.
                   if(kind==='audio' && src && /^https:\/\//i.test(src) && window.DZMedia){
+                    el.__dzNativeTransferred=true;
                     try { window.DZMedia.onAudioPlay(src,title,location.hostname); } catch(e){}
                     setTimeout(function(){ try{el.pause();}catch(e){} },180);
                   } else {
                     notify('play',kind,title);
                   }
                 },{passive:true});
-                el.addEventListener('pause',function(){ notify('pause',kind,document.title||'DZ AGENT'); },{passive:true});
-                el.addEventListener('ended',function(){ notify('ended',kind,document.title||'DZ AGENT'); },{passive:true});
+                el.addEventListener('pause',function(){ if(!el.__dzNativeTransferred)notify('pause',kind,document.title||'DZ AGENT'); },{passive:true});
+                el.addEventListener('ended',function(){ if(!el.__dzNativeTransferred)notify('ended',kind,document.title||'DZ AGENT'); },{passive:true});
+              }
+              function bindYoutube(frame){
+                if(!frame||frame.__dzYoutubeBridge)return;
+                var raw=frame.getAttribute('src')||'';
+                var u; try{u=new URL(raw,location.href);}catch(e){return;}
+                if(!/(^|\\.)youtube(-nocookie)?\\.com$/i.test(u.hostname)||!/^\\/embed\\//.test(u.pathname))return;
+                frame.__dzYoutubeBridge=true;
+                frame.addEventListener('load',function(){
+                  try{frame.contentWindow.postMessage(JSON.stringify({event:'command',func:'addEventListener',args:['onStateChange']}),'*');}catch(e){}
+                });
+                if(u.searchParams.get('enablejsapi')!=='1'){
+                  u.searchParams.set('enablejsapi','1');
+                  u.searchParams.set('origin',location.origin);
+                  frame.setAttribute('src',u.toString());
+                }
               }
               function scan(node){
                 if(!node||node.nodeType!==1)return;
                 if(node.matches&&node.matches('audio,video'))bind(node);
-                if(node.querySelectorAll)node.querySelectorAll('audio,video').forEach(bind);
+                if(node.matches&&node.matches('iframe'))bindYoutube(node);
+                if(node.querySelectorAll){
+                  node.querySelectorAll('audio,video').forEach(bind);
+                  node.querySelectorAll('iframe').forEach(bindYoutube);
+                }
               }
               document.querySelectorAll('audio,video').forEach(bind);
+              document.querySelectorAll('iframe').forEach(bindYoutube);
               new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(scan);});})
                 .observe(document.documentElement,{childList:true,subtree:true});
               // Observe YouTube IFrame API state messages when the embed exposes its official JS API.

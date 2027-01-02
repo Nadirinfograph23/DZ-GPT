@@ -20,6 +20,8 @@ checks = {
     "site mini-player bars are hidden while native controls own playback": ".mini-player,.rmp-bar" in ACTIVITY,
     "mini-player exposes backward and forward seek": "ACTION_SEEK_BACK" in ACTIVITY and "ACTION_SEEK_FORWARD" in ACTIVITY,
     "native close releases the page media bridge": "__dzNativeMediaRelease" in ACTIVITY,
+    "media bridge avoids modern-only JavaScript syntax for Android 6 WebView": "??data.info" not in ACTIVITY and "searchParams" not in ACTIVITY,
+    "media bridge does not rely on NodeList.forEach": "document.querySelectorAll('audio,video').forEach" not in ACTIVITY and "addedNodes.forEach" not in ACTIVITY and "Array.prototype.forEach.call" in ACTIVITY,
 }
 
 for label, ok in checks.items():

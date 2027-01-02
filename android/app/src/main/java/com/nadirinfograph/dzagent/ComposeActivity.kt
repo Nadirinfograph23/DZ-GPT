@@ -3320,9 +3320,9 @@ class ComposeActivity : Activity() {
                 el.muted=true;
                 window.__dzNativeActiveAudio=el;
                 var title=el.dataset.dzMediaTitle||el.getAttribute('aria-label')||el.getAttribute('title')||
-                  (document.querySelector('.rmp-name')||document.querySelector('.mini-player-title')||{}).textContent||
+                  (document.querySelector('.rmp-name')||document.querySelector('.dzr-np-name')||document.querySelector('.mini-player-title')||{}).textContent||
                   document.title||'DZ AGENT';
-                var source=el.dataset.dzMediaSource||(document.querySelector('.rmp-name')?'DZ RADIO':document.querySelector('.mini-player-title')?'DZ TUBE':location.hostname);
+                var source=el.dataset.dzMediaSource||((document.querySelector('.rmp-name')||document.querySelector('.dzr-np-name'))?'DZ RADIO':document.querySelector('.mini-player-title')?'DZ TUBE':location.hostname);
                 try{window.DZMedia.onAudioPlay(src,title,source);}catch(e){}
                 setNativeChrome(true);
               }

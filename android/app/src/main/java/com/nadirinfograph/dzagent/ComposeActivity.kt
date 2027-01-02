@@ -65,6 +65,7 @@ class ComposeActivity : Activity() {
     private var mediaReceiver: android.content.BroadcastReceiver? = null
     // Native audio is owned by Media3; embedded YouTube video remains in WebView.
     @Volatile private var mediaMode: String = "native"
+    @Volatile private var nativeAudioActive: Boolean = false
     private lateinit var loading: ProgressBar
     private lateinit var offlinePanel: LinearLayout
     private var fileChooserCallback: android.webkit.ValueCallback<Array<Uri>>? = null
@@ -3224,6 +3225,7 @@ class ComposeActivity : Activity() {
             setTextColor(AndroidColor.WHITE)
             contentDescription = "إغلاق المشغل وإيقاف الصوت"
             setOnClickListener {
+                nativeAudioActive = false
                 webView.evaluateJavascript("window.__dzNativeMediaRelease && window.__dzNativeMediaRelease()", null)
                 startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(DZMediaSessionService.ACTION_STOP))
                 mediaMode = "native"
@@ -3241,6 +3243,7 @@ class ComposeActivity : Activity() {
                 val titleValue = intent?.getStringExtra(DZMediaSessionService.EXTRA_TITLE).orEmpty()
                 val playing = intent?.getBooleanExtra(DZMediaSessionService.EXTRA_PLAYING, false) == true
                 panel.visibility = if (titleValue.isBlank()) View.GONE else View.VISIBLE
+                if (titleValue.isBlank()) nativeAudioActive = false
                 title.text = titleValue
                 play.tag = if (playing) "playing" else "paused"
                 play.text = if (playing) "Ⅱ" else "▶"
@@ -3307,13 +3310,13 @@ class ComposeActivity : Activity() {
                 if(!/^https:\/\//i.test(src))return;
                 if(!el.__dzNativeEventBridge){
                   el.__dzNativeEventBridge=true;
-                  el.addEventListener('pause',function(){if(el.__dzNativeTransferred){try{window.DZMedia.onAudioPause();}catch(e){}}},{passive:true});
-                  el.addEventListener('play',function(){if(el.__dzNativeTransferred){try{window.DZMedia.onAudioResume();}catch(e){}}},{passive:true});
+                  el.addEventListener('pause',function(){if(el.__dzNativeTransferred&&!window.__dzNativeReleasing){try{window.DZMedia.onAudioPause();}catch(e){}}},{passive:true});
+                  el.addEventListener('play',function(){if(el.__dzNativeTransferred&&!window.__dzNativeReleasing){try{window.DZMedia.onAudioResume();}catch(e){}}},{passive:true});
                 }
                 if(el.__dzNativeTransferred&&el.__dzNativeUrl===src)return;
                 el.__dzNativeTransferred=true;
                 el.__dzNativeUrl=src;
-                el.__dzPreviousMuted=el.muted;
+                if(typeof el.__dzPreviousMuted==='undefined')el.__dzPreviousMuted=el.muted;
                 el.muted=true;
                 window.__dzNativeActiveAudio=el;
                 var title=el.dataset.dzMediaTitle||el.getAttribute('aria-label')||el.getAttribute('title')||
@@ -3354,12 +3357,16 @@ class ComposeActivity : Activity() {
                 });
               };
               window.__dzNativeMediaRelease=function(){
+                window.__dzNativeReleasing=true;
                 var audio=window.__dzNativeActiveAudio;
                 if(audio){
                   try{audio.pause();audio.muted=!!audio.__dzPreviousMuted;audio.__dzNativeTransferred=false;}catch(e){}
+                }else{
+                  try{window.__dzNativeMediaCommand('pause');}catch(e){}
                 }
                 window.__dzNativeActiveAudio=null;
                 setNativeChrome(false);
+                setTimeout(function(){window.__dzNativeReleasing=false;},600);
               };
               // Audio() elements created by RadioPlayerContext and DZ Tube are detached
               // from the DOM, so MutationObserver alone cannot discover them. Hook the
@@ -3382,7 +3389,7 @@ class ComposeActivity : Activity() {
                   var title=el.dataset.dzMediaTitle||el.getAttribute('aria-label')||el.getAttribute('title')||document.title||'DZ AGENT';
                   if(kind==='audio'){
                     if(el.__dzNativeTransferred){
-                      try{if(window.DZMedia)window.DZMedia.onAudioResume();}catch(e){}
+                      if(!window.__dzNativeReleasing){try{if(window.DZMedia)window.DZMedia.onAudioResume();}catch(e){}}
                     }else transferAudio(el);
                     return;
                   }
@@ -3390,7 +3397,7 @@ class ComposeActivity : Activity() {
                 },{passive:true});
                 el.addEventListener('pause',function(){
                   if(el.__dzNativeTransferred){
-                    try{if(window.DZMedia)window.DZMedia.onAudioPause();}catch(e){}
+                    if(!window.__dzNativeReleasing){try{if(window.DZMedia)window.DZMedia.onAudioPause();}catch(e){}}
                   }else notify('pause',kind,document.title||'DZ AGENT');
                 },{passive:true});
                 el.addEventListener('ended',function(){
@@ -3437,6 +3444,10 @@ class ComposeActivity : Activity() {
         fun onWebMediaState(state: String, kind: String, title: String) {
             if (state !in setOf("play", "pause", "ended")) return
             runOnUiThread {
+                // A muted YouTube iframe may remain visible while its audio is
+                // already owned by native Media3. Do not let that iframe steal
+                // ownership or redirect the app's controls away from the stream.
+                if (nativeAudioActive) return@runOnUiThread
                 mediaMode = "web"
                 val visibleTitle = if (kind == "youtube") "YouTube • $title" else title
                 sendBroadcast(Intent(DZMediaSessionService.ACTION_STATE).setPackage(packageName)
@@ -3464,6 +3475,7 @@ class ComposeActivity : Activity() {
             if (!url.startsWith("https://") || url.length > 4096) return
             runOnUiThread {
                 mediaMode = "native"
+                nativeAudioActive = true
                 val intent = Intent(this@ComposeActivity, DZMediaSessionService::class.java)
                     .setAction(DZMediaSessionService.ACTION_PLAY)
                     .putExtra(DZMediaSessionService.EXTRA_URL, url)

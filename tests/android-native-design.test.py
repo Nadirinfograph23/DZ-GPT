@@ -22,8 +22,8 @@ assert 'arefruqaa' in workflow and 'for family in' in workflow
 assert 'heroTop.visibility = View.VISIBLE' in source
 assert 'card.elevation = dp(3).toFloat()' in source
 
-assert "versionCode 15" in gradle
-assert "versionName '1.4.9'" in gradle
+assert "versionCode 16" in gradle
+assert "versionName '1.4.11'" in gradle
 
 # Theme changes are propagated to native header actions, drawer, and bottom navigation.
 assert 'applyShellChromeTheme(i)' in source

@@ -3192,7 +3192,31 @@ class ComposeActivity : Activity() {
             }
         }
         mediaPlayButton = play
+        val seekBack = TextView(this).apply {
+            text = "↶15"
+            textSize = 11f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE)
+            contentDescription = "الرجوع 15 ثانية"
+            setOnClickListener {
+                if (mediaMode == "web") webView.evaluateJavascript("window.__dzNativeMediaCommand && window.__dzNativeMediaCommand('seekback')", null)
+                else startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(DZMediaSessionService.ACTION_SEEK_BACK))
+            }
+        }
+        val seekForward = TextView(this).apply {
+            text = "15↷"
+            textSize = 11f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(AndroidColor.WHITE)
+            contentDescription = "التقديم 15 ثانية"
+            setOnClickListener {
+                if (mediaMode == "web") webView.evaluateJavascript("window.__dzNativeMediaCommand && window.__dzNativeMediaCommand('seekforward')", null)
+                else startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(DZMediaSessionService.ACTION_SEEK_FORWARD))
+            }
+        }
+        panel.addView(seekBack, LinearLayout.LayoutParams(dp(38), dp(42)))
         panel.addView(play, LinearLayout.LayoutParams(dp(42), dp(42)))
+        panel.addView(seekForward, LinearLayout.LayoutParams(dp(38), dp(42)))
         val close = TextView(this).apply {
             text = "×"
             textSize = 25f
@@ -3324,7 +3348,12 @@ class ComposeActivity : Activity() {
                 var kind=el.tagName==='AUDIO'?'audio':'video';
                 el.addEventListener('play',function(){
                   var title=el.dataset.dzMediaTitle||el.getAttribute('aria-label')||el.getAttribute('title')||document.title||'DZ AGENT';
-                  if(kind==='audio'){transferAudio(el);return;}
+                  if(kind==='audio'){
+                    if(el.__dzNativeTransferred){
+                      try{if(window.DZMedia)window.DZMedia.onAudioResume();}catch(e){}
+                    }else transferAudio(el);
+                    return;
+                  }
                   notify('play',kind,title);
                 },{passive:true});
                 el.addEventListener('pause',function(){

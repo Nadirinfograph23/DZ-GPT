@@ -3265,7 +3265,7 @@ class ComposeActivity : Activity() {
               function rememberStreamUrl(value){
                 try{
                   var u=new URL(String(value||''),location.href);
-                  if(/\\.m3u8(?:$|\\?)/i.test(u.href)||/\\/api\\/(radio\\/stream|dz-tube\\/audio-(stream|proxy))/i.test(u.pathname)){
+                  if(/\.m3u8(?:$|\\?)/i.test(u.href)||/\/api\/(radio\/stream|dz-tube\/audio-(stream|proxy))/i.test(u.pathname)){
                     window.__dzNativeStreamCandidate=u.href;
                     window.__dzNativeStreamCandidateAt=Date.now();
                   }

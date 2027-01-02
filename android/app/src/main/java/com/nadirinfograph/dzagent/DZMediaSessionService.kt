@@ -24,11 +24,9 @@ class DZMediaSessionService : MediaSessionService() {
         super.onCreate()
         val exo = ExoPlayer.Builder(this)
             .setWakeMode(C.WAKE_MODE_NETWORK)
+            .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
+            .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
             .build()
-            .apply {
-                setSeekBackIncrementMs(SEEK_INCREMENT_MS)
-                setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
-            }
         player = exo
         mediaSession = MediaSession.Builder(this, exo)
             .setSessionActivity(

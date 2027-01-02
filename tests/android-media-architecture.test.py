@@ -22,6 +22,8 @@ checks = {
     "radio and DZ Tube stream metadata can be forwarded": "onAudioPlay(src,title,source)" in ACTIVITY,
     "native and page pause/resume states are synchronized": "onAudioPause()" in ACTIVITY and "onAudioResume()" in ACTIVITY,
     "site mini-player bars are hidden while native controls own playback": ".mini-player,.rmp-bar" in ACTIVITY,
+    "YouTube iframe state never triggers native mini-player ownership": "if(kind==='youtube'||kind==='video')return;" in MEDIA_HOOK,
+    "native bridge rejects YouTube/video state broadcasts": 'if (kind == "youtube" || kind == "video") return' in ACTIVITY,
     "mini-player exposes backward and forward seek": "ACTION_SEEK_BACK" in ACTIVITY and "ACTION_SEEK_FORWARD" in ACTIVITY,
     "native close releases the page media bridge": "__dzNativeMediaRelease" in ACTIVITY,
     "media bridge avoids modern-only JavaScript syntax for Android 6 WebView": "??data.info" not in ACTIVITY and "searchParams" not in ACTIVITY,

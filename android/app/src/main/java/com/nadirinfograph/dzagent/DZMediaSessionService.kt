@@ -15,6 +15,7 @@ import androidx.media3.session.MediaSessionService
  * background-audio URLs. MediaSessionService publishes the system media
  * notification while playback is active.
  */
+@androidx.media3.common.util.UnstableApi
 class DZMediaSessionService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var mediaSession: MediaSession? = null

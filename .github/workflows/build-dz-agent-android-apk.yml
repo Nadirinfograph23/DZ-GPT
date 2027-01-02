@@ -25,7 +25,7 @@ jobs:
   build-apk:
     name: Build signed Android release APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -203,10 +203,22 @@ jobs:
           arch: x86
           profile: Nexus 6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
           script: |
-            adb install android/app/build/outputs/apk/release/app-release.apk
-            adb shell pm path com.nadirinfograph.dzagent
+            set -euo pipefail
+            timeout 180s adb wait-for-device
+            for attempt in $(seq 1 60); do
+              BOOTED="$(timeout 15s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
+              [ "$BOOTED" = "1" ] && break
+              if [ "$attempt" -eq 60 ]; then echo "Android 6.0 emulator did not finish booting"; adb devices -l; exit 1; fi
+              sleep 5
+            done
+            adb shell settings put global window_animation_scale 0 || true
+            adb shell settings put global transition_animation_scale 0 || true
+            adb shell settings put global animator_duration_scale 0 || true
+            timeout 180s adb install -r android/app/build/outputs/apk/release/app-release.apk
+            timeout 30s adb shell pm path com.nadirinfograph.dzagent
 
       - name: Install APK on modern Android emulator (API 35)
         uses: reactivecircus/android-emulator-runner@v2
@@ -217,10 +229,19 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -wipe-data
           script: |
-            adb install android/app/build/outputs/apk/release/app-release.apk
-            adb shell pm path com.nadirinfograph.dzagent
+            set -euo pipefail
+            timeout 180s adb wait-for-device
+            for attempt in $(seq 1 60); do
+              BOOTED="$(timeout 15s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
+              [ "$BOOTED" = "1" ] && break
+              if [ "$attempt" -eq 60 ]; then echo "Android 15 emulator did not finish booting"; adb devices -l; exit 1; fi
+              sleep 5
+            done
+            timeout 180s adb install -r android/app/build/outputs/apk/release/app-release.apk
+            timeout 30s adb shell pm path com.nadirinfograph.dzagent
 
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
@@ -233,12 +254,12 @@ jobs:
       - name: Publish verified APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.9-api23-api35
-          name: DZ AGENT Android 1.4.9 — Android 6.0 and 15 verified
+          tag_name: v1.4.10-media-fix-api23-api35
+          name: DZ AGENT Android 1.4.10 — Native media fix
           body: |
             Release APK built from commit ${{ github.sha }}.
 
-            Installation smoke tests passed on Android 6.0 (API 23) and Android 15 (API 35).
+            Installation smoke tests passed on Android 6.0 (API 23) and Android 15 (API 35). This release includes the WebView-to-native media bridge fix.
             Minimum Android version: 6.0. Supported ABIs: armeabi-v7a, arm64-v8a, x86, x86_64.
 
             Note: This CI build uses the Android debug signing configuration. A clean install is supported; signing-key continuity for future in-place upgrades is not guaranteed.

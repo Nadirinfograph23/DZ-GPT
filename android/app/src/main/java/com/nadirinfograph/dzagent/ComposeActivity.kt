@@ -3262,6 +3262,27 @@ class ComposeActivity : Activity() {
             (function(){
               if(window.__dzNativeMediaHooked) return;
               window.__dzNativeMediaHooked=true;
+              function rememberStreamUrl(value){
+                try{
+                  var u=new URL(String(value||''),location.href);
+                  if(/\\.m3u8(?:$|\\?)/i.test(u.href)||/\\/api\\/(radio\\/stream|dz-tube\\/audio-(stream|proxy))/i.test(u.pathname)){
+                    window.__dzNativeStreamCandidate=u.href;
+                    window.__dzNativeStreamCandidateAt=Date.now();
+                  }
+                }catch(e){}
+              }
+              try{
+                var nativeFetch=window.fetch;
+                if(nativeFetch&&!nativeFetch.__dzNativeWrapped){
+                  var wrappedFetch=function(input,init){rememberStreamUrl(typeof input==='string'?input:(input&&input.url));return nativeFetch.apply(this,arguments);};
+                  wrappedFetch.__dzNativeWrapped=true;window.fetch=wrappedFetch;
+                }
+                var xhrOpen=XMLHttpRequest.prototype.open;
+                if(xhrOpen&&!XMLHttpRequest.prototype.__dzNativeWrapped){
+                  XMLHttpRequest.prototype.open=function(method,url){rememberStreamUrl(url);return xhrOpen.apply(this,arguments);};
+                  XMLHttpRequest.prototype.__dzNativeWrapped=true;
+                }
+              }catch(e){}
               function setNativeChrome(active){
                 var id='dz-native-media-page-controls';
                 var style=document.getElementById(id);
@@ -3278,6 +3299,9 @@ class ComposeActivity : Activity() {
               function transferAudio(el){
                 if(!el||el.tagName!=='AUDIO'||!window.DZMedia)return;
                 var src=el.currentSrc||el.src||(el.querySelector('source')||{}).src||'';
+                if(!src||/^blob:/i.test(src)){
+                  src=(window.__dzNativeStreamCandidateAt&&Date.now()-window.__dzNativeStreamCandidateAt<20000)?window.__dzNativeStreamCandidate:'';
+                }
                 if(!src)return;
                 try{src=new URL(src,location.href).href;}catch(e){}
                 if(!/^https:\/\//i.test(src))return;
@@ -3292,8 +3316,10 @@ class ComposeActivity : Activity() {
                 el.__dzPreviousMuted=el.muted;
                 el.muted=true;
                 window.__dzNativeActiveAudio=el;
-                var title=el.dataset.dzMediaTitle||el.getAttribute('aria-label')||el.getAttribute('title')||document.title||'DZ AGENT';
-                var source=el.dataset.dzMediaSource||location.hostname||'DZ AGENT';
+                var title=el.dataset.dzMediaTitle||el.getAttribute('aria-label')||el.getAttribute('title')||
+                  (document.querySelector('.rmp-name')||document.querySelector('.mini-player-title')||{}).textContent||
+                  document.title||'DZ AGENT';
+                var source=el.dataset.dzMediaSource||(document.querySelector('.rmp-name')?'DZ RADIO':document.querySelector('.mini-player-title')?'DZ TUBE':location.hostname);
                 try{window.DZMedia.onAudioPlay(src,title,source);}catch(e){}
                 setNativeChrome(true);
               }

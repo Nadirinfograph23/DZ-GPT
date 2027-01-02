@@ -63,6 +63,8 @@ class ComposeActivity : Activity() {
     private var mediaTitleLabel: TextView? = null
     private var mediaPlayButton: TextView? = null
     private var mediaReceiver: android.content.BroadcastReceiver? = null
+    // `native` audio is owned by Media3; `web` video remains in the page's player.
+    @Volatile private var mediaMode: String = "native"
     private lateinit var loading: ProgressBar
     private lateinit var offlinePanel: LinearLayout
     private var fileChooserCallback: android.webkit.ValueCallback<Array<Uri>>? = null
@@ -3180,8 +3182,13 @@ class ComposeActivity : Activity() {
             setTextColor(0xFFD7B56D.toInt())
             contentDescription = "إيقاف مؤقت أو استئناف"
             setOnClickListener {
-                val action = if (tag == "playing") DZMediaSessionService.ACTION_PAUSE else DZMediaSessionService.ACTION_RESUME
-                startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(action))
+                if (mediaMode == "web") {
+                    val command = if (tag == "playing") "pause" else "play"
+                    webView.evaluateJavascript("window.__dzNativeMediaCommand && window.__dzNativeMediaCommand('$command')", null)
+                } else {
+                    val action = if (tag == "playing") DZMediaSessionService.ACTION_PAUSE else DZMediaSessionService.ACTION_RESUME
+                    startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(action))
+                }
             }
         }
         mediaPlayButton = play
@@ -3193,7 +3200,11 @@ class ComposeActivity : Activity() {
             setTextColor(AndroidColor.WHITE)
             contentDescription = "إغلاق المشغل وإيقاف الصوت"
             setOnClickListener {
+                if (mediaMode == "web") {
+                    webView.evaluateJavascript("window.__dzNativeMediaCommand && window.__dzNativeMediaCommand('pause')", null)
+                }
                 startService(Intent(this@ComposeActivity, DZMediaSessionService::class.java).setAction(DZMediaSessionService.ACTION_STOP))
+                mediaMode = "native"
                 panel.visibility = View.GONE
             }
         }
@@ -3223,22 +3234,61 @@ class ComposeActivity : Activity() {
             (function(){
               if(window.__dzNativeMediaHooked) return;
               window.__dzNativeMediaHooked=true;
+              function notify(state,kind,title){
+                try { if(window.DZMedia) window.DZMedia.onWebMediaState(state,kind,title||document.title||'DZ AGENT'); } catch(e){}
+              }
+              // The mini-player controls page-owned media without replacing YouTube's player.
+              window.__dzNativeMediaCommand=function(command){
+                var active=document.querySelectorAll('audio,video');
+                active.forEach(function(el){
+                  try {
+                    if(command==='pause') el.pause();
+                    else if(command==='play'){ var p=el.play(); if(p&&p.catch)p.catch(function(){}); }
+                  } catch(e){}
+                });
+                document.querySelectorAll('iframe').forEach(function(frame){
+                  try {
+                    var u=frame.src||'';
+                    if(/youtube(-nocookie)?\\.com\\/embed\\//i.test(u)){
+                      frame.contentWindow.postMessage(JSON.stringify({event:'command',func:command==='pause'?'pauseVideo':'playVideo',args:[]}), '*');
+                    }
+                  } catch(e){}
+                });
+              };
               function bind(el){
                 if(el.__dzBound) return; el.__dzBound=true;
+                var kind=el.tagName==='AUDIO'?'audio':'video';
                 el.addEventListener('play',function(){
-                  if(el.tagName!=='AUDIO') return;
                   var src=el.currentSrc||el.src||(el.querySelector('source')||{}).src||'';
-                  if(!src || !/^https:\/\//i.test(src) || !window.DZMedia) return;
-                  var title=document.title||'DZ AGENT';
-                  try { window.DZMedia.onAudioPlay(src,title,location.hostname); } catch(e){}
-                  setTimeout(function(){ try{el.pause();}catch(e){} },150);
+                  var title=el.getAttribute('aria-label')||el.getAttribute('title')||document.title||'DZ AGENT';
+                  // Only direct audio sources are handed to Media3. Video/YouTube stays in WebView.
+                  if(kind==='audio' && src && /^https:\/\//i.test(src) && window.DZMedia){
+                    try { window.DZMedia.onAudioPlay(src,title,location.hostname); } catch(e){}
+                    setTimeout(function(){ try{el.pause();}catch(e){} },180);
+                  } else {
+                    notify('play',kind,title);
+                  }
                 },{passive:true});
+                el.addEventListener('pause',function(){ notify('pause',kind,document.title||'DZ AGENT'); },{passive:true});
+                el.addEventListener('ended',function(){ notify('ended',kind,document.title||'DZ AGENT'); },{passive:true});
               }
-              document.querySelectorAll('audio').forEach(bind);
-              new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){
-                if(n.nodeType!==1)return; if(n.tagName==='AUDIO')bind(n);
-                n.querySelectorAll&&n.querySelectorAll('audio').forEach(bind);
-              });});}).observe(document.documentElement,{childList:true,subtree:true});
+              function scan(node){
+                if(!node||node.nodeType!==1)return;
+                if(node.matches&&node.matches('audio,video'))bind(node);
+                if(node.querySelectorAll)node.querySelectorAll('audio,video').forEach(bind);
+              }
+              document.querySelectorAll('audio,video').forEach(bind);
+              new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(scan);});})
+                .observe(document.documentElement,{childList:true,subtree:true});
+              // Observe YouTube IFrame API state messages when the embed exposes its official JS API.
+              window.addEventListener('message',function(event){
+                if(!/youtube(-nocookie)?\\.com$/.test((function(){try{return new URL(event.origin).hostname;}catch(e){return '';}})()))return;
+                var data=event.data;
+                try{if(typeof data==='string')data=JSON.parse(data);}catch(e){return;}
+                var state=data&&((data.info&&data.info.playerState)??data.info);
+                if(state===1)notify('play','youtube',document.title||'YouTube');
+                else if(state===2||state===0)notify(state===0?'ended':'pause','youtube',document.title||'YouTube');
+              });
             })();
         """.trimIndent()
         view.evaluateJavascript(script, null)
@@ -3246,9 +3296,22 @@ class ComposeActivity : Activity() {
 
     private inner class DZMediaBridge {
         @android.webkit.JavascriptInterface
+        fun onWebMediaState(state: String, kind: String, title: String) {
+            if (state !in setOf("play", "pause", "ended")) return
+            runOnUiThread {
+                mediaMode = "web"
+                val visibleTitle = if (kind == "youtube") "YouTube • $title" else title
+                sendBroadcast(Intent(DZMediaSessionService.ACTION_STATE).setPackage(packageName)
+                    .putExtra(DZMediaSessionService.EXTRA_TITLE, if (state == "ended") "" else visibleTitle.take(160))
+                    .putExtra(DZMediaSessionService.EXTRA_PLAYING, state == "play"))
+            }
+        }
+
+        @android.webkit.JavascriptInterface
         fun onAudioPlay(url: String, title: String, source: String) {
             if (!url.startsWith("https://") || url.length > 4096) return
             runOnUiThread {
+                mediaMode = "native"
                 val intent = Intent(this@ComposeActivity, DZMediaSessionService::class.java)
                     .setAction(DZMediaSessionService.ACTION_PLAY)
                     .putExtra(DZMediaSessionService.EXTRA_URL, url)

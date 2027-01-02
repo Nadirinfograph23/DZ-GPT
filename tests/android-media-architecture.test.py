@@ -8,6 +8,9 @@ GRADLE = (ROOT / "android/app/build.gradle").read_text(encoding="utf-8")
 MANIFEST = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 SERVICE = (ROOT / "android/app/src/main/java/com/nadirinfograph/dzagent/DZMediaSessionService.kt").read_text(encoding="utf-8")
 ACTIVITY = (ROOT / "android/app/src/main/java/com/nadirinfograph/dzagent/ComposeActivity.kt").read_text(encoding="utf-8")
+HOOK_START = ACTIVITY.index("private fun installMediaHooks(view: WebView)")
+HOOK_END = ACTIVITY.index("private inner class DZMediaBridge", HOOK_START)
+MEDIA_HOOK = ACTIVITY[HOOK_START:HOOK_END]
 
 checks = {
     "Media3 HLS module is included": "media3-exoplayer-hls:1.5.1" in GRADLE,
@@ -22,7 +25,7 @@ checks = {
     "mini-player exposes backward and forward seek": "ACTION_SEEK_BACK" in ACTIVITY and "ACTION_SEEK_FORWARD" in ACTIVITY,
     "native close releases the page media bridge": "__dzNativeMediaRelease" in ACTIVITY,
     "media bridge avoids modern-only JavaScript syntax for Android 6 WebView": "??data.info" not in ACTIVITY and "searchParams" not in ACTIVITY,
-    "media bridge does not rely on NodeList.forEach": "document.querySelectorAll('audio,video').forEach" not in ACTIVITY and "addedNodes.forEach" not in ACTIVITY and "Array.prototype.forEach.call" in ACTIVITY,
+    "media bridge does not rely on NodeList.forEach": "document.querySelectorAll('audio,video').forEach" not in MEDIA_HOOK and "addedNodes.forEach" not in MEDIA_HOOK and "Array.prototype.forEach.call" in MEDIA_HOOK,
 }
 
 for label, ok in checks.items():

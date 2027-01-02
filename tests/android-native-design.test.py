@@ -143,6 +143,7 @@ assert "document.querySelectorAll('audio,video')" in source
 assert "onWebMediaState(state,kind,title)" in source
 assert "window.__dzNativeMediaCommand" in source
 assert "playVideo" in source and "pauseVideo" in source
+assert "youtube(-nocookie)?\\.com" in source
 assert 'if (mediaMode == "web")' in source
 assert 'webView.evaluateJavascript("window.__dzNativeMediaCommand' in source
 assert "kind==='audio'" in source

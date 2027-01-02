@@ -3270,6 +3270,7 @@ class ComposeActivity : Activity() {
                 } else if(style){style.remove();}
               }
               window.__dzNativeMediaSetOwned=function(active){setNativeChrome(!!active);};
+              // Video/YouTube stays in WebView; compatible audio is handed to native Media3.
               function notify(state,kind,title){
                 try { if(window.DZMedia) window.DZMedia.onWebMediaState(state,kind,title||document.title||'DZ AGENT'); } catch(e){}
                 setNativeChrome(state!=='ended');

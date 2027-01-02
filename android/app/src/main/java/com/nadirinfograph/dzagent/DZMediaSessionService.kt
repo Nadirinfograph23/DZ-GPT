@@ -3,6 +3,7 @@ package com.nadirinfograph.dzagent
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -27,6 +28,7 @@ class DZMediaSessionService : MediaSessionService() {
             .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
             .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
             .build()
+        exo.setAudioAttributes(AudioAttributes.DEFAULT, true)
         player = exo
         mediaSession = MediaSession.Builder(this, exo)
             .setSessionActivity(

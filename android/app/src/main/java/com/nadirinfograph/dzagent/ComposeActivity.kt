@@ -3277,7 +3277,7 @@ class ComposeActivity : Activity() {
                 if(!frame||frame.__dzYoutubeBridge)return;
                 var raw=frame.getAttribute('src')||'';
                 var u; try{u=new URL(raw,location.href);}catch(e){return;}
-                if(!/(^|\\.)youtube(-nocookie)?\\.com$/i.test(u.hostname)||!/^\\/embed\\//.test(u.pathname))return;
+                if(!/(^|\.)youtube(-nocookie)?\.com$/i.test(u.hostname)||!/^\/embed\//.test(u.pathname))return;
                 frame.__dzYoutubeBridge=true;
                 frame.addEventListener('load',function(){
                   try{frame.contentWindow.postMessage(JSON.stringify({event:'command',func:'addEventListener',args:['onStateChange']}),'*');}catch(e){}

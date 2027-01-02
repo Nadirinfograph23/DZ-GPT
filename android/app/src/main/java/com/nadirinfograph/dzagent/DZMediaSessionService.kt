@@ -11,8 +11,9 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 
 /**
- * Process-independent playback owner. Media3 keeps this foreground service alive
- * while audio is playing, including when the display is off.
+ * The single native playback owner for direct audio, radio streams and DZ Tube
+ * background-audio URLs. MediaSessionService publishes the system media
+ * notification while playback is active.
  */
 class DZMediaSessionService : MediaSessionService() {
     private var player: ExoPlayer? = null
@@ -20,7 +21,13 @@ class DZMediaSessionService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        val exo = ExoPlayer.Builder(this).setWakeMode(C.WAKE_MODE_NETWORK).build()
+        val exo = ExoPlayer.Builder(this)
+            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .build()
+            .apply {
+                setSeekBackIncrementMs(SEEK_INCREMENT_MS)
+                setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
+            }
         player = exo
         mediaSession = MediaSession.Builder(this, exo)
             .setSessionActivity(
@@ -39,19 +46,27 @@ class DZMediaSessionService : MediaSessionService() {
         when (intent?.action) {
             ACTION_PLAY -> {
                 val url = intent.getStringExtra(EXTRA_URL)
-                if (url.isNullOrBlank() || !url.startsWith("https://")) {
+                if (url.isNullOrBlank() || !url.startsWith("https://", ignoreCase = true)) {
                     stopPlayback()
                     return START_NOT_STICKY
                 }
                 val title = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "DZ AGENT" }
                 val source = intent.getStringExtra(EXTRA_SOURCE).orEmpty()
+                val metadata = MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setArtist(source.ifBlank { "DZ AGENT" })
+                    .build()
                 val item = MediaItem.Builder()
                     .setUri(url)
-                    .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(source).build())
+                    .setMediaMetadata(metadata)
                     .build()
-                player?.setMediaItem(item)
-                player?.prepare()
-                player?.play()
+                player?.apply {
+                    stop()
+                    clearMediaItems()
+                    setMediaItem(item)
+                    prepare()
+                    play()
+                }
                 sendState(title, true)
             }
             ACTION_PAUSE -> {
@@ -62,17 +77,28 @@ class DZMediaSessionService : MediaSessionService() {
                 player?.play()
                 sendState(currentTitle(), true)
             }
+            ACTION_SEEK_BACK -> {
+                player?.seekBack()
+                sendState(currentTitle(), player?.isPlaying == true)
+            }
+            ACTION_SEEK_FORWARD -> {
+                player?.seekForward()
+                sendState(currentTitle(), player?.isPlaying == true)
+            }
             ACTION_STOP -> stopPlayback()
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     private fun currentTitle(): String =
         player?.mediaMetadata?.title?.toString().orEmpty().ifBlank { "DZ AGENT" }
 
     private fun sendState(title: String, playing: Boolean) {
-        sendBroadcast(Intent(ACTION_STATE).setPackage(packageName)
-            .putExtra(EXTRA_TITLE, title).putExtra(EXTRA_PLAYING, playing))
+        sendBroadcast(
+            Intent(ACTION_STATE).setPackage(packageName)
+                .putExtra(EXTRA_TITLE, title)
+                .putExtra(EXTRA_PLAYING, playing)
+        )
     }
 
     private fun stopPlayback() {
@@ -89,16 +115,20 @@ class DZMediaSessionService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        mediaSession?.run { this@DZMediaSessionService.player?.release(); release() }
+        mediaSession?.release()
         mediaSession = null
+        player?.release()
         player = null
         super.onDestroy()
     }
 
     companion object {
+        private const val SEEK_INCREMENT_MS = 15_000L
         const val ACTION_PLAY = "com.nadirinfograph.dzagent.media.PLAY"
         const val ACTION_PAUSE = "com.nadirinfograph.dzagent.media.PAUSE"
         const val ACTION_RESUME = "com.nadirinfograph.dzagent.media.RESUME"
+        const val ACTION_SEEK_BACK = "com.nadirinfograph.dzagent.media.SEEK_BACK"
+        const val ACTION_SEEK_FORWARD = "com.nadirinfograph.dzagent.media.SEEK_FORWARD"
         const val ACTION_STOP = "com.nadirinfograph.dzagent.media.STOP"
         const val ACTION_STATE = "com.nadirinfograph.dzagent.media.STATE"
         const val EXTRA_URL = "media_url"

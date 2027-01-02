@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Static regression checks for the Android unified media integration."""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GRADLE = (ROOT / "android/app/build.gradle").read_text(encoding="utf-8")
+MANIFEST = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+SERVICE = (ROOT / "android/app/src/main/java/com/nadirinfograph/dzagent/DZMediaSessionService.kt").read_text(encoding="utf-8")
+ACTIVITY = (ROOT / "android/app/src/main/java/com/nadirinfograph/dzagent/ComposeActivity.kt").read_text(encoding="utf-8")
+
+checks = {
+    "Media3 HLS module is included": "media3-exoplayer-hls:1.5.1" in GRADLE,
+    "MediaSessionService owns native playback": "class DZMediaSessionService : MediaSessionService()" in SERVICE,
+    "15-second native seek controls are configured": "setSeekBackIncrementMs(SEEK_INCREMENT_MS)" in SERVICE and "setSeekForwardIncrementMs(SEEK_INCREMENT_MS)" in SERVICE,
+    "native playback notification service is declared": 'android:foregroundServiceType="mediaPlayback"' in MANIFEST and "androidx.media3.session.MediaSessionService" in MANIFEST,
+    "detached Audio() instances are intercepted": "HTMLMediaElement.prototype" in ACTIVITY and "transferAudio(this)" in ACTIVITY,
+    "radio and DZ Tube stream metadata can be forwarded": "onAudioPlay(src,title,source)" in ACTIVITY,
+    "native and page pause/resume states are synchronized": "onAudioPause()" in ACTIVITY and "onAudioResume()" in ACTIVITY,
+    "site mini-player bars are hidden while native controls own playback": ".mini-player,.rmp-bar" in ACTIVITY,
+    "mini-player exposes backward and forward seek": "ACTION_SEEK_BACK" in ACTIVITY and "ACTION_SEEK_FORWARD" in ACTIVITY,
+    "native close releases the page media bridge": "__dzNativeMediaRelease" in ACTIVITY,
+}
+
+for label, ok in checks.items():
+    print(f"{'PASS' if ok else 'FAIL'}: {label}")
+
+if not all(checks.values()):
+    raise SystemExit(1)
+
+print(f"Validated {len(checks)} unified-media invariants.")
